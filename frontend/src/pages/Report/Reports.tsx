@@ -4,20 +4,18 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
-import useList from '../../hooks/useList';
 import useReportsCrud from '../../hooks/useReportsCrud';
+import { useMapNameResolver } from '../../hooks/useMapNameResolver';
 import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
-import { MapsModel as MapModel } from '../../models/maps.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './ReportsList';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
-import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
 import ReportsMutations from './ReportsMutations';
@@ -86,42 +84,15 @@ const getReportsBreadcrumbs = (
 const Reports = function ReportsComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
-  const apiService = useApiService();
   const { mapId } = useParams<{ mapId: string }>();
 
-  const [mapName, setMapName] = useState<string>('');
-  const [isLoadingMap, setIsLoadingMap] = useState<boolean>(true);
+  const { mapName, isLoading: isLoadingMap } = useMapNameResolver(mapId);
 
   const crudData = useReportsCrud({
     mapId,
     domainKey,
   });
   const { state, currentFilters, showFilters, activeSnackbars, listHookError, handlers } = crudData;
-
-  const {
-    data: allMapsData,
-    error: allMapsError,
-    loading: allMapsLoading,
-    setTrigger: setMapsTrigger,
-  } = useList<MapModel>(apiService, 'maps');
-
-  useEffect(() => {
-    setMapsTrigger(Date.now());
-  }, [setMapsTrigger]);
-
-  useEffect(() => {
-    if (allMapsLoading) return;
-
-    if ((allMapsError ?? !mapId) || !allMapsData || allMapsData.length === 0) {
-      setMapName(t('common.unknown_map'));
-      setIsLoadingMap(false);
-      return;
-    }
-
-    const currentMap = allMapsData.find((map) => map.id === mapId);
-    setMapName(currentMap ? currentMap.name : t('common.unknown_map'));
-    setIsLoadingMap(false);
-  }, [allMapsData, mapId, allMapsError, allMapsLoading, t]);
 
   useEffect(() => {
     if (mapId && !isLoadingMap) {

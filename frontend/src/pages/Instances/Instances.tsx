@@ -12,9 +12,9 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS, APP_ROUTES } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
+import { useMapNameResolver } from '../../hooks/useMapNameResolver';
+import { useReportNameResolver } from '../../hooks/useReportNameResolver';
 import { InstanceModel } from '../../models/instances.model';
-import { ReportsModel } from '../../models/reports.model';
-import { MapsModel } from '../../models/maps.model';
 import PageHeader from '../../components/Pages/PageHeader';
 import EmptyState from '../../components/Pages/NoRecords';
 import InstancesList from './InstancesList';
@@ -29,8 +29,9 @@ const Instances = function InstancesComponent(): ReactElement {
 
   const [showFilters, setShowFilters] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [reportName, setReportName] = useState<string>('');
-  const [mapName, setMapName] = useState<string>('');
+
+  const { mapName } = useMapNameResolver(mapId);
+  const { reportName } = useReportNameResolver(mapId, reportId);
 
   const instanceFilters = useMemo(() => {
     const baseFilters: IFilter[] = [
@@ -48,41 +49,9 @@ const Instances = function InstancesComponent(): ReactElement {
     filters: instanceFilters,
   });
 
-  const {
-    data: reportData,
-    loading: reportLoading,
-    setTrigger: setReportTrigger,
-  } = useList<ReportsModel>(apiService, `maps/${mapId}/reports`);
-
-  const {
-    data: mapData,
-    loading: mapLoading,
-    setTrigger: setMapTrigger,
-  } = useList<MapsModel>(apiService, 'maps');
-
   useEffect(() => {
     setInstancesTrigger(Date.now());
-    setReportTrigger(Date.now());
-    setMapTrigger(Date.now());
-  }, [setInstancesTrigger, setReportTrigger, setMapTrigger, currentFilters]);
-
-  useEffect(() => {
-    if (!reportLoading && reportData && reportData.length > 0) {
-      const currentReport = reportData.find((report) => report.id === reportId);
-      if (currentReport) {
-        setReportName(currentReport.name);
-      }
-    }
-  }, [reportData, reportLoading, reportId]);
-
-  useEffect(() => {
-    if (!mapLoading && mapData && mapData.length > 0) {
-      const currentMap = mapData.find((map) => map.id === mapId);
-      if (currentMap) {
-        setMapName(currentMap.name);
-      }
-    }
-  }, [mapData, mapLoading, mapId]);
+  }, [setInstancesTrigger, currentFilters]);
 
   useEffect(() => {
     if (mapName && reportName) {

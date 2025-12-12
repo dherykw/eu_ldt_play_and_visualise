@@ -12,7 +12,7 @@ import { IconButton } from '@mui/material';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { InstanceModel } from '../../models/instances.model';
 import { formatDateTime } from '../../utils/dateUtils';
-import { useApiService } from '../../context/ApiServiceContext';
+import useFileDownload from '../../hooks/useFileDownload';
 
 interface InstancesListProps {
   readonly data: InstanceModel[];
@@ -21,7 +21,7 @@ interface InstancesListProps {
 
 function InstancesList({ data, checkboxSelection }: InstancesListProps) {
   const { t } = useTranslation();
-  const apiService = useApiService();
+  const { downloadFile } = useFileDownload();
 
   const handleDownload = async (instance: InstanceModel) => {
     const mapId = instance.report?.map_id;
@@ -33,18 +33,9 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
     }
 
     const url = `/maps/${mapId}/reports/${reportId}/instances/${instanceId}/file`;
-    const blob = await apiService.request<Blob>(url, 'GET', { responseFormat: 'blob' });
-
-    const downloadUrl = globalThis.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.setAttribute('download', `report-${instanceId}.pdf`);
-    const container = document.createDocumentFragment();
-    container.appendChild(link);
-    link.click();
-
-    link.remove();
-    globalThis.URL.revokeObjectURL(downloadUrl);
+    await downloadFile(url, {
+      filename: `report-${instanceId}.pdf`,
+    });
   };
 
   const columns: GridColDef<InstanceModel>[] = [

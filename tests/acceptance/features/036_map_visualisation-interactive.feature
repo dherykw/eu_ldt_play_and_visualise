@@ -34,9 +34,18 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     Then I see button "Map summary" is enabled in maps actions
     When I click "Map summary" button
     Then I see Map summary details:
-    |
-
-
+      | Map Name      | Map Scope | Map Style     |
+      | UCS_test_true | Public    | Liberty_layer |
+    Then I see Map summary - Municipalities details:
+      | Name     | Coordinates                                     |
+      | Valencia | [39.398071, -0.485719] - [39.523174, -0.296465] |
+    Then I see Map summary - Data Layer details:
+      | Name          | Type   | Data Source         |
+      | Pinkie        | Static | AT_Populated_places |
+      | Liberty_layer | Base   | AT_DS_Liberty       |
+    Then I see Map summary - Layers details:
+      | Name   | Type   | Data Layer | Property | Interactive |
+      | Pinkie | Circle | Pinkie     | N/A      | No          |
 
   @TC12845
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots.

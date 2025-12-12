@@ -247,3 +247,11 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click on plot icon
     Then I can see "Error loading plots" message
     And I can see "Internal Server Error" message
+
+  @TC13017 @tech @webGL
+  Scenario: P&V-VIZ06-FTC07 - The system displays a message when there is no available map information for the summary.
+  Map summary is not available
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    When I click Open on "PLOT_01" map
+    Then I see button "Map summary" is disabled in maps actions

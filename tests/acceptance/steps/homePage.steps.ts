@@ -82,7 +82,7 @@ Given("I am logged in( as admin)( as technician)( as no access user)", async ({p
     if ($step.title.includes('technician')) userName = "tool1_technician"
     let userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
     if ($step.title.includes('as no access user')) {
-        userName = "tool1_noaccess@noaccess.com"
+        userName = "tool1_noaccess"
         userPassword = process.env.TOOL1_NOACCESS || ''
     }
     const tokens = await returnGeneratedToken(userName, userPassword)

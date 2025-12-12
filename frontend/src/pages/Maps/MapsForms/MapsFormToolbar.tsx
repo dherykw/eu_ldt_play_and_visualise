@@ -33,6 +33,7 @@ interface MapsFormToolbarProps {
   readonly enable3D: boolean;
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
+  readonly onSummaryClick?: () => void;
 }
 
 function MapsFormToolbar({
@@ -51,6 +52,7 @@ function MapsFormToolbar({
   enable3D,
   mapId,
   onTrackingChange,
+  onSummaryClick,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -80,6 +82,7 @@ function MapsFormToolbar({
           enable3D={enable3D}
           mapId={mapId}
           onTrackingChange={onTrackingChange}
+          onSummaryClick={onSummaryClick}
         />
         <Box
           sx={{

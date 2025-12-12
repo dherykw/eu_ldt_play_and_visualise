@@ -117,37 +117,39 @@ export async function generatePlotImages(
 export const calculateNextRun = (
   rruleString: string,
   currentDateUtc: Date,
-  nextRunDateUtc?: Date
+  nextRunDateUtc: Date | null
 ): Date | null => {
   if (rruleString.trim() === '') {
     return null;
   }
   try {
-    if (!rruleString.includes('RRULE:')) {
-      const options = rrule.RRule.parseString(rruleString);
-      return options.dtstart ?? null;
-    }
-
-    const referenceDate = nextRunDateUtc ?? currentDateUtc;
     const baseUtc = new Date(
       Date.UTC(
-        referenceDate.getUTCFullYear(),
-        referenceDate.getUTCMonth(),
-        referenceDate.getUTCDate(),
-        referenceDate.getUTCHours(),
-        referenceDate.getUTCMinutes(),
-        referenceDate.getUTCSeconds()
+        currentDateUtc.getUTCFullYear(),
+        currentDateUtc.getUTCMonth(),
+        currentDateUtc.getUTCDate(),
+        currentDateUtc.getUTCHours(),
+        currentDateUtc.getUTCMinutes(),
+        currentDateUtc.getUTCSeconds()
       )
     );
     const options = rrule.RRule.parseString(rruleString);
     const dtstart = options.dtstart;
-    const searchFromDate =
-      dtstart && dtstart.getTime() > baseUtc.getTime() ? dtstart : baseUtc;
-    const includeSearchDate = !!(
-      dtstart && searchFromDate.getTime() === dtstart.getTime()
-    );
+    const dates: Date[] = [baseUtc];
+    if (nextRunDateUtc) {
+      dates.push(nextRunDateUtc);
+    }
+    if (dtstart) {
+      dates.push(dtstart);
+    }
+    const searchFromDate = new Date(Math.max(...dates.map((d) => d.getTime())));
     const rule = new rrule.RRule(options);
-    const nextOccurrence = rule.after(searchFromDate, includeSearchDate);
+    const shouldIncludeExact =
+      !!dtstart &&
+      searchFromDate.getTime() === dtstart.getTime() &&
+      dtstart.getTime() >= baseUtc.getTime();
+
+    const nextOccurrence = rule.after(searchFromDate, shouldIncludeExact);
     return nextOccurrence;
   } catch {
     return null;

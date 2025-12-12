@@ -35,19 +35,15 @@ afterEach(() => {
 });
 
 describe('findReportsDueForExecution', () => {
-  it('should retrieve reports due in lookahead window', async () => {
+  it('should retrieve reports due in window', async () => {
     const currentTime = new Date('2025-01-01T10:00:00Z');
-    const lookaheadSeconds = 10;
     const mockReports = [
       { id: 'report-1', next_run: new Date('2025-01-01T10:00:05Z') },
     ];
 
     vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-    const result = await findReportsDueForExecution(
-      currentTime,
-      lookaheadSeconds
-    );
+    const result = await findReportsDueForExecution(currentTime);
 
     expect(result).toEqual(mockReports);
     expect(Report.findAll).toHaveBeenCalledWith(
@@ -64,38 +60,12 @@ describe('findReportsDueForExecution', () => {
 
   it('should return empty array when no reports are due', async () => {
     const currentTime = new Date('2025-01-01T10:00:00Z');
-    const lookaheadSeconds = 10;
 
     vi.mocked(Report.findAll).mockResolvedValue([]);
 
-    const result = await findReportsDueForExecution(
-      currentTime,
-      lookaheadSeconds
-    );
+    const result = await findReportsDueForExecution(currentTime);
 
     expect(result).toEqual([]);
-  });
-
-  it('should calculate correct lookahead deadline', async () => {
-    const currentTime = new Date('2025-01-01T10:00:00Z');
-    const lookaheadSeconds = 10;
-
-    vi.mocked(Report.findAll).mockResolvedValue([]);
-
-    await findReportsDueForExecution(currentTime, lookaheadSeconds);
-
-    const expectedTargetTime = new Date(
-      currentTime.getTime() + lookaheadSeconds * 1000
-    );
-    expect(Report.findAll).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          next_run: expect.objectContaining({
-            [Op.lte]: expectedTargetTime,
-          }),
-        }),
-      })
-    );
   });
 
   it('should handle multiple reports', async () => {
@@ -108,7 +78,7 @@ describe('findReportsDueForExecution', () => {
 
     vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
-    const result = await findReportsDueForExecution(currentTime, 10);
+    const result = await findReportsDueForExecution(currentTime);
 
     expect(result).toHaveLength(3);
   });

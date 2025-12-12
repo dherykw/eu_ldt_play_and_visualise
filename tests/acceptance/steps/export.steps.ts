@@ -58,7 +58,7 @@ Then(/^I should get (map|plot) downloaded in "([^"]*)" format$/, async ({},type:
 });
 
 Then(/^export is unavailable$/, async ({page}) => {
-    await blockResponses(page, /\?export/)
+    await blockResponses(page, /export/)
 });
 When(/^I set export details with:$/, async ({}, data: DataTable) => {
     await exportPage.setExportDetails(data.hashes()[0]);

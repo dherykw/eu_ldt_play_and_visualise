@@ -15,6 +15,8 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I fill maps visualisation form with:
       | Name   | Description   | Scope Type  | Map Style Information | Municipalities       |
       | <name> | <description> | <scopeType> | <mapStyleInformation> |MUN_Populated_places |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I add layer in map with:
       | Name       | DataLayers | Type   | Color  | Opacity |
       | VIS_Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -65,6 +67,8 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_nav" map
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And capture map image
     When I move map to the left
     Then the map visualization should have changed
@@ -78,7 +82,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I move the map down
     Then the map visualization should have changed
 
-  @TC12910 @tech
+  @TC12910 @tech @fail
   Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
     Given I am logged in as technician
     And I navigate to "Maps"

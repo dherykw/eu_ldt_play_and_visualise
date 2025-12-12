@@ -15,18 +15,15 @@ import { generateReportFileService } from '../services/report.service.js';
 import { calculateNextRun } from './report.utils.js';
 import { MapResponse } from './maps.mapper.js';
 
-export const MAX_TASK_INTERVAL_SECONDS = 90;
-const QUERY_LOOKAHEAD_SECONDS = 10;
+export const MAX_TASK_INTERVAL_SECONDS = 30;
 
 export async function findReportsDueForExecution(
-  currentTime: Date,
-  lookaheadSeconds: number
+  currentTime: Date
 ): Promise<Report[]> {
-  const targetTime = new Date(currentTime.getTime() + lookaheadSeconds * 1000);
   const query = {
     where: {
       next_run: {
-        [Op.lte]: targetTime,
+        [Op.lte]: currentTime,
         [Op.ne]: null,
       },
     },
@@ -159,10 +156,7 @@ export async function processScheduledReports(
   let processedCount = 0;
 
   try {
-    reports = await findReportsDueForExecution(
-      currentTime,
-      QUERY_LOOKAHEAD_SECONDS
-    );
+    reports = await findReportsDueForExecution(currentTime);
   } catch (error) {
     logger.error(`Failed to find reports due for execution: ${String(error)}`);
     return {

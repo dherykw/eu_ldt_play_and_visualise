@@ -102,7 +102,7 @@ export class MapsPage extends CommonPage {
 
     async waitForZoomToStartChanging() {
         let zoomNotChanged = true
-        await expect(this.mapZoomValue.first()).toBeVisible({timeout: 10000});
+        await expect(this.mapZoomValue.first()).toBeVisible();
         const initialZoomValue = await this.mapZoomValue.first().textContent();
         let retry = 0;
         while (zoomNotChanged && retry < 10) {
@@ -298,9 +298,9 @@ export class MapsPage extends CommonPage {
     }
 
     async fillAddingPlotToMapForm(data: any) {
-        for (const layerData of data) {
+        for (const row of data) {
             await this.addPlotToMapButton.click();
-            await this.fillPlotForm(layerData);
+            await this.fillPlotForm(row);
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
         }
     }
@@ -415,7 +415,7 @@ export class MapsPage extends CommonPage {
     }
 
     async checkZoomValue(value: string) {
-        await expect(this.mapZoomValue).toContainText(value, {timeout: 10000});
+        await expect(this.mapZoomValue).toContainText(value);
     }
 
     async moveMap(direction: string) {

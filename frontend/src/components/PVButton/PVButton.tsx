@@ -24,7 +24,8 @@ export interface PVButtonProps {
     | 'filter'
     | 'add'
     | 'export'
-    | 'exportPlot';
+    | 'exportPlot'
+    | 'summary';
   };
   modifiers?: {
     disabled?: boolean;
@@ -60,6 +61,7 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'secondary-export': 'outlined',
     'tertiary-export': 'text',
     'primary-exportPlot': 'text',
+    'primary-summary': 'contained',
   };
 
   const combinationKey = `${variants.type}-${variants.scope}`;

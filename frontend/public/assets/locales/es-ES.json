@@ -13,7 +13,8 @@
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
     "municipalities": "Municipios",
-    "reports": "Informes"
+    "reports": "Informes",
+    "summary": "Resumen del mapa"
   },
   "domains": {
     "dataSources": {
@@ -119,7 +120,8 @@
           "maxLatitude": "Latitud Máx.",
           "maxLongitude": "Longitud Máx."
         },
-        "dataSources": "Fuentes de Datos"
+        "dataSources": "Fuentes de Datos",
+        "coordinates": "Coordenadas"
       },
       "confirmation": {
         "dataSourcesModified": "Las fuentes de datos han sido modificadas. ¿Desea guardar los cambios?"
@@ -281,6 +283,10 @@
           "background": "Fondo",
           "fill-extrusion": "Edificio"
         },
+        "color": "Color",
+        "property": "Propiedad",
+        "interactive": "Interactivo",
+        "type": "Tipo",
         "errors": {
           "layerCannotBeDisplayed": "La capa no se puede mostrar",
           "layerKeyExists": "La capa ya existe"
@@ -318,6 +324,13 @@
         "signal_lost": "Se perdió la conexión para obtener la información de ubicación",
         "orientation_unsupported": "No se pudo obtener la orientación. Por favor, active la brújula",
         "orientation_signal_lost": "Se perdió la conexión para obtener la orientación"
+      },
+      "summary": {
+        "mapSummaryError": "Se ha producido un error al cargar el resumen del mapa. \nPor favor, inténtelo de nuevo más tarde.",
+        "loading": "Cargando resumen del mapa...",
+        "mapName": "Nombre del Mapa",
+        "mapScope": "Alcance del Mapa",
+        "mapStyle": "Estilo del Mapa"
       }
     },
     "reports": {

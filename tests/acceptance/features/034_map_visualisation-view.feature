@@ -7,7 +7,7 @@ Feature: [P&V-VIZ01] Select map to display
 
 
   @precondition
-  Scenario Outline:
+  Scenario Outline: Add maps to visual testing
     Given I am logged in as <user>
     And I navigate to "Maps"
     When I click "New map" button
@@ -19,6 +19,8 @@ Feature: [P&V-VIZ01] Select map to display
     And I add layer in map with:
       | Name       | DataLayers | Type | Color  | Opacity |
       | VIS_Pinkie | Rivers     | Line | ffc0cb | 100     |
+    And I wait for zoom to start change
+    And I wait for zoom to not change
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

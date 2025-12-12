@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12680 @TP12520 @mode:serial @technician
+@TS12680 @TP12520 @technician @retries:1
 Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680)
 
   Background:

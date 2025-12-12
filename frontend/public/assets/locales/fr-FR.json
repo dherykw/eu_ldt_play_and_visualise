@@ -13,7 +13,8 @@
     "maps_visualisation": "Visualisation de cartes",
     "plots": "Graphiques",
     "municipalities": "Municipalités",
-    "reports": "Rapports"
+    "reports": "Rapports",
+    "summary": "Résumé de la carte"
   },
   "domains": {
     "dataSources": {
@@ -119,7 +120,8 @@
           "maxLatitude": "Lat. Max.",
           "maxLongitude": "Long. Max."
         },
-        "dataSources": "Sources de Données"
+        "dataSources": "Sources de Données",
+        "coordinates": "Coordonnées"
       },
       "confirmation": {
         "dataSourcesModified": "Les sources de données ont été modifiées. Voulez-vous enregistrer les modifications ?"
@@ -281,6 +283,10 @@
           "background": "Arrière-plan",
           "fill-extrusion": "Bâtiment"
         },
+        "color": "Color",
+        "property": "Propriété",
+        "interactive": "Interactif",
+        "type": "Type",
         "errors": {
           "layerCannotBeDisplayed": "La couche ne peut pas être affichée",
           "layerKeyExists": "La couche existe déjà"
@@ -318,6 +324,13 @@
         "signal_lost": "La connexion pour obtenir les informations de localisation a été perdue",
         "orientation_unsupported": "Orientation non prise en charge. Veuillez vérifier la boussole",
         "orientation_signal_lost": "La connexion pour obtenir l'orientation a été perdue"
+      },
+      "summary": {
+        "mapSummaryError": "Une erreur s'est produite lors du chargement du résumé de la carte. \nVeuillez réessayer plus tard.",
+        "loading": "Chargement du résumé de la carte...",
+        "mapName": "Nom de la Carte",
+        "mapScope": "Portée de la Carte",
+        "mapStyle": "Style de la Carte"
       }
     },
     "reports": {

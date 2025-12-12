@@ -20,11 +20,10 @@ export const MAX_TASK_INTERVAL_SECONDS = 30;
 export async function findReportsDueForExecution(
   currentTime: Date
 ): Promise<Report[]> {
-  const targetTime = new Date(currentTime.getTime() * 1000);
   const query = {
     where: {
       next_run: {
-        [Op.lte]: targetTime,
+        [Op.lte]: currentTime,
         [Op.ne]: null,
       },
     },

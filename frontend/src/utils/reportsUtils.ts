@@ -172,7 +172,7 @@ export const parseRRULE = (rruleString: string | undefined): ReportsFormData['fr
 
   const params = parseRRuleString(rruleString);
 
-  if (!params.FREQ && params.DTSTART) {
+  if (params.FREQ === 'DAILY' && params.COUNT === '1' && params.DTSTART) {
     return buildOneTimeResult(params.DTSTART);
   }
 
@@ -246,6 +246,10 @@ function buildCustomRule(dtStart: string, frecuency: ReportsFormData['frecuency'
   return rule;
 }
 
+function buildOneTimeRule(dtStart: string): string {
+  return `DTSTART:${dtStart}\nRRULE:FREQ=DAILY;COUNT=1`;
+}
+
 const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): boolean => {
   if (!frecuency?.startDate || !dayjs(frecuency.startDate).isValid()) {
     return false;
@@ -274,7 +278,7 @@ const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): stri
   switch (frecuency.freqType) {
     case 'ONE_TIME': {
       const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? `DTSTART:${dtStart}` : '';
+      return dtStart ? buildOneTimeRule(dtStart) : '';
     }
     case 'WEEKLY':
     case 'MONTHLY': {

@@ -47,11 +47,13 @@ export default function MapSummaryContent({
 
   if (isLoading) {
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <CircularProgress size="16px" />
-        <Typography sx={{ ...theme.typography.bodyMedium }}>
-          {translation('domains.maps.summary.loading')}
-        </Typography>{' '}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CircularProgress size="16px" />
+          <Typography sx={{ ...theme.typography.bodyMedium }}>
+            {translation('domains.maps.summary.loading')}
+          </Typography>{' '}
+        </Box>
       </Box>
     );
   }
@@ -401,6 +403,7 @@ export default function MapSummaryContent({
             columns={municipalityColumns}
             disableRowSelectionOnClick
             hidePagination={true}
+            data-testid="map-summary-municipalities"
           />
         </Box>
       )}
@@ -415,6 +418,7 @@ export default function MapSummaryContent({
           columns={dataLayerColumns}
           disableRowSelectionOnClick
           hidePagination
+          data-testid="map-summary-datalayers"
         />
       </Box>
 
@@ -428,6 +432,7 @@ export default function MapSummaryContent({
           columns={layerColumns}
           disableRowSelectionOnClick
           hidePagination
+          data-testid="map-summary-layers"
         />
       </Box>
 
@@ -440,6 +445,7 @@ export default function MapSummaryContent({
             columns={plotColumns}
             disableRowSelectionOnClick
             hidePagination={true}
+            data-testid="map-summary-plots"
           />
         </Box>
       )}

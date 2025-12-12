@@ -162,6 +162,34 @@ describe('MapSummaryDialog', () => {
     expect(screen.getByTestId('dialog-variant')).toHaveTextContent('summary');
   });
 
+  it('passes compactSummary variant when hasError is true', () => {
+    render(
+      <MapSummaryDialog
+        open={true}
+        onClose={mockOnClose}
+        content={mockContent}
+        translation={mockTranslation}
+        hasError={true}
+      />,
+    );
+
+    expect(screen.getByTestId('dialog-variant')).toHaveTextContent('compactSummary');
+  });
+
+  it('passes compactSummary variant when isLoading is true', () => {
+    render(
+      <MapSummaryDialog
+        open={true}
+        onClose={mockOnClose}
+        content={mockContent}
+        translation={mockTranslation}
+        isLoading={true}
+      />,
+    );
+
+    expect(screen.getByTestId('dialog-variant')).toHaveTextContent('compactSummary');
+  });
+
   it('handles complex content elements', () => {
     const complexContent = (
       <div>

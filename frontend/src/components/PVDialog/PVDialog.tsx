@@ -32,7 +32,14 @@ export interface ButtonConfig {
 
 export interface PVDialogProps {
   variants: {
-    scope?: 'cookies' | 'logout' | 'sessionExpired' | 'confirm' | 'export' | 'summary';
+    scope?:
+      | 'cookies'
+      | 'logout'
+      | 'sessionExpired'
+      | 'confirm'
+      | 'export'
+      | 'summary'
+      | 'compactSummary';
   };
 }
 

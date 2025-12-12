@@ -37,6 +37,11 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportsFormData } from '../../../models/reports.model';
 import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
+import {
+  validateMonthlyEndDate,
+  validateWeeklyEndDate,
+  validateCustomEndDate,
+} from '../../../utils/reportsValidations';
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
@@ -89,139 +94,40 @@ function ReportsFormFrequency({
 
   const startDateRules = { required: t('common.required_field') };
 
-  const validateMonthlyDateRange = (endDate: string, monthDayNum: number): boolean => {
-    const start = dayjs(watchedStartDate);
-    const end = dayjs(endDate);
-    let current = start;
-
-    while (current.isBefore(end) || current.isSame(end, 'month')) {
-      const daysInMonth = current.daysInMonth();
-      const isLastMonth = current.isSame(end, 'month');
-      const isFirstMonth = current.isSame(start, 'month');
-
-      if (monthDayNum <= daysInMonth) {
-        if (isFirstMonth && monthDayNum < start.date()) {
-          current = current.add(1, 'month');
-          continue;
-        }
-        if (isLastMonth && monthDayNum > end.date()) {
-          current = current.add(1, 'month');
-          continue;
-        }
-        return true;
-      }
-      current = current.add(1, 'month');
-    }
-    return false;
-  };
-
-  const validateWeeklyDateRange = (endDate: string, dayOfWeek: string): boolean => {
-    const start = dayjs(watchedStartDate);
-    const end = dayjs(endDate);
-    const dayMap = { MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6, SU: 0 };
-    const targetDay = dayMap[dayOfWeek as keyof typeof dayMap];
-    let current = start;
-
-    while (current.isBefore(end) || current.isSame(end, 'day')) {
-      if (current.day() === targetDay) {
-        return true;
-      }
-      current = current.add(1, 'day');
-    }
-    return false;
-  };
-
-  const validateLastDayStrategy = (endDate: string): boolean => {
-    const start = dayjs(watchedStartDate);
-    const end = dayjs(endDate);
-    let current = start;
-
-    while (current.isBefore(end) || current.isSame(end, 'month')) {
-      const lastDayOfMonth = current.endOf('month').date();
-      const isFirstMonth = current.isSame(start, 'month');
-      const isLastMonth = current.isSame(end, 'month');
-
-      if (isFirstMonth && lastDayOfMonth < start.date()) {
-        current = current.add(1, 'month');
-        continue;
-      }
-      if (isLastMonth && lastDayOfMonth > end.date()) {
-        current = current.add(1, 'month');
-        continue;
-      }
-
-      return true;
-    }
-    return false;
-  };
-
-  const validateMonthlyEndDate = (endDate: string, monthDayNum: number): string | true => {
-    if (monthDayNum >= 29 && monthDayNum <= 31) {
-      const monthlyStrategy = getValues('frecuency.monthlyStrategy');
-
-      if (monthlyStrategy === 'SKIP') {
-        const hasValidMonth = validateMonthlyDateRange(endDate, monthDayNum);
-        if (!hasValidMonth) {
-          return t('domains.reports.errors.noValidMonthsInRange', { day: monthDayNum });
-        }
-      } else if (monthlyStrategy === 'LAST_DAY') {
-        const hasValidExecution = validateLastDayStrategy(endDate);
-        if (!hasValidExecution) {
-          return t('domains.reports.errors.noValidExecutionDates');
-        }
-      }
-    } else if (monthDayNum >= 1 && monthDayNum <= 28) {
-      const hasValidMonth = validateMonthlyDateRange(endDate, monthDayNum);
-      if (!hasValidMonth) {
-        return t('domains.reports.errors.noValidExecutionDates');
-      }
-    }
-    return true;
-  };
-
-  const validateWeeklyEndDate = (endDate: string): string | true => {
-    const daysOfWeek = getValues('frecuency.daysOfWeek');
-    if (daysOfWeek && daysOfWeek.length > 0) {
-      const hasValidDay = validateWeeklyDateRange(endDate, daysOfWeek[0]);
-      if (!hasValidDay) {
-        return t('domains.reports.errors.noValidExecutionDates');
-      }
-    }
-    return true;
-  };
-
-  const validateCustomEndDate = (endDate: string): string | true => {
-    const daysOfWeek = getValues('frecuency.daysOfWeek');
-    if (daysOfWeek && daysOfWeek.length > 0) {
-      const hasAnyValidDay = daysOfWeek.some((day: string) =>
-        validateWeeklyDateRange(endDate, day),
-      );
-      if (!hasAnyValidDay) {
-        return t('domains.reports.errors.noValidExecutionDates');
-      }
-    }
-    return true;
-  };
-
   const getEndDateRules = (isRequired = true) => ({
     ...(isRequired && { required: t('common.required_field') }),
     validate: (val: unknown) => {
       const endDate = val as string | null;
 
-      if (!endDate || !watchedStartDate) {
+      if (!endDate) {
+        return true;
+      }
+
+      const startDate = getValues('frecuency.startDate');
+
+      if (!startDate) {
         return true;
       }
 
       if (freqType === 'MONTHLY') {
-        return validateMonthlyEndDate(endDate, Number(watchedMonthDay));
+        const monthlyStrategy = getValues('frecuency.monthlyStrategy');
+        return validateMonthlyEndDate(
+          startDate,
+          endDate,
+          Number(watchedMonthDay),
+          monthlyStrategy,
+          t,
+        );
       }
 
       if (freqType === 'WEEKLY') {
-        return validateWeeklyEndDate(endDate);
+        const daysOfWeek = getValues('frecuency.daysOfWeek');
+        return validateWeeklyEndDate(startDate, endDate, daysOfWeek, t);
       }
 
       if (freqType === 'CUSTOM') {
-        return validateCustomEndDate(endDate);
+        const daysOfWeek = getValues('frecuency.daysOfWeek');
+        return validateCustomEndDate(startDate, endDate, daysOfWeek, t);
       }
 
       return true;
@@ -409,6 +315,10 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange([e.target.value]);
                             trigger('frecuency.daysOfWeek');
+                            const endDate = getValues('frecuency.endDate');
+                            if (endDate) {
+                              trigger('frecuency.endDate');
+                            }
                           }}
                           input={
                             <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
@@ -525,6 +435,10 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange(e);
                             trigger('frecuency.daysOfWeek');
+                            const endDate = getValues('frecuency.endDate');
+                            if (endDate) {
+                              trigger('frecuency.endDate');
+                            }
                           }}
                           onBlur={field.onBlur}
                           labelId="days-label"

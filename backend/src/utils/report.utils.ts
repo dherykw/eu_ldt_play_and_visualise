@@ -116,7 +116,8 @@ export async function generatePlotImages(
 
 export const calculateNextRun = (
   rruleString: string,
-  currentDateUtc: Date
+  currentDateUtc: Date,
+  nextRunDateUtc?: Date
 ): Date | null => {
   if (rruleString.trim() === '') {
     return null;
@@ -127,14 +128,15 @@ export const calculateNextRun = (
       return options.dtstart ?? null;
     }
 
+    const referenceDate = nextRunDateUtc ?? currentDateUtc;
     const baseUtc = new Date(
       Date.UTC(
-        currentDateUtc.getUTCFullYear(),
-        currentDateUtc.getUTCMonth(),
-        currentDateUtc.getUTCDate(),
-        currentDateUtc.getUTCHours(),
-        currentDateUtc.getUTCMinutes(),
-        currentDateUtc.getUTCSeconds()
+        referenceDate.getUTCFullYear(),
+        referenceDate.getUTCMonth(),
+        referenceDate.getUTCDate(),
+        referenceDate.getUTCHours(),
+        referenceDate.getUTCMinutes(),
+        referenceDate.getUTCSeconds()
       )
     );
     const options = rrule.RRule.parseString(rruleString);

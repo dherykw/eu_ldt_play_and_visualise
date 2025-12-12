@@ -290,7 +290,7 @@
         "zoom": "Zoom to layer"
       },
       "mapDetails": {
-        "title": "Element Details",
+        "title": "Map elements",
         "key": "Property",
         "value": "Value"
       },

@@ -67,12 +67,8 @@ export default function getBarDiagramData(
       title: configuration.title || '',
       labels: [],
       datasets: [],
-      xAxisTitle: isHorizontal
-        ? configuration.yAxisTitle || 'Values'
-        : configuration.xAxisTitle || 'Categories',
-      yAxisTitle: isHorizontal
-        ? configuration.xAxisTitle || 'Categories'
-        : configuration.yAxisTitle || 'Values',
+      xAxisTitle: isHorizontal ? configuration.yAxisTitle || '' : configuration.xAxisTitle || '',
+      yAxisTitle: isHorizontal ? configuration.xAxisTitle || '' : configuration.yAxisTitle || '',
       indexAxis: isHorizontal ? 'y' : 'x',
     };
   }
@@ -115,12 +111,8 @@ export default function getBarDiagramData(
     title: configuration.title || '',
     labels: categories,
     datasets,
-    xAxisTitle: isHorizontal
-      ? configuration.yAxisTitle || 'Values'
-      : configuration.xAxisTitle || 'Categories',
-    yAxisTitle: isHorizontal
-      ? configuration.xAxisTitle || 'Categories'
-      : configuration.yAxisTitle || 'Values',
+    xAxisTitle: isHorizontal ? configuration.yAxisTitle || '' : configuration.xAxisTitle || '',
+    yAxisTitle: isHorizontal ? configuration.xAxisTitle || '' : configuration.yAxisTitle || '',
     indexAxis: isHorizontal ? 'y' : 'x',
   };
 }

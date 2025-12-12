@@ -201,7 +201,8 @@ function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
   }
 
   dateBase = dateBase.hour(targetHour).minute(targetMinute).second(targetSecond);
-  return formatDateCompact(dayjs.utc(dateBase.format()));
+  const utcDate = dateBase.utc();
+  return formatDateCompact(utcDate);
 }
 
 function buildStandardRule(

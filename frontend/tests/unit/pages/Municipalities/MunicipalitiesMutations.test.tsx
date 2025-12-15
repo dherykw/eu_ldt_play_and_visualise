@@ -37,7 +37,7 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
         <button
           data-testid="change-button"
           type="button"
-          onClick={() => onChange && onChange({ id: '1', name: 'Changed Municipality' })}
+          onClick={() => onChange?.({ id: '1', name: 'Changed Municipality' })}
         >
           Change
         </button>
@@ -84,6 +84,7 @@ describe('MunMutations Component', () => {
         isParentLoading
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Test Form"
       />,
     );
 
@@ -108,6 +109,7 @@ describe('MunMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
 
@@ -124,7 +126,12 @@ describe('MunMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Test Form"
+      />,
     );
 
     const submitButton = screen.getByTestId('submit-button');
@@ -140,7 +147,12 @@ describe('MunMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Test Form"
+      />,
     );
 
     const closeButton = screen.getByTestId('close-button');
@@ -160,6 +172,7 @@ describe('MunMutations Component', () => {
         onClosePanel={mockOnClosePanel}
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Test Form"
       />,
     );
 
@@ -180,6 +193,7 @@ describe('MunMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
 

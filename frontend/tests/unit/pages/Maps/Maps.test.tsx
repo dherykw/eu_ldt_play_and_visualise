@@ -197,9 +197,8 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.MAPS]);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeDisabled();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();
   });
 
   it('should render EMPTY_VIEW state', () => {
@@ -417,12 +416,11 @@ describe('Maps component', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.maps.load_error')).toBeInTheDocument();
     });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();
   });
 
-  it('should render LOAD_ERROR state with correct h1', () => {
+  it('should render LOAD_ERROR state without page header when no items', () => {
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -441,7 +439,7 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
   it('should render DELETING state with correct h1', () => {
@@ -557,7 +555,7 @@ describe('Maps component', () => {
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should display "Create Map" title when status is CS.NEW_ERROR', () => {
+    it('should not show page header when status is CS.NEW_ERROR', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.NEW_ERROR,
         items: [],
@@ -568,7 +566,8 @@ describe('Maps component', () => {
       });
       mockIsReadOnly = false;
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
     });
 
     it('should show mutation panel when status is CS.FORM_EDIT and not read-only', () => {
@@ -586,7 +585,7 @@ describe('Maps component', () => {
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should show page header with edit title when status is CS.EDIT_ERROR and not read-only', () => {
+    it('should not show page header when status is CS.EDIT_ERROR and not read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
@@ -602,7 +601,7 @@ describe('Maps component', () => {
       }));
       renderWithContext(<Maps />);
       expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.edit');
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
     it('should show mutation panel when status is CS.FORM_EDIT and is read-only', () => {
@@ -624,7 +623,7 @@ describe('Maps component', () => {
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should show page header with view title when status is CS.EDIT_ERROR and is read-only', () => {
+    it('should not show page header when status is CS.EDIT_ERROR and is read-only', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
@@ -640,7 +639,7 @@ describe('Maps component', () => {
       }));
       renderWithContext(<Maps />);
       expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.view');
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
   });
 });

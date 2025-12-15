@@ -13,10 +13,8 @@ import FormManager, {
 } from '../../../../src/components/Forms/FormManager';
 import Mutations from '../../../../src/components/Forms/Mutations';
 
-// Explicitly mock FormManager as a Jest mocked function
 const MockedFormManager = jest.mocked(FormManager);
 
-// A simple mock form component to pass to Mutations
 function MockFormComponent({
   initialData,
   onSubmit,
@@ -24,7 +22,7 @@ function MockFormComponent({
   isLoading,
   formTitle,
   onChange,
-}: FormComponentRenderProps<{ name: string }>): React.ReactElement {
+}: Readonly<FormComponentRenderProps<{ name: string }>>): React.ReactElement {
   return (
     <div data-testid="mock-form-component">
       <span>{formTitle}</span>
@@ -55,7 +53,7 @@ function MockFormManagerComponent<TData, TInitData>({
   onRequestClose,
   isLoading,
   onChange,
-}: FormManagerProps<TData, TInitData>) {
+}: Readonly<FormManagerProps<TData, TInitData>>) {
   const mockFormComponentOnSubmit = (formDataFromComponent: TData) => {
     onSubmit(formDataFromComponent, initialData);
   };
@@ -89,6 +87,7 @@ describe('Mutations', () => {
     render(
       <Mutations
         FormComponent={MockFormComponent}
+        formTitle="Test Form"
         onSubmit={mockOnSubmit}
         onRequestClose={mockOnRequestClose}
         isLoading={false}
@@ -114,6 +113,7 @@ describe('Mutations', () => {
     const { container } = render(
       <Mutations
         FormComponent={MockFormComponent}
+        formTitle="Test Form"
         onSubmit={mockOnSubmit}
         onRequestClose={mockOnRequestClose}
         isLoading={false}
@@ -129,6 +129,7 @@ describe('Mutations', () => {
     render(
       <Mutations
         FormComponent={MockFormComponent}
+        formTitle="Test Form"
         initialData={initialData}
         onSubmit={mockOnSubmit}
         onRequestClose={mockOnRequestClose}
@@ -159,6 +160,7 @@ describe('Mutations', () => {
     render(
       <Mutations
         FormComponent={MockFormComponent}
+        formTitle="Test Form"
         initialData={initialData}
         onSubmit={mockOnSubmit}
         onRequestClose={mockOnRequestClose}
@@ -167,7 +169,6 @@ describe('Mutations', () => {
       />,
     );
 
-    // Simulate FormManager's onSubmit being called by the MockFormComponent
     await user.click(screen.getByTestId('submit-button'));
 
     expect(mockOnSubmit).toHaveBeenCalledTimes(1);
@@ -178,12 +179,13 @@ describe('Mutations', () => {
     render(
       <Mutations
         FormComponent={MockFormComponent}
+        formTitle="Test Form"
         onSubmit={mockOnSubmit}
         onRequestClose={mockOnRequestClose}
         isLoading={false}
         isOpen
-        initialData={null} // Explicitly pass null for initialData
-        onChange={() => {}} // Explicitly pass an empty function for onChange
+        initialData={null}
+        onChange={() => {}}
       />,
     );
 

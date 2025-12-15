@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { ReactElement } from 'react';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
@@ -15,6 +16,7 @@ export interface ReportsFormManagerProps<TData, TInitData = Partial<TData>> {
   readonly isOpen: boolean;
   readonly onRequestClose: () => void;
   readonly onChange?: (formData: TData) => void;
+  readonly formTitle: string;
 }
 
 function ReportsFormManager<TData, TInitData = Partial<TData>>({
@@ -25,6 +27,7 @@ function ReportsFormManager<TData, TInitData = Partial<TData>>({
   isOpen,
   onRequestClose,
   onChange,
+  formTitle,
 }: Readonly<ReportsFormManagerProps<TData, TInitData>>): ReactElement | null {
   const handleFormSubmit = (formDataFromComponent: TData): void => {
     onSubmit(formDataFromComponent, initialData);
@@ -40,7 +43,7 @@ function ReportsFormManager<TData, TInitData = Partial<TData>>({
       onSubmit={handleFormSubmit}
       onCancel={onRequestClose}
       isLoading={isLoading}
-      formTitle=""
+      formTitle={formTitle}
       onChange={onChange}
     />
   );

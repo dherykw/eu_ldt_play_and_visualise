@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import React from 'react';
 import Mutations from '../../components/Forms/Mutations';
@@ -16,6 +17,7 @@ interface PlotsMutationsProps {
   readonly isParentLoading?: boolean;
   readonly onFormChange?: (formData: DSFormData) => void;
   readonly isFormOpen: boolean;
+  readonly formTitle: string;
 }
 
 function MunMutations({
@@ -25,6 +27,7 @@ function MunMutations({
   isParentLoading,
   onFormChange,
   isFormOpen,
+  formTitle,
 }: PlotsMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
 
@@ -39,6 +42,7 @@ function MunMutations({
       isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange ?? MunMutations.defaultProps.onFormChange}
+      formTitle={formTitle}
     />
   );
 }

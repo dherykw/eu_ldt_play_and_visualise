@@ -56,7 +56,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should render without crashing', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -98,6 +103,7 @@ describe('MunicipalitiesForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           onChange={mockOnChange}
+          formTitle="Create Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -138,7 +144,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should display "Saving..." when isLoading is true', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -149,7 +160,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should display required field validation messages', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -224,7 +240,12 @@ describe('MunicipalitiesForm Component', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -247,7 +268,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should display geographical boundary number validation messages', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -273,7 +299,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should call onCancel when cancel button is clicked', async () => {
     const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -306,6 +337,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -327,6 +359,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -356,6 +389,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -398,6 +432,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -423,6 +458,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -467,6 +503,7 @@ describe('MunicipalitiesForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           onChange={mockOnChange}
+          formTitle="Create Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -549,7 +586,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should call onSubmit with valid form data', async () => {
     const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -610,7 +652,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLatitude is greater than maxLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -636,7 +683,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when maxLatitude is less than minLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -662,7 +714,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLongitude is greater than maxLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -688,7 +745,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when maxLongitude is less than minLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -714,7 +776,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error when latitude range is valid', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -738,7 +805,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error when longitude range is valid', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -762,7 +834,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLatitude and maxLatitude are the same', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -788,7 +865,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLongitude and maxLongitude are the same', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -826,7 +908,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error for valid decimal places in latitude fields', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -850,7 +937,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in minLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -873,7 +965,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in maxLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -896,7 +993,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error for valid decimal places in longitude fields', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -920,7 +1022,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in minLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -943,7 +1050,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in maxLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -966,7 +1078,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should allow form submission with valid decimal places', async () => {
       const { baseElement } = render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
@@ -1032,10 +1149,10 @@ describe('MunicipalitiesForm Component', () => {
             name: 'Test Municipality',
             region: 'Test Region',
             geographicalBoundary: {
-              minLatitude: parseFloat(validMinLat),
-              minLongitude: parseFloat(validMinLong),
-              maxLatitude: parseFloat(validMaxLat),
-              maxLongitude: parseFloat(validMaxLong),
+              minLatitude: Number.parseFloat(validMinLat),
+              minLongitude: Number.parseFloat(validMinLong),
+              maxLatitude: Number.parseFloat(validMaxLat),
+              maxLongitude: Number.parseFloat(validMaxLong),
             },
           }),
         );
@@ -1045,7 +1162,12 @@ describe('MunicipalitiesForm Component', () => {
     it('should prevent form submission with invalid decimal places', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 

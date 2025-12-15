@@ -31,7 +31,7 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
               name: 'Submitted Data',
               sourceConfiguration: {
                 type: SourceType.EU_LDT_DATA_PLATFORM,
-                url: 'http://test.com',
+                url: 'https://test.com',
               },
               securityConfiguration: {
                 type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
@@ -53,7 +53,7 @@ jest.mock('../../../../src/components/Forms/Mutations', () => ({
         <button
           data-testid="change-button"
           type="button"
-          onClick={() => onChange && onChange({ id: '1', name: 'Changed DataSource' })}
+          onClick={() => onChange?.({ id: '1', name: 'Changed DataSource' })}
         >
           Change
         </button>
@@ -73,13 +73,31 @@ describe('DataSourceMutations', () => {
     jest.clearAllMocks();
   });
 
-  // Basic Rendering
+  it('should pass formTitle to Mutations component', () => {
+    const mockFormTitle = 'Create New Data Source';
+    render(
+      <DataSourceMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen={false}
+        formTitle={mockFormTitle}
+      />,
+    );
+    expect(MockedMutations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        formTitle: mockFormTitle,
+      }),
+      undefined,
+    );
+  });
+
   it('should render the generic Mutations component', () => {
     render(
       <DataSourceMutations
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(screen.getByTestId('mock-mutations')).toBeInTheDocument();
@@ -92,6 +110,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -108,7 +127,7 @@ describe('DataSourceMutations', () => {
       name: 'Test Record',
       sourceConfiguration: {
         type: SourceType.EU_LDT_DATA_PLATFORM,
-        url: 'http://test.com',
+        url: 'https://test.com',
       },
       securityConfiguration: {
         type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
@@ -123,6 +142,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen
+        formTitle="Edit Data Source"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -140,6 +160,7 @@ describe('DataSourceMutations', () => {
         onClosePanel={mockOnClosePanel}
         isParentLoading
         isFormOpen
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -156,6 +177,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -173,6 +195,7 @@ describe('DataSourceMutations', () => {
         onClosePanel={mockOnClosePanel}
         onFormChange={mockOnFormChange}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -187,7 +210,7 @@ describe('DataSourceMutations', () => {
     const user = userEvent.setup();
     const formData: DataSourceFormData = {
       name: 'Submitted Data',
-      sourceConfiguration: { type: SourceType.EU_LDT_DATA_PLATFORM, url: 'http://test.com' },
+      sourceConfiguration: { type: SourceType.EU_LDT_DATA_PLATFORM, url: 'https://test.com' },
       securityConfiguration: {
         type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
         authServer: '',
@@ -200,7 +223,7 @@ describe('DataSourceMutations', () => {
       name: 'Original Data',
       sourceConfiguration: {
         type: SourceType.EU_LDT_DATA_PLATFORM,
-        url: 'http://original.com',
+        url: 'https://original.com',
       },
       securityConfiguration: {
         type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
@@ -216,6 +239,7 @@ describe('DataSourceMutations', () => {
         onClosePanel={mockOnClosePanel}
         recordToManage={originalData}
         isFormOpen
+        formTitle="Edit Data Source"
       />,
     );
 
@@ -233,7 +257,7 @@ describe('DataSourceMutations', () => {
       name: 'Test Record',
       sourceConfiguration: {
         type: SourceType.EU_LDT_DATA_PLATFORM,
-        url: 'http://test.com',
+        url: 'https://test.com',
       },
       securityConfiguration: {
         type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
@@ -248,6 +272,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen
+        formTitle="Edit Data Source"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -265,6 +290,7 @@ describe('DataSourceMutations', () => {
         onClosePanel={mockOnClosePanel}
         isParentLoading
         isFormOpen
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -281,6 +307,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -297,6 +324,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen
+        formTitle="Create Data Source"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -313,6 +341,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
     expect(MockedMutations).toHaveBeenCalledWith(
@@ -330,6 +359,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
 
@@ -347,6 +377,7 @@ describe('DataSourceMutations', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Test Form"
       />,
     );
 

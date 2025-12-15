@@ -15,6 +15,7 @@ export interface MutationsProps<TData, TInitData = Partial<TData>> {
   readonly isOpen: boolean;
   readonly onRequestClose: () => void;
   readonly onChange?: (formData: TData) => void;
+  readonly formTitle: string;
 }
 
 function Mutations<TData, TInitData = Partial<TData>>({
@@ -25,6 +26,7 @@ function Mutations<TData, TInitData = Partial<TData>>({
   isOpen,
   onRequestClose,
   onChange,
+  formTitle,
 }: MutationsProps<TData, TInitData>): React.ReactElement | null {
   const handleFormSubmission = (
     formData: TData,
@@ -44,6 +46,7 @@ function Mutations<TData, TInitData = Partial<TData>>({
       isOpen={isOpen}
       onRequestClose={onRequestClose}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

@@ -16,6 +16,7 @@ interface DataSourceMutationsProps {
   readonly isParentLoading?: boolean;
   readonly onFormChange?: (formData: DSFormData) => void;
   readonly isFormOpen: boolean;
+  readonly formTitle: string;
 }
 
 function DataSourceMutations({
@@ -25,6 +26,7 @@ function DataSourceMutations({
   isParentLoading,
   onFormChange,
   isFormOpen,
+  formTitle,
 }: DataSourceMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
 
@@ -39,6 +41,7 @@ function DataSourceMutations({
       isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange ?? DataSourceMutations.defaultProps.onFormChange}
+      formTitle={formTitle}
     />
   );
 }

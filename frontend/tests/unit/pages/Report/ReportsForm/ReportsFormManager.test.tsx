@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { FormComponentRenderProps } from '../../../../../src/components/Forms/FormManager';
@@ -76,6 +77,7 @@ describe('ReportsFormManager', () => {
         isLoading={defaultProps.isLoading}
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle="Create Report"
       />,
     );
     expect(screen.getByTestId('mock-form-component')).toBeInTheDocument();
@@ -89,6 +91,7 @@ describe('ReportsFormManager', () => {
         isLoading={defaultProps.isLoading}
         isOpen={false}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle="Create Report"
       />,
     );
     expect(screen.queryByTestId('mock-form-component')).not.toBeInTheDocument();
@@ -104,6 +107,7 @@ describe('ReportsFormManager', () => {
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
         initialData={initialData}
+        formTitle="Edit Report"
       />,
     );
     expect(screen.getByTestId('initial-data')).toHaveTextContent(JSON.stringify(initialData));
@@ -117,12 +121,14 @@ describe('ReportsFormManager', () => {
         isLoading
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle="Create Report"
       />,
     );
     expect(screen.getByTestId('is-loading')).toHaveTextContent('true');
   });
 
-  it('passes an empty string as formTitle to FormComponent', () => {
+  it('passes formTitle to FormComponent', () => {
+    const testTitle = 'Report Form Title';
     render(
       <ReportsFormManager
         FormComponent={defaultProps.FormComponent}
@@ -130,9 +136,10 @@ describe('ReportsFormManager', () => {
         isLoading={defaultProps.isLoading}
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle={testTitle}
       />,
     );
-    expect(screen.getByTestId('form-title')).toHaveTextContent('');
+    expect(screen.getByTestId('form-title')).toHaveTextContent(testTitle);
   });
 
   it('calls onSubmit with formData and originalData when FormComponent submits', () => {
@@ -145,6 +152,7 @@ describe('ReportsFormManager', () => {
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
         initialData={initialData}
+        formTitle="Edit Report"
       />,
     );
     fireEvent.click(screen.getByText('Submit'));
@@ -165,6 +173,7 @@ describe('ReportsFormManager', () => {
         isLoading={defaultProps.isLoading}
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle="Create Report"
       />,
     );
     fireEvent.click(screen.getByText('Cancel'));
@@ -181,6 +190,7 @@ describe('ReportsFormManager', () => {
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
         onChange={handleChange}
+        formTitle="Create Report"
       />,
     );
     fireEvent.click(screen.getByText('Change'));
@@ -199,6 +209,7 @@ describe('ReportsFormManager', () => {
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
         onChange={undefined}
+        formTitle="Create Report"
       />,
     );
     fireEvent.click(screen.getByText('Change'));
@@ -212,6 +223,7 @@ describe('ReportsFormManager', () => {
         isLoading={defaultProps.isLoading}
         isOpen={defaultProps.isOpen}
         onRequestClose={defaultProps.onRequestClose}
+        formTitle="Create Report"
       />,
     );
 

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import React from 'react';
 import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
@@ -16,6 +17,7 @@ interface ReportsMutationsProps {
   readonly isParentLoading?: boolean;
   readonly onFormChange?: (formData: DSFormData) => void;
   readonly isFormOpen: boolean;
+  readonly formTitle: string;
 }
 
 function ReportsMutations({
@@ -25,6 +27,7 @@ function ReportsMutations({
   isParentLoading,
   onFormChange,
   isFormOpen,
+  formTitle,
 }: ReportsMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
 
@@ -39,6 +42,7 @@ function ReportsMutations({
       isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange ?? ReportsMutations.defaultProps.onFormChange}
+      formTitle={formTitle}
     />
   );
 }

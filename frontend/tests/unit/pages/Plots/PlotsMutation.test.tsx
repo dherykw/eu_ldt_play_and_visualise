@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -15,10 +16,20 @@ import MunMutations from '../../../../src/pages/Plots/PlotsMutations';
 jest.mock('../../../../src/components/Forms/Mutations', () => ({
   __esModule: true,
   default: jest.fn(
-    ({ FormComponent, initialData, onSubmit, isLoading, isOpen, onRequestClose, onChange }) => (
+    ({
+      FormComponent,
+      initialData,
+      onSubmit,
+      isLoading,
+      isOpen,
+      onRequestClose,
+      onChange,
+      formTitle,
+    }) => (
       <div data-testid="mock-mutations">
         {FormComponent && <FormComponent />}
         <div data-testid="initial-data">{JSON.stringify(initialData)}</div>
+        <div data-testid="form-title">{formTitle}</div>
         <button
           data-testid="submit-button"
           type="button"
@@ -89,6 +100,7 @@ describe('PlotsMutations Component', () => {
         isParentLoading
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Edit Test Plot"
       />,
     );
 
@@ -101,6 +113,7 @@ describe('PlotsMutations Component', () => {
     expect(mutationsProps.isOpen).toBe(true);
     expect(mutationsProps.onRequestClose).toBe(mockOnClosePanel);
     expect(mutationsProps.onChange).toBe(mockOnFormChange);
+    expect(mutationsProps.formTitle).toBe('Edit Test Plot');
     expect(typeof mutationsProps.onSubmit).toBe('function');
   });
 
@@ -113,6 +126,7 @@ describe('PlotsMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Create New Plot"
       />,
     );
 
@@ -129,7 +143,12 @@ describe('PlotsMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Edit Plot"
+      />,
     );
 
     const submitButton = screen.getByTestId('submit-button');
@@ -150,7 +169,12 @@ describe('PlotsMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Edit Plot"
+      />,
     );
 
     const closeButton = screen.getByTestId('close-button');
@@ -171,6 +195,7 @@ describe('PlotsMutations Component', () => {
         onClosePanel={mockOnClosePanel}
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Edit Plot"
       />,
     );
 
@@ -196,6 +221,7 @@ describe('PlotsMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Create Plot"
       />,
     );
 
@@ -203,6 +229,28 @@ describe('PlotsMutations Component', () => {
     expect(Mutations).toHaveBeenCalledWith(
       expect.objectContaining({
         onChange: expect.any(Function),
+      }),
+      undefined,
+    );
+  });
+
+  it('passes formTitle prop to Mutations component', () => {
+    const mockOnFormSubmit = jest.fn();
+    const mockOnClosePanel = jest.fn();
+    const mockFormTitle = 'Create New Plot';
+
+    render(
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle={mockFormTitle}
+      />,
+    );
+
+    expect(Mutations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        formTitle: mockFormTitle,
       }),
       undefined,
     );

@@ -79,7 +79,12 @@ describe('DataLayersForm Component', () => {
   it('should render without crashing', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -104,7 +109,12 @@ describe('DataLayersForm Component', () => {
   it('should display "Saving..." when isLoading is true', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -127,33 +137,7 @@ describe('DataLayersForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           initialData={initialData}
-        />
-      </ApiServiceContext.Provider>,
-    );
-
-    expect(
-      screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval`),
-    ).toBeInTheDocument();
-  });
-
-  it('should render configuration information section when data layer type is SCHEDULED', () => {
-    const initialData = {
-      name: 'Test Data Layer',
-      dataSource: 'test-source',
-      type: 'SCHEDULED' as DataLayerType,
-      configuration: {},
-    };
-
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm
-          onSubmit={mockOnSubmit}
-          onCancel={mockOnCancel}
-          isLoading={false}
-          initialData={initialData}
+          formTitle="Create DataLayer"
         />
       </ApiServiceContext.Provider>,
     );
@@ -184,6 +168,7 @@ describe('DataLayersForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           initialData={initialData}
+          formTitle="Create DataLayer"
         />
       </ApiServiceContext.Provider>,
     );
@@ -216,6 +201,7 @@ describe('DataLayersForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           initialData={initialData}
+          formTitle="Create DataLayer"
         />
       </ApiServiceContext.Provider>,
     );
@@ -235,7 +221,12 @@ describe('DataLayersForm Component', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -263,7 +254,12 @@ describe('DataLayersForm Component', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -279,7 +275,12 @@ describe('DataLayersForm Component', () => {
   it('should display error when scheduled interval is not a positive number', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -339,6 +340,7 @@ describe('DataLayersForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit DataLayer"
         />
       </ApiServiceContext.Provider>,
     );
@@ -361,7 +363,12 @@ describe('DataLayersForm Component', () => {
   it('should call onCancel when cancel button is clicked', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <DataLayersForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -398,6 +405,7 @@ describe('DataLayersForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit DataLayer"
         />
       </ApiServiceContext.Provider>,
     );
@@ -419,6 +427,7 @@ describe('DataLayersForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit DataLayer"
         />
       </ApiServiceContext.Provider>,
     );

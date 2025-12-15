@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -33,7 +34,7 @@ jest.mock('../../../../src/pages/Report/ReportsForm/ReportsFormManager', () => (
         <button
           data-testid="change-button"
           type="button"
-          onClick={() => onChange && onChange({ name: 'Changed Report' })}
+          onClick={() => onChange?.({ name: 'Changed Report' })}
         >
           Change
         </button>
@@ -72,6 +73,7 @@ describe('ReportsMutations Component', () => {
 
     render(
       <ReportsMutations
+        formTitle="Edit Report"
         recordToManage={mockRecord}
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
@@ -100,6 +102,7 @@ describe('ReportsMutations Component', () => {
 
     render(
       <ReportsMutations
+        formTitle="Create Report"
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
@@ -121,6 +124,7 @@ describe('ReportsMutations Component', () => {
 
     render(
       <ReportsMutations
+        formTitle="Submit Report"
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen
@@ -141,6 +145,7 @@ describe('ReportsMutations Component', () => {
 
     render(
       <ReportsMutations
+        formTitle="Close Report"
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen
@@ -161,6 +166,7 @@ describe('ReportsMutations Component', () => {
 
     render(
       <ReportsMutations
+        formTitle="Change Report"
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         onFormChange={mockOnFormChange}
@@ -182,6 +188,7 @@ describe('ReportsMutations Component', () => {
     const user = userEvent.setup();
     render(
       <ReportsMutations
+        formTitle="Default Form"
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}

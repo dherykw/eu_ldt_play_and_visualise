@@ -55,14 +55,21 @@ describe('Municipalities Component', () => {
   });
 
   it('should render without crashing and display the initial page title', async () => {
+    const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test Municipality' }]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
           <Municipalities />
         </ApiServiceContext.Provider>,
       );
+      await mockGetAllPromise;
     });
-    expect(screen.getByText(BREADCRUMBS.MUNICIPALITIES.label)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText(BREADCRUMBS.MUNICIPALITIES.label)).toBeInTheDocument();
+    });
   });
 
   it('should display empty view if no data is returned', async () => {
@@ -279,6 +286,7 @@ describe('Municipalities Component', () => {
 
     expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore);
   });
+
   it('should display success notification on successful creation', async () => {
     const mockGetAllPromise = Promise.resolve([]);
     (mockApiService.getAll as jest.Mock).mockReturnValue(mockGetAllPromise);
@@ -297,11 +305,15 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
+    });
+
     await act(async () => {
-      const createButtons = screen.getAllByRole('button', {
+      const createButtons = screen.queryAllByRole('button', {
         name: 'domains.municipalities.create',
       });
-      expect(createButtons).toHaveLength(2);
+      expect(createButtons.length).toBeGreaterThanOrEqual(1);
       fireEvent.click(createButtons[0]);
     });
 

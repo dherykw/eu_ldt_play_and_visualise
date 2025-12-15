@@ -16,6 +16,7 @@ interface DataLayersMutationsProps {
   readonly isParentLoading?: boolean;
   readonly onFormChange?: (formData: DSFormData) => void;
   readonly isFormOpen: boolean;
+  readonly formTitle: string;
 }
 
 function MunMutations({
@@ -25,6 +26,7 @@ function MunMutations({
   isParentLoading,
   onFormChange,
   isFormOpen,
+  formTitle,
 }: DataLayersMutationsProps): React.ReactElement {
   const handleSubmission = (formData: DSFormData): Promise<void> | void => onFormSubmit(formData);
 
@@ -39,6 +41,7 @@ function MunMutations({
       isOpen={isOpen}
       onRequestClose={onClosePanel}
       onChange={onFormChange ?? MunMutations.defaultProps.onFormChange}
+      formTitle={formTitle}
     />
   );
 }

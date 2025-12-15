@@ -92,6 +92,7 @@ describe('DataLayersMutations Component', () => {
         isParentLoading
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Edit DataLayer"
       />,
     );
 
@@ -104,6 +105,7 @@ describe('DataLayersMutations Component', () => {
     expect(mutationsProps.isOpen).toBe(true);
     expect(mutationsProps.onRequestClose).toBe(mockOnClosePanel);
     expect(mutationsProps.onChange).toBe(mockOnFormChange);
+    expect(mutationsProps.formTitle).toBe('Edit DataLayer');
     expect(typeof mutationsProps.onSubmit).toBe('function');
   });
 
@@ -116,6 +118,7 @@ describe('DataLayersMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Create DataLayer"
       />,
     );
 
@@ -123,6 +126,7 @@ describe('DataLayersMutations Component', () => {
 
     expect(mutationsProps.initialData).toBeUndefined();
     expect(mutationsProps.isLoading).toBe(false);
+    expect(mutationsProps.formTitle).toBe('Create DataLayer');
     expect(typeof mutationsProps.onChange).toBe('function'); // Expect the default function
   });
 
@@ -132,7 +136,12 @@ describe('DataLayersMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Create DataLayer"
+      />,
     );
 
     const submitButton = screen.getByTestId('submit-button');
@@ -154,7 +163,12 @@ describe('DataLayersMutations Component', () => {
     const mockOnClosePanel = jest.fn();
 
     render(
-      <MunMutations onFormSubmit={mockOnFormSubmit} onClosePanel={mockOnClosePanel} isFormOpen />,
+      <MunMutations
+        onFormSubmit={mockOnFormSubmit}
+        onClosePanel={mockOnClosePanel}
+        isFormOpen
+        formTitle="Create DataLayer"
+      />,
     );
 
     const closeButton = screen.getByTestId('close-button');
@@ -175,6 +189,7 @@ describe('DataLayersMutations Component', () => {
         onClosePanel={mockOnClosePanel}
         onFormChange={mockOnFormChange}
         isFormOpen
+        formTitle="Create DataLayer"
       />,
     );
 
@@ -201,6 +216,7 @@ describe('DataLayersMutations Component', () => {
         onFormSubmit={mockOnFormSubmit}
         onClosePanel={mockOnClosePanel}
         isFormOpen={false}
+        formTitle="Create DataLayer"
       />,
     );
 

@@ -36,6 +36,7 @@ export interface MutationsProps<TModel, TFormData> {
   onFormChange: (formData: TFormData) => void;
   isParentLoading: boolean;
   isFormOpen: boolean;
+  formTitle: string;
 }
 
 export interface CrudViewProps<TModel, TFormData> {
@@ -81,7 +82,7 @@ export interface CrudViewProps<TModel, TFormData> {
   };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
-  readonly showPageHeader?: boolean;
+  readonly showFormTitle?: boolean;
 }
 
 function CrudView<TModel, TFormData>({
@@ -99,7 +100,7 @@ function CrudView<TModel, TFormData>({
   text,
   t,
   activeView,
-  showPageHeader,
+  showFormTitle = true,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, Mutations } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
@@ -107,7 +108,7 @@ function CrudView<TModel, TFormData>({
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
-        {!showPageHeader && (
+        {(showList || uiFlags.showEmpty) && (
           <PageHeader
             title={pageTitle}
             onToggleFilters={handlers.onToggleFilters}
@@ -173,6 +174,7 @@ function CrudView<TModel, TFormData>({
             onFormChange={handlers.onFormChange}
             isParentLoading={isMutating}
             isFormOpen={uiFlags.showForm}
+            formTitle={showFormTitle ? pageTitle : ''}
           />
         )}
 
@@ -190,9 +192,5 @@ function CrudView<TModel, TFormData>({
     </Box>
   );
 }
-
-CrudView.defaultProps = {
-  showPageHeader: true,
-};
 
 export default CrudView;

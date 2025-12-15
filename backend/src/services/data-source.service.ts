@@ -9,7 +9,10 @@
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
+import { Map as MapModel } from '../models/map.model.js';
 import { Municipality } from '../models/municipality.model.js';
+import { Plot } from '../models/plot.model.js';
+import { Report } from '../models/report.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -261,6 +264,61 @@ export async function getDataSourceByIdService(
   return toDataSourceResponse(dataSource, sourceConfig, securityConfig);
 }
 
+export async function analyzeDataSourcesDependencies(dataSourceId: string) {
+  if (!dataSourceId) {
+    throw new Error('dataSourceId is required');
+  }
+
+  const dataSource = await DataSource.findByPk(dataSourceId, {
+    include: [
+      {
+        model: Municipality,
+        as: 'Municipalities',
+        through: { attributes: [] },
+      },
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        attributes: ['id', 'name', 'datasource_id', 'type'],
+        include: [
+          {
+            model: MapModel,
+            through: { attributes: ['key', 'configuration'] },
+            attributes: ['id', 'name', 'style_url'],
+            include: [
+              // {
+              //   model: Municipality,
+              //   as: 'Municipalities',
+              //   through: { attributes: [] },
+              //   attributes: ['id', 'name'],
+              // },
+              {
+                model: Report,
+                as: 'Reports',
+                attributes: ['id', 'name', 'layers', 'plots'],
+              },
+              {
+                model: Plot,
+                through: { attributes: [] },
+                attributes: ['id', 'name', 'plot_type'],
+              },
+            ],
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            attributes: ['id', 'name', 'plot_type'],
+          },
+        ],
+      },
+    ],
+  });
+
+  const plainData = dataSource?.toJSON();
+  console.log('DataSource to analyze:');
+  console.dir(plainData, { depth: null, colors: true });
+}
+
 export async function deleteDataSourceService(
   dataSourceId: string,
   token: any
@@ -271,6 +329,9 @@ export async function deleteDataSourceService(
     if (!dataSourceId) {
       throw new Error('dataSourceId is required');
     }
+
+    const dataSourceWithDependencies =
+      await analyzeDataSourcesDependencies(dataSourceId);
 
     const dataSource = await DataSource.findByPk(dataSourceId, {
       include: [

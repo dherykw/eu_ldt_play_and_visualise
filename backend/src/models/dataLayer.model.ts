@@ -96,5 +96,9 @@ export class DataLayer
       foreignKey: 'datalayer_id',
       otherKey: 'map_id',
     });
+    DataLayer.hasMany(models.Plot, {
+      foreignKey: 'data_layer_id',
+      as: 'Plots',
+    });
   }
 }

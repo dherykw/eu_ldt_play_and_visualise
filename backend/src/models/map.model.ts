@@ -123,6 +123,7 @@ export class Map
     Map.hasMany(models.Report, {
       foreignKey: 'map_id',
       sourceKey: 'id',
+      as: 'Reports',
     });
     Map.belongsToMany(models.Plot, {
       through: 'map_plot',

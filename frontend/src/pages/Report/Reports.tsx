@@ -12,15 +12,15 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useReportsCrud from '../../hooks/useReportsCrud';
-import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
+import { ReportsModel as REModel, ReportsFormData as REFormData } from '../../models/reports.model';
 import { MapsModel as MapModel } from '../../models/maps.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './ReportsList';
+import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
-import ReportsMutations from './ReportsMutations';
+import type { CrudViewProps } from '../../crud/CrudView';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -125,7 +125,7 @@ const Reports = function ReportsComponent(): ReactElement {
     }
   }, [mapId, mapName, setBreadcrumbs, t, state.status, isLoadingMap]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
+  const pageActions = useCallback((): CrudViewProps<REModel, REFormData>['pageActions'] => {
     if (!isButtonVisible(state.status)) {
       return [];
     }
@@ -176,7 +176,7 @@ const Reports = function ReportsComponent(): ReactElement {
       components={{
         Filters: SearchFilter,
         List: DataList,
-        Mutations: ReportsMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+        FormComponent: ReportsFormAdapter,
       }}
       uiFlags={uiFlags}
       pageTitle={pageTitle}

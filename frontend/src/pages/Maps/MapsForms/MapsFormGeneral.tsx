@@ -17,7 +17,6 @@ import '../../../assets/styles/components.scss';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
 import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
-import { FormMapComponentRenderProps } from './MapsFormManager';
 import MapsFormMap from './MapsFormMap';
 
 export interface MapsFormGeneralProps extends BaseMapFormProps {
@@ -177,53 +176,6 @@ function MapsFormGeneral({
         </>
       )}
     </Box>
-  );
-}
-
-export function MapsFormGeneralAdapter({
-  control,
-  validateName,
-  expandedSections,
-  onToggleSection,
-  onAddLayer,
-  onAddPlot,
-  layerForm,
-  plotForm,
-  layers,
-  plots,
-  mapErrors,
-  onEditLayer,
-  onDeleteLayer,
-  onToggleLayerVisibility,
-  showLayerForm,
-  showPlotForm,
-  isReadOnly,
-  onReorderLayers,
-  isEditContext,
-}: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
-  return (
-    <MapsFormGeneral
-      control={control}
-      validateName={validateName}
-      expandedSections={expandedSections}
-      onToggleSection={onToggleSection}
-      onAddLayer={onAddLayer}
-      onAddPlot={onAddPlot}
-      layerForm={layerForm}
-      plotForm={plotForm}
-      layers={layers}
-      plots={plots}
-      mapErrors={mapErrors}
-      onEditLayer={onEditLayer}
-      onDeleteLayer={onDeleteLayer}
-      onToggleLayerVisibility={onToggleLayerVisibility}
-      showLayerForm={showLayerForm}
-      showPlotForm={showPlotForm}
-      isReadOnly={isReadOnly}
-      onReorderLayers={onReorderLayers}
-      activeSection="map"
-      isEditContext={isEditContext}
-    />
   );
 }
 

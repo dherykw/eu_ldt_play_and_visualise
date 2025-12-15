@@ -11,7 +11,6 @@ import CrudView, {
   type CrudViewProps,
   type FiltersProps,
   type ListProps,
-  type MutationsProps,
 } from '../../../src/crud/CrudView';
 
 jest.mock('../../../src/components/Pages/PageHeader', () => {
@@ -108,10 +107,6 @@ const mockListComponent = jest.fn(
     </div>
   ),
 ) as jest.Mock<React.ReactElement, [ListProps<TestModel>]>;
-const mockMutationsComponent = jest.fn((): React.ReactElement => {
-  const element = <div data-testid="mock-mutations" />;
-  return element;
-}) as React.ComponentType<MutationsProps<TestModel, TestFormData>>;
 const mockKanbanViewComponent = jest.fn((): React.ReactElement => {
   const element = <div data-testid="mock-kanban-view" />;
   return element;
@@ -124,7 +119,6 @@ const getMockProps = (
     components: {
       Filters: mockFiltersComponent,
       List: mockListComponent,
-      Mutations: mockMutationsComponent,
       kanbanViewComponent: mockKanbanViewComponent,
     },
     uiFlags: {
@@ -295,10 +289,15 @@ describe('CrudView', () => {
       expect(screen.getByRole('heading', { name: props.pageTitle })).toBeInTheDocument();
     });
 
-    it('should render Mutations when uiFlags.showForm is true', () => {
-      const props = getMockProps({ uiFlags: { showForm: true } });
+    it('should render FormManager when uiFlags.showForm is true and FormComponent is provided', () => {
+      const mockFormComponent = jest.fn(() => <div data-testid="mock-form" />);
+      const props = getMockProps({
+        uiFlags: { showForm: true },
+        components: { FormComponent: mockFormComponent },
+      });
       renderCrudView(props);
-      expect(screen.getByTestId('mock-mutations')).toBeInTheDocument();
+      expect(screen.getByTestId('mock-form')).toBeInTheDocument();
+      expect(mockFormComponent).toHaveBeenCalled();
     });
 
     it('should render PVConfirmDelete when uiFlags.showDeleteConfirm is true', () => {

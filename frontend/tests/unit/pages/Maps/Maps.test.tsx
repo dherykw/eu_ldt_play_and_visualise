@@ -25,9 +25,9 @@ jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   },
 }));
 
-jest.mock('../../../../src/pages/Maps/MapsMutations', () => ({
+jest.mock('../../../../src/pages/Maps/MapsForms/MapsForm', () => ({
   __esModule: true,
-  default: function MockMapsMutations({ onClose }: { onClose: () => void }) {
+  MapsFormAdapter: function MockMapsFormAdapter({ onClose }: { readonly onClose: () => void }) {
     return (
       <div data-testid="mock-maps-mutations">
         <button type="button" onClick={onClose} aria-label="close-mutation-panel">

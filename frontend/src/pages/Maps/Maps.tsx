@@ -34,15 +34,15 @@ import {
   CRUD_STATE as CS,
   getInitialState,
 } from '../../crud/crudReducer';
-import type { CrudViewProps, ListProps, MutationsProps } from '../../crud/CrudView';
+import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { MapsModel as DSModel, MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
+import { MapsModel as MPModel, MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
 import DataList from './MapsList';
-import MunMutations from './MapsMutations';
+import { MapsFormAdapter } from './MapsForms/MapsForm';
 
 interface MapGridItem {
   id: string;
@@ -55,8 +55,8 @@ interface MapGridItem {
   plots?: MapPlot[];
 }
 
-type DSState = CrudState<DSModel, MapsFormData>;
-type DSAction = CrudAction<DSModel, MapsFormData>;
+type MPState = CrudState<MPModel, MapsFormData>;
+type MPAction = CrudAction<MPModel, MapsFormData>;
 
 const DOMAIN = 'maps';
 const domainKey = `domains.${DOMAIN}`;
@@ -69,9 +69,9 @@ const Maps = function MapsComponent(): ReactElement {
   const navigate = useNavigate();
   const { isReadOnly, setIsReadOnly } = useReadOnly();
 
-  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = {
-    ...getInitialState<DSModel, MapsFormData>(CS.LOADING),
+  const localReducer: React.Reducer<MPState, MPAction> = crudReducer;
+  const initialState: MPState = {
+    ...getInitialState<MPModel, MapsFormData>(CS.LOADING),
     viewMode: 'kanban',
     hasKanbanView: true,
   };
@@ -96,7 +96,7 @@ const Maps = function MapsComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<MPModel>(apiService, DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -104,7 +104,7 @@ const Maps = function MapsComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<MapsFormData, DSModel>(apiService, DOMAIN);
+  } = useMutate<MapsFormData, MPModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -113,7 +113,7 @@ const Maps = function MapsComponent(): ReactElement {
   }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
 
   useEffect(() => {
-    const act = getListAct<DSModel, MapsFormData>(
+    const act = getListAct<MPModel, MapsFormData>(
       listHookLoading,
       listHookError,
       listHookData,
@@ -129,7 +129,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<DSModel, MapsFormData>(
+      const cmd = getMutCmd<MPModel, MapsFormData>(
         state.status,
         latestFormDataRef.current,
         state.current,
@@ -167,7 +167,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DSModel, MapsFormData>(
+      const out = getMutOut<MPModel, MapsFormData>(
         state.status,
         mutateHookLoading,
         mutateHookError,
@@ -220,7 +220,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   useEffect(() => {
     if (shouldReload(state.status)) {
-      const action: DSAction = { type: CAT.LOAD_REQ };
+      const action: MPAction = { type: CAT.LOAD_REQ };
       dispatch(action);
     }
   }, [state.status, dispatch]);
@@ -250,20 +250,20 @@ const Maps = function MapsComponent(): ReactElement {
   };
 
   const handleNewMaps = useCallback((): void => {
-    const action: DSAction = { type: CAT.NEW_FORM_REQ };
+    const action: MPAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleEditMaps = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
+    (record: MPModel): void => {
+      const action: MPAction = { type: CAT.EDIT_FORM_REQ, payload: record };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleReportsMap = useCallback(
-    (record: DSModel): void => {
+    (record: MPModel): void => {
       navigate(`/maps_visualisation/${record.id}/reports`);
     },
     [navigate],
@@ -272,13 +272,13 @@ const Maps = function MapsComponent(): ReactElement {
   const handleSaveMaps = useCallback(
     (formData: MapsFormData): void => {
       latestFormDataRef.current = formData;
-      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+      const formUpdateAction: MPAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current?.id) {
-        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
+        const saveEditAction: MPAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
-        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
+        const saveNewAction: MPAction = { type: CAT.SAVE_NEW_REQ };
         dispatch(saveNewAction);
       }
     },
@@ -287,32 +287,32 @@ const Maps = function MapsComponent(): ReactElement {
 
   const handleFormChange = useCallback(
     (formData: MapsFormData): void => {
-      const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+      const action: MPAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
+    const action: MPAction = { type: CAT.FORM_CLOSE, reload: false };
     dispatch(action);
   }, [dispatch]);
 
   const handleRemoveMaps = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    (record: MPModel): void => {
+      const action: MPAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_REQ };
+    const action: MPAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
+    const action: MPAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
 
@@ -366,8 +366,8 @@ const Maps = function MapsComponent(): ReactElement {
     return items;
   }, [state.items]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, MapsFormData>['pageActions'] => {
-    const result: CrudViewProps<DSModel, MapsFormData>['pageActions'] = [];
+  const pageActions = useCallback((): CrudViewProps<MPModel, MapsFormData>['pageActions'] => {
+    const result: CrudViewProps<MPModel, MapsFormData>['pageActions'] = [];
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
     const isStatusListView = state.status === CS.LIST_VIEW;
     const isStatusLoadError = state.status === CS.LOAD_ERROR;
@@ -399,21 +399,22 @@ const Maps = function MapsComponent(): ReactElement {
     pageTitle = t(`${domainKey}.view`);
   }
 
-  const crudViewProps: CrudViewProps<DSModel, MapsFormData> = {
+  const crudViewProps: CrudViewProps<MPModel, MapsFormData> = {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: MunMutations as React.ComponentType<MutationsProps<DSModel, MapsFormData>>,
-      kanbanViewComponent: MapGrid as React.ComponentType<ListProps<DSModel>>,
+      FormComponent: MapsFormAdapter,
+      kanbanViewComponent: MapGrid as React.ComponentType<ListProps<MPModel>>,
     },
+    showFormTitle: false,
     uiFlags,
     pageTitle,
     pageActions: pageActions(),
     activeSnackbars,
     listHookError: listHookError as { code?: string; message?: string } | null,
     items:
-      state.viewMode === 'kanban' ? (mappedItemsForKanban as unknown as DSModel[]) : state.items,
-    currentRecord: state.current as DSModel | null,
+      state.viewMode === 'kanban' ? (mappedItemsForKanban as unknown as MPModel[]) : state.items,
+    currentRecord: state.current as MPModel | null,
     currentFilters,
     isMutating: state.isMutating,
     activeView: state.viewMode,

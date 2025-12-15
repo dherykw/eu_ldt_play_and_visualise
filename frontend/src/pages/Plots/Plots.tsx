@@ -31,7 +31,7 @@ import {
   CRUD_STATE as CS,
   getInitialState,
 } from '../../crud/crudReducer';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import SearchFilter from '../../crud/SearchFilter';
@@ -39,7 +39,7 @@ import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
 import DataList from './PlotsList';
-import MunMutations from './PlotsMutations';
+import { PlotsFormAdapter } from './PlotsForm';
 
 type PLState = CrudState<PLModel, PLFormData>;
 type PLAction = CrudAction<PLModel, PLFormData>;
@@ -373,7 +373,7 @@ const Plots = function PlotsComponent(): ReactElement {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: MunMutations as React.ComponentType<MutationsProps<PLModel, PLFormData>>,
+      FormComponent: PlotsFormAdapter,
     },
     uiFlags,
     pageTitle,

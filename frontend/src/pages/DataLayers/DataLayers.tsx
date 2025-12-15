@@ -209,7 +209,15 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.DATALAYERS, `${domainKey}.create`, `${domainKey}.edit`),
+      getCrumbCfg(
+        state.status,
+        {
+          label: t(BREADCRUMBS.DATALAYERS.label),
+          path: BREADCRUMBS.DATALAYERS.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
+      ),
     );
   }, [state.status, setBreadcrumbs, t]);
 

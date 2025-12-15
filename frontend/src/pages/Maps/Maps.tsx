@@ -229,10 +229,13 @@ const Maps = function MapsComponent(): ReactElement {
     setBreadcrumbs(
       getCrumbCfg(
         state.status,
-        BREADCRUMBS.MAPS,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
-        isReadOnly ? `${domainKey}.view` : undefined,
+        {
+          label: t(BREADCRUMBS.MAPS.label),
+          path: BREADCRUMBS.MAPS.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
+        isReadOnly ? t(`${domainKey}.view`) : undefined,
       ),
     );
   }, [state.status, setBreadcrumbs, t, isReadOnly]);

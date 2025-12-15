@@ -61,7 +61,10 @@ const getReportsBreadcrumbs = (
   t: (key: string) => string,
 ): Array<{ label: string; path?: string }> => {
   const baseBreadcrumbs = [
-    BREADCRUMBS.MAPS,
+    {
+      label: t(BREADCRUMBS.MAPS.label),
+      path: BREADCRUMBS.MAPS.path,
+    },
     {
       label: `${t('domains.reports.home')} ${mapName}`,
       path: APP_ROUTES.REPORTS.replace(':mapId', mapId),

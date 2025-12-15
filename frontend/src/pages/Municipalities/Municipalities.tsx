@@ -211,9 +211,12 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     setBreadcrumbs(
       getCrumbCfg(
         state.status,
-        BREADCRUMBS.MUNICIPALITIES,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
+        {
+          label: t(BREADCRUMBS.MUNICIPALITIES.label),
+          path: BREADCRUMBS.MUNICIPALITIES.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
       ),
     );
   }, [state.status, setBreadcrumbs, t]);

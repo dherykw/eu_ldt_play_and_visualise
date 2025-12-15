@@ -227,15 +227,18 @@ const Plots = function PlotsComponent(): ReactElement {
     const plotsCrumbs = getCrumbCfg(
       plotState.status,
       {
-        label: BREADCRUMBS.PLOTS.label,
+        label: t(BREADCRUMBS.PLOTS.label),
         path: plotsPathUrl,
       },
-      `${domainKey}.create`,
-      `${domainKey}.edit`,
+      t(`${domainKey}.create`),
+      t(`${domainKey}.edit`),
     );
 
     const fullCrumbs = [
-      BREADCRUMBS.DATALAYERS,
+      {
+        label: t(BREADCRUMBS.DATALAYERS.label),
+        path: BREADCRUMBS.DATALAYERS.path,
+      },
       {
         label: dataLayerName,
         path: BREADCRUMBS.DATALAYERS.path,

@@ -208,9 +208,12 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     setBreadcrumbs(
       getCrumbCfg(
         state.status,
-        BREADCRUMBS.DATASOURCES,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
+        {
+          label: t(BREADCRUMBS.DATASOURCES.label),
+          path: BREADCRUMBS.DATASOURCES.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
       ),
     );
   }, [state.status, setBreadcrumbs, t]);

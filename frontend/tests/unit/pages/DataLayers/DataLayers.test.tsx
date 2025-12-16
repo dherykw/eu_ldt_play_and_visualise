@@ -63,10 +63,23 @@ describe('DataLayers Component', () => {
   }
 
   it('should render without crashing and display the initial page title', async () => {
+    const mockGetAllPromise = Promise.resolve([]);
+    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+
     await act(async () => {
       renderWithRouter(<DataLayers />);
+      await mockGetAllPromise;
     });
-    expect(screen.getByText(BREADCRUMBS.DATALAYERS.label)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            label: BREADCRUMBS.DATALAYERS.label,
+          }),
+        ]),
+      );
+    });
   });
 
   it('should display empty view if no data is returned', async () => {

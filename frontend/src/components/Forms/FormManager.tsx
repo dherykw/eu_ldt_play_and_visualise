@@ -13,6 +13,7 @@ export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   readonly isOpen: boolean;
   readonly onRequestClose: () => void;
   readonly onChange?: (formData: TData) => void;
+  readonly formTitle: string;
 }
 
 export interface FormComponentRenderProps<TData> {
@@ -32,6 +33,7 @@ function FormManager<TData, TInitData = Partial<TData>>({
   isOpen,
   onRequestClose,
   onChange,
+  formTitle,
 }: FormManagerProps<TData, TInitData>): React.ReactElement | null {
   const handleFormSubmit = (formDataFromComponent: TData): void => {
     onSubmit(formDataFromComponent, initialData);
@@ -47,7 +49,7 @@ function FormManager<TData, TInitData = Partial<TData>>({
       onSubmit={handleFormSubmit}
       onCancel={onRequestClose}
       isLoading={isLoading}
-      formTitle=""
+      formTitle={formTitle}
       onChange={onChange}
     />
   );

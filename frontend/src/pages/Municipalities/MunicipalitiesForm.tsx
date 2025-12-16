@@ -13,7 +13,6 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
-import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
@@ -26,6 +25,7 @@ import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { IApiService } from '../../services/api/IApiService';
+import FormHeader from '../../components/Forms/FormHeader';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -45,6 +45,7 @@ interface MunicipalitiesFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: MunicipalitiesFormData) => void;
+  readonly formTitle: string;
 }
 
 function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
@@ -64,6 +65,7 @@ function MunicipalitiesForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: MunicipalitiesFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -184,6 +186,15 @@ function MunicipalitiesForm({
 
   return (
     <Box component="form" data-testid="municipality-form">
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
+      />
+
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
@@ -372,14 +383,6 @@ function MunicipalitiesForm({
           </Box>
         </Box>
       </Accordion>
-
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
     </Box>
   );
 }
@@ -400,6 +403,7 @@ export function MunicipalitiesFormAdapter({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: Readonly<FormComponentRenderProps<MunicipalitiesFormData>>): React.ReactElement {
   return (
     <MunicipalitiesForm
@@ -408,6 +412,7 @@ export function MunicipalitiesFormAdapter({
       onCancel={onCancel}
       isLoading={isLoading}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

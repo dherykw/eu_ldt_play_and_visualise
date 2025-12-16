@@ -20,11 +20,13 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { MunicipalitiesModel as DSModel } from '../../models/municipalities.model';
+import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './MunicipalitiesList';
-import MunMutations from './MunicipalitiesMutations';
-import { MunicipalitiesFormData as DSFormData } from './MunicipalitiesForm';
+import {
+  MunicipalitiesFormAdapter,
+  MunicipalitiesFormData as MUFormData,
+} from './MunicipalitiesForm';
 import {
   crudReducer,
   getInitialState,
@@ -36,11 +38,11 @@ import {
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import type { CrudViewProps } from '../../crud/CrudView';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
-type DSState = CrudState<DSModel, DSFormData>;
-type DSAction = CrudAction<DSModel, DSFormData>;
+type MUState = CrudState<MUModel, MUFormData>;
+type MUAction = CrudAction<MUModel, MUFormData>;
 
 const DOMAIN = 'municipalities';
 const domainKey = `domains.${DOMAIN}`;
@@ -50,9 +52,9 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
 
-  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = {
-    ...getInitialState<DSModel, DSFormData>(CS.LOADING),
+  const localReducer: React.Reducer<MUState, MUAction> = crudReducer;
+  const initialState: MUState = {
+    ...getInitialState<MUModel, MUFormData>(CS.LOADING),
     viewMode: 'list',
     hasKanbanView: false,
   };
@@ -76,7 +78,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<MUModel>(apiService, DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -84,7 +86,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DSFormData, DSModel>(apiService, DOMAIN);
+  } = useMutate<MUFormData, MUModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -93,7 +95,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
 
   useEffect(() => {
-    const act = getListAct<DSModel, DSFormData>(
+    const act = getListAct<MUModel, MUFormData>(
       listHookLoading,
       listHookError,
       listHookData,
@@ -109,7 +111,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<DSModel, DSFormData>(
+      const cmd = getMutCmd<MUModel, MUFormData>(
         state.status,
         state.form,
         state.current,
@@ -125,9 +127,9 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       mutationTriggeredRef.current = true; // Mark mutation as triggered
 
       if (cmd.type === 'create') {
-        await create(cmd.args[0] as DSFormData);
+        await create(cmd.args[0] as MUFormData);
       } else if (cmd.type === 'edit') {
-        await update(cmd.args[0] as string, cmd.args[1] as DSFormData);
+        await update(cmd.args[0] as string, cmd.args[1] as MUFormData);
       } else if (cmd.type === 'delete') {
         await remove(cmd.args[0] as string);
       }
@@ -147,7 +149,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   useEffect(() => {
     if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DSModel, DSFormData>(
+      const out = getMutOut<MUModel, MUFormData>(
         state.status,
         mutateHookLoading,
         mutateHookError,
@@ -200,7 +202,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   useEffect(() => {
     if (shouldReload(state.status)) {
-      const action: DSAction = { type: CAT.LOAD_REQ };
+      const action: MUAction = { type: CAT.LOAD_REQ };
       dispatch(action);
     }
   }, [state.status, dispatch]);
@@ -209,9 +211,12 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     setBreadcrumbs(
       getCrumbCfg(
         state.status,
-        BREADCRUMBS.MUNICIPALITIES,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
+        {
+          label: t(BREADCRUMBS.MUNICIPALITIES.label),
+          path: BREADCRUMBS.MUNICIPALITIES.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
       ),
     );
   }, [state.status, setBreadcrumbs, t]);
@@ -229,27 +234,27 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   };
 
   const handleNewMunicipalities = useCallback((): void => {
-    const action: DSAction = { type: CAT.NEW_FORM_REQ };
+    const action: MUAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleEditMunicipalities = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
+    (record: MUModel): void => {
+      const action: MUAction = { type: CAT.EDIT_FORM_REQ, payload: record };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleSaveMunicipalities = useCallback(
-    (formData: DSFormData): void => {
-      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+    (formData: MUFormData): void => {
+      const formUpdateAction: MUAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current?.id) {
-        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
+        const saveEditAction: MUAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
-        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
+        const saveNewAction: MUAction = { type: CAT.SAVE_NEW_REQ };
         dispatch(saveNewAction);
       }
     },
@@ -257,33 +262,33 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   );
 
   const handleFormChange = useCallback(
-    (formData: DSFormData): void => {
-      const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+    (formData: MUFormData): void => {
+      const action: MUAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
+    const action: MUAction = { type: CAT.FORM_CLOSE, reload: false };
     dispatch(action);
   }, [dispatch]);
 
   const handleRemoveMunicipalities = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    (record: MUModel): void => {
+      const action: MUAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_REQ };
+    const action: MUAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
+    const action: MUAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
 
@@ -308,8 +313,8 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
-    const result: CrudViewProps<DSModel, DSFormData>['pageActions'] = [];
+  const pageActions = useCallback((): CrudViewProps<MUModel, MUFormData>['pageActions'] => {
+    const result: CrudViewProps<MUModel, MUFormData>['pageActions'] = [];
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
     const isStatusListView = state.status === CS.LIST_VIEW;
     const isStatusLoadError = state.status === CS.LOAD_ERROR;
@@ -339,11 +344,11 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     pageTitle = t(`${domainKey}.edit`);
   }
 
-  const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
+  const crudViewProps: CrudViewProps<MUModel, MUFormData> = {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: MunMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+      FormComponent: MunicipalitiesFormAdapter,
     },
     uiFlags,
     pageTitle,
@@ -351,7 +356,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     activeSnackbars,
     listHookError: listHookError as { code?: string; message?: string } | null,
     items: state.items,
-    currentRecord: state.current as DSModel | null,
+    currentRecord: state.current as MUModel | null,
     currentFilters,
     isMutating: state.isMutating,
     activeView: state.viewMode,

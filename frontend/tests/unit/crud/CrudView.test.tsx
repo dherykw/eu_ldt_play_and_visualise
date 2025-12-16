@@ -11,10 +11,8 @@ import CrudView, {
   type CrudViewProps,
   type FiltersProps,
   type ListProps,
-  type MutationsProps,
 } from '../../../src/crud/CrudView';
 
-// Mock PageHeader at the top level
 jest.mock('../../../src/components/Pages/PageHeader', () => {
   interface MockPageHeaderProps {
     title: string;
@@ -109,10 +107,6 @@ const mockListComponent = jest.fn(
     </div>
   ),
 ) as jest.Mock<React.ReactElement, [ListProps<TestModel>]>;
-const mockMutationsComponent = jest.fn((): React.ReactElement => {
-  const element = <div data-testid="mock-mutations" />;
-  return element;
-}) as React.ComponentType<MutationsProps<TestModel, TestFormData>>;
 const mockKanbanViewComponent = jest.fn((): React.ReactElement => {
   const element = <div data-testid="mock-kanban-view" />;
   return element;
@@ -125,7 +119,6 @@ const getMockProps = (
     components: {
       Filters: mockFiltersComponent,
       List: mockListComponent,
-      Mutations: mockMutationsComponent,
       kanbanViewComponent: mockKanbanViewComponent,
     },
     uiFlags: {
@@ -184,28 +177,66 @@ const getMockProps = (
   return mergedProps as CrudViewProps<TestModel, TestFormData>;
 };
 
+const renderCrudView = (props: CrudViewProps<TestModel, TestFormData>) => {
+  return render(
+    <CrudView
+      components={props.components}
+      uiFlags={props.uiFlags}
+      pageTitle={props.pageTitle}
+      pageActions={props.pageActions}
+      activeSnackbars={props.activeSnackbars}
+      listHookError={props.listHookError}
+      items={props.items}
+      currentRecord={props.currentRecord}
+      currentFilters={props.currentFilters}
+      isMutating={props.isMutating}
+      handlers={props.handlers}
+      text={props.text}
+      t={props.t}
+      activeView={props.activeView}
+    />,
+  );
+};
+
+const rerenderCrudView = (
+  rerender: (ui: React.ReactElement) => void,
+  props: CrudViewProps<TestModel, TestFormData>,
+) => {
+  rerender(
+    <CrudView
+      components={props.components}
+      uiFlags={props.uiFlags}
+      pageTitle={props.pageTitle}
+      pageActions={props.pageActions}
+      activeSnackbars={props.activeSnackbars}
+      listHookError={props.listHookError}
+      items={props.items}
+      currentRecord={props.currentRecord}
+      currentFilters={props.currentFilters}
+      isMutating={props.isMutating}
+      handlers={props.handlers}
+      text={props.text}
+      t={props.t}
+      activeView={props.activeView}
+    />,
+  );
+};
+
+const createMockListWithCustomAction = (items: TestModel[]) => {
+  return ({ actions }: ListProps<TestModel>) => (
+    <div data-testid="mock-list">
+      <button type="button" onClick={() => actions?.onCustomAction?.(items[0])}>
+        Custom Action
+      </button>
+    </div>
+  );
+};
+
 describe('CrudView', () => {
   it('should render the main structure correctly', () => {
-    const props = getMockProps();
+    const props = getMockProps({ uiFlags: { showList: true } });
 
-    render(
-      <CrudView
-        components={props.components}
-        uiFlags={props.uiFlags}
-        pageTitle={props.pageTitle}
-        pageActions={props.pageActions}
-        activeSnackbars={props.activeSnackbars}
-        listHookError={props.listHookError}
-        items={props.items}
-        currentRecord={props.currentRecord}
-        currentFilters={props.currentFilters}
-        isMutating={props.isMutating}
-        handlers={props.handlers}
-        text={props.text}
-        t={props.t}
-        activeView={props.activeView}
-      />,
-    );
+    renderCrudView(props);
 
     expect(screen.getByTestId('test-domain-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
@@ -216,47 +247,13 @@ describe('CrudView', () => {
   describe('Conditional Rendering based on uiFlags', () => {
     it('should render Filters when uiFlags.showFilters is true', () => {
       const props = getMockProps({ uiFlags: { showFilters: true } });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-filters')).toBeInTheDocument();
     });
 
     it('should render List when uiFlags.showList is true', () => {
       const props = getMockProps({ uiFlags: { showList: true } });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-list')).toBeInTheDocument();
     });
 
@@ -264,24 +261,7 @@ describe('CrudView', () => {
       const props = getMockProps({
         activeSnackbars: [{ id: '1', message: 'Test Snackbar', severity: 'success' }],
       });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-pv-snackbar')).toBeInTheDocument();
       expect(screen.getByText('Test Snackbar')).toBeInTheDocument();
     });
@@ -291,94 +271,38 @@ describe('CrudView', () => {
         uiFlags: { showLoadError: true },
         listHookError: { code: '404', message: 'Not Found' },
       });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByText('Error: 404 - Not Found')).toBeInTheDocument();
     });
 
     it('should render EmptyState when uiFlags.showEmpty is true', () => {
       const props = getMockProps({ uiFlags: { showEmpty: true } });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
       expect(screen.getByText('domains.test-domain.no_data')).toBeInTheDocument();
     });
 
-    it('should render Mutations when uiFlags.showForm is true', () => {
-      const props = getMockProps({ uiFlags: { showForm: true } });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
-      expect(screen.getByTestId('mock-mutations')).toBeInTheDocument();
+    it('should render PageHeader when uiFlags.showEmpty is true (no records)', () => {
+      const props = getMockProps({ uiFlags: { showEmpty: true } });
+      renderCrudView(props);
+      expect(screen.getByTestId('mock-page-header')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: props.pageTitle })).toBeInTheDocument();
+    });
+
+    it('should render FormManager when uiFlags.showForm is true and FormComponent is provided', () => {
+      const mockFormComponent = jest.fn(() => <div data-testid="mock-form" />);
+      const props = getMockProps({
+        uiFlags: { showForm: true },
+        components: { FormComponent: mockFormComponent },
+      });
+      renderCrudView(props);
+      expect(screen.getByTestId('mock-form')).toBeInTheDocument();
+      expect(mockFormComponent).toHaveBeenCalled();
     });
 
     it('should render PVConfirmDelete when uiFlags.showDeleteConfirm is true', () => {
       const props = getMockProps({ uiFlags: { showDeleteConfirm: true } });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-pv-confirm-delete')).toBeInTheDocument();
       expect(screen.getByText('delete.title')).toBeInTheDocument();
     });
@@ -388,24 +312,7 @@ describe('CrudView', () => {
         uiFlags: { showKanbanView: true, showList: false },
         components: { kanbanViewComponent: jest.fn(() => <div data-testid="mock-kanban-view" />) },
       });
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
       expect(screen.getByTestId('mock-kanban-view')).toBeInTheDocument();
       expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
     });
@@ -418,24 +325,7 @@ describe('CrudView', () => {
         activeView: 'list',
       });
 
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
 
       expect(screen.getByRole('button', { name: /toggle view/i })).toBeInTheDocument();
       expect(screen.getByText('list')).toBeInTheDocument();
@@ -451,24 +341,7 @@ describe('CrudView', () => {
         activeView: 'kanban',
       });
 
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
 
       expect(screen.getByRole('button', { name: /toggle view/i })).toBeInTheDocument();
       expect(screen.getByText('kanban')).toBeInTheDocument();
@@ -484,24 +357,7 @@ describe('CrudView', () => {
         activeView: 'list',
       });
 
-      render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      renderCrudView(props);
 
       expect(screen.queryByRole('button', { name: /toggle view/i })).not.toBeInTheDocument();
       expect(handleToggleView).not.toHaveBeenCalled();
@@ -510,93 +366,25 @@ describe('CrudView', () => {
     it('should only render one view (List or Kanban) at a time based on uiFlags', () => {
       // Case 1: showList is true, showKanbanView is false
       let props = getMockProps({ uiFlags: { showList: true, showKanbanView: false } });
-      const { rerender } = render(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      const { rerender } = renderCrudView(props);
       expect(screen.getByTestId('mock-list')).toBeInTheDocument();
       expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
 
       // Case 2: showKanbanView is true, showList is false
       props = getMockProps({ uiFlags: { showList: false, showKanbanView: true } });
-      rerender(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      rerenderCrudView(rerender, props);
       expect(screen.getByTestId('mock-kanban-view')).toBeInTheDocument();
       expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
 
       // Case 3: Both showList and showKanbanView are false
       props = getMockProps({ uiFlags: { showList: false, showKanbanView: false } });
-      rerender(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      rerenderCrudView(rerender, props);
       expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
       expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
 
       // Case 4: Both showList and showKanbanView are true (showList takes precedence)
       props = getMockProps({ uiFlags: { showList: true, showKanbanView: true } });
-      rerender(
-        <CrudView
-          components={props.components}
-          uiFlags={props.uiFlags}
-          pageTitle={props.pageTitle}
-          pageActions={props.pageActions}
-          activeSnackbars={props.activeSnackbars}
-          listHookError={props.listHookError}
-          items={props.items}
-          currentRecord={props.currentRecord}
-          currentFilters={props.currentFilters}
-          isMutating={props.isMutating}
-          handlers={props.handlers}
-          text={props.text}
-          t={props.t}
-          activeView={props.activeView}
-        />,
-      );
+      rerenderCrudView(rerender, props);
       expect(screen.getByTestId('mock-list')).toBeInTheDocument();
       expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
     });
@@ -605,28 +393,11 @@ describe('CrudView', () => {
       it('should render the filter toggle button when components.Filters is provided and onToggleFilters handler exists', () => {
         const handleToggleFilters = jest.fn();
         const props = getMockProps({
-          components: { Filters: mockFiltersComponent },
+          uiFlags: { showList: true },
           handlers: { onToggleFilters: handleToggleFilters },
         });
 
-        render(
-          <CrudView
-            components={props.components}
-            uiFlags={props.uiFlags}
-            pageTitle={props.pageTitle}
-            pageActions={props.pageActions}
-            activeSnackbars={props.activeSnackbars}
-            listHookError={props.listHookError}
-            items={props.items}
-            currentRecord={props.currentRecord}
-            currentFilters={props.currentFilters}
-            isMutating={props.isMutating}
-            handlers={props.handlers}
-            text={props.text}
-            t={props.t}
-            activeView={props.activeView}
-          />,
-        );
+        renderCrudView(props);
 
         const toggleButton = screen.getByRole('button', { name: /toggle filters/i });
         expect(toggleButton).toBeInTheDocument();
@@ -636,28 +407,10 @@ describe('CrudView', () => {
 
       it('should NOT render the filter toggle button when onToggleFilters handler is NOT provided', () => {
         const props = getMockProps({
-          components: { Filters: mockFiltersComponent },
-          handlers: { onToggleFilters: undefined }, // onToggleFilters handler is not provided
+          handlers: { onToggleFilters: undefined },
         });
 
-        render(
-          <CrudView
-            components={props.components}
-            uiFlags={props.uiFlags}
-            pageTitle={props.pageTitle}
-            pageActions={props.pageActions}
-            activeSnackbars={props.activeSnackbars}
-            listHookError={props.listHookError}
-            items={props.items}
-            currentRecord={props.currentRecord}
-            currentFilters={props.currentFilters}
-            isMutating={props.isMutating}
-            handlers={props.handlers}
-            text={props.text}
-            t={props.t}
-            activeView={props.activeView}
-          />,
-        );
+        renderCrudView(props);
 
         expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
       });
@@ -676,33 +429,10 @@ describe('CrudView', () => {
           items: [{ id: 1, name: 'Item 1' }],
         });
 
-        // Mock the List component to render a button for the custom action
-        mockListComponent.mockImplementationOnce(({ actions }: ListProps<TestModel>) => (
-          <div data-testid="mock-list">
-            <button type="button" onClick={() => actions?.onCustomAction?.(props.items[0])}>
-              Custom Action
-            </button>
-          </div>
-        ));
+        const mockListWithCustomAction = createMockListWithCustomAction(props.items);
+        mockListComponent.mockImplementationOnce(mockListWithCustomAction);
 
-        render(
-          <CrudView
-            components={props.components}
-            uiFlags={props.uiFlags}
-            pageTitle={props.pageTitle}
-            pageActions={props.pageActions}
-            activeSnackbars={props.activeSnackbars}
-            listHookError={props.listHookError}
-            items={props.items}
-            currentRecord={props.currentRecord}
-            currentFilters={props.currentFilters}
-            isMutating={props.isMutating}
-            handlers={props.handlers}
-            text={props.text}
-            t={props.t}
-            activeView={props.activeView}
-          />,
-        );
+        renderCrudView(props);
 
         const customActionButton = screen.getByRole('button', { name: /custom action/i });
         expect(customActionButton).toBeInTheDocument();

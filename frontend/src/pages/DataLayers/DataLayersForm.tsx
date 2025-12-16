@@ -13,7 +13,7 @@ import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
-import FormButtons from '../../components/Forms/FormButtons';
+import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
@@ -33,6 +33,7 @@ interface DataLayersFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: DataLayersFormData) => void;
+  readonly formTitle: string;
 }
 
 function generateSecureApiKey(): string {
@@ -49,6 +50,7 @@ function DataLayersForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: DataLayersFormProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.dataLayers';
@@ -161,6 +163,15 @@ function DataLayersForm({
 
   return (
     <Box component="form" data-testid="data-layer-form">
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
+      />
+
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
@@ -300,14 +311,6 @@ function DataLayersForm({
           </Box>
         </Accordion>
       )}
-
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
     </Box>
   );
 }
@@ -332,6 +335,7 @@ export function DataLayersFormAdapter({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: Readonly<FormComponentRenderProps<DataLayersFormData>>): React.ReactElement {
   return (
     <DataLayersForm
@@ -340,6 +344,7 @@ export function DataLayersFormAdapter({
       onCancel={onCancel}
       isLoading={isLoading}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

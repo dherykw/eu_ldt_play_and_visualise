@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -41,39 +42,6 @@ jest.mock('../../../../src/pages/Report/ReportsList', () => ({
             </button>
           </div>
         ))}
-      </div>
-    );
-  },
-}));
-
-jest.mock('../../../../src/pages/Report/ReportsMutations', () => ({
-  __esModule: true,
-  default: function MockReportsMutations({
-    onClosePanel,
-    onSave,
-    onFormChange,
-  }: {
-    onClosePanel: () => void;
-    onSave?: (formData: unknown) => void;
-    onFormChange?: (formData: unknown) => void;
-  }) {
-    return (
-      <div data-testid="mock-reports-mutations">
-        <button type="button" onClick={onClosePanel} aria-label="close-mutation-panel">
-          Close
-        </button>
-        <button
-          type="button"
-          onClick={() => onSave?.({ name: 'Test Report' })}
-          aria-label="save-report"
-        >
-          Save
-        </button>
-        <input
-          type="text"
-          onChange={(e) => onFormChange?.({ name: e.target.value })}
-          aria-label="report-name-input"
-        />
       </div>
     );
   },
@@ -285,57 +253,6 @@ describe('Reports component', () => {
     expect(mockHandlers.onRemove).toHaveBeenCalledWith(testReports[0]);
   });
 
-  it('should render FORM_NEW state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.FORM_NEW),
-        items: [],
-        status: CS.FORM_NEW,
-        isLoadingList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('mock-reports-mutations')).toBeInTheDocument();
-    });
-  });
-
-  it('should render FORM_EDIT state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.FORM_EDIT),
-        items: testReports,
-        current: testReports[0],
-        status: CS.FORM_EDIT,
-        isLoadingList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('mock-reports-mutations')).toBeInTheDocument();
-    });
-  });
-
   it('should handle toggle filters', async () => {
     (useReportsCrud as jest.Mock).mockReturnValueOnce({
       state: {
@@ -517,35 +434,7 @@ describe('Reports component', () => {
     expect(mockHandlers.onCancelRemove).toHaveBeenCalled();
   });
 
-  it('should handle close mutation panel', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.FORM_NEW),
-        items: [],
-        status: CS.FORM_NEW,
-        isLoadingList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      const closeButton = screen.getByRole('button', { name: 'close-mutation-panel' });
-      fireEvent.click(closeButton);
-    });
-
-    expect(mockHandlers.onClosePanel).toHaveBeenCalled();
-  });
-
-  it('should disable create button during LOADING state', () => {
+  it('should disable create button during LOADING state', async () => {
     (useReportsCrud as jest.Mock).mockReturnValue({
       state: {
         ...getInitialState(CS.LOADING),
@@ -565,8 +454,7 @@ describe('Reports component', () => {
 
     renderWithContext(<Reports />);
 
-    const createButtons = screen.getAllByRole('button', { name: 'domains.reports.create' });
-    expect(createButtons.every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+    expect(screen.queryByRole('button', { name: 'domains.reports.create' })).toBeNull();
   });
 
   it('should handle map loading error', async () => {

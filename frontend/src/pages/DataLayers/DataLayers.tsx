@@ -30,18 +30,18 @@ import {
   CRUD_STATE as CS,
   getInitialState,
 } from '../../crud/crudReducer';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { DataLayersFormData, DataLayerModel as DSModel } from '../../models/dataLayers.model';
+import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
 import DataList from './DataLayersList';
-import MunMutations from './DataLayersMutations';
+import { DataLayersFormAdapter } from './DataLayersForm';
 
-type DSState = CrudState<DSModel, DataLayersFormData>;
-type DSAction = CrudAction<DSModel, DataLayersFormData>;
+type DLState = CrudState<DLModel, DataLayersFormData>;
+type DLAction = CrudAction<DLModel, DataLayersFormData>;
 
 const DOMAIN = 'dataLayers';
 const domainKey = `domains.${DOMAIN}`;
@@ -52,9 +52,9 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   const apiService = useApiService();
   const navigate = useNavigate();
 
-  const localReducer: React.Reducer<DSState, DSAction> = crudReducer;
-  const initialState: DSState = {
-    ...getInitialState<DSModel, DataLayersFormData>(CS.LOADING),
+  const localReducer: React.Reducer<DLState, DLAction> = crudReducer;
+  const initialState: DLState = {
+    ...getInitialState<DLModel, DataLayersFormData>(CS.LOADING),
     viewMode: 'list',
     hasKanbanView: false,
   };
@@ -78,7 +78,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<DLModel>(apiService, DOMAIN, { filters: currentFilters });
 
   const {
     create,
@@ -86,7 +86,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     remove,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<DataLayersFormData, DSModel>(apiService, DOMAIN);
+  } = useMutate<DataLayersFormData, DLModel>(apiService, DOMAIN);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -95,7 +95,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
 
   useEffect(() => {
-    const act = getListAct<DSModel, DataLayersFormData>(
+    const act = getListAct<DLModel, DataLayersFormData>(
       listHookLoading,
       listHookError,
       listHookData,
@@ -111,7 +111,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<DSModel, DataLayersFormData>(
+      const cmd = getMutCmd<DLModel, DataLayersFormData>(
         state.status,
         state.form,
         state.current,
@@ -149,7 +149,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   useEffect(() => {
     if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DSModel, DataLayersFormData>(
+      const out = getMutOut<DLModel, DataLayersFormData>(
         state.status,
         mutateHookLoading,
         mutateHookError,
@@ -202,14 +202,22 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   useEffect(() => {
     if (shouldReload(state.status)) {
-      const action: DSAction = { type: CAT.LOAD_REQ };
+      const action: DLAction = { type: CAT.LOAD_REQ };
       dispatch(action);
     }
   }, [state.status, dispatch]);
 
   useEffect(() => {
     setBreadcrumbs(
-      getCrumbCfg(state.status, BREADCRUMBS.DATALAYERS, `${domainKey}.create`, `${domainKey}.edit`),
+      getCrumbCfg(
+        state.status,
+        {
+          label: t(BREADCRUMBS.DATALAYERS.label),
+          path: BREADCRUMBS.DATALAYERS.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
+      ),
     );
   }, [state.status, setBreadcrumbs, t]);
 
@@ -226,20 +234,20 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   };
 
   const handleNewDataLayers = useCallback((): void => {
-    const action: DSAction = { type: CAT.NEW_FORM_REQ };
+    const action: DLAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleEditDataLayers = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
+    (record: DLModel): void => {
+      const action: DLAction = { type: CAT.EDIT_FORM_REQ, payload: record };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handlePlotsDataLayers = useCallback(
-    (record: DSModel): void => {
+    (record: DLModel): void => {
       navigate(`/dataLayers/${record.id}/plots`, { state: { dataLayerName: record.name } });
     },
     [navigate],
@@ -247,13 +255,13 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const handleSaveDataLayers = useCallback(
     (formData: DataLayersFormData): void => {
-      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+      const formUpdateAction: DLAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current?.id) {
-        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
+        const saveEditAction: DLAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
-        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
+        const saveNewAction: DLAction = { type: CAT.SAVE_NEW_REQ };
         dispatch(saveNewAction);
       }
     },
@@ -262,32 +270,32 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const handleFormChange = useCallback(
     (formData: DataLayersFormData): void => {
-      const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
+      const action: DLAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
+    const action: DLAction = { type: CAT.FORM_CLOSE, reload: false };
     dispatch(action);
   }, [dispatch]);
 
   const handleRemoveDataLayers = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    (record: DLModel): void => {
+      const action: DLAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
       dispatch(action);
     },
     [dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_REQ };
+    const action: DLAction = { type: CAT.DELETE_REQ };
     dispatch(action);
   }, [dispatch]);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
+    const action: DLAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, [dispatch]);
 
@@ -312,8 +320,8 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, DataLayersFormData>['pageActions'] => {
-    const result: CrudViewProps<DSModel, DataLayersFormData>['pageActions'] = [];
+  const pageActions = useCallback((): CrudViewProps<DLModel, DataLayersFormData>['pageActions'] => {
+    const result: CrudViewProps<DLModel, DataLayersFormData>['pageActions'] = [];
     const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
     const isStatusListView = state.status === CS.LIST_VIEW;
     const isStatusLoadError = state.status === CS.LOAD_ERROR;
@@ -343,11 +351,11 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     pageTitle = t(`${domainKey}.edit`);
   }
 
-  const crudViewProps: CrudViewProps<DSModel, DataLayersFormData> = {
+  const crudViewProps: CrudViewProps<DLModel, DataLayersFormData> = {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: MunMutations as React.ComponentType<MutationsProps<DSModel, DataLayersFormData>>,
+      FormComponent: DataLayersFormAdapter,
     },
     uiFlags,
     pageTitle,
@@ -355,7 +363,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     activeSnackbars,
     listHookError: listHookError as { code?: string; message?: string } | null,
     items: state.items,
-    currentRecord: state.current as DSModel | null,
+    currentRecord: state.current as DLModel | null,
     currentFilters,
     isMutating: state.isMutating,
     activeView: state.viewMode,

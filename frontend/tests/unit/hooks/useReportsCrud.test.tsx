@@ -6,6 +6,7 @@
  */
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import useReportsCrud from '../../../src/hooks/useReportsCrud';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import useList from '../../../src/hooks/useList';
@@ -41,9 +42,11 @@ describe('useReportsCrud', () => {
   const mockRemove = jest.fn();
 
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <ApiServiceContext.Provider value={mockApiService as never}>
-      {children}
-    </ApiServiceContext.Provider>
+    <MemoryRouter>
+      <ApiServiceContext.Provider value={mockApiService as never}>
+        {children}
+      </ApiServiceContext.Provider>
+    </MemoryRouter>
   );
 
   beforeEach(() => {

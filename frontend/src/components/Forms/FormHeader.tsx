@@ -23,30 +23,33 @@ function FormHeader({
   onValidate,
 }: FormHeaderProps): React.ReactElement {
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingTop: '24px',
-        paddingBottom: '16px',
-        paddingLeft: '24px',
-        paddingRight: '24px',
-      }}
-      data-testid="form-header"
-    >
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
-        {formTitle}
-      </Typography>
-      <FormButtons
-        onCancel={onCancel}
-        onSave={onSave}
-        isLoading={isLoading}
-        isSubmitDisabled={isSubmitDisabled}
-        isReadOnly={isReadOnly}
-        onShowCancel={onShowCancel}
-        onValidate={onValidate}
-      />
+    <Box data-testid="form-header">
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingTop: '24px',
+          paddingBottom: '16px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
+          margin: '0 -24px',
+        }}
+      >
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+          {formTitle}
+        </Typography>
+        <FormButtons
+          onCancel={onCancel}
+          onSave={onSave}
+          isLoading={isLoading}
+          isSubmitDisabled={isSubmitDisabled}
+          isReadOnly={isReadOnly}
+          onShowCancel={onShowCancel}
+          onValidate={onValidate}
+        />
+      </Box>
+      <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
     </Box>
   );
 }

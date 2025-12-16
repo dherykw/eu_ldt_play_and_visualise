@@ -241,7 +241,7 @@ export default function MapSummaryContent({
     },
     {
       field: 'dataLayerName',
-      headerName: translation('maps.datalayers'),
+      headerName: translation('domains.maps.summary.datalayer'),
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
@@ -326,7 +326,7 @@ export default function MapSummaryContent({
     },
     {
       field: 'dataLayerName',
-      headerName: translation('maps.datalayers'),
+      headerName: translation('domains.maps.summary.datalayer'),
       flex: 0.8,
       sortable: true,
       disableColumnMenu: true,

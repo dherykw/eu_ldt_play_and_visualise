@@ -37,7 +37,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
         <PVSelect
           name={categoriesFieldName}
           control={control}
-          label={t(`${translationPrefix}.fields.categories`)}
+          label={t(`${translationPrefix}.fields.categories`) + ' *'}
           options={propertyOptions}
           rules={{ required: t('common.required_field') }}
           textFieldProps={{
@@ -51,7 +51,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
         <PVSelect
           name={valuesFieldName}
           control={control}
-          label={t(`${translationPrefix}.fields.values`)}
+          label={t(`${translationPrefix}.fields.values`) + ' *'}
           options={propertyOptions}
           multiple
           maxChips={1}

@@ -220,7 +220,8 @@ function PlotsForm({
                   <PVTextField
                     name="name"
                     control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                    label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+                    placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
                     validateSpecialCharacters
                     rules={{
                       required: t('common.required_field'),
@@ -239,7 +240,7 @@ function PlotsForm({
                   <PVSelect
                     name="associationType"
                     control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`)}
+                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`) + ' *'}
                     options={[
                       {
                         label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`),
@@ -279,7 +280,7 @@ function PlotsForm({
                     <PVSelect
                       name="plotType"
                       control={control as Control<PlotsFormData>}
-                      label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
+                      label={t(`${TRANSLATION_PREFIX}.fields.plotType`) + ' *'}
                       options={plotTypeOptions}
                       rules={{ required: t('common.required_field') }}
                       textFieldProps={{
@@ -295,7 +296,8 @@ function PlotsForm({
                         <PVTextField
                           name="configuration.xAxisTitle"
                           control={control as Control<PlotsFormData>}
-                          label={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)}
+                          label={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`) + ' *'}
+                          placeholder={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)}
                           rules={{
                             required: t('common.required_field'),
                           }}
@@ -308,7 +310,8 @@ function PlotsForm({
                         <PVTextField
                           name="configuration.yAxisTitle"
                           control={control as Control<PlotsFormData>}
-                          label={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)}
+                          label={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`) + ' *'}
+                          placeholder={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)}
                           rules={{
                             required: t('common.required_field'),
                           }}

@@ -68,7 +68,8 @@ function MapsFormMap({
             <PVTextField
               name="name"
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
@@ -91,7 +92,8 @@ function MapsFormMap({
             <PVTextField
               name="description"
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.description`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.description`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.description`)}
               rules={{
                 required: t('common.required_field'),
                 maxLength: {
@@ -114,7 +116,7 @@ function MapsFormMap({
             <PVSelect
               name="scope"
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.scope`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.scope`) + ' *'}
               options={[
                 { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`), value: 'PUBLIC' },
                 {

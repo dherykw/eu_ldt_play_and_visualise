@@ -188,7 +188,8 @@ function DataLayersForm({
             <PVTextField
               name="name"
               control={control as Control<DataLayersFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
@@ -214,7 +215,7 @@ function DataLayersForm({
             <PVSelect
               name="type"
               control={control as Control<DataLayersFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.type`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.type`) + ' *'}
               options={[
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`), value: 'BASE' },
                 { label: t(`${TRANSLATION_PREFIX}.dataLayerTypes.STATIC`), value: 'STATIC' },
@@ -239,10 +240,10 @@ function DataLayersForm({
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.dataSource`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.dataSource`) + ' *'}
+            placeholder={t(`${TRANSLATION_PREFIX}.fields.dataSource`)}
             DOMAIN="dataSources"
             width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSource`)}
             rules={{
               required: t('common.required_field'),
             }}
@@ -268,7 +269,8 @@ function DataLayersForm({
                 <PVTextField
                   name="configuration.scheduled_interval"
                   control={control as Control<DataLayersFormData>}
-                  label={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`)}
+                  label={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`) + ' *'}
+                  placeholder={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`)}
                   type="number"
                   rules={{
                     required: t('common.required_field'),

@@ -20,9 +20,11 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
   },
 }));
 
+// Mock useWatch from react-hook-form
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
+  useWatch: jest.fn(),
 }));
 
 describe('MapsFormGeneral', () => {
@@ -33,8 +35,9 @@ describe('MapsFormGeneral', () => {
     setError: jest.fn(),
     clearErrors: jest.fn(),
     setValue: jest.fn(),
-    getValues: jest.fn(),
+    getValues: jest.fn(() => ({ name: 'Test Map' })),
     trigger: jest.fn(),
+    _getWatch: jest.fn(() => 'Test Map'),
     formState: {
       isDirty: false,
       isValidating: false,
@@ -48,6 +51,11 @@ describe('MapsFormGeneral', () => {
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
+    const { useWatch } = jest.requireMock('react-hook-form');
+    useWatch.mockReturnValue('Test Map');
+
     (useForm as jest.Mock).mockReturnValue({
       control: mockControl,
       formState: mockControl.formState,

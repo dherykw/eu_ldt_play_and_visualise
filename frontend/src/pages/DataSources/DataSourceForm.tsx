@@ -197,7 +197,8 @@ function DataSourceForm({
           <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
-            label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
+            label={t(`${DATA_SOURCES_PREFIX}.fields.name`) + ' *'}
+            placeholder={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -238,7 +239,7 @@ function DataSourceForm({
             <PVSelect
               name="sourceConfiguration.type"
               control={control}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`) + ' *'}
               options={SOURCE_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
@@ -252,7 +253,8 @@ function DataSourceForm({
             <PVTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`) + ' *'}
+              placeholder={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
               rules={{
                 required: t('common.required_field'),
                 pattern: {
@@ -290,7 +292,7 @@ function DataSourceForm({
             <PVSelect
               name="securityConfiguration.type"
               control={control}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.type`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.type`) + ' *'}
               options={SECURITY_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{

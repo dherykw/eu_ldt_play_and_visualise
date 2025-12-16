@@ -16,9 +16,9 @@ import '../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
-import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
@@ -213,7 +213,8 @@ function MunicipalitiesForm({
           <PVTextField
             name="name"
             control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+            placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -237,7 +238,8 @@ function MunicipalitiesForm({
           <PVTextField
             name="region"
             control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.region`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.region`) + ' *'}
+            placeholder={t(`${TRANSLATION_PREFIX}.fields.region`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -282,7 +284,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.minLatitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -306,7 +309,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.maxLatitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -332,7 +336,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.minLongitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -356,7 +361,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.maxLongitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),

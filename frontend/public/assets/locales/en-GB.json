@@ -9,7 +9,7 @@
     "reports": "Reports"
   },
   "maps": {
-    "datalayers": "Data Layers",
+    "datalayers": "Data Layer",
     "maps_visualisation": "Map visualisation",
     "plots": "Plots",
     "municipalities": "Municipalities",
@@ -155,7 +155,7 @@
         "name": "Name",
         "owner": "Owner",
         "dataSource": "Data Source",
-        "type": "Data Layer Type",
+        "type": "Type",
         "configuration": "Configuration",
         "scheduledInterval": "Scheduled Interval (minutes)"
       },
@@ -296,7 +296,7 @@
         "zoom": "Zoom to layer"
       },
       "mapDetails": {
-        "title": "Element Details",
+        "title": "Map elements",
         "key": "Property",
         "value": "Value"
       },
@@ -462,7 +462,7 @@
       "fields": {
         "name": "Name",
         "associationType": "Association Type",
-        "plotType": "Plot Type",
+        "plotType": "Type",
         "configuration": "Configuration",
         "barStyle": "Bar style",
         "vertical": "Vertical",

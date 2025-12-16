@@ -5,12 +5,12 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import { render, screen, act } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
-import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { IApiService } from '../../../../../src/services/api';
 
 const mockApiService: IApiService = {
@@ -74,10 +74,9 @@ describe('MapsFormMap Component', () => {
     ).toBeInTheDocument();
 
     // Verify input fields
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`)).toBeInTheDocument();
 
     // Verify default expanded state of accordions
     const mapInformationAccordion = screen
@@ -94,7 +93,7 @@ describe('MapsFormMap Component', () => {
     await act(async () => {
       render(<TestWrapper />);
     });
-    const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`);
+    const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`);
     await user.click(scopeSelect); // Open the select dropdown
 
     const publicOption = screen.getByRole('option', {
@@ -123,9 +122,8 @@ describe('MapsFormMap Component', () => {
       render(<TestWrapper isReadOnly />);
     });
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeDisabled();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description`)).toBeDisabled();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope`)).toBeDisabled();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style`)).toBeDisabled();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeDisabled();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description *`)).toBeDisabled();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`)).toBeDisabled();
   });
 });

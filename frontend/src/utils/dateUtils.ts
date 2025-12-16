@@ -12,7 +12,8 @@ dayjs.extend(utc);
 export function formatDateTime(date: string | Date | null | undefined): string {
   if (!date) return '-';
   try {
-    return dayjs.utc(date).local().format('DD/MM/YYYY  HH:mm:ss');
+    const formatted = dayjs.utc(date).local().format('DD/MM/YYYY  HH:mm:ss');
+    return formatted === 'Invalid Date' ? '-' : formatted;
   } catch {
     return '-';
   }
@@ -21,7 +22,8 @@ export function formatDateTime(date: string | Date | null | undefined): string {
 export function formatDate(date: string | Date | null | undefined): string {
   if (!date) return '-';
   try {
-    return dayjs(date).format('DD/MM/YYYY');
+    const formatted = dayjs(date).format('DD/MM/YYYY');
+    return formatted === 'Invalid Date' ? '-' : formatted;
   } catch {
     return '-';
   }

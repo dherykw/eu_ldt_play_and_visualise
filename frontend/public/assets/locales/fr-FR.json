@@ -155,7 +155,7 @@
         "name": "Nom",
         "owner": "Propriétaire",
         "dataSource": "Source de données",
-        "type": "Type de couche de données",
+        "type": "Type",
         "configuration": "Configuration",
         "scheduledInterval": "Intervalle programmé (minutes)"
       },
@@ -296,7 +296,7 @@
         "zoom": "Zoom sur le calque"
       },
       "mapDetails": {
-        "title": "Détails de l'Élément",
+        "title": "Éléments de la carte",
         "key": "Propriété",
         "value": "Valeur"
       },
@@ -462,7 +462,7 @@
       "fields": {
         "name": "Nom",
         "associationType": "Type d'Association",
-        "plotType": "Type de Graphique",
+        "plotType": "Type",
         "configuration": "Configuration",
         "barStyle": "Style de Barres",
         "vertical": "Vertical",

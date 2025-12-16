@@ -27,7 +27,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.frequencyType"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.histogramType`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.histogramType`) + ' *'}
             options={[
               {
                 label: t(`${TRANSLATION_PREFIX}.selectValues.absoluteFrequency`),
@@ -51,7 +51,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.histogramStyle"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.histogramStyle`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.histogramStyle`) + ' *'}
             options={[
               {
                 label: t(`${TRANSLATION_PREFIX}.fields.vertical`),
@@ -77,7 +77,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.values"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.values`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.values`) + ' *'}
             options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{

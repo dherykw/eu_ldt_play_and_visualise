@@ -42,7 +42,7 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
         },
       };
 
-      return [...defaultActions, plotsAction];
+      return [defaultActions[0], plotsAction, defaultActions[1]];
     },
     [t, actions],
   );

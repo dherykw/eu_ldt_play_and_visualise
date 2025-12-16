@@ -26,7 +26,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.categories"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.categories`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.categories`) + ' *'}
             options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
@@ -40,7 +40,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.values"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.values`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.values`) + ' *'}
             options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{

@@ -155,7 +155,7 @@
         "name": "Nombre",
         "owner": "Propietario",
         "dataSource": "Fuente de Datos",
-        "type": "Tipo de Capa de Datos",
+        "type": "Tipo",
         "configuration": "Configuración",
         "scheduledInterval": "Intervalo Programado (minutos)"
       },
@@ -296,7 +296,7 @@
         "zoom": "Acercar a la capa"
       },
       "mapDetails": {
-        "title": "Detalles del Elemento",
+        "title": "Elementos del mapa",
         "key": "Propiedad",
         "value": "Valor"
       },
@@ -462,7 +462,7 @@
       "fields": {
         "name": "Nombre",
         "associationType": "Tipo de Asociación",
-        "plotType": "Tipo de Gráfico",
+        "plotType": "Tipo",
         "configuration": "Configuración",
         "barStyle": "Estilo de Barra",
         "vertical": "Vertical",

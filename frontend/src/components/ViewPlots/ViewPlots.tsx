@@ -5,7 +5,7 @@
  *   Luis Aviles
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import IosShareIcon from '@mui/icons-material/IosShare';
 import { Accordion, AccordionSummary, Box, CircularProgress, IconButton } from '@mui/material';
 import Typography from '@mui/material/Typography';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
+import theme from '../../theme/theme';
 import { fetchAllPlotsData, PlotData } from '../../utils/fetchPlotsData';
 import ExportPlots from '../ExportPlots/ExportPlots';
 
@@ -129,7 +130,7 @@ function ViewPlots({ plots }: ViewPlotsProps) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {visiblePlots.map((plot) => {
         const plotData = plotsData.get(plot.id);
 
@@ -160,10 +161,30 @@ function ViewPlots({ plots }: ViewPlotsProps) {
           <Accordion
             key={plot.id}
             className="accordion-style"
-            sx={{ backgroundColor: '#F0F2F5 !important' }}
+            sx={{
+              backgroundColor: '#F0F2F5 !important',
+              border: '1px solid #C4C9CF',
+              borderRadius: '4px',
+              '&.Mui-expanded': {
+                margin: '0 !important',
+              },
+            }}
             defaultExpanded
           >
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              sx={{
+                minHeight: 24,
+                '&.Mui-expanded': {
+                  minHeight: 24,
+                },
+                '& .MuiAccordionSummary-content': {
+                  margin: 0,
+                  minHeight: 24,
+                  padding: '8px',
+                },
+              }}
+            >
               <Box
                 sx={{
                   display: 'flex',
@@ -174,13 +195,9 @@ function ViewPlots({ plots }: ViewPlotsProps) {
                 }}
               >
                 <Typography
-                  variant="body1"
-                  component="h6"
                   sx={{
-                    fontWeight: 'bold',
-                    display: 'flex',
-                    alignItems: 'center',
-                    fontSize: '14px',
+                    ...theme.typography.title4,
+                    color: '#1D1B20',
                   }}
                 >
                   {plot.configuration.name}
@@ -191,7 +208,7 @@ function ViewPlots({ plots }: ViewPlotsProps) {
                   onClick={(e) => handleOpenExport(plot, e)}
                   sx={{ padding: '4px' }}
                 >
-                  <FileDownloadIcon fontSize="small" />
+                  <IosShareIcon fontSize="small" sx={{ color: '#21272A' }} />
                 </IconButton>
               </Box>
             </AccordionSummary>

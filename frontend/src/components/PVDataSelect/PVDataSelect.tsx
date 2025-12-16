@@ -95,7 +95,7 @@ export default function PVDataSelect<
       return data;
     }
 
-    const excludeSet = new Set(excludeIds.map((id) => String(id)));
+    const excludeSet = new Set(excludeIds.map(String));
     return data.filter((option) => !excludeSet.has(String(option[valueKey])));
   }, [data, excludeIds, valueKey]);
 
@@ -168,11 +168,13 @@ export default function PVDataSelect<
                     )
                   : selectedOptions[0] &&
                     String(selectedOptions[0][valueKey]) === String(option[valueKey]);
+                const { key, ...restProps } = renderProps;
                 return (
                   <Box
+                    key={key}
                     component="li"
                     // eslint-disable-next-line react/jsx-props-no-spreading
-                    {...renderProps}
+                    {...restProps}
                     sx={{
                       display: 'flex',
                       alignItems: 'center',

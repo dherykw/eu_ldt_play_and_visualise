@@ -56,23 +56,28 @@ describe('MunicipalitiesForm Component', () => {
   it('should render without crashing', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`)).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`)).toBeInTheDocument();
 
@@ -98,11 +103,12 @@ describe('MunicipalitiesForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           onChange={mockOnChange}
+          formTitle="Create Municipality"
         />
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'New Municipality Name');
 
     expect(mockOnChange).toHaveBeenCalled();
@@ -118,7 +124,7 @@ describe('MunicipalitiesForm Component', () => {
       dataSources: [],
     });
 
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
     await user.type(regionInput, 'New Region');
 
     expect(mockOnChange).toHaveBeenCalled();
@@ -138,7 +144,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should display "Saving..." when isLoading is true', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -149,14 +160,19 @@ describe('MunicipalitiesForm Component', () => {
   it('should display required field validation messages', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).toBeDisabled();
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Municipality');
     await waitFor(() => {
       expect(saveButton).not.toBeDisabled();
@@ -165,34 +181,34 @@ describe('MunicipalitiesForm Component', () => {
     await user.clear(nameInput);
     fireEvent.blur(nameInput);
 
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
     await user.type(regionInput, 'Test Region');
     await user.clear(regionInput);
     fireEvent.blur(regionInput);
 
     const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
     );
     await user.type(minLatitudeInput, '1');
     await user.clear(minLatitudeInput);
     fireEvent.blur(minLatitudeInput);
 
     const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
     );
     await user.type(minLongitudeInput, '1');
     await user.clear(minLongitudeInput);
     fireEvent.blur(minLongitudeInput);
 
     const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
     );
     await user.type(maxLatitudeInput, '1');
     await user.clear(maxLatitudeInput);
     fireEvent.blur(maxLatitudeInput);
 
     const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
     );
     await user.type(maxLongitudeInput, '1');
     await user.clear(maxLongitudeInput);
@@ -224,11 +240,16 @@ describe('MunicipalitiesForm Component', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Existing Municipality Name');
     fireEvent.blur(nameInput);
 
@@ -247,12 +268,17 @@ describe('MunicipalitiesForm Component', () => {
   it('should display geographical boundary number validation messages', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
     const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
     );
     await user.type(minLatitudeInput, '100'); // Invalid latitude
     fireEvent.blur(minLatitudeInput);
@@ -261,7 +287,7 @@ describe('MunicipalitiesForm Component', () => {
     });
 
     const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
     );
     await user.type(minLongitudeInput, '200'); // Invalid longitude
     fireEvent.blur(minLongitudeInput);
@@ -273,7 +299,12 @@ describe('MunicipalitiesForm Component', () => {
   it('should call onCancel when cancel button is clicked', async () => {
     const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -306,6 +337,7 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -327,10 +359,11 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Updated Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -356,27 +389,28 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue(
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue(
       'Initial Municipality',
     );
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toHaveValue(
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`)).toHaveValue(
       'Initial Region',
     );
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`),
     ).toHaveValue(10);
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`),
     ).toHaveValue(20);
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`),
     ).toHaveValue(30);
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`),
     ).toHaveValue(40);
   });
 
@@ -398,11 +432,12 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue('Old Name');
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue('Old Name');
 
     const newInitialData = {
       name: 'New Name',
@@ -423,26 +458,27 @@ describe('MunicipalitiesForm Component', () => {
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
+          formTitle="Edit Municipality"
         />
       </ApiServiceContext.Provider>,
     );
 
     await waitFor(() => {
-      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toHaveValue('New Name');
-      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`)).toHaveValue(
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue('New Name');
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`)).toHaveValue(
         'New Region',
       );
       expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`),
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`),
       ).toHaveValue(10);
       expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`),
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`),
       ).toHaveValue(20);
       expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`),
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`),
       ).toHaveValue(30);
       expect(
-        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`),
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`),
       ).toHaveValue(40);
     });
   });
@@ -467,6 +503,7 @@ describe('MunicipalitiesForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           onChange={mockOnChange}
+          formTitle="Create Municipality"
         />
       </ApiServiceContext.Provider>,
     );
@@ -501,19 +538,19 @@ describe('MunicipalitiesForm Component', () => {
     });
 
     // Submit the form and verify dataSources are included
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
     const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
     );
     const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
     );
     const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
     );
     const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
     );
 
     await user.type(nameInput, 'Test Municipality with Sources');
@@ -549,23 +586,28 @@ describe('MunicipalitiesForm Component', () => {
   it('should call onSubmit with valid form data', async () => {
     const { baseElement } = render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
       </ApiServiceContext.Provider>,
     );
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
     const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
     );
     const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
     );
     const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
     );
     const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
     );
 
     await user.type(nameInput, 'Test Municipality');
@@ -610,15 +652,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLatitude is greater than maxLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, '20');
@@ -636,15 +683,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when maxLatitude is less than minLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, '20');
@@ -662,15 +714,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLongitude is greater than maxLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, '20');
@@ -688,15 +745,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when maxLongitude is less than minLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, '20');
@@ -714,15 +776,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error when latitude range is valid', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, '10');
@@ -738,15 +805,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error when longitude range is valid', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, '10');
@@ -762,15 +834,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLatitude and maxLatitude are the same', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, '10');
@@ -788,15 +865,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error when minLongitude and maxLongitude are the same', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, '10');
@@ -826,15 +908,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error for valid decimal places in latitude fields', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, validMinLat);
@@ -850,15 +937,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in minLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, invalidMinLat);
@@ -873,15 +965,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in maxLatitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
 
       await user.type(minLatitudeInput, validMinLat); // Ensure min < max for paired validation
@@ -896,15 +993,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should not display error for valid decimal places in longitude fields', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, validMinLong);
@@ -920,15 +1022,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in minLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, invalidMinLong);
@@ -943,15 +1050,20 @@ describe('MunicipalitiesForm Component', () => {
     it('should display error for invalid decimal places in maxLongitude', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(minLongitudeInput, validMinLong); // Ensure min < max for paired validation
@@ -966,23 +1078,28 @@ describe('MunicipalitiesForm Component', () => {
     it('should allow form submission with valid decimal places', async () => {
       const { baseElement } = render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
-      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(nameInput, 'Test Municipality');
@@ -1032,10 +1149,10 @@ describe('MunicipalitiesForm Component', () => {
             name: 'Test Municipality',
             region: 'Test Region',
             geographicalBoundary: {
-              minLatitude: parseFloat(validMinLat),
-              minLongitude: parseFloat(validMinLong),
-              maxLatitude: parseFloat(validMaxLat),
-              maxLongitude: parseFloat(validMaxLong),
+              minLatitude: Number.parseFloat(validMinLat),
+              minLongitude: Number.parseFloat(validMinLong),
+              maxLatitude: Number.parseFloat(validMaxLat),
+              maxLongitude: Number.parseFloat(validMaxLong),
             },
           }),
         );
@@ -1045,23 +1162,28 @@ describe('MunicipalitiesForm Component', () => {
     it('should prevent form submission with invalid decimal places', async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
-          <MunicipalitiesForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+          <MunicipalitiesForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Create Municipality"
+          />
         </ApiServiceContext.Provider>,
       );
 
-      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
-      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region`);
+      const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+      const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
       const minLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
       );
       const maxLatitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
       );
       const minLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
       );
       const maxLongitudeInput = screen.getByLabelText(
-        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`,
+        `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
       );
 
       await user.type(nameInput, 'Test Municipality');

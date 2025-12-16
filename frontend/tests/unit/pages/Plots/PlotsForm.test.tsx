@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -75,18 +76,23 @@ describe('PlotsForm Component', () => {
 
   it('should render without crashing', async () => {
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType`),
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType *`),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -99,7 +105,14 @@ describe('PlotsForm Component', () => {
   });
 
   it('should display "Saving..." when isLoading is true', async () => {
-    renderWithProviders(<PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />);
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading
+        formTitle="Test Plot Form"
+      />,
+    );
 
     await waitFor(() => {
       expect(fetchLayersData).toHaveBeenCalled();
@@ -116,14 +129,19 @@ describe('PlotsForm Component', () => {
     });
 
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Existing Plot Name');
     fireEvent.blur(nameInput);
 
@@ -145,14 +163,19 @@ describe('PlotsForm Component', () => {
     });
 
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Name');
     fireEvent.blur(nameInput);
 
@@ -175,6 +198,7 @@ describe('PlotsForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Test Plot Form"
       />,
     );
 
@@ -182,7 +206,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
     await user.type(nameInput, 'New Name');
 
@@ -198,7 +222,12 @@ describe('PlotsForm Component', () => {
 
   it('should call onCancel when cancel button is clicked', async () => {
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
@@ -238,6 +267,7 @@ describe('PlotsForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Test Plot Form"
       />,
     );
 
@@ -263,6 +293,7 @@ describe('PlotsForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Test Plot Form"
       />,
     );
 
@@ -270,7 +301,7 @@ describe('PlotsForm Component', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`);
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Updated Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -279,7 +310,12 @@ describe('PlotsForm Component', () => {
 
   it('should fetch layers data on mount', async () => {
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
@@ -295,7 +331,12 @@ describe('PlotsForm Component', () => {
     });
 
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
@@ -309,7 +350,12 @@ describe('PlotsForm Component', () => {
 
   it('should show xAxis and yAxis fields when plotType is not PIE_CHART', async () => {
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
@@ -317,8 +363,8 @@ describe('PlotsForm Component', () => {
     });
 
     // Default plotType is BAR_DIAGRAM
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle *`)).toBeInTheDocument();
   });
 
   it('should hide xAxis and yAxis fields when plotType is PIE_CHART', async () => {
@@ -335,6 +381,7 @@ describe('PlotsForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Test Plot Form"
       />,
     );
 
@@ -344,17 +391,22 @@ describe('PlotsForm Component', () => {
 
     await waitFor(() => {
       expect(
-        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle`),
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.xAxisTitle *`),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle`),
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.yAxisTitle *`),
       ).not.toBeInTheDocument();
     });
   });
 
   it('should render all plot form sections', async () => {
     renderWithProviders(
-      <PlotsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />,
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
     );
 
     await waitFor(() => {
@@ -366,6 +418,51 @@ describe('PlotsForm Component', () => {
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
     expect(screen.getByText(`${TRANSLATION_PREFIX}.sections.details`)).toBeInTheDocument();
+  });
+
+  it('should render formTitle in FormHeader', async () => {
+    const mockFormTitle = 'Create New Plot';
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle={mockFormTitle}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    // FormHeader should render the title
+    expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
+  });
+
+  it('should render different formTitles correctly', async () => {
+    const mockFormTitle = 'Edit Existing Plot';
+    const initialData = {
+      name: 'Test Plot',
+      associationType: 'ELEMENT' as AssociationType,
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {},
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle={mockFormTitle}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
   });
 });
 
@@ -417,8 +514,8 @@ describe('PlotsFormAdapter', () => {
       expect(fetchLayersData).toHaveBeenCalled();
     });
 
-    expect(screen.getByLabelText('domains.plots.fields.name')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.associationType')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.plotType')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.associationType *')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.plots.fields.plotType *')).toBeInTheDocument();
   });
 });

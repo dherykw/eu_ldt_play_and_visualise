@@ -95,7 +95,7 @@ describe('PropertyFieldPair Component', () => {
 
     const selectElement = screen.getByTestId('pv-select-categories');
     expect(selectElement).toBeInTheDocument();
-    expect(screen.getByText('domains.plots.fields.categories')).toBeInTheDocument();
+    expect(screen.getByText('domains.plots.fields.categories *')).toBeInTheDocument();
     expect(screen.getByTestId('required-categories')).toBeInTheDocument();
   });
 
@@ -106,7 +106,7 @@ describe('PropertyFieldPair Component', () => {
 
     const multiSelectElement = screen.getByTestId('pv-select-values');
     expect(multiSelectElement).toBeInTheDocument();
-    expect(screen.getByText('domains.plots.fields.values')).toBeInTheDocument();
+    expect(screen.getByText('domains.plots.fields.values *')).toBeInTheDocument();
     expect(screen.getByTestId('required-values')).toBeInTheDocument();
   });
 
@@ -210,8 +210,8 @@ describe('PropertyFieldPair Component', () => {
 
     render(<TestWrapper properties={properties} />);
 
-    expect(screen.getByText('domains.plots.fields.categories')).toBeInTheDocument();
-    expect(screen.getByText('domains.plots.fields.values')).toBeInTheDocument();
+    expect(screen.getByText('domains.plots.fields.categories *')).toBeInTheDocument();
+    expect(screen.getByText('domains.plots.fields.values *')).toBeInTheDocument();
   });
 
   it('should pass same options to both fields', () => {

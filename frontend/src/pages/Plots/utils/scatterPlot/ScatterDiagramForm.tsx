@@ -29,7 +29,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.xAxis"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.xAxis`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.xAxis`) + ' *'}
             options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
@@ -43,7 +43,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
           <PVSelect
             name="configuration.yAxis"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.yAxis`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.yAxis`) + ' *'}
             options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{

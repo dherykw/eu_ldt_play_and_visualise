@@ -81,6 +81,11 @@ function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuPr
               action.onClick(record);
               handleClose();
             }}
+            sx={{
+              '&:hover': {
+                fontWeight: 'bold',
+              },
+            }}
           >
             <action.icon sx={{ mr: 1 }} />
             {action.label}

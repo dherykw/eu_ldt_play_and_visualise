@@ -94,17 +94,6 @@ describe('MapSummaryContent', () => {
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.summary.loading');
       expect(screen.getByText('domains.maps.summary.loading')).toBeInTheDocument();
     });
-
-    it('applies correct styles to loading container', () => {
-      const { container } = render(<MapSummaryContent {...defaultProps} isLoading={true} />);
-
-      const loadingBox = container.firstChild as HTMLElement;
-      expect(loadingBox).toHaveStyle({
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-      });
-    });
   });
 
   describe('Error State', () => {

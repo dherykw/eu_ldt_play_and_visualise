@@ -6,7 +6,6 @@
  */
 import ClearIcon from '@mui/icons-material/Clear';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import {
   Accordion,
   AccordionSummary,
@@ -15,6 +14,7 @@ import {
   Tooltip,
   Typography,
   useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
@@ -33,6 +33,8 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const isMobile = useMediaQuery('(pointer: coarse)');
+
+  const theme = useTheme();
 
   const renderWithTooltip = (value: unknown) => {
     if (value === null || value === undefined) return '';
@@ -103,16 +105,15 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         width: { sm: '250px', md: '350px', lg: '380px' },
         minWidth: '280px',
         maxWidth: '100%',
-        backgroundColor: '#f6f8fa',
-        height: 'calc(100% - 8px)',
+        backgroundColor: '#FFF',
+        height: '100%',
         borderRadius: '10px',
-        padding: '16px',
+        padding: '12px 8px 8px 16px',
         marginRight: '8px',
-        marginLeft: '8px',
         display: 'flex',
         flexDirection: 'column',
         overflowY: 'auto',
-        maxHeight: 'calc(100vh - 200px)',
+        maxHeight: 'calc(100vh - 190px)',
         '&::-webkit-scrollbar': {
           width: '7px',
         },
@@ -129,34 +130,60 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         },
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '4px', flexShrink: 0 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '16px',
+          flexShrink: 0,
+        }}
+      >
+        <Typography sx={{ ...theme.typography.titleMedium, fontWeight: 700, color: '#21272A ' }}>
+          {t('domains.plots.sections.details')}
+        </Typography>
         <IconButton onClick={onClose} size="small">
-          <ClearIcon />
+          <ClearIcon sx={{ color: '#21272A' }} fontSize="medium" />
         </IconButton>
       </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* Element Details Accordion */}
         {properties !== undefined && Object.keys(properties).length > 0 && (
           <Accordion
             className="accordion-style"
             defaultExpanded
             sx={{
-              backgroundColor: 'white !important',
+              backgroundColor: '#F6F8FA !important',
               padding: '8px',
               flexShrink: 0,
               marginBottom: '8px',
+              '&.Mui-expanded': {
+                margin: '0 !important',
+                minHeight: 24,
+              },
             }}
           >
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ paddingLeft: '8px' }}>
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              sx={{
+                paddingLeft: '8px',
+                minHeight: 24,
+                '&.Mui-expanded': {
+                  minHeight: 24,
+                  padding: '8px',
+                  margin: 0,
+                  marginBottom: '8px',
+                },
+                '& .MuiAccordionSummary-content': {
+                  margin: 0,
+                  minHeight: 24,
+                },
+              }}
+            >
               <Box
                 sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
               >
-                <InfoOutlineIcon />
-                <Typography
-                  variant="body1"
-                  component="h6"
-                  sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
-                >
+                <Typography sx={{ ...theme.typography.titleMedium }}>
                   {t(`${TRANSLATION_PREFIX}.mapDetails.title`)}
                 </Typography>
               </Box>
@@ -169,24 +196,34 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
           <Accordion
             className="accordion-style"
             defaultExpanded
-            sx={{ backgroundColor: 'white !important', padding: '8px', flexShrink: 0 }}
+            sx={{
+              backgroundColor: '#F6F8FA !important',
+              padding: '8px',
+              flexShrink: 0,
+              marginBottom: '8px',
+              '&.Mui-expanded': {
+                margin: '0 !important',
+              },
+            }}
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
               sx={{
-                padding: '8px',
+                paddingLeft: '8px',
+                minHeight: 24,
+                '&.Mui-expanded': {
+                  minHeight: 24,
+                  padding: '8px',
+                  margin: 0,
+                  marginBottom: '8px',
+                },
                 '& .MuiAccordionSummary-content': {
-                  margin: '0 !important',
+                  margin: 0,
+                  minHeight: 24,
                 },
               }}
             >
-              <Typography
-                variant="body1"
-                component="h6"
-                sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
-              >
-                {t('maps.plots')}
-              </Typography>
+              <Typography sx={{ ...theme.typography.titleMedium }}>{t('maps.plots')}</Typography>
             </AccordionSummary>
             <ViewPlots plots={plots} />
           </Accordion>

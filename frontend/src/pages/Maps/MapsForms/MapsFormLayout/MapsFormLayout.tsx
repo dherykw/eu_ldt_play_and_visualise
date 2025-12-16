@@ -73,7 +73,7 @@ function MapsFormLayout({
       }}
     >
       {isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', marginRight: '16px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', marginRight: '8px' }}>
           <Box
             sx={{
               display: 'flex',
@@ -104,7 +104,7 @@ function MapsFormLayout({
                 lg: '380px',
               },
               overflowY: 'auto',
-              padding: '0px 6px 0px 16px',
+              padding: '0px 8px 0px 16px',
               position: 'relative',
               backgroundColor: '#ffffffff',
               '&::-webkit-scrollbar': {

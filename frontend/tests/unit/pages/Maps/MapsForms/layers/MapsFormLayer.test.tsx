@@ -6,15 +6,15 @@
  *   Fernando Navarro Páez
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, SubmitHandler, useWatch } from 'react-hook-form';
-import MapsFormLayer from '../../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer';
-import { LayerFormData } from '../../../../../../src/models/maps.model';
-import useList from '../../../../../../src/hooks/useList';
-import { IApiService } from '../../../../../../src/services/api';
-import { ApiServiceContext } from '../../../../../../src/context/ApiServiceContext';
+import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { MapStyleInfo } from '../../../../../../src/components/Maps/maps.interfaces';
+import { ApiServiceContext } from '../../../../../../src/context/ApiServiceContext';
+import useList from '../../../../../../src/hooks/useList';
+import { LayerFormData } from '../../../../../../src/models/maps.model';
+import MapsFormLayer from '../../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer';
+import { IApiService } from '../../../../../../src/services/api';
 
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
@@ -203,10 +203,10 @@ describe('MapsFormLayer Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers *`)).toBeInTheDocument();
     expect(
       screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
     ).not.toBeInTheDocument();

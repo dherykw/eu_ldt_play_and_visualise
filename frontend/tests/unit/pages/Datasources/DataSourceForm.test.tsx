@@ -5,7 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
 import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
@@ -33,16 +33,37 @@ describe('DataSourceForm Component', () => {
   });
 
   it('should render without crashing', () => {
-    render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Form Title"
+      />,
+    );
 
-    expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`)).toBeInTheDocument();
+    expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
     expect(
-      screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+      screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
     ).toBeInTheDocument();
     expect(screen.getByTestId('sourceConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+  });
+
+  it('should render formTitle in FormHeader', () => {
+    const mockFormTitle = 'Create New Data Source';
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle={mockFormTitle}
+      />,
+    );
+
+    expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
   });
 
   it('should call onChange with updated form data when a field changes', async () => {
@@ -52,10 +73,11 @@ describe('DataSourceForm Component', () => {
         onCancel={mockOnCancel}
         isLoading={false}
         onChange={mockOnChange}
+        formTitle="Test Form Title"
       />,
     );
 
-    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'New Data Source Name');
 
     expect(mockOnChange).toHaveBeenCalled();
@@ -79,6 +101,7 @@ describe('DataSourceForm Component', () => {
         onCancel={mockOnCancel}
         isLoading={false}
         onChange={mockOnChange}
+        formTitle="Test Form Title"
       />,
     );
 
@@ -110,14 +133,28 @@ describe('DataSourceForm Component', () => {
   });
 
   it('should display "Saving..." when isLoading is true', () => {
-    render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading />);
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading
+        formTitle="Test Form Title"
+      />,
+    );
 
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
   });
 
   it('should call onCancel when cancel button is clicked', async () => {
-    render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+    render(
+      <DataSourceForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Form Title"
+      />,
+    );
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
@@ -146,6 +183,7 @@ describe('DataSourceForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Edit Data Source"
       />,
     );
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -160,9 +198,10 @@ describe('DataSourceForm Component', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         isLoading={false}
+        formTitle="Edit Data Source"
       />,
     );
-    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`);
+    const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'Updated Existing Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -175,6 +214,7 @@ describe('DataSourceForm Component', () => {
         onCancel={mockOnCancel}
         isLoading={false}
         onChange={mockOnChange}
+        formTitle="Test Form Title"
       />,
     );
 
@@ -213,11 +253,12 @@ describe('DataSourceForm Component', () => {
           onCancel={mockOnCancel}
           isLoading={false}
           onChange={mockOnChange}
+          formTitle="Test Form Title"
         />,
       );
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
 
       // Initially, OAuth2 fields should not be in the document
@@ -251,7 +292,7 @@ describe('DataSourceForm Component', () => {
       expect(clientSecretInput).toBeInTheDocument();
 
       // Type some values into OAuth2 fields
-      await user.type(authServerInput, 'http://auth.server');
+      await user.type(authServerInput, 'https://auth.server');
       await user.type(clientIdInput, 'test-client-id');
       await user.type(clientSecretInput, 'test-client-secret');
 
@@ -271,24 +312,31 @@ describe('DataSourceForm Component', () => {
 
       // Verify that onChange was called and values are cleared
       expect(mockOnChange).toHaveBeenCalled();
-      const lastCallArgs = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      const lastCallArgs = mockOnChange.mock.calls.at(-1)[0];
       expect(lastCallArgs.securityConfiguration.authServer).toBeUndefined();
       expect(lastCallArgs.securityConfiguration.clientId).toBeUndefined();
       expect(lastCallArgs.securityConfiguration.clientSecret).toBeUndefined();
     });
 
     it('should enforce required field validation for securityConfiguration.type', async () => {
-      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Test Form Title"
+        />,
+      );
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
       // Ensure other required fields are filled to isolate security type validation
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
       await user.type(
-        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
       );
 
@@ -313,17 +361,24 @@ describe('DataSourceForm Component', () => {
     });
 
     it('should enforce required field validation only when securityConfiguration.type is EXTERNAL_OAUTH2', async () => {
-      render(<DataSourceForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />);
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Test Form Title"
+        />,
+      );
 
       const securityTypeSelect = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
       // Ensure other required fields are filled to isolate OAuth2 validation
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name`), 'Test Name');
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
       await user.type(
-        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url`),
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
       );
 
@@ -359,7 +414,7 @@ describe('DataSourceForm Component', () => {
       ).toBeInTheDocument();
       expect(mockOnSubmit).not.toHaveBeenCalled();
 
-      await user.type(authServerInput, 'http://valid.auth.server');
+      await user.type(authServerInput, 'https://valid.auth.server');
       await user.type(clientIdInput, 'valid-client-id');
       await user.type(clientSecretInput, 'valid-client-secret');
 

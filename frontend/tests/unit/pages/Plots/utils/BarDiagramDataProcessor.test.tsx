@@ -49,8 +49,8 @@ describe('getBarDiagramData', () => {
     expect(result.type).toBe('bar');
     expect(result.datasets).toEqual([]);
     expect(result.labels).toEqual([]);
-    expect(result.xAxisTitle).toBe('Categories');
-    expect(result.yAxisTitle).toBe('Values');
+    expect(result.xAxisTitle).toBe('');
+    expect(result.yAxisTitle).toBe('');
     expect(result.indexAxis).toBe('x');
   });
 

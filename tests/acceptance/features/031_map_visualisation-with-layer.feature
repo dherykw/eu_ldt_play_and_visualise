@@ -13,7 +13,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information | Municipalities       |
-      | LAY_01 | test        | Public     | BaseLayer             | MUN_Populated_places |
+      | LAY_01-FTC01 | test        | Public     | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
       | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
@@ -78,7 +78,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP04-FTC02 - Successfully cancel the deletion an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I open more "LAY_01" in maps
+    And I open more "LAY_01-FTC01" in maps
     And I click "Edit" menu item
     And I open Layers information
     And I click more in layer with name "Pinkie"
@@ -90,7 +90,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP04-FTC01 - Successfully delete an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I open more "LAY_01" in maps
+    And I open more "LAY_01-FTC01" in maps
     And I click "Edit" menu item
     And I wait for zoom to start change
     And I wait for zoom to not change
@@ -253,5 +253,29 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Map summary is not available
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click Open on "PLOT_01" map
+    When I click Open on "LAY_01-FTC01" map
     Then I see button "Map summary" is disabled in maps actions
+
+  @TC12852
+  Scenario: P&V-VIZ06-FTC01 - The system successfully displays the map summary details for a map without associated plots.
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    When I click Open on "PLOT_01" map
+    Then I see button "Map summary" is enabled in maps actions
+    When I click "Map summary" button
+    Then I see Map summary details:
+      | Map Name | Map Scope | Map Style |
+      | PLOT_01  | Public    | BaseLayer |
+    Then I see Map summary - DataLayers details:
+      | Name        | Type   | Data Source         |
+      | Pinkie      | Static | AT_Populated_places |
+      | AT_Test_bar | Static | AT_Populated_places |
+      | AT_Test_pie | Static | AT_Populated_places |
+      | BaseLayer   | Base   | AT_DS_Liberty       |
+    Then I see Map summary - Layers details:
+      | Name Sort | Type   | Data Layer | Property | Interactive |
+      | Pinkie    | Circle | Pinkie     | N/A      | No          |
+    Then I see Map summary - Plots details:
+      | Name Sort    | Type        | Data Layer  |
+      | Map_test_bar | Bar Diagram | AT_Test_bar |
+      | Map_test_pie | Pie Chart   | AT_Test_pie |

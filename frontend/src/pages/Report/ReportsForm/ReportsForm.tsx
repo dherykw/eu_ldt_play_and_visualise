@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { Box } from '@mui/material';
 import React, { useContext, useEffect, useState, useRef } from 'react';
@@ -14,7 +15,6 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
-import FormButtons from '../../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
@@ -29,6 +29,7 @@ import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
 import { transformDataSources, parseRRULE } from '../../../utils/reportsUtils';
+import FormHeader from '../../../components/Forms/FormHeader';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -39,6 +40,7 @@ interface ReportsFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
+  readonly formTitle: string;
 }
 
 function ReportsForm({
@@ -47,6 +49,7 @@ function ReportsForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: ReportsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -206,6 +209,15 @@ function ReportsForm({
 
   return (
     <Box component="form" data-testid="reports-form">
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
+      />
+
       <ReportsFormGeneral
         control={control}
         validateName={validateName}
@@ -251,14 +263,6 @@ function ReportsForm({
         watchedStartDate={watchedStartDate}
         watchedMonthDay={watchedMonthDay}
       />
-
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
     </Box>
   );
 }
@@ -269,7 +273,7 @@ ReportsForm.defaultProps = {
 };
 
 export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<ReportsFormData>>) {
-  const { initialData, onSubmit, onCancel, isLoading } = props;
+  const { initialData, onSubmit, onCancel, isLoading, formTitle } = props;
 
   const convertedInitialData: Partial<ReportsFormData> | undefined = initialData
     ? {
@@ -287,6 +291,7 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
       onSubmit={onSubmit}
       onCancel={onCancel}
       isLoading={isLoading}
+      formTitle={formTitle}
     />
   );
 }

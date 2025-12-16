@@ -7,12 +7,12 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
+import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import { IFilterOperator } from '../../../../../src/config/interfaces';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { MapsFormData } from '../../../../../src/models/maps.model';
-import { CustomError, IApiService } from '../../../../../src/services/api/IApiService';
 import MapsFormBaseLayerSelect from '../../../../../src/pages/Maps/MapsForms/MapsFormBaseLayerSelect';
-import { IFilterOperator } from '../../../../../src/config/interfaces';
-import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../../../../../src/services/api/IApiService';
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -64,16 +64,16 @@ describe('MapsFormBaseLayerSelect', () => {
     });
     await act(async () => {});
 
-    expect(screen.getByLabelText('domains.maps.fields.style')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.maps.fields.style *')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
-      expect(screen.getByLabelText('domains.maps.fields.style')).not.toBeDisabled();
+      expect(screen.getByLabelText('domains.maps.fields.style *')).not.toBeDisabled();
     });
     act(() => {
-      userEvent.click(screen.getByLabelText('domains.maps.fields.style'));
+      userEvent.click(screen.getByLabelText('domains.maps.fields.style *'));
     });
     expect(await screen.findByText('Layer 1')).toBeInTheDocument();
     expect(screen.getByText('Layer 2')).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe('MapsFormBaseLayerSelect', () => {
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalled();
     });
-    expect(screen.getByLabelText('domains.maps.fields.style')).toBeDisabled();
+    expect(screen.getByLabelText('domains.maps.fields.style *')).toBeDisabled();
   });
 
   it('displays mapStyleError when provided', async () => {
@@ -180,6 +180,6 @@ describe('MapsFormBaseLayerSelect', () => {
     expect(
       screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.maps.fields.style')).toBeInTheDocument();
+    expect(screen.getByLabelText('domains.maps.fields.style *')).toBeInTheDocument();
   });
 });

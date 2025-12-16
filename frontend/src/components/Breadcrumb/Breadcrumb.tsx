@@ -9,7 +9,6 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import { Box, Breadcrumbs, Link, Typography } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import playAndVisualize from '../../assets/images/play-and-visualise.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
@@ -20,7 +19,6 @@ interface BreadcrumbProps {
 }
 
 const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: BreadcrumbProps) {
-  const { t } = useTranslation();
   const { breadcrumbs } = useBreadcrumb();
 
   return (
@@ -89,14 +87,14 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
             return (
               <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
                 <Typography key={crumb.path} sx={{ color: '#21272A' }} variant="body2">
-                  {t(crumb.label)}
+                  {crumb.label}
                 </Typography>
               </Link>
             );
           }
           return (
             <Typography sx={{ color: '#004494', fontWeight: 600 }} key={crumb.path} variant="body2">
-              {t(crumb.label)}
+              {crumb.label}
             </Typography>
           );
         })}

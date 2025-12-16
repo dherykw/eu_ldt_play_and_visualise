@@ -148,11 +148,13 @@ function PVSelect<TF extends FieldValues, TN extends Path<TF> = Path<TF>>(
             popupIcon: <ExpandMore />,
             renderOption: (renderProps, option) => {
               const isSelected = isOptionSelected(option, field.value);
+              const { key, ...restProps } = renderProps;
               return (
                 <Box
+                  key={key}
                   component="li"
                   // eslint-disable-next-line react/jsx-props-no-spreading
-                  {...renderProps}
+                  {...restProps}
                   sx={{
                     display: 'flex',
                     alignItems: 'center',

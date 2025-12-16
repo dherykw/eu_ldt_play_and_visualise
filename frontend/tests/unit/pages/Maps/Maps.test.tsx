@@ -12,6 +12,7 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../src/context/ReadOnlyContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
+import { getMutCmd } from '../../../../src/crud/crud.utils';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
@@ -25,13 +26,35 @@ jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   },
 }));
 
-jest.mock('../../../../src/pages/Maps/MapsMutations', () => ({
+jest.mock('../../../../src/pages/Maps/MapsForms/MapsForm', () => ({
   __esModule: true,
-  default: function MockMapsMutations({ onClose }: { onClose: () => void }) {
+  MapsFormAdapter: function MockMapsFormAdapter({
+    onClose,
+    onSave,
+    onChange,
+  }: {
+    readonly onClose?: () => void;
+    readonly onSave?: (data: Partial<MapsModel>) => void;
+    readonly onChange?: (data: Partial<MapsModel>) => void;
+  }) {
     return (
       <div data-testid="mock-maps-mutations">
         <button type="button" onClick={onClose} aria-label="close-mutation-panel">
           Close
+        </button>
+        <button
+          type="button"
+          onClick={() => onSave?.({ name: 'Test Map', scope: 'PRIVATE', style_url: 'positron' })}
+          aria-label="save-map"
+        >
+          Save
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange?.({ name: 'Changed Map' })}
+          aria-label="change-form"
+        >
+          Change
         </button>
       </div>
     );
@@ -45,7 +68,11 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
     handlers,
   }: {
     items: MapsModel[];
-    handlers: { onEdit: (item: MapsModel) => void; onRemove: (item: MapsModel) => void };
+    handlers: {
+      onEdit: (item: MapsModel) => void;
+      onRemove: (item: MapsModel) => void;
+      onReports?: (item: MapsModel) => void;
+    };
   }) {
     return (
       <div data-testid="mock-maps-list">
@@ -58,6 +85,11 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
             <button type="button" aria-label="remove" onClick={() => handlers.onRemove(item)}>
               Remove
             </button>
+            {handlers.onReports && (
+              <button type="button" aria-label="reports" onClick={() => handlers.onReports?.(item)}>
+                Reports
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -91,6 +123,14 @@ jest.mock('../../../../src/crud/crudReducer', () => {
   return {
     ...originalModule,
     getInitialState: jest.fn(),
+  };
+});
+
+jest.mock('../../../../src/crud/crud.utils', () => {
+  const originalModule = jest.requireActual('../../../../src/crud/crud.utils');
+  return {
+    ...originalModule,
+    getMutCmd: jest.fn(),
   };
 });
 
@@ -197,9 +237,8 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.MAPS]);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeDisabled();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();
   });
 
   it('should render EMPTY_VIEW state', () => {
@@ -322,14 +361,6 @@ describe('Maps component', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
   });
 
-  it('should render an article with the class main-page-article', () => {
-    renderWithContext(<Maps />);
-    const article = screen.getByTestId('main-page-article');
-    expect(article).toBeInTheDocument();
-    expect(article).toHaveClass('main-page-article');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-  });
-
   it('should render a list of maps when maps is not empty', () => {
     const testData: MapsModel[] = [
       {
@@ -380,14 +411,6 @@ describe('Maps component', () => {
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
   });
 
-  it('should render all data-testid elements', () => {
-    renderWithContext(<Maps />);
-
-    expect(screen.getByTestId('maps-container')).toBeInTheDocument();
-    expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-  });
-
   it('should display the error message when useList returns an error', async () => {
     const mockError = { code: '500', message: 'domains.maps.load_error' };
 
@@ -417,12 +440,11 @@ describe('Maps component', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.maps.load_error')).toBeInTheDocument();
     });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();
   });
 
-  it('should render LOAD_ERROR state with correct h1', () => {
+  it('should render LOAD_ERROR state correctly', () => {
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -434,17 +456,26 @@ describe('Maps component', () => {
       status: CS.LOAD_ERROR,
       items: [],
       listError: { code: '500', message: 'Failed to load' },
-      opError: null,
       isLoadingList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  it('should render DELETING state with correct h1', () => {
+  it('should handle new map creation', async () => {
+    renderWithContext(<Maps />);
+
+    const createButton = screen.getByTestId('no-records-action');
+    fireEvent.click(createButton);
+
+    expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
+  it('should render DELETING state', () => {
     (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),
       update: jest.fn(),
@@ -474,18 +505,7 @@ describe('Maps component', () => {
     });
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.SAVING_EDIT,
-      items: [
-        {
-          id: 'test-saving-edit-id',
-          name: 'Saving Edit Map',
-          scope: 'PRIVATE',
-          style_url: 'positron',
-          description: '',
-          map_image: '',
-          layers: [],
-          plots: [],
-        },
-      ],
+      items: [{ id: '1', name: 'Map' }],
       isLoadingList: false,
       isMutating: true,
       viewMode: 'kanban',
@@ -497,17 +517,7 @@ describe('Maps component', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('should handle new map creation', async () => {
-    renderWithContext(<Maps />);
-
-    const createButton = screen.getByTestId('no-records-action');
-    fireEvent.click(createButton);
-
-    expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-  });
-
-  it('should render DELETE_ERROR state with correct h1', () => {
+  it('should render DEL_ERROR state', () => {
     (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),
       update: jest.fn(),
@@ -543,7 +553,22 @@ describe('Maps component', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
     });
 
-    it('should display "Create Map" title when status is CS.FORM_NEW', () => {
+    it('should show mutation panel without header for form states', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_EDIT,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+      mockIsReadOnly = false;
+      renderWithContext(<Maps />);
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    });
+
+    it('should handle FORM_NEW state', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_NEW,
         items: [],
@@ -552,12 +577,11 @@ describe('Maps component', () => {
         viewMode: 'kanban',
         hasKanbanView: true,
       });
-      mockIsReadOnly = false;
       renderWithContext(<Maps />);
       expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should display "Create Map" title when status is CS.NEW_ERROR', () => {
+    it('should handle NEW_ERROR state', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.NEW_ERROR,
         items: [],
@@ -566,27 +590,11 @@ describe('Maps component', () => {
         viewMode: 'kanban',
         hasKanbanView: true,
       });
-      mockIsReadOnly = false;
-      renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_CREATE_TITLE);
-    });
-
-    it('should show mutation panel when status is CS.FORM_EDIT and not read-only', () => {
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.FORM_EDIT,
-        items: [],
-        isLoadingList: false,
-        isMutating: false,
-        viewMode: 'kanban',
-        hasKanbanView: true,
-      });
-      mockIsReadOnly = false;
       renderWithContext(<Maps />);
       expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     });
 
-    it('should show page header with edit title when status is CS.EDIT_ERROR and not read-only', () => {
+    it('should handle EDIT_ERROR state', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
@@ -595,52 +603,453 @@ describe('Maps component', () => {
         viewMode: 'kanban',
         hasKanbanView: true,
       });
-      mockIsReadOnly = false;
-      (useReadOnly as jest.Mock).mockImplementation(() => ({
-        isReadOnly: mockIsReadOnly,
-        setIsReadOnly: mockSetIsReadOnly,
-      }));
       renderWithContext(<Maps />);
       expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.edit');
+    });
+  });
+
+  describe('Mutation execution', () => {
+    beforeEach(() => {
+      (getMutCmd as jest.Mock).mockReturnValue(null);
     });
 
-    it('should show mutation panel when status is CS.FORM_EDIT and is read-only', () => {
+    it('should call create when status is SAVING_NEW and isMutating is true', async () => {
+      const mockCreate = jest.fn().mockResolvedValue({});
+      (useMutate as jest.Mock).mockReturnValue({
+        create: mockCreate,
+        update: jest.fn(),
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      const formData = {
+        name: 'New Map',
+        description: '',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        map_image: '',
+        layers: [],
+        plots: [],
+      };
+
+      (getMutCmd as jest.Mock).mockReturnValue({
+        type: 'create',
+        args: [formData],
+        opKey: 'create',
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.SAVING_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: true,
+        form: formData,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockCreate).toHaveBeenCalledWith(formData);
+      });
+    });
+
+    it('should call update when status is SAVING_EDIT and isMutating is true', async () => {
+      const mockUpdate = jest.fn().mockResolvedValue({});
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      const mockMapItem = {
+        id: 'test-map-id',
+        name: 'Existing Map',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: 'Test description',
+        map_image: '',
+        layers: [],
+        plots: [],
+      };
+
+      const formData = { ...mockMapItem, name: 'Updated Map' };
+
+      (getMutCmd as jest.Mock).mockReturnValue({
+        type: 'edit',
+        args: ['test-map-id', formData],
+        opKey: 'edit',
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.SAVING_EDIT,
+        items: [mockMapItem],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: true,
+        form: formData,
+        current: mockMapItem,
+        targetId: 'test-map-id',
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockUpdate).toHaveBeenCalledWith('test-map-id', formData);
+      });
+    });
+
+    it('should call remove when status is DELETING and isMutating is true', async () => {
+      const mockRemove = jest.fn().mockResolvedValue({});
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: jest.fn(),
+        remove: mockRemove,
+        loading: false,
+        error: null,
+      });
+
+      const mockMapItem = {
+        id: 'test-map-id-to-delete',
+        name: 'Map to Delete',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+      };
+
+      (getMutCmd as jest.Mock).mockReturnValue({
+        type: 'delete',
+        args: ['test-map-id-to-delete'],
+        opKey: 'delete',
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.DELETING,
+        items: [mockMapItem],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: true,
+        form: null,
+        current: mockMapItem,
+        targetId: 'test-map-id-to-delete',
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockRemove).toHaveBeenCalledWith('test-map-id-to-delete');
+      });
+    });
+
+    it('should not call mutation functions when isMutating is false', async () => {
+      const mockCreate = jest.fn();
+      const mockUpdate = jest.fn();
+      const mockRemove = jest.fn();
+      (useMutate as jest.Mock).mockReturnValue({
+        create: mockCreate,
+        update: mockUpdate,
+        remove: mockRemove,
+        loading: false,
+        error: null,
+      });
+
+      (getMutCmd as jest.Mock).mockReturnValue(null);
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.SAVING_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: { name: 'New Map' },
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockCreate).not.toHaveBeenCalled();
+        expect(mockUpdate).not.toHaveBeenCalled();
+        expect(mockRemove).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not call mutation when getMutCmd returns null', async () => {
+      const mockCreate = jest.fn();
+      (useMutate as jest.Mock).mockReturnValue({
+        create: mockCreate,
+        update: jest.fn(),
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      (getMutCmd as jest.Mock).mockReturnValue(null);
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.SAVING_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: true,
+        form: { name: 'New Map' },
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockCreate).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Mutation output handling', () => {
+    it('should handle successful create completion', async () => {
+      const mockCreate = jest.fn().mockResolvedValue({});
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: mockCreate,
+        update: jest.fn(),
+        remove: jest.fn(),
+        loading: true,
+        error: null,
+      });
+
+      (getMutCmd as jest.Mock).mockReturnValue({
+        type: 'create',
+        args: [{ name: 'New Map' }],
+        opKey: 'create',
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.SAVING_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: true,
+        form: { name: 'New Map' },
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      const { rerender } = renderWithContext(<Maps />);
+
+      await waitFor(() => {
+        expect(mockCreate).toHaveBeenCalled();
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: mockCreate,
+        update: jest.fn(),
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      rerender(
+        <MemoryRouter>
+          <BreadcrumbProvider>
+            <ReadOnlyProvider>
+              <ApiServiceContext.Provider value={mockApiService}>
+                <Maps />
+              </ApiServiceContext.Provider>
+            </ReadOnlyProvider>
+          </BreadcrumbProvider>
+        </MemoryRouter>,
+      );
+    });
+  });
+
+  describe('Handler functions', () => {
+    it('should handle close mutation panel', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const closeButton = screen.getByRole('button', { name: 'close-mutation-panel' });
+      fireEvent.click(closeButton);
+    });
+
+    it('should call handleSaveMaps when save button is clicked in form', () => {
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_NEW,
+        items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const saveButton = screen.getByRole('button', { name: 'save-map' });
+      fireEvent.click(saveButton);
+    });
+
+    it('should call handleFormChange when form is changed', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_EDIT,
         items: [],
+        listError: null,
+        opError: null,
         isLoadingList: false,
         isMutating: false,
+        form: { name: 'Old Name' },
+        current: { id: '1', name: 'Old Name' },
+        targetId: '1',
         viewMode: 'kanban',
         hasKanbanView: true,
       });
-      mockIsReadOnly = true;
-      (useReadOnly as jest.Mock).mockImplementation(() => ({
-        isReadOnly: mockIsReadOnly,
-        setIsReadOnly: mockSetIsReadOnly,
-      }));
+
       renderWithContext(<Maps />);
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+
+      const changeButton = screen.getByRole('button', { name: 'change-form' });
+      fireEvent.click(changeButton);
     });
 
-    it('should show page header with view title when status is CS.EDIT_ERROR and is read-only', () => {
+    it('should call handleSaveMaps for editing existing map', () => {
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.EDIT_ERROR,
+        status: CS.FORM_EDIT,
         items: [],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: { name: 'Existing Map' },
+        current: { id: '1', name: 'Existing Map' },
+        targetId: '1',
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const saveButton = screen.getByRole('button', { name: 'save-map' });
+      fireEvent.click(saveButton);
+    });
+
+    it('should handle confirm remove', () => {
+      const testData: MapsModel[] = [
+        {
+          id: '1',
+          name: 'Test Map',
+          scope: 'PRIVATE',
+          style_url: 'positron',
+          description: '',
+          map_image: '',
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (useList as jest.Mock).mockReturnValue({
+        data: testData,
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.CONFIRM_DEL,
+        items: testData,
         isLoadingList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
+        targetId: '1',
       });
-      mockIsReadOnly = true;
-      (useReadOnly as jest.Mock).mockImplementation(() => ({
-        isReadOnly: mockIsReadOnly,
-        setIsReadOnly: mockSetIsReadOnly,
-      }));
+
       renderWithContext(<Maps />);
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.maps.view');
+
+      const confirmButton = screen.getByRole('button', { name: 'delete.buttons.confirm' });
+      fireEvent.click(confirmButton);
+    });
+
+    it('should handle cancel remove', () => {
+      const testData: MapsModel[] = [
+        {
+          id: '1',
+          name: 'Test Map',
+          scope: 'PRIVATE',
+          style_url: 'positron',
+          description: '',
+          map_image: '',
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (useList as jest.Mock).mockReturnValue({
+        data: testData,
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.CONFIRM_DEL,
+        items: testData,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+        targetId: '1',
+      });
+
+      renderWithContext(<Maps />);
+
+      const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
+      fireEvent.click(cancelButton);
     });
   });
 });

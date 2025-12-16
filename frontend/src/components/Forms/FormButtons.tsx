@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import PVButton from '../PVButton/PVButton';
 import PVDialog from '../PVDialog/PVDialog';
 
-interface FormButtonsProps {
+export interface FormButtonsProps {
   readonly onCancel: () => void;
   readonly onSave: () => void;
   readonly onShowCancel?: () => void;

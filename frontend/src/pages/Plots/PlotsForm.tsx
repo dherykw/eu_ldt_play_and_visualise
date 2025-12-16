@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
@@ -11,7 +12,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
-import FormButtons from '../../components/Forms/FormButtons';
+import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
@@ -34,6 +35,7 @@ interface PlotsFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: PlotsFormData) => void;
+  readonly formTitle: string;
 }
 
 function PlotsForm({
@@ -42,6 +44,7 @@ function PlotsForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: PlotsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -187,6 +190,14 @@ function PlotsForm({
       sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
       data-testid="plot-form"
     >
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleActualSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+      />
+
       <Box sx={{ display: 'flex', width: '100%', gap: 4 }}>
         {/* Left Side - Form Fields */}
         <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -209,7 +220,8 @@ function PlotsForm({
                   <PVTextField
                     name="name"
                     control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                    label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+                    placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
                     validateSpecialCharacters
                     rules={{
                       required: t('common.required_field'),
@@ -228,7 +240,7 @@ function PlotsForm({
                   <PVSelect
                     name="associationType"
                     control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`)}
+                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`) + ' *'}
                     options={[
                       {
                         label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`),
@@ -268,7 +280,7 @@ function PlotsForm({
                     <PVSelect
                       name="plotType"
                       control={control as Control<PlotsFormData>}
-                      label={t(`${TRANSLATION_PREFIX}.fields.plotType`)}
+                      label={t(`${TRANSLATION_PREFIX}.fields.plotType`) + ' *'}
                       options={plotTypeOptions}
                       rules={{ required: t('common.required_field') }}
                       textFieldProps={{
@@ -284,7 +296,8 @@ function PlotsForm({
                         <PVTextField
                           name="configuration.xAxisTitle"
                           control={control as Control<PlotsFormData>}
-                          label={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)}
+                          label={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`) + ' *'}
+                          placeholder={t(`${TRANSLATION_PREFIX}.fields.xAxisTitle`)}
                           rules={{
                             required: t('common.required_field'),
                           }}
@@ -297,7 +310,8 @@ function PlotsForm({
                         <PVTextField
                           name="configuration.yAxisTitle"
                           control={control as Control<PlotsFormData>}
-                          label={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)}
+                          label={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`) + ' *'}
+                          placeholder={t(`${TRANSLATION_PREFIX}.fields.yAxisTitle`)}
                           rules={{
                             required: t('common.required_field'),
                           }}
@@ -335,14 +349,7 @@ function PlotsForm({
           )}{' '}
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <FormButtons
-          onCancel={onCancel}
-          onSave={handleSubmit(handleActualSubmit)}
-          isLoading={actualIsSubmitting}
-          isSubmitDisabled={isSubmitDisabled}
-        />
-      </Box>
+
       <Accordion
         className="accordion-style"
         defaultExpanded
@@ -393,6 +400,7 @@ export function PlotsFormAdapter({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: Readonly<FormComponentRenderProps<PlotsFormData>>): React.ReactElement {
   return (
     <PlotsForm
@@ -401,6 +409,7 @@ export function PlotsFormAdapter({
       onCancel={onCancel}
       isLoading={isLoading}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

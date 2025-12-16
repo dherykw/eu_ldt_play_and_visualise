@@ -23,8 +23,7 @@ import useMutate from '../../hooks/useMutate';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './DataSourceList';
-import DataSourceMutations from './DataSourceMutations';
-import { DataSourceFormData as DSFormData } from './DataSourceForm';
+import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
 import {
   crudReducer,
   getInitialState,
@@ -36,7 +35,7 @@ import {
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
+import type { CrudViewProps } from '../../crud/CrudView';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 
 type DSState = CrudState<DSModel, DSFormData>;
@@ -209,9 +208,12 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     setBreadcrumbs(
       getCrumbCfg(
         state.status,
-        BREADCRUMBS.DATASOURCES,
-        `${domainKey}.create`,
-        `${domainKey}.edit`,
+        {
+          label: t(BREADCRUMBS.DATASOURCES.label),
+          path: BREADCRUMBS.DATASOURCES.path,
+        },
+        t(`${domainKey}.create`),
+        t(`${domainKey}.edit`),
       ),
     );
   }, [state.status, setBreadcrumbs, t]);
@@ -343,7 +345,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     components: {
       Filters: SearchFilter,
       List: DataList,
-      Mutations: DataSourceMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+      FormComponent: DataSourceFormAdapter,
     },
     uiFlags,
     pageTitle,

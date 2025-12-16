@@ -13,7 +13,7 @@ import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
-import FormButtons from '../../components/Forms/FormButtons';
+import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -46,6 +46,7 @@ interface DataSourceFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: DataSourceFormData) => void;
+  readonly formTitle: string;
 }
 
 function DataSourceForm({
@@ -54,6 +55,7 @@ function DataSourceForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: DataSourceFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -177,6 +179,15 @@ function DataSourceForm({
 
   return (
     <Box component="form" data-testid="data-source-form">
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
+      />
+
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}</Typography>
@@ -186,7 +197,8 @@ function DataSourceForm({
           <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
-            label={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
+            label={t(`${DATA_SOURCES_PREFIX}.fields.name`) + ' *'}
+            placeholder={t(`${DATA_SOURCES_PREFIX}.fields.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -227,7 +239,7 @@ function DataSourceForm({
             <PVSelect
               name="sourceConfiguration.type"
               control={control}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`) + ' *'}
               options={SOURCE_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
@@ -241,7 +253,8 @@ function DataSourceForm({
             <PVTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`) + ' *'}
+              placeholder={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`)}
               rules={{
                 required: t('common.required_field'),
                 pattern: {
@@ -279,7 +292,7 @@ function DataSourceForm({
             <PVSelect
               name="securityConfiguration.type"
               control={control}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.type`)}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.type`) + ' *'}
               options={SECURITY_TYPE_OPTIONS}
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
@@ -341,13 +354,6 @@ function DataSourceForm({
           />
         </Box>
       </Accordion>
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
     </Box>
   );
 }
@@ -370,6 +376,7 @@ export function DataSourceFormAdapter({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: Readonly<FormComponentRenderProps<DataSourceFormData>>): React.ReactElement {
   return (
     <DataSourceForm
@@ -378,6 +385,7 @@ export function DataSourceFormAdapter({
       onCancel={onCancel}
       isLoading={isLoading}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

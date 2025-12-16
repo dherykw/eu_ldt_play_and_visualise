@@ -35,14 +35,13 @@ function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
     {
       field: 'name',
       headerName: t('domains.plots.fields.name'),
-      minWidth: 450,
+      flex: 1,
       sortable: true,
       disableColumnMenu: true,
     },
     {
       field: 'plotType',
       headerName: t('domains.plots.fields.plotType'),
-      width: 200,
       sortable: true,
       flex: 1,
       disableColumnMenu: true,

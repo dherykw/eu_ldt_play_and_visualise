@@ -69,7 +69,8 @@ function MapsFormLayer({
         <PVTextField
           name="configuration.name"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+          placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
           rules={{
             required: t('common.required_field'),
             maxLength: {
@@ -90,7 +91,7 @@ function MapsFormLayer({
         <PVDataSelect
           name="id"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.dataLayers`) + ' *'}
           DOMAIN="dataLayers"
           width="100%"
           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataLayers`)}
@@ -107,7 +108,7 @@ function MapsFormLayer({
         <PVSelect
           name="configuration.type"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.type`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.type`) + ' *'}
           options={LAYER_TYPES.map((type) => ({
             label: t(`${TRANSLATION_PREFIX}.layers.types.${type}`),
             value: type,
@@ -235,7 +236,8 @@ function MapsFormLayer({
         <PVTextField
           name="configuration.opacity"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.opacity`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.opacity`) + ' *'}
+          placeholder={t(`${TRANSLATION_PREFIX}.fields.opacity`)}
           type="number"
           defVal={100}
           rules={{

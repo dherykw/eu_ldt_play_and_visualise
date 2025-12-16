@@ -36,6 +36,42 @@ import {
 } from '../utils/datasources.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
+interface DataSourceDependencies {
+  id: string;
+  name: string;
+  Municipalities?: Array<{
+    id: string;
+    name: string;
+  }>;
+  DataLayers?: Array<{
+    id: string;
+    name: string;
+    datasource_id: string;
+    type: string;
+    DataLayerMaps?: Array<{
+      id: string;
+      name: string;
+      style_url: string;
+      Reports?: Array<{
+        id: string;
+        name: string;
+        layers: any;
+        plots: any;
+      }>;
+      Plots?: Array<{
+        id: string;
+        name: string;
+        plot_type: string;
+      }>;
+    }>;
+    Plots?: Array<{
+      id: string;
+      name: string;
+      plot_type: string;
+    }>;
+  }>;
+}
+
 export function buildSecurityConfigData(
   securityConfig: SecurityConfiguration,
   dataSourceId?: string,
@@ -264,7 +300,9 @@ export async function getDataSourceByIdService(
   return toDataSourceResponse(dataSource, sourceConfig, securityConfig);
 }
 
-export async function analyzeDataSourcesDependencies(dataSourceId: string) {
+export async function analyzeDataSourcesDependencies(
+  dataSourceId: string
+): Promise<DataSourceDependencies | null> {
   if (!dataSourceId) {
     throw new Error('dataSourceId is required');
   }
@@ -317,6 +355,8 @@ export async function analyzeDataSourcesDependencies(dataSourceId: string) {
   const plainData = dataSource?.toJSON();
   console.log('DataSource to analyze:');
   console.dir(plainData, { depth: null, colors: true });
+
+  return plainData as DataSourceDependencies | null;
 }
 
 export async function deleteDataSourceService(
@@ -333,22 +373,29 @@ export async function deleteDataSourceService(
     const dataSourceWithDependencies =
       await analyzeDataSourcesDependencies(dataSourceId);
 
-    const dataSource = await DataSource.findByPk(dataSourceId, {
-      include: [
-        { model: Municipality, as: 'Municipalities' },
-        { model: DataLayer, as: 'DataLayers' },
-      ],
-      transaction: t,
-    });
+    console.log(
+      'Analyzed DataSource dependencies:',
+      dataSourceWithDependencies
+    );
+
+    // const dataSource = await DataSource.findByPk(dataSourceId, {
+    //   include: [
+    //     { model: Municipality, as: 'Municipalities' },
+    //     { model: DataLayer, as: 'DataLayers' },
+    //   ],
+    //   transaction: t,
+    // });
 
     if (!dataSource) {
       throw new Error('dataSource not found');
     }
 
     const hasAssociations =
-      dataSource.Municipalities && dataSource.Municipalities.length > 0
+      dataSourceWithDependencies?.Municipalities &&
+      dataSourceWithDependencies.Municipalities.length > 0
         ? true
-        : dataSource.DataLayers && dataSource.DataLayers.length > 0;
+        : dataSourceWithDependencies?.DataLayers &&
+          dataSourceWithDependencies.DataLayers.length > 0;
 
     if (hasAssociations) {
       await t?.rollback();

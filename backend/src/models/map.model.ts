@@ -120,6 +120,11 @@ export class Map
       otherKey: 'datalayer_id',
       timestamps: false,
     });
+    Map.hasMany(models.MapDatalayer, {
+      foreignKey: 'map_id',
+      sourceKey: 'id',
+      as: 'MapDatalayers',
+    });
     Map.hasMany(models.Report, {
       foreignKey: 'map_id',
       sourceKey: 'id',

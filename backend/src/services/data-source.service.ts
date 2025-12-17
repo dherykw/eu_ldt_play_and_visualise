@@ -10,6 +10,7 @@ import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
 import { Map as MapModel } from '../models/map.model.js';
+import { MapDatalayer } from '../models/mapDatalayer.model.js';
 import { Municipality } from '../models/municipality.model.js';
 import { Plot } from '../models/plot.model.js';
 import { Report } from '../models/report.model.js';
@@ -34,6 +35,7 @@ import {
   toDataSourceResponse,
   toDataSourceTechnicianResponse,
 } from '../utils/datasources.mapper.js';
+import { processDataSourceDependencies } from '../utils/mapDependencieshelper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 interface DataSourceDependencies {
@@ -48,10 +50,15 @@ interface DataSourceDependencies {
     name: string;
     datasource_id: string;
     type: string;
-    DataLayerMaps?: Array<{
+    Maps?: Array<{
       id: string;
       name: string;
       style_url: string;
+      MapDatalayers?: Array<{
+        key: string;
+        datalayer_id: string;
+        configuration: any;
+      }>;
       Reports?: Array<{
         id: string;
         name: string;
@@ -318,18 +325,25 @@ export async function analyzeDataSourcesDependencies(
         model: DataLayer,
         as: 'DataLayers',
         attributes: ['id', 'name', 'datasource_id', 'type'],
+        subQuery: false,
         include: [
           {
             model: MapModel,
-            through: { attributes: ['key', 'configuration'] },
             attributes: ['id', 'name', 'style_url'],
+            subQuery: false,
             include: [
-              // {
-              //   model: Municipality,
-              //   as: 'Municipalities',
-              //   through: { attributes: [] },
-              //   attributes: ['id', 'name'],
-              // },
+              {
+                model: MapDatalayer,
+                as: 'MapDatalayers',
+                attributes: ['key', 'datalayer_id', 'configuration'],
+                required: false,
+              },
+              {
+                model: Municipality,
+                as: 'Municipalities',
+                through: { attributes: [] },
+                attributes: ['id', 'name'],
+              },
               {
                 model: Report,
                 as: 'Reports',
@@ -352,9 +366,13 @@ export async function analyzeDataSourcesDependencies(
     ],
   });
 
-  const plainData = dataSource?.toJSON();
-  console.log('DataSource to analyze:');
-  console.dir(plainData, { depth: null, colors: true });
+  // processDataSourceDependencies(dataSource!);
+
+  const plainData = dataSource?.toJSON() as DataSourceDependencies;
+  processDataSourceDependencies(plainData);
+
+  // console.log('DataSource to analyze:');
+  // console.dir(plainData, { depth: null, colors: true });
 
   return plainData as DataSourceDependencies | null;
 }
@@ -373,18 +391,13 @@ export async function deleteDataSourceService(
     const dataSourceWithDependencies =
       await analyzeDataSourcesDependencies(dataSourceId);
 
-    console.log(
-      'Analyzed DataSource dependencies:',
-      dataSourceWithDependencies
-    );
-
-    // const dataSource = await DataSource.findByPk(dataSourceId, {
-    //   include: [
-    //     { model: Municipality, as: 'Municipalities' },
-    //     { model: DataLayer, as: 'DataLayers' },
-    //   ],
-    //   transaction: t,
-    // });
+    const dataSource = await DataSource.findByPk(dataSourceId, {
+      // include: [
+      //   { model: Municipality, as: 'Municipalities' },
+      //   { model: DataLayer, as: 'DataLayers' },
+      // ],
+      transaction: t,
+    });
 
     if (!dataSource) {
       throw new Error('dataSource not found');

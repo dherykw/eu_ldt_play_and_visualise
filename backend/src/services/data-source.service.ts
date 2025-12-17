@@ -35,7 +35,10 @@ import {
   toDataSourceResponse,
   toDataSourceTechnicianResponse,
 } from '../utils/datasources.mapper.js';
-import { processDataSourceDependencies } from '../utils/mapDependencieshelper.js';
+import {
+  IDataSourceDependenciesResponse,
+  processDataSourceDependencies,
+} from '../utils/mapDependencieshelper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 
 interface DataSourceDependencies {
@@ -307,9 +310,82 @@ export async function getDataSourceByIdService(
   return toDataSourceResponse(dataSource, sourceConfig, securityConfig);
 }
 
+// export async function analyzeDataSourcesDependencies(
+//   dataSourceId: string
+// ): Promise<IDataSourceDependenciesResponse | null> {
+//   if (!dataSourceId) {
+//     throw new Error('dataSourceId is required');
+//   }
+
+//   const dataSource = await DataSource.findByPk(dataSourceId, {
+//     include: [
+//       {
+//         model: Municipality,
+//         as: 'Municipalities',
+//         through: { attributes: [] },
+//       },
+//       {
+//         model: DataLayer,
+//         as: 'DataLayers',
+//         attributes: ['id', 'name', 'datasource_id', 'type'],
+//         subQuery: false,
+//         include: [
+//           {
+//             model: MapModel,
+//             attributes: ['id', 'name', 'style_url'],
+//             subQuery: false,
+//             include: [
+//               {
+//                 model: MapDatalayer,
+//                 as: 'MapDatalayers',
+//                 attributes: ['key', 'datalayer_id', 'configuration'],
+//                 required: false,
+//               },
+//               {
+//                 model: Municipality,
+//                 as: 'Municipalities',
+//                 through: { attributes: [] },
+//                 attributes: ['id', 'name'],
+//               },
+//               {
+//                 model: Report,
+//                 as: 'Reports',
+//                 attributes: ['id', 'name', 'layers', 'plots'],
+//               },
+//               {
+//                 model: Plot,
+//                 through: { attributes: [] },
+//                 attributes: ['id', 'name', 'plot_type'],
+//               },
+//             ],
+//           },
+//           {
+//             model: Plot,
+//             as: 'Plots',
+//             attributes: ['id', 'name', 'plot_type'],
+//           },
+//         ],
+//       },
+//     ],
+//   });
+
+//   // processDataSourceDependencies(dataSource!);
+
+//   const plainData = dataSource?.toJSON() as DataSourceDependencies;
+//   const result = processDataSourceDependencies(plainData);
+
+//   console.log('DataSource to analyze:');
+//   console.dir(plainData, { depth: null, colors: true });
+
+//   // return plainData as DataSourceDependencies | null;
+//   console.log('Processed dependencies result:');
+//   console.log(JSON.stringify(result, null, 2));
+//   return result;
+// }
+
 export async function analyzeDataSourcesDependencies(
   dataSourceId: string
-): Promise<DataSourceDependencies | null> {
+): Promise<IDataSourceDependenciesResponse | null> {
   if (!dataSourceId) {
     throw new Error('dataSourceId is required');
   }
@@ -329,8 +405,9 @@ export async function analyzeDataSourcesDependencies(
         include: [
           {
             model: MapModel,
+            through: { attributes: [] },
             attributes: ['id', 'name', 'style_url'],
-            subQuery: false,
+            required: false,
             include: [
               {
                 model: MapDatalayer,
@@ -366,20 +443,71 @@ export async function analyzeDataSourcesDependencies(
     ],
   });
 
-  // processDataSourceDependencies(dataSource!);
-
   const plainData = dataSource?.toJSON() as DataSourceDependencies;
-  processDataSourceDependencies(plainData);
 
-  // console.log('DataSource to analyze:');
-  // console.dir(plainData, { depth: null, colors: true });
+  // Enhance DataLayers with Maps where style_url matches DataLayer id
+  if (plainData?.DataLayers && plainData.DataLayers.length > 0) {
+    for (const dataLayer of plainData.DataLayers) {
+      const mapsWithStyleUrl = await MapModel.findAll({
+        where: { style_url: dataLayer.id },
+        attributes: ['id', 'name', 'style_url'],
+        include: [
+          {
+            model: MapDatalayer,
+            as: 'MapDatalayers',
+            attributes: ['key', 'datalayer_id', 'configuration'],
+            required: false,
+          },
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+            attributes: ['id', 'name'],
+          },
+          {
+            model: Report,
+            as: 'Reports',
+            attributes: ['id', 'name', 'layers', 'plots'],
+          },
+          {
+            model: Plot,
+            through: { attributes: [] },
+            attributes: ['id', 'name', 'plot_type'],
+          },
+        ],
+      });
 
-  return plainData as DataSourceDependencies | null;
+      // Combine maps avoiding duplicates
+      if (mapsWithStyleUrl.length > 0) {
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+        const existingMapIds = new Set(dataLayer.Maps?.map((m) => m.id) || []);
+        const newMaps = mapsWithStyleUrl
+          .map((m) => m.toJSON())
+          .filter((m) => !existingMapIds.has(m.id));
+
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+        if (!dataLayer.Maps) {
+          dataLayer.Maps = [];
+        }
+        dataLayer.Maps.push(...(newMaps as any));
+      }
+    }
+  }
+
+  const result = processDataSourceDependencies(plainData);
+
+  console.log('DataSource to analyze:');
+  console.dir(plainData, { depth: null, colors: true });
+
+  console.log('Processed dependencies result:');
+  console.log(JSON.stringify(result, null, 2));
+  return result;
 }
 
 export async function deleteDataSourceService(
   dataSourceId: string,
-  token: any
+  token: any,
+  deleteAll: boolean = false
 ) {
   const t = await DataSource.sequelize?.transaction();
 
@@ -390,6 +518,9 @@ export async function deleteDataSourceService(
 
     const dataSourceWithDependencies =
       await analyzeDataSourcesDependencies(dataSourceId);
+
+    console.log('dataSourceWithDependencies:');
+    console.log(JSON.stringify(dataSourceWithDependencies, null, 2));
 
     const dataSource = await DataSource.findByPk(dataSourceId, {
       // include: [
@@ -404,15 +535,18 @@ export async function deleteDataSourceService(
     }
 
     const hasAssociations =
-      dataSourceWithDependencies?.Municipalities &&
-      dataSourceWithDependencies.Municipalities.length > 0
-        ? true
-        : dataSourceWithDependencies?.DataLayers &&
-          dataSourceWithDependencies.DataLayers.length > 0;
+      (dataSourceWithDependencies?.DataSource?.Municipalities &&
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+        dataSourceWithDependencies.DataSource.Municipalities.length > 0) ||
+      (dataSourceWithDependencies?.DataSource?.DataLayers &&
+        dataSourceWithDependencies.DataSource.DataLayers.length > 0);
 
-    if (hasAssociations) {
+    if (hasAssociations && !deleteAll) {
       await t?.rollback();
-      return { hasAssociations: true };
+      return {
+        hasAssociations: true,
+        dependencies: dataSourceWithDependencies,
+      };
     }
 
     await SourceConfigModel.destroy({

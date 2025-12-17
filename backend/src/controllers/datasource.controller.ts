@@ -118,15 +118,20 @@ export const getDataSourceById = async (
 };
 
 export const deleteDataSource = async (
-  req: FastifyRequest<{ Params: DataSourceParams }>,
+  req: FastifyRequest<{
+    Params: DataSourceParams;
+    Querystring: { deleteAll?: boolean };
+  }>,
   res: FastifyReply
 ): Promise<void> => {
   try {
     const { dataSourceId } = req.params;
+    const { deleteAll = false } = req.query;
 
     const result = await deleteDataSourceService(
       dataSourceId,
-      req.cookies.access_token
+      req.cookies.access_token,
+      deleteAll
     );
 
     if (result?.hasAssociations) {
@@ -134,11 +139,13 @@ export const deleteDataSource = async (
         error: 'Cannot delete data source',
         details:
           'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+        dependencies: result.dependencies,
       });
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
+    console.error('Delete data source error:', error);
     if (error instanceof Error && error.message === 'dataSource not found') {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -146,6 +153,7 @@ export const deleteDataSource = async (
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting data source',
+      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

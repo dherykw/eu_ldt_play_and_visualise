@@ -157,12 +157,34 @@ export const deleteDataSourceSchema = {
     },
     required: ['dataSourceId'],
   },
+  querystring: {
+    type: 'object',
+    properties: {
+      deleteAll: {
+        type: 'boolean',
+        description:
+          'If true, deletes the data source and all associations. If false, only returns dependencies.',
+        default: false,
+      },
+    },
+  },
   response: {
     204: {
       type: 'null',
       description: 'Data source deleted successfully',
     },
-    400: errorResponseSchema,
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+        details: { type: 'string' },
+        dependencies: {
+          type: 'object',
+          additionalProperties: true,
+        },
+      },
+      required: ['error'],
+    },
     401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,

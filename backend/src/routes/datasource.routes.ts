@@ -10,12 +10,12 @@
 import {
   DataSourceSchema,
   deleteDataSourceSchema,
+  errorResponseSchema,
   getDataSourceByNameSchema,
   listResponseSchema,
   singleResponseSchema,
-  updateDataSourceSchema,
-  errorResponseSchema,
   unauthorizedResponseSchema,
+  updateDataSourceSchema,
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
 import {
@@ -26,7 +26,10 @@ import {
   listDataSources,
   updateDataSource,
 } from '../controllers/datasource.controller.js';
-import { DataSourceRoute } from '../types/dataSource.types.js';
+import {
+  DataSourceParams,
+  DataSourceRoute,
+} from '../types/dataSource.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 
@@ -105,7 +108,10 @@ export async function datasourceRoutes(server: FastifyInstance) {
   );
 
   // Route to delete a data source by ID
-  server.delete<DataSourceRoute>(
+  server.delete<{
+    Params: DataSourceParams;
+    Querystring: { deleteAll?: boolean };
+  }>(
     '/dataSources/:dataSourceId',
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN])],

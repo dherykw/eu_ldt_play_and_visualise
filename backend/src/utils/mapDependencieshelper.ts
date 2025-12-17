@@ -74,7 +74,8 @@ interface IProcessedDataLayer {
   datasource_id: string;
   type: string;
   actions: string;
-  processedMaps: IMap[];
+  Maps: IMap[];
+  Plots?: any[];
 }
 
 interface IMunicipalityBasic {
@@ -90,9 +91,15 @@ interface IProcessedDataSource {
   DataLayers: IProcessedDataLayer[];
 }
 
+interface IDataSourceDependenciesResponse {
+  DataSource: IProcessedDataSource;
+}
+
+export { IDataSourceDependenciesResponse };
+
 export function processDataSourceDependencies(
   data: IDatasource
-): IProcessedDataSource {
+): IDataSourceDependenciesResponse {
   const DataLayers: IProcessedDataLayer[] = [];
 
   data.DataLayers?.forEach((dataLayer) => {
@@ -100,7 +107,7 @@ export function processDataSourceDependencies(
     DataLayers.push(processedDataLayer);
   });
 
-  const result = {
+  const result: IProcessedDataSource = {
     id: data.id,
     name: data.name,
     actions: DeleteActions.REMOVE,
@@ -110,13 +117,15 @@ export function processDataSourceDependencies(
 
   // console.log('processDataSourceDependencies result:');
   // console.log(JSON.stringify(result, null, 2));
-  return result;
+  return { DataSource: result };
 }
 
 export function processDataLayerDependencies(
   dataLayer: IDataLayer
 ): IProcessedDataLayer {
-  const processedMaps: IMap[] = [];
+  const Maps: IMap[] = [];
+
+  console.log('datalayer:', dataLayer);
 
   dataLayer?.Maps?.forEach((map) => {
     const { processedMaps: mapResults } = processMapDependencies(
@@ -124,17 +133,26 @@ export function processDataLayerDependencies(
       dataLayer.Plots,
       map
     );
-    processedMaps.push(...mapResults);
+    Maps.push(...mapResults);
   });
 
-  return {
+  const result: IProcessedDataLayer = {
     id: dataLayer.id,
     name: dataLayer.name,
     datasource_id: dataLayer.datasource_id,
     type: dataLayer.type,
     actions: DeleteActions.REMOVE,
-    processedMaps,
+    Maps,
   };
+
+  if (dataLayer.Plots && dataLayer.Plots.length > 0) {
+    result.Plots = dataLayer.Plots.map((plot) => ({
+      ...plot,
+      actions: DeleteActions.REMOVE,
+    }));
+  }
+
+  return result;
 }
 
 export function processMapDependencies(
@@ -145,6 +163,8 @@ export function processMapDependencies(
   processedMaps: IMap[];
 } {
   const processedMaps: IMap[] = [];
+
+  console.log('style url:', map.style_url, 'dataLayerId:', dataLayerId);
 
   if (map.style_url === dataLayerId) {
     const processedMap = processRemoveMapDependencies(map);
@@ -255,7 +275,8 @@ function processDisassociateMapDependencies(
   if (map.Reports && map.Reports.length > 0) {
     mapWithActions.Reports = map.Reports.filter((report) => {
       return report.layers?.some((layer: string) => {
-        const layerBaseId = layer.split('-')[0];
+        const parts = layer.split('-');
+        const layerBaseId = parts.slice(0, -1).join('-');
         return layerBaseId === dataLayerId;
       });
     }).map((report) => ({

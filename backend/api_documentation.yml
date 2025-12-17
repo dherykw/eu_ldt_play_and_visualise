@@ -1686,6 +1686,14 @@ paths:
       tags:
         - DataSources
       parameters:
+        - type: boolean
+          description: >-
+            If true, deletes the data source and all associations. If false,
+            only returns dependencies.
+          default: false
+          required: false
+          in: query
+          name: deleteAll
         - type: string
           format: uuid
           required: true
@@ -1703,6 +1711,9 @@ paths:
                 type: string
               details:
                 type: string
+              dependencies:
+                type: object
+                additionalProperties: true
             required:
               - error
         '401':

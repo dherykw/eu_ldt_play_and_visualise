@@ -330,7 +330,8 @@
         "loading": "Lade Kartenübersicht...",
         "mapName": "Kartenname",
         "mapScope": "Kartenscope",
-        "mapStyle": "Kartenstil"
+        "mapStyle": "Kartenstil",
+        "datalayer": "Datenebene"
       }
     },
     "reports": {

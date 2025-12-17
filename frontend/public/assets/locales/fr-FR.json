@@ -9,7 +9,7 @@
     "reports": "Rapports"
   },
   "maps": {
-    "datalayers": "Couche de données",
+    "datalayers": "Couches de données",
     "maps_visualisation": "Visualisation de cartes",
     "plots": "Graphiques",
     "municipalities": "Municipalités",
@@ -330,7 +330,8 @@
         "loading": "Chargement du résumé de la carte...",
         "mapName": "Nom de la Carte",
         "mapScope": "Portée de la Carte",
-        "mapStyle": "Style de la Carte"
+        "mapStyle": "Style de la Carte",
+        "datalayer": "Couche de Données"
       }
     },
     "reports": {

@@ -9,7 +9,7 @@
     "reports": "Informes"
   },
   "maps": {
-    "datalayers": "Capa de datos",
+    "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
     "municipalities": "Municipios",
@@ -330,7 +330,9 @@
         "loading": "Cargando resumen del mapa...",
         "mapName": "Nombre del Mapa",
         "mapScope": "Alcance del Mapa",
-        "mapStyle": "Estilo del Mapa"
+        "mapStyle": "Estilo del Mapa",
+        "datalayer": "Capa de Datos"
+
       }
     },
     "reports": {

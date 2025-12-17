@@ -56,7 +56,10 @@ const Instances = function InstancesComponent(): ReactElement {
   useEffect(() => {
     if (mapName && reportName) {
       const breadcrumbs = [
-        BREADCRUMBS.MAPS,
+        {
+          label: t(BREADCRUMBS.MAPS.label),
+          path: BREADCRUMBS.MAPS.path,
+        },
         {
           label: `${t('domains.reports.home')} ${mapName}`,
           path: APP_ROUTES.REPORTS.replace(':mapId', mapId || ''),

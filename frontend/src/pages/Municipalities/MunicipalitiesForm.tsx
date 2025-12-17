@@ -13,19 +13,19 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
-import FormButtons from '../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
-import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
+import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { IApiService } from '../../services/api/IApiService';
+import FormHeader from '../../components/Forms/FormHeader';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -45,6 +45,7 @@ interface MunicipalitiesFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: MunicipalitiesFormData) => void;
+  readonly formTitle: string;
 }
 
 function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
@@ -64,6 +65,7 @@ function MunicipalitiesForm({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: MunicipalitiesFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -184,6 +186,15 @@ function MunicipalitiesForm({
 
   return (
     <Box component="form" data-testid="municipality-form">
+      <FormHeader
+        formTitle={formTitle}
+        onCancel={onCancel}
+        onSave={handleSubmit(handleFormSubmit)}
+        isLoading={actualIsSubmitting}
+        isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
+      />
+
       <Accordion className="accordion-style" defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
@@ -202,7 +213,8 @@ function MunicipalitiesForm({
           <PVTextField
             name="name"
             control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+            placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -226,7 +238,8 @@ function MunicipalitiesForm({
           <PVTextField
             name="region"
             control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.region`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.region`) + ' *'}
+            placeholder={t(`${TRANSLATION_PREFIX}.fields.region`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -271,7 +284,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.minLatitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -295,7 +309,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.maxLatitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -321,7 +336,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.minLongitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -345,7 +361,8 @@ function MunicipalitiesForm({
             <PVTextField
               name="geographicalBoundary.maxLongitude"
               control={control as Control<MunicipalitiesFormData>}
-              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
+              label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
               type="number"
               rules={{
                 required: t('common.required_field'),
@@ -366,14 +383,6 @@ function MunicipalitiesForm({
           </Box>
         </Box>
       </Accordion>
-
-      <FormButtons
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
     </Box>
   );
 }
@@ -394,6 +403,7 @@ export function MunicipalitiesFormAdapter({
   onCancel,
   isLoading,
   onChange,
+  formTitle,
 }: Readonly<FormComponentRenderProps<MunicipalitiesFormData>>): React.ReactElement {
   return (
     <MunicipalitiesForm
@@ -402,6 +412,7 @@ export function MunicipalitiesFormAdapter({
       onCancel={onCancel}
       isLoading={isLoading}
       onChange={onChange}
+      formTitle={formTitle}
     />
   );
 }

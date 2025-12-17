@@ -32,7 +32,14 @@ export interface ButtonConfig {
 
 export interface PVDialogProps {
   variants: {
-    scope?: 'cookies' | 'logout' | 'sessionExpired' | 'confirm' | 'export' | 'summary';
+    scope?:
+      | 'cookies'
+      | 'logout'
+      | 'sessionExpired'
+      | 'confirm'
+      | 'export'
+      | 'summary'
+      | 'compactSummary';
   };
 }
 
@@ -44,9 +51,19 @@ interface Props {
   readonly dialogIcon?: ReactNode;
   readonly variants: PVDialogProps['variants'];
   readonly onClose?: () => void;
+  readonly 'data-testid'?: string;
 }
 
-function PVDialog({ open, title, content, buttons, dialogIcon, variants, onClose }: Props) {
+function PVDialog({
+  open,
+  title,
+  content,
+  buttons,
+  dialogIcon,
+  variants,
+  onClose,
+  'data-testid': dataTestId,
+}: Props) {
   const allButtons = [...buttons];
 
   const theme = useTheme();
@@ -56,7 +73,12 @@ function PVDialog({ open, title, content, buttons, dialogIcon, variants, onClose
   });
 
   return (
-    <Dialog open={open} sx={dialogStyles} aria-labelledby="responsive-dialog-title">
+    <Dialog
+      open={open}
+      sx={dialogStyles}
+      aria-labelledby="responsive-dialog-title"
+      data-testid={dataTestId}
+    >
       <DialogTitle id="responsive-dialog-title">
         {dialogIcon}
         {title}

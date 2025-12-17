@@ -20,7 +20,6 @@ import { AppConfigProvider, useAppConfigContext } from './context/AppConfigConte
 import { ReadOnlyProvider } from './context/ReadOnlyContext';
 import AuthGuard from './guards/AuthGuard';
 import Assets from './pages/Assets/Assets';
-import { Dashboard } from './pages/Dashboard/Dashboard';
 import DataLayers from './pages/DataLayers/DataLayers';
 import DataSources from './pages/DataSources/DataSources';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
@@ -76,7 +75,6 @@ function AppContent() {
           <Route element={<AuthGuard />}>
             <Route element={<AppScaffold />}>
               <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
-              <Route path="/dashboard" element={<Dashboard />} />
               <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
               <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
               <Route

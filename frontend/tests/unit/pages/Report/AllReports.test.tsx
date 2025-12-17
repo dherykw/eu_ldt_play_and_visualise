@@ -66,16 +66,16 @@ jest.mock('../../../../src/pages/Report/AllReportsList', () => ({
   },
 }));
 
-jest.mock('../../../../src/pages/Report/ReportsMutations', () => ({
+jest.mock('../../../../src/pages/Report/ReportsForm/ReportsForm', () => ({
   __esModule: true,
-  default: function MockReportsMutations({
+  ReportsFormAdapter: function MockReportsFormAdapter({
     onClosePanel,
     onSave,
     onFormChange,
   }: {
-    onClosePanel: () => void;
-    onSave?: (formData: unknown) => void;
-    onFormChange?: (formData: unknown) => void;
+    readonly onClosePanel: () => void;
+    readonly onSave?: (formData: unknown) => void;
+    readonly onFormChange?: (formData: unknown) => void;
   }) {
     return (
       <div data-testid="mock-reports-mutations">
@@ -354,7 +354,6 @@ describe('AllReports component', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('mock-reports-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.reports.create');
     });
   });
 
@@ -381,7 +380,6 @@ describe('AllReports component', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('mock-reports-mutations')).toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('domains.reports.edit');
     });
   });
 

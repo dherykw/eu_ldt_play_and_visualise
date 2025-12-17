@@ -34,7 +34,7 @@ export default function BarDiagramForm({ control, t, properties }: Props) {
         <PVSelect
           name="configuration.barStyle"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.barStyle`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.barStyle`) + ' *'}
           options={[
             { label: t(`${TRANSLATION_PREFIX}.fields.vertical`), value: 'VERTICAL' },
             {

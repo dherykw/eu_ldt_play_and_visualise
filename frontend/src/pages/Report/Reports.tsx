@@ -12,13 +12,13 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import useReportsCrud from '../../hooks/useReportsCrud';
 import { useMapNameResolver } from '../../hooks/useMapNameResolver';
-import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
+import { ReportsModel as REModel, ReportsFormData as REFormData } from '../../models/reports.model';
 import SearchFilter from '../../crud/SearchFilter';
 import DataList from './ReportsList';
+import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps } from '../../crud/CrudView';
-import ReportsMutations from './ReportsMutations';
+import type { CrudViewProps } from '../../crud/CrudView';
 import FormViewButtons from '../../components/Forms/FormViewButtons';
 
 const DOMAIN = 'reports';
@@ -61,7 +61,10 @@ const getReportsBreadcrumbs = (
   t: (key: string) => string,
 ): Array<{ label: string; path?: string }> => {
   const baseBreadcrumbs = [
-    BREADCRUMBS.MAPS,
+    {
+      label: t(BREADCRUMBS.MAPS.label),
+      path: BREADCRUMBS.MAPS.path,
+    },
     {
       label: `${t('domains.reports.home')} ${mapName}`,
       path: APP_ROUTES.REPORTS.replace(':mapId', mapId),
@@ -107,7 +110,7 @@ const Reports = function ReportsComponent(): ReactElement {
     }
   }, [mapId, mapName, setBreadcrumbs, t, state.status, state.current?.name, isLoadingMap]);
 
-  const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
+  const pageActions = useCallback((): CrudViewProps<REModel, REFormData>['pageActions'] => {
     if (!isButtonVisible(state.status)) {
       return [];
     }
@@ -173,7 +176,7 @@ const Reports = function ReportsComponent(): ReactElement {
       components={{
         Filters: SearchFilter,
         List: DataList,
-        Mutations: ReportsMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+        FormComponent: ReportsFormAdapter,
       }}
       uiFlags={uiFlags}
       pageTitle={pageTitle}
@@ -186,6 +189,7 @@ const Reports = function ReportsComponent(): ReactElement {
       currentFilters={currentFilters}
       isMutating={state.isMutating}
       activeView={state.viewMode}
+      showFormTitle={state.status !== CS.FORM_VIEW}
       handlers={{
         onToggleFilters: handlers.onToggleFilters,
         onFiltersChange: handlers.onFiltersChange,
@@ -195,7 +199,6 @@ const Reports = function ReportsComponent(): ReactElement {
         onClosePanel: handlers.onClosePanel,
         onConfirmRemove: handlers.onConfirmRemove,
         onCancelRemove: handlers.onCancelRemove,
-        onSwitchToEdit: handlers.onSwitchToEdit,
         listActions: {
           onEdit: handlers.onEdit,
           onRemove: handlers.onRemove,
@@ -209,7 +212,6 @@ const Reports = function ReportsComponent(): ReactElement {
         deleteBody: t(`${domainKey}.delete_body`),
       }}
       t={t}
-      formMode={state.status === CS.FORM_VIEW ? 'view' : 'edit'}
     />
   );
 };

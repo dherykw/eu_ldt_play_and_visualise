@@ -9,15 +9,14 @@
 import IosShareIcon from '@mui/icons-material/IosShare';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, Typography, useTheme } from '@mui/material';
 import React from 'react';
-import { Control } from 'react-hook-form';
+import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../../assets/styles/components.scss';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
 import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
-import { FormMapComponentRenderProps } from './MapsFormManager';
 import MapsFormMap from './MapsFormMap';
 
 export interface MapsFormGeneralProps extends BaseMapFormProps {
@@ -61,7 +60,9 @@ function MapsFormGeneral({
   onTogglePlotVisibility,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
+  const theme = useTheme();
   const TRANSLATION_PREFIX = 'domains.maps';
+  const mapName = useWatch({ control, name: 'name' });
 
   const showMapInformation = activeSection === 'map';
   const showLayersPlots = activeSection === 'layersPlots';
@@ -71,11 +72,28 @@ function MapsFormGeneral({
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0px 8px',
+          padding: '0px',
         }}
       >
+        <Typography
+          sx={{
+            ...theme.typography.titleMedium,
+            fontWeight: 700,
+            color: '#21272A',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            flex: 1,
+            marginRight: '16px',
+            cursor: 'pointer',
+          }}
+          title={mapName}
+          data-testid="map-name-display"
+        >
+          {mapName}
+        </Typography>
         <IconButton
           aria-label="Export map"
           onClick={onExport}
@@ -177,53 +195,6 @@ function MapsFormGeneral({
         </>
       )}
     </Box>
-  );
-}
-
-export function MapsFormGeneralAdapter({
-  control,
-  validateName,
-  expandedSections,
-  onToggleSection,
-  onAddLayer,
-  onAddPlot,
-  layerForm,
-  plotForm,
-  layers,
-  plots,
-  mapErrors,
-  onEditLayer,
-  onDeleteLayer,
-  onToggleLayerVisibility,
-  showLayerForm,
-  showPlotForm,
-  isReadOnly,
-  onReorderLayers,
-  isEditContext,
-}: Readonly<FormMapComponentRenderProps<MapsFormData>>): React.ReactElement {
-  return (
-    <MapsFormGeneral
-      control={control}
-      validateName={validateName}
-      expandedSections={expandedSections}
-      onToggleSection={onToggleSection}
-      onAddLayer={onAddLayer}
-      onAddPlot={onAddPlot}
-      layerForm={layerForm}
-      plotForm={plotForm}
-      layers={layers}
-      plots={plots}
-      mapErrors={mapErrors}
-      onEditLayer={onEditLayer}
-      onDeleteLayer={onDeleteLayer}
-      onToggleLayerVisibility={onToggleLayerVisibility}
-      showLayerForm={showLayerForm}
-      showPlotForm={showPlotForm}
-      isReadOnly={isReadOnly}
-      onReorderLayers={onReorderLayers}
-      activeSection="map"
-      isEditContext={isEditContext}
-    />
   );
 }
 

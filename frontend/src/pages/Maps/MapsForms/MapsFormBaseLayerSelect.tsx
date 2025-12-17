@@ -4,18 +4,18 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { Typography } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Typography } from '@mui/material';
+import ErrorMessageInline from '../../../components/ErrorMessageInline';
+import PVSelect from '../../../components/Forms/PVSelect';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import { IFilterOperator } from '../../../config/interfaces';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { DataLayerModel } from '../../../models/dataLayers.model';
 import { MapsFormData } from '../../../models/maps.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
-import { IFilterOperator } from '../../../config/interfaces';
-import PVSelect from '../../../components/Forms/PVSelect';
-import ErrorMessageInline from '../../../components/ErrorMessageInline';
 
 export interface MapsFormBaseLayerSelectProps {
   readonly control: Control<MapsFormData>;
@@ -115,7 +115,7 @@ function MapsFormBaseLayerSelect({
       <PVSelect<MapsFormData>
         name="style_url"
         control={control}
-        label={t('domains.maps.fields.style')}
+        label={t('domains.maps.fields.style') + ' *'}
         options={baseDatalayers.map((dl) => ({ value: dl.id, label: dl.name }))}
         rules={{ required: t('common.required_field') }}
         autocompleteProps={{ disabled: isReadOnly || isLoadingBaseDatalayers }}

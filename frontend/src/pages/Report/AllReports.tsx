@@ -18,8 +18,8 @@ import AllReportsList from './AllReportsList';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
-import type { CrudViewProps, MutationsProps, ListActions } from '../../crud/CrudView';
-import ReportsMutations from './ReportsMutations';
+import type { CrudViewProps, ListActions } from '../../crud/CrudView';
+import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import FormViewButtons from '../../components/Forms/FormViewButtons';
 
 const DOMAIN = 'reports';
@@ -32,7 +32,9 @@ const getAllReportsBreadcrumbs = (
   reportName: string | undefined,
   t: (key: string) => string,
 ): Array<{ label: string; path?: string }> => {
-  const baseBreadcrumbs = [BREADCRUMBS.ALL_REPORTS];
+  const baseBreadcrumbs = [
+    { label: t(BREADCRUMBS.ALL_REPORTS.label), path: BREADCRUMBS.ALL_REPORTS.path },
+  ];
 
   if (status === CS.FORM_NEW || status === CS.NEW_ERROR) {
     return [...baseBreadcrumbs, { label: t(`${domainKey}.create`) }];
@@ -153,7 +155,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       components={{
         Filters: SearchFilter,
         List: DataListWithMapNames,
-        Mutations: ReportsMutations as React.ComponentType<MutationsProps<DSModel, DSFormData>>,
+        FormComponent: ReportsFormAdapter,
       }}
       uiFlags={uiFlags}
       pageTitle={pageTitle}
@@ -166,6 +168,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       currentFilters={currentFilters}
       isMutating={state.isMutating}
       activeView={state.viewMode}
+      showFormTitle={state.status !== CS.FORM_VIEW}
       handlers={{
         onToggleFilters: handlers.onToggleFilters,
         onFiltersChange: handlers.onFiltersChange,
@@ -175,7 +178,6 @@ const AllReports = function AllReportsComponent(): ReactElement {
         onClosePanel: handlers.onClosePanel,
         onConfirmRemove: handlers.onConfirmRemove,
         onCancelRemove: handlers.onCancelRemove,
-        onSwitchToEdit: handlers.onSwitchToEdit,
         listActions: {
           onEdit: handlers.onEdit,
           onRemove: handlers.onRemove,
@@ -189,7 +191,6 @@ const AllReports = function AllReportsComponent(): ReactElement {
         deleteBody: t(`${domainKey}.delete_body`),
       }}
       t={t}
-      formMode={state.status === CS.FORM_VIEW ? 'view' : 'edit'}
     />
   );
 };

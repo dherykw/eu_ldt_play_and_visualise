@@ -63,6 +63,9 @@ spec:
             configMapKeyRef:
               name: tool1-config  
               key: DB_DIALECT
+        volumeMounts:
+        - mountPath: /app/dist/plugins/logging/logs/
+          name: fluentbit-buffer
 #        livenessProbe:
 #          httpGet:
 #            path: /health
@@ -97,6 +100,8 @@ spec:
         - name: fe-config-volume
           mountPath: /usr/share/nginx/html/setup.json
           subPath: setup.json
+        - mountPath: /app/dist/plugins/logging/logs/
+          name: fluentbit-buffer
 #        livenessProbe:
 #          httpGet:
 #            path: /health
@@ -114,6 +119,29 @@ spec:
 #            port: 9000
 #          failureThreshold: 60
 #          periodSeconds: 10      
+
+
+      - name: fluent-bit
+        image: cr.fluentbit.io/fluent/fluent-bit:2.2-debug
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 0    # usuario no root
+          runAsGroup: 0
+          allowPrivilegeEscalation: true
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "100Mi"
+          limits:
+            cpu: "200m"
+            memory: "200Mi"
+        volumeMounts:
+         - name: fluentbit-buffer
+           mountPath: /app/dist/plugins/logging/logs/
+         - name: config
+           mountPath: /fluent-bit/etc/ 
+
+
       - name: tool1-pg
         image: docker.io/library/postgres:17.3
         imagePullPolicy: IfNotPresent
@@ -147,6 +175,11 @@ spec:
         - name: tool1pgstorage
           mountPath: /var/lib/postgresql/data
       volumes:
+      - name: fluentbit-buffer
+        emptyDir: {}
+      - name: config
+        configMap:
+          name: fluent-configmap
       - name: tool1pgstorage
         persistentVolumeClaim:
           claimName: postgres-pvc

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { Box } from '@mui/material';
 import React, { useContext, useEffect, useState, useRef } from 'react';
@@ -14,7 +15,6 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
-import FormButtons from '../../../components/Forms/FormButtons';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
@@ -29,6 +29,7 @@ import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
 import { transformDataSources, parseRRULE } from '../../../utils/reportsUtils';
+import FormHeader from '../../../components/Forms/FormHeader';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -39,7 +40,8 @@ interface ReportsFormProps {
   readonly onCancel: () => void;
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
-  readonly formMode?: 'edit' | 'view';
+  readonly formTitle: string;
+  readonly isReadOnly?: boolean;
 }
 
 function ReportsForm({
@@ -48,7 +50,8 @@ function ReportsForm({
   onCancel,
   isLoading,
   onChange,
-  formMode = 'edit',
+  formTitle,
+  isReadOnly = false,
 }: ReportsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -56,7 +59,6 @@ function ReportsForm({
   const mapId = mapIdFromUrl || (initialData as ReportsFormData & { map_id?: string })?.map_id;
   const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
-  const isReadOnly = formMode === 'view';
 
   const { validator, isValidating } = useValidateUniqueHook<ReportsModel>({
     apiService,
@@ -210,13 +212,24 @@ function ReportsForm({
 
   return (
     <Box component="form" data-testid="reports-form">
+      {formTitle && (
+        <FormHeader
+          formTitle={formTitle}
+          onCancel={onCancel}
+          onSave={handleSubmit(handleFormSubmit)}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+          onValidate={handleValidateBeforeSave}
+        />
+      )}
+
       <ReportsFormGeneral
         control={control}
         validateName={validateName}
         mapImage={mapImage}
         isLoadingMap={allMapsLoading}
-        isReadOnly={isReadOnly}
         initialData={initialData}
+        isReadOnly={isReadOnly}
       />
 
       <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
@@ -262,16 +275,6 @@ function ReportsForm({
           isReadOnly={isReadOnly}
         />
       )}
-
-      {!isReadOnly && (
-        <FormButtons
-          onCancel={onCancel}
-          onSave={handleSubmit(handleFormSubmit)}
-          isLoading={actualIsSubmitting}
-          isSubmitDisabled={isSubmitDisabled}
-          onValidate={handleValidateBeforeSave}
-        />
-      )}
     </Box>
   );
 }
@@ -282,7 +285,7 @@ ReportsForm.defaultProps = {
 };
 
 export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<ReportsFormData>>) {
-  const { initialData, onSubmit, onCancel, isLoading, formMode } = props;
+  const { initialData, onSubmit, onCancel, isLoading, formTitle } = props;
 
   const convertedInitialData: Partial<ReportsFormData> | undefined = initialData
     ? {
@@ -294,13 +297,16 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
       }
     : undefined;
 
+  const isReadOnly = !formTitle;
+
   return (
     <ReportsForm
       initialData={convertedInitialData}
       onSubmit={onSubmit}
       onCancel={onCancel}
       isLoading={isLoading}
-      formMode={formMode}
+      formTitle={formTitle}
+      isReadOnly={isReadOnly}
     />
   );
 }

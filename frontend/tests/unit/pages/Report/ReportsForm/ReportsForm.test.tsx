@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { arrayMove } from '@dnd-kit/sortable';
 import { act, render, screen } from '@testing-library/react';
@@ -174,7 +175,7 @@ describe('ReportsForm', () => {
     });
 
     (ReportsUtils.parseRRULE as jest.Mock).mockImplementation((rrule: string) => {
-      if (rrule && rrule.includes('WEEKLY')) {
+      if (rrule?.includes('WEEKLY')) {
         return {
           freqType: 'WEEKLY',
           startDate: '20250101T100000Z',
@@ -185,7 +186,7 @@ describe('ReportsForm', () => {
           monthlyStrategy: 'SKIP',
         };
       }
-      if (rrule && rrule.includes('DTSTART') && !rrule.includes('RRULE')) {
+      if (rrule?.includes('DTSTART') && !rrule.includes('RRULE')) {
         return {
           freqType: 'ONE_TIME',
           startDate: '20250101T100000Z',
@@ -211,7 +212,12 @@ describe('ReportsForm', () => {
   it('renders correctly', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Test Form"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -225,7 +231,12 @@ describe('ReportsForm', () => {
   it('initializes with default values if no initialData is provided', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Default Values"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -263,6 +274,7 @@ describe('ReportsForm', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <ReportsForm
+          formTitle="Edit Report"
           initialData={initialData}
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
@@ -300,6 +312,7 @@ describe('ReportsForm', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <ReportsForm
+          formTitle="Parse DTSTART"
           initialData={initialData}
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
@@ -322,7 +335,12 @@ describe('ReportsForm', () => {
   it('passes available layers and plots to child components using the hook data', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Available Items"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -372,7 +390,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Layer Selection"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -394,7 +417,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Plot Selection"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -421,7 +449,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Layer Removal"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -448,7 +481,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Plot Removal"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -473,7 +511,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Layer Reorder"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -501,7 +544,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Plot Reorder"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -540,7 +588,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Validation"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -581,6 +634,7 @@ describe('ReportsForm', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <ReportsForm
+          formTitle="onChange Event"
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
           isLoading={false}
@@ -611,7 +665,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Unique Name"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -639,7 +698,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Not Unique"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -666,7 +730,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="API Error"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -681,7 +750,12 @@ describe('ReportsForm', () => {
   it('calls onCancel when cancel button is triggered', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Cancel Test"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -701,7 +775,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Connection Error"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -718,7 +797,12 @@ describe('ReportsForm', () => {
 
     render(
       <ApiServiceContext.Provider value={mockApiService}>
-        <ReportsForm onSubmit={mockOnSubmit} onCancel={mockOnCancel} isLoading={false} />
+        <ReportsForm
+          formTitle="Generic Error"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
       </ApiServiceContext.Provider>,
     );
 
@@ -747,6 +831,7 @@ describe('ReportsForm', () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <ReportsForm
+          formTitle="Empty Items"
           initialData={initialData}
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}

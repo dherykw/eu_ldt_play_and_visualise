@@ -11,6 +11,8 @@ interface MapSummaryDialogProps {
   readonly onClose: () => void;
   readonly content: React.ReactElement;
   readonly translation: (key: string) => string;
+  readonly hasError?: boolean;
+  readonly isLoading?: boolean;
 }
 
 export default function MapSummaryDialog({
@@ -18,6 +20,8 @@ export default function MapSummaryDialog({
   onClose,
   content,
   translation,
+  hasError = false,
+  isLoading,
 }: MapSummaryDialogProps) {
   return (
     <PVDialog
@@ -26,7 +30,8 @@ export default function MapSummaryDialog({
       content={content}
       onClose={onClose}
       buttons={[]}
-      variants={{ scope: 'summary' }}
+      variants={{ scope: hasError || isLoading ? 'compactSummary' : 'summary' }}
+      data-testid="map-summary-dialog"
     />
   );
 }

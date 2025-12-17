@@ -20,7 +20,7 @@ function DummyFormComponent({ onSubmit, onCancel, isLoading }: DummyFormComponen
 
   return (
     <div data-testid="dummy-form">
-      Dummy Form
+      <div>Dummy Form</div>
       <button data-testid="submit-button" type="submit" onClick={handleSubmit} disabled={isLoading}>
         Submit
       </button>
@@ -36,6 +36,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading={false}
         isOpen
@@ -51,6 +52,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={onSubmitMock}
         isLoading={false}
         isOpen
@@ -67,6 +69,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading={false}
         isOpen
@@ -82,6 +85,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading
         isOpen
@@ -96,6 +100,7 @@ describe('FormManager Component', () => {
     const { container } = render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading={false}
         isOpen={false}
@@ -109,6 +114,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading={false}
         isOpen
@@ -124,6 +130,7 @@ describe('FormManager Component', () => {
     render(
       <FormManager
         FormComponent={DummyFormComponent}
+        formTitle="Test Form"
         onSubmit={() => {}}
         isLoading={false}
         isOpen

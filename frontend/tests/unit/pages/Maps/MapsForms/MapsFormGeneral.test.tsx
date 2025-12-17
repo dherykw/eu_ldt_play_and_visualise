@@ -10,7 +10,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Control, FieldArrayWithId, useForm } from 'react-hook-form';
 import { MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormGeneral, {
-  MapsFormGeneralAdapter,
   MapsFormGeneralProps,
 } from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 
@@ -21,9 +20,11 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormMap', () => ({
   },
 }));
 
+// Mock useWatch from react-hook-form
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
+  useWatch: jest.fn(),
 }));
 
 describe('MapsFormGeneral', () => {
@@ -34,8 +35,9 @@ describe('MapsFormGeneral', () => {
     setError: jest.fn(),
     clearErrors: jest.fn(),
     setValue: jest.fn(),
-    getValues: jest.fn(),
+    getValues: jest.fn(() => ({ name: 'Test Map' })),
     trigger: jest.fn(),
+    _getWatch: jest.fn(() => 'Test Map'),
     formState: {
       isDirty: false,
       isValidating: false,
@@ -49,6 +51,11 @@ describe('MapsFormGeneral', () => {
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
+    const { useWatch } = jest.requireMock('react-hook-form');
+    useWatch.mockReturnValue('Test Map');
+
     (useForm as jest.Mock).mockReturnValue({
       control: mockControl,
       formState: mockControl.formState,
@@ -680,58 +687,5 @@ describe('MapsFormGeneral', () => {
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
-  });
-
-  it('MapsFormGeneralAdapter should render MapsFormGeneral and pass the isReadOnly prop', () => {
-    const adapterProps = {
-      control: mockControl as unknown as Control<MapsFormData>,
-      validateName: jest.fn(() => Promise.resolve(true)),
-      expandedSections: { layers: true, plots: true },
-      onToggleSection: jest.fn(),
-      onAddLayer: jest.fn(),
-      onAddPlot: jest.fn(),
-      layerForm: <div data-testid="adapter-layer-form" />,
-      plotForm: <div data-testid="adapter-plot-form" />,
-      layers: [],
-      plots: [],
-      mapErrors: [],
-      onEditLayer: jest.fn(),
-      onDeleteLayer: jest.fn(),
-      onToggleLayerVisibility: jest.fn(),
-      showLayerForm: false,
-      showPlotForm: false,
-      isReadOnly: true,
-      onErrors: jest.fn(),
-    };
-
-    render(
-      <MapsFormGeneralAdapter
-        control={adapterProps.control}
-        validateName={adapterProps.validateName}
-        expandedSections={adapterProps.expandedSections}
-        onToggleSection={adapterProps.onToggleSection}
-        onAddLayer={adapterProps.onAddLayer}
-        onAddPlot={adapterProps.onAddPlot}
-        layerForm={adapterProps.layerForm}
-        plotForm={adapterProps.plotForm}
-        layers={adapterProps.layers}
-        plots={adapterProps.plots}
-        mapErrors={adapterProps.mapErrors}
-        onEditLayer={adapterProps.onEditLayer}
-        onDeleteLayer={adapterProps.onDeleteLayer}
-        onToggleLayerVisibility={adapterProps.onToggleLayerVisibility}
-        showLayerForm={adapterProps.showLayerForm}
-        showPlotForm={adapterProps.showPlotForm}
-        isReadOnly={adapterProps.isReadOnly}
-        onErrors={adapterProps.onErrors}
-        isEditContext={false}
-      />,
-    );
-
-    expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
-
-    expect(screen.queryByText('domains.maps.buttons.layer')).not.toBeInTheDocument();
-
-    expect(screen.queryByLabelText('Options')).not.toBeInTheDocument();
   });
 });

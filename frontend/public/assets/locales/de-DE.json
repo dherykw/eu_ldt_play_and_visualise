@@ -155,7 +155,7 @@
         "name": "Name",
         "owner": "Eigentümer",
         "dataSource": "Datenquelle",
-        "type": "Datenebenentyp",
+        "type": "Typ",
         "configuration": "Konfiguration",
         "scheduledInterval": "Geplantes Intervall (Minuten)"
       },
@@ -296,7 +296,7 @@
         "zoom": "Auf Ebene zoomen"
       },
       "mapDetails": {
-        "title": "Elementdetails",
+        "title": "Kartenelemente",
         "key": "Eigenschaft",
         "value": "Wert"
       },
@@ -477,7 +477,7 @@
       "fields": {
         "name": "Name",
         "associationType": "Assoziationstyp",
-        "plotType": "Diagrammtyp",
+        "plotType": "Typ",
         "configuration": "Konfiguration",
         "barStyle": "Balkenstil",
         "vertical": "Vertikal",

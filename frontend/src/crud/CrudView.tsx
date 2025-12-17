@@ -9,11 +9,13 @@
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
 import PVConfirmDelete from '../components/Forms/PVConfirmDelete';
+import FormManager from '../components/Forms/FormManager';
 import EmptyState from '../components/Pages/NoRecords';
 import type { ActionButtonProps } from '../components/Pages/PageHeader';
 import PageHeader from '../components/Pages/PageHeader';
 import PVSnackbar, { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
+import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 
 type ApiError = { code?: string; message?: string };
 
@@ -30,23 +32,12 @@ export interface ListProps<TModel> {
   checkboxSelection: boolean;
   actions: ListActions<TModel>;
 }
-export interface MutationsProps<TModel, TFormData> {
-  recordToManage: TModel | null;
-  onFormSubmit: (formData: TFormData) => void;
-  onClosePanel: () => void;
-  onFormChange: (formData: TFormData) => void;
-  isParentLoading: boolean;
-  isFormOpen: boolean;
-  formMode?: 'edit' | 'view';
-  onSwitchToEdit?: () => void;
-  onRemove?: (record: TModel) => void;
-}
 
 export interface CrudViewProps<TModel, TFormData> {
   readonly components: {
     Filters: React.ComponentType<FiltersProps>;
     List: React.ComponentType<ListProps<TModel>>;
-    Mutations: React.ComponentType<MutationsProps<TModel, TFormData>>;
+    FormComponent?: React.ComponentType<FormComponentRenderProps<TFormData>>;
     kanbanViewComponent?: React.ComponentType<ListProps<TModel>>;
   };
   readonly uiFlags: {
@@ -76,7 +67,6 @@ export interface CrudViewProps<TModel, TFormData> {
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
-    onSwitchToEdit?: () => void;
     listActions: ListActions<TModel>;
   };
   readonly text: {
@@ -86,8 +76,7 @@ export interface CrudViewProps<TModel, TFormData> {
   };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
-  readonly showPageHeader?: boolean;
-  readonly formMode?: 'edit' | 'view';
+  readonly showFormTitle?: boolean;
   readonly pageTitleActions?: React.ReactNode;
 }
 
@@ -106,17 +95,19 @@ function CrudView<TModel, TFormData>({
   text,
   t,
   activeView,
-  showPageHeader,
-  formMode,
+  showFormTitle = true,
   pageTitleActions,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
-  const { Filters, List, Mutations } = components;
+  const { Filters, List, FormComponent } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
+
+  const shouldShowPageHeader =
+    showList || uiFlags.showEmpty || (uiFlags.showForm && pageTitleActions);
 
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
-        {!showPageHeader && (
+        {shouldShowPageHeader && (
           <PageHeader
             title={pageTitle}
             titleActions={pageTitleActions}
@@ -175,17 +166,16 @@ function CrudView<TModel, TFormData>({
           />
         )}
 
-        {uiFlags.showForm && (
-          <Mutations
-            recordToManage={currentRecord}
-            onFormSubmit={handlers.onSave}
-            onClosePanel={handlers.onClosePanel}
-            onFormChange={handlers.onFormChange}
-            isParentLoading={isMutating}
-            isFormOpen={uiFlags.showForm}
-            formMode={formMode}
-            onSwitchToEdit={handlers.onSwitchToEdit}
-            onRemove={handlers.listActions.onRemove}
+        {uiFlags.showForm && FormComponent && (
+          <FormManager
+            FormComponent={FormComponent}
+            initialData={currentRecord}
+            onSubmit={handlers.onSave}
+            isLoading={isMutating}
+            isOpen={uiFlags.showForm}
+            onRequestClose={handlers.onClosePanel}
+            onChange={handlers.onFormChange}
+            formTitle={showFormTitle ? pageTitle : ''}
           />
         )}
 
@@ -203,9 +193,5 @@ function CrudView<TModel, TFormData>({
     </Box>
   );
 }
-
-CrudView.defaultProps = {
-  showPageHeader: true,
-};
 
 export default CrudView;

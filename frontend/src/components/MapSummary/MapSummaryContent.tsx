@@ -47,11 +47,13 @@ export default function MapSummaryContent({
 
   if (isLoading) {
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <CircularProgress size="16px" />
-        <Typography sx={{ ...theme.typography.bodyMedium }}>
-          {translation('domains.maps.summary.loading')}
-        </Typography>{' '}
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CircularProgress size="16px" />
+          <Typography sx={{ ...theme.typography.bodyMedium }}>
+            {translation('domains.maps.summary.loading')}
+          </Typography>{' '}
+        </Box>
       </Box>
     );
   }
@@ -278,10 +280,14 @@ export default function MapSummaryContent({
       renderCell: (params) => {
         const isInteractive = params.row.configuration?.interactive;
         const interactive = String(isInteractive) === 'true';
-        return interactive ? (
-          <CheckCircleIcon sx={{ color: theme.palette.success.main }} />
-        ) : (
-          <CancelIcon sx={{ color: theme.palette.error.main }} />
+        return (
+          <Box data-testid={interactive ? 'interactive-on' : 'interactive-off'}>
+            {interactive ? (
+              <CheckCircleIcon sx={{ color: theme.palette.success.main }} />
+            ) : (
+              <CancelIcon sx={{ color: theme.palette.error.main }} />
+            )}
+          </Box>
         );
       },
     },
@@ -391,7 +397,10 @@ export default function MapSummaryContent({
       </Box>
 
       {municipality && municipality.length > 0 && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Box
+          data-testid="map-summary-municipalities"
+          sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+        >
           <Typography sx={{ ...theme.typography.title4 }}>
             {translation('maps.municipalities')}
           </Typography>
@@ -405,7 +414,10 @@ export default function MapSummaryContent({
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+      <Box
+        data-testid="map-summary-datalayers"
+        sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+      >
         <Typography sx={{ ...theme.typography.title4 }}>
           {translation('maps.datalayers')}
         </Typography>
@@ -418,7 +430,10 @@ export default function MapSummaryContent({
         />
       </Box>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+      <Box
+        data-testid="map-summary-layers"
+        sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+      >
         <Typography sx={{ ...theme.typography.title4 }}>
           {translation('domains.maps.fields.layers')}
         </Typography>
@@ -432,7 +447,10 @@ export default function MapSummaryContent({
       </Box>
 
       {plots && plots.length > 0 && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
+        <Box
+          data-testid="map-summary-plots"
+          sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+        >
           <Typography sx={{ ...theme.typography.title4 }}>{translation('maps.plots')}</Typography>
           <PVDataGrid
             variants={{ scope: 'crud' }}

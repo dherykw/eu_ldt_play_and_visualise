@@ -51,6 +51,8 @@ function MapSummary({
       open={open}
       onClose={onClose}
       translation={t}
+      isLoading={isLoading}
+      hasError={!!error}
       content={
         <MapSummaryContent
           isLoading={isLoading}

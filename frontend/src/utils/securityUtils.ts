@@ -9,7 +9,7 @@ export function isSafeId(id: string | undefined | null): boolean {
     return false;
   }
 
-  if (id.includes('://') || /^(https?|ftp):/i.test(id)) {
+  if (id.includes('://') || /^(https?|ftp|javascript|data|file):/i.test(id)) {
     return false;
   }
 
@@ -17,8 +17,13 @@ export function isSafeId(id: string | undefined | null): boolean {
     return false;
   }
 
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (uuidPattern.test(id)) {
+    return true;
+  }
+
   const safeIdPattern = /^[a-zA-Z0-9_-]+$/;
-  return safeIdPattern.test(id);
+  return safeIdPattern.test(id) && id.length <= 100;
 }
 
 export function sanitizeId(id: string | undefined | null): string {

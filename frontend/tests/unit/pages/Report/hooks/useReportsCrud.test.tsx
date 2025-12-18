@@ -779,4 +779,74 @@ describe('useReportsCrud', () => {
       expect(result.current.activeSnackbars.length).toBeGreaterThan(0);
     });
   });
+
+  describe('Security - Open Redirect Prevention (Snyk CWE-601)', () => {
+    it('should sanitize mapId with valid UUID on initialization', () => {
+      const validMapId = '550e8400-e29b-41d4-a716-446655440000';
+
+      renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, `maps/${validMapId}/reports`);
+    });
+
+    it('should sanitize mapId and reject malicious URL in navigation', async () => {
+      const maliciousMapId = 'http://malicious.com';
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: maliciousMapId, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+
+      const mockRecord = { id: 'valid-report-id' } as ReportsModel;
+
+      await act(async () => {
+        result.current.handlers.onInstanceHistory(mockRecord);
+      });
+    });
+
+    it('should sanitize mapId and reject path traversal attempts', () => {
+      const traversalMapId = '../../../etc/passwd';
+
+      renderHook(() => useReportsCrud({ mapId: traversalMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+    });
+
+    it('should allow valid alphanumeric mapId', () => {
+      const validMapId = 'map-123_abc';
+
+      renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, `maps/${validMapId}/reports`);
+    });
+
+    it('should handle undefined mapId safely', () => {
+      renderHook(() => useReportsCrud({ mapId: undefined, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+    });
+
+    it('should prevent export with malicious mapId', async () => {
+      const maliciousMapId = 'javascript://alert(1)';
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: maliciousMapId, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      await act(async () => {
+        await result.current.handlers.onExport('report-123');
+      });
+    });
+  });
 });

@@ -51,6 +51,8 @@ const getInitialCrudState = (): DSState => ({
 });
 
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
+  const safeMapId = sanitizeId(mapId);
+
   const { t } = useTranslation();
   const apiService = useApiService();
   const navigate = useNavigate();
@@ -82,7 +84,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   } = useList<DSModel>(apiService, 'reports', {
     filters: [
       ...currentFilters,
-      { field: 'map_id', op: 'eq' as IFilter['op'], value: mapId ?? '' },
+      { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId ?? '' },
     ],
   });
 
@@ -98,7 +100,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     data: mutateHookData,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${mapId}/reports`);
+  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${safeMapId}/reports`);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
@@ -300,7 +302,6 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      const safeMapId = sanitizeId(mapId);
       const safeReportId = sanitizeId(record.id);
 
       if (!safeMapId || !safeReportId) {
@@ -311,7 +312,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         APP_ROUTES.INSTANCES.replace(':mapId', safeMapId).replace(':reportId', safeReportId),
       );
     },
-    [navigate, mapId],
+    [navigate, safeMapId],
   );
 
   const { exportReport } = useReportExport({
@@ -322,12 +323,12 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleExport = useCallback(
     async (reportId: string): Promise<void> => {
-      if (!mapId) {
+      if (!safeMapId) {
         return;
       }
-      await exportReport(mapId, reportId);
+      await exportReport(safeMapId, reportId);
     },
-    [mapId, exportReport],
+    [safeMapId, exportReport],
   );
 
   return {

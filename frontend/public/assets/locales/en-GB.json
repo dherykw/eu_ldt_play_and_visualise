@@ -436,7 +436,7 @@
       "loading": "Loading plots...",
       "noPlotsAvailable": "No plots available",
       "export": {
-        "title": "Export Plot: [{{plotName}}]",
+        "title": "Export Plot: {{plotName}}",
         "format": "Format",
         "image": "As an Image",
         "data": "As Data File",

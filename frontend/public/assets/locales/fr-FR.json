@@ -622,7 +622,11 @@
     },
     "export": "Exporter",
     "from": "De",
-    "to": "À"
+    "to": "À",
+    "from_date": "Date de début",
+    "to_date": "Date de fin",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

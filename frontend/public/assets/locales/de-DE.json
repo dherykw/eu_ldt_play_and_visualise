@@ -622,7 +622,11 @@
     },
     "export": "Exportieren",
     "from": "Von",
-    "to": "Bis"
+    "to": "Bis",
+    "from_date": "Startdatum",
+    "to_date": "Enddatum",
+    "reset": "Zurücksetzen",
+    "apply": "Anwenden"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

@@ -623,7 +623,11 @@
     },
     "export": "Exportar",
     "from": "Desde",
-    "to": "Hasta"
+    "to": "Hasta",
+    "from_date": "Fecha desde",
+    "to_date": "Fecha hasta",
+    "reset": "Restablecer",
+    "apply": "Aplicar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

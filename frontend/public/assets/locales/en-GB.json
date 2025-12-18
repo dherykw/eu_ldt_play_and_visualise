@@ -622,7 +622,11 @@
     },
     "export": "Export",
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "from_date": "From date",
+    "to_date": "To date",
+    "reset": "Reset",
+    "apply": "Apply"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

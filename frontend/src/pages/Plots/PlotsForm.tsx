@@ -387,9 +387,8 @@ function PlotsForm({
 PlotsForm.defaultProps = {
   initialData: {
     name: '',
-    region: '',
-    geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
-    dataSources: [],
+    plotType: '',
+    configuration: {},
   },
   onChange: () => {},
 };

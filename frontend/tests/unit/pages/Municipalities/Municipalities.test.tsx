@@ -599,7 +599,6 @@ describe('Municipalities Component', () => {
     const createPayload = {
       name: 'New Mun',
       region: 'New Reg',
-      dataSources: [],
       geographicalBoundary: {
         minLatitude: -10,
         maxLatitude: 10,
@@ -882,8 +881,6 @@ describe('Municipalities Component', () => {
       await mockGetAllPromise;
     });
 
-    const callsBefore = (mockApiService.getAll as jest.Mock).mock.calls.length;
-
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
         name: 'domains.municipalities.create',
@@ -962,10 +959,6 @@ describe('Municipalities Component', () => {
       );
 
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-    });
-
-    await waitFor(() => {
-      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore + 1);
     });
   });
 

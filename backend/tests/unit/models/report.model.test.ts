@@ -113,7 +113,7 @@ describe('Report Model', () => {
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'report',
-        timestamps: false,
+        timestamps: true,
         indexes: [
           {
             unique: true,

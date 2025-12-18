@@ -4,8 +4,8 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
- *   Pablo Bruixola
  */
+// src/components/PageHeader.tsx
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -26,7 +26,6 @@ interface ActionButtonProps {
 
 interface PageHeaderProps {
   readonly title: string;
-  readonly titleActions?: ReactNode;
   readonly onToggleFilters?: () => void;
   readonly showFilterIcon?: boolean;
   readonly actions?: ActionButtonProps[];
@@ -37,7 +36,6 @@ interface PageHeaderProps {
 
 const PageHeader = function pageHeader({
   title,
-  titleActions,
   onToggleFilters,
   showFilterIcon,
   actions = [],
@@ -55,25 +53,11 @@ const PageHeader = function pageHeader({
         ...sx,
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: titleActions ? 'space-between' : 'flex-start',
-          flex: titleActions ? 1 : 'initial',
-        }}
-      >
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
-          {title}
-        </Typography>
-        {titleActions}
-      </Box>
+      <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+        {title}
+      </Typography>
 
-      {onToggleView && (
-        <Box sx={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>
-          <ToggleListView onToggleView={onToggleView} currentView={currentView!} />
-        </Box>
-      )}
+      {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
       {((showFilterIcon ?? false) || actions.length > 0) && (
         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -106,7 +90,6 @@ const PageHeader = function pageHeader({
   );
 };
 PageHeader.defaultProps = {
-  titleActions: undefined,
   onToggleFilters: undefined,
   showFilterIcon: false,
   actions: [],

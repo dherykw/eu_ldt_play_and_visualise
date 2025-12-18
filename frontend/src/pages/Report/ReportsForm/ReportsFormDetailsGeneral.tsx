@@ -114,7 +114,7 @@ function ReportsFormDetailsGeneral({
   };
 
   return (
-    <Box sx={{ mb: 3 }}>
+    <Box sx={{ mb: 3, mt: '24px' }}>
       <Typography
         sx={{
           fontWeight: 700,

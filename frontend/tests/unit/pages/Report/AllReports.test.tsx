@@ -106,33 +106,6 @@ jest.mock('../../../../src/crud/SearchFilter', () => ({
   },
 }));
 
-jest.mock('../../../../src/components/Forms/FormViewButtons', () => ({
-  __esModule: true,
-  default: function MockFormViewButtons({
-    onEdit,
-    onDelete,
-    onExport,
-  }: {
-    onEdit: () => void;
-    onDelete: () => void;
-    onExport: () => void;
-  }) {
-    return (
-      <div data-testid="mock-form-view-buttons">
-        <button type="button" onClick={onEdit} aria-label="edit-view-button">
-          Edit
-        </button>
-        <button type="button" onClick={onDelete} aria-label="delete-view-button">
-          Delete
-        </button>
-        <button type="button" onClick={onExport} aria-label="export-view-button">
-          Export
-        </button>
-      </div>
-    );
-  },
-}));
-
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -383,7 +356,7 @@ describe('AllReports component', () => {
     });
   });
 
-  it('should render FORM_VIEW state with FormViewButtons', async () => {
+  it('should render FORM_VIEW state with ReportsPageHeader', async () => {
     (useAllReportsCrud as jest.Mock).mockReturnValue({
       state: {
         ...getInitialState(CS.FORM_VIEW),
@@ -405,10 +378,10 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-form-view-buttons')).toBeInTheDocument();
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         'domains.reports.report_details',
       );
+      expect(screen.getByLabelText('more')).toBeInTheDocument();
     });
   });
 
@@ -434,8 +407,13 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      const editButton = screen.getByLabelText('edit-view-button');
-      fireEvent.click(editButton);
+      const menuButton = screen.getByLabelText('more');
+      fireEvent.click(menuButton);
+    });
+
+    await waitFor(() => {
+      const editMenuItem = screen.getByText('common.edit');
+      fireEvent.click(editMenuItem);
     });
 
     expect(mockHandlers.onSwitchToEdit).toHaveBeenCalled();
@@ -463,8 +441,13 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      const deleteButton = screen.getByLabelText('delete-view-button');
-      fireEvent.click(deleteButton);
+      const menuButton = screen.getByLabelText('more');
+      fireEvent.click(menuButton);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByText('common.remove');
+      fireEvent.click(deleteMenuItem);
     });
 
     expect(mockHandlers.onRemove).toHaveBeenCalledWith(testReports[0]);
@@ -496,7 +479,7 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(async () => {
-      const exportButton = screen.getByLabelText('export-view-button');
+      const exportButton = screen.getByText('common.export');
       fireEvent.click(exportButton);
       await act(async () => {
         await Promise.resolve();

@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { Box } from '@mui/material';
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
@@ -20,6 +21,7 @@ import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import CrudView from '../../crud/CrudView';
 import type { CrudViewProps } from '../../crud/CrudView';
 import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
+import ReportsPageHeader from './components/ReportsPageHeader';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -145,59 +147,68 @@ const Reports = function ReportsComponent(): ReactElement {
   ]);
 
   const defaultTitle = `${t('domains.reports.home')} ${mapName ?? t('common.unknown_map')}`;
-  const { pageTitle, pageTitleActions } = getReportsPageTitle({
+  const pageTitle = getReportsPageTitle({
     status: state.status,
     domainKey,
     t,
     defaultTitle,
-    onEdit: handlers.onSwitchToEdit,
-    onDelete: () => state.current && handlers.onRemove(state.current),
-    onExport: handlers.onExport,
-    currentRecord: state.current,
   });
 
   return (
-    <CrudView
-      components={{
-        Filters: SearchFilter,
-        List: DataList,
-        FormComponent: ReportsFormAdapter,
-      }}
-      uiFlags={uiFlags}
-      pageTitle={pageTitle}
-      pageTitleActions={pageTitleActions}
-      pageActions={pageActions()}
-      activeSnackbars={activeSnackbars}
-      listHookError={listHookError as { code?: string; message?: string } | null}
-      items={state.items}
-      currentRecord={state.current ?? null}
-      currentFilters={currentFilters}
-      isMutating={state.isMutating}
-      activeView={state.viewMode}
-      showFormTitle={state.status !== CS.FORM_VIEW}
-      handlers={{
-        onToggleFilters: handlers.onToggleFilters,
-        onFiltersChange: handlers.onFiltersChange,
-        onNew: handlers.onNew,
-        onSave: handlers.onSave,
-        onFormChange: handlers.onFormChange,
-        onClosePanel: handlers.onClosePanel,
-        onConfirmRemove: handlers.onConfirmRemove,
-        onCancelRemove: handlers.onCancelRemove,
-        listActions: {
-          onEdit: handlers.onEdit,
-          onRemove: handlers.onRemove,
-          onDetails: handlers.onDetails,
-          onInstanceHistory: handlers.onInstanceHistory,
-        },
-      }}
-      text={{
-        domain: DOMAIN,
-        deleteTitle: t(`${domainKey}.delete_title`),
-        deleteBody: t(`${domainKey}.delete_body`),
-      }}
-      t={t}
-    />
+    <Box>
+      {state.status === CS.FORM_VIEW && state.current && (
+        <ReportsPageHeader
+          title={pageTitle}
+          actions={{
+            onEdit: handlers.onSwitchToEdit,
+            onDelete: () => handlers.onRemove(state.current!),
+            onExport: () => void handlers.onExport(state.current!.id),
+          }}
+          t={t}
+          isExporting={state.isMutating}
+        />
+      )}
+      <CrudView
+        components={{
+          Filters: SearchFilter,
+          List: DataList,
+          FormComponent: ReportsFormAdapter,
+        }}
+        uiFlags={uiFlags}
+        pageTitle={state.status === CS.FORM_VIEW ? '' : pageTitle}
+        pageActions={pageActions()}
+        activeSnackbars={activeSnackbars}
+        listHookError={listHookError as { code?: string; message?: string } | null}
+        items={state.items}
+        currentRecord={state.current ?? null}
+        currentFilters={currentFilters}
+        isMutating={state.isMutating}
+        activeView={state.viewMode}
+        showFormTitle={state.status !== CS.FORM_VIEW}
+        handlers={{
+          onToggleFilters: handlers.onToggleFilters,
+          onFiltersChange: handlers.onFiltersChange,
+          onNew: handlers.onNew,
+          onSave: handlers.onSave,
+          onFormChange: handlers.onFormChange,
+          onClosePanel: handlers.onClosePanel,
+          onConfirmRemove: handlers.onConfirmRemove,
+          onCancelRemove: handlers.onCancelRemove,
+          listActions: {
+            onEdit: handlers.onEdit,
+            onRemove: handlers.onRemove,
+            onDetails: handlers.onDetails,
+            onInstanceHistory: handlers.onInstanceHistory,
+          },
+        }}
+        text={{
+          domain: DOMAIN,
+          deleteTitle: t(`${domainKey}.delete_title`),
+          deleteBody: t(`${domainKey}.delete_body`),
+        }}
+        t={t}
+      />
+    </Box>
   );
 };
 

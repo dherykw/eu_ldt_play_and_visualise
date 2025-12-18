@@ -4,7 +4,6 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
- *   Pablo Bruixola
  */
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
@@ -77,7 +76,6 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
   readonly showFormTitle?: boolean;
-  readonly pageTitleActions?: React.ReactNode;
 }
 
 function CrudView<TModel, TFormData>({
@@ -96,21 +94,16 @@ function CrudView<TModel, TFormData>({
   t,
   activeView,
   showFormTitle = true,
-  pageTitleActions,
 }: CrudViewProps<TModel, TFormData>): ReactElement {
   const { Filters, List, FormComponent } = components;
   const showList = uiFlags.showList || uiFlags.showKanbanView;
 
-  const shouldShowPageHeader =
-    showList || uiFlags.showEmpty || (uiFlags.showForm && pageTitleActions);
-
   return (
     <Box data-testid={`${text.domain}-container`}>
       <article className="main-page-article" data-testid="main-page-article">
-        {shouldShowPageHeader && (
+        {(showList || uiFlags.showEmpty) && (
           <PageHeader
             title={pageTitle}
-            titleActions={pageTitleActions}
             onToggleFilters={handlers.onToggleFilters}
             showFilterIcon={components.Filters && components.Filters !== undefined && showList}
             actions={pageActions}

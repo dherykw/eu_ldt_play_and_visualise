@@ -4,29 +4,11 @@
  * Authors:
  *   Pablo Bruixola
  */
-import React from 'react';
 import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
 import {
   getReportsPageTitle,
   getReportsBreadcrumbLabel,
 } from '../../../../../src/pages/Report/utils/reportsPage.utils';
-import type { ReportsModel } from '../../../../../src/models/reports.model';
-import FormViewButtons from '../../../../../src/components/Forms/FormViewButtons';
-
-jest.mock('../../../../../src/components/Forms/FormViewButtons');
-
-const createMockRecord = (): ReportsModel => ({
-  id: 'report-1',
-  name: 'Test Report',
-  description: '',
-  map_id: 'map-1',
-  owner_id: 'owner-1',
-  scope: 'PRIVATE',
-  frecuency: '',
-  layers: [],
-  plots: [],
-  instances: 0,
-});
 
 describe('reportsPage.utils', () => {
   const mockT = jest.fn((key: string) => key);
@@ -45,8 +27,7 @@ describe('reportsPage.utils', () => {
         defaultTitle: 'All Reports',
       });
 
-      expect(result.pageTitle).toBe('All Reports');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('All Reports');
     });
 
     it('should return create title for FORM_NEW status', () => {
@@ -57,8 +38,7 @@ describe('reportsPage.utils', () => {
       });
 
       expect(mockT).toHaveBeenCalledWith('domains.reports.create');
-      expect(result.pageTitle).toBe('domains.reports.create');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('domains.reports.create');
     });
 
     it('should return create title for NEW_ERROR status', () => {
@@ -69,8 +49,18 @@ describe('reportsPage.utils', () => {
       });
 
       expect(mockT).toHaveBeenCalledWith('domains.reports.create');
-      expect(result.pageTitle).toBe('domains.reports.create');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('domains.reports.create');
+    });
+
+    it('should return create title for SAVING_NEW status', () => {
+      const result = getReportsPageTitle({
+        status: CS.SAVING_NEW,
+        domainKey,
+        t: mockT,
+      });
+
+      expect(mockT).toHaveBeenCalledWith('domains.reports.create');
+      expect(result).toBe('domains.reports.create');
     });
 
     it('should return edit title for FORM_EDIT status', () => {
@@ -81,23 +71,32 @@ describe('reportsPage.utils', () => {
       });
 
       expect(mockT).toHaveBeenCalledWith('domains.reports.edit');
-      expect(result.pageTitle).toBe('domains.reports.edit');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('domains.reports.edit');
     });
 
     it('should return edit title for EDIT_ERROR status', () => {
       const result = getReportsPageTitle({
-        status: CS.EDIT_ERROR,
+        status: CS.FORM_EDIT,
         domainKey,
         t: mockT,
       });
 
       expect(mockT).toHaveBeenCalledWith('domains.reports.edit');
-      expect(result.pageTitle).toBe('domains.reports.edit');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('domains.reports.edit');
     });
 
-    it('should return details title for FORM_VIEW status without actions when missing handlers', () => {
+    it('should return edit title for SAVING_EDIT status', () => {
+      const result = getReportsPageTitle({
+        status: CS.SAVING_EDIT,
+        domainKey,
+        t: mockT,
+      });
+
+      expect(mockT).toHaveBeenCalledWith('domains.reports.edit');
+      expect(result).toBe('domains.reports.edit');
+    });
+
+    it('should return details title for FORM_VIEW status', () => {
       const result = getReportsPageTitle({
         status: CS.FORM_VIEW,
         domainKey,
@@ -105,85 +104,51 @@ describe('reportsPage.utils', () => {
       });
 
       expect(mockT).toHaveBeenCalledWith('domains.reports.report_details');
-      expect(result.pageTitle).toBe('domains.reports.report_details');
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('domains.reports.report_details');
     });
 
-    it('should return details title for FORM_VIEW status with actions when all handlers are provided', () => {
-      const mockOnEdit = jest.fn();
-      const mockOnDelete = jest.fn();
-      const mockOnExport = jest.fn().mockResolvedValue(undefined);
-      const mockRecord = createMockRecord();
-
-      (React.createElement as jest.Mock) = jest.fn().mockReturnValue('mock-form-view-buttons');
-
+    it('should return default title for IDLE status', () => {
       const result = getReportsPageTitle({
-        status: CS.FORM_VIEW,
+        status: CS.IDLE,
         domainKey,
         t: mockT,
-        onEdit: mockOnEdit,
-        onDelete: mockOnDelete,
-        onExport: mockOnExport,
-        currentRecord: mockRecord,
+        defaultTitle: 'All Reports',
       });
 
-      expect(mockT).toHaveBeenCalledWith('domains.reports.report_details');
-      expect(result.pageTitle).toBe('domains.reports.report_details');
-      expect(result.pageTitleActions).toBe('mock-form-view-buttons');
-      expect(React.createElement).toHaveBeenCalledWith(
-        FormViewButtons,
-        expect.objectContaining({
-          onEdit: mockOnEdit,
-          onDelete: mockOnDelete,
-        }),
-      );
+      expect(result).toBe('All Reports');
     });
 
-    it('should handle export action correctly in FORM_VIEW', async () => {
-      const mockOnEdit = jest.fn();
-      const mockOnDelete = jest.fn();
-      const mockOnExport = jest.fn().mockResolvedValue(undefined);
-      const mockRecord = createMockRecord();
-
-      let capturedOnExport: (() => Promise<void>) | undefined;
-      (React.createElement as jest.Mock) = jest.fn((_component, props) => {
-        capturedOnExport = props.onExport;
-        return 'mock-form-view-buttons';
-      });
-
-      getReportsPageTitle({
-        status: CS.FORM_VIEW,
-        domainKey,
-        t: mockT,
-        onEdit: mockOnEdit,
-        onDelete: mockOnDelete,
-        onExport: mockOnExport,
-        currentRecord: mockRecord,
-      });
-
-      expect(capturedOnExport).toBeDefined();
-      if (capturedOnExport) {
-        await capturedOnExport();
-        expect(mockOnExport).toHaveBeenCalledWith('report-1');
-      }
-    });
-
-    it('should not render actions when currentRecord is null in FORM_VIEW', () => {
-      const mockOnEdit = jest.fn();
-      const mockOnDelete = jest.fn();
-      const mockOnExport = jest.fn().mockResolvedValue(undefined);
-
+    it('should return default title for LOADING status', () => {
       const result = getReportsPageTitle({
-        status: CS.FORM_VIEW,
+        status: CS.LOADING,
         domainKey,
         t: mockT,
-        onEdit: mockOnEdit,
-        onDelete: mockOnDelete,
-        onExport: mockOnExport,
-        currentRecord: null,
+        defaultTitle: 'All Reports',
       });
 
-      expect(result.pageTitleActions).toBeNull();
+      expect(result).toBe('All Reports');
+    });
+
+    it('should return default title for EMPTY_VIEW status', () => {
+      const result = getReportsPageTitle({
+        status: CS.EMPTY_VIEW,
+        domainKey,
+        t: mockT,
+        defaultTitle: 'All Reports',
+      });
+
+      expect(result).toBe('All Reports');
+    });
+
+    it('should return default title for LOAD_ERROR status', () => {
+      const result = getReportsPageTitle({
+        status: CS.LOAD_ERROR,
+        domainKey,
+        t: mockT,
+        defaultTitle: 'All Reports',
+      });
+
+      expect(result).toBe('All Reports');
     });
   });
 

@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Diego Urseira
- *   Pablo Bruixola
  */
 export interface FormManagerProps<TData, TInitData = Partial<TData>> {
   readonly FormComponent: React.ComponentType<FormComponentRenderProps<TData>>;

@@ -101,6 +101,7 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
 
   return (
     <Box
+      data-testid="map-details"
       sx={{
         width: { sm: '250px', md: '350px', lg: '380px' },
         minWidth: '280px',

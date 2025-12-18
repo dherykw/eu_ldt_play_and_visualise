@@ -15,10 +15,10 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name                   | Description | Scope Type | Map Style Information | Municipalities |
-      | UCS_test_<interactive> | test        | Private    | Liberty_layer         | Valencia       |
+      | UCS_test_<interactive> | test        | Public     | Liberty_layer         | Valencia       |
     And I add layer in map with:
-      | Name     | DataLayers | Type   | Color  | Opacity | interactive   |
-      | Pinkie | Pinkie   | Circle | ffc0cb | 100     | <interactive> |
+      | Name   | DataLayers | Type   | Color  | Opacity | interactive   |
+      | Pinkie | Pinkie     | Circle | ffc0cb | 100     | <interactive> |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -27,6 +27,25 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
       | interactive |
       | true        |
       | false       |
+
+  @TC12851
+  Scenario: P&V-VIZ06-FTC01 - The system successfully displays the map summary details for a map without associated plots.
+    When I click Open on "UCS_test_true" map
+    Then I see button "Map summary" is enabled in maps actions
+    When I click "Map summary" button
+    Then I see Map summary details:
+      | Map Name      | Map Scope | Map Style     |
+      | UCS_test_true | Public   | Liberty_layer |
+    Then I see Map summary - Municipalities details:
+      | Name     | Coordinates                                     |
+      | Valencia | [39.398071, -0.485719] - [39.523174, -0.296465] |
+    Then I see Map summary - DataLayers details:
+      | Name          | Type   | Data Source         |
+      | Pinkie        | Static | AT_Populated_places |
+      | Liberty_layer | Base   | AT_DS_Liberty       |
+    Then I see Map summary - Layers details:
+      | Name Sort | Type   | Data Layer | Property | Interactive |
+      | Pinkie    | Circle | Pinkie     | N/A      | Yes         |
 
   @TC12845
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots.

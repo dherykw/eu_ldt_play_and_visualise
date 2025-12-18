@@ -478,4 +478,55 @@ export class MapsPage extends CommonPage {
         }
     }
 
+    async verifyMapSummaryDetails(data: any) {
+        await expect(this.page.getByRole('heading', {name: 'Map Summary'})).toBeVisible();
+        for (const value of Object.values(data)) {
+            await expect.soft(this.page.getByRole('paragraph').filter({ hasText:value as string})).toBeVisible();
+        }
+    }
+
+    async verifyMapSummaryDetailsFor(data: any, dataType:string) {
+        await expect(this.page.getByRole('heading', {name: 'Map Summary'})).toBeVisible();
+        const validationTestId = `map-summary-${dataType.toLowerCase()}`
+        await expect(this.page.getByTestId(validationTestId)).toBeVisible();
+
+        const headers = await this.page.getByTestId(validationTestId).getByRole('columnheader').allTextContents();
+
+
+        for (const rowData of data) {
+            const allRows = await this.page.getByTestId(validationTestId).getByRole('row').all();
+            let foundMatch = false;
+
+            for (const row of allRows) {
+                let rowMatches = true;
+
+                for (const [columnName, value] of Object.entries(rowData)) {
+                    const columnIndex = headers.indexOf(columnName);
+                    if (columnIndex !== -1) {
+                        const cellLocator = row.getByRole('gridcell').nth(columnIndex);
+
+                        try {
+                            if (columnName === 'Interactive') {
+                                const testId = (value as string).toLowerCase() === 'yes' ? 'interactive-on' : 'interactive-off';
+                                await expect(cellLocator.getByTestId(testId)).toBeVisible({timeout: 1000});
+                            } else {
+                                await expect(cellLocator).toHaveText(value as string, {timeout: 1000});
+                            }
+                        } catch {
+                            rowMatches = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (rowMatches) {
+                    foundMatch = true;
+                    break;
+                }
+            }
+            expect.soft(foundMatch, `${dataType} - There is no row with data: ${JSON.stringify(rowData)}`).toBe(true);
+        }
+    }
+
+
 }

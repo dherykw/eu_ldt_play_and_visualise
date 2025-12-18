@@ -185,6 +185,15 @@ Then(/^I wait for zoom to (start|not) change$/, async ({browserName}, action: st
     else await mapsPage.waitForZoomToNotChange()
 });
 
+Then('I see Map summary details:', async ({}, dataTable: DataTable) => {
+    await mapsPage.verifyMapSummaryDetails(dataTable.hashes()[0])
+    // From: acceptance/features/036_map_visualisation-interactive.feature:36:5
+});
+
+Then(/^I see Map summary - (Municipalities|DataLayers|Layers|Plots) details:$/, async ({}, dataType: 'Municipalities' | 'Data Layer' | 'Layers' | 'Plots', dataTable: DataTable) => {
+    await mapsPage.verifyMapSummaryDetailsFor(dataTable.hashes(), dataType)
+});
+
 When(/^I update coordinates with "([^"]*)" latitude and "([^"]*)" longitude$/, async ({context}, latitude: string, longitude: string) => {
     await context.setGeolocation({longitude: Number(longitude), latitude: Number(latitude)});
 });

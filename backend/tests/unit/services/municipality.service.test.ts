@@ -8,7 +8,6 @@
  */
 import { Op } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { DataSource } from '../../../src/models/dataSource.model';
 import { Municipality } from '../../../src/models/municipality.model';
 import {
   insertAsset,
@@ -50,12 +49,6 @@ vi.mock('../../../src/models/municipality.model', () => ({
   },
 }));
 
-vi.mock('../../../src/models/dataSource.model', () => ({
-  DataSource: {
-    findAll: vi.fn(),
-  },
-}));
-
 describe('municipalityService', () => {
   let mockTransaction: any;
 
@@ -83,12 +76,11 @@ describe('municipalityService', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       };
 
       const mockUserId = 'user123';
 
-      const mockMunicipalityInstance = {
+      const mockFullMunicipality = {
         id: '1',
         name: 'Test Municipality',
         region: 'Test Region',
@@ -96,8 +88,6 @@ describe('municipalityService', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        setDataSources: vi.fn().mockResolvedValue(undefined),
-        reload: vi.fn(),
         dataValues: {
           id: '1',
           name: 'Test Municipality',
@@ -106,13 +96,7 @@ describe('municipalityService', () => {
           minLongitude: 20,
           maxLatitude: 30,
           maxLongitude: 40,
-          dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
         },
-      };
-
-      const mockFullMunicipality = {
-        ...mockMunicipalityInstance,
-        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       };
 
       const mockAssetBody = {
@@ -129,14 +113,10 @@ describe('municipalityService', () => {
       };
 
       vi.spyOn(Municipality, 'create').mockResolvedValue(
-        mockMunicipalityInstance as any
+        mockFullMunicipality as any
       );
       vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
-      vi.spyOn(DataSource, 'findAll').mockResolvedValue([
-        { id: 'Source1' },
-        { id: 'Source2' },
-      ] as any);
-      mockMunicipalityInstance.reload.mockResolvedValue(mockFullMunicipality);
+
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
@@ -154,23 +134,9 @@ describe('municipalityService', () => {
         { transaction: mockTransaction }
       );
 
-      expect(DataSource.findAll).toHaveBeenCalledWith({
-        where: { id: { [Op.in]: ['Source1', 'Source2'] } },
-      });
-
-      expect(mockMunicipalityInstance.setDataSources).toHaveBeenCalledWith(
-        [{ id: 'Source1' }, { id: 'Source2' }],
-        { transaction: mockTransaction }
-      );
-
-      expect(mockMunicipalityInstance.reload).toHaveBeenCalledWith({
-        include: [{ model: DataSource }],
-        transaction: mockTransaction,
-      });
-
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockRequest,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }],
+        [],
         mockUserId,
         mockFullMunicipality.dataValues,
         mockFullMunicipality.dataValues.id,
@@ -203,27 +169,6 @@ describe('municipalityService', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        setDataSources: vi.fn(),
-        reload: vi.fn(),
-        dataValues: {
-          id: '1',
-          name: 'Test Municipality',
-          region: 'Test Region',
-          minLatitude: 10,
-          minLongitude: 20,
-          maxLatitude: 30,
-          maxLongitude: 40,
-        },
-      };
-
-      const mockReloadedMunicipality = {
-        id: '1',
-        name: 'Test Municipality',
-        region: 'Test Region',
-        minLatitude: 10,
-        minLongitude: 20,
-        maxLatitude: 30,
-        maxLongitude: 40,
         dataValues: {
           id: '1',
           name: 'Test Municipality',
@@ -252,9 +197,6 @@ describe('municipalityService', () => {
         mockMunicipalityInstance as any
       );
       vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
-      mockMunicipalityInstance.reload.mockResolvedValue(
-        mockReloadedMunicipality
-      );
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
@@ -272,20 +214,15 @@ describe('municipalityService', () => {
         { transaction: mockTransaction }
       );
 
-      expect(DataSource.findAll).not.toHaveBeenCalled();
-      expect(mockMunicipalityInstance.setDataSources).not.toHaveBeenCalled();
-      expect(mockMunicipalityInstance.reload).toHaveBeenCalledWith({
-        include: [{ model: DataSource }],
-        transaction: mockTransaction,
-      });
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockRequest,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }],
+        [],
         mockUserId,
-        mockReloadedMunicipality.dataValues,
-        mockReloadedMunicipality.dataValues.id,
+        mockMunicipalityInstance.dataValues,
+        mockMunicipalityInstance.dataValues.id,
         AssetsType.MUNICIPALITY
       );
+
       expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
       expect(result).toBeDefined();
     });
@@ -297,12 +234,10 @@ describe('municipalityService', () => {
         {
           id: '1',
           name: 'Test Municipality1',
-          dataSources: [{ id: 'Source1' }],
         },
         {
           id: '2',
           name: 'Test Municipality2',
-          dataSources: [{ id: 'Source2' }],
         },
       ];
 
@@ -315,15 +250,12 @@ describe('municipalityService', () => {
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: {},
-        include: [{ model: DataSource }],
       });
       expect(result).toEqual(mockMunicipalities);
     });
 
     test('should return filtered list of municipalities', async () => {
-      const mockMunicipalities = [
-        { id: '1', name: 'Test Municipality1', dataSources: [] },
-      ];
+      const mockMunicipalities = [{ id: '1', name: 'Test Municipality1' }];
 
       vi.spyOn(Municipality, 'getAttributes').mockReturnValue({
         name: { type: { constructor: { name: 'STRING' } } },
@@ -340,7 +272,6 @@ describe('municipalityService', () => {
 
       expect(findAllSpy).toHaveBeenCalledWith({
         where: expectedWhere,
-        include: [{ model: DataSource }],
       });
       expect(result).toEqual(mockMunicipalities);
     });
@@ -351,7 +282,6 @@ describe('municipalityService', () => {
       const mockMunicipality = {
         id: '1',
         name: 'Test Municipality',
-        dataSources: [{ id: 'Source1' }],
       };
 
       vi.spyOn(Municipality, 'findByPk').mockResolvedValue(
@@ -360,9 +290,7 @@ describe('municipalityService', () => {
 
       const result = await findMunicipalityById('1');
 
-      expect(Municipality.findByPk).toHaveBeenCalledWith('1', {
-        include: [{ model: DataSource }],
-      });
+      expect(Municipality.findByPk).toHaveBeenCalledWith('1');
       expect(result).toEqual(mockMunicipality);
     });
 
@@ -371,9 +299,7 @@ describe('municipalityService', () => {
 
       const result = await findMunicipalityById('unknown');
 
-      expect(Municipality.findByPk).toHaveBeenCalledWith('unknown', {
-        include: [{ model: DataSource }],
-      });
+      expect(Municipality.findByPk).toHaveBeenCalledWith('unknown');
       expect(result).toBeNull();
     });
   });
@@ -383,10 +309,8 @@ describe('municipalityService', () => {
       const mockId = '1';
       const mockUserId = 'user123';
       const mockDestroy = vi.fn().mockResolvedValue(undefined);
-      const mockSetDataSources = vi.fn().mockResolvedValue(undefined);
 
       const mockMunicipality = {
-        setDataSources: mockSetDataSources,
         destroy: mockDestroy,
       };
 
@@ -408,9 +332,6 @@ describe('municipalityService', () => {
       const result = await deleteMunicipality(mockId, mockUserId);
 
       expect(Municipality.findByPk).toHaveBeenCalledWith(mockId);
-      expect(mockSetDataSources).toHaveBeenCalledWith([], {
-        transaction: mockTransaction,
-      });
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
@@ -450,7 +371,6 @@ describe('municipalityService', () => {
           maxLatitude: 31,
           maxLongitude: 41,
         },
-        dataSources: ['Source1', 'Source2'],
       };
 
       const mockMunicipality = {
@@ -461,9 +381,7 @@ describe('municipalityService', () => {
         minLongitude: 0,
         maxLatitude: 0,
         maxLongitude: 0,
-        setDataSources: vi.fn().mockResolvedValue(undefined),
         save: vi.fn().mockResolvedValue(undefined),
-        dataSources: [],
         dataValues: {
           id: mockId,
           name: 'Old Name',
@@ -483,7 +401,6 @@ describe('municipalityService', () => {
         minLongitude: 21,
         maxLatitude: 31,
         maxLongitude: 41,
-        dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
         dataValues: {
           id: mockId,
           name: 'Updated Municipality',
@@ -492,7 +409,6 @@ describe('municipalityService', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
         },
       };
 
@@ -517,21 +433,13 @@ describe('municipalityService', () => {
         .mockResolvedValueOnce(mockUpdatedMunicipality as any)
         .mockResolvedValueOnce(mockUpdatedMunicipality as any);
       vi.spyOn(Municipality, 'findOne').mockResolvedValue(null);
-      vi.spyOn(DataSource, 'findAll').mockResolvedValue([
-        { id: 'Source1' },
-        { id: 'Source2' },
-      ] as any);
       vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetData);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       const result = await updateMunicipality(mockId, mockBody, mockUserId);
 
-      expect(Municipality.findByPk).toHaveBeenNthCalledWith(1, mockId, {
-        include: [{ model: DataSource }],
-      });
-      expect(Municipality.findByPk).toHaveBeenNthCalledWith(2, mockId, {
-        include: [{ model: DataSource }],
-      });
+      expect(Municipality.findByPk).toHaveBeenNthCalledWith(1, mockId);
+      expect(Municipality.findByPk).toHaveBeenNthCalledWith(2, mockId);
 
       expect(mockMunicipality.name).toBe(mockBody.name);
       expect(mockMunicipality.region).toBe(mockBody.region);
@@ -552,21 +460,12 @@ describe('municipalityService', () => {
         transaction: expect.anything(),
       });
 
-      expect(DataSource.findAll).toHaveBeenCalledWith({
-        where: { id: { [Op.in]: ['Source1', 'Source2'] } },
-      });
-
-      expect(mockMunicipality.setDataSources).toHaveBeenCalledWith(
-        [{ id: 'Source1' }, { id: 'Source2' }],
-        { transaction: expect.anything() }
-      );
-
       expect(updateAssetHandler).toHaveBeenCalledWith(
         mockBody,
         mockId,
         mockUserId,
         mockUpdatedMunicipality.dataValues,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+        []
       );
 
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
@@ -591,7 +490,6 @@ describe('municipalityService', () => {
           maxLatitude: 31,
           maxLongitude: 41,
         },
-        dataSources: [],
       };
 
       const mockMunicipality = {
@@ -603,8 +501,6 @@ describe('municipalityService', () => {
         maxLatitude: 0,
         maxLongitude: 0,
         save: vi.fn().mockResolvedValue(undefined),
-        setDataSources: vi.fn().mockResolvedValue(undefined),
-        dataSources: [{ id: 'ExistingSource1' }],
         dataValues: {
           id: mockId,
           name: 'Old Name',
@@ -624,7 +520,6 @@ describe('municipalityService', () => {
         minLongitude: 21,
         maxLatitude: 31,
         maxLongitude: 41,
-        dataSources: [],
         dataValues: {
           id: mockId,
           name: 'Updated Municipality',
@@ -633,7 +528,6 @@ describe('municipalityService', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          dataSources: [],
         },
       };
 
@@ -659,15 +553,12 @@ describe('municipalityService', () => {
       expect(mockMunicipality.save).toHaveBeenCalledWith({
         transaction: expect.anything(),
       });
-      expect(mockMunicipality.setDataSources).toHaveBeenCalledWith([], {
-        transaction: expect.anything(),
-      });
       expect(updateAssetHandler).toHaveBeenCalledWith(
         mockBody,
         mockId,
         mockUserId,
         mockUpdatedMunicipality.dataValues,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+        []
       );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetData.assetId,
@@ -693,15 +584,12 @@ describe('municipalityService', () => {
               maxLatitude: 0,
               maxLongitude: 0,
             },
-            dataSources: [],
           },
           'user123'
         )
       ).rejects.toThrow('municipality not found');
 
-      expect(Municipality.findByPk).toHaveBeenCalledWith('invalid-id', {
-        include: [{ model: DataSource }],
-      });
+      expect(Municipality.findByPk).toHaveBeenCalledWith('invalid-id');
       expect(updateAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
     });
@@ -729,8 +617,6 @@ describe('municipalityService', () => {
         maxLatitude: 0,
         maxLongitude: 0,
         save: vi.fn().mockResolvedValue(undefined),
-        setDataSources: vi.fn().mockResolvedValue(undefined),
-        dataSources: [{ id: 'ExistingSource1' }],
         dataValues: {
           id: mockId,
           name: 'Old Name',
@@ -750,7 +636,6 @@ describe('municipalityService', () => {
         minLongitude: 21,
         maxLatitude: 31,
         maxLongitude: 41,
-        dataSources: [{ id: 'ExistingSource1' }],
         dataValues: {
           id: mockId,
           name: 'Updated Municipality',
@@ -759,7 +644,6 @@ describe('municipalityService', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          dataSources: [{ id: 'ExistingSource1' }],
         },
       };
 
@@ -786,13 +670,12 @@ describe('municipalityService', () => {
       expect(mockMunicipality.save).toHaveBeenCalledWith({
         transaction: expect.anything(),
       });
-      expect(mockMunicipality.setDataSources).not.toHaveBeenCalled();
       expect(updateAssetHandler).toHaveBeenCalledWith(
         mockBody,
         mockId,
         mockUserId,
         mockUpdatedMunicipality.dataValues,
-        [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+        []
       );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetData.assetId,
@@ -814,7 +697,6 @@ describe('municipalityService', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources: [{ id: 'Source1' }],
       };
 
       vi.spyOn(Municipality, 'findOne').mockResolvedValue(
@@ -850,7 +732,6 @@ describe('municipalityService', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        dataSources: [{ id: 'Source1' }],
       };
 
       vi.spyOn(Municipality, 'findOne').mockResolvedValue(

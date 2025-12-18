@@ -133,7 +133,7 @@ export const deleteDataSource = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Cannot delete data source',
         details:
-          'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+          'Data source has associated data layers. Please remove all associations before deleting.',
       });
     }
 

@@ -188,3 +188,19 @@ Feature: [P&V-VIZ01] Select map to display
     When I click on "Layers" in right map
     And I hide 1 layer
     Then maps should be same
+
+  @TC12919 @tech
+  Scenario: P&V-NAV05-FTC01 - The system successfully enables auto-tracking and the map start following the device position and orientation
+  P&V-NAV06-FTC01 - The system successfully disables auto-tracking and map stop following the device position and orientation
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_admin_pub" map
+    And capture map image
+    When I click "GPS" button
+    Then the map visualization should have changed
+    When capture map image
+    And I update coordinates with "39.47750" latitude and "-0.37650" longitude
+    Then the map visualization should have changed
+    When capture map image
+    And I click "GPS" button
+    Then the map visualization should have changed

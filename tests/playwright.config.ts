@@ -57,7 +57,7 @@ export default defineConfig({
     use: {
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
-        geolocation: {latitude: 51.5074, longitude: -0.1278},
+        geolocation: {latitude: 39.47722, longitude: -0.37667},
         permissions: ['geolocation'],
     },
     projects: [

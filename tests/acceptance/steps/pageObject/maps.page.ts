@@ -5,16 +5,15 @@
  *   Piotr Gajownik
  */
 import {Locator, Page, expect} from "@playwright/test";
-import {CommonPage} from "./common.page";
+import {CommonPage, UI_REQ_LABEL_SUFFIX} from "./common.page";
 import {compareImages, draggingItems} from "../../support/commonFunctions";
 
 const UI = {
     DATA_LAYER_FORM_TESTID: "data-layer-form",
     MAP_FORM_TESTID: "map-form",
     ADD_BUTTON_TEXT: "Add",
-    NAME_LABEL: "Name",
-    DATA_LAYER_TYPE_LABEL: "Data Layer Type",
-    DATA_SOURCE_LABEL: "Data Source",
+    NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
+    DATA_SOURCE_LABEL: "Data Source" + UI_REQ_LABEL_SUFFIX,
     SCOPE_TYPE_LABEL: "Scope Type",
     MUNICIPALITY_LABEL: "Municipality",
     DESCRIPTION_LABEL: "Description",
@@ -28,7 +27,7 @@ const UI = {
     MAP_IMG_NAME_PREFIX: "Map for ",
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
-    TYPE_LABEL: "Type",
+    TYPE_LABEL: "Type" + UI_REQ_LABEL_SUFFIX,
     DATALAYERS_LABEL: "Data Layers",
     PLOT_LABEL: "Plot"
 } as const;
@@ -133,7 +132,7 @@ export class MapsPage extends CommonPage {
     async fillDataLayerForm(data: any) {
         if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
         if (data['Data Layer Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.DATA_LAYER_TYPE_LABEL}).click();
+            await this.page.getByRole('combobox', {name: UI.TYPE_LABEL}).click();
             await this.page.getByRole('option', {name: data['Data Layer Type']}).click();
         }
         if (data['Data Source'] !== undefined) {
@@ -468,13 +467,16 @@ export class MapsPage extends CommonPage {
         });
     }
 
-    async checkElementDetails(isDisplayed: boolean) {
+    async checkMapDetails(isDisplayed: boolean, isMapElementVisible: boolean = false) {
         if (isDisplayed) {
-            await expect(this.page.getByRole('heading', {name: 'Element Details'}).first()).toBeVisible();
-            await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
-            await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
+            await expect(this.page.getByTestId('map-details')).toBeVisible();
+            if(isMapElementVisible) {
+                await expect(this.page.getByRole('button', {name: 'Map elements'})).toBeVisible();
+                await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
+                await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
+            }
         } else {
-            await expect(this.page.getByRole('heading', {name: 'Element Details'})).not.toBeVisible();
+            await expect(this.page.getByTestId('map-details')).not.toBeVisible();
         }
     }
 

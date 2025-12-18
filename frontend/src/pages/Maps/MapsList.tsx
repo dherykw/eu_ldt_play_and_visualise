@@ -43,7 +43,7 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
         },
       };
 
-      return [...defaultActions, reportsAction];
+      return [defaultActions[0], reportsAction, defaultActions[1]];
     },
     [t, actions],
   );

@@ -21,7 +21,6 @@ import {
 import {
   buildSecurityConfigData,
   createDataSourceService,
-  deleteDataSourceService,
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
@@ -32,7 +31,6 @@ import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { Roles } from '../../../src/types/roles.enum';
 import {
   createAssetHandler,
-  deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { buildQuery } from '../../../src/utils/buildQueryFilter';
@@ -87,7 +85,6 @@ vi.mock('../../../src/models/securityConfiguration.model', () => ({
 vi.mock('../../../src/utils/assetHelper', () => ({
   createAssetHandler: vi.fn(),
   updateAssetHandler: vi.fn(),
-  deleteAssetHandler: vi.fn(),
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
@@ -561,95 +558,6 @@ describe('data-source.service', () => {
       const result = await getDataSourceByIdService('ds-123', 'token123');
 
       expect(result).toEqual(mockFullResponse);
-    });
-  });
-
-  describe('deleteDataSourceService', () => {
-    it('should throw error if dataSourceId is not provided', async () => {
-      await expect(deleteDataSourceService('', 'token123')).rejects.toThrow(
-        'dataSourceId is required'
-      );
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should throw error if data source not found', async () => {
-      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
-
-      await expect(
-        deleteDataSourceService('ds-123', 'token123')
-      ).rejects.toThrow('dataSource not found');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should return hasAssociations true if data source has municipalities', async () => {
-      const mockDataSource = {
-        Municipalities: [{ id: 'mun-1' }],
-        DataLayers: [],
-      };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
-
-      const result = await deleteDataSourceService('ds-123', 'token123');
-
-      expect(result).toEqual({ hasAssociations: true });
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should return hasAssociations true if data source has data layers', async () => {
-      const mockDataSource = {
-        Municipalities: [],
-        DataLayers: [{ id: 'layer-1' }],
-      };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
-
-      const result = await deleteDataSourceService('ds-123', 'token123');
-
-      expect(result).toEqual({ hasAssociations: true });
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should delete data source successfully when no associations', async () => {
-      const mockDataSource = {
-        Municipalities: [],
-        DataLayers: [],
-        destroy: vi.fn(),
-      };
-      const mockUserInfo = { sub: 'user-123' };
-      const mockAssetsData = {
-        assetId: 'asset-123',
-        assetChange: { action: ActionType.DELETE },
-        assetLineage: [],
-      };
-
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
-      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1);
-      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1);
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: mockUserInfo,
-      } as any);
-      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
-      vi.mocked(updateAssetWithLineage).mockResolvedValue();
-
-      const result = await deleteDataSourceService('ds-123', 'token123');
-
-      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: 'ds-123' },
-        transaction: mockTransaction,
-      });
-      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: 'ds-123' },
-        transaction: mockTransaction,
-      });
-      expect(mockDataSource.destroy).toHaveBeenCalledWith({
-        transaction: mockTransaction,
-      });
-      expect(updateAssetWithLineage).toHaveBeenCalledWith(
-        'asset-123',
-        { action: ActionType.DELETE },
-        [],
-        mockTransaction
-      );
-      expect(mockTransaction.commit).toHaveBeenCalled();
-      expect(result).toEqual({ deleted: true });
     });
   });
 

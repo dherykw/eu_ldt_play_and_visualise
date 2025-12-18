@@ -24,9 +24,6 @@ export interface FormComponentRenderProps<TData> {
   readonly isLoading: boolean;
   readonly formTitle: string;
   readonly onChange?: (formData: TData) => void;
-  readonly formMode?: 'edit' | 'view';
-  readonly onSwitchToEdit?: () => void;
-  readonly onRemove?: (record: Partial<TData>) => void;
 }
 
 function FormManager<TData, TInitData = Partial<TData>>({

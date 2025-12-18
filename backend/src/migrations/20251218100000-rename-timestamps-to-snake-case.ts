@@ -32,22 +32,6 @@ export async function up({ context }: { context: QueryInterface }) {
     type: DataTypes.DATE,
     allowNull: false,
   });
-
-  const tablesToAddTimestamps = ['datasource', 'datalayer'];
-
-  for (const table of tablesToAddTimestamps) {
-    await context.addColumn(table, 'created_at', {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    });
-
-    await context.addColumn(table, 'updated_at', {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    });
-  }
 }
 
 export async function down({ context }: { context: QueryInterface }) {
@@ -66,11 +50,4 @@ export async function down({ context }: { context: QueryInterface }) {
 
   await context.renameColumn('cookies', 'created_at', 'createdAt');
   await context.removeColumn('cookies', 'updated_at');
-
-  const tablesToRemoveTimestamps = ['datasource', 'datalayer'];
-
-  for (const table of tablesToRemoveTimestamps) {
-    await context.removeColumn(table, 'created_at');
-    await context.removeColumn(table, 'updated_at');
-  }
 }

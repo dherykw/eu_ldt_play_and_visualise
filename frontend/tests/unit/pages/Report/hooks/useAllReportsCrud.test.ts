@@ -6,15 +6,15 @@
  */
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useNavigate } from 'react-router-dom';
-import useAllReportsCrud from '../../../src/hooks/useAllReportsCrud';
-import { useApiService } from '../../../src/context/ApiServiceContext';
-import useList from '../../../src/hooks/useList';
-import { useCrudState } from '../../../src/hooks/useCrudState';
-import useReportExport from '../../../src/hooks/useReportExport';
-import { ReportsModel, ReportsFormData } from '../../../src/models/reports.model';
-import * as reportsUtils from '../../../src/utils/reportsUtils';
-import { APP_ROUTES } from '../../../src/config/routes.const';
-import { IFilterOperator } from '../../../src/config/interfaces';
+import useAllReportsCrud from '../../../../../src/pages/Report/hooks/useAllReportsCrud';
+import { useApiService } from '../../../../../src/context/ApiServiceContext';
+import useList from '../../../../../src/hooks/useList';
+import { useCrudState } from '../../../../../src/hooks/useCrudState';
+import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
+import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
+import * as reportsUtils from '../../../../../src/pages/Report/utils/reportsUtils';
+import { APP_ROUTES } from '../../../../../src/config/routes.const';
+import { IFilterOperator } from '../../../../../src/config/interfaces';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -26,25 +26,25 @@ jest.mock('react-router-dom', () => ({
   useNavigate: jest.fn(),
 }));
 
-jest.mock('../../../src/context/ApiServiceContext', () => ({
+jest.mock('../../../../../src/context/ApiServiceContext', () => ({
   useApiService: jest.fn(),
 }));
 
-jest.mock('../../../src/hooks/useList', () => ({
+jest.mock('../../../../../src/hooks/useList', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
 
-jest.mock('../../../src/hooks/useCrudState', () => ({
+jest.mock('../../../../../src/hooks/useCrudState', () => ({
   useCrudState: jest.fn(),
 }));
 
-jest.mock('../../../src/hooks/useReportExport', () => ({
+jest.mock('../../../../../src/pages/Report/hooks/useReportExport', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
 
-jest.mock('../../../src/utils/reportsUtils', () => ({
+jest.mock('../../../../../src/pages/Report/utils/reportsUtils', () => ({
   generateRRULE: jest.fn(),
 }));
 

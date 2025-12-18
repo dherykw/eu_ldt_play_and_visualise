@@ -11,13 +11,13 @@ import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import * as useListModule from '../../../../src/hooks/useList';
 import * as useMapNameResolverModule from '../../../../src/hooks/useMapNameResolver';
-import * as useReportNameResolverModule from '../../../../src/hooks/useReportNameResolver';
+import * as useReportNameResolverModule from '../../../../src/pages/Report/hooks/useReportNameResolver';
 import { InstanceModel } from '../../../../src/models/instances.model';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useMapNameResolver');
-jest.mock('../../../../src/hooks/useReportNameResolver');
+jest.mock('../../../../src/pages/Report/hooks/useReportNameResolver');
 
 describe('Instances Component', () => {
   const mockApiService: IApiService = {

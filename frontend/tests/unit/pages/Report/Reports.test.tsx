@@ -11,12 +11,12 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
-import useReportsCrud from '../../../../src/hooks/useReportsCrud';
+import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
-jest.mock('../../../../src/hooks/useReportsCrud');
+jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 
 jest.mock('../../../../src/pages/Report/ReportsList', () => ({
   __esModule: true,
@@ -55,7 +55,7 @@ jest.mock('../../../../src/crud/SearchFilter', () => ({
 }));
 
 jest.mock('../../../../src/hooks/useList');
-jest.mock('../../../../src/hooks/useReportsCrud');
+jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),

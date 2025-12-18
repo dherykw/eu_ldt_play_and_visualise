@@ -10,7 +10,7 @@ import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
-import useAllReportsCrud from '../../hooks/useAllReportsCrud';
+import useAllReportsCrud from './hooks/useAllReportsCrud';
 import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
 import { MapsModel as MapModel } from '../../models/maps.model';
 import SearchFilter from '../../crud/SearchFilter';
@@ -20,7 +20,7 @@ import { useApiService } from '../../context/ApiServiceContext';
 import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
 import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
-import FormViewButtons from '../../components/Forms/FormViewButtons';
+import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -36,14 +36,9 @@ const getAllReportsBreadcrumbs = (
     { label: t(BREADCRUMBS.ALL_REPORTS.label), path: BREADCRUMBS.ALL_REPORTS.path },
   ];
 
-  if (status === CS.FORM_NEW || status === CS.NEW_ERROR) {
-    return [...baseBreadcrumbs, { label: t(`${domainKey}.create`) }];
-  }
-  if (status === CS.FORM_EDIT || status === CS.EDIT_ERROR) {
-    return [...baseBreadcrumbs, { label: t(`${domainKey}.edit`) }];
-  }
-  if (status === CS.FORM_VIEW) {
-    return [...baseBreadcrumbs, { label: reportName || t('common.details') }];
+  const lastCrumbLabel = getReportsBreadcrumbLabel(status, domainKey, reportName, t);
+  if (lastCrumbLabel) {
+    return [...baseBreadcrumbs, { label: lastCrumbLabel }];
   }
 
   return baseBreadcrumbs;
@@ -110,27 +105,17 @@ const AllReports = function AllReportsComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
-  let pageTitle = t('domains.reports.all_reports');
-  let pageTitleActions: React.ReactNode = null;
-
-  if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
-    pageTitle = t(`${domainKey}.create`);
-  } else if (state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) {
-    pageTitle = t(`${domainKey}.edit`);
-  } else if (state.status === CS.FORM_VIEW) {
-    pageTitle = t(`${domainKey}.report_details`);
-    pageTitleActions = (
-      <FormViewButtons
-        onEdit={handlers.onSwitchToEdit}
-        onDelete={() => state.current && handlers.onRemove(state.current)}
-        onExport={async () => {
-          if (state.current) {
-            await handlers.onExport(state.current.id);
-          }
-        }}
-      />
-    );
-  }
+  const defaultTitle = t('domains.reports.all_reports');
+  const { pageTitle, pageTitleActions } = getReportsPageTitle({
+    status: state.status,
+    domainKey,
+    t,
+    defaultTitle,
+    onEdit: handlers.onSwitchToEdit,
+    onDelete: () => state.current && handlers.onRemove(state.current),
+    onExport: handlers.onExport,
+    currentRecord: state.current,
+  });
 
   const DataListWithMapNames = useCallback(
     (props: {

@@ -5,8 +5,8 @@
  *   Pablo Bruixola
  */
 import { renderHook, act } from '@testing-library/react';
-import useReportExport from '../../../src/hooks/useReportExport';
-import { useApiService } from '../../../src/context/ApiServiceContext';
+import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
+import { useApiService } from '../../../../../src/context/ApiServiceContext';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -15,7 +15,7 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-jest.mock('../../../src/context/ApiServiceContext');
+jest.mock('../../../../../src/context/ApiServiceContext');
 
 describe('useReportExport', () => {
   const mockApiService = {

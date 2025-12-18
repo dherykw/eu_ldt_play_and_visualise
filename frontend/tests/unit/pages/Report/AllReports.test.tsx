@@ -10,13 +10,13 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
-import useAllReportsCrud from '../../../../src/hooks/useAllReportsCrud';
+import useAllReportsCrud from '../../../../src/pages/Report/hooks/useAllReportsCrud';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import AllReports from '../../../../src/pages/Report/AllReports';
 import { IApiService } from '../../../../src/services/api/IApiService';
 import { MapsModel } from '../../../../src/models/maps.model';
 
-jest.mock('../../../../src/hooks/useAllReportsCrud');
+jest.mock('../../../../src/pages/Report/hooks/useAllReportsCrud');
 jest.mock('../../../../src/hooks/useList');
 
 jest.mock('../../../../src/pages/Report/AllReportsList', () => ({
@@ -624,9 +624,9 @@ describe('AllReports component', () => {
     const mockExport = jest.fn().mockResolvedValue(undefined);
     (useAllReportsCrud as jest.Mock).mockReturnValue({
       state: {
-        ...getInitialState(CS.FORM_VIEW),
+        ...getInitialState(CS.LIST_VIEW),
         items: testReports,
-        status: CS.FORM_VIEW,
+        status: CS.LIST_VIEW,
         isLoadingList: false,
         isMutating: false,
         current: null,
@@ -645,15 +645,13 @@ describe('AllReports component', () => {
 
     renderWithContext(<AllReports />);
 
-    await waitFor(async () => {
-      const exportButton = screen.getByLabelText('export-view-button');
-      fireEvent.click(exportButton);
-      await act(async () => {
-        await Promise.resolve();
-      });
+    // En estado LIST sin current, no debería haber botón de export
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-all-reports-list')).toBeInTheDocument();
     });
 
-    expect(mockExport).not.toHaveBeenCalled();
+    // Verificar que no hay botón de export visible cuando no hay reporte seleccionado
+    expect(screen.queryByLabelText('export-view-button')).not.toBeInTheDocument();
   });
 
   it('should render with filters when showFilters is true', async () => {

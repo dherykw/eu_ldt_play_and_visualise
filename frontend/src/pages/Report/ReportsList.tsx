@@ -17,8 +17,8 @@ import PVActionsMenu, {
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { ReportsModel } from '../../models/reports.model';
-import { parseRRULE } from '../../utils/reportsUtils';
 import { formatDateTime } from '../../utils/dateUtils';
+import { getFrequencyLabel } from './utils/reportsList.utils';
 
 interface ReportsListProps {
   readonly data: ReportsModel[];
@@ -29,23 +29,8 @@ interface ReportsListProps {
 function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
   const { t } = useTranslation();
 
-  const getFrequencyLabel = useCallback(
-    (record: ReportsModel): string => {
-      if (!record.frecuency) return '-';
-      try {
-        const parsed = parseRRULE(record.frecuency);
-        const freqTypeMap: Record<string, string> = {
-          ONE_TIME: 'oneTime',
-          WEEKLY: 'weekly',
-          MONTHLY: 'monthly',
-          CUSTOM: 'custom',
-        };
-        const freqTypeKey = freqTypeMap[parsed.freqType];
-        return freqTypeKey ? t(`domains.reports.frequency.${freqTypeKey}`) : '-';
-      } catch {
-        return '-';
-      }
-    },
+  const getFrequencyLabelCallback = useCallback(
+    (record: ReportsModel): string => getFrequencyLabel(record, t),
     [t],
   );
 
@@ -127,7 +112,7 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
       flex: 0.5,
       sortable: true,
       disableColumnMenu: true,
-      renderCell: (params) => <Box>{getFrequencyLabel(params.row)}</Box>,
+      renderCell: (params) => <Box>{getFrequencyLabelCallback(params.row)}</Box>,
     },
     {
       field: 'next_run',

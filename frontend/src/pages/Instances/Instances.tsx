@@ -14,7 +14,7 @@ import { BREADCRUMBS, APP_ROUTES } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
 import { useMapNameResolver } from '../../hooks/useMapNameResolver';
-import { useReportNameResolver } from '../../hooks/useReportNameResolver';
+import { useReportNameResolver } from '../Report/hooks/useReportNameResolver';
 import { InstanceModel } from '../../models/instances.model';
 import PageHeader from '../../components/Pages/PageHeader';
 import EmptyState from '../../components/Pages/NoRecords';
@@ -77,7 +77,7 @@ const Instances = function InstancesComponent(): ReactElement {
         },
         {
           label: `${t('domains.reports.home')} ${mapName}`,
-          path: APP_ROUTES.REPORTS.replace(':mapId', mapId || ''),
+          path: APP_ROUTES.REPORTS.replace(':mapId', mapId ?? ''),
         },
         {
           label: `${t('domains.reports.instances_of')} ${reportName}`,
@@ -127,7 +127,10 @@ const Instances = function InstancesComponent(): ReactElement {
     return (
       <Box sx={{ p: 3 }}>
         <Alert severity="error">
-          {t('domains.reports.load_error')}: {String(instancesError)}
+          {t('domains.reports.load_error')}:{' '}
+          {instancesError instanceof Error
+            ? instancesError.message
+            : JSON.stringify(instancesError)}
         </Alert>
       </Box>
     );

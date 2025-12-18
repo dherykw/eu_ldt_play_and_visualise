@@ -6,7 +6,7 @@
  */
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useApiService } from '../context/ApiServiceContext';
+import { useApiService } from '../../../context/ApiServiceContext';
 
 interface UseReportExportProps {
   domainKey: string;

@@ -20,7 +20,7 @@ import ReportsFormPlots from '../../../../../src/pages/Report/ReportsForm/plots/
 import { IApiService } from '../../../../../src/services/api/IApiService';
 import useAvailableMapItems from '../../../../../src/hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../../../src/hooks/useSelectedMapItems';
-import * as ReportsUtils from '../../../../../src/utils/reportsUtils';
+import * as ReportsUtils from '../../../../../src/pages/Report/utils/reportsUtils';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -82,7 +82,7 @@ jest.mock('../../../../../src/hooks/useSelectedMapItems', () => ({
   default: jest.fn(),
 }));
 
-jest.mock('../../../../../src/utils/reportsUtils', () => ({
+jest.mock('../../../../../src/pages/Report/utils/reportsUtils', () => ({
   parseRRULE: jest.fn(),
   generateRRULE: jest.fn(() => `RRULE:FREQ=WEEKLY`),
   transformDataSources: jest.fn((sources) => sources as string[]),

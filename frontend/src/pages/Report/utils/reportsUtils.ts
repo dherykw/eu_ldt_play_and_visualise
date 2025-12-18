@@ -5,8 +5,8 @@
  *   Pablo Bruixola
  */
 import dayjs from 'dayjs';
-import { MapsModel, MapLayer, MapPlot } from '../models/maps.model';
-import { LayerItem, ReportsFormData } from '../models/reports.model';
+import { MapsModel, MapLayer, MapPlot } from '../../../models/maps.model';
+import { LayerItem, ReportsFormData } from '../../../models/reports.model';
 
 const extractMapItems = (
   items: (MapLayer | MapPlot)[] | null | undefined,

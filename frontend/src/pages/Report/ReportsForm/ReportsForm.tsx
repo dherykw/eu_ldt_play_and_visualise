@@ -28,7 +28,7 @@ import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
-import { transformDataSources, parseRRULE } from '../../../utils/reportsUtils';
+import { transformDataSources, parseRRULE } from '../utils/reportsUtils';
 import FormHeader from '../../../components/Forms/FormHeader';
 
 dayjs.extend(utc);
@@ -56,7 +56,7 @@ function ReportsForm({
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
-  const mapId = mapIdFromUrl || (initialData as ReportsFormData & { map_id?: string })?.map_id;
+  const mapId = mapIdFromUrl ?? (initialData as ReportsFormData & { map_id?: string })?.map_id;
   const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 

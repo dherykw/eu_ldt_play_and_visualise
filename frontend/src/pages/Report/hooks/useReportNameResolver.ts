@@ -5,9 +5,9 @@
  *   Pablo Bruixola
  */
 import { useState, useEffect } from 'react';
-import useList from './useList';
-import { useApiService } from '../context/ApiServiceContext';
-import { ReportsModel } from '../models/reports.model';
+import useList from '../../../hooks/useList';
+import { useApiService } from '../../../context/ApiServiceContext';
+import { ReportsModel } from '../../../models/reports.model';
 
 interface UseReportNameResolverResult {
   reportName: string;

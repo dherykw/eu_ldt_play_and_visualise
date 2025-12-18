@@ -19,6 +19,7 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayerItem } from '../../../../models/reports.model';
+import { detailsTableStyles } from '../reportsFormDetails.styles';
 
 interface ReportsFormDetailsPlotsProps {
   readonly selectedPlotItems: LayerItem[];
@@ -40,53 +41,16 @@ function ReportsFormDetailsPlots({
     return sortOrder === 'asc' ? comparison : -comparison;
   });
 
-  const containerStyle = {
-    border: '1px solid #D2D7DB',
-    borderRadius: '8px',
-    backgroundColor: '#F6F8FA',
-    padding: '16px',
-  };
-
-  const titleStyle = {
-    fontWeight: 600,
-    fontSize: '14px',
-    color: '#3C4245',
-    marginBottom: '12px',
-  };
-
-  const headerCellStyle = {
-    fontWeight: 700,
-    fontSize: '14px',
-    color: '#3C4245',
-    backgroundColor: '#F0F2F5',
-    padding: '8px',
-    borderBottom: '1px solid #D2D7DB',
-  };
-
-  const dataCellStyle = {
-    fontWeight: 400,
-    fontSize: '14px',
-    color: '#696F72',
-    padding: '8px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  };
-
   return (
-    <Box sx={containerStyle}>
-      <Typography sx={titleStyle}>{t(`${TRANSLATION_PREFIX}.sections.plots`)}</Typography>
-      <TableContainer
-        sx={{
-          border: '1px solid #D2D7DB',
-          borderRadius: '8px',
-          backgroundColor: '#FFFFFF',
-        }}
-      >
+    <Box sx={detailsTableStyles.container}>
+      <Typography sx={detailsTableStyles.title}>
+        {t(`${TRANSLATION_PREFIX}.sections.plots`)}
+      </Typography>
+      <TableContainer sx={detailsTableStyles.tableContainer}>
         <Table>
           <TableBody>
             <TableRow>
-              <TableCell sx={headerCellStyle}>
+              <TableCell sx={detailsTableStyles.headerCell}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                   {t(`${TRANSLATION_PREFIX}.fields.name`)}
                   <IconButton
@@ -106,14 +70,16 @@ function ReportsFormDetailsPlots({
             </TableRow>
             {selectedPlotItems.length === 0 ? (
               <TableRow>
-                <TableCell sx={{ ...dataCellStyle, borderBottom: 'none' }}>-</TableCell>
+                <TableCell sx={{ ...detailsTableStyles.dataCell, borderBottom: 'none' }}>
+                  -
+                </TableCell>
               </TableRow>
             ) : (
               sortedItems.map((plot, index) => (
                 <TableRow key={plot.id}>
                   <TableCell
                     sx={{
-                      ...dataCellStyle,
+                      ...detailsTableStyles.dataCell,
                       borderBottom:
                         index === selectedPlotItems.length - 1 ? 'none' : '1px solid #D2D7DB',
                     }}

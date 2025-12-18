@@ -12,8 +12,8 @@ import {
   transformDataSources,
   parseRRULE,
   generateRRULE,
-} from '../../../src/utils/reportsUtils';
-import { MapsModel } from '../../../src/models/maps.model';
+} from '../../../../../src/pages/Report/utils/reportsUtils';
+import { MapsModel } from '../../../../../src/models/maps.model';
 
 dayjs.extend(utc);
 

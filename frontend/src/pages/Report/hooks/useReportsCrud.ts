@@ -14,7 +14,7 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
-} from '../crud/crud.utils';
+} from '../../../crud/crud.utils';
 import {
   crudReducer,
   getInitialState,
@@ -22,14 +22,14 @@ import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
-} from '../crud/crudReducer';
-import { IFilter } from '../config/interfaces';
-import { APP_ROUTES } from '../config/routes.const';
-import { useApiService } from '../context/ApiServiceContext';
-import useList from './useList';
-import useMutate from './useMutate';
-import { ReportsModel, ReportsFormData } from '../models/reports.model';
-import { useCrudState } from './useCrudState';
+} from '../../../crud/crudReducer';
+import { IFilter } from '../../../config/interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
+import { useApiService } from '../../../context/ApiServiceContext';
+import useList from '../../../hooks/useList';
+import useMutate from '../../../hooks/useMutate';
+import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import { useCrudState } from '../../../hooks/useCrudState';
 import { generateRRULE } from '../utils/reportsUtils';
 import useReportExport from './useReportExport';
 
@@ -299,7 +299,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      navigate(APP_ROUTES.INSTANCES.replace(':mapId', mapId || '').replace(':reportId', record.id));
+      navigate(APP_ROUTES.INSTANCES.replace(':mapId', mapId ?? '').replace(':reportId', record.id));
     },
     [navigate, mapId],
   );

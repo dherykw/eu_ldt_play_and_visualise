@@ -6,11 +6,11 @@
  */
 import { renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { useReportNameResolver } from '../../../src/hooks/useReportNameResolver';
-import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
-import useList from '../../../src/hooks/useList';
+import { useReportNameResolver } from '../../../../../src/pages/Report/hooks/useReportNameResolver';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import useList from '../../../../../src/hooks/useList';
 
-jest.mock('../../../src/hooks/useList');
+jest.mock('../../../../../src/hooks/useList');
 
 const mockUseList = useList as jest.MockedFunction<typeof useList>;
 

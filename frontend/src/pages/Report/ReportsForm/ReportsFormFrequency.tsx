@@ -41,7 +41,7 @@ import {
   validateMonthlyEndDate,
   validateWeeklyEndDate,
   validateCustomEndDate,
-} from '../../../utils/reportsValidations';
+} from '../utils/reportsValidations';
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;

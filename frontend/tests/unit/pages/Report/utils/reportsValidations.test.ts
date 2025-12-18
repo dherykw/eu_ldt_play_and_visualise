@@ -11,7 +11,7 @@ import {
   validateMonthlyEndDate,
   validateWeeklyEndDate,
   validateCustomEndDate,
-} from '../../../src/utils/reportsValidations';
+} from '../../../../../src/pages/Report/utils/reportsValidations';
 
 describe('reportsValidations', () => {
   const mockT = (key: string, options?: Record<string, unknown>) => {

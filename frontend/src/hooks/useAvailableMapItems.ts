@@ -10,7 +10,7 @@ import { ApiServiceContext } from '../context/ApiServiceContext';
 import { MapsModel } from '../models/maps.model';
 import { LayerItem } from '../models/reports.model';
 import useList from './useList';
-import { extractMapLayers, extractMapPlots } from '../utils/reportsUtils';
+import { extractMapLayers, extractMapPlots } from '../pages/Report/utils/reportsUtils';
 import { IApiService } from '../services/api/IApiService';
 
 interface UseAvailableMapItemsResult {
@@ -23,7 +23,7 @@ interface UseAvailableMapItemsResult {
 function useAvailableMapItems(mapIdProp?: string): UseAvailableMapItemsResult {
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
-  const mapId = mapIdProp || mapIdFromUrl;
+  const mapId = mapIdProp ?? mapIdFromUrl;
 
   const [mapImage, setMapImage] = useState<string | null>(null);
   const [availableLayers, setAvailableLayers] = useState<LayerItem[]>([]);

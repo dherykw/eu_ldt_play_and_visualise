@@ -14,7 +14,7 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
-} from '../crud/crud.utils';
+} from '../../../crud/crud.utils';
 import {
   crudReducer,
   getInitialState,
@@ -22,13 +22,13 @@ import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
-} from '../crud/crudReducer';
-import { IFilter } from '../config/interfaces';
-import { APP_ROUTES } from '../config/routes.const';
-import { useApiService } from '../context/ApiServiceContext';
-import useList from './useList';
-import { ReportsModel, ReportsFormData } from '../models/reports.model';
-import { useCrudState } from './useCrudState';
+} from '../../../crud/crudReducer';
+import { IFilter } from '../../../config/interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
+import { useApiService } from '../../../context/ApiServiceContext';
+import useList from '../../../hooks/useList';
+import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import { useCrudState } from '../../../hooks/useCrudState';
 import { generateRRULE } from '../utils/reportsUtils';
 import useReportExport from './useReportExport';
 
@@ -180,7 +180,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
 
       const convertToModel = (formData: DSFormData): ModelPayload => {
         const mapIdValue =
-          (formData as DSFormData & { map_id?: string }).map_id || state.current?.map_id;
+          (formData as DSFormData & { map_id?: string }).map_id ?? state.current?.map_id;
         if (!mapIdValue) {
           throw new Error('map_id is required for report operations');
         }

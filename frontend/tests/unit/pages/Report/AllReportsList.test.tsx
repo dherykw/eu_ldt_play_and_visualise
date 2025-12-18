@@ -129,7 +129,7 @@ jest.mock('../../../../src/components/PVDataGrid/PVDataGrid', () => ({
   ),
 }));
 
-jest.mock('../../../../src/utils/reportsUtils', () => ({
+jest.mock('../../../../src/pages/Report/utils/reportsUtils', () => ({
   parseRRULE: jest.fn((frecuency: string) => {
     if (frecuency === 'FREQ=WEEKLY') {
       return { freqType: 'WEEKLY' };

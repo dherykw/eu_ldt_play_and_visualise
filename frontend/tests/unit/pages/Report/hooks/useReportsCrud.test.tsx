@@ -7,16 +7,16 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import useReportsCrud from '../../../src/hooks/useReportsCrud';
-import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
-import useList from '../../../src/hooks/useList';
-import useMutate from '../../../src/hooks/useMutate';
-import { CRUD_STATE as CS } from '../../../src/crud/crudReducer';
-import { ReportsModel, ReportsFormData } from '../../../src/models/reports.model';
-import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
+import useReportsCrud from '../../../../../src/pages/Report/hooks/useReportsCrud';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import useList from '../../../../../src/hooks/useList';
+import useMutate from '../../../../../src/hooks/useMutate';
+import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
+import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
+import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
 
-jest.mock('../../../src/hooks/useList');
-jest.mock('../../../src/hooks/useMutate');
+jest.mock('../../../../../src/hooks/useList');
+jest.mock('../../../../../src/hooks/useMutate');
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,

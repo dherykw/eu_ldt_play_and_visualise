@@ -54,7 +54,7 @@ function ReportsFormDetailsGeneral({
   };
 
   const getFrequencyLabel = (freq: ReportSchedule | undefined): string => {
-    if (!freq || !freq.freqType) return '-';
+    if (!freq?.freqType) return '-';
 
     let freqLabel = '';
     switch (freq.freqType) {

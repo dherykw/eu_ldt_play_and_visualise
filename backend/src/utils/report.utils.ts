@@ -135,19 +135,20 @@ export const calculateNextRun = (
     );
     const options = rrule.RRule.parseString(rruleString);
     const dtstart = options.dtstart;
-    const dates: Date[] = [baseUtc];
-    if (nextRunDateUtc) {
-      dates.push(nextRunDateUtc);
-    }
+    const dates = [baseUtc, nextRunDateUtc];
     if (dtstart) {
       dates.push(dtstart);
     }
-    const searchFromDate = new Date(Math.max(...dates.map((d) => d.getTime())));
+    const searchFromDate = new Date(
+      Math.max(...dates.map((d) => d?.getTime() ?? 0))
+    );
     const rule = new rrule.RRule(options);
+
     const shouldIncludeExact =
-      !!dtstart &&
-      searchFromDate.getTime() === dtstart.getTime() &&
-      dtstart.getTime() >= baseUtc.getTime();
+      searchFromDate.getTime() > baseUtc.getTime() &&
+      searchFromDate.getUTCDate() === baseUtc.getUTCDate() &&
+      searchFromDate.getUTCMonth() === baseUtc.getUTCMonth() &&
+      searchFromDate.getUTCFullYear() === baseUtc.getUTCFullYear();
 
     const nextOccurrence = rule.after(searchFromDate, shouldIncludeExact);
     return nextOccurrence;

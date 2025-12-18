@@ -5,33 +5,33 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Op } from 'sequelize';
-import * as reportUtils from '../../../src/utils/report.utils.js';
-import { Report } from '../../../src/models/report.model.js';
-import { Map } from '../../../src/models/map.model.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Instance } from '../../../src/models/instance.model.js';
+import { Map } from '../../../src/models/map.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
-import {
-  createReportService,
-  listReportsService,
-  updateReportService,
-  deleteReportService,
-} from '../../../src/services/report.service.js';
-import {
-  createAssetHandler,
-  updateAssetHandler,
-  deleteAssetHandler,
-} from '../../../src/utils/assetHelper.js';
+import { Report } from '../../../src/models/report.model.js';
 import {
   insertAsset,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service.js';
+import {
+  createReportService,
+  deleteReportService,
+  listReportsService,
+  updateReportService,
+} from '../../../src/services/report.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../../../src/utils/assetHelper.js';
+import * as reportUtils from '../../../src/utils/report.utils.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
@@ -72,8 +72,8 @@ describe('Report Service', () => {
       plots: { type: { constructor: { name: 'JSONB' } } },
       frecuency: { type: { constructor: { name: 'STRING' } } },
       next_run: { type: { constructor: { name: 'DATE' } } },
-      createdAt: { type: { constructor: { name: 'DATE' } } },
-      updatedAt: { type: { constructor: { name: 'DATE' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      updated_at: { type: { constructor: { name: 'DATE' } } },
     });
 
     calculateNextRunSpy = vi.spyOn(reportUtils, 'calculateNextRun');
@@ -554,8 +554,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
         {
@@ -569,8 +569,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -596,7 +596,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(2);
@@ -623,8 +623,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -650,7 +650,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -675,8 +675,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -701,7 +701,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -725,8 +725,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -752,7 +752,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -779,7 +779,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toEqual([]);
@@ -801,8 +801,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -825,7 +825,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -847,8 +847,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -870,7 +870,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -892,8 +892,8 @@ describe('Report Service', () => {
             layers: [],
             plots: [],
             frecuency: TEST_REPORT_FREQUENCY,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            created_at: new Date(),
+            updated_at: new Date(),
           },
         },
       ];
@@ -915,7 +915,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);

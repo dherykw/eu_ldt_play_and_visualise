@@ -82,6 +82,7 @@ describe('Plot Model', () => {
         sequelize: mockSequelize,
         tableName: 'plot',
         timestamps: true,
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

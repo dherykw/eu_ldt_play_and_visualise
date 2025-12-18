@@ -15,12 +15,14 @@ const { DataTypes } = SequelizePkg;
 interface DataSourceAttributes {
   id: string;
   name: string;
+  created_at?: Date;
+  updated_at?: Date;
   Municipalities?: any[];
   DataLayers?: any[];
 }
 
 interface DataSourceCreationAttributes
-  extends Optional<DataSourceAttributes, 'id'> {
+  extends Optional<DataSourceAttributes, 'id' | 'created_at' | 'updated_at'> {
   Municipalities?: any[];
   DataLayers?: any[];
 }
@@ -47,7 +49,8 @@ export class DataSource extends BaseModel<
       {
         sequelize,
         tableName: 'datasource',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
       }
     );
   }

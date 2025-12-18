@@ -17,12 +17,15 @@ interface CookiePolicyAttributes {
   user_id: string;
   acceptance_datetime: Date;
   cookie_id: string;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface CookiePolicyCreationAttributes
-  extends Optional<CookiePolicyAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<
+    CookiePolicyAttributes,
+    'id' | 'created_at' | 'updated_at'
+  > {}
 
 export class CookiePolicy extends BaseModel<
   CookiePolicyAttributes,
@@ -48,21 +51,12 @@ export class CookiePolicy extends BaseModel<
           type: DataTypes.UUID,
           allowNull: false,
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
-        updatedAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
       },
       {
         sequelize,
         tableName: 'cookie_policy',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: 'updatedAt',
+        underscored: true,
       }
     );
   }

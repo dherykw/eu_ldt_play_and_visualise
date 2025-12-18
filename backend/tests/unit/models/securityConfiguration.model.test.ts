@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
 
 import { SecurityType } from '../../../src/types/dataSource.types';
@@ -85,6 +85,7 @@ describe('SecurityConfiguration Model', () => {
         sequelize: mockSequelize,
         tableName: 'security_configuration',
         timestamps: true,
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

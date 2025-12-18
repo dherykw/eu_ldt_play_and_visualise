@@ -62,7 +62,7 @@ export default function ListCard<TModel extends ListCardItem>({
       });
     }
 
-    return [defaultActions[0], ...customActions, defaultActions[1]];
+    return [...defaultActions, ...customActions];
   }, [t, newActions, card]);
 
   return (

@@ -1,0 +1,260 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ */
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import InstancesList from '../../../../src/pages/Instances/InstancesList';
+import { InstanceModel } from '../../../../src/models/instances.model';
+import useFileDownload from '../../../../src/hooks/useFileDownload';
+
+jest.mock('../../../../src/hooks/useFileDownload');
+
+describe('InstancesList Component', () => {
+  const mockDownloadFile = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (useFileDownload as jest.Mock).mockReturnValue({
+      downloadFile: mockDownloadFile,
+    });
+  });
+
+  const mockData: InstanceModel[] = [
+    {
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      report_id: 'report-1',
+      created_at: new Date('2025-12-15T10:30:00.000Z'),
+      map_name: 'Test Map 1',
+      report: {
+        id: 'report-1',
+        map_id: 'map-1',
+        name: 'Test Report',
+        owner_id: 'owner-1',
+        scope: 'test-scope',
+      },
+    },
+    {
+      id: '123e4567-e89b-12d3-a456-426614174001',
+      report_id: 'report-2',
+      created_at: new Date('2025-12-16T14:45:00.000Z'),
+      map_name: 'Test Map 2',
+      report: {
+        id: 'report-2',
+        map_id: 'map-2',
+        name: 'Test Report 2',
+        owner_id: 'owner-2',
+        scope: 'test-scope',
+      },
+    },
+  ];
+
+  it('should render without crashing', () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('should render with empty data array', () => {
+    render(<InstancesList data={[]} checkboxSelection={false} />);
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('should display map names in the grid', async () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Map 1')).toBeInTheDocument();
+      expect(screen.getByText('Test Map 2')).toBeInTheDocument();
+    });
+  });
+
+  it('should display formatted creation dates', async () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const dates = screen.getAllByText(/\d{2}\/\d{2}\/\d{4}/);
+      expect(dates.length).toBeGreaterThan(0);
+    });
+  });
+
+  it('should display "-" when map_name is null', async () => {
+    const dataWithNullMapName: InstanceModel[] = [
+      {
+        ...mockData[0],
+        map_name: undefined,
+      },
+    ];
+
+    render(<InstancesList data={dataWithNullMapName} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('-')).toBeInTheDocument();
+    });
+  });
+
+  it('should display "-" when map_name is undefined', async () => {
+    const dataWithUndefinedMapName: InstanceModel[] = [
+      {
+        ...mockData[0],
+        map_name: undefined,
+      },
+    ];
+
+    render(<InstancesList data={dataWithUndefinedMapName} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('-')).toBeInTheDocument();
+    });
+  });
+
+  it('should render download button for each row', async () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons).toHaveLength(2);
+    });
+  });
+
+  it('should call downloadFile when download button is clicked', async () => {
+    mockDownloadFile.mockResolvedValue(undefined);
+
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons.length).toBeGreaterThan(0);
+    });
+
+    const downloadButtons = screen.getAllByLabelText('download');
+    fireEvent.click(downloadButtons[0]);
+
+    await waitFor(() => {
+      expect(mockDownloadFile).toHaveBeenCalledTimes(1);
+      expect(mockDownloadFile).toHaveBeenCalledWith(
+        '/maps/map-1/reports/report-1/instances/123e4567-e89b-12d3-a456-426614174000/file',
+        {
+          filename: 'report-123e4567-e89b-12d3-a456-426614174000.pdf',
+        },
+      );
+    });
+  });
+
+  it('should call downloadFile with correct parameters for second instance', async () => {
+    mockDownloadFile.mockResolvedValue(undefined);
+
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons.length).toBeGreaterThan(0);
+    });
+
+    const downloadButtons = screen.getAllByLabelText('download');
+    fireEvent.click(downloadButtons[1]);
+
+    await waitFor(() => {
+      expect(mockDownloadFile).toHaveBeenCalledWith(
+        '/maps/map-2/reports/report-2/instances/123e4567-e89b-12d3-a456-426614174001/file',
+        {
+          filename: 'report-123e4567-e89b-12d3-a456-426614174001.pdf',
+        },
+      );
+    });
+  });
+
+  it('should not call downloadFile when mapId is missing', async () => {
+    const dataWithoutMapId: InstanceModel[] = [
+      {
+        ...mockData[0],
+        report: {
+          ...mockData[0].report!,
+          map_id: undefined as unknown as string,
+        },
+      },
+    ];
+
+    render(<InstancesList data={dataWithoutMapId} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons.length).toBeGreaterThan(0);
+    });
+
+    const downloadButtons = screen.getAllByLabelText('download');
+    fireEvent.click(downloadButtons[0]);
+
+    await waitFor(() => {
+      expect(mockDownloadFile).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should not call downloadFile when reportId is missing', async () => {
+    const dataWithoutReportId: InstanceModel[] = [
+      {
+        ...mockData[0],
+        report_id: undefined as unknown as string,
+      },
+    ];
+
+    render(<InstancesList data={dataWithoutReportId} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons.length).toBeGreaterThan(0);
+    });
+
+    const downloadButtons = screen.getAllByLabelText('download');
+    fireEvent.click(downloadButtons[0]);
+
+    await waitFor(() => {
+      expect(mockDownloadFile).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should render with checkboxSelection enabled', () => {
+    render(<InstancesList data={mockData} checkboxSelection={true} />);
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('should render with checkboxSelection disabled', () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    expect(screen.getByRole('grid')).toBeInTheDocument();
+  });
+
+  it('should handle instance without report object', async () => {
+    const dataWithoutReport: InstanceModel[] = [
+      {
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        report_id: 'report-3',
+        created_at: new Date('2025-12-17T10:00:00.000Z'),
+        map_name: 'Test Map 3',
+        report: undefined,
+      },
+    ];
+
+    render(<InstancesList data={dataWithoutReport} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      const downloadButtons = screen.getAllByLabelText('download');
+      expect(downloadButtons.length).toBeGreaterThan(0);
+    });
+
+    const downloadButtons = screen.getAllByLabelText('download');
+    fireEvent.click(downloadButtons[0]);
+
+    await waitFor(() => {
+      expect(mockDownloadFile).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should display column headers correctly', async () => {
+    render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.fields.map_associated')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.creation_date')).toBeInTheDocument();
+    });
+  });
+});

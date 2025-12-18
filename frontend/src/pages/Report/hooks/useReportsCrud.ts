@@ -32,6 +32,7 @@ import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
 import { useCrudState } from '../../../hooks/useCrudState';
 import { generateRRULE } from '../utils/reportsUtils';
 import useReportExport from './useReportExport';
+import { sanitizeId } from '../../../utils/securityUtils';
 
 type DSModel = ReportsModel;
 type DSFormData = ReportsFormData;
@@ -299,7 +300,16 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      navigate(APP_ROUTES.INSTANCES.replace(':mapId', mapId ?? '').replace(':reportId', record.id));
+      const safeMapId = sanitizeId(mapId);
+      const safeReportId = sanitizeId(record.id);
+
+      if (!safeMapId || !safeReportId) {
+        return;
+      }
+
+      navigate(
+        APP_ROUTES.INSTANCES.replace(':mapId', safeMapId).replace(':reportId', safeReportId),
+      );
     },
     [navigate, mapId],
   );

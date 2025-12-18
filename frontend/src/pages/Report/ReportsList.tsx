@@ -10,15 +10,21 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
-import PVActionsMenu, {
+import {
   createDefaultPVActions,
   PVActionsMenuItem,
 } from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { ReportsModel } from '../../models/reports.model';
-import { formatDateTime } from '../../utils/dateUtils';
 import { getFrequencyLabel } from './utils/reportsList.utils';
+import {
+  createScopeColumn,
+  createInstancesColumn,
+  createFrequencyColumn,
+  createNextRunColumn,
+  createActionsColumn,
+} from './utils/reportsColumns.utils';
 
 interface ReportsListProps {
   readonly data: ReportsModel[];
@@ -89,51 +95,11 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
         </Box>
       ),
     },
-    {
-      field: 'scope',
-      headerName: t('domains.reports.fields.scope'),
-      flex: 0.5,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: (params) => <Box>{t(`domains.reports.scope.${params.value.toLowerCase()}`)}</Box>,
-    },
-    {
-      field: 'instances',
-      headerName: t('domains.reports.fields.instances'),
-      flex: 0.4,
-      sortable: true,
-      disableColumnMenu: true,
-      valueGetter: (_value, row) => row.instances ?? 0,
-      renderCell: (params) => <Box>{params.value}</Box>,
-    },
-    {
-      field: 'frecuency',
-      headerName: t('domains.reports.fields.frequency'),
-      flex: 0.5,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: (params) => <Box>{getFrequencyLabelCallback(params.row)}</Box>,
-    },
-    {
-      field: 'next_run',
-      headerName: t('domains.reports.fields.next_run'),
-      flex: 0.6,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: (params) => <Box>{formatDateTime(params.value)}</Box>,
-    },
-    {
-      field: 'actions',
-      renderHeader: () => null,
-      sortable: false,
-      filterable: false,
-      disableColumnMenu: true,
-      renderCell: (params) => (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <PVActionsMenu<ReportsModel> record={params.row} actions={getActions(params.row)} />
-        </Box>
-      ),
-    },
+    createScopeColumn(t),
+    createInstancesColumn(t),
+    createFrequencyColumn(t, getFrequencyLabelCallback),
+    createNextRunColumn(t),
+    createActionsColumn(getActions),
   ];
 
   return (

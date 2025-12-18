@@ -22,6 +22,7 @@ import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
 import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
+import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
 import ReportsPageHeader from './components/ReportsPageHeader';
 
 const DOMAIN = 'reports';
@@ -164,27 +165,8 @@ const AllReports = function AllReportsComponent(): ReactElement {
         isMutating={state.isMutating}
         activeView={state.viewMode}
         showFormTitle={state.status !== CS.FORM_VIEW}
-        handlers={{
-          onToggleFilters: handlers.onToggleFilters,
-          onFiltersChange: handlers.onFiltersChange,
-          onNew: handlers.onNew,
-          onSave: handlers.onSave,
-          onFormChange: handlers.onFormChange,
-          onClosePanel: handlers.onClosePanel,
-          onConfirmRemove: handlers.onConfirmRemove,
-          onCancelRemove: handlers.onCancelRemove,
-          listActions: {
-            onEdit: handlers.onEdit,
-            onRemove: handlers.onRemove,
-            onDetails: handlers.onDetails,
-            onInstanceHistory: handlers.onInstanceHistory,
-          },
-        }}
-        text={{
-          domain: DOMAIN,
-          deleteTitle: t(`${domainKey}.delete_title`),
-          deleteBody: t(`${domainKey}.delete_body`),
-        }}
+        handlers={getReportsCrudViewHandlers(handlers)}
+        text={getReportsCrudViewText(domainKey, t)}
         t={t}
       />
     </Box>

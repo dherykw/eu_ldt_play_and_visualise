@@ -9,6 +9,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     Given I am logged in as technician
     And I navigate to "Maps"
 
+    @precondition
   Scenario: Precondition - Create a map for reports
     When I click "New map" button
     And a form to add a new map visualisation is displayed

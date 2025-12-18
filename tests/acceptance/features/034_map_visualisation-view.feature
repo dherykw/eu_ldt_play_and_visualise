@@ -204,3 +204,12 @@ Feature: [P&V-VIZ01] Select map to display
     When capture map image
     And I click "GPS" button
     Then the map visualization should have changed
+
+  @TC12921 @tech
+  Scenario: P&V-NAV05-FTC04 - The system displays an error when the technician attempts to enable auto-tracking, and the technician has not given GPS permissions to the tool
+    Given I am logged in as technician
+    And I navigate to "Maps"
+    And I click Open on "MAP_admin_pub" map
+    And there are no permissions to geoLocation
+    When I click "GPS" button
+    Then error message "Permission to access location was denied" appear

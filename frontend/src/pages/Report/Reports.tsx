@@ -4,25 +4,26 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useMemo, ReactElement } from 'react';
+import { Box } from '@mui/material';
+import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { Box } from '@mui/material';
-import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
-import useReportsCrud from './hooks/useReportsCrud';
-import { useMapNameResolver } from '../../hooks/useMapNameResolver';
-import { ReportsModel as REModel, ReportsFormData as REFormData } from '../../models/reports.model';
-import SearchFilter from '../../crud/SearchFilter';
-import DataList from './ReportsList';
-import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
-import CrudView from '../../crud/CrudView';
 import type { CrudViewProps } from '../../crud/CrudView';
-import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
-import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
+import CrudView from '../../crud/CrudView';
+import { getShowUI } from '../../crud/getShowUI';
+import SearchFilter from '../../crud/SearchFilter';
+import { useMapNameResolver } from '../../hooks/useMapNameResolver';
+import { ReportsFormData as REFormData, ReportsModel as REModel } from '../../models/reports.model';
+import { sanitizeId } from '../../utils/securityUtils';
 import ReportsPageHeader from './components/ReportsPageHeader';
+import useReportsCrud from './hooks/useReportsCrud';
+import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
+import DataList from './ReportsList';
+import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
+import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -87,10 +88,16 @@ const Reports = function ReportsComponent(): ReactElement {
   const { setBreadcrumbs } = useBreadcrumb();
   const { mapId } = useParams<{ mapId: string }>();
 
-  const { mapName, isLoading: isLoadingMap } = useMapNameResolver(mapId);
+  const sanitizedMapId = sanitizeId(mapId);
+
+  const { mapName, isLoading: isLoadingMap } = useMapNameResolver(sanitizedMapId);
+
+  if (!sanitizedMapId || !/^[0-9a-f-]{36}$/i.test(sanitizedMapId)) {
+    throw new Error('Invalid map ID');
+  }
 
   const crudData = useReportsCrud({
-    mapId,
+    mapId: sanitizedMapId,
     domainKey,
   });
   const { state, currentFilters, showFilters, activeSnackbars, listHookError, handlers } = crudData;

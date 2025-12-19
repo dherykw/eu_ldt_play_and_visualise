@@ -17,66 +17,12 @@ import { Map as MapModel } from '../models/map.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { deleteAssetHandler } from '../utils/assetHelper.js';
 import {
-    IDataSourceDependenciesResponse,
-    processDataSourceDependencies,
-} from '../utils/mapDependencieshelper.js';
+  IDataLayer,
+  IDataSourceDependenciesResponse,
+  IMap,
+} from '../utils/deleteDataSources/interfaces.js';
+import { processDataSourceDependencies } from '../utils/mapDependencieshelper.js';
 import { updateAssetWithLineage } from './asset.service.js';
-
-interface DataSourceDependencies {
-  id: string;
-  name: string;
-  Municipalities?: Array<{
-    id: string;
-    name: string;
-  }>;
-  DataLayers?: Array<{
-    id: string;
-    name: string;
-    datasource_id: string;
-    type: string;
-    Maps?: Array<{
-      id: string;
-      name: string;
-      style_url: string;
-      MapDatalayers?: Array<{
-        key: string;
-        datalayer_id: string;
-        configuration: any;
-      }>;
-      Reports?: Array<{
-        id: string;
-        name: string;
-        layers: any;
-        plots: any;
-      }>;
-      Plots?: Array<{
-        id: string;
-        name: string;
-        plot_type: string;
-      }>;
-    }>;
-    Plots?: Array<{
-      id: string;
-      name: string;
-      plot_type: string;
-    }>;
-  }>;
-}
-
-interface IMap {
-  id: string;
-  name: string;
-  style_url: string;
-  Municipalities?: Array<{ id: string; name: string }>;
-  Reports?: any[];
-  Plots?: any[];
-  map_datalayer?: any;
-  MapDatalayers?: Array<{
-    key: string;
-    datalayer_id: string;
-    configuration: any;
-  }>;
-}
 
 const MAP_INCLUDES = [
   {
@@ -103,6 +49,110 @@ const MAP_INCLUDES = [
   },
 ];
 
+async function fetchDataSourceWithRelations(
+  dataSourceId: string
+): Promise<DataSource | null> {
+  return DataSource.findByPk(dataSourceId, {
+    include: [
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        attributes: [
+          'id',
+          'name',
+          'datasource_id',
+          'type',
+          'created_at',
+          'updated_at',
+        ],
+        include: [
+          {
+            model: MapModel,
+            through: { attributes: [] },
+            attributes: ['id', 'name', 'style_url', 'created_at', 'updated_at'],
+            required: false,
+            include: MAP_INCLUDES,
+          },
+          {
+            model: Plot,
+            as: 'Plots',
+            attributes: ['id', 'name', 'plot_type', 'created_at', 'updated_at'],
+          },
+        ],
+      },
+    ],
+  });
+}
+
+async function fetchMapsByStyleUrl(
+  dataLayerIds: string[]
+): Promise<MapModel[]> {
+  if (dataLayerIds.length === 0) return [];
+
+  return MapModel.findAll({
+    where: {
+      style_url: { [Op.in]: dataLayerIds },
+    },
+    attributes: ['id', 'name', 'style_url', 'created_at', 'updated_at'],
+    include: MAP_INCLUDES,
+  });
+}
+
+function indexMapsByStyleUrl(maps: MapModel[]): Map<string, IMap[]> {
+  const mapsByStyleUrl = new Map<string, IMap[]>();
+
+  maps.forEach((map) => {
+    const mapJson = map.toJSON() as IMap;
+    const styleUrl = mapJson.style_url;
+
+    if (!mapsByStyleUrl.has(styleUrl)) {
+      mapsByStyleUrl.set(styleUrl, []);
+    }
+    mapsByStyleUrl.get(styleUrl)!.push(mapJson);
+  });
+
+  return mapsByStyleUrl;
+}
+
+function mergeAdditionalMaps(
+  dataLayers: IDataLayer[] | undefined,
+  mapsByStyleUrl: Map<string, IMap[]>
+): void {
+  dataLayers?.forEach((dataLayer) => {
+    const additionalMaps = mapsByStyleUrl.get(dataLayer.id) ?? [];
+
+    if (additionalMaps.length === 0) return;
+
+    const existingMapIds = new Set(
+      dataLayer.Maps?.map((m: IMap) => m.id) ?? []
+    );
+
+    const newMaps = additionalMaps.filter(
+      (m: IMap) => !existingMapIds.has(m.id)
+    );
+
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+    if (!dataLayer.Maps) {
+      dataLayer.Maps = [];
+    }
+
+    dataLayer.Maps.push(...newMaps);
+  });
+}
+
+function logAnalysisResults(
+  plainData: any,
+  result: IDataSourceDependenciesResponse
+): void {
+  if (process.env.NODE_ENV !== 'development') return;
+
+  console.log('DataSource to analyze:');
+  console.dir(plainData, { depth: null, colors: true });
+
+  console.log('Processed dependencies result:');
+  console.log(JSON.stringify(result, null, 2));
+}
+
 export async function analyzeDataSourcesDependencies(
   dataSourceId: string
 ): Promise<IDataSourceDependenciesResponse | null> {
@@ -110,92 +160,28 @@ export async function analyzeDataSourcesDependencies(
     throw new Error('dataSourceId is required');
   }
 
-  const dataSource = await DataSource.findByPk(dataSourceId, {
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-      {
-        model: DataLayer,
-        as: 'DataLayers',
-        attributes: ['id', 'name', 'datasource_id', 'type'],
-        include: [
-          {
-            model: MapModel,
-            through: { attributes: [] },
-            attributes: ['id', 'name', 'style_url'],
-            required: false,
-            include: MAP_INCLUDES,
-          },
-          {
-            model: Plot,
-            as: 'Plots',
-            attributes: ['id', 'name', 'plot_type'],
-          },
-        ],
-      },
-    ],
-  });
-
+  // 1. Fetch DataSource with primary relations
+  const dataSource = await fetchDataSourceWithRelations(dataSourceId);
   if (!dataSource) {
     return null;
   }
 
   const plainData = dataSource.toJSON();
 
-  // Query to obtains all maps that could be associated to data layers via style_url
-  const dataLayerIds = plainData.DataLayers?.map((dl) => dl.id) ?? [];
+  // 2. Fetch and merge Maps related via style_url
+  const dataLayerIds = plainData.DataLayers?.map((dl: any) => dl.id) ?? [];
+  const mapsWithStyleUrl = await fetchMapsByStyleUrl(dataLayerIds);
 
-  if (dataLayerIds.length > 0) {
-    const mapsWithStyleUrl = await MapModel.findAll({
-      where: {
-        style_url: { [Op.in]: dataLayerIds },
-      },
-      attributes: ['id', 'name', 'style_url'],
-      include: MAP_INCLUDES,
-    });
-
-    //  Group maps by style_url (dataLayerId)
-    const mapsByStyleUrl = new Map<string, any[]>();
-    mapsWithStyleUrl.forEach((map) => {
-      const mapJson = map.toJSON();
-      const styleUrl = mapJson.style_url;
-      if (!mapsByStyleUrl.has(styleUrl)) {
-        mapsByStyleUrl.set(styleUrl, []);
-      }
-      mapsByStyleUrl.get(styleUrl)!.push(mapJson);
-    });
-
-    // Add the maps to the corresponding data layers
-    plainData.DataLayers?.forEach((dataLayer) => {
-      const additionalMaps = mapsByStyleUrl.get(dataLayer.id) ?? [];
-
-      if (additionalMaps.length > 0) {
-        const existingMapIds = new Set(
-          dataLayer.Maps?.map((m: IMap) => m.id) ?? []
-        );
-        const newMaps = additionalMaps.filter(
-          (m: IMap) => !existingMapIds.has(m.id)
-        );
-
-        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-        if (!dataLayer.Maps) {
-          dataLayer.Maps = [];
-        }
-        dataLayer.Maps.push(...newMaps);
-      }
-    });
+  if (mapsWithStyleUrl.length > 0) {
+    const mapsByStyleUrl = indexMapsByStyleUrl(mapsWithStyleUrl);
+    mergeAdditionalMaps(plainData.DataLayers, mapsByStyleUrl);
   }
 
+  // 3. Process dependencies and determine actions
   const result = processDataSourceDependencies(plainData);
 
-  console.log('DataSource to analyze:');
-  console.dir(plainData, { depth: null, colors: true });
-
-  console.log('Processed dependencies result:');
-  console.log(JSON.stringify(result, null, 2));
+  // 4. Log results (development only)
+  logAnalysisResults(plainData, result);
 
   return result;
 }
@@ -230,17 +216,11 @@ export async function deleteDataSourceService(
       throw new Error('dataSource not found');
     }
 
-    const hasAssociations =
-      (dataSourceWithDependencies?.DataSource?.Municipalities &&
-        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-        dataSourceWithDependencies.DataSource.Municipalities.length > 0) ||
-      (dataSourceWithDependencies?.DataSource?.DataLayers &&
-        dataSourceWithDependencies.DataSource.DataLayers.length > 0);
-
-    if (hasAssociations && !deleteAll) {
+    if (deleteAll) {
+      //TO DO
+    } else {
       await t?.rollback();
       return {
-        hasAssociations: true,
         dependencies: dataSourceWithDependencies,
       };
     }

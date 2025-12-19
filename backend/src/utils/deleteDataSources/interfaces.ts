@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import { DataLayerAttributes } from '@models/dataLayer.model';
+import { DataSourceAttributes } from '@models/dataSource.model';
+import { MapAttributes } from '@models/map.model';
+import { MapDatalayerAttributes } from '@models/mapDatalayer.model';
+import { MapPlotAttributes } from '@models/mapPlot.model';
+import { MunicipalityAttributes } from '@models/municipality.model';
+import { PlotAttributes } from '@models/plot.model';
+import { ReportAttributes } from '@models/report.model';
+
+type MunicipalityBasic = Pick<MunicipalityAttributes, 'id' | 'name'>;
+
+type MapBasic = Pick<
+  MapAttributes,
+  'id' | 'name' | 'style_url' | 'created_at' | 'updated_at'
+>;
+
+type ReportBasic = Pick<
+  ReportAttributes,
+  'id' | 'name' | 'layers' | 'plots' | 'created_at' | 'updated_at'
+>;
+
+type PlotBasic = Pick<
+  PlotAttributes,
+  'id' | 'name' | 'plot_type' | 'created_at' | 'updated_at'
+>;
+
+type MapDatalayerBasic = Pick<
+  MapDatalayerAttributes,
+  'key' | 'datalayer_id' | 'configuration'
+>;
+
+type MapPlotBasic = MapPlotAttributes;
+
+type DataLayerBasic = Pick<
+  DataLayerAttributes,
+  'id' | 'name' | 'datasource_id' | 'type' | 'created_at' | 'updated_at'
+>;
+
+type DataSourceBasic = Pick<
+  DataSourceAttributes,
+  'id' | 'name' | 'created_at' | 'updated_at'
+>;
+export interface IMap extends MapBasic {
+  Municipalities?: MunicipalityBasic[];
+  Reports?: ReportBasic[];
+  Plots?: MapPlotBasic[];
+  MapDatalayers?: MapDatalayerBasic[];
+}
+
+export interface IDataLayer extends DataLayerBasic {
+  Maps?: IMap[];
+  Plots?: PlotBasic[];
+}
+
+export interface IDatasource extends DataSourceBasic {
+  DataLayers?: IDataLayer[];
+}
+
+export enum DeleteActions {
+  REMOVE = 'remove',
+  DISASSOCIATE = 'disassociate',
+}
+
+export interface IProcessedDataLayer extends IDataLayer {
+  actions: DeleteActions;
+}
+
+export interface IProcessedDataSource extends IDatasource {
+  actions: DeleteActions;
+}
+
+export interface IDataSourceDependenciesResponse {
+  DataSource: IProcessedDataSource;
+}
+
+export interface MapWithActions extends IMap {
+  actions: DeleteActions;
+}

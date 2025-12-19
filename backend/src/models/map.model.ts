@@ -12,7 +12,7 @@ import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface MapAttributes {
+export interface MapAttributes {
   id: string;
   name: string;
   owner_id: string;

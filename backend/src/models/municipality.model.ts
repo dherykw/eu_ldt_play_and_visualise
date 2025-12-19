@@ -14,7 +14,7 @@ import { DataSource } from './dataSource.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface MunicipalityAttributes {
+export interface MunicipalityAttributes {
   id: string;
   name: string;
   region: string;
@@ -74,12 +74,22 @@ export class Municipality extends BaseModel<
           allowNull: false,
           field: 'max_longitude',
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'municipality',
         timestamps: true,
-        underscored: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

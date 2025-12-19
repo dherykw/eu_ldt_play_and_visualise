@@ -1,101 +1,19 @@
-interface IMap {
-  id: string;
-  name: string;
-  style_url: string;
-  Municipalities?: Array<{ id: string; name: string }>;
-  Reports?: any[];
-  Plots?: any[];
-  map_datalayer?: any;
-  MapDatalayers?: Array<{
-    key: string;
-    datalayer_id: string;
-    configuration: any;
-  }>;
-}
-
-interface IDatasource {
-  id: string;
-  name: string;
-  Municipalities?: Array<{
-    id: string;
-    name: string;
-  }>;
-  DataLayers?: Array<{
-    id: string;
-    name: string;
-    datasource_id: string;
-    type: string;
-    Maps?: Array<{
-      id: string;
-      name: string;
-      style_url: string;
-      MapDatalayers?: Array<{
-        key: string;
-        datalayer_id: string;
-        configuration: any;
-      }>;
-      Reports?: Array<{
-        id: string;
-        name: string;
-        layers: any;
-        plots: any;
-      }>;
-      Plots?: Array<{
-        id: string;
-        name: string;
-        plot_type: string;
-      }>;
-    }>;
-    Plots?: Array<{
-      id: string;
-      name: string;
-      plot_type: string;
-    }>;
-  }>;
-}
-
-interface IDataLayer {
-  id: string;
-  name: string;
-  datasource_id: string;
-  type: string;
-  Maps?: IMap[];
-  Plots?: any[];
-}
-
-export enum DeleteActions {
-  REMOVE = 'remove',
-  DISASSOCIATE = 'disassociate',
-}
-
-interface IProcessedDataLayer {
-  id: string;
-  name: string;
-  datasource_id: string;
-  type: string;
-  actions: string;
-  Maps: IMap[];
-  Plots?: any[];
-}
-
-interface IMunicipalityBasic {
-  id: string;
-  name: string;
-}
-
-interface IProcessedDataSource {
-  id: string;
-  name: string;
-  Municipalities?: IMunicipalityBasic[];
-  actions: string;
-  DataLayers: IProcessedDataLayer[];
-}
-
-interface IDataSourceDependenciesResponse {
-  DataSource: IProcessedDataSource;
-}
-
-export { IDataSourceDependenciesResponse };
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import {
+  DeleteActions,
+  IDataLayer,
+  IDatasource,
+  IDataSourceDependenciesResponse,
+  IMap,
+  IProcessedDataLayer,
+  IProcessedDataSource,
+  MapWithActions,
+} from './deleteDataSources/interfaces';
 
 export function processDataSourceDependencies(
   data: IDatasource
@@ -110,8 +28,9 @@ export function processDataSourceDependencies(
   const result: IProcessedDataSource = {
     id: data.id,
     name: data.name,
+    created_at: data.created_at,
+    updated_at: data.updated_at,
     actions: DeleteActions.REMOVE,
-    Municipalities: data.Municipalities,
     DataLayers,
   };
 
@@ -130,7 +49,7 @@ export function processDataLayerDependencies(
   dataLayer?.Maps?.forEach((map) => {
     const { processedMaps: mapResults } = processMapDependencies(
       dataLayer.id,
-      dataLayer.Plots,
+      dataLayer.Plots ?? [],
       map
     );
     Maps.push(...mapResults);
@@ -141,6 +60,8 @@ export function processDataLayerDependencies(
     name: dataLayer.name,
     datasource_id: dataLayer.datasource_id,
     type: dataLayer.type,
+    created_at: dataLayer.created_at,
+    updated_at: dataLayer.updated_at,
     actions: DeleteActions.REMOVE,
     Maps,
   };
@@ -192,7 +113,7 @@ export function determineMapActions(dataLayerWithFullAsociations: IDataLayer): {
       processedMaps.push(processedMap);
     } else {
       const processedMap = processDisassociateMapDependencies(
-        dataLayerWithFullAsociations.Plots,
+        dataLayerWithFullAsociations.Plots ?? [],
         dataLayerWithFullAsociations.id,
         map
       );
@@ -204,10 +125,12 @@ export function determineMapActions(dataLayerWithFullAsociations: IDataLayer): {
 }
 
 function processRemoveMapDependencies(map: IMap): IMap {
-  const mapWithActions: IMap = {
+  const mapWithActions: MapWithActions = {
     id: map.id,
     name: map.name,
     style_url: map.style_url,
+    created_at: map.created_at,
+    updated_at: map.updated_at,
     actions: DeleteActions.REMOVE,
     Municipalities: map.Municipalities,
     MapDatalayers: map.MapDatalayers,
@@ -225,9 +148,7 @@ function processRemoveMapDependencies(map: IMap): IMap {
 
   if (map.Plots && map.Plots.length > 0) {
     mapWithActions.Plots = map.Plots.map((plot) => ({
-      id: plot.id,
-      name: plot.name,
-      plot_type: plot.plot_type,
+      ...plot,
       actions: DeleteActions.REMOVE,
     }));
   }
@@ -242,21 +163,21 @@ function processDisassociateMapDependencies(
 ): IMap {
   const dataLayerPlotIds = dataLayerPlots?.map((plot) => plot.id) ?? [];
 
-  const mapWithActions: IMap = {
+  const mapWithActions: MapWithActions = {
     id: map.id,
     name: map.name,
     style_url: map.style_url,
+    created_at: map.created_at,
+    updated_at: map.updated_at,
     actions: DeleteActions.DISASSOCIATE,
     Municipalities: map.Municipalities,
   };
 
   if (map.Plots && map.Plots.length > 0) {
-    mapWithActions.Plots = map.Plots.filter((plot) =>
-      dataLayerPlotIds.includes(plot.id)
-    ).map((plot) => ({
-      id: plot.id,
-      name: plot.name,
-      plot_type: plot.plot_type,
+    mapWithActions.Plots = map.Plots.filter((mapPlot: any) => {
+      return dataLayerPlotIds.includes(mapPlot.id);
+    }).map((mapPlot: any) => ({
+      ...mapPlot,
       actions: DeleteActions.DISASSOCIATE,
     }));
   }

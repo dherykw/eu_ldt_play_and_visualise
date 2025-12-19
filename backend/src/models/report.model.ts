@@ -8,8 +8,8 @@
  *   Víctor Joaquín Ruipérez Oya
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { MapScope } from '../types/map.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -97,12 +97,22 @@ export class Report extends BaseModel<
           type: DataTypes.DATE,
           allowNull: true,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'report',
         timestamps: true,
-        underscored: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
         indexes: [
           {
             unique: true,

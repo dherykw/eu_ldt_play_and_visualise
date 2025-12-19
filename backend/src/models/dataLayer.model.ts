@@ -17,7 +17,7 @@ import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface DataLayerAttributes {
+export interface DataLayerAttributes {
   id: string;
   name: string;
   datasource_id: string;
@@ -75,12 +75,22 @@ export class DataLayer
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'datalayer',
         timestamps: true,
-        underscored: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

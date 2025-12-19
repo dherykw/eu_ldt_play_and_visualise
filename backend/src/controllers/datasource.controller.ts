@@ -134,7 +134,7 @@ export const deleteDataSource = async (
       deleteAll
     );
 
-    if (result?.hasAssociations) {
+    if (result?.dependencies) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Cannot delete data source',
         details:

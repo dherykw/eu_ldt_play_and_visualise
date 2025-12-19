@@ -8,12 +8,12 @@
  *   Víctor Joaquín Ruipérez Oya
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { DataLayerConfiguration } from '../types/dataLayer.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface MapPlotAttributes {
+export interface MapPlotAttributes {
   map_id: string;
   plot_id: string;
   configuration: DataLayerConfiguration;

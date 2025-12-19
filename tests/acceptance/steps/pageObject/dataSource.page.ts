@@ -5,18 +5,18 @@
  *   Piotr Gajownik
  */
 import {Locator, Page, expect} from "@playwright/test";
-import {CommonPage} from "./common.page";
+import {CommonPage, UI_REQ_LABEL_SUFFIX} from "./common.page";
 
 const UI = {
     FORM_TESTID: "data-source-form", // testId kept for reference
-    NAME_LABEL: "Name",
-    TYPE_LABEL: "Type",
+    NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
+    TYPE_LABEL: "Type" + UI_REQ_LABEL_SUFFIX,
     SECURITY_CONFIGURATION_TEXT: "Security Configuration",
-    SECURITY_TYPE_LABEL: "Security Type",
+    SECURITY_TYPE_LABEL: "Security Type" + UI_REQ_LABEL_SUFFIX,
     SERVER_LABEL: "Server",
     CLIENT_ID_LABEL: "Client ID",
-    SOURCE_TYPE_LABEL: "Source Type",
-    SOURCE_URL_LABEL: "Source URL",
+    SOURCE_TYPE_LABEL: "Source Type" + UI_REQ_LABEL_SUFFIX,
+    SOURCE_URL_LABEL: "Source URL" + UI_REQ_LABEL_SUFFIX,
     AUTH_SERVER_LABEL: "Auth Server",
     CLEAR_LABEL: "Clear"
 } as const;

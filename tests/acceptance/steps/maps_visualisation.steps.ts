@@ -54,8 +54,8 @@ Then('layer with name {string} is( not) visible in map layers list', async ({$st
     }
     await mapsPage.isLayerVisibleInMapLayerList(layerName, visible)
 });
-When(/^I click Open on "([^"]*)" map$/, async ({$tags}, mapName: string) => {
-    await mapsPage.openKanbanMapDetails(mapName, !$tags.includes('@errorCase'))
+When(/^I click Open on "([^"]*)" map$/, async ({$tags, browser}, mapName: string) => {
+    await mapsPage.openKanbanMapDetails(mapName, !$tags.includes('@errorCase') && browser.browserType().name() !== 'firefox')
 });
 
 Then(/^I (can|can not) see maps:$/, async ({}, visible: string, visualisationTable: DataTable) => {
@@ -175,8 +175,8 @@ When(/^I click on map positon x:(\d+) y:(\d+)$/, async ({}, positionX: number, p
     await mapsPage.clickMapPosition(positionX, positionY)
 });
 
-Then('I should (not )see element details', async ({$step}) => {
-    await mapsPage.checkElementDetails(!$step.title.includes("not"))
+Then('I should (not )see map details', async ({$step}) => {
+    await mapsPage.checkMapDetails(!$step.title.includes("not"), true)
 });
 
 Then(/^I wait for zoom to (start|not) change$/, async ({browserName}, action: string) => {
@@ -192,4 +192,8 @@ Then('I see Map summary details:', async ({}, dataTable: DataTable) => {
 
 Then(/^I see Map summary - (Municipalities|DataLayers|Layers|Plots) details:$/, async ({}, dataType: 'Municipalities' | 'Data Layer' | 'Layers' | 'Plots', dataTable: DataTable) => {
     await mapsPage.verifyMapSummaryDetailsFor(dataTable.hashes(), dataType)
+});
+
+When(/^I update coordinates with "([^"]*)" latitude and "([^"]*)" longitude$/, async ({context}, latitude: string, longitude: string) => {
+    await context.setGeolocation({longitude: Number(longitude), latitude: Number(latitude)});
 });

@@ -5,14 +5,42 @@
  *   Piotr Gajownik
  */
 import {expect, Locator, Page} from "@playwright/test";
-import {CommonPage} from "./common.page";
+import {CommonPage, UI_REQ_LABEL_SUFFIX} from "./common.page";
 
 const diagramFields = {
-    "Bar Diagram": ["X Axis Title", "Y Axis Title", "Categories", "Values", "Bar style"],
-    "Pie Chart": ["Categories", "Values"],
-    "Histogram": ["X Axis Title", "Y Axis Title", "Histogram Style", "Histogram Type", "Values", "Interval", "Min Value", "Max Value"],
-    "Scatter Plot": ["X Axis Title", "Y Axis Title", "X Axis", "Y Axis"],
-    "Time Series Plot": ["X Axis Title", "Y Axis Title", "Categories", "Values"]
+    "Bar Diagram": [
+        "X Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Y Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Categories" + UI_REQ_LABEL_SUFFIX,
+        "Values" + UI_REQ_LABEL_SUFFIX,
+        "Bar style" + UI_REQ_LABEL_SUFFIX
+    ],
+    "Pie Chart": [
+        "Categories" + UI_REQ_LABEL_SUFFIX,
+        "Values" + UI_REQ_LABEL_SUFFIX
+    ],
+    "Histogram": [
+        "X Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Y Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Histogram Style" + UI_REQ_LABEL_SUFFIX,
+        "Histogram Type" + UI_REQ_LABEL_SUFFIX,
+        "Values" + UI_REQ_LABEL_SUFFIX,
+        "Interval",
+        "Min Value",
+        "Max Value"
+    ],
+    "Scatter Plot": [
+        "X Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Y Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "X Axis" + UI_REQ_LABEL_SUFFIX,
+        "Y Axis" + UI_REQ_LABEL_SUFFIX
+    ],
+    "Time Series Plot": [
+        "X Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Y Axis Title" + UI_REQ_LABEL_SUFFIX,
+        "Categories" + UI_REQ_LABEL_SUFFIX,
+        "Values" + UI_REQ_LABEL_SUFFIX
+    ]
 };
 
 
@@ -27,8 +55,8 @@ export class PlotsPage extends CommonPage {
     constructor(page: Page) {
         super(page);
         this.plotsForm = page.getByTestId("plot-form");
-        this.plotTypeLocator = page.getByRole("combobox", {name: "Plot Type"});
         this.plotConfigurationAccordion = page.getByTestId("plot-configuration-accordion");
+        this.plotTypeLocator = this.plotConfigurationAccordion.getByPlaceholder("Select plot type");
         this.plotDetailsAccordion = page.getByTestId("plot-details-accordion");
         this.plotIconLocator = page.getByRole('button', {name: 'show plots'})
         this.plotDetailsLocator = page.getByRole('heading', {name: 'Plots'}).first()
@@ -69,9 +97,9 @@ export class PlotsPage extends CommonPage {
         for (const field of data) {
             const label = field.Option;
             const value = field.Value;
-            const textbox = this.plotConfigurationAccordion.getByRole('textbox', {name: label, exact: true});
-            const combobox = this.plotConfigurationAccordion.getByRole('combobox', {name: label, exact: true});
-            const spinbutton = this.plotConfigurationAccordion.getByRole('spinbutton', {name: label, exact: true});
+            const textbox = this.plotConfigurationAccordion.getByRole('textbox', {name: label}).first();
+            const combobox = this.plotConfigurationAccordion.getByRole('combobox', {name: label}).first();
+            const spinbutton = this.plotConfigurationAccordion.getByRole('spinbutton', {name: label}).first();
             if (await textbox.count() > 0) {
                 await textbox.fill(value);
             } else if (await combobox.count() > 0) {

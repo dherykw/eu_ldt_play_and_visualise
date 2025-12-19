@@ -9,11 +9,11 @@ import { renderHook, waitFor } from '@testing-library/react';
 import useAvailableMapItems from '../../../src/hooks/useAvailableMapItems';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import useList from '../../../src/hooks/useList';
-import { extractMapLayers, extractMapPlots } from '../../../src/utils/reportsUtils';
+import { extractMapLayers, extractMapPlots } from '../../../src/pages/Report/utils/reportsUtils';
 import { MapsModel } from '../../../src/models/maps.model';
 
 jest.mock('../../../src/hooks/useList');
-jest.mock('../../../src/utils/reportsUtils');
+jest.mock('../../../src/pages/Report/utils/reportsUtils');
 jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
 }));

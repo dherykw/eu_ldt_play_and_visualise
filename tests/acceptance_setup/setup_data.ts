@@ -60,7 +60,6 @@ export async function createData(dataName: string, tokens: any) {
 }
 
 export default async function globalSetup() {
-    await getToken();
     const tokens = await getToken()
     await createData('dataSources', tokens);
     await createData('municipalities', tokens);

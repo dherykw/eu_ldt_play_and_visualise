@@ -5,8 +5,8 @@
  *   Pablo Bruixola
  */
 import dayjs from 'dayjs';
-import { MapsModel, MapLayer, MapPlot } from '../models/maps.model';
-import { LayerItem, ReportsFormData } from '../models/reports.model';
+import { MapsModel, MapLayer, MapPlot } from '../../../models/maps.model';
+import { LayerItem, ReportsFormData } from '../../../models/reports.model';
 
 const extractMapItems = (
   items: (MapLayer | MapPlot)[] | null | undefined,
@@ -172,7 +172,7 @@ export const parseRRULE = (rruleString: string | undefined): ReportsFormData['fr
 
   const params = parseRRuleString(rruleString);
 
-  if (!params.FREQ && params.DTSTART) {
+  if (params.FREQ === 'DAILY' && params.COUNT === '1' && params.DTSTART) {
     return buildOneTimeResult(params.DTSTART);
   }
 
@@ -188,9 +188,10 @@ function formatDateCompact(date: dayjs.Dayjs): string {
 
 function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
   if (!frecuency.startDate) return '';
+
   let dateBase = dayjs(frecuency.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
+  let targetHour = 0;
+  let targetMinute = 0;
   const targetSecond = 0;
 
   if (frecuency.time) {
@@ -198,37 +199,10 @@ function getDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
     targetHour = timeObj.hour();
     targetMinute = timeObj.minute();
   }
+
   dateBase = dateBase.hour(targetHour).minute(targetMinute).second(targetSecond);
-  return formatDateCompact(dateBase.utc());
-}
-
-function getWeeklyDtStartUTC(frecuency: ReportsFormData['frecuency']): string {
-  if (!frecuency.startDate) return '';
-  let dateBase = dayjs(frecuency.startDate);
-  let targetHour = dateBase.hour();
-  let targetMinute = dateBase.minute();
-
-  if (frecuency.time) {
-    const timeObj = dayjs(frecuency.time);
-    targetHour = timeObj.hour();
-    targetMinute = timeObj.minute();
-  }
-  dateBase = dateBase.hour(targetHour).minute(targetMinute).second(0);
-
-  const dayMap: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
-
-  if (frecuency.daysOfWeek.length === 1) {
-    const selectedDayStr = frecuency.daysOfWeek[0];
-    const selectedDayIdx = dayMap[selectedDayStr];
-
-    if (dateBase.day() !== selectedDayIdx) {
-      dateBase = dateBase.day(selectedDayIdx);
-      if (dateBase.isBefore(dayjs(frecuency.startDate))) {
-        dateBase = dateBase.add(1, 'week');
-      }
-    }
-  }
-  return formatDateCompact(dateBase.utc());
+  const utcDate = dateBase.utc();
+  return formatDateCompact(utcDate);
 }
 
 function buildStandardRule(
@@ -272,6 +246,10 @@ function buildCustomRule(dtStart: string, frecuency: ReportsFormData['frecuency'
   return rule;
 }
 
+function buildOneTimeRule(dtStart: string): string {
+  return `DTSTART:${dtStart}\nRRULE:FREQ=DAILY;COUNT=1`;
+}
+
 const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): boolean => {
   if (!frecuency?.startDate || !dayjs(frecuency.startDate).isValid()) {
     return false;
@@ -300,12 +278,9 @@ const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): stri
   switch (frecuency.freqType) {
     case 'ONE_TIME': {
       const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? `DTSTART:${dtStart}` : '';
+      return dtStart ? buildOneTimeRule(dtStart) : '';
     }
-    case 'WEEKLY': {
-      const dtStart = getWeeklyDtStartUTC(frecuency);
-      return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';
-    }
+    case 'WEEKLY':
     case 'MONTHLY': {
       const dtStart = getDtStartUTC(frecuency);
       return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';

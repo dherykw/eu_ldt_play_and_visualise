@@ -4844,6 +4844,10 @@ paths:
               description:
                 type: string
                 description: Description of the report
+              map_id:
+                type: string
+                format: uuid
+                description: ID of the map
               owner:
                 type: string
                 format: uuid
@@ -4878,6 +4882,14 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation date/time in UTC
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -4997,6 +5009,10 @@ paths:
               description:
                 type: string
                 description: Description of the report
+              map_id:
+                type: string
+                format: uuid
+                description: ID of the map
               owner:
                 type: string
                 format: uuid
@@ -5031,6 +5047,14 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation date/time in UTC
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5179,6 +5203,10 @@ paths:
                 description:
                   type: string
                   description: Description of the report
+                map_id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
                 owner:
                   type: string
                   format: uuid
@@ -5213,6 +5241,14 @@ paths:
                     - string
                   format: date-time
                   description: Next scheduled run date/time in UTC
+                createdAt:
+                  type: string
+                  format: date-time
+                  description: Creation date/time in UTC
+                updatedAt:
+                  type: string
+                  format: date-time
+                  description: Last update date/time in UTC
             description: Returns array with report if found, empty array if not found
         '400':
           description: Default Response
@@ -5266,6 +5302,10 @@ paths:
                 description:
                   type: string
                   description: Description of the report
+                map_id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
                 owner:
                   type: string
                   format: uuid
@@ -5300,6 +5340,14 @@ paths:
                     - string
                   format: date-time
                   description: Next scheduled run date/time in UTC
+                createdAt:
+                  type: string
+                  format: date-time
+                  description: Creation date/time in UTC
+                updatedAt:
+                  type: string
+                  format: date-time
+                  description: Last update date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5354,6 +5402,10 @@ paths:
                 description:
                   type: string
                   description: Description of the report
+                map_id:
+                  type: string
+                  format: uuid
+                  description: ID of the map
                 owner:
                   type: string
                   format: uuid
@@ -5388,6 +5440,14 @@ paths:
                     - string
                   format: date-time
                   description: Next scheduled run date/time in UTC
+                createdAt:
+                  type: string
+                  format: date-time
+                  description: Creation date/time in UTC
+                updatedAt:
+                  type: string
+                  format: date-time
+                  description: Last update date/time in UTC
         '400':
           description: Default Response
           schema:
@@ -5501,6 +5561,10 @@ paths:
               description:
                 type: string
                 description: Description of the report
+              map_id:
+                type: string
+                format: uuid
+                description: ID of the map
               owner:
                 type: string
                 format: uuid
@@ -5535,6 +5599,14 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
+              createdAt:
+                type: string
+                format: date-time
+                description: Creation date/time in UTC
+              updatedAt:
+                type: string
+                format: date-time
+                description: Last update date/time in UTC
         '400':
           description: Default Response
           schema:

@@ -9,7 +9,7 @@
     "reports": "Reports"
   },
   "maps": {
-    "datalayers": "Data Layer",
+    "datalayers": "Data Layers",
     "maps_visualisation": "Map visualisation",
     "plots": "Plots",
     "municipalities": "Municipalities",
@@ -330,27 +330,38 @@
         "loading": "Loading map summary...",
         "mapName": "Map Name",
         "mapScope": "Map Scope",
-        "mapStyle": "Map Style"
+        "mapStyle": "Map Style",
+        "datalayer": "Data Layer"
       }
     },
     "reports": {
-      "home": "Reports of Map",
+      "home": "Map Reports",
+      "all_reports": "Reports",
+      "instances_of": "Instances of",
+      "instance_history": "Instance History",
+      "no_instances": "No instances found for this report.",
+      "click_run_report": "Instances are created when reports are executed.",
       "create": "Create Report",
       "create_success": "A new report has been added",
       "edit": "Edit Report",
       "edit_success": "Report updated successfully",
       "delete_success": "Report deleted successfully",
+      "export_success": "Report instance created successfully",
+      "export_error": "Error creating report instance",
       "no_data": "No reports found for this map.",
       "click_new": "Click 'Create New Report' to get started.",
-      "load_error": "Error loading Reports",
-      "mutate_error": "Error saving Report",
-      "delete_error": "Error deleting Report",
+      "load_error": "Error loading reports",
+      "mutate_error": "Error saving report",
+      "delete_error": "Error deleting report",
       "delete_title": "Delete Report",
-      "delete_body": "Are you sure you want to delete this Report?",
+      "delete_body": "Are you sure you want to delete this report?",
+      "report_details": "Report Details",
       "errors": {
         "nameExists": "Report name already exists",
         "endDateBeforeStart": "End date must be after start date",
-        "timeInPast": "Selected time is in the past"
+        "timeInPast": "Selected time is in the past",
+        "noValidMonthsInRange": "The date range does not include any month with day {{day}}. Extend the range or choose 'Move to the last day of the month'.",
+        "noValidExecutionDates": "The date range does not include any valid dates to execute the report. Extend the range or adjust the frequency settings."
       },
       "sections": {
         "information": "Information",
@@ -362,10 +373,15 @@
         "name": "Name",
         "description": "Description",
         "scope": "Scope",
+        "map": "Map",
         "layers": "Layers",
         "plots": "Plots",
         "frequency": "Frequency",
         "instances": "Instances",
+        "next_run": "Next Run",
+        "creation_date": "Creation Date",
+        "map_associated": "Map Associated",
+        "report_associated": "Report Associated",
         "startDate": "Start Date",
         "endDate": "End Date",
         "time": "Time",
@@ -576,6 +592,8 @@
     "open": "Open",
     "edit": "Edit",
     "remove": "Delete",
+    "details": "Details",
+    "date": "Date",
     "kanban_view": "Kanban view",
     "list_view": "List view",
     "add": "Add",
@@ -602,7 +620,13 @@
       "SA": "Saturday",
       "SU": "Sunday"
     },
-    "export": "Export"
+    "export": "Export",
+    "from": "From",
+    "to": "To",
+    "from_date": "From date",
+    "to_date": "To date",
+    "reset": "Reset",
+    "apply": "Apply"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

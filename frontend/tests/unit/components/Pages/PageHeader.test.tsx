@@ -101,8 +101,9 @@ describe('PageHeader', () => {
   });
 
   it('applies custom sx prop', () => {
-    render(<PageHeader title="Custom" sx={{ backgroundColor: 'red' }} />);
-    expect(screen.getByText('Custom').closest('div')).toHaveStyle('background-color: red');
+    const { container } = render(<PageHeader title="Custom" sx={{ backgroundColor: 'red' }} />);
+    const box = container.firstChild as HTMLElement;
+    expect(box).toHaveStyle('background-color: red');
   });
 
   it('does not render view toggle buttons if onToggleView is not provided', () => {

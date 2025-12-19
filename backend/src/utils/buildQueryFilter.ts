@@ -90,7 +90,11 @@ export function buildQuery(filters: FilterParams[], model: ModelStatic<Model>) {
     const formattedValue = convertValueToExpectedType(field, rawValue, model);
 
     if (sequelizeOp) {
-      where[field] = { [sequelizeOp]: formattedValue };
+      if (where[field]) {
+        where[field] = { ...where[field], [sequelizeOp]: formattedValue };
+      } else {
+        where[field] = { [sequelizeOp]: formattedValue };
+      }
     }
   });
 

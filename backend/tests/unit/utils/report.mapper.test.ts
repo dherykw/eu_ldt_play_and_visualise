@@ -39,6 +39,7 @@ describe('toReportResponse', () => {
       id: 'report-123',
       name: 'Test Report',
       description: 'Test Description',
+      map_id: 'map-123',
       owner: 'user-123',
       scope: MapScope.PUBLIC,
       layers: ['layer-key-1', 'layer-key-2'],
@@ -46,6 +47,8 @@ describe('toReportResponse', () => {
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
       instances: 0,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
   });
 
@@ -69,6 +72,7 @@ describe('toReportResponse', () => {
       id: 'report-123',
       name: 'Test Report',
       description: 'Test Description',
+      map_id: 'map-123',
       owner: 'user-123',
       scope: MapScope.RESTRICTED,
       layers: ['layer-key-3'],
@@ -76,6 +80,8 @@ describe('toReportResponse', () => {
       frecuency: TEST_REPORT_FREQUENCY,
       next_run: TEST_NEXT_RUN,
       instances: 0,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
   });
 
@@ -101,6 +107,7 @@ describe('toReportResponse', () => {
       id: 'report-123',
       name: 'Test Report',
       description: 'Test Description',
+      map_id: 'map-123',
       owner: 'user-123',
       scope: MapScope.PRIVATE,
       layers: ['layer-key-1'],
@@ -108,6 +115,8 @@ describe('toReportResponse', () => {
       frecuency: 'daily',
       next_run: TEST_NEXT_RUN,
       instances: 0,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
   });
 
@@ -206,6 +215,7 @@ describe('toReportResponse', () => {
       id: 'dataValues-id',
       name: 'dataValues-name',
       description: 'dataValues-description',
+      map_id: 'dataValues-map',
       owner: 'dataValues-owner',
       scope: MapScope.PUBLIC,
       layers: ['dataValues-layer'],
@@ -213,6 +223,8 @@ describe('toReportResponse', () => {
       frecuency: 'dataValues-frecuency',
       instances: 0,
       next_run: TEST_NEXT_RUN,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
   });
 
@@ -536,6 +548,7 @@ describe('toReportWithMapResponse', () => {
       id: 'report-123',
       name: 'Test Report',
       description: 'Test Description',
+      map_id: 'map-123',
       owner: 'user-123',
       scope: MapScope.PUBLIC,
       layers: ['layer-1'],
@@ -547,6 +560,8 @@ describe('toReportWithMapResponse', () => {
         plots: mockMapPlots,
       },
       instances: 0,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
 
     expect(result.map.layers).toEqual(mockMapDatalayers);
@@ -631,6 +646,7 @@ describe('toReportWithMapResponse', () => {
       id: 'report-123',
       name: 'Test Report',
       description: 'Test Description',
+      map_id: 'map-123',
       owner: 'user-123',
       scope: MapScope.PUBLIC,
       layers: ['layer-1'],
@@ -642,6 +658,8 @@ describe('toReportWithMapResponse', () => {
         plots: mockMapPlots,
       },
       instances: 0,
+      createdAt: undefined,
+      updatedAt: undefined,
     });
   });
 

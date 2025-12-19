@@ -5,18 +5,18 @@
  *   Piotr Gajownik
  */
 import {Locator, Page, expect} from "@playwright/test";
-import {CommonPage} from "./common.page";
+import {CommonPage, UI_REQ_LABEL_SUFFIX} from "./common.page";
 import {toCamelCase} from "../../support/commonFunctions";
 
 const UI = {
     FORM_TESTID: "municipality-form", // testId kept for reference
     DATA_SOURCES_LABEL: "Data Sources",
-    NAME_LABEL: "Name",
-    REGION_LABEL: "Region",
-    MAX_LATITUDE_LABEL: "Max Latitude",
-    MAX_LONGITUDE_LABEL: "Max Longitude",
-    MIN_LATITUDE_LABEL: "Min Latitude",
-    MIN_LONGITUDE_LABEL: "Min Longitude"
+    NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
+    REGION_LABEL: "Region" + UI_REQ_LABEL_SUFFIX,
+    MAX_LATITUDE_LABEL: "Max Latitude" + UI_REQ_LABEL_SUFFIX,
+    MAX_LONGITUDE_LABEL: "Max Longitude" + UI_REQ_LABEL_SUFFIX,
+    MIN_LATITUDE_LABEL: "Min Latitude" + UI_REQ_LABEL_SUFFIX,
+    MIN_LONGITUDE_LABEL: "Min Longitude" + UI_REQ_LABEL_SUFFIX
 } as const;
 
 type GeoBoundaryOptions = {

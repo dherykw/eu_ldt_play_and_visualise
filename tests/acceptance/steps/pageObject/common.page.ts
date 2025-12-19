@@ -13,6 +13,8 @@ import {dirname} from "path";
 const __filename = fileURLToPath(import.meta.url);
 export const __dirname = dirname(__filename);
 
+export const UI_REQ_LABEL_SUFFIX = " *"
+
 const UI = {
     FILTER_TOGGLE_BUTTON: "toggle filters",
     CLEAR_BUTTON_LABEL: "Clear",

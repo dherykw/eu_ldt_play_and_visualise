@@ -22,6 +22,7 @@ jest.mock('../../../src/config/routes.const', () => ({
     DATASOURCES: '/datasources',
     DATALAYERS: '/datalayers',
     PLOTS: '/plots',
+    ALL_REPORTS: '/reports',
   },
   ACCESS_PERMISSIONS: {
     ADMIN: 'Admin',
@@ -59,10 +60,11 @@ describe('Sidebar', () => {
     );
     expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
     expect(screen.getByText('sidebar.municipalities')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.reports')).toBeInTheDocument();
     expect(screen.getByText('sidebar.datasources')).toBeInTheDocument();
     expect(screen.getByText('maps.datalayers')).toBeInTheDocument();
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(5);
   });
 
   it('Regular User sees no sidebar links', () => {
@@ -207,10 +209,11 @@ describe('Sidebar', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.reports')).toBeInTheDocument();
     expect(screen.getByText('maps.datalayers')).toBeInTheDocument();
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
   });
 });

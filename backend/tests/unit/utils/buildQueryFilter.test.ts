@@ -86,4 +86,25 @@ describe('buildQuery', () => {
       age: { [Op.gte]: 18 },
     });
   });
+
+  test('should combine multiple operators for the same field', () => {
+    const filters = [
+      { field: 'createdAt', op: 'gte', value: '2025-12-17T00:00:00.000Z' },
+      { field: 'createdAt', op: 'lte', value: '2025-12-24T23:59:59.999Z' },
+    ];
+
+    const result = buildQuery(filters, mockModel as any);
+
+    expect(result.createdAt).toBeDefined();
+    expect(result.createdAt[Op.gte]).toBeDefined();
+    expect(result.createdAt[Op.lte]).toBeDefined();
+    expect(result.createdAt[Op.gte]).toBeInstanceOf(Date);
+    expect(result.createdAt[Op.lte]).toBeInstanceOf(Date);
+    expect(result.createdAt[Op.gte].toISOString()).toEqual(
+      '2025-12-17T00:00:00.000Z'
+    );
+    expect(result.createdAt[Op.lte].toISOString()).toEqual(
+      '2025-12-24T23:59:59.999Z'
+    );
+  });
 });

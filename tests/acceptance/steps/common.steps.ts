@@ -124,3 +124,8 @@ Then(/^map error message "([^"]*)" appear$/, async ({page, $tags, browser}, erro
 Then(/^I should see success message$/, async ({}) => {
     await expect(commonPage.alertLocator('success').first()).toBeVisible({timeout: 20000})
 });
+
+Then(/^there are no permissions to geoLocation$/, async ({page}) => {
+    await page.context().clearPermissions();
+    await page.context().grantPermissions([]);
+});

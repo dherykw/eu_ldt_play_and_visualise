@@ -9,7 +9,7 @@
     "reports": "Informes"
   },
   "maps": {
-    "datalayers": "Capa de datos",
+    "datalayers": "Capas de datos",
     "maps_visualisation": "Visualización de mapas",
     "plots": "Gráficos",
     "municipalities": "Municipios",
@@ -330,16 +330,25 @@
         "loading": "Cargando resumen del mapa...",
         "mapName": "Nombre del Mapa",
         "mapScope": "Alcance del Mapa",
-        "mapStyle": "Estilo del Mapa"
+        "mapStyle": "Estilo del Mapa",
+        "datalayer": "Capa de Datos"
+
       }
     },
     "reports": {
       "home": "Informes del Mapa",
+      "all_reports": "Informes",
+      "instances_of": "Instancias de",
+      "instance_history": "Historial de Instancias",
+      "no_instances": "No se han encontrado instancias para este informe.",
+      "click_run_report": "Las instancias se crean cuando se ejecutan los informes.",
       "create": "Crear Informe",
       "create_success": "Se ha añadido un nuevo informe",
       "edit": "Editar Informe",
       "edit_success": "Informe actualizado correctamente",
       "delete_success": "Informe eliminado correctamente",
+      "export_success": "Instancia de informe creada correctamente",
+      "export_error": "Error al crear la instancia del informe",
       "no_data": "No se han encontrado informes para este mapa.",
       "click_new": "Haz clic en 'Crear Nuevo Informe' para comenzar.",
       "load_error": "Error al cargar los informes",
@@ -347,10 +356,13 @@
       "delete_error": "Error al eliminar el informe",
       "delete_title": "Eliminar Informe",
       "delete_body": "¿Estás seguro de que quieres eliminar este informe?",
+      "report_details": "Detalles del Informe",
       "errors": {
         "nameExists": "Ya existe un informe con este nombre",
         "endDateBeforeStart": "La fecha de fin debe ser posterior a la de inicio",
-        "timeInPast": "La hora seleccionada ya ha pasado"
+        "timeInPast": "La hora seleccionada ya ha pasado",
+        "noValidMonthsInRange": "El rango de fechas no incluye ningún mes con el día {{day}}. Amplía el rango o elige la opción 'Mover al último día del mes'.",
+        "noValidExecutionDates": "El rango de fechas no incluye ninguna fecha válida para ejecutar el informe. Amplía el rango o ajusta la configuración de frecuencia."
       },
       "sections": {
         "information": "Información",
@@ -362,10 +374,15 @@
         "name": "Nombre",
         "description": "Descripción",
         "scope": "Alcance",
+        "map": "Mapa",
         "layers": "Capas",
         "plots": "Parcelas",
         "frequency": "Frecuencia",
         "instances": "Instancias",
+        "next_run": "Próxima Ejecución",
+        "creation_date": "Fecha de Creación",
+        "map_associated": "Mapa Asociado",
+        "report_associated": "Informe Asociado",
         "startDate": "Fecha de Inicio",
         "endDate": "Fecha de Fin",
         "time": "Hora",
@@ -576,6 +593,8 @@
     "open": "Abrir",
     "edit": "Editar",
     "remove": "Eliminar",
+    "details": "Detalles",
+    "date": "Fecha",
     "kanban_view": "Vista Kanban",
     "list_view": "Vista de lista",
     "key": "Clave",
@@ -602,7 +621,13 @@
       "SA": "Sábado",
       "SU": "Domingo"
     },
-    "export": "Exportar"
+    "export": "Exportar",
+    "from": "Desde",
+    "to": "Hasta",
+    "from_date": "Fecha desde",
+    "to_date": "Fecha hasta",
+    "reset": "Restablecer",
+    "apply": "Aplicar"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

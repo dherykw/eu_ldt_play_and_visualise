@@ -28,7 +28,7 @@ import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
-import { transformDataSources, parseRRULE } from '../../../utils/reportsUtils';
+import { transformDataSources, parseRRULE } from '../utils/reportsUtils';
 import FormHeader from '../../../components/Forms/FormHeader';
 
 dayjs.extend(utc);
@@ -41,6 +41,7 @@ interface ReportsFormProps {
   readonly isLoading: boolean;
   readonly onChange?: (formData: ReportsFormData) => void;
   readonly formTitle: string;
+  readonly isReadOnly?: boolean;
 }
 
 function ReportsForm({
@@ -50,10 +51,12 @@ function ReportsForm({
   isLoading,
   onChange,
   formTitle,
+  isReadOnly = false,
 }: ReportsFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
-  const { mapId } = useParams<{ mapId: string }>();
+  const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
+  const mapId = mapIdFromUrl ?? (initialData as ReportsFormData & { map_id?: string })?.map_id;
   const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
@@ -65,7 +68,7 @@ function ReportsForm({
     isEditContext,
   });
 
-  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems();
+  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems(mapId);
 
   const [mapErrors] = useState<MapError[]>([]);
   const lastValidatedName = useRef<string | null>(null);
@@ -209,20 +212,24 @@ function ReportsForm({
 
   return (
     <Box component="form" data-testid="reports-form">
-      <FormHeader
-        formTitle={formTitle}
-        onCancel={onCancel}
-        onSave={handleSubmit(handleFormSubmit)}
-        isLoading={actualIsSubmitting}
-        isSubmitDisabled={isSubmitDisabled}
-        onValidate={handleValidateBeforeSave}
-      />
+      {formTitle && (
+        <FormHeader
+          formTitle={formTitle}
+          onCancel={onCancel}
+          onSave={handleSubmit(handleFormSubmit)}
+          isLoading={actualIsSubmitting}
+          isSubmitDisabled={isSubmitDisabled}
+          onValidate={handleValidateBeforeSave}
+        />
+      )}
 
       <ReportsFormGeneral
         control={control}
         validateName={validateName}
         mapImage={mapImage}
         isLoadingMap={allMapsLoading}
+        initialData={initialData}
+        isReadOnly={isReadOnly}
       />
 
       <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
@@ -237,6 +244,7 @@ function ReportsForm({
             onSelectionChange={handleLayersSelectionChange}
             onReorderLayers={handleReorderLayers}
             onRemoveLayer={handleRemoveLayer}
+            isReadOnly={isReadOnly}
           />
         </Box>
 
@@ -251,18 +259,22 @@ function ReportsForm({
             onSelectionChange={handlePlotsSelectionChange}
             onReorderPlots={handleReorderPlots}
             onRemovePlot={handleRemovePlot}
+            isReadOnly={isReadOnly}
           />
         </Box>
       </Box>
 
-      <ReportsFormFrequency
-        control={control}
-        getValues={getValues}
-        trigger={trigger}
-        freqType={freqType}
-        watchedStartDate={watchedStartDate}
-        watchedMonthDay={watchedMonthDay}
-      />
+      {!isReadOnly && (
+        <ReportsFormFrequency
+          control={control}
+          getValues={getValues}
+          trigger={trigger}
+          freqType={freqType}
+          watchedStartDate={watchedStartDate}
+          watchedMonthDay={watchedMonthDay}
+          isReadOnly={isReadOnly}
+        />
+      )}
     </Box>
   );
 }
@@ -285,6 +297,8 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
       }
     : undefined;
 
+  const isReadOnly = !formTitle;
+
   return (
     <ReportsForm
       initialData={convertedInitialData}
@@ -292,6 +306,7 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
       onCancel={onCancel}
       isLoading={isLoading}
       formTitle={formTitle}
+      isReadOnly={isReadOnly}
     />
   );
 }

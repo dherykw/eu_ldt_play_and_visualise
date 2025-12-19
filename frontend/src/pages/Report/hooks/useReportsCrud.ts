@@ -303,6 +303,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
       const safeReportId = sanitizeId(record.id);
+      const safeMapId = sanitizeId(mapId);
 
       if (!safeMapId || !safeReportId) {
         return;

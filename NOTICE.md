@@ -31,6 +31,6 @@ The project maintains the following source code repositories:
 
 This project uses third-party libraries and components. A complete list of dependencies and their licenses can be found in:
 
-- [SBOM](sbom.csv)
+- [SBOM](SBOM_Tool_1_EU_LDT_Play_and_visualise.csv)
 
 For detailed information about each dependency's license, version, and repository, please refer to the CSV file linked above.

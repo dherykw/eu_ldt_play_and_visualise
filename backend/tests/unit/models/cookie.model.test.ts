@@ -53,10 +53,6 @@ describe('Cookie Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
         deletedAt: {
           type: DataTypes.DATE,
           allowNull: true,
@@ -67,8 +63,7 @@ describe('Cookie Model', () => {
         sequelize: mockSequelize,
         tableName: 'cookies',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: false,
+        underscored: true,
         deletedAt: 'deletedAt',
         paranoid: true,
       };

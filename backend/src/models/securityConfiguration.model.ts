@@ -7,8 +7,8 @@
  *   Luis Aviles
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { SecurityType } from '../types/dataSource.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -83,6 +83,7 @@ export class SecurityConfiguration
         sequelize,
         tableName: 'security_configuration',
         timestamps: true,
+        underscored: true,
       }
     );
   }

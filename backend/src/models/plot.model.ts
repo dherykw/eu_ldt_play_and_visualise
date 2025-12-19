@@ -21,8 +21,8 @@ export interface PlotAttributes {
   plot_type: PlotType;
   owner_id: string;
   configuration: PlotConfiguration;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface PlotCreationAttributes extends Optional<PlotAttributes, 'id'> {}
@@ -65,6 +65,7 @@ export class Plot extends BaseModel<PlotAttributes, PlotCreationAttributes> {
         sequelize,
         tableName: 'plot',
         timestamps: true,
+        underscored: true,
       }
     );
   }

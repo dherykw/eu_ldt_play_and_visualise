@@ -22,13 +22,13 @@ interface MunicipalityAttributes {
   minLongitude: number;
   maxLatitude: number;
   maxLongitude: number;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
   DataSources?: DataSource[];
 }
 
 interface MunicipalityCreationAttributes
-  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {
+  extends Optional<MunicipalityAttributes, 'id' | 'created_at' | 'updated_at'> {
   DataSources?: any[];
 }
 
@@ -74,23 +74,12 @@ export class Municipality extends BaseModel<
           allowNull: false,
           field: 'max_longitude',
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updatedAt: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
       },
       {
         sequelize,
         tableName: 'municipality',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: 'updatedAt',
+        underscored: true,
       }
     );
   }

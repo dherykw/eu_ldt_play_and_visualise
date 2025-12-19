@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 
 import { DataLayerType } from '../../../src/types/dataLayer.types';
@@ -77,7 +77,8 @@ describe('DataLayer Model', () => {
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

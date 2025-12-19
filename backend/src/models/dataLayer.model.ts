@@ -24,10 +24,12 @@ interface DataLayerAttributes {
   owner_id: string;
   type: DataLayerType;
   configuration: DataLayerConfiguration;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface DataLayerCreationAttributes
-  extends Optional<DataLayerAttributes, 'id'> {}
+  extends Optional<DataLayerAttributes, 'id' | 'created_at' | 'updated_at'> {}
 
 export class DataLayer
   extends BaseModel<DataLayerAttributes, DataLayerCreationAttributes>
@@ -77,7 +79,8 @@ export class DataLayer
       {
         sequelize,
         tableName: 'datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
       }
     );
   }

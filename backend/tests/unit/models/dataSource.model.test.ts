@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import SequelizePkg from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataSource } from '../../../src/models/dataSource.model';
 
 const { DataTypes } = SequelizePkg;
@@ -62,7 +62,8 @@ describe('DataSource Model', () => {
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'datasource',
-        timestamps: false,
+        timestamps: true,
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

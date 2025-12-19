@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -61,22 +61,13 @@ describe('CookiePolicy Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
-        updatedAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'cookie_policy',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: 'updatedAt',
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

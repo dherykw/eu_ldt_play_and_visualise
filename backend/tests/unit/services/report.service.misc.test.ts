@@ -5,33 +5,33 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Op } from 'sequelize';
-import { Report } from '../../../src/models/report.model.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Map } from '../../../src/models/map.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
+import { Report } from '../../../src/models/report.model.js';
+import { insertAsset } from '../../../src/services/asset.service.js';
+import { createInstanceWithDocumentService } from '../../../src/services/instance.service.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
+import { exportMapAsImage } from '../../../src/services/mapExport.service.js';
 import {
   createReportService,
-  getReportsService,
-  getReportByIdService,
-  getReportByNameService,
-  getReportWithMapAndPlotsByIdService,
-  validateReportAccess,
-  validateMapAccess,
+  generateReportWithInstanceService,
   getAllReportsData,
   getAllReportsDataWithFilter,
-  generateReportWithInstanceService,
+  getReportByIdService,
+  getReportByNameService,
+  getReportsService,
+  getReportWithMapAndPlotsByIdService,
+  validateMapAccess,
+  validateReportAccess,
 } from '../../../src/services/report.service.js';
-import { createAssetHandler } from '../../../src/utils/assetHelper.js';
-import { insertAsset } from '../../../src/services/asset.service.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
-import { getMapByIdService } from '../../../src/services/map.service.js';
-import { createInstanceWithDocumentService } from '../../../src/services/instance.service.js';
-import { exportMapAsImage } from '../../../src/services/mapExport.service.js';
+import { createAssetHandler } from '../../../src/utils/assetHelper.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
@@ -74,8 +74,8 @@ describe('Report Service', () => {
       plots: { type: { constructor: { name: 'JSONB' } } },
       frecuency: { type: { constructor: { name: 'STRING' } } },
       next_run: { type: { constructor: { name: 'DATE' } } },
-      createdAt: { type: { constructor: { name: 'DATE' } } },
-      updatedAt: { type: { constructor: { name: 'DATE' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      updated_at: { type: { constructor: { name: 'DATE' } } },
     });
 
     vi.clearAllMocks();
@@ -95,8 +95,8 @@ describe('Report Service', () => {
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        created_at: new Date(),
+        updated_at: new Date(),
       };
 
       vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
@@ -162,8 +162,8 @@ describe('Report Service', () => {
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: new Date(),
+          updated_at: new Date(),
         },
         {
           id: 'report-2',
@@ -175,8 +175,8 @@ describe('Report Service', () => {
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: new Date(),
+          updated_at: new Date(),
         },
       ];
 
@@ -197,7 +197,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(2);
@@ -224,8 +224,8 @@ describe('Report Service', () => {
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: new Date(),
+          updated_at: new Date(),
         },
       ];
 
@@ -245,7 +245,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -271,8 +271,8 @@ describe('Report Service', () => {
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          createdAt: new Date(),
-          updatedAt: new Date(),
+          created_at: new Date(),
+          updated_at: new Date(),
         },
       ];
 
@@ -293,7 +293,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -320,7 +320,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
         },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
 
       expect(result).toEqual([]);
@@ -371,8 +371,8 @@ describe('Report Service', () => {
         layers: ['layer-1'],
         plots: ['plot-1'],
         frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        created_at: new Date(),
+        updated_at: new Date(),
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
@@ -460,8 +460,8 @@ describe('Report Service', () => {
         layers: ['layer-1'],
         plots: ['plot-1'],
         frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        created_at: new Date(),
+        updated_at: new Date(),
         map: mockMap,
       };
       const mockMapDatalayers = [
@@ -784,7 +784,7 @@ describe('Report Service', () => {
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findAll).toHaveBeenCalledWith({
         where: { map_id: mapId },
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
       expect(result).toEqual({ reports: mockReports, map: mockMap });
     });
@@ -815,7 +815,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: {},
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
       expect(result).toEqual(mockReports);
     });
@@ -833,7 +833,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: {},
-        order: [['createdAt', 'DESC']],
+        order: [['created_at', 'DESC']],
       });
       expect(result).toEqual(mockReports);
     });

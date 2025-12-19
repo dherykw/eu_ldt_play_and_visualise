@@ -43,4 +43,5 @@ export interface ReportsFormData {
   layers: string[];
   plots: string[];
   frecuency: ReportSchedule;
+  updatedAt?: Date;
 }

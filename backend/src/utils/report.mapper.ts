@@ -29,6 +29,7 @@ export function toReportResponse(
     name: (report?.dataValues?.name ?? report?.name) as string,
     description: (report?.dataValues?.description ??
       report?.description) as string,
+    map_id: (report?.dataValues?.map_id ?? report?.map_id) as string,
     owner: (report?.dataValues?.owner_id ?? report?.owner_id) as string,
     scope: (report?.dataValues?.scope ??
       report?.scope) as ReportAttributes['scope'],
@@ -37,6 +38,8 @@ export function toReportResponse(
     frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
     instances: instanceCount,
     next_run: report?.dataValues?.next_run ?? report?.next_run ?? null,
+    createdAt: (report?.dataValues?.createdAt ?? report?.createdAt) as Date,
+    updatedAt: (report?.dataValues?.updatedAt ?? report?.updatedAt) as Date,
   };
 }
 

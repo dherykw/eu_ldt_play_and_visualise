@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ */
+import { Box, IconButton, Menu, MenuItem, Typography } from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
+import React, { useState } from 'react';
+import PVButton from '../../../components/PVButton/PVButton';
+
+interface ReportsPageHeaderProps {
+  readonly title: string;
+  readonly actions?: {
+    onEdit?: () => void;
+    onDelete?: () => void;
+    onExport?: () => void | Promise<void>;
+  };
+  readonly t: (key: string) => string;
+  readonly isExporting?: boolean;
+}
+
+function ReportsPageHeader({
+  title,
+  actions,
+  t,
+  isExporting = false,
+}: ReportsPageHeaderProps): React.ReactElement {
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleEdit = () => {
+    handleClose();
+    actions?.onEdit?.();
+  };
+
+  const handleDelete = () => {
+    handleClose();
+    actions?.onDelete?.();
+  };
+
+  const hasActions = actions && (actions.onEdit || actions.onDelete || actions.onExport);
+
+  return (
+    <Box>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingTop: '24px',
+          paddingBottom: '16px',
+          paddingLeft: '24px',
+          paddingRight: '24px',
+          margin: '0 -24px',
+        }}
+      >
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+          {title}
+        </Typography>
+
+        {hasActions && (
+          <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+            <IconButton
+              aria-label="more"
+              id="view-actions-button"
+              aria-controls={open ? 'view-actions-menu' : undefined}
+              aria-expanded={open ? 'true' : undefined}
+              aria-haspopup="true"
+              onClick={handleClick}
+            >
+              <MoreVertIcon />
+            </IconButton>
+            {actions.onExport && (
+              <PVButton
+                variants={{ type: 'primary', scope: 'crud' }}
+                onClick={actions.onExport}
+                aria-label={t('common.export')}
+                modifiers={{ disabled: isExporting }}
+              >
+                <FileUploadOutlinedIcon />
+                {isExporting ? t('domains.maps.export.exporting') : t('common.export')}
+              </PVButton>
+            )}
+            <Menu
+              id="view-actions-menu"
+              anchorEl={anchorEl}
+              open={open}
+              onClose={handleClose}
+              slotProps={{
+                list: {
+                  'aria-labelledby': 'view-actions-button',
+                },
+              }}
+            >
+              {actions.onEdit && (
+                <MenuItem onClick={handleEdit}>
+                  <EditOutlinedIcon sx={{ mr: 1 }} />
+                  {t('common.edit')}
+                </MenuItem>
+              )}
+              {actions.onDelete && (
+                <MenuItem onClick={handleDelete}>
+                  <DeleteOutlinedIcon sx={{ mr: 1 }} />
+                  {t('common.remove')}
+                </MenuItem>
+              )}
+            </Menu>
+          </Box>
+        )}
+      </Box>
+      <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
+    </Box>
+  );
+}
+
+export default ReportsPageHeader;

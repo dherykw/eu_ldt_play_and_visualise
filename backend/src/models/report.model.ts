@@ -111,7 +111,7 @@ export class Report extends BaseModel<
       {
         sequelize,
         tableName: 'report',
-        timestamps: false,
+        timestamps: true,
         indexes: [
           {
             unique: true,

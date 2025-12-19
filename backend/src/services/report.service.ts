@@ -584,6 +584,7 @@ export async function updateReportService(
     };
 
     await existingReport.update(updateData, { transaction });
+    await existingReport.reload({ transaction });
     await updateReportAssets(
       body,
       existingReport.dataValues.id,

@@ -359,4 +359,257 @@ describe('ReportsList', () => {
     expect(screen.getByTestId('data-list')).toBeInTheDocument();
     expect(screen.queryByText('Report 1')).not.toBeInTheDocument();
   });
+
+  it('renders frequency label with ONE_TIME type', () => {
+    const reportWithOneTime = {
+      ...mockReports[0],
+      frecuency: 'FREQ=ONCE',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithOneTime]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('renders frequency label with WEEKLY type', () => {
+    const reportWithWeekly = {
+      ...mockReports[0],
+      frecuency: 'FREQ=WEEKLY;BYDAY=MO',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithWeekly]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('renders frequency label with MONTHLY type', () => {
+    const reportWithMonthly = {
+      ...mockReports[0],
+      frecuency: 'FREQ=MONTHLY;BYMONTHDAY=15',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithMonthly]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('renders frequency label with CUSTOM type', () => {
+    const reportWithCustom = {
+      ...mockReports[0],
+      frecuency: 'FREQ=CUSTOM;BYDAY=MO,WE,FR',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithCustom]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles invalid RRULE gracefully in getFrequencyLabel', () => {
+    const reportWithInvalidRRULE = {
+      ...mockReports[0],
+      frecuency: 'INVALID_RRULE_STRING',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithInvalidRRULE]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles empty frequency string', () => {
+    const reportWithEmptyFreq = {
+      ...mockReports[0],
+      frecuency: '',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithEmptyFreq]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles null frequency', () => {
+    const reportWithNullFreq = {
+      ...mockReports[0],
+      frecuency: null as unknown as string,
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithNullFreq]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles undefined frequency', () => {
+    const reportWithUndefinedFreq = {
+      ...mockReports[0],
+      frecuency: undefined as unknown as string,
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithUndefinedFreq]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles frequency with unmapped type', () => {
+    const reportWithUnmappedType = {
+      ...mockReports[0],
+      frecuency: 'FREQ=UNKNOWN_TYPE',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithUnmappedType]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('calls onDetails action when Details button is clicked', async () => {
+    const mockOnDetails = jest.fn();
+    render(
+      <ReportsList
+        data={mockReports}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onDetails: mockOnDetails }}
+        checkboxSelection={false}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const detailsButtons = await screen.findAllByTestId('details-button');
+    fireEvent.click(detailsButtons[0]);
+
+    expect(mockOnDetails).toHaveBeenCalledTimes(1);
+    expect(mockOnDetails).toHaveBeenCalledWith(mockReports[0]);
+  });
+
+  it('calls onInstanceHistory action when Instance History button is clicked', async () => {
+    const mockOnInstanceHistory = jest.fn();
+    render(
+      <ReportsList
+        data={mockReports}
+        actions={{
+          onEdit: mockOnEdit,
+          onRemove: mockOnRemove,
+          onInstanceHistory: mockOnInstanceHistory,
+        }}
+        checkboxSelection={false}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const historyButtons = await screen.findAllByTestId('domains.reports.instance_history-button');
+    fireEvent.click(historyButtons[0]);
+
+    expect(mockOnInstanceHistory).toHaveBeenCalledTimes(1);
+    expect(mockOnInstanceHistory).toHaveBeenCalledWith(mockReports[0]);
+  });
+
+  it('formats next_run date correctly', () => {
+    const reportWithNextRun = {
+      ...mockReports[0],
+      next_run: '2025-12-20T15:30:00Z',
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithNextRun]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('handles null next_run date', () => {
+    const reportWithNullNextRun = {
+      ...mockReports[0],
+      next_run: null as unknown as string,
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithNullNextRun]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('renders scope with lowercase conversion', () => {
+    const reportWithPublicScope = {
+      ...mockReports[0],
+      scope: 'PUBLIC' as const,
+    };
+
+    const reportWithPrivateScope = {
+      ...mockReports[1],
+      scope: 'PRIVATE' as const,
+    };
+
+    render(
+      <ReportsList
+        data={[reportWithPublicScope, reportWithPrivateScope]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
 });

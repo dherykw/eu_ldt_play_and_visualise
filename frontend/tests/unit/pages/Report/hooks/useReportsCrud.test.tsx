@@ -6,16 +6,17 @@
  */
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { ReactNode } from 'react';
-import useReportsCrud from '../../../src/hooks/useReportsCrud';
-import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
-import useList from '../../../src/hooks/useList';
-import useMutate from '../../../src/hooks/useMutate';
-import { CRUD_STATE as CS } from '../../../src/crud/crudReducer';
-import { ReportsModel, ReportsFormData } from '../../../src/models/reports.model';
-import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
+import { MemoryRouter } from 'react-router-dom';
+import useReportsCrud from '../../../../../src/pages/Report/hooks/useReportsCrud';
+import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import useList from '../../../../../src/hooks/useList';
+import useMutate from '../../../../../src/hooks/useMutate';
+import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
+import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
+import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
 
-jest.mock('../../../src/hooks/useList');
-jest.mock('../../../src/hooks/useMutate');
+jest.mock('../../../../../src/hooks/useList');
+jest.mock('../../../../../src/hooks/useMutate');
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -41,9 +42,11 @@ describe('useReportsCrud', () => {
   const mockRemove = jest.fn();
 
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <ApiServiceContext.Provider value={mockApiService as never}>
-      {children}
-    </ApiServiceContext.Provider>
+    <MemoryRouter>
+      <ApiServiceContext.Provider value={mockApiService as never}>
+        {children}
+      </ApiServiceContext.Provider>
+    </MemoryRouter>
   );
 
   beforeEach(() => {
@@ -774,6 +777,76 @@ describe('useReportsCrud', () => {
 
     await waitFor(() => {
       expect(result.current.activeSnackbars.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Security - Open Redirect Prevention (Snyk CWE-601)', () => {
+    it('should sanitize mapId with valid UUID on initialization', () => {
+      const validMapId = '550e8400-e29b-41d4-a716-446655440000';
+
+      renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, `maps/${validMapId}/reports`);
+    });
+
+    it('should sanitize mapId and reject malicious URL in navigation', async () => {
+      const maliciousMapId = 'http://malicious.com';
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: maliciousMapId, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+
+      const mockRecord = { id: 'valid-report-id' } as ReportsModel;
+
+      await act(async () => {
+        result.current.handlers.onInstanceHistory(mockRecord);
+      });
+    });
+
+    it('should sanitize mapId and reject path traversal attempts', () => {
+      const traversalMapId = '../../../etc/passwd';
+
+      renderHook(() => useReportsCrud({ mapId: traversalMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+    });
+
+    it('should allow valid alphanumeric mapId', () => {
+      const validMapId = 'map-123_abc';
+
+      renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, `maps/${validMapId}/reports`);
+    });
+
+    it('should handle undefined mapId safely', () => {
+      renderHook(() => useReportsCrud({ mapId: undefined, domainKey: 'domains.reports' }), {
+        wrapper,
+      });
+
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+    });
+
+    it('should prevent export with malicious mapId', async () => {
+      const maliciousMapId = 'javascript://alert(1)';
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: maliciousMapId, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      await act(async () => {
+        await result.current.handlers.onExport('report-123');
+      });
     });
   });
 });

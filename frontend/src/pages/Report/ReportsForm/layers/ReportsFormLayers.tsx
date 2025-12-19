@@ -13,6 +13,7 @@ import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVData
 import ReportsFormList from '../shared/ReportsFormList';
 import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
+import ReportsFormDetailsLayers from './ReportsFormDetailsLayers';
 
 type LayerOption = LayerItem & { [key: string]: unknown };
 
@@ -26,6 +27,7 @@ interface ReportsFormLayersProps {
   readonly onSelectionChange: (selectedIds: (string | number)[]) => void;
   readonly onReorderLayers: (activeId: string, overId: string) => void;
   readonly onRemoveLayer: (id: string) => void;
+  readonly isReadOnly?: boolean;
 }
 
 function ReportsFormLayers({
@@ -38,12 +40,17 @@ function ReportsFormLayers({
   onSelectionChange,
   onReorderLayers,
   onRemoveLayer,
+  isReadOnly = false,
 }: ReportsFormLayersProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
 
+  if (isReadOnly) {
+    return <ReportsFormDetailsLayers selectedLayerItems={selectedLayerItems} />;
+  }
+
   return (
-    <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
+    <Accordion className="accordion-style" defaultExpanded>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.layers`)}</Typography>
       </AccordionSummary>
@@ -63,6 +70,7 @@ function ReportsFormLayers({
             required: t('common.required_field'),
             validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
           }}
+          disabled={isReadOnly}
         />
         {selectedLayerItems.length > 0 && (
           <ReportsFormList

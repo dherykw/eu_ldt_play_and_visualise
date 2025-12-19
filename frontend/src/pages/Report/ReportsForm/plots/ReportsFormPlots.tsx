@@ -13,6 +13,7 @@ import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVData
 import ReportsFormList from '../shared/ReportsFormList';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
+import ReportsFormDetailsPlots from './ReportsFormDetailsPlots';
 
 type PlotOption = LayerItem & { [key: string]: unknown };
 
@@ -26,6 +27,7 @@ interface ReportsFormPlotsProps {
   readonly onSelectionChange: (selectedIds: (string | number)[]) => void;
   readonly onReorderPlots: (activeId: string, overId: string) => void;
   readonly onRemovePlot: (id: string) => void;
+  readonly isReadOnly?: boolean;
 }
 
 function ReportsFormPlots({
@@ -38,12 +40,17 @@ function ReportsFormPlots({
   onSelectionChange,
   onReorderPlots,
   onRemovePlot,
+  isReadOnly = false,
 }: ReportsFormPlotsProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
 
+  if (isReadOnly) {
+    return <ReportsFormDetailsPlots selectedPlotItems={selectedPlotItems} />;
+  }
+
   return (
-    <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
+    <Accordion className="accordion-style" defaultExpanded>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.plots`)}</Typography>
       </AccordionSummary>
@@ -63,6 +70,7 @@ function ReportsFormPlots({
             required: t('common.required_field'),
             validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
           }}
+          disabled={isReadOnly}
         />
         {selectedPlotItems.length > 0 && (
           <ReportsFormList

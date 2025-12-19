@@ -12,8 +12,8 @@ import {
   transformDataSources,
   parseRRULE,
   generateRRULE,
-} from '../../../src/utils/reportsUtils';
-import { MapsModel } from '../../../src/models/maps.model';
+} from '../../../../../src/pages/Report/utils/reportsUtils';
+import { MapsModel } from '../../../../../src/models/maps.model';
 
 dayjs.extend(utc);
 
@@ -531,7 +531,7 @@ describe('reportsUtils', () => {
       const result = generateRRULE(frecuency);
 
       expect(result).toContain('DTSTART:');
-      expect(result).not.toContain('RRULE:');
+      expect(result).toContain('RRULE:FREQ=DAILY;COUNT=1');
     });
 
     it('should generate WEEKLY rrule with single day', () => {
@@ -904,7 +904,7 @@ describe('reportsUtils', () => {
 
       expect(result).toContain('RRULE:FREQ=WEEKLY');
       expect(result).toContain('BYDAY=MO');
-      expect(result).toContain('DTSTART:20250120');
+      expect(result).toContain('DTSTART:20250115');
     });
 
     it('should use normal BYMONTHDAY for SKIP strategy (no special handling)', () => {

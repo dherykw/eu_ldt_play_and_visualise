@@ -37,6 +37,11 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportsFormData } from '../../../models/reports.model';
 import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
+import {
+  validateMonthlyEndDate,
+  validateWeeklyEndDate,
+  validateCustomEndDate,
+} from '../utils/reportsValidations';
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
@@ -45,6 +50,7 @@ interface ReportsFormFrequencyProps {
   readonly freqType: string;
   readonly watchedStartDate: string | null;
   readonly watchedMonthDay: number | string;
+  readonly isReadOnly?: boolean;
 }
 
 function ReportsFormFrequency({
@@ -54,6 +60,7 @@ function ReportsFormFrequency({
   freqType,
   watchedStartDate,
   watchedMonthDay,
+  isReadOnly = false,
 }: ReportsFormFrequencyProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
@@ -62,6 +69,13 @@ function ReportsFormFrequency({
 
   const monthDayValue = Number(watchedMonthDay);
   const endDateMinDate = watchedStartDate ? dayjs(watchedStartDate) : dayjs();
+
+  useEffect(() => {
+    const endDate = getValues('frecuency.endDate');
+    if (endDate) {
+      trigger('frecuency.endDate');
+    }
+  }, [watchedMonthDay, watchedStartDate, freqType, getValues, trigger]);
 
   const DAYS_OF_WEEK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
@@ -82,6 +96,42 @@ function ReportsFormFrequency({
 
   const getEndDateRules = (isRequired = true) => ({
     ...(isRequired && { required: t('common.required_field') }),
+    validate: (val: unknown) => {
+      const endDate = val as string | null;
+
+      if (!endDate) {
+        return true;
+      }
+
+      const startDate = getValues('frecuency.startDate');
+
+      if (!startDate) {
+        return true;
+      }
+
+      if (freqType === 'MONTHLY') {
+        const monthlyStrategy = getValues('frecuency.monthlyStrategy');
+        return validateMonthlyEndDate(
+          startDate,
+          endDate,
+          Number(watchedMonthDay),
+          monthlyStrategy,
+          t,
+        );
+      }
+
+      if (freqType === 'WEEKLY') {
+        const daysOfWeek = getValues('frecuency.daysOfWeek');
+        return validateWeeklyEndDate(startDate, endDate, daysOfWeek, t);
+      }
+
+      if (freqType === 'CUSTOM') {
+        const daysOfWeek = getValues('frecuency.daysOfWeek');
+        return validateCustomEndDate(startDate, endDate, daysOfWeek, t);
+      }
+
+      return true;
+    },
   });
 
   function renderDaysMenuItems() {
@@ -115,6 +165,7 @@ function ReportsFormFrequency({
           label={t(`${TRANSLATION_PREFIX}.fields.time`)}
           rules={timePickerRules}
           trigger={trigger}
+          disabled={isReadOnly}
         />
       </Box>
     );
@@ -131,6 +182,7 @@ function ReportsFormFrequency({
             rules={startDateRules}
             minDate={dayjs()}
             trigger={trigger}
+            disabled={isReadOnly}
           />
         </Box>
         <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
@@ -141,6 +193,7 @@ function ReportsFormFrequency({
             rules={getEndDateRules(endDateRequired)}
             minDate={endDateMinDate}
             trigger={trigger}
+            disabled={isReadOnly}
           />
         </Box>
       </Box>
@@ -158,7 +211,11 @@ function ReportsFormFrequency({
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.frequency`)}</Typography>
       </AccordionSummary>
-      <Box sx={{ padding: '16px' }}>
+      <Box
+        component="fieldset"
+        disabled={isReadOnly}
+        sx={{ padding: '16px', border: 'none', m: 0, p: '16px' }}
+      >
         <FormControl component="fieldset" sx={{ mb: 1, width: '100%' }}>
           <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.frequency`)}</FormLabel>
           <Controller
@@ -181,21 +238,25 @@ function ReportsFormFrequency({
                   value="ONE_TIME"
                   control={<Radio />}
                   label={t(`${TRANSLATION_PREFIX}.frequency.oneTime`)}
+                  disabled={isReadOnly}
                 />
                 <FormControlLabel
                   value="WEEKLY"
                   control={<Radio />}
                   label={t(`${TRANSLATION_PREFIX}.frequency.weekly`)}
+                  disabled={isReadOnly}
                 />
                 <FormControlLabel
                   value="MONTHLY"
                   control={<Radio />}
                   label={t(`${TRANSLATION_PREFIX}.frequency.monthly`)}
+                  disabled={isReadOnly}
                 />
                 <FormControlLabel
                   value="CUSTOM"
                   control={<Radio />}
                   label={t(`${TRANSLATION_PREFIX}.frequency.custom`)}
+                  disabled={isReadOnly}
                 />
               </RadioGroup>
             )}
@@ -213,6 +274,7 @@ function ReportsFormFrequency({
                   rules={{ required: t('common.required_field') }}
                   minDate={dayjs()}
                   trigger={trigger}
+                  disabled={isReadOnly}
                 />
               </Box>
               <Box sx={{ minWidth: '200px' }}>
@@ -222,6 +284,7 @@ function ReportsFormFrequency({
                   label={t(`${TRANSLATION_PREFIX}.fields.time`)}
                   rules={timePickerRules}
                   trigger={trigger}
+                  disabled={isReadOnly}
                 />
               </Box>
             </Box>
@@ -252,11 +315,16 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange([e.target.value]);
                             trigger('frecuency.daysOfWeek');
+                            const endDate = getValues('frecuency.endDate');
+                            if (endDate) {
+                              trigger('frecuency.endDate');
+                            }
                           }}
                           input={
                             <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
                           }
                           error={!!fieldState.error}
+                          disabled={isReadOnly}
                         >
                           {renderDaysMenuItems()}
                         </Select>
@@ -292,6 +360,7 @@ function ReportsFormFrequency({
                         className: 'input-style',
                         inputProps: { min: 1, max: 31 },
                       },
+                      disabled: isReadOnly,
                     }}
                   />
                 </Box>
@@ -315,17 +384,23 @@ function ReportsFormFrequency({
                       <RadioGroup
                         name={field.name}
                         value={field.value}
-                        onChange={field.onChange}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          const endDate = getValues('frecuency.endDate');
+                          if (endDate) {
+                            trigger('frecuency.endDate');
+                          }
+                        }}
                         onBlur={field.onBlur}
                       >
                         <FormControlLabel
                           value="LAST_DAY"
-                          control={<Radio size="small" />}
+                          control={<Radio size="small" disabled={isReadOnly} />}
                           label={t(`${TRANSLATION_PREFIX}.frequency.moveToLastDay`)}
                         />
                         <FormControlLabel
                           value="SKIP"
-                          control={<Radio size="small" />}
+                          control={<Radio size="small" disabled={isReadOnly} />}
                           label={t(`${TRANSLATION_PREFIX}.frequency.skipShortMonths`)}
                         />
                       </RadioGroup>
@@ -360,6 +435,10 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange(e);
                             trigger('frecuency.daysOfWeek');
+                            const endDate = getValues('frecuency.endDate');
+                            if (endDate) {
+                              trigger('frecuency.endDate');
+                            }
                           }}
                           onBlur={field.onBlur}
                           labelId="days-label"
@@ -368,6 +447,7 @@ function ReportsFormFrequency({
                             <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
                           }
                           error={!!fieldState.error}
+                          disabled={isReadOnly}
                           renderValue={(selected) => (
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                               {selected.map((value) => (

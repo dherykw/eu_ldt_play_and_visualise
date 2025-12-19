@@ -336,11 +336,18 @@
     },
     "reports": {
       "home": "Rapports de la Carte",
+      "all_reports": "Rapports",
+      "instances_of": "Instances de",
+      "instance_history": "Historique des Instances",
+      "no_instances": "Aucune instance trouvée pour ce rapport.",
+      "click_run_report": "Les instances sont créées lors de l'exécution des rapports.",
       "create": "Créer un Rapport",
       "create_success": "Un nouveau rapport a été ajouté",
       "edit": "Modifier le Rapport",
       "edit_success": "Rapport mis à jour avec succès",
       "delete_success": "Rapport supprimé avec succès",
+      "export_success": "Instance de rapport créée avec succès",
+      "export_error": "Erreur lors de la création de l'instance du rapport",
       "no_data": "Aucun rapport trouvé pour cette carte.",
       "click_new": "Cliquez sur 'Créer un Rapport' pour commencer.",
       "load_error": "Erreur lors du chargement des rapports",
@@ -348,10 +355,13 @@
       "delete_error": "Erreur lors de la suppression du rapport",
       "delete_title": "Supprimer le Rapport",
       "delete_body": "Êtes-vous sûr de vouloir supprimer ce rapport ?",
+      "report_details": "Détails du Rapport",
       "errors": {
         "nameExists": "Un rapport avec ce nom existe déjà",
         "endDateBeforeStart": "La date de fin doit être postérieure à la date de début",
-        "timeInPast": "L'heure sélectionnée est dans le passé"
+        "timeInPast": "L'heure sélectionnée est déjà passée",
+        "noValidMonthsInRange": "La plage de dates n'inclut aucun mois avec le jour {{day}}. Étendez la plage ou choisissez l'option 'Déplacer au dernier jour du mois'.",
+        "noValidExecutionDates": "La plage de dates n'inclut aucune date valide pour exécuter le rapport. Étendez la plage ou ajustez les paramètres de fréquence."
       },
       "sections": {
         "information": "Informations",
@@ -363,10 +373,15 @@
         "name": "Nom",
         "description": "Description",
         "scope": "Portée",
+        "map": "Carte",
         "layers": "Couches",
         "plots": "Parcelles",
         "frequency": "Fréquence",
         "instances": "Instances",
+        "next_run": "Prochaine Exécution",
+        "creation_date": "Date de Création",
+        "map_associated": "Carte Associée",
+        "report_associated": "Rapport Associé",
         "startDate": "Date de Début",
         "endDate": "Date de Fin",
         "time": "Heure",
@@ -577,6 +592,8 @@
     "open": "Ouvrir",
     "edit": "Modifier",
     "remove": "Supprimer",
+    "details": "Détails",
+    "date": "Date",
     "kanban_view": "Vue Kanban",
     "list_view": "Vue de liste",
     "key": "Clé",
@@ -603,7 +620,13 @@
       "SA": "Samedi",
       "SU": "Dimanche"
     },
-    "export": "Exporter"
+    "export": "Exporter",
+    "from": "De",
+    "to": "À",
+    "from_date": "Date de début",
+    "to_date": "Date de fin",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

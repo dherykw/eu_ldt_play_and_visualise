@@ -975,6 +975,7 @@ describe('Report Service', () => {
           owner_id: userId,
         },
         update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockResolvedValue(undefined),
       };
 
       const mockMapDataLayers = [{ key: 'layer-2' }];
@@ -1093,6 +1094,7 @@ describe('Report Service', () => {
           owner_id: userId,
         },
         update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockResolvedValue(undefined),
       };
 
       const mockMapDataLayers = [{ key: 'layer-2' }];
@@ -1297,6 +1299,7 @@ describe('Report Service', () => {
           owner_id: userId,
         },
         update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockResolvedValue(undefined),
       };
 
       const mockMapDataLayers = [{ key: 'layer-2' }];

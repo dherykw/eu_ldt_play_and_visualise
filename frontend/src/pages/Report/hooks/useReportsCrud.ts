@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import {
   getListAct,
   getMutCmd,
@@ -13,7 +14,7 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
-} from '../crud/crud.utils';
+} from '../../../crud/crud.utils';
 import {
   crudReducer,
   getInitialState,
@@ -21,14 +22,17 @@ import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
   CrudState,
-} from '../crud/crudReducer';
-import { IFilter } from '../config/interfaces';
-import { useApiService } from '../context/ApiServiceContext';
-import useList from './useList';
-import useMutate from './useMutate';
-import { ReportsModel, ReportsFormData } from '../models/reports.model';
-import { useCrudState } from './useCrudState';
+} from '../../../crud/crudReducer';
+import { IFilter } from '../../../config/interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
+import { useApiService } from '../../../context/ApiServiceContext';
+import useList from '../../../hooks/useList';
+import useMutate from '../../../hooks/useMutate';
+import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import { useCrudState } from '../../../hooks/useCrudState';
 import { generateRRULE } from '../utils/reportsUtils';
+import useReportExport from './useReportExport';
+import { sanitizeId } from '../../../utils/securityUtils';
 
 type DSModel = ReportsModel;
 type DSFormData = ReportsFormData;
@@ -47,8 +51,11 @@ const getInitialCrudState = (): DSState => ({
 });
 
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
+  const safeMapId = sanitizeId(mapId);
+
   const { t } = useTranslation();
   const apiService = useApiService();
+  const navigate = useNavigate();
 
   const [state, dispatch] = useReducer(crudReducer, getInitialCrudState());
 
@@ -77,7 +84,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   } = useList<DSModel>(apiService, 'reports', {
     filters: [
       ...currentFilters,
-      { field: 'map_id', op: 'eq' as IFilter['op'], value: mapId ?? '' },
+      { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId ?? '' },
     ],
   });
 
@@ -90,15 +97,16 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     create,
     update,
     remove,
+    data: mutateHookData,
     loading: mutateHookLoading,
     error: mutateHookError,
-  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${mapId}/reports`);
+  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${safeMapId}/reports`);
 
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
       setListTrigger(Date.now());
     }
-  }, [state.status, state.isLoadingList, setListTrigger]);
+  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
 
   useEffect(() => {
     const act = getListAct<DSModel, DSFormData>(
@@ -113,7 +121,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         setListFetchError(act.error);
       }
     }
-  }, [listHookData, listHookError, listHookLoading, state.status]);
+  }, [listHookData, listHookError, listHookLoading, state.status, state.isLoadingList]);
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
@@ -167,12 +175,14 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     );
 
     if (out) {
-      if (out.dispatchAct) dispatch(out.dispatchAct);
+      if (out.dispatchAct) {
+        dispatch(out.dispatchAct);
+      }
       if (out.snack) setSuccessNotification(out.snack);
       if (out.error) setOperationError(out.error);
     }
     mutationTriggeredRef.current = false;
-  }, [state.status, mutateHookLoading, mutateHookError, t, domainKey]);
+  }, [state.status, mutateHookLoading, mutateHookError, mutateHookData, t, domainKey]);
 
   useEffect(() => {
     if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
@@ -266,7 +276,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   }, []);
 
   const handleRemove = useCallback((record: DSModel): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id, record } };
     dispatch(action);
   }, []);
 
@@ -279,6 +289,48 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, []);
+
+  const handleDetails = useCallback((record: DSModel): void => {
+    const action: DSAction = { type: CAT.VIEW_FORM_REQ, payload: record };
+    dispatch(action);
+  }, []);
+
+  const handleSwitchToEdit = useCallback((): void => {
+    const action: DSAction = { type: CAT.SWITCH_TO_EDIT };
+    dispatch(action);
+  }, []);
+
+  const handleInstanceHistory = useCallback(
+    (record: DSModel): void => {
+      const safeReportId = sanitizeId(record.id);
+      const safeMapId = sanitizeId(mapId);
+
+      if (!safeMapId || !safeReportId) {
+        return;
+      }
+
+      navigate(
+        APP_ROUTES.INSTANCES.replace(':mapId', safeMapId).replace(':reportId', safeReportId),
+      );
+    },
+    [navigate, safeMapId],
+  );
+
+  const { exportReport } = useReportExport({
+    domainKey,
+    setSuccessNotification,
+    setOperationError,
+  });
+
+  const handleExport = useCallback(
+    async (reportId: string): Promise<void> => {
+      if (!safeMapId) {
+        return;
+      }
+      await exportReport(safeMapId, reportId);
+    },
+    [safeMapId, exportReport],
+  );
 
   return {
     state,
@@ -297,6 +349,10 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
       onRemove: handleRemove,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onDetails: handleDetails,
+      onSwitchToEdit: handleSwitchToEdit,
+      onInstanceHistory: handleInstanceHistory,
+      onExport: handleExport,
     },
   };
 };

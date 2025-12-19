@@ -7,11 +7,11 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-/* eslint-disable operator-linebreak */
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ACCESS_PERMISSIONS, APP_ROUTES } from '../../config/routes.const';
@@ -40,6 +40,13 @@ export const sidebarItems: SidebarItem[] = [
     icon: MyLocationIcon,
     testId: 'municipalities_sidebar_link',
     requiredRoles: [ACCESS_PERMISSIONS.ADMIN],
+  },
+  {
+    to: APP_ROUTES.ALL_REPORTS,
+    translationKey: 'sidebar.reports',
+    icon: AssignmentOutlinedIcon,
+    testId: 'reports_sidebar_link',
+    requiredRoles: [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN],
   },
   {
     to: APP_ROUTES.DATASOURCES,

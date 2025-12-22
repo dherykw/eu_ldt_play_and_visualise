@@ -184,7 +184,7 @@
       "saveToGenerateUrl": "La URL para activar las actualizaciones en tiempo real se generará después de guardar el registro"
     },
     "maps": {
-      "home": "Gestión de Mapas",
+      "home": "Lista de Mapas",
       "create": "Nuevo Mapa",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",

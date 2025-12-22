@@ -15,9 +15,26 @@ import * as useReportNameResolverModule from '../../../../src/pages/Report/hooks
 import { InstanceModel } from '../../../../src/models/instances.model';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
+interface Breadcrumb {
+  label: string;
+  path?: string;
+}
+
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useMapNameResolver');
 jest.mock('../../../../src/pages/Report/hooks/useReportNameResolver');
+
+const mockSetBreadcrumbs = jest.fn();
+
+jest.mock('../../../../src/context/BreadcrumbContext', () => {
+  const actual = jest.requireActual('../../../../src/context/BreadcrumbContext');
+  return {
+    ...actual,
+    useBreadcrumb: () => ({
+      setBreadcrumbs: mockSetBreadcrumbs,
+    }),
+  };
+});
 
 describe('Instances Component', () => {
   const mockApiService: IApiService = {
@@ -56,6 +73,7 @@ describe('Instances Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSetBreadcrumbs.mockClear();
 
     mockUseList.mockReturnValue({
       data: mockInstancesData,
@@ -304,6 +322,57 @@ describe('Instances Component', () => {
 
     await waitFor(() => {
       expect(screen.queryByTestId('date-filters-panel')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should set breadcrumbs with correct structure including map and report names', async () => {
+    renderComponent('map-1', 'report-1');
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      expect(Array.isArray(breadcrumbsArg)).toBe(true);
+      expect(breadcrumbsArg.length).toBe(5);
+
+      const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === 'Test Map');
+      expect(mapNameCrumb).toBeDefined();
+      expect(mapNameCrumb).toHaveProperty('label', 'Test Map');
+    });
+  });
+
+  it('should include all required breadcrumbs in correct order', async () => {
+    renderComponent('map-1', 'report-1');
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      const labels = breadcrumbsArg.map((crumb: Breadcrumb) => crumb.label);
+
+      expect(labels).toContain('Test Map');
+
+      expect(labels).toContain('Test Report');
+
+      const instancesCrumb = breadcrumbsArg.find(
+        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.instances_of'),
+      );
+      expect(instancesCrumb).toBeDefined();
+    });
+  });
+
+  it('should include reports of map breadcrumb with map name', async () => {
+    renderComponent('map-1', 'report-1');
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      const reportsCrumb = breadcrumbsArg.find(
+        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      );
+      expect(reportsCrumb).toBeDefined();
+      expect(reportsCrumb.label).toContain('Test Map');
     });
   });
 });

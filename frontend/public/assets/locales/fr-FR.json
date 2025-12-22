@@ -184,7 +184,7 @@
       "saveToGenerateUrl": "L'URL pour déclencher les mises à jour en temps réel sera générée après l'enregistrement de l'enregistrement"
     },
     "maps": {
-      "home": "Gestion des Cartes",
+      "home": "Liste des Cartes",
       "create": "Nouvelle Carte",
       "create_success": "Une nouvelle carte a été ajoutée",
       "edit": "Modifier la carte",

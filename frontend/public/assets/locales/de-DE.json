@@ -184,7 +184,7 @@
       "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
-      "home": "Kartenverwaltung",
+      "home": "Kartenliste",
       "create": "Neue Karte",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
@@ -335,7 +335,7 @@
       }
     },
     "reports": {
-      "home": "Kartenberichte",
+      "home": "Berichte der Karte",
       "all_reports": "Berichte",
       "instances_of": "Instanzen von",
       "instance_history": "Instanzverlauf",

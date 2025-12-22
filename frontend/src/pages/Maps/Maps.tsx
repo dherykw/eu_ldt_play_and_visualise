@@ -393,7 +393,7 @@ const Maps = function MapsComponent(): ReactElement {
     return result;
   }, [t, handleNewMaps, state.status]);
 
-  let pageTitle = t(BREADCRUMBS.MAPS.label);
+  let pageTitle = t('sidebar.maps');
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && !isReadOnly) {

@@ -76,8 +76,14 @@ const Instances = function InstancesComponent(): ReactElement {
           path: BREADCRUMBS.MAPS.path,
         },
         {
+          label: mapName,
+        },
+        {
           label: `${t('domains.reports.home')} ${mapName}`,
           path: APP_ROUTES.REPORTS.replace(':mapId', mapId ?? ''),
+        },
+        {
+          label: reportName,
         },
         {
           label: `${t('domains.reports.instances_of')} ${reportName}`,

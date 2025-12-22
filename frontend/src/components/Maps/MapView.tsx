@@ -166,8 +166,8 @@ function MapView({
 
   const newViewState: MapInitialViewState = {
     ...initialViewState,
-    bearing: combineBoundary.bearing ?? 0,
-    pitch: 0,
+    bearing: combineBoundary.bearing ?? initialViewState.bearing ?? 0,
+    pitch: initialViewState.pitch ?? 0,
     bounds: [
       [combineBoundary.minLongitude, combineBoundary.minLatitude],
       [combineBoundary.maxLongitude, combineBoundary.maxLatitude],

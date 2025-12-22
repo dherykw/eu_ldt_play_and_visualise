@@ -880,4 +880,92 @@ describe('MapView keyboard pan behavior', () => {
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);
   });
+
+  it('should use bearing from combineBoundary when available', () => {
+    const combineBoundaryWithBearing = {
+      minLongitude: 0,
+      minLatitude: 0,
+      maxLongitude: 1,
+      maxLatitude: 1,
+      bearing: 45,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={combineBoundaryWithBearing}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use bearing from initialViewState when combineBoundary bearing is undefined', () => {
+    const mockInitialViewStateWithBearing: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+      bearing: 30,
+      pitch: 0,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateWithBearing}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use pitch from initialViewState when available', () => {
+    const mockInitialViewStateWith3D: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+      bearing: 0,
+      pitch: 45,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateWith3D}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={85}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
 });

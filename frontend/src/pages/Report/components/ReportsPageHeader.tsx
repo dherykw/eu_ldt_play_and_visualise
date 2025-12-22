@@ -11,6 +11,7 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import React, { useState } from 'react';
 import PVButton from '../../../components/PVButton/PVButton';
+import PVDialog from '../../../components/PVDialog/PVDialog';
 
 interface ReportsPageHeaderProps {
   readonly title: string;
@@ -30,6 +31,7 @@ function ReportsPageHeader({
   isExporting = false,
 }: ReportsPageHeaderProps): React.ReactElement {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [isExportConfirmOpen, setIsExportConfirmOpen] = useState(false);
   const open = Boolean(anchorEl);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -50,7 +52,31 @@ function ReportsPageHeader({
     actions?.onDelete?.();
   };
 
+  const handleOpenExportConfirm = () => {
+    setIsExportConfirmOpen(true);
+  };
+
+  const handleCloseExportConfirm = () => {
+    setIsExportConfirmOpen(false);
+  };
+
+  const handleConfirmExport = () => {
+    handleCloseExportConfirm();
+    if (actions?.onExport) {
+      Promise.resolve(actions.onExport()).catch(() => {});
+    }
+  };
+
+  const exportDialogContent = (
+    <>
+      {t('domains.reports.export_dialog_body')}
+      <br />
+      {t('domains.reports.export_dialog_body_detail')}
+    </>
+  );
+
   const hasActions = actions && (actions.onEdit || actions.onDelete || actions.onExport);
+  const hasMenuActions = actions && (actions.onEdit || actions.onDelete);
 
   return (
     <Box>
@@ -72,20 +98,22 @@ function ReportsPageHeader({
 
         {hasActions && (
           <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-            <IconButton
-              aria-label="more"
-              id="view-actions-button"
-              aria-controls={open ? 'view-actions-menu' : undefined}
-              aria-expanded={open ? 'true' : undefined}
-              aria-haspopup="true"
-              onClick={handleClick}
-            >
-              <MoreVertIcon />
-            </IconButton>
+            {hasMenuActions && (
+              <IconButton
+                aria-label="more"
+                id="view-actions-button"
+                aria-controls={open ? 'view-actions-menu' : undefined}
+                aria-expanded={open ? 'true' : undefined}
+                aria-haspopup="true"
+                onClick={handleClick}
+              >
+                <MoreVertIcon />
+              </IconButton>
+            )}
             {actions.onExport && (
               <PVButton
                 variants={{ type: 'primary', scope: 'crud' }}
-                onClick={actions.onExport}
+                onClick={handleOpenExportConfirm}
                 aria-label={t('common.export')}
                 modifiers={{ disabled: isExporting }}
               >
@@ -93,34 +121,56 @@ function ReportsPageHeader({
                 {isExporting ? t('domains.maps.export.exporting') : t('common.export')}
               </PVButton>
             )}
-            <Menu
-              id="view-actions-menu"
-              anchorEl={anchorEl}
-              open={open}
-              onClose={handleClose}
-              slotProps={{
-                list: {
-                  'aria-labelledby': 'view-actions-button',
-                },
-              }}
-            >
-              {actions.onEdit && (
-                <MenuItem onClick={handleEdit}>
-                  <EditOutlinedIcon sx={{ mr: 1 }} />
-                  {t('common.edit')}
-                </MenuItem>
-              )}
-              {actions.onDelete && (
-                <MenuItem onClick={handleDelete}>
-                  <DeleteOutlinedIcon sx={{ mr: 1 }} />
-                  {t('common.remove')}
-                </MenuItem>
-              )}
-            </Menu>
+            {hasMenuActions && (
+              <Menu
+                id="view-actions-menu"
+                anchorEl={anchorEl}
+                open={open}
+                onClose={handleClose}
+                slotProps={{
+                  list: {
+                    'aria-labelledby': 'view-actions-button',
+                  },
+                }}
+              >
+                {actions.onEdit && (
+                  <MenuItem onClick={handleEdit}>
+                    <EditOutlinedIcon sx={{ mr: 1 }} />
+                    {t('common.edit')}
+                  </MenuItem>
+                )}
+                {actions.onDelete && (
+                  <MenuItem onClick={handleDelete}>
+                    <DeleteOutlinedIcon sx={{ mr: 1 }} />
+                    {t('common.remove')}
+                  </MenuItem>
+                )}
+              </Menu>
+            )}
           </Box>
         )}
       </Box>
       <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
+
+      <PVDialog
+        open={isExportConfirmOpen}
+        title={t('domains.reports.export_dialog_title')}
+        content={exportDialogContent}
+        onClose={handleCloseExportConfirm}
+        buttons={[
+          {
+            text: t('common.cancel'),
+            onClick: handleCloseExportConfirm,
+            variants: { type: 'secondary', scope: 'dialog' },
+          },
+          {
+            text: t('domains.reports.export_dialog_confirm'),
+            onClick: handleConfirmExport,
+            variants: { type: 'primary', scope: 'dialog' },
+          },
+        ]}
+        variants={{ scope: 'confirm' }}
+      />
     </Box>
   );
 }

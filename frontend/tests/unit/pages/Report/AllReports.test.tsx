@@ -486,6 +486,15 @@ describe('AllReports component', () => {
       });
     });
 
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    const confirmButton = screen.getByRole('button', {
+      name: 'domains.reports.export_dialog_confirm',
+    });
+    fireEvent.click(confirmButton);
+
     expect(mockExport).toHaveBeenCalledWith('report-1');
   });
 

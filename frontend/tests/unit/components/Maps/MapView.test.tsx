@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

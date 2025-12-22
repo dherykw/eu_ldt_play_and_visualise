@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import * as GeoJSON from 'geojson';
 import React, { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';

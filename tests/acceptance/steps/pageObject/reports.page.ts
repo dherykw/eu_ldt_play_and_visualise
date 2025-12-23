@@ -4,7 +4,7 @@
 * Authors:
 *   Piotr Gajownik
 */
-import {Locator, Page} from "@playwright/test";
+import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
 
 
@@ -60,7 +60,9 @@ export class ReportsPage extends CommonPage {
             await this.page.getByRole('option', {name: `${time} hours`, exact: true}).click()
             await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click({delay: 100});
         }
+    }
 
-
+    async verifyReportContainsTable(listName: string) {
+        await expect(this.page.getByTestId(`report-form-${listName}`)).toBeVisible();
     }
 }

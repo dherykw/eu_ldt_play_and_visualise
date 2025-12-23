@@ -59,3 +59,6 @@ When(/^I wait for (\d+) seconds$/, async ({page}, timeInSeconds: number) => {
 When(/^edit reports are unavailable$/, async ({page}) => {
     await blockEditing(page, /\/reports/)
 });
+Then(/^there are visible report (layers|plots)$/, async ({}, listsName: 'layers'|'plots') => {
+    await reportsPage.verifyReportContainsTable(listsName)
+});

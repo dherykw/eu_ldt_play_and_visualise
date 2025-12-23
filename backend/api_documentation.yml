@@ -4929,7 +4929,6 @@ paths:
               - description
               - scope
               - layers
-              - plots
               - frecuency
             properties:
               name:
@@ -5487,7 +5486,6 @@ paths:
               - description
               - scope
               - layers
-              - plots
               - frecuency
             properties:
               name:

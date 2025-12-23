@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -97,7 +98,7 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
   },
 }));
 
-const MAPS_HOME_TITLE = 'domains.maps.home';
+const MAPS_HOME_TITLE = 'sidebar.maps';
 const MAPS_CREATE_TITLE = 'domains.maps.create';
 
 const mockApiService: IApiService = {
@@ -209,7 +210,7 @@ describe('Maps component', () => {
 
   it('should render without crashing', () => {
     renderWithContext(<Maps />);
-    expect(screen.getByText(BREADCRUMBS.MAPS.label)).toBeInTheDocument();
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
     const createButtons = screen.getAllByRole('button', { name: MAPS_CREATE_TITLE });
     expect(createButtons.length).toStrictEqual(2);

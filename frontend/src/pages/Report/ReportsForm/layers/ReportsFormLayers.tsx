@@ -58,7 +58,7 @@ function ReportsFormLayers({
         <PVDataSelectLayers
           name="layers"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.layers`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.layers`) + ' *'}
           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.layers`)}
           DOMAIN="dataLayers"
           width="100%"

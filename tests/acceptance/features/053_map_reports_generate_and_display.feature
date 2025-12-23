@@ -12,11 +12,12 @@ Feature: [P&V-REP04] Generate a scheduled report
     And I open more "testMap2" in maps
     And I click "Reports" menu item
 
-  @TC12769 @only
+  @TC12769
   Scenario: P&V-REP05-FTC01 - The system successfully displays the report instance
     And I open more "test_gen_2" in table
     When I click "Details" menu item
     Then I can see "Report Details" header
+    And there are visible report details-table
     And there are visible report layers
     And there are visible report plots
 

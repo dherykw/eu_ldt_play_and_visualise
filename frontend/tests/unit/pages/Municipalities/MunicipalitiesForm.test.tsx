@@ -28,7 +28,6 @@ const mockApiService: IApiService = {
 };
 
 describe('MunicipalitiesForm Component', () => {
-  jest.setTimeout(10000);
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
   const mockOnChange = jest.fn();
@@ -48,7 +47,7 @@ describe('MunicipalitiesForm Component', () => {
       setTrigger: jest.fn(),
     });
     (useValidateUnique as jest.Mock).mockReturnValue({
-      validator: jest.fn().mockResolvedValue(true), // Always valid
+      validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
     });
   });
@@ -79,7 +78,6 @@ describe('MunicipalitiesForm Component', () => {
     expect(
       screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
@@ -89,9 +87,6 @@ describe('MunicipalitiesForm Component', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(`${TRANSLATION_PREFIX}.sections.associatedDataSources`),
     ).toBeInTheDocument();
   });
 
@@ -121,7 +116,6 @@ describe('MunicipalitiesForm Component', () => {
         maxLatitude: 0,
         maxLongitude: 0,
       },
-      dataSources: [],
     });
 
     const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
@@ -137,7 +131,6 @@ describe('MunicipalitiesForm Component', () => {
         maxLatitude: 0,
         maxLongitude: 0,
       },
-      dataSources: [],
     });
   });
 
@@ -309,14 +302,14 @@ describe('MunicipalitiesForm Component', () => {
     );
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
-    user.click(cancelButton);
+    await user.click(cancelButton);
 
     expect(mockOnCancel).not.toHaveBeenCalled();
 
     const discardButton = await within(baseElement).findByRole('button', {
       name: 'common.discard',
     });
-    user.click(discardButton);
+    await user.click(discardButton);
 
     await waitFor(() => {
       expect(mockOnCancel).toHaveBeenCalledTimes(1);
@@ -328,7 +321,6 @@ describe('MunicipalitiesForm Component', () => {
       name: 'Existing Municipality',
       region: 'Existing Region',
       geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
-      dataSources: [],
     };
     render(
       <ApiServiceContext.Provider value={mockApiService}>
@@ -350,7 +342,6 @@ describe('MunicipalitiesForm Component', () => {
       name: 'Existing Municipality',
       region: 'Existing Region',
       geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
-      dataSources: [],
     };
     render(
       <ApiServiceContext.Provider value={mockApiService}>
@@ -380,7 +371,6 @@ describe('MunicipalitiesForm Component', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['uuid1', 'uuid2'],
     };
     render(
       <ApiServiceContext.Provider value={mockApiService}>
@@ -427,7 +417,6 @@ describe('MunicipalitiesForm Component', () => {
               maxLatitude: 3,
               maxLongitude: 4,
             },
-            dataSources: [],
           }}
           onSubmit={mockOnSubmit}
           onCancel={mockOnCancel}
@@ -448,7 +437,6 @@ describe('MunicipalitiesForm Component', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: [],
     };
 
     rerender(
@@ -480,106 +468,6 @@ describe('MunicipalitiesForm Component', () => {
       expect(
         screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`),
       ).toHaveValue(40);
-    });
-  });
-
-  it('should handle dataSources field interaction and update form data', async () => {
-    const mockDataSources = [
-      { id: 'uuid1', name: 'Source 1' },
-      { id: 'uuid2', name: 'Source 2' },
-    ];
-    (useList as jest.Mock).mockReturnValue({
-      data: mockDataSources,
-      loading: false,
-      error: null,
-      getAll: jest.fn(),
-      setTrigger: jest.fn(),
-    });
-
-    render(
-      <ApiServiceContext.Provider value={mockApiService}>
-        <MunicipalitiesForm
-          onSubmit={mockOnSubmit}
-          onCancel={mockOnCancel}
-          isLoading={false}
-          onChange={mockOnChange}
-          formTitle="Create Municipality"
-        />
-      </ApiServiceContext.Provider>,
-    );
-
-    const dataSourcesInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataSources`);
-
-    // Click the input to open the dropdown
-    await user.click(dataSourcesInput);
-
-    // Select 'Source 1'
-    const option1 = await screen.findByRole('option', { name: 'Source 1' });
-    await user.click(option1);
-
-    await waitFor(() => {
-      expect(mockOnChange).toHaveBeenCalledWith(
-        expect.objectContaining({
-          dataSources: ['uuid1'],
-        }),
-      );
-    });
-
-    // Select 'Source 2'
-    const option2 = await screen.findByRole('option', { name: 'Source 2' });
-    await user.click(option2);
-
-    await waitFor(() => {
-      expect(mockOnChange).toHaveBeenCalledWith(
-        expect.objectContaining({
-          dataSources: ['uuid1', 'uuid2'],
-        }),
-      );
-    });
-
-    // Submit the form and verify dataSources are included
-    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
-    const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
-    );
-    const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
-    );
-    const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
-    );
-    const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
-    );
-
-    await user.type(nameInput, 'Test Municipality with Sources');
-    await user.type(regionInput, 'Test Region with Sources');
-    await user.type(minLatitudeInput, '1');
-    await user.type(maxLatitudeInput, '2');
-    await user.type(minLongitudeInput, '3');
-    await user.type(maxLongitudeInput, '4');
-
-    user.click(screen.getByRole('button', { name: 'common.save' }));
-
-    const dialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
-    const confirmSaveButton = within(dialog).getByRole('button', { name: 'common.save' });
-    user.click(confirmSaveButton);
-
-    await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: 'Test Municipality with Sources',
-          region: 'Test Region with Sources',
-          geographicalBoundary: {
-            minLatitude: 1,
-            minLongitude: 3,
-            maxLatitude: 2,
-            maxLongitude: 4,
-          },
-          dataSources: ['uuid1', 'uuid2'],
-        }),
-      );
     });
   });
 
@@ -617,7 +505,7 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '30');
     await user.type(maxLongitudeInput, '40');
 
-    user.click(screen.getByRole('button', { name: 'common.save' }));
+    await user.click(screen.getByRole('button', { name: 'common.save' }));
 
     expect(mockOnSubmit).not.toHaveBeenCalled();
 
@@ -628,7 +516,7 @@ describe('MunicipalitiesForm Component', () => {
     const confirmSaveButton = within(dialog).getByRole('button', {
       name: 'common.save',
     });
-    user.click(confirmSaveButton);
+    await user.click(confirmSaveButton);
 
     await waitFor(() => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
@@ -641,7 +529,6 @@ describe('MunicipalitiesForm Component', () => {
           maxLatitude: 20,
           maxLongitude: 40,
         },
-        dataSources: [],
       });
     });
   });

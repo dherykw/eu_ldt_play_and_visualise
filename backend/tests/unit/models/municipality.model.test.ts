@@ -10,15 +10,11 @@ import { Municipality } from '../../../src/models/municipality.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
-    static init() {}
-
-    static associate() {}
-
-    static belongsToMany() {}
-
-    static hasMany() {}
-
-    static belongsTo() {}
+    static readonly init = vi.fn();
+    static readonly associate = vi.fn();
+    static readonly belongsToMany = vi.fn();
+    static readonly hasMany = vi.fn();
+    static readonly belongsTo = vi.fn();
   }
   return {
     BaseModel: MockBaseModel,
@@ -105,7 +101,6 @@ describe('Municipality Model', () => {
   describe('associate', () => {
     it('should configure associations correctly', () => {
       const mockModels = {
-        DataSource: 'MockDataSourceModel',
         UserMunicipality: 'MockUserMunicipalityModel',
         DatalayerScope: 'MockDatalayerScopeModel',
         Map: 'MockMapModel',
@@ -113,13 +108,7 @@ describe('Municipality Model', () => {
 
       Municipality.associate(mockModels);
 
-      expect(belongsToManySpy).toHaveBeenCalledTimes(2);
-      expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.DataSource, {
-        through: 'municipality_datasource',
-        foreignKey: 'municipality_id',
-        otherKey: 'datasource_id',
-        timestamps: false,
-      });
+      expect(belongsToManySpy).toHaveBeenCalledTimes(1);
       expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Map, {
         through: 'municipality_map',
         foreignKey: 'municipality_id',

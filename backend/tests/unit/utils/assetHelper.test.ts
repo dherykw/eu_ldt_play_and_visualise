@@ -124,7 +124,7 @@ describe('assetHelper', () => {
       ];
 
       vi.mocked(getAssetByDataId).mockImplementation(async (id: string) => {
-        const mockAssets = {
+        const mockAssets: Record<string, { dataValues: { id: string } }> = {
           'datasource-123': { dataValues: { id: 'asset-ds' } },
           source1: { dataValues: { id: 'asset-s1' } },
           source2: { dataValues: { id: 'asset-s2' } },

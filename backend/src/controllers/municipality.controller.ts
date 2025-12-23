@@ -23,11 +23,7 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
-import { Roles } from '../types/roles.enum.js';
-import {
-  toMunicipalityResponse,
-  toMunicipalityTechnicianResponse,
-} from '../utils/municipalities.mapper.js';
+import { toMunicipalityResponse } from '../utils/municipalities.mapper.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
@@ -46,14 +42,7 @@ function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
     maxLatitude > minLatitude &&
     maxLongitude > minLongitude;
 
-  const dataSourcesAreValid =
-    body.dataSources === undefined ||
-    (Array.isArray(body.dataSources) &&
-      body.dataSources.every(
-        (id) => typeof id === 'string' && id.trim().length > 0
-      ));
-
-  return geographicalFieldsAreValid && dataSourcesAreValid;
+  return geographicalFieldsAreValid;
 }
 
 export const insertMunicipality = async (
@@ -108,21 +97,9 @@ export const getAllMunicipalities = async (
 
     const municipalities = await listMunicipalities(filters);
 
-    const { roles } = await authProvider.getUserInfo(
-      request.cookies.access_token
+    const response = municipalities.map((municipality) =>
+      toMunicipalityResponse(municipality)
     );
-
-    let response;
-
-    if (roles.includes(Roles.TECHNICIAN)) {
-      response = municipalities.map((municipality) =>
-        toMunicipalityTechnicianResponse(municipality)
-      );
-    } else {
-      response = municipalities.map((municipality) =>
-        toMunicipalityResponse(municipality)
-      );
-    }
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
@@ -156,17 +133,7 @@ export const getMunicipalityById = async (
       });
     }
 
-    const { roles } = await authProvider.getUserInfo(
-      request.cookies.access_token
-    );
-
-    let response;
-
-    if (roles.includes(Roles.TECHNICIAN)) {
-      response = toMunicipalityTechnicianResponse(municipality);
-    } else {
-      response = toMunicipalityResponse(municipality);
-    }
+    const response = toMunicipalityResponse(municipality);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

@@ -73,7 +73,6 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['Source1', 'Source2'],
     };
 
     const reply = {
@@ -90,7 +89,6 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     };
 
@@ -149,7 +147,6 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: ['Source1', 'Source2'],
     };
 
     const reply = {
@@ -189,12 +186,6 @@ describe('municipalityController', () => {
           minLongitude: 20,
           maxLatitude: 30,
           maxLongitude: 40,
-          DataSources: [
-            {
-              id: 'Source1',
-              name: 'Prueba1',
-            },
-          ],
         },
       },
       {
@@ -206,16 +197,6 @@ describe('municipalityController', () => {
           minLongitude: 21,
           maxLatitude: 31,
           maxLongitude: 41,
-          DataSources: [
-            {
-              id: 'Source3',
-              name: 'Prueba3',
-            },
-            {
-              id: 'Source2',
-              name: 'Prueba2',
-            },
-          ],
         },
       },
     ];
@@ -249,9 +230,6 @@ describe('municipalityController', () => {
         maxLatitude: m.dataValues.maxLatitude,
         maxLongitude: m.dataValues.maxLongitude,
       },
-      dataSources: m.dataValues.DataSources.map((ds: any) =>
-        typeof ds === 'string' ? { id: ds } : { id: ds.id, name: ds.name }
-      ),
     }));
 
     expect(reply.status).toHaveBeenCalledWith(200);
@@ -305,16 +283,6 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: [
-          {
-            id: 'Source1',
-            name: 'Prueba1',
-          },
-          {
-            id: 'Source2',
-            name: 'Prueba2',
-          },
-        ],
       },
     };
 
@@ -348,16 +316,6 @@ describe('municipalityController', () => {
         maxLatitude: mockMunicipality.dataValues.maxLatitude,
         maxLongitude: mockMunicipality.dataValues.maxLongitude,
       },
-      dataSources: [
-        {
-          id: 'Source1',
-          name: 'Prueba1',
-        },
-        {
-          id: 'Source2',
-          name: 'Prueba2',
-        },
-      ],
     });
   });
 
@@ -538,7 +496,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
       cookies: {
         access_token: fakeToken,
@@ -559,7 +516,6 @@ describe('municipalityController', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: [{ id: 'Source1' }, { id: 'Source2' }],
       },
     });
 
@@ -586,7 +542,6 @@ describe('municipalityController', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: [{ id: 'Source1' }, { id: 'Source2' }],
     });
   });
 
@@ -602,7 +557,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
     } as any;
 
@@ -631,7 +585,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
     } as any;
 
@@ -661,7 +614,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
       cookies: {
         access_token: fakeToken,
@@ -704,7 +656,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
       cookies: {
         access_token: fakeToken,
@@ -747,7 +698,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: ['Source1', 'Source2'],
       },
       cookies: {
         access_token: fakeToken,
@@ -801,7 +751,6 @@ describe('getMunicipalityByName', () => {
         minLongitude: 20,
         maxLatitude: 30,
         maxLongitude: 40,
-        DataSources: ['Source1', 'Source2'],
       },
     };
 

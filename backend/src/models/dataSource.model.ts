@@ -15,13 +15,11 @@ const { DataTypes } = SequelizePkg;
 interface DataSourceAttributes {
   id: string;
   name: string;
-  Municipalities?: any[];
   DataLayers?: any[];
 }
 
 interface DataSourceCreationAttributes
   extends Optional<DataSourceAttributes, 'id'> {
-  Municipalities?: any[];
   DataLayers?: any[];
 }
 
@@ -53,12 +51,6 @@ export class DataSource extends BaseModel<
   }
 
   static associate(models: any) {
-    DataSource.belongsToMany(models.Municipality, {
-      through: 'municipality_datasource',
-      foreignKey: 'datasource_id',
-      otherKey: 'municipality_id',
-      timestamps: false,
-    });
     DataSource.hasMany(models.DataLayer, {
       foreignKey: 'datasource_id',
       sourceKey: 'id',

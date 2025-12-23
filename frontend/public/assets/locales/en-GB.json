@@ -184,7 +184,7 @@
       "saveToGenerateUrl": "The URL to trigger real-time updates will be generated after saving the record"
     },
     "maps": {
-      "home": "Map Management",
+      "home": "Map List",
       "create": "New Map",
       "create_success": "A new map has been added",
       "edit": "Edit map",
@@ -335,7 +335,7 @@
       }
     },
     "reports": {
-      "home": "Map Reports",
+      "home": "Reports of Map",
       "all_reports": "Reports",
       "instances_of": "Instances of",
       "instance_history": "Instance History",

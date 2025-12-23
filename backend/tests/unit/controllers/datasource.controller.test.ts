@@ -93,7 +93,6 @@ describe('datasource.controller', () => {
           clientSecret: 'secret123',
           authServer: 'https://auth.example.com',
         },
-        municipalities: ['mun1', 'mun2'],
         dataLayers: ['layer1'],
       };
       const mockResponse = {
@@ -101,7 +100,6 @@ describe('datasource.controller', () => {
         name: 'TestSource',
         sourceConfiguration: mockBody.sourceConfiguration,
         securityConfiguration: mockBody.securityConfiguration,
-        municipalities: mockBody.municipalities,
         dataLayers: mockBody.dataLayers,
       };
       const mockRequest: FastifyRequest<{ Body: DataSourceBody }> = {
@@ -272,7 +270,6 @@ describe('datasource.controller', () => {
             clientSecret: 'secret123',
             authServer: 'https://auth.example.com',
           },
-          municipalities: ['mun1'],
           dataLayers: ['layer1'],
         },
       ];
@@ -507,7 +504,7 @@ describe('datasource.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Cannot delete data source',
         details:
-          'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+          'Data source has associated data layers. Please remove all associations before deleting.',
       });
     });
 
@@ -632,7 +629,6 @@ describe('datasource.controller', () => {
           clientSecret: 'newSecret123',
           authServer: 'https://newauth.example.com',
         },
-        municipalities: ['mun1', 'mun2'],
         dataLayers: ['layer1'],
       };
       const mockResponse = {
@@ -640,7 +636,6 @@ describe('datasource.controller', () => {
         name: 'UpdatedSource',
         sourceConfiguration: mockBody.sourceConfiguration,
         securityConfiguration: mockBody.securityConfiguration,
-        municipalities: mockBody.municipalities,
         dataLayers: mockBody.dataLayers,
       };
       const mockRequest: FastifyRequest<{

@@ -26,21 +26,6 @@ export const municipalityItemSchema = {
         maxLongitude: { type: 'number' },
       },
     },
-    dataSources: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: {
-            type: 'string',
-            format: 'uuid',
-          },
-          name: {
-            type: 'string',
-          },
-        },
-      },
-    },
   },
 };
 
@@ -79,16 +64,8 @@ const municipalityBodySchema = {
         },
       },
     },
-    dataSources: {
-      type: 'array',
-      items: {
-        type: 'string',
-        format: 'uuid',
-      },
-      description: 'List of datasources IDs',
-    },
   },
-  required: ['name', 'region', 'geographicalBoundary', 'dataSources'],
+  required: ['name', 'region', 'geographicalBoundary'],
 };
 
 const municipalityParamsSchema = {

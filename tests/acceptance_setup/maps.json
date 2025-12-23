@@ -1,0 +1,37 @@
+[
+  {
+    "name": "testMap",
+    "description": "test",
+    "scope": "PUBLIC",
+    "style_url": "BaseLayer",
+    "layers": [
+      {
+        "id": "Pinkie",
+        "configuration": {
+          "key": "Pinkie",
+          "name": "Pinkie",
+          "type": "circle",
+          "unit": "M",
+          "color": "#000000ff",
+          "height": "0",
+          "opacity": "100",
+          "beforeKey": null,
+          "visibility": "true",
+          "interactive": "false"
+        }
+      }
+    ],
+    "plots":[
+      {
+        "id": "b1a173a8-f88e-47de-87de-4e9674a2f757",
+        "configuration": {
+          "key": "plot-b1a173a8-f88e-47de-87de-4e9674a2f757",
+          "name": "Duplicated_Plot",
+          "visibility": true,
+          "dataLayerId": "AT_Test_plots_edit"
+        }
+      }
+    ],
+    "municipalities": []
+  }
+]

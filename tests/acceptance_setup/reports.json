@@ -1,0 +1,72 @@
+[
+  {
+    "map": "testMap2",
+    "name": "test_gen_2",
+    "description": "report description",
+    "scope": "PUBLIC",
+    "layers": [
+      "Pinkie"
+    ],
+    "plotLayer": "AT_Test_plots_edit",
+    "plots": [
+      "Duplicated_Plot"
+    ],
+    "frecuency": "test"
+  },
+  {
+    "map": "testMap3",
+    "name": "test_gen_3",
+    "description": "report description",
+    "scope": "PUBLIC",
+    "layers": [
+      "Pinkie"
+    ],
+    "plotLayer": "AT_Test_plots_edit",
+    "plots": [
+      "Duplicated_Plot"
+    ],
+    "frecuency": "test"
+  },
+  {
+    "map": "testMap4",
+    "name": "test_gen_04",
+    "description": "report description",
+    "scope": "PUBLIC",
+    "layers": [
+      "Pinkie"
+    ],
+    "plotLayer": "AT_Test_plots_edit",
+    "plots": [
+      "Duplicated_Plot"
+    ],
+    "frecuency": "test"
+  },
+  {
+    "map": "testMap4",
+    "name": "test_gen_14",
+    "description": "report description",
+    "scope": "PUBLIC",
+    "layers": [
+      "Pinkie"
+    ],
+    "plotLayer": "AT_Test_plots_edit",
+    "plots": [
+      "Duplicated_Plot"
+    ],
+    "frecuency": "test"
+  },
+  {
+    "map": "testMap4",
+    "name": "test_gen_24",
+    "description": "report description",
+    "scope": "PUBLIC",
+    "layers": [
+      "Pinkie"
+    ],
+    "plotLayer": "AT_Test_plots_edit",
+    "plots": [
+      "Duplicated_Plot"
+    ],
+    "frecuency": "test"
+  }
+]

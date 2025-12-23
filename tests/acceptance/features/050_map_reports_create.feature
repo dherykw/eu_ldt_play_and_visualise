@@ -2,14 +2,14 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12800 @TP12800 @mode:serial @technician
+@TP12611 @TS12621 @mode:serial @technician
 Feature: [P&V-REP01] Create and configure a new report for a map
 
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
 
-    @precondition
+  @precondition
   Scenario: Precondition - Create a map for reports
     When I click "New map" button
     And a form to add a new map visualisation is displayed

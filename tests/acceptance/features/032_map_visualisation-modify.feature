@@ -9,22 +9,9 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     Given I am logged in as technician
     And I navigate to "Maps"
 
-  @precondition
-  Scenario: Create Map for edition
-    When I click "New map" button
-    And a form to add a new map visualisation is displayed
-    When I fill maps visualisation form with:
-      | Name       | Description | Scope Type | Map Style Information | Municipalities       |
-      | FTC01-edit | test        | Private    | Liberty_layer         | MUN_Populated_places |
-    And I wait for zoom to not change
-    And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
-    Then I should see success message
-
   @TC12730
   Scenario: P&V-MAP02-FTC04 - The system does not modify a map when the modification is cancelled
-    And I open more "FTC01-edit" in maps
+    And I open more "testMap0" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description     |
@@ -37,7 +24,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12727
   Scenario: P&V-MAP02-FTC03 - The system displays an error when the map hasn’t been saved
-    And I open more "FTC01-edit" in maps
+    And I open more "testMap0" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description     |
@@ -48,7 +35,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12725
   Scenario: P&V-MAP02-FTC02 - The system displays an error when the base layer isn’t compatible
-    And I open more "FTC01-edit" in maps
+    And I open more "testMap0" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description | Scope Type | Map Style Information |
@@ -59,7 +46,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12724
   Scenario: P&V-MAP02-FTC01 - The system successfully updates a map
-    And I open more "FTC01-edit" in maps
+    And I open more "testMap0" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
       | Name    | Description    | Scope Type | Map Style Information |

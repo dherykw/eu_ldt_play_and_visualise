@@ -162,7 +162,7 @@ function ReportsFormFrequency({
         <PVTimePicker
           name="frecuency.time"
           control={control}
-          label={t(`${TRANSLATION_PREFIX}.fields.time`)}
+          label={t(`${TRANSLATION_PREFIX}.fields.time`) + ' *'}
           rules={timePickerRules}
           trigger={trigger}
           disabled={isReadOnly}
@@ -178,7 +178,7 @@ function ReportsFormFrequency({
           <PVDatePicker
             name="frecuency.startDate"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
+            label={t(`${TRANSLATION_PREFIX}.fields.startDate`) + ' *'}
             rules={startDateRules}
             minDate={dayjs()}
             trigger={trigger}
@@ -189,7 +189,11 @@ function ReportsFormFrequency({
           <PVDatePicker
             name="frecuency.endDate"
             control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.endDate`)}
+            label={
+              endDateRequired
+                ? t(`${TRANSLATION_PREFIX}.fields.endDate`) + ' *'
+                : t(`${TRANSLATION_PREFIX}.fields.endDate`)
+            }
             rules={getEndDateRules(endDateRequired)}
             minDate={endDateMinDate}
             trigger={trigger}
@@ -270,7 +274,7 @@ function ReportsFormFrequency({
                 <PVDatePicker
                   name="frecuency.startDate"
                   control={control}
-                  label={t(`${TRANSLATION_PREFIX}.fields.startDate`)}
+                  label={t(`${TRANSLATION_PREFIX}.fields.startDate`) + ' *'}
                   rules={{ required: t('common.required_field') }}
                   minDate={dayjs()}
                   trigger={trigger}
@@ -281,7 +285,7 @@ function ReportsFormFrequency({
                 <PVTimePicker
                   name="frecuency.time"
                   control={control}
-                  label={t(`${TRANSLATION_PREFIX}.fields.time`)}
+                  label={t(`${TRANSLATION_PREFIX}.fields.time`) + ' *'}
                   rules={timePickerRules}
                   trigger={trigger}
                   disabled={isReadOnly}
@@ -295,7 +299,7 @@ function ReportsFormFrequency({
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
                   <InputLabel id="days-label-weekly">
-                    {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
+                    {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>
                   <Controller
                     name="frecuency.daysOfWeek"
@@ -348,7 +352,8 @@ function ReportsFormFrequency({
                   <PVTextField
                     name="frecuency.monthDay"
                     control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.dayOfMonth`)}
+                    label={t(`${TRANSLATION_PREFIX}.fields.dayOfMonth`) + ' *'}
+                    placeholder={t(`${TRANSLATION_PREFIX}.fields.dayOfMonth`)}
                     type="number"
                     rules={{
                       required: t('common.required_field'),
@@ -418,7 +423,7 @@ function ReportsFormFrequency({
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
                   <InputLabel id="days-label">
-                    {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
+                    {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>
                   <Controller
                     name="frecuency.daysOfWeek"

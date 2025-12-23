@@ -139,7 +139,7 @@ describe('ReportsFormLayers', () => {
     );
     const selectComponent = screen.getByTestId('mock-pv-data-select-layers-layers');
     expect(selectComponent).toBeInTheDocument();
-    expect(screen.getByText('domains.reports.fields.layers')).toBeInTheDocument();
+    expect(screen.getByText('domains.reports.fields.layers *')).toBeInTheDocument();
   });
 
   it('calls onSelectionChange when a layer is selected', () => {

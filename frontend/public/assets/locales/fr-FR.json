@@ -629,6 +629,8 @@
     "to": "À",
     "from_date": "Date de début",
     "to_date": "Date de fin",
+    "creation_date": "Date de création",
+    "date_range_invalid": "La date de début doit être antérieure à la date de fin",
     "reset": "Réinitialiser",
     "apply": "Appliquer"
   },

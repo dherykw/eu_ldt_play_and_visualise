@@ -4,20 +4,19 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Box, IconButton, Paper } from '@mui/material';
+import { Box, IconButton, Paper, Typography } from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
+import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
+import CloseIcon from '@mui/icons-material/Close';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dayjs } from 'dayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import FilterContainer from '../../components/Filters/FilterContainer';
 import InstancesSearchField from './InstancesSearchField';
 import PVButton from '../../components/PVButton/PVButton';
+import InstancesDatePickerField from './components/InstancesDatePickerField';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
 import { parseDateSearch } from '../../utils/parseDateSearch';
-import 'dayjs/locale/es';
 
 interface InstancesFilterProps {
   readonly onFiltersChange: (filters: IFilter[]) => void;
@@ -26,6 +25,11 @@ interface InstancesFilterProps {
   readonly onDateRangeChange: (fromDate: Dayjs | null, toDate: Dayjs | null) => void;
   readonly onCloseDateFilters: () => void;
   readonly onToggleDateFilters: () => void;
+}
+
+interface AppliedDateFilter {
+  fromDate: Dayjs;
+  toDate: Dayjs;
 }
 
 function InstancesFilter({
@@ -42,6 +46,7 @@ function InstancesFilter({
   const [fromDateError, setFromDateError] = useState<string>('');
   const [toDateError, setToDateError] = useState<string>('');
   const [searchText, setSearchText] = useState<string>('');
+  const [appliedDateFilter, setAppliedDateFilter] = useState<AppliedDateFilter | null>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -70,16 +75,19 @@ function InstancesFilter({
           return;
         }
 
+        if (appliedDateFilter) {
+          setAppliedDateFilter(null);
+          setFromDate(null);
+          setToDate(null);
+          setFromDateError('');
+          setToDateError('');
+          onDateRangeChange(null, null);
+          onCloseDateFilters();
+        }
+
         const parseResult = parseDateSearch(value);
 
         if (parseResult.type === 'valid') {
-          const shouldResetDates = fromDate || toDate;
-          if (shouldResetDates) {
-            setFromDate(null);
-            setToDate(null);
-            onDateRangeChange(null, null);
-          }
-
           const { startOfDay, endOfDay } = parseResult.dateRange;
           newFilters.push(
             { field: 'created_at', op: IFilterOperator.GTE, value: startOfDay },
@@ -98,7 +106,7 @@ function InstancesFilter({
         }
       }, 300);
     },
-    [currentFilters, onFiltersChange, fromDate, toDate, onDateRangeChange],
+    [currentFilters, onFiltersChange, appliedDateFilter, onDateRangeChange, onCloseDateFilters],
   );
 
   const handleRemoveAllFilters = useCallback((): void => {
@@ -117,6 +125,7 @@ function InstancesFilter({
     setToDate(null);
     setFromDateError('');
     setToDateError('');
+    setAppliedDateFilter(null);
     onDateRangeChange(null, null);
   }, [onDateRangeChange]);
 
@@ -128,15 +137,30 @@ function InstancesFilter({
     setToDateError(hasToDate ? '' : t('common.required_field'));
 
     const isValid = hasFromDate && hasToDate;
+    const hasDateRangeError = isValid && fromDate.isAfter(toDate);
+
+    if (hasDateRangeError) {
+      setFromDateError(t('common.date_range_invalid'));
+      return;
+    }
 
     if (isValid) {
       if (searchText) {
         setSearchText('');
         onFiltersChange([]);
       }
+      setAppliedDateFilter({ fromDate, toDate });
       onDateRangeChange(fromDate, toDate);
+      onCloseDateFilters();
     }
-  }, [fromDate, toDate, onDateRangeChange, t, searchText, onFiltersChange]);
+  }, [fromDate, toDate, onDateRangeChange, t, searchText, onFiltersChange, onCloseDateFilters]);
+
+  const handleRemoveDateFilter = useCallback(() => {
+    setAppliedDateFilter(null);
+    setFromDate(null);
+    setToDate(null);
+    onDateRangeChange(null, null);
+  }, [onDateRangeChange]);
 
   return (
     <Box
@@ -154,6 +178,56 @@ function InstancesFilter({
           onFilterIconClick={onToggleDateFilters}
         />
       </FilterContainer>
+
+      {appliedDateFilter && (
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            backgroundColor: '#FBE186',
+            borderRadius: '8px',
+            padding: '6px 8px',
+            marginTop: '12px',
+            height: '32px',
+          }}
+          data-testid="applied-date-filter-box"
+        >
+          <CheckOutlinedIcon sx={{ fontSize: '20px', color: '#000' }} />
+          <Typography
+            component="span"
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              color: '#000',
+            }}
+          >
+            {t('common.creation_date')}:
+          </Typography>
+          <Typography
+            component="span"
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+              color: '#000',
+            }}
+          >
+            {appliedDateFilter.fromDate.format('DD/MM/YYYY')} -{' '}
+            {appliedDateFilter.toDate.format('DD/MM/YYYY')}
+          </Typography>
+          <IconButton
+            size="small"
+            onClick={handleRemoveDateFilter}
+            sx={{
+              padding: '4px',
+              marginLeft: '4px',
+            }}
+            data-testid="remove-date-filter-button"
+          >
+            <CloseIcon sx={{ fontSize: '18px', color: '#000' }} />
+          </IconButton>
+        </Box>
+      )}
 
       {showDateFilters && (
         <Paper
@@ -196,47 +270,37 @@ function InstancesFilter({
               width: '652px',
             }}
           >
-            <Box sx={{ width: '318px' }}>
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
-                <DatePicker
-                  label={t('common.from_date')}
-                  value={fromDate}
-                  onChange={(newValue: Dayjs | null) => {
-                    setFromDate(newValue);
-                    if (newValue) setFromDateError('');
-                  }}
-                  slotProps={{
-                    textField: {
-                      sx: { height: '48px', width: '100%' },
-                      error: !!fromDateError,
-                      helperText: fromDateError,
-                      required: true,
-                    },
-                  }}
-                />
-              </LocalizationProvider>
-            </Box>
-            <Box sx={{ width: '318px' }}>
-              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
-                <DatePicker
-                  label={t('common.to_date')}
-                  value={toDate}
-                  onChange={(newValue: Dayjs | null) => {
-                    setToDate(newValue);
-                    if (newValue) setToDateError('');
-                  }}
-                  minDate={fromDate || undefined}
-                  slotProps={{
-                    textField: {
-                      sx: { height: '48px', width: '100%' },
-                      error: !!toDateError,
-                      helperText: toDateError,
-                      required: true,
-                    },
-                  }}
-                />
-              </LocalizationProvider>
-            </Box>
+            <InstancesDatePickerField
+              label={t('common.from_date')}
+              value={fromDate}
+              onChange={(newValue: Dayjs | null) => {
+                setFromDate(newValue);
+                if (newValue) {
+                  setFromDateError('');
+                  if (toDate && newValue.isAfter(toDate)) {
+                    setFromDateError(t('common.date_range_invalid'));
+                  }
+                }
+              }}
+              error={fromDateError}
+            />
+            <InstancesDatePickerField
+              label={t('common.to_date')}
+              value={toDate}
+              onChange={(newValue: Dayjs | null) => {
+                setToDate(newValue);
+                if (newValue) {
+                  setToDateError('');
+                  if (fromDate && fromDate.isAfter(newValue)) {
+                    setFromDateError(t('common.date_range_invalid'));
+                  } else {
+                    setFromDateError('');
+                  }
+                }
+              }}
+              error={toDateError}
+              minDate={fromDate || undefined}
+            />
           </Box>
 
           <Box

@@ -630,6 +630,8 @@
     "to": "Hasta",
     "from_date": "Fecha desde",
     "to_date": "Fecha hasta",
+    "creation_date": "Fecha de creación",
+    "date_range_invalid": "La fecha desde debe ser anterior a la fecha hasta",
     "reset": "Restablecer",
     "apply": "Aplicar"
   },

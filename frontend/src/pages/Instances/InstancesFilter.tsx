@@ -277,7 +277,7 @@ function InstancesFilter({
                 setFromDate(newValue);
                 if (newValue) {
                   setFromDateError('');
-                  if (toDate && newValue.isAfter(toDate)) {
+                  if (toDate?.isBefore(newValue)) {
                     setFromDateError(t('common.date_range_invalid'));
                   }
                 }
@@ -291,7 +291,7 @@ function InstancesFilter({
                 setToDate(newValue);
                 if (newValue) {
                   setToDateError('');
-                  if (fromDate && fromDate.isAfter(newValue)) {
+                  if (fromDate?.isAfter(newValue)) {
                     setFromDateError(t('common.date_range_invalid'));
                   } else {
                     setFromDateError('');

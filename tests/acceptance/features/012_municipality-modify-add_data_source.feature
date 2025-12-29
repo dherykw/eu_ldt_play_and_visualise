@@ -2,15 +2,17 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12636 @TP12512 @mode:serial
+@TS12636 @TP12512 @mode:serial @skip
 Feature: [P&V-MUN04] Add a data source to a municipality (ID: 12636)
+  Municipality does not have data source any more
 
   Background:
     Given I am logged in as admin
     And I navigate to "Municipalities"
 
-  @TC12637
+  @TC12637 @skip
   Scenario: P&V-MUN04-FTC01 - The system successfully added the data source to a municipality
+    OUT of date
     And I filter data with "MUN_data"
     And I open more "MUN_data" municipality
     And I click "Edit" menu item

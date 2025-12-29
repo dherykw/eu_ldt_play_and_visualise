@@ -37,7 +37,7 @@ export class ReportsPage extends CommonPage {
     }
 
     async addPlotOrLayer(dataType: string, data: any[]) {
-        if (data.length === 0) return;
+        if (data.length === 0 || data[0].Name === '') return;
         await this.page.getByRole('combobox', {name: dataType}).click()
         for (const row of data) {
             if (row.Name !== '') await this.page.getByRole('option', {name: row.Name}).click();

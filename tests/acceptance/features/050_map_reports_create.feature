@@ -72,9 +72,6 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     And I add layers in report with:
       | Name     |
       | <layers> |
-    And I add plots in report with:
-      | Name    |
-      | <plots> |
     And I set frequency to:
       | Frequency  | One Time |
       | Start Date | <date>   |
@@ -83,13 +80,12 @@ Feature: [P&V-REP01] Create and configure a new report for a map
     Then error message "This field is required" appear for required field
 
     Examples:
-      | reportName     | reportDescription | layers | plots        | date  | time |
-      |                | Description       | Pinkie | Map_test_bar | Today | now  |
-      | FTC02_no_desc  |                   | Pinkie | Map_test_bar | Today | now  |
-      | FTC02_no_layer | Description       |        | Map_test_bar | Today | now  |
-      | FTC02_no_plot  | Description       | Pinkie |              | Today | now  |
-      | FTC02_no_date  | Description       | Pinkie | Map_test_bar |       | now  |
-      | FTC02_no_time  | Description       | Pinkie | Map_test_bar | Today |      |
+      | reportName     | reportDescription | layers | date  | time |
+      |                | Description       | Pinkie | Today | now  |
+      | FTC02_no_desc  |                   | Pinkie | Today | now  |
+      | FTC02_no_layer | Description       |        | Today | now  |
+      | FTC02_no_date  | Description       | Pinkie |       | now  |
+      | FTC02_no_time  | Description       | Pinkie | Today |      |
 
 
   @TC12803

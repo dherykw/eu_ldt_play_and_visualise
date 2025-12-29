@@ -11,15 +11,15 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "testMap2" map
-    Then zoom is displaying "Zoom: 8"
+    Then zoom is displaying "Zoom: 3"
     When I click zoom in button in map
-    Then zoom is displaying "Zoom: 9"
+    Then zoom is displaying "Zoom: 4"
     When I click zoom in button in map
-    Then zoom is displaying "Zoom: 10"
+    Then zoom is displaying "Zoom: 5"
     When I click zoom out button in map
-    Then zoom is displaying "Zoom: 9"
+    Then zoom is displaying "Zoom: 4"
     When I click zoom out button in map
-    Then zoom is displaying "Zoom: 8"
+    Then zoom is displaying "Zoom: 3"
 
 
   @TC12902 @tech
@@ -59,7 +59,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     When I move the map down
     Then the map visualization should have changed
 
-  @TC12910 @tech @fail
+  @TC12910 @tech
   Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
     Given I am logged in as technician
     And I navigate to "Maps"

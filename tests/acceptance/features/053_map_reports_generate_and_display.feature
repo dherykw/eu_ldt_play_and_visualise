@@ -21,7 +21,7 @@ Feature: [P&V-REP04] Generate a scheduled report
     And there are visible report layers
     And there are visible report plots
 
-@TC12769
+
   Scenario: P&V-REP05-FTC01 - The system successfully displays the report instance history
     And I open more "test_gen_2" in table
     When I click "Instance History" menu item

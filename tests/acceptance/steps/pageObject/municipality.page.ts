@@ -48,12 +48,6 @@ export class MunicipalityPage extends CommonPage {
             .fill(name);
         await this.page.getByRole("textbox", {name: UI.REGION_LABEL})
             .fill("AT_test");
-        // if (!isEditing) {
-        //     await this.page.getByRole("combobox", {name: UI.DATA_SOURCES_LABEL})
-        //         .fill(dataSourceName);
-        //     await this.page.getByRole("option", {name: dataSourceName, exact: true})
-        //         .click();
-        // }
         await this.spinButtonLocator(UI.MAX_LATITUDE_LABEL)
             .fill("1");
         await this.spinButtonLocator(UI.MAX_LONGITUDE_LABEL)

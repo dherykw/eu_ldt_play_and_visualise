@@ -17,7 +17,7 @@ import {dirname} from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const exportPath = __dirname + '/../downloads/'
+export const exportPath = __dirname + '/../downloads/'
 
 let exportPage: ExportPage;
 
@@ -49,7 +49,7 @@ When(/^I export "([^"]*)" (Map|Plot)$/, async ({page, $tags}, formatRadioButton:
         await download.saveAs(exportPath + filename);
     }
 });
-Then(/^I should get (map|plot) downloaded in "([^"]*)" format$/, async ({},type:string, format: string) => {
+Then(/^I should get (map|plot|report) downloaded in "([^"]*)" format$/, async ({},type:string, format: string) => {
     let filename = `${type.toLowerCase()}.${format}`
     if (format === 'GeoJSON') {
         filename = 'GeoJSON.json'

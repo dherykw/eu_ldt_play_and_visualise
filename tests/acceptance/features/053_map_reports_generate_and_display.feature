@@ -30,3 +30,10 @@ Feature: [P&V-REP04] Generate a scheduled report
       | Map Associated | Creation Date |  |
     And I can see table with 1 row
 
+  Scenario: P&V-REP05-FTC0X - The system successfully download the report from instance history
+    And I open more "test_gen_2" in table
+    When I click "Instance History" menu item
+    Then I can see "Instances of test_gen_2" header
+    When I click download instance from row 1
+    Then I should get map downloaded in "pdf" format
+

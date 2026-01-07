@@ -58,6 +58,7 @@ async function sendData(dataObject: any, endpoint: string, tokens: any) {
             console.error('Response data:', error.response.data);
         } else if (error.request) {
             console.error('No response received:', error.code);
+            console.error('Errors:', error.errors);
         }
         throw error;
     }

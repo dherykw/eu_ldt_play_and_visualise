@@ -45,7 +45,6 @@ async function sendData(dataObject: any, endpoint: string, tokens: any) {
         "Cookie": "access_token=" + tokens.access_token
     };
     try {
-        console.log(`Sending POST to: ${apiUrl + endpoint}`);
         return await axios.post(
             apiUrl + endpoint,
             dataObject
@@ -132,9 +131,6 @@ export async function createData(dataName: string, tokens: any, repeat = 1) {
 
 export default async function globalSetup() {
     const tokens = await getToken()
-    console.log('access_token');
-    console.log(tokens.access_token);
-    console.log('--------------');
     await createData('dataSources', tokens);
     await createData('municipalities', tokens);
     await createData('dataLayers', tokens);

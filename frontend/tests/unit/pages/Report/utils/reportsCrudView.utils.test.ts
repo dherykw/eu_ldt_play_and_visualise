@@ -8,7 +8,7 @@ import {
   getReportsCrudViewHandlers,
   getReportsCrudViewText,
   shouldHidePageTitle,
-} from '../../../../../src/pages/Report/utils/reportsCrudView.utils';
+} from '../../../../../src/pages/Report/utils/reportsCrudView.utils.tsx';
 import { ReportsModel } from '../../../../../src/models/reports.model';
 
 jest.mock('react-i18next', () => ({
@@ -118,10 +118,12 @@ describe('reportsCrudView.utils', () => {
       expect(result.deleteTitle).toBe('domains.reports.delete_title');
     });
 
-    it('should use t function for deleteBody', () => {
+    it('should render deleteBody as ReactNode with two lines', () => {
       const result = getReportsCrudViewText('domains.reports', mockT as never);
 
-      expect(result.deleteBody).toBe('domains.reports.delete_body');
+      expect(result.deleteBody).toBeDefined();
+      expect(typeof result.deleteBody).toBe('object');
+      expect(result.deleteBody).toHaveProperty('$$typeof');
     });
 
     it('should work with different domainKey formats', () => {

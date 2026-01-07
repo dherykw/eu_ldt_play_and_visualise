@@ -450,7 +450,16 @@ describe('AllReports component', () => {
       fireEvent.click(deleteMenuItem);
     });
 
-    expect(mockHandlers.onRemove).toHaveBeenCalledWith(testReports[0]);
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    });
+
+    const confirmButton = screen.getByRole('button', { name: /delete.buttons.confirm/i });
+    fireEvent.click(confirmButton);
+
+    await waitFor(() => {
+      expect(mockHandlers.onConfirmRemove).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should handle export action in view mode', async () => {

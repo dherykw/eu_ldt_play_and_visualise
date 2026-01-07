@@ -22,7 +22,10 @@ import ReportsPageHeader from './components/ReportsPageHeader';
 import useReportsCrud from './hooks/useReportsCrud';
 import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import DataList from './ReportsList';
-import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
+import {
+  getReportsCrudViewHandlers,
+  getReportsCrudViewText,
+} from './utils/reportsCrudView.utils.tsx';
 import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
@@ -173,6 +176,7 @@ const Reports = function ReportsComponent(): ReactElement {
           actions={{
             onEdit: handlers.onSwitchToEdit,
             onDelete: () => handlers.onRemove(state.current!),
+            onConfirmDelete: handlers.onConfirmRemove,
             onExport: () => void handlers.onExport(state.current!.id),
           }}
           t={t}
@@ -197,7 +201,7 @@ const Reports = function ReportsComponent(): ReactElement {
         activeView={state.viewMode}
         showFormTitle={state.status !== CS.FORM_VIEW}
         handlers={getReportsCrudViewHandlers(handlers)}
-        text={getReportsCrudViewText(domainKey, t)}
+        text={getReportsCrudViewText(domainKey, t, state.status === CS.FORM_VIEW)}
         t={t}
       />
     </Box>

@@ -12,6 +12,7 @@ describe('ReportsPageHeader', () => {
   const mockTranslation = (key: string) => key;
   const mockOnEdit = jest.fn();
   const mockOnDelete = jest.fn();
+  const mockOnConfirmDelete = jest.fn();
   const mockOnExport = jest.fn().mockResolvedValue(undefined);
 
   beforeEach(() => {
@@ -99,6 +100,7 @@ describe('ReportsPageHeader', () => {
         actions={{
           onEdit: mockOnEdit,
           onDelete: mockOnDelete,
+          onConfirmDelete: mockOnConfirmDelete,
           onExport: mockOnExport,
         }}
         t={mockTranslation}
@@ -111,7 +113,13 @@ describe('ReportsPageHeader', () => {
     const deleteMenuItem = screen.getByRole('menuitem', { name: /common.remove/i });
     await user.click(deleteMenuItem);
 
-    expect(mockOnDelete).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    expect(screen.getByText('domains.reports.delete_body')).toBeInTheDocument();
+
+    const confirmButton = screen.getByRole('button', { name: /delete.buttons.confirm/i });
+    await user.click(confirmButton);
+
+    expect(mockOnConfirmDelete).toHaveBeenCalledTimes(1);
   });
 
   it('should open export confirmation dialog when export button is clicked', async () => {

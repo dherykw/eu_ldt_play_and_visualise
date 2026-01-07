@@ -46,10 +46,20 @@ export const getReportsCrudViewHandlers = (
 export const getReportsCrudViewText = (
   domainKey: string,
   t: TFunction,
+  includeInstancesWarning = false,
 ): CrudViewProps<ReportsModel, ReportsFormData>['text'] => ({
   domain: domainKey.split('.')[1],
   deleteTitle: t(`${domainKey}.delete_title`),
-  deleteBody: t(`${domainKey}.delete_body`),
+  deleteBody: (
+    <>
+      <div>{t(`${domainKey}.delete_body`)}</div>
+      <div>
+        {includeInstancesWarning
+          ? t(`${domainKey}.delete_body_warning_instances`)
+          : t(`${domainKey}.delete_body_warning`)}
+      </div>
+    </>
+  ),
 });
 
 export const shouldHidePageTitle = (status: string): boolean => status === 'FORM_VIEW';

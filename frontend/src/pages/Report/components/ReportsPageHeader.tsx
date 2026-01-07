@@ -12,12 +12,14 @@ import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import React, { useState } from 'react';
 import PVButton from '../../../components/PVButton/PVButton';
 import PVDialog from '../../../components/PVDialog/PVDialog';
+import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 
 interface ReportsPageHeaderProps {
   readonly title: string;
   readonly actions?: {
     onEdit?: () => void;
     onDelete?: () => void;
+    onConfirmDelete?: () => void;
     onExport?: () => void | Promise<void>;
   };
   readonly t: (key: string) => string;
@@ -32,6 +34,7 @@ function ReportsPageHeader({
 }: ReportsPageHeaderProps): React.ReactElement {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isExportConfirmOpen, setIsExportConfirmOpen] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const open = Boolean(anchorEl);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -47,9 +50,18 @@ function ReportsPageHeader({
     actions?.onEdit?.();
   };
 
-  const handleDelete = () => {
+  const handleOpenDeleteConfirm = () => {
     handleClose();
-    actions?.onDelete?.();
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const handleCloseDeleteConfirm = () => {
+    setIsDeleteConfirmOpen(false);
+  };
+
+  const handleConfirmDelete = () => {
+    handleCloseDeleteConfirm();
+    actions?.onConfirmDelete?.();
   };
 
   const handleOpenExportConfirm = () => {
@@ -140,7 +152,7 @@ function ReportsPageHeader({
                   </MenuItem>
                 )}
                 {actions.onDelete && (
-                  <MenuItem onClick={handleDelete}>
+                  <MenuItem onClick={handleOpenDeleteConfirm}>
                     <DeleteOutlinedIcon sx={{ mr: 1 }} />
                     {t('common.remove')}
                   </MenuItem>
@@ -170,6 +182,19 @@ function ReportsPageHeader({
           },
         ]}
         variants={{ scope: 'confirm' }}
+      />
+
+      <PVConfirmDelete
+        open={isDeleteConfirmOpen}
+        title={t('domains.reports.delete_title')}
+        content={
+          <>
+            <div>{t('domains.reports.delete_body')}</div>
+            <div>{t('domains.reports.delete_body_warning_instances')}</div>
+          </>
+        }
+        onCancel={handleCloseDeleteConfirm}
+        onConfirm={handleConfirmDelete}
       />
     </Box>
   );

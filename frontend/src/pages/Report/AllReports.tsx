@@ -22,7 +22,10 @@ import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
 import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
-import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
+import {
+  getReportsCrudViewHandlers,
+  getReportsCrudViewText,
+} from './utils/reportsCrudView.utils.tsx';
 import ReportsPageHeader from './components/ReportsPageHeader';
 
 const DOMAIN = 'reports';
@@ -142,6 +145,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
           actions={{
             onEdit: handlers.onSwitchToEdit,
             onDelete: () => handlers.onRemove(state.current!),
+            onConfirmDelete: handlers.onConfirmRemove,
             onExport: () => void handlers.onExport(state.current!.id),
           }}
           t={t}
@@ -166,7 +170,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
         activeView={state.viewMode}
         showFormTitle={state.status !== CS.FORM_VIEW}
         handlers={getReportsCrudViewHandlers(handlers)}
-        text={getReportsCrudViewText(domainKey, t)}
+        text={getReportsCrudViewText(domainKey, t, state.status === CS.FORM_VIEW)}
         t={t}
       />
     </Box>

@@ -147,6 +147,6 @@ describe('InstancesDatePickerField Component', () => {
       <InstancesDatePickerField label="Test Date" value={null} onChange={mockOnChange} />,
     );
     const box = container.firstChild as HTMLElement;
-    expect(box).toHaveStyle({ width: '318px' });
+    expect(box).toHaveStyle({ width: '100%' });
   });
 });

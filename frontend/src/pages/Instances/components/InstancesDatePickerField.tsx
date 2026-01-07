@@ -29,7 +29,7 @@ function InstancesDatePickerField({
   required = true,
 }: InstancesDatePickerFieldProps) {
   return (
-    <Box sx={{ width: '318px' }}>
+    <Box sx={{ width: '100%' }}>
       <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
         <DatePicker
           label={label}

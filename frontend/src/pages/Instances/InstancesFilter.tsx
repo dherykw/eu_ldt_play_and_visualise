@@ -235,8 +235,10 @@ function InstancesFilter({
             position: 'absolute',
             top: '80px',
             left: 0,
-            width: '700px',
-            height: '257px',
+            width: { xs: '100%', sm: '520px', md: '700px' },
+            maxWidth: '700px',
+            height: 'auto',
+            minHeight: { xs: 'auto', md: '257px' },
             borderRadius: '16px',
             backgroundColor: '#FCFCFC',
             paddingTop: '60px',
@@ -248,6 +250,7 @@ function InstancesFilter({
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
+            gap: '24px',
           }}
           data-testid="date-filters-panel"
         >
@@ -266,8 +269,9 @@ function InstancesFilter({
           <Box
             sx={{
               display: 'flex',
+              flexDirection: { xs: 'column', md: 'row' },
               gap: '16px',
-              width: '652px',
+              width: '100%',
             }}
           >
             <InstancesDatePickerField
@@ -306,24 +310,30 @@ function InstancesFilter({
           <Box
             sx={{
               display: 'flex',
+              flexDirection: 'row',
+              flexWrap: 'wrap',
               justifyContent: 'flex-end',
               gap: '16px',
             }}
           >
-            <PVButton
-              onClick={handleResetDateFilters}
-              variants={{ type: 'secondary', scope: 'crud' }}
-              modifiers={{ disabled: !fromDate && !toDate }}
-            >
-              {t('common.reset')}
-            </PVButton>
-            <PVButton
-              onClick={handleApplyDateFilters}
-              variants={{ type: 'primary', scope: 'crud' }}
-              modifiers={{ disabled: !fromDate && !toDate }}
-            >
-              {t('common.apply')}
-            </PVButton>
+            <Box sx={{ '& button': { border: 'none' } }}>
+              <PVButton
+                onClick={handleResetDateFilters}
+                variants={{ type: 'secondary', scope: 'crud' }}
+                modifiers={{ disabled: !fromDate && !toDate }}
+              >
+                {t('common.reset')}
+              </PVButton>
+            </Box>
+            <Box>
+              <PVButton
+                onClick={handleApplyDateFilters}
+                variants={{ type: 'primary', scope: 'crud' }}
+                modifiers={{ disabled: !fromDate && !toDate }}
+              >
+                {t('common.apply')}
+              </PVButton>
+            </Box>
           </Box>
         </Paper>
       )}

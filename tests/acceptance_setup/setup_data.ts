@@ -44,11 +44,23 @@ async function sendData(dataObject: any, endpoint: string, tokens: any) {
         "Content-Type": "application/json",
         "Cookie": "access_token=" + tokens.access_token
     };
-    return await axios.post(
-        apiUrl + endpoint,
-        dataObject
-        , {headers: headers}
-    )
+    try {
+        console.log(`Sending POST to: ${apiUrl + endpoint}`);
+        return await axios.post(
+            apiUrl + endpoint,
+            dataObject
+            , {headers: headers}
+        )
+    } catch (error: any) {
+        console.error(`Error sending data to ${endpoint}:`, error.message);
+        if (error.response) {
+            console.error('Response status:', error.response.status);
+            console.error('Response data:', error.response.data);
+        } else if (error.request) {
+            console.error('No response received:', error.code);
+        }
+        throw error;
+    }
 }
 
 export async function createData(dataName: string, tokens: any, repeat = 1) {

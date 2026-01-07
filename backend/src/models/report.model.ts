@@ -86,7 +86,7 @@ export class Report extends BaseModel<
         },
         plots: {
           type: DataTypes.JSONB,
-          allowNull: false,
+          allowNull: true,
           defaultValue: [],
         },
         frecuency: {

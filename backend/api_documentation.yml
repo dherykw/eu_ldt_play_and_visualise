@@ -395,17 +395,10 @@ paths:
                   maxLongitude:
                     type: number
                     description: Maximun longitude of the municipality
-              dataSources:
-                type: array
-                items:
-                  type: string
-                  format: uuid
-                description: List of datasources IDs
             required:
               - name
               - region
               - geographicalBoundary
-              - dataSources
       responses:
         '201':
           description: Municipality information
@@ -431,16 +424,6 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
-              dataSources:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
         '400':
           description: Default Response
           schema:
@@ -511,16 +494,6 @@ paths:
                       type: number
                     maxLongitude:
                       type: number
-                dataSources:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      name:
-                        type: string
         '400':
           description: Default Response
           schema:
@@ -580,16 +553,6 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
-              dataSources:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
         '400':
           description: Default Response
           schema:
@@ -709,17 +672,10 @@ paths:
                   maxLongitude:
                     type: number
                     description: Maximun longitude of the municipality
-              dataSources:
-                type: array
-                items:
-                  type: string
-                  format: uuid
-                description: List of datasources IDs
             required:
               - name
               - region
               - geographicalBoundary
-              - dataSources
         - type: string
           format: uuid
           required: true
@@ -750,16 +706,6 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
-              dataSources:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                    name:
-                      type: string
         '400':
           description: Default Response
           schema:
@@ -831,16 +777,6 @@ paths:
                       type: number
                     maxLongitude:
                       type: number
-                dataSources:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      name:
-                        type: string
         '400':
           description: Default Response
           schema:
@@ -4929,7 +4865,6 @@ paths:
               - description
               - scope
               - layers
-              - plots
               - frecuency
             properties:
               name:
@@ -5487,7 +5422,6 @@ paths:
               - description
               - scope
               - layers
-              - plots
               - frecuency
             properties:
               name:

@@ -28,10 +28,6 @@ describe('municipalityRoutes', () => {
           name: req.body.name,
           region: req.body.region,
           geographicalBoundary: req.body.geographicalBoundary,
-          dataSources: (req.body.dataSources ?? []).map((id: string) => ({
-            id,
-            name: `Source for ${id}`,
-          })),
         });
       }
     );
@@ -66,10 +62,6 @@ describe('municipalityRoutes', () => {
           name: req.body.name,
           region: req.body.region,
           geographicalBoundary: req.body.geographicalBoundary,
-          dataSources: (req.body.dataSources ?? []).map((id: string) => ({
-            id,
-            name: `Source for ${id}`,
-          })),
         });
       }
     );
@@ -101,10 +93,6 @@ describe('municipalityRoutes', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: [
-          '550e8400-e29b-41d4-a716-446655440000',
-          '550e8400-e29b-41d4-a716-446655440001',
-        ],
       },
     });
 
@@ -119,16 +107,6 @@ describe('municipalityRoutes', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: [
-        {
-          id: '550e8400-e29b-41d4-a716-446655440000',
-          name: 'Source for 550e8400-e29b-41d4-a716-446655440000',
-        },
-        {
-          id: '550e8400-e29b-41d4-a716-446655440001',
-          name: 'Source for 550e8400-e29b-41d4-a716-446655440001',
-        },
-      ],
     });
     expect(controller.insertMunicipality).toHaveBeenCalled();
   });
@@ -153,7 +131,6 @@ describe('municipalityRoutes', () => {
           maxLatitude: 0,
           maxLongitude: 0,
         },
-        dataSources: [],
       },
     });
 
@@ -282,10 +259,6 @@ describe('municipalityRoutes', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: [
-          '550e8400-e29b-41d4-a716-446655440000',
-          '550e8400-e29b-41d4-a716-446655440001',
-        ],
       },
     });
 
@@ -300,16 +273,6 @@ describe('municipalityRoutes', () => {
         maxLatitude: 30,
         maxLongitude: 40,
       },
-      dataSources: [
-        {
-          id: '550e8400-e29b-41d4-a716-446655440000',
-          name: 'Source for 550e8400-e29b-41d4-a716-446655440000',
-        },
-        {
-          id: '550e8400-e29b-41d4-a716-446655440001',
-          name: 'Source for 550e8400-e29b-41d4-a716-446655440001',
-        },
-      ],
     });
     expect(controller.updateMunicipalityById).toHaveBeenCalled();
   });
@@ -334,10 +297,6 @@ describe('municipalityRoutes', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-        dataSources: [
-          '550e8400-e29b-41d4-a716-446655440000',
-          '550e8400-e29b-41d4-a716-446655440001',
-        ],
       },
     });
 

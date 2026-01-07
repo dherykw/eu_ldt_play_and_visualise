@@ -16,6 +16,11 @@ import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
+interface Breadcrumb {
+  label: string;
+  path?: string;
+}
+
 jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 
 jest.mock('../../../../src/pages/Report/ReportsList', () => ({
@@ -471,6 +476,37 @@ describe('Reports component', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('common.unknown_map');
+    });
+  });
+
+  it('should set breadcrumbs with correct map name in the breadcrumb structure', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      expect(Array.isArray(breadcrumbsArg)).toBe(true);
+      expect(breadcrumbsArg.length).toBeGreaterThanOrEqual(3);
+
+      const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === mockMapName);
+      expect(mapNameCrumb).toBeDefined();
+      expect(mapNameCrumb).toHaveProperty('label', mockMapName);
+    });
+  });
+
+  it('should include reports of map breadcrumb with map name', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      const reportsCrumb = breadcrumbsArg.find(
+        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      );
+      expect(reportsCrumb).toBeDefined();
+      expect(reportsCrumb.label).toBe(`domains.reports.home ${mockMapName}`);
     });
   });
 });

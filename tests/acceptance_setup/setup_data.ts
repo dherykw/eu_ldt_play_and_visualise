@@ -119,6 +119,9 @@ export async function createData(dataName: string, tokens: any, repeat = 1) {
 
 export default async function globalSetup() {
     const tokens = await getToken()
+    console.log('access_token');
+    console.log(tokens.access_token);
+    console.log('--------------');
     await createData('dataSources', tokens);
     await createData('municipalities', tokens);
     await createData('dataLayers', tokens);

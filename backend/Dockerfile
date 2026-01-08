@@ -1,4 +1,4 @@
-ARG NODE_VERSION=24.12.0
+ARG NODE_VERSION=22.14.0
 
 # Builder Stage
 FROM node:${NODE_VERSION}-slim AS builder

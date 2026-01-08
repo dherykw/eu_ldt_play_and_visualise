@@ -53,7 +53,7 @@ jobs:
     steps:
       - task: UseNode@1
         inputs:
-          version: "24.12"
+          version: "22.x"
         displayName: "Install Node.js"
       - script: |
           npm install
@@ -96,7 +96,7 @@ jobs:
           
       - task: UseNode@1
         inputs:
-          version: "24.12"
+          version: "22.x"
         displayName: "Install Node.js"
 
       - script: |
@@ -164,7 +164,7 @@ jobs:
     steps:
       - task: UseNode@1
         inputs:
-          version: "24.12"
+          version: "22.x"
         displayName: "Install Node.js"
       - task: SnykSecurityScan@1
         inputs:

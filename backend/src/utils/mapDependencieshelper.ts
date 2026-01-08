@@ -12,6 +12,7 @@ import {
   IMap,
   IProcessedDataLayer,
   IProcessedDataSource,
+  MapDatalayerWithActions,
   MapWithActions,
 } from './deleteDataSources/interfaces';
 
@@ -185,12 +186,14 @@ function processDisassociateMapDependencies(
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
     mapWithActions.MapDatalayers = map.MapDatalayers.filter(
       (mapDatalayer) => mapDatalayer.datalayer_id === dataLayerId
-    ).map((mapDatalayer) => ({
-      key: mapDatalayer.key,
-      datalayer_id: mapDatalayer.datalayer_id,
-      configuration: mapDatalayer.configuration,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    ).map(
+      (mapDatalayer): MapDatalayerWithActions => ({
+        key: mapDatalayer.key,
+        datalayer_id: mapDatalayer.datalayer_id,
+        configuration: mapDatalayer.configuration,
+        actions: DeleteActions.DISASSOCIATE,
+      })
+    );
   }
 
   if (map.Reports && map.Reports.length > 0) {

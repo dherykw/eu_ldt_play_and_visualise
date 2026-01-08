@@ -10,6 +10,7 @@
 import { deleteDataSourceService } from '@services/deleteDataSource.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { authProvider } from '../providers/provider-resolver.js';
 import {
   createDataSourceService,
   getDataSourceByIdService,
@@ -128,10 +129,15 @@ export const deleteDataSource = async (
     const { dataSourceId } = req.params;
     const { deleteAll = false } = req.query;
 
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
     const result = await deleteDataSourceService(
       dataSourceId,
       req.cookies.access_token,
-      deleteAll
+      deleteAll,
+      userInfo.sub
     );
 
     if (result?.dependencies) {

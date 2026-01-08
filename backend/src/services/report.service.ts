@@ -580,7 +580,8 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date(), null),
+      next_run:
+        body.next_run ?? calculateNextRun(body.frecuency, new Date(), null),
     };
 
     await existingReport.update(updateData, { transaction });

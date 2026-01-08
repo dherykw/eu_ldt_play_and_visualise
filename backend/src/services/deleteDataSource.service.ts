@@ -17,12 +17,25 @@ import { Map as MapModel } from '../models/map.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { deleteAssetHandler } from '../utils/assetHelper.js';
 import {
+  DeleteActions,
   IDataLayer,
   IDataSourceDependenciesResponse,
   IMap,
 } from '../utils/deleteDataSources/interfaces.js';
 import { processDataSourceDependencies } from '../utils/mapDependencieshelper.js';
 import { updateAssetWithLineage } from './asset.service.js';
+import { deleteDataLayerService } from './dataLayer.service.js';
+import {
+  deleteMapService,
+  dissasociateMapDataLayerService,
+  dissasociateMapPlotService,
+} from './map.service.js';
+import { deletePlotService } from './plot.service.js';
+import {
+  deleteReportService,
+  getReportByIdService,
+  updateReportService,
+} from './report.service.js';
 
 const MAP_INCLUDES = [
   {
@@ -98,6 +111,40 @@ async function fetchMapsByStyleUrl(
   });
 }
 
+async function fetchMapsByPlots(plotIds: string[]): Promise<MapModel[]> {
+  if (plotIds.length === 0) return [];
+
+  return MapModel.findAll({
+    attributes: ['id', 'name', 'style_url', 'created_at', 'updated_at'],
+    include: [
+      {
+        model: Plot,
+        through: { attributes: [] },
+        where: { id: { [Op.in]: plotIds } },
+        attributes: ['id', 'name', 'plot_type'],
+        required: true,
+      },
+      {
+        model: MapDatalayer,
+        as: 'MapDatalayers',
+        attributes: ['key', 'datalayer_id', 'configuration'],
+        required: false,
+      },
+      {
+        model: Municipality,
+        as: 'Municipalities',
+        through: { attributes: [] },
+        attributes: ['id', 'name'],
+      },
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'name', 'layers', 'plots'],
+      },
+    ],
+  });
+}
+
 function indexMapsByStyleUrl(maps: MapModel[]): Map<string, IMap[]> {
   const mapsByStyleUrl = new Map<string, IMap[]>();
 
@@ -140,18 +187,18 @@ function mergeAdditionalMaps(
   });
 }
 
-function logAnalysisResults(
-  plainData: any,
-  result: IDataSourceDependenciesResponse
-): void {
-  if (process.env.NODE_ENV !== 'development') return;
+// function logAnalysisResults(
+//   plainData: any,
+//   result: IDataSourceDependenciesResponse
+// ): void {
+//   if (process.env.NODE_ENV !== 'development') return;
 
-  console.log('DataSource to analyze:');
-  console.dir(plainData, { depth: null, colors: true });
+//   console.log('DataSource to analyze:');
+//   console.dir(plainData, { depth: null, colors: true });
 
-  console.log('Processed dependencies result:');
-  console.log(JSON.stringify(result, null, 2));
-}
+//   console.log('Processed dependencies result:');
+//   console.log(JSON.stringify(result, null, 2));
+// }
 
 export async function analyzeDataSourcesDependencies(
   dataSourceId: string
@@ -177,19 +224,143 @@ export async function analyzeDataSourcesDependencies(
     mergeAdditionalMaps(plainData.DataLayers, mapsByStyleUrl);
   }
 
-  // 3. Process dependencies and determine actions
+  // 3. Fetch and merge Maps related via Plots
+  const plotIds =
+    plainData.DataLayers?.flatMap(
+      (dl: any) => dl.Plots?.map((p: any) => p.id) ?? []
+    ) ?? [];
+
+  const mapsWithPlots = await fetchMapsByPlots(plotIds);
+
+  if (mapsWithPlots.length > 0) {
+    // Merge Maps found via Plots into each DataLayer
+    plainData.DataLayers?.forEach((dataLayer: any) => {
+      const dataLayerPlotIds = dataLayer.Plots?.map((p: any) => p.id) ?? [];
+
+      mapsWithPlots.forEach((map: any) => {
+        const mapJson = map.toJSON() as IMap;
+        const mapPlots = mapJson.Plots ?? [];
+
+        // Only add this map if it has plots from this dataLayer
+        const hasPlotFromThisLayer = mapPlots.some((p: any) =>
+          dataLayerPlotIds.includes(p.id)
+        );
+
+        if (hasPlotFromThisLayer) {
+          const existingMapIds = new Set(
+            dataLayer.Maps?.map((m: any) => m.id) ?? []
+          );
+
+          if (!existingMapIds.has(mapJson.id)) {
+            dataLayer.Maps ??= [];
+            dataLayer.Maps.push(mapJson);
+          }
+        }
+      });
+    });
+  }
+
+  // 4. Process dependencies and determine actions
   const result = processDataSourceDependencies(plainData);
 
-  // 4. Log results (development only)
-  logAnalysisResults(plainData, result);
-
   return result;
+}
+
+async function cascadeDeleteDataSource(
+  dataSourceId: string,
+  dataSourceWithDependencies: IDataSourceDependenciesResponse,
+  userId: string
+): Promise<void> {
+  const { DataSource: dataSourceDependencies } = dataSourceWithDependencies;
+
+  for (const dataLayer of dataSourceDependencies.DataLayers ?? []) {
+    for (const map of dataLayer.Maps ?? []) {
+      //diassociate layers
+      for (const mapDatalayer of map.MapDatalayers ?? []) {
+        if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
+          await dissasociateMapDataLayerService(
+            map.id,
+            mapDatalayer.datalayer_id
+          );
+        }
+      }
+      //diassociate plots
+      for (const mapPlot of map.Plots ?? []) {
+        if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
+          await dissasociateMapPlotService(map.id, mapPlot.id);
+        }
+      }
+      //handle reports
+      if (map.actions === DeleteActions.DISASSOCIATE) {
+        const mapDataLayersKeys = new Set(
+          (map.MapDatalayers ?? [])
+            .filter((mdl) => mdl.actions === DeleteActions.DISASSOCIATE)
+            .map((mdl) => mdl.key)
+        );
+
+        const mapPlotsIds = new Set(
+          (map.Plots ?? [])
+            .filter((plot) => plot.actions === DeleteActions.DISASSOCIATE)
+            .map((plot) => plot.id)
+        );
+
+        for (const report of map.Reports ?? []) {
+          const updatedReportLayers = report.layers.filter(
+            (layerKey) => !mapDataLayersKeys.has(layerKey)
+          );
+
+          const updatedReportPlots = report.plots.filter(
+            (plotId) => !mapPlotsIds.has(plotId)
+          );
+
+          const layersChanged =
+            updatedReportLayers.length !== report.layers.length;
+          const plotsChanged =
+            updatedReportPlots.length !== report.plots.length;
+
+          const actualReport = await getReportByIdService(
+            report.id,
+            map.id,
+            userId
+          );
+
+          if (layersChanged || plotsChanged) {
+            await updateReportService(
+              map.id,
+              report.id,
+              {
+                ...actualReport,
+                layers: updatedReportLayers,
+                plots: updatedReportPlots,
+                next_run:
+                  updatedReportLayers.length > 0 ? actualReport.next_run : null,
+              },
+              userId
+            );
+          }
+        }
+      } else if (map.actions === DeleteActions.REMOVE) {
+        for (const report of map.Reports ?? []) {
+          await deleteReportService(report.id, map.id, userId);
+        }
+
+        await deleteMapService(map.id, userId);
+      }
+    }
+
+    for (const plot of dataLayer.Plots ?? []) {
+      await deletePlotService(dataLayer.id, plot.id, userId);
+    }
+
+    await deleteDataLayerService(dataLayer.id, userId);
+  }
 }
 
 export async function deleteDataSourceService(
   dataSourceId: string,
   token: any,
-  deleteAll: boolean = false
+  deleteAll: boolean = false,
+  userId: string
 ) {
   const t = await DataSource.sequelize?.transaction();
 
@@ -205,10 +376,6 @@ export async function deleteDataSourceService(
     console.log(JSON.stringify(dataSourceWithDependencies, null, 2));
 
     const dataSource = await DataSource.findByPk(dataSourceId, {
-      // include: [
-      //   { model: Municipality, as: 'Municipalities' },
-      //   { model: DataLayer, as: 'DataLayers' },
-      // ],
       transaction: t,
     });
 
@@ -217,7 +384,11 @@ export async function deleteDataSourceService(
     }
 
     if (deleteAll) {
-      //TO DO
+      await cascadeDeleteDataSource(
+        dataSourceId,
+        dataSourceWithDependencies!,
+        userId
+      );
     } else {
       await t?.rollback();
       return {

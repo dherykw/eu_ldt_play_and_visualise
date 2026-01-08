@@ -6,8 +6,8 @@
  *   Fernando Navarro Páez
  */
 import { Map } from '@models/map.model.js';
-import { MapScope } from './map.types.js';
 import { DataLayerConfiguration } from './dataLayer.types.js';
+import { MapScope } from './map.types.js';
 
 export interface BaseReportData {
   name: string;
@@ -16,6 +16,7 @@ export interface BaseReportData {
   layers: string[];
   plots: string[];
   frecuency: string;
+  next_run?: Date | null;
 }
 
 export interface ReportBody extends BaseReportData {}

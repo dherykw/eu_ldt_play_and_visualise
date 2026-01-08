@@ -27,15 +27,15 @@ import {
   updateMapService,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
+import { FilterParams } from '../../../src/types/filter.type';
 import { MapScope } from '../../../src/types/map.types';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
-import { FilterParams } from '../../../src/types/filter.type';
-import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 import { generateMapImage } from '../../../src/utils/generateMapImage';
+import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -1536,6 +1536,98 @@ describe('map.service', () => {
       await expect(
         updateMapService(mapId, body as any, 'user-id-123', mockTransaction)
       ).rejects.toThrow('update failed');
+    });
+  });
+
+  describe('dissasociateMapPlotService', () => {
+    it('should dissassociate a map and plot', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-id-123';
+
+      vi.mocked(MapPlot.destroy).mockResolvedValue(1);
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapPlotService(mapId, plotId);
+
+      expect(MapPlot.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          plot_id: plotId,
+        },
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const plotId = 'plot-id-123';
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(dissasociateMapPlotService('', plotId)).rejects.toThrow(
+        'mapId and plotId are required'
+      );
+    });
+
+    it('should throw error if plotId is missing', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(dissasociateMapPlotService(mapId, '')).rejects.toThrow(
+        'mapId and plotId are required'
+      );
+    });
+  });
+
+  describe('dissasociateMapDataLayerService', () => {
+    it('should dissassociate a map and data layer', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const dataLayerId = 'data-layer-id-123';
+
+      vi.mocked(MapDatalayer.destroy).mockResolvedValue(1);
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapDataLayerService(mapId, dataLayerId);
+
+      expect(MapDatalayer.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          datalayer_id: dataLayerId,
+        },
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const dataLayerId = 'data-layer-id-123';
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        dissasociateMapDataLayerService('', dataLayerId)
+      ).rejects.toThrow('mapId and dataLayerId are required');
+    });
+
+    it('should throw error if dataLayerId is missing', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(dissasociateMapDataLayerService(mapId, '')).rejects.toThrow(
+        'mapId and dataLayerId are required'
+      );
     });
   });
 });

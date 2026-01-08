@@ -10,14 +10,15 @@ import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
+import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
-import { Municipality } from '@models/municipality.model.js';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { FilterParams } from '../types/filter.type.js';
 import {
   MapBody,
   MapLayersPlots,
@@ -30,10 +31,9 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
-import { FilterParams } from '../types/filter.type.js';
-import { generateMapImage } from '../utils/generateMapImage.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -646,4 +646,36 @@ export async function deleteMapService(mapId: string, userId: string) {
     await t?.rollback();
     throw error;
   }
+}
+
+export async function dissasociateMapPlotService(
+  mapId: string,
+  plotId: string
+) {
+  if (!mapId || !plotId) {
+    throw new Error('mapId and plotId are required');
+  }
+
+  await MapPlot.destroy({
+    where: {
+      map_id: mapId,
+      plot_id: plotId,
+    },
+  });
+}
+
+export async function dissasociateMapDataLayerService(
+  mapId: string,
+  dataLayerId: string
+) {
+  if (!mapId || !dataLayerId) {
+    throw new Error('mapId and dataLayerId are required');
+  }
+
+  await MapDatalayer.destroy({
+    where: {
+      map_id: mapId,
+      datalayer_id: dataLayerId,
+    },
+  });
 }

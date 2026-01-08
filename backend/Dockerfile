@@ -32,8 +32,6 @@ COPY package*.json ./
 RUN npm install
 # RUN npm ci --omit=dev # The `npm ci` command can only install with an existing package-lock.json
 
-RUN npm rebuild @maplibre/maplibre-gl-native
-
 # Copy source code and tsconfig
 COPY tsconfig.json ./
 COPY vitest.config.ts ./
@@ -82,6 +80,7 @@ RUN apt-get update && \
         libgl1 \
         libglx0 \
         libicu74 \
+        libicu-dev \
         libjpeg-turbo8 \
         libopengl0 \
         libpng16-16t64 \

@@ -629,6 +629,8 @@
     "to": "To",
     "from_date": "From date",
     "to_date": "To date",
+    "creation_date": "Creation date",
+    "date_range_invalid": "From date must be before To date",
     "reset": "Reset",
     "apply": "Apply"
   },

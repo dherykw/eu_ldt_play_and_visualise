@@ -325,6 +325,41 @@ describe('Instances Component', () => {
     });
   });
 
+  it('should apply date range filters and trigger data refresh', async () => {
+    renderComponent();
+
+    const filterButton = screen.getByLabelText('toggle filters');
+    fireEvent.click(filterButton);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
+    });
+
+    const filterIcon = screen.getByLabelText('filter icon');
+    fireEvent.click(filterIcon);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('date-filters-panel')).toBeInTheDocument();
+    });
+
+    const fromInput = screen
+      .getAllByLabelText(/common.from_date/i)
+      .find((el) => el.tagName === 'INPUT') as HTMLInputElement;
+    const toInput = screen
+      .getAllByLabelText(/common.to_date/i)
+      .find((el) => el.tagName === 'INPUT') as HTMLInputElement;
+
+    fireEvent.change(fromInput, { target: { value: '01/01/2025' } });
+    fireEvent.change(toInput, { target: { value: '31/01/2025' } });
+
+    const applyButton = screen.getByText('common.apply');
+    fireEvent.click(applyButton);
+
+    await waitFor(() => {
+      expect(mockSetTrigger).toHaveBeenCalled();
+    });
+  });
+
   it('should set breadcrumbs with correct structure including map and report names', async () => {
     renderComponent('map-1', 'report-1');
 

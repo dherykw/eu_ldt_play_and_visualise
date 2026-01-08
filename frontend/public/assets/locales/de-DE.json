@@ -629,6 +629,8 @@
     "to": "Bis",
     "from_date": "Startdatum",
     "to_date": "Enddatum",
+    "creation_date": "Erstellungsdatum",
+    "date_range_invalid": "Das Startdatum muss vor dem Enddatum liegen",
     "reset": "Zurücksetzen",
     "apply": "Anwenden"
   },

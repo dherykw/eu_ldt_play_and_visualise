@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ */
+import { Box } from '@mui/material';
+import { ReactElement } from 'react';
+import { TFunction } from 'i18next';
+import CrudView from '../../../crud/CrudView';
+import type { CrudViewProps } from '../../../crud/CrudView';
+import { CRUD_STATE as CS } from '../../../crud/crudReducer';
+import type { CrudState } from '../../../crud/crudReducer';
+import SearchFilter from '../../../crud/SearchFilter';
+import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import { ReportsFormAdapter } from '../ReportsForm/ReportsForm';
+import ReportsPageHeader from './ReportsPageHeader';
+import { getReportsCrudViewText } from '../utils/reportsCrudView.utils';
+
+interface ReportsViewContainerProps {
+  readonly state: CrudState<ReportsModel, ReportsFormData>;
+  readonly pageTitle: string;
+  readonly domainKey: string;
+  readonly uiFlags: ReturnType<typeof import('../../../crud/getShowUI').getShowUI>;
+  readonly pageActions: CrudViewProps<ReportsModel, ReportsFormData>['pageActions'];
+  readonly activeSnackbars: CrudViewProps<ReportsModel, ReportsFormData>['activeSnackbars'];
+  readonly listHookError: { code?: string; message?: string } | null;
+  readonly currentFilters: CrudViewProps<ReportsModel, ReportsFormData>['currentFilters'];
+  readonly handlers: CrudViewProps<ReportsModel, ReportsFormData>['handlers'] & {
+    readonly onSwitchToEdit: () => void;
+    readonly onRemove: (record: ReportsModel) => void;
+    readonly onConfirmRemove: () => void;
+    readonly onExport: (id: string) => void | Promise<void>;
+  };
+  readonly t: TFunction;
+  readonly ListComponent: CrudViewProps<ReportsModel, ReportsFormData>['components']['List'];
+}
+
+const ReportsViewContainer = function ReportsViewContainerComponent({
+  state,
+  pageTitle,
+  domainKey,
+  uiFlags,
+  pageActions,
+  activeSnackbars,
+  listHookError,
+  currentFilters,
+  handlers,
+  t,
+  ListComponent,
+}: ReportsViewContainerProps): ReactElement {
+  return (
+    <Box>
+      {state.status === CS.FORM_VIEW && state.current && (
+        <ReportsPageHeader
+          title={pageTitle}
+          actions={{
+            onEdit: handlers.onSwitchToEdit,
+            onDelete: () => handlers.onRemove(state.current!),
+            onConfirmDelete: handlers.onConfirmRemove,
+            onExport: () => handlers.onExport(state.current!.id),
+          }}
+          t={t}
+          isExporting={state.isMutating}
+        />
+      )}
+      <CrudView
+        components={{
+          Filters: SearchFilter,
+          List: ListComponent,
+          FormComponent: ReportsFormAdapter,
+        }}
+        uiFlags={uiFlags}
+        pageTitle={state.status === CS.FORM_VIEW ? '' : pageTitle}
+        pageActions={pageActions}
+        activeSnackbars={activeSnackbars}
+        listHookError={listHookError}
+        items={state.items}
+        currentRecord={state.current ?? null}
+        currentFilters={currentFilters}
+        isMutating={state.isMutating}
+        activeView={state.viewMode}
+        showFormTitle={state.status !== CS.FORM_VIEW}
+        handlers={handlers}
+        text={getReportsCrudViewText(domainKey, t)}
+        t={t}
+      />
+    </Box>
+  );
+};
+
+export default ReportsViewContainer;

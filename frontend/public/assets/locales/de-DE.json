@@ -357,8 +357,10 @@
       "load_error": "Fehler beim Laden der Berichte",
       "mutate_error": "Fehler beim Speichern des Berichts",
       "delete_error": "Fehler beim Löschen des Berichts",
-      "delete_title": "Bericht Löschen",
-      "delete_body": "Sind Sie sicher, dass Sie diesen Bericht löschen möchten?",
+      "delete_title": "Löschen Bestätigen",
+      "delete_body": "Sind Sie sicher, dass Sie den Bericht löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unwiderruflich.",
+      "delete_body_warning_instances": "Diese Aktion ist unwiderruflich und löscht auch alle zugehörigen Instanzen.",
       "report_details": "Berichtsdetails",
       "errors": {
         "nameExists": "Ein Bericht mit diesem Namen existiert bereits",

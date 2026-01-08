@@ -140,6 +140,7 @@ function ReportsFormDetailsGeneral({
             border: '1px solid #D2D7DB',
             borderRadius: '8px',
           }}
+          data-testId={'report-form-details-table'}
         >
           <Table>
             <TableBody>

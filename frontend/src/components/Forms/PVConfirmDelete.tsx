@@ -6,13 +6,14 @@
  *   Fernando Navarro Páez
  */
 import WarningIcon from '@mui/icons-material/Warning';
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface PVConfirmDeleteProps {
   readonly open: boolean;
   readonly title: string;
-  readonly content: string;
+  readonly content: string | ReactNode;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
 }
@@ -46,6 +47,7 @@ const PVConfirmDelete = function PVConfirmDelete({
       buttons={buttons}
       dialogIcon={<WarningIcon color="error" />}
       variants={{ scope: 'confirm' }}
+      onClose={onCancel}
     />
   );
 };

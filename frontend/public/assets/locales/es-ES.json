@@ -358,8 +358,10 @@
       "load_error": "Error al cargar los informes",
       "mutate_error": "Error al guardar el informe",
       "delete_error": "Error al eliminar el informe",
-      "delete_title": "Eliminar Informe",
-      "delete_body": "¿Estás seguro de que quieres eliminar este informe?",
+      "delete_title": "Confirmar Eliminación",
+      "delete_body": "¿Estás seguro de que quieres eliminar el informe?",
+      "delete_body_warning": "Esta acción es irreversible.",
+      "delete_body_warning_instances": "Esta acción es irreversible y también eliminará todas las instancias asociadas.",
       "report_details": "Detalles del Informe",
       "errors": {
         "nameExists": "Ya existe un informe con este nombre",
@@ -630,6 +632,8 @@
     "to": "Hasta",
     "from_date": "Fecha desde",
     "to_date": "Fecha hasta",
+    "creation_date": "Fecha de creación",
+    "date_range_invalid": "La fecha desde debe ser anterior a la fecha hasta",
     "reset": "Restablecer",
     "apply": "Aplicar"
   },

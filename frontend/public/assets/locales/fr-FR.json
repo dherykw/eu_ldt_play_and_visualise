@@ -357,8 +357,10 @@
       "load_error": "Erreur lors du chargement des rapports",
       "mutate_error": "Erreur lors de l'enregistrement du rapport",
       "delete_error": "Erreur lors de la suppression du rapport",
-      "delete_title": "Supprimer le Rapport",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer ce rapport ?",
+      "delete_title": "Confirmer la Suppression",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer le rapport ?",
+      "delete_body_warning": "Cette action est irréversible.",
+      "delete_body_warning_instances": "Cette action est irréversible et supprimera également toutes les instances associées.",
       "report_details": "Détails du Rapport",
       "errors": {
         "nameExists": "Un rapport avec ce nom existe déjà",
@@ -629,6 +631,8 @@
     "to": "À",
     "from_date": "Date de début",
     "to_date": "Date de fin",
+    "creation_date": "Date de création",
+    "date_range_invalid": "La date de début doit être antérieure à la date de fin",
     "reset": "Réinitialiser",
     "apply": "Appliquer"
   },

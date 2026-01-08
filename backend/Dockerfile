@@ -1,13 +1,19 @@
-ARG NODE_VERSION=22.15.0
+ARG NODE_VERSION=24.12.0
 
 # Builder Stage
 FROM node:${NODE_VERSION}-slim AS builder
+RUN apt-get update && apt-get install -y \
+    python3 make g++ build-essential && \
+    rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Copy package files and install dependencies
 COPY package*.json ./
 RUN npm install
 # RUN npm ci --omit=dev # The `npm ci` command can only install with an existing package-lock.json
+
+RUN npm rebuild @maplibre/maplibre-gl-native
 
 # Copy source code and tsconfig
 COPY tsconfig.json ./

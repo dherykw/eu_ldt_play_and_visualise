@@ -4,7 +4,7 @@
 * Authors:
 *   Piotr Gajownik
 */
-import {Locator, Page} from "@playwright/test";
+import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
 
 
@@ -37,7 +37,7 @@ export class ReportsPage extends CommonPage {
     }
 
     async addPlotOrLayer(dataType: string, data: any[]) {
-        if (data.length === 0) return;
+        if (data.length === 0 || data[0].Name === '') return;
         await this.page.getByRole('combobox', {name: dataType}).click()
         for (const row of data) {
             if (row.Name !== '') await this.page.getByRole('option', {name: row.Name}).click();
@@ -60,7 +60,14 @@ export class ReportsPage extends CommonPage {
             await this.page.getByRole('option', {name: `${time} hours`, exact: true}).click()
             await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click({delay: 100});
         }
+    }
 
+    async verifyReportContainsTable(listName: string) {
+        await expect(this.page.getByTestId(`report-form-${listName}`)).toBeVisible();
+    }
 
+    async downloadReportFromRow(rowNumber: number) {
+        await this.page.getByRole('button', { name: 'download' }).nth(rowNumber - 1).click();
+        // await expect(this.page.getByTestId(`report-form-${listName}`)).toBeVisible();
     }
 }

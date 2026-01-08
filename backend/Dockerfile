@@ -18,7 +18,7 @@ COPY src/ ./src
 RUN npm run build
 
 # Production Stage
-FROM ubuntu:22.04 AS production
+FROM ubuntu:24.04 AS production
 ARG NODE_VERSION
 ARG TARGETARCH
 
@@ -56,10 +56,10 @@ RUN apt-get update && \
         libegl1 \
         libgl1 \
         libglx0 \
-        libicu-dev \
+        libicu74 \
         libjpeg-turbo8 \
         libopengl0 \
-        libpng16-16 \
+        libpng16-16t64 \
         libuv1-dev \
         libwebp-dev \
         xvfb \

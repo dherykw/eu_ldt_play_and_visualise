@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12810 @TP12810 @mode:serial @technician
+@TP12611 @TS12624 @mode:serial @technician
 Feature: [P&V-REP02] Modify the configuration of an existing report for a map
 
   Background:

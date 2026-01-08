@@ -8,6 +8,7 @@ import {Given, When, Then, Before} from "../support/hooks";
 import {CommonPage} from "./pageObject/common.page";
 import {expect} from "@playwright/test";
 import {blockResponses, mockGetTools, checkAxeIfTagged} from "../support/commonFunctions";
+import {DataTable} from "playwright-bdd";
 
 let commonPage: CommonPage;
 
@@ -128,4 +129,11 @@ Then(/^I should see success message$/, async ({}) => {
 Then(/^there are no permissions to geoLocation$/, async ({page}) => {
     await page.context().clearPermissions();
     await page.context().grantPermissions([]);
+});
+Then(/^I can see table with (\d+) row$/, async ({page}, numberOfRows: number) => {
+    await expect(page.getByRole('row')).toHaveCount(numberOfRows + 1)
+    await expect(page.getByRole('button', {name: 'download'})).toHaveCount(numberOfRows)
+});
+Then(/^I can see table headers:$/, async ({page}, dataTable: DataTable) => {
+    expect(await page.getByRole('columnheader').allTextContents()).toEqual(dataTable.raw()[0])
 });

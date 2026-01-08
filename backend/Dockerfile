@@ -1,9 +1,28 @@
 ARG NODE_VERSION=22.14.0
 
-# Builder Stage
-FROM node:${NODE_VERSION}-slim AS builder
-RUN apt-get update && apt-get install -y \
-    python3 make g++ build-essential libicu-dev && \
+# Builder Stage - Using Ubuntu base to match production
+FROM ubuntu:24.04 AS builder
+ARG NODE_VERSION
+
+# Install Node.js and build dependencies with matching ICU version
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gnupg \
+        xz-utils \
+        python3 \
+        make \
+        g++ \
+        build-essential \
+        libicu-dev \
+    && \
+    ARCH="$(dpkg --print-architecture)" && \
+    NODE_ARCH="x64" && \
+    if [ "$ARCH" = "arm64" ]; then NODE_ARCH="arm64"; fi && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o nodejs.tar.xz && \
+    tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
+    rm nodejs.tar.xz && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

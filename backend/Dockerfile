@@ -3,7 +3,7 @@ ARG NODE_VERSION=22.14.0
 # Builder Stage
 FROM node:${NODE_VERSION}-slim AS builder
 RUN apt-get update && apt-get install -y \
-    python3 make g++ build-essential && \
+    python3 make g++ build-essential libicu-dev && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

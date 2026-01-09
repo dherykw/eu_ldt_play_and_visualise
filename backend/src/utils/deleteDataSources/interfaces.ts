@@ -8,11 +8,10 @@ import { DataLayerAttributes } from '@models/dataLayer.model';
 import { DataSourceAttributes } from '@models/dataSource.model';
 import { MapAttributes } from '@models/map.model';
 import { MapDatalayerAttributes } from '@models/mapDatalayer.model';
-import { MunicipalityAttributes } from '@models/municipality.model';
 import { PlotAttributes } from '@models/plot.model';
 import { ReportAttributes } from '@models/report.model';
 
-type MunicipalityBasic = Pick<MunicipalityAttributes, 'id' | 'name'>;
+// type MunicipalityBasic = Pick<MunicipalityAttributes, 'id' | 'name'>;
 
 type MapBasic = Pick<
   MapAttributes,
@@ -49,7 +48,7 @@ export interface MapPlotWithActions extends PlotBasic {
 }
 
 export interface IMap extends MapBasic {
-  Municipalities?: MunicipalityBasic[];
+  // Municipalities?: MunicipalityBasic[];
   Reports?: ReportBasic[];
   Plots?: MapPlotWithActions[];
   MapDatalayers?: MapDatalayerWithActions[];

@@ -133,7 +133,7 @@ function processRemoveMapDependencies(map: IMap): MapWithActions {
     created_at: map.created_at,
     updated_at: map.updated_at,
     actions: DeleteActions.REMOVE,
-    Municipalities: map.Municipalities,
+    // Municipalities: map.Municipalities,
     MapDatalayers: map.MapDatalayers,
   };
 
@@ -171,7 +171,7 @@ function processDisassociateMapDependencies(
     created_at: map.created_at,
     updated_at: map.updated_at,
     actions: DeleteActions.DISASSOCIATE,
-    Municipalities: map.Municipalities,
+    // Municipalities: map.Municipalities,
   };
 
   if (map.Plots && map.Plots.length > 0) {

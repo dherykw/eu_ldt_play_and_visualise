@@ -188,19 +188,6 @@ function mergeAdditionalMaps(
   });
 }
 
-// function logAnalysisResults(
-//   plainData: any,
-//   result: IDataSourceDependenciesResponse
-// ): void {
-//   if (process.env.NODE_ENV !== 'development') return;
-
-//   console.log('DataSource to analyze:');
-//   console.dir(plainData, { depth: null, colors: true });
-
-//   console.log('Processed dependencies result:');
-//   console.log(JSON.stringify(result, null, 2));
-// }
-
 export async function analyzeDataSourcesDependencies(
   dataSourceId: string
 ): Promise<IDataSourceDependenciesResponse | null> {
@@ -276,23 +263,25 @@ async function cascadeDeleteDataSource(
 
   for (const dataLayer of dataSourceDependencies.DataLayers ?? []) {
     for (const map of dataLayer.Maps ?? []) {
-      //diassociate layers
-      for (const mapDatalayer of map.MapDatalayers ?? []) {
-        if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
-          await dissasociateMapDataLayerService(
-            map.id,
-            mapDatalayer.datalayer_id
-          );
-        }
-      }
-      //diassociate plots
-      for (const mapPlot of map.Plots ?? []) {
-        if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
-          await dissasociateMapPlotService(map.id, mapPlot.id);
-        }
-      }
-      //handle reports
       if (map.actions === DeleteActions.DISASSOCIATE) {
+        //disassociate data layer from map
+        for (const mapDatalayer of map.MapDatalayers ?? []) {
+          if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
+            await dissasociateMapDataLayerService(
+              map.id,
+              mapDatalayer.datalayer_id
+            );
+          }
+        }
+
+        //disassociate plots from map
+        for (const mapPlot of map.Plots ?? []) {
+          if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
+            await dissasociateMapPlotService(map.id, mapPlot.id);
+          }
+        }
+
+        //handle reports
         const mapDataLayersKeys = new Set(
           (map.MapDatalayers ?? [])
             .filter((mdl) => mdl.actions === DeleteActions.DISASSOCIATE)
@@ -340,6 +329,13 @@ async function cascadeDeleteDataSource(
           }
         }
       } else if (map.actions === DeleteActions.REMOVE) {
+        //disassociate all data layer from map
+        await dissasociateMapDataLayerService(map.id);
+
+        //disassociate plots from map
+        await dissasociateMapPlotService(map.id);
+
+        //remove report
         for (const report of map.Reports ?? []) {
           await deleteReportService(report.id, map.id, userId);
         }

@@ -21,12 +21,15 @@ interface MunicipalityAttributes {
   minLongitude: number;
   maxLatitude: number;
   maxLongitude: number;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface MunicipalityCreationAttributes
-  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<
+    MunicipalityAttributes,
+    'id' | 'created_at' | 'updated_at'
+  > {}
 
 export class Municipality extends BaseModel<
   MunicipalityAttributes,

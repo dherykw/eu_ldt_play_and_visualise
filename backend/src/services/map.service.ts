@@ -650,32 +650,34 @@ export async function deleteMapService(mapId: string, userId: string) {
 
 export async function dissasociateMapPlotService(
   mapId: string,
-  plotId: string
+  plotId?: string
 ) {
-  if (!mapId || !plotId) {
-    throw new Error('mapId and plotId are required');
+  if (!mapId) {
+    throw new Error('mapId is required');
   }
 
-  await MapPlot.destroy({
-    where: {
-      map_id: mapId,
-      plot_id: plotId,
-    },
-  });
+  const where: any = { map_id: mapId };
+
+  if (plotId) {
+    where.plot_id = plotId;
+  }
+
+  await MapPlot.destroy({ where });
 }
 
 export async function dissasociateMapDataLayerService(
   mapId: string,
-  dataLayerId: string
+  dataLayerId?: string
 ) {
-  if (!mapId || !dataLayerId) {
-    throw new Error('mapId and dataLayerId are required');
+  if (!mapId) {
+    throw new Error('mapId is required');
   }
 
-  await MapDatalayer.destroy({
-    where: {
-      map_id: mapId,
-      datalayer_id: dataLayerId,
-    },
-  });
+  const where: any = { map_id: mapId };
+
+  if (dataLayerId) {
+    where.datalayer_id = dataLayerId;
+  }
+
+  await MapDatalayer.destroy({ where });
 }

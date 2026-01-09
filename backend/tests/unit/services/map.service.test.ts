@@ -1540,7 +1540,7 @@ describe('map.service', () => {
   });
 
   describe('dissasociateMapPlotService', () => {
-    it('should dissassociate a map and plot', async () => {
+    it('should dissassociate a specific map and plot', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const plotId = 'plot-id-123';
 
@@ -1560,6 +1560,24 @@ describe('map.service', () => {
       });
     });
 
+    it('should dissassociate all plots from a map when plotId is not provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(MapPlot.destroy).mockResolvedValue(3);
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapPlotService(mapId);
+
+      expect(MapPlot.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+        },
+      });
+    });
+
     it('should throw error if mapId is missing', async () => {
       const plotId = 'plot-id-123';
 
@@ -1568,25 +1586,13 @@ describe('map.service', () => {
       );
 
       await expect(dissasociateMapPlotService('', plotId)).rejects.toThrow(
-        'mapId and plotId are required'
-      );
-    });
-
-    it('should throw error if plotId is missing', async () => {
-      const mapId = '123e4567-e89b-12d3-a456-426614174000';
-
-      const { dissasociateMapPlotService } = await import(
-        '../../../src/services/map.service'
-      );
-
-      await expect(dissasociateMapPlotService(mapId, '')).rejects.toThrow(
-        'mapId and plotId are required'
+        'mapId is required'
       );
     });
   });
 
   describe('dissasociateMapDataLayerService', () => {
-    it('should dissassociate a map and data layer', async () => {
+    it('should dissassociate a specific map and data layer', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const dataLayerId = 'data-layer-id-123';
 
@@ -1606,6 +1612,24 @@ describe('map.service', () => {
       });
     });
 
+    it('should dissassociate all data layers from a map when dataLayerId is not provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(MapDatalayer.destroy).mockResolvedValue(2);
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapDataLayerService(mapId);
+
+      expect(MapDatalayer.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+        },
+      });
+    });
+
     it('should throw error if mapId is missing', async () => {
       const dataLayerId = 'data-layer-id-123';
 
@@ -1615,19 +1639,7 @@ describe('map.service', () => {
 
       await expect(
         dissasociateMapDataLayerService('', dataLayerId)
-      ).rejects.toThrow('mapId and dataLayerId are required');
-    });
-
-    it('should throw error if dataLayerId is missing', async () => {
-      const mapId = '123e4567-e89b-12d3-a456-426614174000';
-
-      const { dissasociateMapDataLayerService } = await import(
-        '../../../src/services/map.service'
-      );
-
-      await expect(dissasociateMapDataLayerService(mapId, '')).rejects.toThrow(
-        'mapId and dataLayerId are required'
-      );
+      ).rejects.toThrow('mapId is required');
     });
   });
 });

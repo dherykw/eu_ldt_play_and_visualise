@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TP12611 @TS12624 @mode:serial @technician
+@TP12611 @TS12624 @mode:serial @technician @webGL
 Feature: [P&V-REP02] Modify the configuration of an existing report for a map
 
   Background:
@@ -68,7 +68,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name         | Description         |
       | <reportName> | <reportDescription> |
@@ -86,7 +86,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name                 | Description    |
       | UCS_Report_API_error | API Error Test |
@@ -103,6 +103,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              | Description |
       | UCS_Report_Cancel | Cancel Test |
@@ -118,6 +119,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              |
       | Duplicated_Report |
@@ -131,7 +133,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              | Description          |
       | UCS_Report_edited | Modified description |

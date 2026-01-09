@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12598 @TP12512 @mode:serial
+@TS12598 @TP12512
 Feature: [P&V-MUN01] Create and configure a new municipality
 
   Background:
@@ -44,16 +44,16 @@ Feature: [P&V-MUN01] Create and configure a new municipality
   Scenario Outline: P&V-MUN01-FTC03 - The system displays a validation error when attempting to create a municipality with invalid fields
     When I click "New Municipality" button
     Then a form to add a new municipality is displayed
-    When I fill required fields for municipality "MUN_test"
+    When I fill required fields for municipality "MUN_test_<name>"
     When I fill invalid boundary information for municipality field "<invalidField>"
     Then error message "Invalid value" appear for field
 
     Examples:
-      | invalidField  |
-      | Min Latitude  |
-      | Max Latitude  |
-      | Min Longitude |
-      | Max Longitude |
+      | name | invalidField  |
+      | 00   | Min Latitude  |
+      | 01   | Max Latitude  |
+      | 02   | Min Longitude |
+      | 03   | Max Longitude |
 
   @TC12602 @admin
   Scenario: P&V-MUN01-FTC04 - The system handles a database error during the municipality creation process

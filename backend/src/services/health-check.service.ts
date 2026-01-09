@@ -34,7 +34,7 @@ export async function diskCheck(): Promise<HealthCheck> {
     const diskSpace = await checkDiskSpace(path);
     const { free, size } = diskSpace;
     const usedPercentage = ((size - free) / size) * 100;
-    const limit = process.env.DISK_LIMIT ? +process.env.DISK_LIMIT : 10;
+    const limit = process.env.DISK_LIMIT ? +process.env.DISK_LIMIT : 90;
     let status = HealthStatus.HEALTHY;
 
     if (usedPercentage > limit) status = HealthStatus.UNHEALTHY;

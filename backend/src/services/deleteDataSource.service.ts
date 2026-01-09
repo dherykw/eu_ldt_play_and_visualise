@@ -21,6 +21,7 @@ import {
   IDataLayer,
   IDataSourceDependenciesResponse,
   IMap,
+  MapWithActions,
 } from '../utils/deleteDataSources/interfaces.js';
 import { processDataSourceDependencies } from '../utils/mapDependencieshelper.js';
 import { updateAssetWithLineage } from './asset.service.js';
@@ -145,11 +146,11 @@ async function fetchMapsByPlots(plotIds: string[]): Promise<MapModel[]> {
   });
 }
 
-function indexMapsByStyleUrl(maps: MapModel[]): Map<string, IMap[]> {
-  const mapsByStyleUrl = new Map<string, IMap[]>();
+function indexMapsByStyleUrl(maps: MapModel[]): Map<string, MapWithActions[]> {
+  const mapsByStyleUrl = new Map<string, MapWithActions[]>();
 
   maps.forEach((map) => {
-    const mapJson = map.toJSON() as IMap;
+    const mapJson = map.toJSON() as unknown as MapWithActions;
     const styleUrl = mapJson.style_url;
 
     if (!mapsByStyleUrl.has(styleUrl)) {
@@ -163,7 +164,7 @@ function indexMapsByStyleUrl(maps: MapModel[]): Map<string, IMap[]> {
 
 function mergeAdditionalMaps(
   dataLayers: IDataLayer[] | undefined,
-  mapsByStyleUrl: Map<string, IMap[]>
+  mapsByStyleUrl: Map<string, MapWithActions[]>
 ): void {
   dataLayers?.forEach((dataLayer) => {
     const additionalMaps = mapsByStyleUrl.get(dataLayer.id) ?? [];
@@ -171,11 +172,11 @@ function mergeAdditionalMaps(
     if (additionalMaps.length === 0) return;
 
     const existingMapIds = new Set(
-      dataLayer.Maps?.map((m: IMap) => m.id) ?? []
+      dataLayer.Maps?.map((m: MapWithActions) => m.id) ?? []
     );
 
     const newMaps = additionalMaps.filter(
-      (m: IMap) => !existingMapIds.has(m.id)
+      (m: MapWithActions) => !existingMapIds.has(m.id)
     );
 
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -332,10 +333,9 @@ async function cascadeDeleteDataSource(
                 ...actualReport,
                 layers: updatedReportLayers,
                 plots: updatedReportPlots,
-                next_run:
-                  updatedReportLayers.length > 0 ? actualReport.next_run : null,
               },
-              userId
+              userId,
+              updatedReportLayers.length === 0
             );
           }
         }

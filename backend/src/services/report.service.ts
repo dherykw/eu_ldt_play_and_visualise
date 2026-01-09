@@ -4,6 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  *   Fernando Navarro Páez
+ *   Luis Aviles
  */
 import { Instance } from '@models/instance.model.js';
 import { Map } from '@models/map.model.js';
@@ -552,7 +553,8 @@ export async function updateReportService(
   mapId: string,
   reportId: string,
   body: ReportBody,
-  userId: string
+  userId: string,
+  disableNextRun?: boolean
 ): Promise<Report> {
   const transaction = await Report.sequelize!.transaction();
 
@@ -573,6 +575,10 @@ export async function updateReportService(
 
     await validateLayersAndPlots(mapId, body);
 
+    const nextRunValue = disableNextRun
+      ? null
+      : calculateNextRun(body.frecuency, new Date(), null);
+
     const updateData = {
       name: body.name,
       description: body.description,
@@ -580,8 +586,7 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run:
-        body.next_run ?? calculateNextRun(body.frecuency, new Date(), null),
+      next_run: nextRunValue,
     };
 
     await existingReport.update(updateData, { transaction });

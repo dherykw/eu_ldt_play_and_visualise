@@ -16,7 +16,6 @@ export interface BaseReportData {
   layers: string[];
   plots: string[];
   frecuency: string;
-  next_run?: Date | null;
 }
 
 export interface ReportBody extends BaseReportData {}

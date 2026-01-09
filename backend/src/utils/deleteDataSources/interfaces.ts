@@ -56,7 +56,7 @@ export interface IMap extends MapBasic {
 }
 
 export interface IDataLayer extends DataLayerBasic {
-  Maps?: IMap[];
+  Maps?: MapWithActions[];
   Plots?: PlotBasic[];
 }
 

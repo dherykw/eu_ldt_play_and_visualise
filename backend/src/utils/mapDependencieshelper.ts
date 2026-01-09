@@ -43,7 +43,7 @@ export function processDataSourceDependencies(
 export function processDataLayerDependencies(
   dataLayer: IDataLayer
 ): IProcessedDataLayer {
-  const Maps: IMap[] = [];
+  const Maps: MapWithActions[] = [];
 
   console.log('datalayer:', dataLayer);
 
@@ -82,9 +82,9 @@ export function processMapDependencies(
   dataLayerPlots: any[],
   map: IMap
 ): {
-  processedMaps: IMap[];
+  processedMaps: MapWithActions[];
 } {
-  const processedMaps: IMap[] = [];
+  const processedMaps: MapWithActions[] = [];
 
   console.log('style url:', map.style_url, 'dataLayerId:', dataLayerId);
 
@@ -104,9 +104,9 @@ export function processMapDependencies(
 }
 
 export function determineMapActions(dataLayerWithFullAsociations: IDataLayer): {
-  processedMaps: IMap[];
+  processedMaps: MapWithActions[];
 } {
-  const processedMaps: IMap[] = [];
+  const processedMaps: MapWithActions[] = [];
 
   dataLayerWithFullAsociations?.Maps?.forEach((map) => {
     if (map.style_url === dataLayerWithFullAsociations.id) {
@@ -125,7 +125,7 @@ export function determineMapActions(dataLayerWithFullAsociations: IDataLayer): {
   return { processedMaps };
 }
 
-function processRemoveMapDependencies(map: IMap): IMap {
+function processRemoveMapDependencies(map: IMap): MapWithActions {
   const mapWithActions: MapWithActions = {
     id: map.id,
     name: map.name,
@@ -161,7 +161,7 @@ function processDisassociateMapDependencies(
   dataLayerPlots: any[],
   dataLayerId: string,
   map: IMap
-): IMap {
+): MapWithActions {
   const dataLayerPlotIds = dataLayerPlots?.map((plot) => plot.id) ?? [];
 
   const mapWithActions: MapWithActions = {

@@ -7,14 +7,9 @@
  *   Diego Urseira
  *   Victor J. Ruiperez
  */
-import { DataSource } from '@models/dataSource.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
-import {
-  AssetsType,
-  RelationConfig,
-  RelationType,
-} from '../types/asset.type.js';
+import { AssetsType, RelationConfig } from '../types/asset.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
 import {
   createAssetHandler,
@@ -68,39 +63,14 @@ export async function insertMunicipalityBBDD(
       }
     );
 
-    if (request.dataSources !== undefined && request.dataSources?.length > 0) {
-      const datasourceIds: string[] = request.dataSources.map((id: string) =>
-        id.trim()
-      );
-      const datasourceInstances = await DataSource.findAll({
-        where: {
-          id: {
-            [Op.in]: datasourceIds,
-          },
-        },
-      });
-      await municipality.setDataSources(datasourceInstances, { transaction });
-    }
-
-    const fullMunicipality = await municipality.reload({
-      include: [
-        {
-          model: DataSource,
-        },
-      ],
-      transaction,
-    });
-
-    const relationConfigs: RelationConfig[] = [
-      { relationName: 'DataSources', relationType: RelationType.PARENT },
-    ];
+    const relationConfigs: RelationConfig[] = [];
 
     const assetBody = await createAssetHandler(
       request,
       relationConfigs,
       userId,
-      fullMunicipality.dataValues,
-      fullMunicipality.dataValues.id,
+      municipality.dataValues,
+      municipality.dataValues.id,
       AssetsType.MUNICIPALITY
     );
 
@@ -108,7 +78,7 @@ export async function insertMunicipalityBBDD(
 
     await transaction.commit();
 
-    return fullMunicipality;
+    return municipality;
   } catch (error) {
     await transaction.rollback();
     throw error;
@@ -119,11 +89,6 @@ export async function listMunicipalities(params: any): Promise<Municipality[]> {
   const filter = buildQuery(params, Municipality);
   const municipalities = await Municipality.findAll({
     where: filter,
-    include: [
-      {
-        model: DataSource,
-      },
-    ],
   });
   return municipalities;
 }
@@ -131,13 +96,7 @@ export async function listMunicipalities(params: any): Promise<Municipality[]> {
 export async function findMunicipalityById(
   id: string
 ): Promise<Municipality | null> {
-  const municipality = await Municipality.findByPk(id, {
-    include: [
-      {
-        model: DataSource,
-      },
-    ],
-  });
+  const municipality = await Municipality.findByPk(id);
   return municipality;
 }
 
@@ -153,8 +112,6 @@ export async function deleteMunicipality(
     if (!municipality) {
       throw new Error('municipality not found');
     }
-
-    await municipality.setDataSources([], { transaction });
 
     await municipality.destroy({ transaction });
 
@@ -184,13 +141,7 @@ export async function updateMunicipality(
   const transaction = await Municipality.sequelize!.transaction();
 
   try {
-    const municipality = await Municipality.findByPk(municipalityId, {
-      include: [
-        {
-          model: DataSource,
-        },
-      ],
-    });
+    const municipality = await Municipality.findByPk(municipalityId);
 
     if (!municipality) {
       throw new Error('municipality not found');
@@ -214,25 +165,7 @@ export async function updateMunicipality(
 
     await municipality.save({ transaction });
 
-    if (body.dataSources !== undefined) {
-      if (body.dataSources.length > 0) {
-        const datasourceInstances = await DataSource.findAll({
-          where: {
-            id: {
-              [Op.in]: body.dataSources.map((id) => id.trim()),
-            },
-          },
-        });
-        await municipality.setDataSources(datasourceInstances, { transaction });
-      } else {
-        // If dataSources is an empty array, clear all associations
-        await municipality.setDataSources([], { transaction });
-      }
-    }
-
-    const relationConfigs: RelationConfig[] = [
-      { relationName: 'DataSources', relationType: RelationType.PARENT },
-    ];
+    const relationConfigs: RelationConfig[] = [];
 
     const municipalityWithAssociations =
       await findMunicipalityById(municipalityId);

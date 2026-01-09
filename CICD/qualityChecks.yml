@@ -8,7 +8,7 @@ pr:
       - main
 
 pool:
-  vmImage: "ubuntu-22.04"
+  vmImage: "ubuntu-latest"
 
 variables:
   - group: "TOOL1 - PV"
@@ -53,7 +53,7 @@ jobs:
     steps:
       - task: UseNode@1
         inputs:
-          version: "22.14"
+          version: "22.x"
         displayName: "Install Node.js"
       - script: |
           npm install
@@ -96,7 +96,7 @@ jobs:
           
       - task: UseNode@1
         inputs:
-          version: "22.14"
+          version: "22.x"
         displayName: "Install Node.js"
 
       - script: |
@@ -108,7 +108,7 @@ jobs:
             libegl1 \
             libgl1 \
             libglx0 \
-            libicu-dev \
+            libicu74 \
             libjpeg-turbo8 \
             libopengl0 \
             libpng-dev \
@@ -164,7 +164,7 @@ jobs:
     steps:
       - task: UseNode@1
         inputs:
-          version: "22.14"
+          version: "22.x"
         displayName: "Install Node.js"
       - task: SnykSecurityScan@1
         inputs:

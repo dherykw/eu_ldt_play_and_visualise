@@ -21,16 +21,21 @@ import {
   deleteReportService,
   listReportsService,
   updateReportService,
+  generateReportFileService,
 } from '../../../src/services/report.service.js';
+import {
+  createAssetHandler,
+  updateAssetHandler,
+  deleteAssetHandler,
+} from '../../../src/utils/assetHelper.js';
+import {
+  insertAsset,
+  updateAssetWithLineage,
+} from '../../../src/services/asset.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
-import {
-  createAssetHandler,
-  deleteAssetHandler,
-  updateAssetHandler,
-} from '../../../src/utils/assetHelper.js';
 import * as reportUtils from '../../../src/utils/report.utils.js';
 
 vi.mock('../../../src/models/report.model.js');
@@ -40,6 +45,8 @@ vi.mock('../../../src/models/mapDatalayer.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
+vi.mock('../../../src/utils/report.utils.js');
+vi.mock('../../../src/services/mapExport.service.js');
 
 const TEST_REPORT_FREQUENCY =
   'DTSTART:20251210T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20360210T225959Z';
@@ -76,7 +83,9 @@ describe('Report Service', () => {
       updated_at: { type: { constructor: { name: 'DATE' } } },
     });
 
-    calculateNextRunSpy = vi.spyOn(reportUtils, 'calculateNextRun');
+    calculateNextRunSpy = vi
+      .spyOn(reportUtils, 'calculateNextRun')
+      .mockReturnValue(new Date('2025-12-30T10:00:00Z'));
 
     vi.clearAllMocks();
   });
@@ -1459,6 +1468,17 @@ describe('Report Service', () => {
         deleteReportService(mapId, reportId, userId)
       ).rejects.toThrow('Asset deletion failed');
       expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+  });
+
+  describe('generateReportFileService', () => {
+    it('should throw error when mapData is null', async () => {
+      const reportId = 'report-123';
+      const reportDate = new Date();
+
+      await expect(
+        generateReportFileService(null, reportId, reportDate)
+      ).rejects.toThrow('Map not found');
     });
   });
 });

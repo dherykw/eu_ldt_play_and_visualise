@@ -71,7 +71,7 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly text: {
     domain: string;
     deleteTitle: string;
-    deleteBody: string;
+    deleteBody: string | React.ReactNode;
   };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';

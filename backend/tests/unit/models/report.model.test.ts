@@ -88,7 +88,7 @@ describe('Report Model', () => {
         },
         plots: {
           type: DataTypes.JSONB,
-          allowNull: false,
+          allowNull: true,
           defaultValue: [],
         },
         frecuency: {

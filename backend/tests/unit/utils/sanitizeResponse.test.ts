@@ -45,16 +45,6 @@ describe('sanitizeResponse', () => {
           maxLatitude: 2,
           maxLongitude: 2,
         },
-        dataSources: [
-          {
-            id: '1bfe6d4c-33e7-4aed-9fdd-e55a5c869d9b',
-            name: 'DatSource',
-            municipality_datasource: {
-              municipality_id: '13694eaa-4362-47e0-a324-00c9ba75fc9a',
-              datasource_id: '1bfe6d4c-33e7-4aed-9fdd-e55a5c869d9b',
-            },
-          },
-        ],
       },
     ];
     expect(sanitizeResponse(safeArray)).toEqual(safeArray);

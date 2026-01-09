@@ -1,3 +1,156 @@
+# Changelog from D03.04.Dec to D03.04.Jan
+ 
+## fix
+- fix open redirect in Reports component
+- sanitize mapId in handleInstanceHistory to ensure safe usage
+- sanitize mapId to prevent open redirect vulnerabilities and add related tests
+- reorder action return statements in ListCard and MapsList for consistency
+- update report model tests to include timestamps and reload method in mocks
+- improve date handling in calculateNextRun function for accurate next occurrence calculation
+- reorder actions in ListCard and MapsList components for consistent behavior
+- add date range labels and reset option in translations
+- enhance buildQuery to combine multiple operators for the same field
+- update breadcrumb label translation in Instances component
+- improve date formatting functions to handle invalid dates
+- fix padding in FormHeader and change translations
+- fix breadcrumb translations
+- change plural to adapt with figma.....
+- update map details titles for consistency across languages
+- Add COUNT=1 to ONE_TIME frequency
+- Fix UTC timezone conversion in getDtStartUTC
+- Add optional nextRunDateUtc parameter to calculateNextRun
+- find reports before currentTime
+- mark required fields with an asterisk and add placeholders in forms and modify unit tests
+- fix calculateNextRun on report generation # 9842
+- change plot type and datalayer type to type
+- adjust column properties for better responsiveness in PlotsList
+- enhance action menu item hover effect and reorder default actions in DataLayersList
+- adjust margin and padding in MapsFormLayout for better spacing
+- fix plot designs details in map view
+- get best role at BaseAuthProvider.getUserInfo # 19803
+- update translation keys for geographical boundary and type fields
+- update fallback values to use nullish coalescing operator and improve conditional rendering in MapSummary components
+- try to fix failing tests on azure pipeline
+- remove unnecessary comment on type error suppression in createReportService test
+- RRULE parsing and generation to comply with RFC 5545
+- RRULE format to comply with RFC 5545 in backend API
+- fix small design issues
+- update dev dependencies to devOptional and add peer flags
+- downgrade @cyclonedx/cdxgen to version 11.7.0
+- address PR review comments, validations and error handling
+- update report schema descriptions for clarity and add error sanitization functions
+- remove a warning on MapController.test
+- fix error messages when retrieving location information
+- fix warning messages on auto tracking
+- improve time validation logic in ReportsFormFrequency component
+- fluentbit database updated
+- fluentbit volume
+- namespace in fluent configmap
+- doble quotes missing in ingress yaml
+
+## refactor
+- eliminate duplications, improve coverage and fix Snyk Open Redirect vulnerability
+- reorganize module structure and remove unused FormViewButtons
+- fix SonarQube issues and eliminate code duplications in Reports module
+- remove unused props from FormComponentRenderProps interface
+- Extract validation functions to reportsValidations utils
+- Refactor Reports and Instances pages to use new hooks
+- centralize form validation and reduce code duplication
+- centralize special character validation in PVTextField component
+- eliminate duplicate frequency/schedule fields and add singular/plural text for day selection
+- replace isEditContext with mapId in MapButtons and related components
+- replace UUID extraction with direct key usage in validation functions
+- add renderCell for plotType column to enhance display
+- enhance component responsiveness and layout adjustments
+- adjust MapButtons and MapsFormToolbar for improved layout and responsiveness
+- update MapButtons for improve responsiveness handling
+- eliminate code duplication in useReportsCrud with useCrudState hook
+- eliminate SonarQube code duplications in Reports module and PVDataSelectLayers
+- clean up Reports model by removing redundant interfaces and improving type definitions
+- update type imports and simplify extractMapItems function usage
+- change MapView on MapsFormVisualization
+- replace alert with PVSnackbar to show error notifications
+- replace alert with PVSnackbar to show error notifications
+
+## feat
+- add data-testid attribute to DetailsPanel for improved testing
+- implement parseDateSearch function with comprehensive tests for date formats
+- add date range filtering and search functionality in Instances component
+- add unit tests for FormViewButtons component
+- update PageHeader test to check custom sx prop rendering
+- update Sidebar tests to include reports link
+- add frequency label tests for ReportsList component
+- add tests for date and validation utilities
+- add tests for ReportsForm components (general, layers, plots, frequency)
+- add tests for AllReports page and list components
+- add comprehensive tests for custom hooks
+- update Maps.test
+- remove mutations component
+- move form button from botton to top
+- add data-testid attributes for interactive status rendering
+- add data-testid attributes for improved testing support
+- add data-testid prop for improved testing support
+- enhance loading and error handling in dialog and content components
+- Add utility hooks for file downloads and name resolution
+- implement Instances page with PDF download
+- add AllReports page with cross-map report listing
+- implement Report export and view functionality
+- add read-only detail components for Reports
+- add Reports and Instances routes with navigation
+- add map name, scope, and style translations for map summary
+- add view mode support to CRUD system and forms
+- update report localization for multiple languages with additional fields and improved phrasing
+- enhance report schema with map_id and timestamps for better tracking
+- add timestamps and map_id to report schema and response
+- move instance/file endpoint to map
+-  new values
+- Add storage
+- New values
+- update mapSummary dialog dimensions for improved responsiveness
+- fix mock depedencie on instance,service
+- add instances count to reports list
+- refactor report.service
+- add instance.mapper
+- refactor getReportFile on report.controller
+- add /api//instances/:instanceId/file endpoint
+- enhance map mode selection to trigger summary click when in summary mode
+- add unit tests to MapSummary components
+- add /api/instances endpoint
+- Enhance Map Summary with new data handling and UI improvements
+- generate schedlued reports
+- Add hidePagination prop to GenericDataGrid and update PVDialog with close button functionality
+- update rrule import
+- add scheduledTasks on leader instance
+- add special characters validation to form name fields
+- Implement main components to Map Summary
+- add instance and document models
+- update next_run on create and update report
+- add next_run field to report
+- disable some leyends on plots
+- add validateTimeNotInPast function and integrate into ReportsFormFrequency
+- add plots to PDF report
+- get plots information for generateReportFileService
+- remove Pablo Bruixola from authors list in PVActionsMenu files
+- enhance ReportsFormItem tests for plots and interaction handling
+- use npx for SBOM generation
+- update cdxgen and max-old-space-size=4096
+- update devDependencies to include @cyclonedx/cdxgen and keyv
+- update eslint
+- add comprehensive test coverage for Reports functionality
+- add custom hooks for managing available map items and reports CRUD operations
+- add timeInPast error message for report scheduling
+- add Reports feature and related components
+- add @mui/x-date-pickers and dayjs packages
+- add reports section and translations for multiple languages
+- add instances field to report schema and responses
+- add fluentbit configmap
+- fluenbit deployment
+- add header and footer to pdf report
+
+## PR Merge
+- Feat: add details view, instances filtering, export, and cross-map reports- Fix tests after Label updates and auto-tracking- Add Map Summary tests- fix padding in FormHeader and change translations- chore: deploy fluentbit agent container and configmap- Change buttons position on forms- MapSummary add data testId and enhance dialog dimensions- Fix minor Issues- fix(backend): find reports before currentTime- Map Summary Implementation- fix calculateNextRun on report generation- Add tests for Reports- Generate report instances on backend- Change Type disk- fix(backend): get best role at BaseAuthProvider.getUserInfo # 19803- add next_run field on report- Feat: Add validation to prevent special characters in entity names- Feat Reports frontend implementation- Update tests for export- Export a report as a file on backend- Fix - Issue Nov17- Fix error messages when retrieving location information- chore(ci): update eslint
+
+
 # Changelog from D03.04.Nov to D03.04.Dec
  
 ## fix
@@ -1261,6 +1414,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

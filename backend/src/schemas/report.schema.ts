@@ -77,7 +77,7 @@ export const reportItemSchema = {
 
 export const reportBodySchema = {
   type: 'object',
-  required: ['name', 'description', 'scope', 'layers', 'plots', 'frecuency'],
+  required: ['name', 'description', 'scope', 'layers', 'frecuency'],
   properties: {
     name: {
       type: 'string',

@@ -66,12 +66,6 @@ export class DataSource extends BaseModel<
   }
 
   static associate(models: any) {
-    DataSource.belongsToMany(models.Municipality, {
-      through: 'municipality_datasource',
-      foreignKey: 'datasource_id',
-      otherKey: 'municipality_id',
-      timestamps: false,
-    });
     DataSource.hasMany(models.DataLayer, {
       foreignKey: 'datasource_id',
       sourceKey: 'id',

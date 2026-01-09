@@ -9,7 +9,6 @@
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
 import { DataSource } from '../models/dataSource.model.js';
-import { Municipality } from '../models/municipality.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -84,7 +83,6 @@ export async function createDataSourceService(
       name,
       sourceConfiguration,
       securityConfiguration,
-      municipalities = [],
       dataLayers = [],
     } = body;
 
@@ -125,17 +123,6 @@ export async function createDataSourceService(
       securityConfigData,
       { transaction: t }
     );
-
-    if (municipalities.length > 0) {
-      const municipalityIds = municipalities.map((id: string) => id.trim());
-      const municipalityInstances = await Municipality.findAll({
-        where: { id: { [Op.in]: municipalityIds } },
-        transaction: t,
-      });
-      await dataSource.setMunicipalities(municipalityInstances, {
-        transaction: t,
-      });
-    }
 
     if (dataLayers.length > 0) {
       const dataLayerIds = dataLayers.map((id: string) => id.trim());
@@ -186,14 +173,7 @@ export async function listDataSourcesService(params: any, token: any) {
   const filter = buildQuery(params, DataSource);
   const dataSources = await DataSource.findAll({
     where: filter,
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-      { model: DataLayer, as: 'DataLayers' },
-    ],
+    include: { model: DataLayer, as: 'DataLayers' },
   });
 
   const { roles } = await authProvider.getUserInfo(token);
@@ -230,14 +210,7 @@ export async function getDataSourceByIdService(
   }
 
   const dataSource = await DataSource.findByPk(dataSourceId, {
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-      { model: DataLayer, as: 'DataLayers' },
-    ],
+    include: { model: DataLayer, as: 'DataLayers' },
   });
 
   if (!dataSource) {

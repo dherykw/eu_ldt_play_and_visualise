@@ -6,7 +6,6 @@
  */
 import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box } from '@mui/material';
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
@@ -14,16 +13,12 @@ import useList from '../../hooks/useList';
 import useAllReportsCrud from './hooks/useAllReportsCrud';
 import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
 import { MapsModel as MapModel } from '../../models/maps.model';
-import SearchFilter from '../../crud/SearchFilter';
 import AllReportsList from './AllReportsList';
-import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import { useApiService } from '../../context/ApiServiceContext';
-import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
-import { ReportsFormAdapter } from './ReportsForm/ReportsForm';
 import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
-import { getReportsCrudViewHandlers, getReportsCrudViewText } from './utils/reportsCrudView.utils';
-import ReportsPageHeader from './components/ReportsPageHeader';
+import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import ReportsViewContainer from './components/ReportsViewContainer';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -135,41 +130,25 @@ const AllReports = function AllReportsComponent(): ReactElement {
   );
 
   return (
-    <Box>
-      {state.status === CS.FORM_VIEW && state.current && (
-        <ReportsPageHeader
-          title={pageTitle}
-          actions={{
-            onEdit: handlers.onSwitchToEdit,
-            onDelete: () => handlers.onRemove(state.current!),
-            onExport: () => void handlers.onExport(state.current!.id),
-          }}
-          t={t}
-          isExporting={state.isMutating}
-        />
-      )}
-      <CrudView
-        components={{
-          Filters: SearchFilter,
-          List: DataListWithMapNames,
-          FormComponent: ReportsFormAdapter,
-        }}
-        uiFlags={uiFlags}
-        pageTitle={state.status === CS.FORM_VIEW ? '' : pageTitle}
-        pageActions={pageActions()}
-        activeSnackbars={activeSnackbars}
-        listHookError={listHookError as { code?: string; message?: string } | null}
-        items={state.items}
-        currentRecord={state.current ?? null}
-        currentFilters={currentFilters}
-        isMutating={state.isMutating}
-        activeView={state.viewMode}
-        showFormTitle={state.status !== CS.FORM_VIEW}
-        handlers={getReportsCrudViewHandlers(handlers)}
-        text={getReportsCrudViewText(domainKey, t)}
-        t={t}
-      />
-    </Box>
+    <ReportsViewContainer
+      state={state}
+      pageTitle={pageTitle}
+      domainKey={domainKey}
+      uiFlags={uiFlags}
+      pageActions={pageActions()}
+      activeSnackbars={activeSnackbars}
+      listHookError={listHookError as { code?: string; message?: string } | null}
+      currentFilters={currentFilters}
+      handlers={{
+        ...getReportsCrudViewHandlers(handlers),
+        onSwitchToEdit: handlers.onSwitchToEdit,
+        onRemove: handlers.onRemove,
+        onConfirmRemove: handlers.onConfirmRemove,
+        onExport: handlers.onExport,
+      }}
+      t={t}
+      ListComponent={DataListWithMapNames}
+    />
   );
 };
 

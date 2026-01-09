@@ -10,11 +10,10 @@
  */
 import SequelizePkg, { Optional } from 'sequelize';
 import { BaseModel } from './base.model.js';
-import { DataSource } from './dataSource.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-export interface MunicipalityAttributes {
+interface MunicipalityAttributes {
   id: string;
   name: string;
   region: string;
@@ -22,15 +21,12 @@ export interface MunicipalityAttributes {
   minLongitude: number;
   maxLatitude: number;
   maxLongitude: number;
-  created_at?: Date;
-  updated_at?: Date;
-  DataSources?: DataSource[];
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 interface MunicipalityCreationAttributes
-  extends Optional<MunicipalityAttributes, 'id' | 'created_at' | 'updated_at'> {
-  DataSources?: any[];
-}
+  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
 export class Municipality extends BaseModel<
   MunicipalityAttributes,
@@ -95,12 +91,6 @@ export class Municipality extends BaseModel<
   }
 
   static associate(models: any) {
-    Municipality.belongsToMany(models.DataSource, {
-      through: 'municipality_datasource',
-      foreignKey: 'municipality_id',
-      otherKey: 'datasource_id',
-      timestamps: false,
-    });
     Municipality.belongsToMany(models.Map, {
       through: 'municipality_map',
       foreignKey: 'municipality_id',

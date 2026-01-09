@@ -66,10 +66,6 @@ function ReportsFormPlots({
           onSelectionChange={onSelectionChange}
           selectedLayerIds={watchedPlots}
           options={availablePlots as PlotOption[]}
-          rules={{
-            required: t('common.required_field'),
-            validate: (val) => (Array.isArray(val) && val.length > 0) || t('common.required_field'),
-          }}
           disabled={isReadOnly}
         />
         {selectedPlotItems.length > 0 && (

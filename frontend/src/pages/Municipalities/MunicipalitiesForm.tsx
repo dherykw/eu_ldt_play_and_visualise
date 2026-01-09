@@ -9,7 +9,7 @@
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import '../../assets/styles/components.scss';
@@ -19,7 +19,6 @@ import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPl
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
-import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -36,7 +35,6 @@ export interface MunicipalitiesFormData {
     maxLatitude: number;
     maxLongitude: number;
   };
-  dataSources: string[]; // Array of UUIDs
 }
 
 interface MunicipalitiesFormProps {
@@ -46,17 +44,6 @@ interface MunicipalitiesFormProps {
   readonly isLoading: boolean;
   readonly onChange?: (formData: MunicipalitiesFormData) => void;
   readonly formTitle: string;
-}
-
-function transformDataSources(sources: (string | { id: string | number })[] | undefined): string[] {
-  return (
-    sources?.map((source) => {
-      if (typeof source === 'object' && source !== null && 'id' in source) {
-        return String(source.id);
-      }
-      return String(source);
-    }) ?? []
-  );
 }
 
 function MunicipalitiesForm({
@@ -101,7 +88,6 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? 0,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? 0,
       },
-      dataSources: transformDataSources(initialData?.dataSources),
     },
   });
 
@@ -124,7 +110,6 @@ function MunicipalitiesForm({
         maxLatitude: initialData?.geographicalBoundary?.maxLatitude ?? undefined,
         maxLongitude: initialData?.geographicalBoundary?.maxLongitude ?? undefined,
       },
-      dataSources: transformDataSources(initialData?.dataSources),
     });
   }, [initialData, reset]);
 
@@ -152,14 +137,6 @@ function MunicipalitiesForm({
   });
   const { validateLeft: validateMinLong, validateRight: validateMaxLong } = longValidationHooks;
 
-  const originalDataSourcesRef = useRef<string[]>([]);
-
-  useEffect(() => {
-    if (initialData?.dataSources) {
-      originalDataSourcesRef.current = transformDataSources(initialData.dataSources);
-    }
-  }, [initialData]);
-
   const handleValidateBeforeSave = async (): Promise<boolean> => {
     const isValid = await trigger();
     return isValid;
@@ -175,7 +152,6 @@ function MunicipalitiesForm({
         maxLatitude: Number(data.geographicalBoundary.maxLatitude),
         maxLongitude: Number(data.geographicalBoundary.maxLongitude),
       },
-      dataSources: transformDataSources(data.dataSources),
     };
     onSubmit(transformedData);
   };
@@ -254,23 +230,6 @@ function MunicipalitiesForm({
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
-          />
-        </Box>
-      </Accordion>
-
-      <Accordion className="accordion-style" defaultExpanded>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.associatedDataSources`)}</Typography>
-        </AccordionSummary>
-        <Box sx={{ paddingLeft: '16px', paddingRight: '16px', paddingBottom: '16px' }}>
-          <PVDataSelect
-            name="dataSources"
-            control={control as Control<MunicipalitiesFormData>}
-            label={t(`${TRANSLATION_PREFIX}.fields.dataSources`)}
-            DOMAIN="dataSources"
-            width="100%"
-            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSources`)}
-            defaultValue={initialData?.dataSources ?? []}
           />
         </Box>
       </Accordion>
@@ -392,7 +351,6 @@ MunicipalitiesForm.defaultProps = {
     name: '',
     region: '',
     geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
-    dataSources: [],
   },
   onChange: () => {},
 };

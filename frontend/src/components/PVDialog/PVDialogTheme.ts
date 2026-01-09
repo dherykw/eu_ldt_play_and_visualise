@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { Theme } from '@mui/material/styles';
 
@@ -48,7 +49,11 @@ export default function PVDialogTheme(theme: Theme) {
           },
         },
         cookies: {},
-        confirm: {},
+        confirm: {
+          '& .MuiDialog-paper': {
+            width: '400px',
+          },
+        },
         export: {
           '& .MuiDialog-paper': {
             width: '548px',

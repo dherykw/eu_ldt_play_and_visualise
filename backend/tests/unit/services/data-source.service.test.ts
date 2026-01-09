@@ -10,7 +10,6 @@ import { Op, col, fn, where } from 'sequelize';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { DataSource } from '../../../src/models/dataSource.model';
-import { Municipality } from '../../../src/models/municipality.model';
 import { SecurityConfiguration as SecurityConfigModel } from '../../../src/models/securityConfiguration.model';
 import { SourceConfiguration as SourceConfigModel } from '../../../src/models/sourceConfiguration.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
@@ -85,6 +84,7 @@ vi.mock('../../../src/models/securityConfiguration.model', () => ({
 vi.mock('../../../src/utils/assetHelper', () => ({
   createAssetHandler: vi.fn(),
   updateAssetHandler: vi.fn(),
+  deleteAssetHandler: vi.fn(),
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
@@ -249,7 +249,6 @@ describe('data-source.service', () => {
           id: 'ds-123',
           name: 'Test DataSource',
         },
-        setMunicipalities: vi.fn(),
         setDataLayers: vi.fn(),
       };
       const mockSourceConfig = {
@@ -261,10 +260,6 @@ describe('data-source.service', () => {
         security_type_id: SecurityType.OTHER,
         headers: { Authorization: 'Bearer token' },
       };
-      const mockMunicipalities = [
-        { id: 'mun-1', name: 'Municipality 1' },
-        { id: 'mun-2', name: 'Municipality 2' },
-      ];
       const mockDataLayers = [
         { id: 'layer-1', name: 'Layer 1' },
         { id: 'layer-2', name: 'Layer 2' },
@@ -284,9 +279,6 @@ describe('data-source.service', () => {
       );
       vi.mocked(SecurityConfigModel.create).mockResolvedValue(
         mockSecurityConfig as any
-      );
-      vi.mocked(Municipality.findAll).mockResolvedValue(
-        mockMunicipalities as any
       );
       vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -311,12 +303,6 @@ describe('data-source.service', () => {
         { transaction: mockTransaction }
       );
       expect(SecurityConfigModel.create).toHaveBeenCalled();
-      expect(mockDataSource.setMunicipalities).toHaveBeenCalledWith(
-        mockMunicipalities,
-        {
-          transaction: mockTransaction,
-        }
-      );
       expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(
         mockDataLayers,
         {
@@ -404,7 +390,6 @@ describe('data-source.service', () => {
       const mockDataSources = [
         {
           dataValues: { id: 'ds-1', name: 'DataSource 1' },
-          Municipalities: [],
           DataLayers: [],
         },
       ];
@@ -425,14 +410,7 @@ describe('data-source.service', () => {
       expect(buildQuery).toHaveBeenCalledWith(mockParams, DataSource);
       expect(DataSource.findAll).toHaveBeenCalledWith({
         where: {},
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-          { model: DataLayer, as: 'DataLayers' },
-        ],
+        include: { model: DataLayer, as: 'DataLayers' },
       });
       expect(result).toEqual([mockTechnicianResponse]);
     });
@@ -441,7 +419,6 @@ describe('data-source.service', () => {
       const mockDataSources = [
         {
           dataValues: { id: 'ds-1', name: 'DataSource 1' },
-          Municipalities: [],
           DataLayers: [],
         },
       ];
@@ -499,7 +476,6 @@ describe('data-source.service', () => {
     it('should return technician response for technician role', async () => {
       const mockDataSource = {
         dataValues: { id: 'ds-123', name: 'Test DataSource' },
-        Municipalities: [],
         DataLayers: [],
       };
       const mockUserInfo = { roles: [Roles.TECHNICIAN] };
@@ -516,14 +492,7 @@ describe('data-source.service', () => {
       const result = await getDataSourceByIdService('ds-123', 'token123');
 
       expect(DataSource.findByPk).toHaveBeenCalledWith('ds-123', {
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-          { model: DataLayer, as: 'DataLayers' },
-        ],
+        include: { model: DataLayer, as: 'DataLayers' },
       });
       expect(result).toEqual(mockTechnicianResponse);
     });
@@ -531,7 +500,6 @@ describe('data-source.service', () => {
     it('should return full response for non-technician role', async () => {
       const mockDataSource = {
         dataValues: { id: 'ds-123', name: 'Test DataSource' },
-        Municipalities: [],
         DataLayers: [],
       };
       const mockUserInfo = { roles: [Roles.ADMIN] };

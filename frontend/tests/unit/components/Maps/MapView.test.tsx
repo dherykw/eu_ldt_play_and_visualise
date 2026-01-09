@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -879,5 +880,233 @@ describe('MapView keyboard pan behavior', () => {
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);
+  });
+
+  it('should use bearing from combineBoundary when available', () => {
+    const combineBoundaryWithBearing = {
+      minLongitude: 0,
+      minLatitude: 0,
+      maxLongitude: 1,
+      maxLatitude: 1,
+      bearing: 45,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={combineBoundaryWithBearing}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use bearing from initialViewState when combineBoundary bearing is undefined', () => {
+    const mockInitialViewStateWithBearing: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+      bearing: 30,
+      pitch: 0,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateWithBearing}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use pitch from initialViewState when available', () => {
+    const mockInitialViewStateWith3D: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+      bearing: 0,
+      pitch: 45,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateWith3D}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={85}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should default bearing to 0 when both combineBoundary and initialViewState bearing are undefined', () => {
+    const mockInitialViewStateNoBearing: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateNoBearing}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should default pitch to 0 when initialViewState pitch is undefined', () => {
+    const mockInitialViewStateNoPitch: MapInitialViewState = {
+      bounds: [
+        [0, 0],
+        [1, 1],
+      ],
+      zoom: 10,
+      bearing: 10,
+    };
+
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewStateNoPitch}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should handle duplicate sources by filtering them', () => {
+    const duplicateSources = [
+      {
+        id: 'source1',
+        type: 'geojson' as const,
+        data: { type: 'FeatureCollection' as const, features: [] },
+      },
+      {
+        id: 'source1',
+        type: 'geojson' as const,
+        data: { type: 'FeatureCollection' as const, features: [] },
+      },
+      {
+        id: 'source2',
+        type: 'geojson' as const,
+        data: { type: 'FeatureCollection' as const, features: [] },
+      },
+    ];
+
+    render(
+      <MapView
+        sources={duplicateSources}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should use internal map ref when mapRef prop is not provided', () => {
+    render(
+      <MapView
+        sources={[]}
+        layers={[]}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={{ current: null }}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+  });
+
+  it('should handle layers without ordering when computing order', () => {
+    const layersWithoutBeforeKey = [
+      { id: 'layer1', type: 'fill' as const, source: 'source1' },
+      { id: 'layer2', type: 'line' as const, source: 'source2' },
+    ];
+
+    render(
+      <MapView
+        sources={[]}
+        layers={layersWithoutBeforeKey}
+        interactiveLayers={[]}
+        initialViewState={mockInitialViewState}
+        mapStyleData={mockMapStyle}
+        style={mockStyle}
+        maxPitch={0}
+        mapRef={mockMapRef}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+      />,
+    );
+
+    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
   });
 });

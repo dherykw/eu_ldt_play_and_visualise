@@ -109,7 +109,7 @@ describe('ReportsFormGeneral', () => {
     );
     const nameField = screen.getByTestId('mock-pv-textfield-name');
     expect(nameField).toBeInTheDocument();
-    expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name');
+    expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name *');
     expect(nameField).toHaveAttribute('data-maxlength', '51');
   });
 
@@ -124,7 +124,7 @@ describe('ReportsFormGeneral', () => {
     );
     const descField = screen.getByTestId('mock-pv-textfield-description');
     expect(descField).toBeInTheDocument();
-    expect(descField).toHaveAttribute('data-label', 'domains.reports.fields.description');
+    expect(descField).toHaveAttribute('data-label', 'domains.reports.fields.description *');
     expect(descField).toHaveAttribute('data-maxlength', '251');
   });
 
@@ -210,7 +210,7 @@ describe('ReportsFormGeneral', () => {
 
       const nameField = screen.getByTestId('mock-pv-textfield-name');
       expect(nameField).toBeInTheDocument();
-      expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name');
+      expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name *');
     });
 
     it('should pass validateName prop correctly', () => {

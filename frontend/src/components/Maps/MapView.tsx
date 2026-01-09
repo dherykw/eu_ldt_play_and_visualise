@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import * as GeoJSON from 'geojson';
 import React, { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -166,6 +167,8 @@ function MapView({
 
   const newViewState: MapInitialViewState = {
     ...initialViewState,
+    bearing: combineBoundary.bearing ?? initialViewState.bearing ?? 0,
+    pitch: initialViewState.pitch ?? 0,
     bounds: [
       [combineBoundary.minLongitude, combineBoundary.minLatitude],
       [combineBoundary.maxLongitude, combineBoundary.maxLatitude],
@@ -197,7 +200,6 @@ function MapView({
         style={{ ...style }}
         mapStyle={mapStyleData ?? DEFAULT_MAP_STYLE}
         maxPitch={maxPitch}
-        bearing={combineBoundary.bearing ?? 0}
         onMove={(event) => setZoom(event.viewState.zoom)}
         onLoad={() => {
           setMapLoaded(true);
@@ -207,7 +209,10 @@ function MapView({
         }}
         canvasContextAttributes={{ preserveDrawingBuffer: true }}
         renderWorldCopies={false}
-        interactive
+        interactive={true}
+        dragRotate={true}
+        touchZoomRotate={true}
+        keyboard={true}
         interactiveLayerIds={interactiveLayers}
         onMouseEnter={(e) => {
           if (e.features?.length) {

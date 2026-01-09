@@ -184,7 +184,7 @@
       "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
-      "home": "Kartenverwaltung",
+      "home": "Kartenliste",
       "create": "Neue Karte",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
@@ -335,7 +335,7 @@
       }
     },
     "reports": {
-      "home": "Kartenberichte",
+      "home": "Berichte der Karte",
       "all_reports": "Berichte",
       "instances_of": "Instanzen von",
       "instance_history": "Instanzverlauf",
@@ -348,13 +348,19 @@
       "delete_success": "Bericht erfolgreich gelöscht",
       "export_success": "Berichtsinstanz erfolgreich erstellt",
       "export_error": "Fehler beim Erstellen der Berichtsinstanz",
+      "export_dialog_title": "Bericht exportieren",
+      "export_dialog_body": "Möchten Sie diesen Bericht exportieren?",
+      "export_dialog_body_detail": "Eine neue Instanz wird zum Herunterladen generiert.",
+      "export_dialog_confirm": "Ja, exportieren",
       "no_data": "Keine Berichte für diese Karte gefunden.",
       "click_new": "Klicken Sie auf 'Bericht Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Berichte",
       "mutate_error": "Fehler beim Speichern des Berichts",
       "delete_error": "Fehler beim Löschen des Berichts",
-      "delete_title": "Bericht Löschen",
-      "delete_body": "Sind Sie sicher, dass Sie diesen Bericht löschen möchten?",
+      "delete_title": "Löschen Bestätigen",
+      "delete_body": "Sind Sie sicher, dass Sie den Bericht löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unwiderruflich.",
+      "delete_body_warning_instances": "Diese Aktion ist unwiderruflich und löscht auch alle zugehörigen Instanzen.",
       "report_details": "Berichtsdetails",
       "errors": {
         "nameExists": "Ein Bericht mit diesem Namen existiert bereits",
@@ -625,6 +631,8 @@
     "to": "Bis",
     "from_date": "Startdatum",
     "to_date": "Enddatum",
+    "creation_date": "Erstellungsdatum",
+    "date_range_invalid": "Das Startdatum muss vor dem Enddatum liegen",
     "reset": "Zurücksetzen",
     "apply": "Anwenden"
   },

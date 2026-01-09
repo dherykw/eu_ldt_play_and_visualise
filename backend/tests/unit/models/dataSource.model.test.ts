@@ -12,15 +12,11 @@ const { DataTypes } = SequelizePkg;
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
-    static init() {}
-
-    static associate() {}
-
-    static belongsToMany() {}
-
-    static hasMany() {}
-
-    static hasOne() {}
+    static readonly init = vi.fn();
+    static readonly associate = vi.fn();
+    static readonly belongsToMany = vi.fn();
+    static readonly hasMany = vi.fn();
+    static readonly hasOne = vi.fn();
   }
   return {
     BaseModel: MockBaseModel,
@@ -73,7 +69,6 @@ describe('DataSource Model', () => {
   describe('associate', () => {
     it('debería configurar las asociaciones correctamente', () => {
       const mockModels = {
-        Municipality: 'MockMunicipalityModel',
         DataLayer: 'MockDataLayerModel',
         SourceConfiguration: 'MockSourceConfigurationModel',
         SecurityConfiguration: 'MockSecurityConfigurationModel',
@@ -81,13 +76,7 @@ describe('DataSource Model', () => {
 
       DataSource.associate(mockModels);
 
-      expect(belongsToManySpy).toHaveBeenCalledOnce();
-      expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Municipality, {
-        through: 'municipality_datasource',
-        foreignKey: 'datasource_id',
-        otherKey: 'municipality_id',
-        timestamps: false,
-      });
+      expect(belongsToManySpy).toHaveBeenCalledTimes(0);
 
       expect(hasManySpy).toHaveBeenCalledOnce();
       expect(hasManySpy).toHaveBeenCalledWith(mockModels.DataLayer, {

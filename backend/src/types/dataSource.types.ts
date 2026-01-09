@@ -39,7 +39,6 @@ export interface DataSourceBody {
   name: string;
   sourceConfiguration: SourceConfiguration;
   securityConfiguration: SecurityConfiguration;
-  municipalities?: string[];
   dataLayers?: string[];
 }
 

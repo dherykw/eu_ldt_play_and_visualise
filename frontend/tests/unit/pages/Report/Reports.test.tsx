@@ -15,6 +15,12 @@ import { ReportsModel } from '../../../../src/models/reports.model';
 import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
+import { useMapNameResolver } from '../../../../src/hooks/useMapNameResolver';
+
+interface Breadcrumb {
+  label: string;
+  path?: string;
+}
 
 jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 
@@ -56,6 +62,7 @@ jest.mock('../../../../src/crud/SearchFilter', () => ({
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
+jest.mock('../../../../src/hooks/useMapNameResolver');
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -143,6 +150,11 @@ describe('Reports component', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
 
     (useList as jest.Mock).mockReturnValue(mockMapHookResult);
+
+    (useMapNameResolver as jest.Mock).mockReturnValue({
+      mapName: mockMapName,
+      isLoading: false,
+    });
 
     (useReportsCrud as jest.Mock).mockReturnValue({
       state: {
@@ -340,12 +352,18 @@ describe('Reports component', () => {
       setTrigger: jest.fn(),
     });
 
+    (useMapNameResolver as jest.Mock).mockReturnValue({
+      mapName: undefined,
+      isLoading: false,
+    });
+
     await act(async () => {
       renderWithContext(<Reports />);
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('common.unknown_map');
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading.textContent).toContain('common.unknown_map');
     });
   });
 
@@ -465,12 +483,133 @@ describe('Reports component', () => {
       setTrigger: jest.fn(),
     });
 
+    (useMapNameResolver as jest.Mock).mockReturnValue({
+      mapName: undefined,
+      isLoading: false,
+    });
+
     await act(async () => {
       renderWithContext(<Reports />);
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('common.unknown_map');
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading.textContent).toContain('common.unknown_map');
+    });
+  });
+
+  it('should set breadcrumbs with correct map name in the breadcrumb structure', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      expect(Array.isArray(breadcrumbsArg)).toBe(true);
+      expect(breadcrumbsArg.length).toBeGreaterThanOrEqual(3);
+
+      const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === mockMapName);
+      expect(mapNameCrumb).toBeDefined();
+      expect(mapNameCrumb).toHaveProperty('label', mockMapName);
+    });
+  });
+
+  it('should include reports of map breadcrumb with map name', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+
+      const reportsCrumb = breadcrumbsArg.find(
+        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      );
+      expect(reportsCrumb).toBeDefined();
+      expect(reportsCrumb.label).toBe(`domains.reports.home ${mockMapName}`);
+    });
+  });
+
+  it('should throw error for invalid map ID', () => {
+    const invalidMapId = 'invalid-id';
+
+    expect(() => {
+      render(
+        <MemoryRouter initialEntries={[`/maps/${invalidMapId}/reports`]}>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <BreadcrumbProvider>
+              <Routes>
+                <Route path="/maps/:mapId/reports" element={<Reports />} />
+              </Routes>
+            </BreadcrumbProvider>
+          </ApiServiceContext.Provider>
+        </MemoryRouter>,
+      );
+    }).toThrow('Invalid map ID');
+  });
+
+  it('should return empty page actions when button is not visible', async () => {
+    (useReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(),
+        status: CS.FORM_VIEW,
+        items: [],
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
+    });
+
+    const { container } = renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(container).toBeInTheDocument();
+    });
+
+    const createButtons = screen.queryAllByText('domains.reports.create');
+    expect(createButtons.length).toBe(0);
+  });
+
+  it('should set breadcrumbs with last crumb when in form edit state', async () => {
+    const mockReport = createReport('test-report', 'Test Report');
+
+    (useReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(),
+        status: CS.FORM_EDIT,
+        items: [mockReport],
+        current: mockReport,
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+      expect(breadcrumbsArg.length).toBeGreaterThan(3);
+    });
+  });
+
+  it('should use unknown_map when mapName is not available', async () => {
+    (useMapNameResolver as jest.Mock).mockReturnValue({
+      mapName: undefined,
+      isLoading: false,
+    });
+
+    await act(async () => {
+      renderWithContext(<Reports />);
+    });
+
+    await waitFor(() => {
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading.textContent).toContain('common.unknown_map');
     });
   });
 });

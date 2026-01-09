@@ -144,6 +144,53 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalled();
     });
 
+    it('should create a report successfully without plots (optional field)', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const reportDataWithoutPlots = {
+        name: 'Test Report',
+        description: 'Test Description',
+        scope: MapScope.PUBLIC,
+        layers: ['layer-1'],
+        plots: [],
+        frecuency: 'weekly',
+      };
+
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: reportDataWithoutPlots,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      vi.mocked(createReportService).mockResolvedValue({
+        id: 'report-123',
+        ...reportDataWithoutPlots,
+        map_id: mapId,
+        owner_id: userId,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any);
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(createReportService).toHaveBeenCalledWith(
+        mapId,
+        reportDataWithoutPlots,
+        userId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_CREATED
+      );
+      expect(mockReply.send).toHaveBeenCalled();
+    });
+
     it('should return error when mapId is missing', async () => {
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };

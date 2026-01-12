@@ -9,6 +9,7 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { DataSource } from '../models/dataSource.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   createDataSourceService,
@@ -125,6 +126,8 @@ export const deleteDataSource = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  const transaction = await DataSource.sequelize?.transaction();
+
   try {
     const { dataSourceId } = req.params;
     const { deleteAll = false } = req.query;
@@ -137,20 +140,23 @@ export const deleteDataSource = async (
       dataSourceId,
       req.cookies.access_token,
       deleteAll,
-      userInfo.sub
+      userInfo.sub,
+      transaction
     );
 
     if (result?.dependencies) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Cannot delete data source',
         details:
-          'Data source has associated municipalities or data layers. Please remove all associations before deleting.',
+          'Data source has associated data layers. Please remove all associations before deleting.',
         dependencies: result.dependencies,
       });
     }
 
+    await transaction?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
+    await transaction?.rollback();
     console.error('Delete data source error:', error);
     if (error instanceof Error && error.message === 'dataSource not found') {
       return res

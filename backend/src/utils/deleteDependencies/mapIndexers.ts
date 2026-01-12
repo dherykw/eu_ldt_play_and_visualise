@@ -1,7 +1,7 @@
 import { Map as MapModel } from '../../models/map.model.js';
 import {
-    IDataLayer,
-    MapWithActions,
+  IDataLayer,
+  MapWithActions,
 } from '../../types/deleteDependencies.types.js';
 
 export function indexMapsByStyleUrl(

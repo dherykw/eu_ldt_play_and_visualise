@@ -18,6 +18,7 @@ import {
   updateDataSource,
 } from '../../../src/controllers/datasource.controller';
 import { DataSource } from '../../../src/models/dataSource.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
 import {
   createDataSourceService,
   deleteDataSourceService,
@@ -43,6 +44,12 @@ vi.mock('../../../src/services/data-source.service', () => ({
   updateDataSourceService: vi.fn(),
 }));
 
+vi.mock('../../../src/providers/provider-resolver.js', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  },
+}));
+
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
     sequelize: {
@@ -56,6 +63,10 @@ describe('datasource.controller', () => {
   let mockTransaction: any;
 
   const fakeToken = FAKE_TOKEN;
+  const mockUserInfo = {
+    sub: 'test-user-123',
+    name: 'Test User',
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -73,6 +84,11 @@ describe('datasource.controller', () => {
     vi.mocked(DataSource.sequelize!.transaction).mockResolvedValue(
       mockTransaction
     );
+
+    // Mock authProvider.getUserInfo
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
   });
 
   afterEach(() => {
@@ -440,6 +456,7 @@ describe('datasource.controller', () => {
     it('should delete a data source and return 204', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        query: {},
         cookies: {
           access_token: fakeToken,
         },
@@ -451,7 +468,10 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        false,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
@@ -460,6 +480,7 @@ describe('datasource.controller', () => {
     it('should return 400 if data source is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        query: {},
         cookies: {
           access_token: fakeToken,
         },
@@ -473,7 +494,10 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        false,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -485,32 +509,38 @@ describe('datasource.controller', () => {
     it('should return 400 if data source has associations', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        query: {},
         cookies: {
           access_token: fakeToken,
         },
       } as any;
 
       vi.mocked(deleteDataSourceService).mockResolvedValue({
-        hasAssociations: true,
+        dependencies: { hasAssociations: true },
       });
 
       await deleteDataSource(mockRequest, mockReply);
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        false,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Cannot delete data source',
         details:
           'Data source has associated data layers. Please remove all associations before deleting.',
+        dependencies: { hasAssociations: true },
       });
     });
 
     it('should return 400 for unexpected errors during deletion', async () => {
       const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        query: {},
         cookies: {
           access_token: fakeToken,
         },
@@ -524,11 +554,15 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        false,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
+        details: 'Database error',
       });
     });
   });

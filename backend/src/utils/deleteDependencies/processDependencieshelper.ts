@@ -14,7 +14,7 @@ import {
   IProcessedDataSource,
   MapDatalayerWithActions,
   MapWithActions,
-} from './deleteDataSources/interfaces';
+} from '../../types/deleteDependencies.types';
 
 export function processDataSourceDependencies(
   data: IDatasource

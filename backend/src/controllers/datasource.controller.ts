@@ -7,12 +7,12 @@
  *   Diego Urseira
  *   Victor J. Ruiperez
  */
-import { deleteDataSourceService } from '@services/deleteDataSource.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   createDataSourceService,
+  deleteDataSourceService,
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,

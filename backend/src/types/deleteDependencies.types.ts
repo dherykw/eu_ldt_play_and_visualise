@@ -11,8 +11,6 @@ import { MapDatalayerAttributes } from '@models/mapDatalayer.model';
 import { PlotAttributes } from '@models/plot.model';
 import { ReportAttributes } from '@models/report.model';
 
-// type MunicipalityBasic = Pick<MunicipalityAttributes, 'id' | 'name'>;
-
 type MapBasic = Pick<
   MapAttributes,
   'id' | 'name' | 'style_url' | 'created_at' | 'updated_at'
@@ -48,7 +46,6 @@ export interface MapPlotWithActions extends PlotBasic {
 }
 
 export interface IMap extends MapBasic {
-  // Municipalities?: MunicipalityBasic[];
   Reports?: ReportBasic[];
   Plots?: MapPlotWithActions[];
   MapDatalayers?: MapDatalayerWithActions[];

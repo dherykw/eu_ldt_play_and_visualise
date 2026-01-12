@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
 import useMapData from '../../hooks/useMapData';
+import useProcessedMapSources from '../../hooks/useProcessedMapSources';
 import { CustomError, IApiService } from '../../services/api';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import { getMapStyleInfo } from '../../utils/mapUtils';
@@ -202,6 +203,15 @@ function MapController({
 
   const mapKey = useMemo(() => JSON.stringify(initialViewState), [initialViewState]);
 
+  const combinedSources = useMemo(() => {
+    const sourcesMap = new Map<string, MapSource>();
+    mapSources.forEach((source) => sourcesMap.set(source.id, source));
+    allMapSources.forEach((source) => sourcesMap.set(source.id, source));
+    return Array.from(sourcesMap.values());
+  }, [mapSources, allMapSources]);
+
+  const processedSources = useProcessedMapSources(combinedSources, layers);
+
   return (
     <>
       {errorsDisplayedInternally.length > 0 && (
@@ -230,7 +240,7 @@ function MapController({
         </Box>
       )}
       <MapModeController
-        sources={[...mapSources, ...allMapSources]}
+        sources={processedSources}
         layers={layers}
         interactiveLayers={interactiveLayers ?? []}
         initialViewState={initialViewState}

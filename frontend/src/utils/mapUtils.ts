@@ -9,7 +9,12 @@ import { LayerProps, StyleSpecification } from 'react-map-gl/maplibre';
 import { UseFormGetValues, UseFormSetValue, UseFieldArrayReturn } from 'react-hook-form';
 import { arrayMove } from '@dnd-kit/sortable';
 import { ExpressionSpecification } from 'maplibre-gl';
-import { LayerConfig, LayerWithBefore, MapStyleInfo } from '../components/Maps/maps.interfaces';
+import {
+  LayerConfig,
+  LayerWithBefore,
+  MapSource,
+  MapStyleInfo,
+} from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 
@@ -17,7 +22,6 @@ export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol', 'fill-extrusion'
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol', 'fill-extrusion'];
 
 const DEFAULT_OPACITY = 1;
-const DEFAULT_COLOR = '#000000';
 const DEFAULT_LINE_WIDTH = 1;
 const DEFAULT_CIRCLE_RADIUS = 5;
 
@@ -60,7 +64,7 @@ export const mapFillLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'fill',
     source: layer.id,
     paint: {
-      'fill-color': configuration.color || DEFAULT_COLOR,
+      'fill-color': ['get', `pv-color-${layer.configuration.type}`],
       'fill-opacity': getOpacity(configuration.opacity),
     },
     layout: {
@@ -78,7 +82,7 @@ export const mapLineLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'line',
     source: layer.id,
     paint: {
-      'line-color': configuration.color || DEFAULT_COLOR,
+      'line-color': ['get', `pv-color-${layer.configuration.type}`],
       'line-width': Number.isNaN(Number.parseFloat(configuration.width))
         ? DEFAULT_LINE_WIDTH
         : Number.parseFloat(configuration.width),
@@ -104,7 +108,7 @@ export const mapSymbolLayerProps = (layer: LayerConfig): LayerProps => {
       'text-opacity': getOpacity(configuration.opacity),
       'text-halo-color': '#FFFFFF',
       'text-halo-width': 1,
-      ...(configuration.color && { 'text-color': configuration.color }),
+      'text-color': ['get', `pv-color-${layer.configuration.type}`],
     },
     layout: {
       visibility: getLayerVisibility(String(configuration.visibility)),
@@ -137,7 +141,7 @@ export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
     source: layer.id,
     paint: {
       'fill-extrusion-opacity': getOpacity(configuration.opacity),
-      'fill-extrusion-color': configuration.color || DEFAULT_COLOR,
+      'fill-extrusion-color': ['get', `pv-color-${layer.configuration.type}`],
       'fill-extrusion-height': heightExpression as ExpressionSpecification,
     },
     layout: {
@@ -155,7 +159,7 @@ export const mapCircleLayerProps = (layer: LayerConfig): LayerProps => {
     type: 'circle',
     source: layer.id,
     paint: {
-      'circle-color': configuration.color || DEFAULT_COLOR,
+      'circle-color': ['get', `pv-color-${layer.configuration.type}`],
       'circle-radius': [
         'interpolate',
         ['linear'],
@@ -321,4 +325,54 @@ export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
   });
 
   return { fonts: Array.from(fonts) };
+};
+
+export const getFeatureColor = (color: string) => {
+  // WIP: Implement new logic
+  return color;
+};
+
+export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[]): MapSource => {
+  if (!mapSource.data || typeof mapSource.data !== 'object' || !('features' in mapSource.data)) {
+    return mapSource;
+  }
+
+  const featureCollection = mapSource.data as GeoJSON.FeatureCollection;
+
+  const applicableLayers = layers.filter((layer) => layer.id === mapSource.id);
+  if (applicableLayers.length === 0) {
+    return mapSource;
+  }
+
+  const firstThree = featureCollection.features.slice(0, 3);
+  const allUpdated = firstThree.every((feature) =>
+    applicableLayers.every((layer) => {
+      const propertyName = `pv-color-${layer.configuration.type}`;
+      return feature.properties?.[propertyName] === getFeatureColor(layer.configuration.color);
+    }),
+  );
+
+  if (allUpdated && featureCollection.features.length > 0) {
+    return mapSource;
+  }
+
+  const processedMapSource: MapSource = {
+    ...mapSource,
+    data: {
+      ...featureCollection,
+      features: featureCollection.features.map((feature) => {
+        const updatedProperties = { ...feature.properties };
+
+        applicableLayers.forEach((layer) => {
+          updatedProperties[`pv-color-${layer.configuration.type}`] = getFeatureColor(
+            layer.configuration.color,
+          );
+        });
+
+        return { ...feature, properties: updatedProperties };
+      }),
+    },
+  };
+
+  return processedMapSource;
 };

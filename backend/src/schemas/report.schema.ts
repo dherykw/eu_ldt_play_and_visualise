@@ -96,7 +96,9 @@ export const reportBodySchema = {
         type: 'string',
         description: 'Layer configuration key',
       },
-      description: 'Array of layer configuration keys for the report',
+      minItems: 1,
+      description:
+        'Array of layer configuration keys for the report (at least one required)',
     },
     plots: {
       type: 'array',
@@ -104,7 +106,7 @@ export const reportBodySchema = {
         type: 'string',
         description: 'Plot ID',
       },
-      description: 'Array of plot IDs for the report',
+      description: 'Array of plot IDs for the report (optional)',
     },
     frecuency: {
       type: 'string',

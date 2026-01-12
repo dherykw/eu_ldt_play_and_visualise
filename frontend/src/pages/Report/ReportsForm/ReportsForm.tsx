@@ -232,7 +232,7 @@ function ReportsForm({
         isReadOnly={isReadOnly}
       />
 
-      <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
+      <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
         <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testId={'report-form-layers'}>
           <ReportsFormLayers
             control={control}

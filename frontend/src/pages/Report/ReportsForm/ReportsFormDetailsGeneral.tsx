@@ -18,6 +18,7 @@ import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ReportsFormData, ReportSchedule } from '../../../models/reports.model';
 import { formatDateTime, formatDate } from '../../../utils/dateUtils';
+import { detailsLayoutStyles } from './reportsFormDetails.styles';
 
 interface ReportsFormDetailsGeneralProps {
   readonly control: Control<ReportsFormData>;
@@ -114,141 +115,117 @@ function ReportsFormDetailsGeneral({
   };
 
   return (
-    <Box sx={{ mb: 3, mt: '24px' }}>
-      <Typography
-        sx={{
-          fontWeight: 700,
-          fontSize: '16px',
-          color: '#52585B',
-        }}
-      >
-        {t(`${TRANSLATION_PREFIX}.sections.information`)}
-      </Typography>
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 2,
-          flexDirection: { xs: 'column', md: 'row' },
-          alignItems: 'center',
-        }}
-      >
-        <TableContainer
-          sx={{
-            width: '631px',
-            height: 'auto',
-            maxHeight: '240px',
-            border: '1px solid #D2D7DB',
-            borderRadius: '8px',
-          }}
-          data-testId={'report-form-details-table'}
-        >
-          <Table>
-            <TableBody>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    ...labelCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {t('common.date')}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    ...valueCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {dateToDisplay}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    ...labelCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {t(`${TRANSLATION_PREFIX}.fields.name`)}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    ...valueCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {name || '-'}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    ...labelCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {t(`${TRANSLATION_PREFIX}.fields.description`)}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    ...descriptionCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {description || '-'}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    ...labelCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {t(`${TRANSLATION_PREFIX}.fields.scope`)}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    ...valueCellStyle,
-                    borderBottom: '1px solid #D2D7DB',
-                  }}
-                >
-                  {getScopeLabel(scope)}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell
-                  sx={{
-                    ...labelCellStyle,
-                    borderBottom: 'none',
-                  }}
-                >
-                  {t(`${TRANSLATION_PREFIX}.fields.frequency`)}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    ...valueCellStyle,
-                    borderBottom: 'none',
-                  }}
-                >
-                  {getFrequencyLabel(frecuency)}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </TableContainer>
+    <Box sx={detailsLayoutStyles.mainContainer}>
+      <Box sx={detailsLayoutStyles.flexContainer}>
+        <Box sx={detailsLayoutStyles.leftColumn}>
+          <Typography sx={detailsLayoutStyles.sectionTitle}>
+            {t(`${TRANSLATION_PREFIX}.sections.information`)}
+          </Typography>
+          <TableContainer
+            sx={detailsLayoutStyles.informationTable}
+            data-testId={'report-form-details-table'}
+          >
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell
+                    sx={{
+                      ...labelCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {t('common.date')}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...valueCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {dateToDisplay}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell
+                    sx={{
+                      ...labelCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {t(`${TRANSLATION_PREFIX}.fields.name`)}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...valueCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {name || '-'}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell
+                    sx={{
+                      ...labelCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {t(`${TRANSLATION_PREFIX}.fields.description`)}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...descriptionCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {description || '-'}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell
+                    sx={{
+                      ...labelCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {t(`${TRANSLATION_PREFIX}.fields.scope`)}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...valueCellStyle,
+                      borderBottom: '1px solid #D2D7DB',
+                    }}
+                  >
+                    {getScopeLabel(scope)}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell
+                    sx={{
+                      ...labelCellStyle,
+                      borderBottom: 'none',
+                    }}
+                  >
+                    {t(`${TRANSLATION_PREFIX}.fields.frequency`)}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...valueCellStyle,
+                      borderBottom: 'none',
+                    }}
+                  >
+                    {getFrequencyLabel(frecuency)}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
         {!isLoadingMap && mapImage && (
-          <Box>
-            <img
-              src={mapImage}
-              alt="Map"
-              style={{
-                width: '615px',
-                height: '316px',
-                borderRadius: '8px',
-                border: '1px solid #ccc',
-              }}
-            />
+          <Box sx={detailsLayoutStyles.rightColumn}>
+            <Box sx={detailsLayoutStyles.mapImageContainer}>
+              <Box component="img" src={mapImage} alt="Map" sx={detailsLayoutStyles.mapImage} />
+            </Box>
           </Box>
         )}
       </Box>

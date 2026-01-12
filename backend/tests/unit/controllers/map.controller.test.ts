@@ -6,19 +6,22 @@
  *   Diego Urseira
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createMap,
-  getMapById,
-  updateMap,
   deleteMap,
+  exportMapData,
+  exportMapImage,
+  getInstanceFile,
+  getMapById,
   getMapByName,
   listMaps,
-  exportMapImage,
-  exportMapData,
-  getInstanceFile,
+  updateMap,
 } from '../../../src/controllers/map.controller';
+import { Map } from '../../../src/models/map.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
   createMapService,
   deleteMapService,
@@ -27,15 +30,12 @@ import {
   listMapsService,
   updateMapService,
 } from '../../../src/services/map.service';
-import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
   exportMapAsData,
   exportMapAsImage,
 } from '../../../src/services/mapExport.service';
-import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
-import { authProvider } from '../../../src/providers/provider-resolver';
 import { ExportParams } from '../../../src/types/export.type';
-import { Map } from '../../../src/models/map.model';
+import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { GeoJSONFeatureCollection } from '../../../src/utils/apiResponseTransformer/commonGeoJsonUtils';
 import { MapResponse } from '../../../src/utils/maps.mapper';
 
@@ -740,7 +740,8 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
@@ -765,7 +766,8 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        'not-the-owner-id'
+        'not-the-owner-id',
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -788,7 +790,8 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -833,7 +836,8 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -855,7 +859,8 @@ describe('map.controller', () => {
 
       expect(deleteMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({

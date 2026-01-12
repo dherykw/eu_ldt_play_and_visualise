@@ -345,7 +345,7 @@ export async function deleteDataSourceService(
   }
 
   if (deleteAll) {
-    await cascadeDeleteDataSource(dataSourceWithDependencies!, userId);
+    await cascadeDeleteDataSource(dataSourceWithDependencies!, userId, t);
   } else {
     return {
       dependencies: dataSourceWithDependencies,

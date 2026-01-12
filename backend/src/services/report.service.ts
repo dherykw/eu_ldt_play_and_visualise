@@ -610,7 +610,8 @@ export async function updateReportService(
 export async function deleteReportService(
   mapId: string,
   reportId: string,
-  userId: string
+  userId: string,
+  transaction: any
 ): Promise<boolean> {
   if (!mapId) {
     throw new Error('Map ID is required');
@@ -624,7 +625,7 @@ export async function deleteReportService(
     throw new Error('Owner ID is required');
   }
 
-  const transaction = await Report.sequelize!.transaction();
+  // const transaction = await Report.sequelize!.transaction();
 
   try {
     const map = await Map.findByPk(mapId);
@@ -647,10 +648,8 @@ export async function deleteReportService(
       transaction
     );
 
-    await transaction.commit();
     return true;
   } catch (error) {
-    await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
 }

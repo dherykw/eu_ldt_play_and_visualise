@@ -19,23 +19,19 @@ import {
 import {
   createReportService,
   deleteReportService,
+  generateReportFileService,
   listReportsService,
   updateReportService,
-  generateReportFileService,
 } from '../../../src/services/report.service.js';
-import {
-  createAssetHandler,
-  updateAssetHandler,
-  deleteAssetHandler,
-} from '../../../src/utils/assetHelper.js';
-import {
-  insertAsset,
-  updateAssetWithLineage,
-} from '../../../src/services/asset.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../../../src/utils/assetHelper.js';
 import * as reportUtils from '../../../src/utils/report.utils.js';
 
 vi.mock('../../../src/models/report.model.js');
@@ -1369,7 +1365,12 @@ describe('Report Service', () => {
       vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
-      const result = await deleteReportService(mapId, reportId, userId);
+      const result = await deleteReportService(
+        mapId,
+        reportId,
+        userId,
+        mockTransaction
+      );
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledWith({
@@ -1385,25 +1386,24 @@ describe('Report Service', () => {
         {},
         mockTransaction
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toBe(true);
     });
 
     it('should throw error when mapId is missing', async () => {
       await expect(
-        deleteReportService('', 'report-123', 'user-123')
+        deleteReportService('', 'report-123', 'user-123', mockTransaction)
       ).rejects.toThrow('Map ID is required');
     });
 
     it('should throw error when reportId is missing', async () => {
       await expect(
-        deleteReportService('map-123', '', 'user-123')
+        deleteReportService('map-123', '', 'user-123', mockTransaction)
       ).rejects.toThrow('Report ID is required');
     });
 
     it('should throw error when userId is missing', async () => {
       await expect(
-        deleteReportService('map-123', 'report-123', '')
+        deleteReportService('map-123', 'report-123', '', mockTransaction)
       ).rejects.toThrow('Owner ID is required');
     });
 
@@ -1411,7 +1411,12 @@ describe('Report Service', () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(
-        deleteReportService('map-123', 'report-123', 'user-123')
+        deleteReportService(
+          'map-123',
+          'report-123',
+          'user-123',
+          mockTransaction
+        )
       ).rejects.toThrow('Map not found');
     });
 
@@ -1425,7 +1430,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(
-        deleteReportService(mapId, reportId, userId)
+        deleteReportService(mapId, reportId, userId, mockTransaction)
       ).rejects.toThrow('Report not found');
     });
 
@@ -1443,9 +1448,8 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
 
       await expect(
-        deleteReportService(mapId, reportId, userId)
+        deleteReportService(mapId, reportId, userId, mockTransaction)
       ).rejects.toThrow('Database error');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
     it('should handle asset deletion errors', async () => {
@@ -1465,9 +1469,8 @@ describe('Report Service', () => {
       );
 
       await expect(
-        deleteReportService(mapId, reportId, userId)
+        deleteReportService(mapId, reportId, userId, mockTransaction)
       ).rejects.toThrow('Asset deletion failed');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
     });
   });
 

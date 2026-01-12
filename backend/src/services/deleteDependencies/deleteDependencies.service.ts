@@ -18,39 +18,46 @@ import {
 
 export async function processDeleteDataLayerDependencies(
   dataLayer: IDataLayer,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
-  await processDataLayerMaps(dataLayer, userId);
-  await deleteDataLayerPlots(dataLayer, userId);
-  await deleteDataLayerService(dataLayer.id, userId);
+  await processDataLayerMaps(dataLayer, userId, t);
+  await deleteDataLayerPlots(dataLayer, userId, t);
+  await deleteDataLayerService(dataLayer.id, userId, t);
 }
 
 export async function processDataLayerMaps(
   dataLayer: IDataLayer,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
   for (const map of dataLayer.Maps ?? []) {
     if (map.actions === DeleteActions.DISASSOCIATE) {
-      await handleMapDisassociation(map, userId);
+      await handleMapDisassociation(map, userId, t);
     } else if (map.actions === DeleteActions.REMOVE) {
-      await handleMapRemoval(map, userId);
+      await handleMapRemoval(map, userId, t);
     }
   }
 }
 
 async function handleMapDisassociation(
   map: MapWithActions,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
   await disassociateMapDataLayers(map);
   await disassociateMapPlots(map);
   await updateReportsAfterDisassociation(map, userId);
 }
 
-async function handleMapRemoval(map: any, userId: string): Promise<void> {
-  await dissasociateMapDataLayerService(map.id);
-  await dissasociateMapPlotService(map.id);
-  await deleteAllMapReports(map, userId);
+async function handleMapRemoval(
+  map: any,
+  userId: string,
+  t: any
+): Promise<void> {
+  await dissasociateMapDataLayerService(map.id, t);
+  await dissasociateMapPlotService(map.id, t);
+  await deleteAllMapReports(map, userId, t);
   await deleteMapService(map.id, userId);
 }
 
@@ -120,17 +127,22 @@ async function updateReportsAfterDisassociation(
   }
 }
 
-async function deleteAllMapReports(map: any, userId: string): Promise<void> {
+async function deleteAllMapReports(
+  map: any,
+  userId: string,
+  t: any
+): Promise<void> {
   for (const report of map.Reports ?? []) {
-    await deleteReportService(report.id, map.id, userId);
+    await deleteReportService(report.id, map.id, userId, t);
   }
 }
 
 async function deleteDataLayerPlots(
   dataLayer: any,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
   for (const plot of dataLayer.Plots ?? []) {
-    await deletePlotService(dataLayer.id, plot.id, userId);
+    await deletePlotService(dataLayer.id, plot.id, userId, t);
   }
 }

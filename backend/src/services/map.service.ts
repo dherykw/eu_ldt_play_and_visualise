@@ -617,39 +617,33 @@ export async function updateMapService(
   }
 }
 
-export async function deleteMapService(mapId: string, userId: string) {
+export async function deleteMapService(mapId: string, userId: string, t: any) {
   if (!mapId) {
     throw new Error('mapId is required');
   }
 
-  const t = await Map.sequelize?.transaction();
-  try {
-    const map = await Map.findByPk(mapId, {});
+  const map = await Map.findByPk(mapId, {});
 
-    if (!map) {
-      throw new Error('map not found');
-    }
-
-    await map.destroy({ transaction: t });
-
-    const assetsData = await deleteAssetHandler(mapId, userId);
-
-    await updateAssetWithLineage(
-      assetsData.assetId,
-      assetsData.assetChange,
-      assetsData.assetLineage,
-      t
-    );
-    await t?.commit();
-    return true;
-  } catch (error) {
-    await t?.rollback();
-    throw error;
+  if (!map) {
+    throw new Error('map not found');
   }
+
+  await map.destroy({ transaction: t });
+
+  const assetsData = await deleteAssetHandler(mapId, userId);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    t
+  );
+  return true;
 }
 
 export async function dissasociateMapPlotService(
   mapId: string,
+  t: any,
   plotId?: string
 ) {
   if (!mapId) {
@@ -662,11 +656,12 @@ export async function dissasociateMapPlotService(
     where.plot_id = plotId;
   }
 
-  await MapPlot.destroy({ where });
+  await MapPlot.destroy({ where, transaction: t });
 }
 
 export async function dissasociateMapDataLayerService(
   mapId: string,
+  t: any,
   dataLayerId?: string
 ) {
   if (!mapId) {
@@ -679,5 +674,5 @@ export async function dissasociateMapDataLayerService(
     where.datalayer_id = dataLayerId;
   }
 
-  await MapDatalayer.destroy({ where });
+  await MapDatalayer.destroy({ where, transaction: t });
 }

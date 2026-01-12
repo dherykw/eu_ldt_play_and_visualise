@@ -1353,11 +1353,11 @@ describe('deletePlotService', () => {
     const result = await deletePlotService(
       mockDataLayerId,
       mockPlotId,
-      mockUserId
+      mockUserId,
+      mockTransaction
     );
 
     expect(result).toBe(true);
-    expect(DataLayer.sequelize!.transaction).toHaveBeenCalled();
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
       transaction: mockTransaction,
@@ -1372,21 +1372,19 @@ describe('deletePlotService', () => {
       { lineage: 'data' },
       mockTransaction
     );
-    expect(mockTransaction.commit).toHaveBeenCalled();
-    expect(mockTransaction.rollback).not.toHaveBeenCalled();
   });
 
   it('should throw error when dataLayerId is not provided', async () => {
-    await expect(deletePlotService('', mockPlotId, mockUserId)).rejects.toThrow(
-      'dataLayerId is required'
-    );
+    await expect(
+      deletePlotService('', mockPlotId, mockUserId, mockTransaction)
+    ).rejects.toThrow('dataLayerId is required');
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
     expect(Plot.findByPk).not.toHaveBeenCalled();
   });
 
   it('should throw error when plotId is not provided', async () => {
     await expect(
-      deletePlotService(mockDataLayerId, '', mockUserId)
+      deletePlotService(mockDataLayerId, '', mockUserId, mockTransaction)
     ).rejects.toThrow('plotId is required');
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
     expect(Plot.findByPk).not.toHaveBeenCalled();
@@ -1396,11 +1394,15 @@ describe('deletePlotService', () => {
     (DataLayer.findByPk as Mock).mockResolvedValue(null);
 
     await expect(
-      deletePlotService(mockDataLayerId, mockPlotId, mockUserId)
+      deletePlotService(
+        mockDataLayerId,
+        mockPlotId,
+        mockUserId,
+        mockTransaction
+      )
     ).rejects.toThrow('DataLayer not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findByPk).not.toHaveBeenCalled();
-    expect(mockTransaction.rollback).toHaveBeenCalled();
   });
 
   it('should throw error when Plot is not found', async () => {
@@ -1409,13 +1411,17 @@ describe('deletePlotService', () => {
     (Plot.findByPk as Mock).mockResolvedValue(null);
 
     await expect(
-      deletePlotService(mockDataLayerId, mockPlotId, mockUserId)
+      deletePlotService(
+        mockDataLayerId,
+        mockPlotId,
+        mockUserId,
+        mockTransaction
+      )
     ).rejects.toThrow('Plot not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
       transaction: mockTransaction,
     });
-    expect(mockTransaction.rollback).toHaveBeenCalled();
   });
 
   it('should rollback transaction on plot.destroy error', async () => {
@@ -1429,9 +1435,13 @@ describe('deletePlotService', () => {
     (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
 
     await expect(
-      deletePlotService(mockDataLayerId, mockPlotId, mockUserId)
+      deletePlotService(
+        mockDataLayerId,
+        mockPlotId,
+        mockUserId,
+        mockTransaction
+      )
     ).rejects.toThrow('Plot destroy failed');
-    expect(mockTransaction.rollback).toHaveBeenCalled();
   });
 
   it('should rollback transaction on deleteAssetHandler error', async () => {
@@ -1448,9 +1458,13 @@ describe('deletePlotService', () => {
     );
 
     await expect(
-      deletePlotService(mockDataLayerId, mockPlotId, mockUserId)
+      deletePlotService(
+        mockDataLayerId,
+        mockPlotId,
+        mockUserId,
+        mockTransaction
+      )
     ).rejects.toThrow('Asset handler error');
-    expect(mockTransaction.rollback).toHaveBeenCalled();
   });
 
   it('should rollback transaction on updateAssetWithLineage error', async () => {
@@ -1472,8 +1486,12 @@ describe('deletePlotService', () => {
     );
 
     await expect(
-      deletePlotService(mockDataLayerId, mockPlotId, mockUserId)
+      deletePlotService(
+        mockDataLayerId,
+        mockPlotId,
+        mockUserId,
+        mockTransaction
+      )
     ).rejects.toThrow('Update asset with lineage error');
-    expect(mockTransaction.rollback).toHaveBeenCalled();
   });
 });

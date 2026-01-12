@@ -127,11 +127,12 @@ export async function analyzeDataSourcesDependencies(
 
 export async function cascadeDeleteDataSource(
   dataSourceWithDependencies: IDataSourceDependenciesResponse,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
   const { DataSource: dataSourceDependencies } = dataSourceWithDependencies;
 
   for (const dataLayer of dataSourceDependencies.DataLayers ?? []) {
-    await processDeleteDataLayerDependencies(dataLayer, userId);
+    await processDeleteDataLayerDependencies(dataLayer, userId, t);
   }
 }

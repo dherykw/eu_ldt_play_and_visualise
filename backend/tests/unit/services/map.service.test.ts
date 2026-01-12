@@ -821,7 +821,8 @@ describe('map.service', () => {
 
       const result = await deleteMapService(
         '123e4567-e89b-12d3-a456-426614174000',
-        'user-id-123'
+        'user-id-123',
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(
@@ -845,9 +846,9 @@ describe('map.service', () => {
     });
 
     it('should throw error if mapId is missing', async () => {
-      await expect(deleteMapService('', 'user-id-123')).rejects.toThrow(
-        'mapId is required'
-      );
+      await expect(
+        deleteMapService('', 'user-id-123', mockTransaction)
+      ).rejects.toThrow('mapId is required');
       expect(Map.findByPk).not.toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
@@ -856,9 +857,9 @@ describe('map.service', () => {
     it('should return notFound if map does not exist', async () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
-      await expect(deleteMapService('123', 'user-id-123')).rejects.toThrow(
-        'map not found'
-      );
+      await expect(
+        deleteMapService('123', 'user-id-123', mockTransaction)
+      ).rejects.toThrow('map not found');
 
       expect(Map.findByPk).toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
@@ -905,7 +906,11 @@ describe('map.service', () => {
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       await expect(
-        deleteMapService('123e4567-e89b-12d3-a456-426614174000', 'user-id-123')
+        deleteMapService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          'user-id-123',
+          mockTransaction
+        )
       ).rejects.toThrow('delete failed');
     });
   });
@@ -1550,13 +1555,14 @@ describe('map.service', () => {
         '../../../src/services/map.service'
       );
 
-      await dissasociateMapPlotService(mapId, plotId);
+      await dissasociateMapPlotService(mapId, mockTransaction, plotId);
 
       expect(MapPlot.destroy).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
           plot_id: plotId,
         },
+        transaction: mockTransaction,
       });
     });
 
@@ -1569,12 +1575,13 @@ describe('map.service', () => {
         '../../../src/services/map.service'
       );
 
-      await dissasociateMapPlotService(mapId);
+      await dissasociateMapPlotService(mapId, mockTransaction);
 
       expect(MapPlot.destroy).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
         },
+        transaction: mockTransaction,
       });
     });
 
@@ -1585,9 +1592,9 @@ describe('map.service', () => {
         '../../../src/services/map.service'
       );
 
-      await expect(dissasociateMapPlotService('', plotId)).rejects.toThrow(
-        'mapId is required'
-      );
+      await expect(
+        dissasociateMapPlotService('', mockTransaction, plotId)
+      ).rejects.toThrow('mapId is required');
     });
   });
 
@@ -1602,13 +1609,18 @@ describe('map.service', () => {
         '../../../src/services/map.service'
       );
 
-      await dissasociateMapDataLayerService(mapId, dataLayerId);
+      await dissasociateMapDataLayerService(
+        mapId,
+        mockTransaction,
+        dataLayerId
+      );
 
       expect(MapDatalayer.destroy).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
           datalayer_id: dataLayerId,
         },
+        transaction: mockTransaction,
       });
     });
 
@@ -1621,12 +1633,13 @@ describe('map.service', () => {
         '../../../src/services/map.service'
       );
 
-      await dissasociateMapDataLayerService(mapId);
+      await dissasociateMapDataLayerService(mapId, mockTransaction);
 
       expect(MapDatalayer.destroy).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
         },
+        transaction: mockTransaction,
       });
     });
 
@@ -1638,7 +1651,7 @@ describe('map.service', () => {
       );
 
       await expect(
-        dissasociateMapDataLayerService('', dataLayerId)
+        dissasociateMapDataLayerService('', mockTransaction, dataLayerId)
       ).rejects.toThrow('mapId is required');
     });
   });

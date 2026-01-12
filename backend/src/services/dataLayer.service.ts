@@ -229,13 +229,13 @@ export async function updateDataLayerService(
 
 export async function deleteDataLayerService(
   dataLayerId: string,
-  userId: string
+  userId: string,
+  t: any
 ) {
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
 
-  const t = await DataLayer.sequelize?.transaction();
   try {
     const dataLayer = await DataLayer.findByPk(dataLayerId);
 
@@ -253,10 +253,8 @@ export async function deleteDataLayerService(
       assetsData.assetLineage,
       t
     );
-    await t?.commit();
     return true;
   } catch (error) {
-    await t?.rollback();
     throw new Error(
       `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );

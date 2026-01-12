@@ -18,6 +18,7 @@ import {
   listReports,
   updateReport,
 } from '../../../src/controllers/report.controller.js';
+import { Report } from '../../../src/models/report.model.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
 import {
   createReportService,
@@ -48,6 +49,13 @@ vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
 vi.mock('../../../src/utils/report.mapper.js');
+vi.mock('../../../src/models/report.model.js', () => ({
+  Report: {
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
 
 const VALID_TOKEN = VALID_TOKEN_MOCK;
 const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
@@ -1654,6 +1662,18 @@ describe('Report Controller', () => {
     });
   });
   describe('deleteReport', () => {
+    let mockTransaction: any;
+
+    beforeEach(() => {
+      mockTransaction = {
+        commit: vi.fn(),
+        rollback: vi.fn(),
+      };
+      vi.mocked(Report.sequelize!.transaction).mockResolvedValue(
+        mockTransaction
+      );
+    });
+
     it('should delete a report successfully', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
@@ -1698,7 +1718,12 @@ describe('Report Controller', () => {
         userId,
         roles
       );
-      expect(deleteReportService).toHaveBeenCalledWith(mapId, reportId, userId);
+      expect(deleteReportService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        userId,
+        mockTransaction
+      );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
       );

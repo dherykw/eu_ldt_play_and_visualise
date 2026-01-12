@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { Expression, Layer } from 'mapbox-gl';
 import { MapLayersPlots } from '../types/map.types';
@@ -16,7 +17,6 @@ export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol'];
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
 
 const DEFAULT_OPACITY = 1;
-const DEFAULT_COLOR = '#000000';
 const DEFAULT_LINE_WIDTH = 1;
 const DEFAULT_CIRCLE_RADIUS = 5;
 
@@ -65,18 +65,6 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   return sortedLayers;
 };
 
-const getColor = (hexColor: string | undefined | null): string => {
-  const defaultResult = hexColor ?? DEFAULT_COLOR;
-
-  if (!hexColor || !hexColor.startsWith('#') || hexColor.length !== 9) {
-    return defaultResult;
-  }
-
-  const colorPart = hexColor.substring(0, 7);
-
-  return colorPart;
-};
-
 const getOpacity = (value: string | undefined): number => {
   if (value === undefined) {
     return DEFAULT_OPACITY;
@@ -112,7 +100,10 @@ export const mapFillLayerProps = (
       type: 'fill',
       source: layer.id,
       paint: {
-        'fill-color': getColor(configuration.color),
+        'fill-color': [
+          'get',
+          `pv-color-${layer.configuration.type}`,
+        ] as Expression,
         'fill-opacity': getOpacity(configuration.opacity),
       },
       layout: {
@@ -132,7 +123,10 @@ export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
       type: 'line',
       source: layer.id,
       paint: {
-        'line-color': getColor(configuration.color),
+        'line-color': [
+          'get',
+          `pv-color-${layer.configuration.type}`,
+        ] as Expression,
         'line-width': Number.isNaN(Number.parseFloat(configuration.width))
           ? DEFAULT_LINE_WIDTH
           : Number.parseFloat(configuration.width),
@@ -162,9 +156,10 @@ export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
         'text-opacity': getOpacity(configuration.opacity),
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
-        ...(getColor(configuration.color) && {
-          'text-color': getColor(configuration.color),
-        }),
+        'text-color': [
+          'get',
+          `pv-color-${layer.configuration.type}`,
+        ] as Expression,
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
@@ -204,7 +199,10 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
       type: 'circle',
       source: layer.id,
       paint: {
-        'circle-color': getColor(configuration.color),
+        'circle-color': [
+          'get',
+          `pv-color-${layer.configuration.type}`,
+        ] as Expression,
         'circle-radius': circleRadiusExpression,
         'circle-opacity': getOpacity(configuration.opacity),
       },

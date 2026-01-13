@@ -100,45 +100,6 @@ jobs:
         displayName: "Install Node.js"
 
       - script: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            python3 \
-            make \
-            g++ \
-            build-essential \
-            libicu-dev \
-            libpng-dev \
-            libjpeg-turbo8-dev \
-            fontconfig \
-            fonts-liberation \
-            libcurl4 \
-            libegl1 \
-            libgl1 \
-            libglx0 \
-            libicu74 \
-            libjpeg-turbo8 \
-            libopengl0 \
-            libpng16-16t64 \
-            libuv1-dev \
-            libwebp-dev \
-            xvfb
-        displayName: 'Install system dependencies for skia-canvas and maplibre-gl-native'
-
-      - script: |
-          cd backend
-          npm cache clean --force
-          rm -rf node_modules
-          export npm_config_build_from_source=true
-          npm install
-          npm install ajv-draft-04
-          npm rebuild
-        displayName: "Install tool dependencies"
-      - script: |
-          cd backend
-          cp .env.example .env
-          npm run build
-        displayName: "Build Backend"
-      - script: |
           npm install --save-dev jest-environment-jsdom
           npm run build --workspace=frontend
         displayName: "Build Frontend"
@@ -147,8 +108,8 @@ jobs:
         displayName: "Run Frontend unit tests"
       - script: |
           cd backend
-          cp .env.example .env
-          npm run coverage
+          docker build -t backend-test --target builder .
+          docker run --rm -v $(pwd)/coverage:/app/coverage backend-test npm run coverage
         displayName: "Run Backend unit tests"
       - task: SonarQubePrepare@7
         displayName: "Prepare Analysis"

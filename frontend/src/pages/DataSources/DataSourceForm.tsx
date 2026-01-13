@@ -308,7 +308,7 @@ function DataSourceForm({
                 <PVTextField
                   name="securityConfiguration.authServer"
                   control={control as Control<DataSourceFormData>}
-                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`)}
+                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.authServer`) + ' *'}
                   rules={{
                     required: t('common.required_field'),
                     pattern: {
@@ -325,7 +325,7 @@ function DataSourceForm({
                 <PVTextField
                   name="securityConfiguration.clientId"
                   control={control as Control<DataSourceFormData>}
-                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
+                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`) + ' *'}
                   rules={{ required: t('common.required_field') }}
                   muiProps={{
                     InputProps: { className: 'input-style' },
@@ -336,7 +336,9 @@ function DataSourceForm({
                 <PVTextField
                   name="securityConfiguration.clientSecret"
                   control={control as Control<DataSourceFormData>}
-                  label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)}
+                  label={
+                    t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`) + ' *'
+                  }
                   rules={{ required: t('common.required_field') }}
                   muiProps={{
                     InputProps: { className: 'input-style' },

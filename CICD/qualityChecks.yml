@@ -109,7 +109,9 @@ jobs:
       - script: |
           cd backend
           docker build -t backend-test --target builder .
-          docker run --rm -v $(pwd)/coverage:/app/coverage backend-test npm run coverage
+          docker run --name backend-test-container backend-test npm run coverage
+          docker cp backend-test-container:/app/coverage ./coverage
+          docker rm backend-test-container
         displayName: "Run Backend unit tests"
       - task: SonarQubePrepare@7
         displayName: "Prepare Analysis"

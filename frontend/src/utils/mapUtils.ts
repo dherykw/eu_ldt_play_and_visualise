@@ -17,6 +17,7 @@ import {
 } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
+import { getFeatureColor } from './getFeatureColor';
 
 export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol', 'fill-extrusion']; // 'raster', 'background'];
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol', 'fill-extrusion'];
@@ -327,11 +328,6 @@ export const getMapStyleInfo = (mapStyle: StyleSpecification): MapStyleInfo => {
   return { fonts: Array.from(fonts) };
 };
 
-export const getFeatureColor = (color: string) => {
-  // WIP: Implement new logic
-  return color;
-};
-
 export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[]): MapSource => {
   if (!mapSource.data || typeof mapSource.data !== 'object' || !('features' in mapSource.data)) {
     return mapSource;
@@ -348,7 +344,10 @@ export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[
   const allUpdated = firstThree.every((feature) =>
     applicableLayers.every((layer) => {
       const propertyName = `pv-color-${layer.configuration.type}`;
-      return feature.properties?.[propertyName] === getFeatureColor(layer.configuration.color);
+      return (
+        feature.properties?.[propertyName] ===
+        getFeatureColor(layer.configuration.color, feature.properties ?? {})
+      );
     }),
   );
 
@@ -366,6 +365,7 @@ export const getProcessedMapSource = (mapSource: MapSource, layers: LayerConfig[
         applicableLayers.forEach((layer) => {
           updatedProperties[`pv-color-${layer.configuration.type}`] = getFeatureColor(
             layer.configuration.color,
+            feature.properties ?? {},
           );
         });
 

@@ -27,6 +27,7 @@ import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
 import MapsSortableFormItem from './MapsSortableFormItem';
+import { getDefaultLayerColor } from '../../../utils/getFeatureColor';
 
 type ItemsType = ItemType[];
 type ItemType =
@@ -192,7 +193,7 @@ function MapsFormListItem({
                       id={item.configuration.key}
                       name={item.configuration.name}
                       type={isLayer ? item.configuration.type : undefined}
-                      color={isLayer ? item.configuration.color : undefined}
+                      color={isLayer ? getDefaultLayerColor(item.configuration.color) : undefined}
                       visibility={item.configuration.visibility}
                       onToggleVisibility={() => onToggleVisibility?.(item)}
                       errors={itemErrors}

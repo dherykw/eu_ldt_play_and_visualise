@@ -36,7 +36,7 @@ const handleFetchSources = async (
   existingSourceIds: Set<string>,
   setNewSourceErrors: React.Dispatch<React.SetStateAction<MapError[]>>,
   setAllMapSources: React.Dispatch<React.SetStateAction<MapSource[]>>,
-  loadingIdsRef: React.MutableRefObject<Set<string>>,
+  loadingIdsRef: { current: Set<string> },
 ) => {
   try {
     const { fetchedSources, errors } = await fetchMissingSources(

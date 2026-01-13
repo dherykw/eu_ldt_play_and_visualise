@@ -444,6 +444,7 @@ export default function MapSummaryContent({
           columns={layerColumns}
           disableRowSelectionOnClick
           hidePagination
+          getRowId={(row: LayerMapSummary) => row.configuration.key}
         />
       </Box>
 

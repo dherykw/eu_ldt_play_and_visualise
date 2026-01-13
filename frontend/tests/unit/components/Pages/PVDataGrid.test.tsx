@@ -16,6 +16,12 @@ interface MockRow extends GridValidRowModel {
   col2: string;
 }
 
+interface MockRowWithCustomId extends GridValidRowModel {
+  customIdField: string;
+  col1: string;
+  col2: string;
+}
+
 const mockColumns: GridColDef<MockRow>[] = [
   { field: 'col1', headerName: 'Column 1', width: 150 },
   { field: 'col2', headerName: 'Column 2', width: 150 },
@@ -167,5 +173,33 @@ describe('PVDataGrid', () => {
     const gridElement = screen.getByRole('grid');
     expect(gridElement).toHaveAttribute('aria-rowcount', '21');
     expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+  });
+
+  it('uses custom getRowId function to extract row ids', () => {
+    const customRows: MockRowWithCustomId[] = [
+      { id: 'duplicate-id', customIdField: 'custom-1', col1: 'Row 1', col2: 'Data 1' },
+      { id: 'duplicate-id', customIdField: 'custom-2', col1: 'Row 2', col2: 'Data 2' },
+    ];
+
+    const customColumns: GridColDef<MockRowWithCustomId>[] = [
+      { field: 'col1', headerName: 'Column 1', width: 150 },
+      { field: 'col2', headerName: 'Column 2', width: 150 },
+    ];
+
+    render(
+      <PVDataGrid
+        rows={customRows}
+        columns={customColumns}
+        getRowId={(row) => row.customIdField}
+        variants={{}}
+      />,
+    );
+
+    expect(screen.getByText('Row 1')).toBeInTheDocument();
+    expect(screen.getByText('Row 2')).toBeInTheDocument();
+
+    // Verify that the rows are rendered with the correct custom ids
+    const gridElement = screen.getByRole('grid');
+    expect(gridElement).toHaveAttribute('aria-rowcount', '3'); // 2 rows + 1 header
   });
 });

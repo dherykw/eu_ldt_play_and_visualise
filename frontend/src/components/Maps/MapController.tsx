@@ -250,7 +250,12 @@ function MapController({
         mapRef={mapRef}
         onMapError={handleMapViewError}
         isLoadingMapData={isLoadingMapData || isMapStyleLoading}
-        onFeatureClick={onFeatureClick}
+        onFeatureClick={(properties) => {
+          const filtered = Object.fromEntries(
+            Object.entries(properties ?? {}).filter(([key]) => !key.startsWith('pv-color-')),
+          );
+          onFeatureClick?.(filtered as GeoJSON.GeoJsonProperties | null);
+        }}
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}
         is3DEnabled={is3DEnabled}

@@ -122,7 +122,7 @@ export const getDataSourceById = async (
 export const deleteDataSource = async (
   req: FastifyRequest<{
     Params: DataSourceParams;
-    Querystring: { deleteAll?: boolean };
+    Querystring: { deleteConfirmation?: boolean };
   }>,
   res: FastifyReply
 ): Promise<void> => {
@@ -130,7 +130,7 @@ export const deleteDataSource = async (
 
   try {
     const { dataSourceId } = req.params;
-    const { deleteAll = false } = req.query;
+    const { deleteConfirmation = false } = req.query;
 
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
@@ -139,7 +139,7 @@ export const deleteDataSource = async (
     const result = await deleteDataSourceService(
       dataSourceId,
       req.cookies.access_token,
-      deleteAll,
+      deleteConfirmation,
       userInfo.sub,
       transaction
     );

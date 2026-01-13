@@ -20,16 +20,22 @@ import {
 import {
   buildSecurityConfigData,
   createDataSourceService,
+  deleteDataSourceService,
   getDataSourceByIdService,
   getDataSourceByNameService,
   listDataSourcesService,
   updateDataSourceService,
 } from '../../../src/services/data-source.service';
+import {
+  analyzeDataSourcesDependencies,
+  cascadeDeleteDataSource,
+} from '../../../src/services/deleteDependencies/deleteDataSource.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { Roles } from '../../../src/types/roles.enum';
 import {
   createAssetHandler,
+  deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { buildQuery } from '../../../src/utils/buildQueryFilter';
@@ -106,6 +112,14 @@ vi.mock('../../../src/utils/datasources.mapper', () => ({
   toDataSourceResponse: vi.fn(),
   toDataSourceTechnicianResponse: vi.fn(),
 }));
+
+vi.mock(
+  '../../../src/services/deleteDependencies/deleteDataSource.service',
+  () => ({
+    analyzeDataSourcesDependencies: vi.fn(),
+    cascadeDeleteDataSource: vi.fn(),
+  })
+);
 
 describe('data-source.service', () => {
   let mockTransaction: {
@@ -742,6 +756,203 @@ describe('data-source.service', () => {
       expect(SecurityConfigModel.update).toHaveBeenCalled();
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockUpdatedDataSource);
+    });
+  });
+
+  describe('deleteDataSourceService', () => {
+    it('should throw error if dataSourceId is not provided', async () => {
+      await expect(
+        deleteDataSourceService(
+          '',
+          'token123',
+          false,
+          'user-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('dataSourceId is required');
+    });
+
+    it('should throw error if data source not found', async () => {
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      await expect(
+        deleteDataSourceService(
+          'ds-123',
+          'token123',
+          false,
+          'user-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('dataSource not found');
+    });
+
+    it('should return dependencies without deleteConfirmation', async () => {
+      const mockDataSource = { id: 'ds-123', name: 'Test DataSource' };
+      const mockDependencies = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        dataLayers: [
+          {
+            id: 'layer-1',
+            name: 'Layer 1',
+            maps: [{ id: 'map-1', name: 'Map 1' }],
+          },
+        ],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      const result = await deleteDataSourceService(
+        'ds-123',
+        'token123',
+        false,
+        'user-123',
+        mockTransaction
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith('ds-123', {
+        transaction: mockTransaction,
+      });
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith('ds-123');
+      expect(result).toEqual({
+        dependencies: mockDependencies,
+      });
+      expect(SourceConfigModel.destroy).not.toHaveBeenCalled();
+      expect(SecurityConfigModel.destroy).not.toHaveBeenCalled();
+      expect(cascadeDeleteDataSource).not.toHaveBeenCalled();
+    });
+
+    it('should delete data source with dependencies when deleteConfirmation is true', async () => {
+      const mockDataSource = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        destroy: vi.fn(),
+      };
+      const mockDependencies = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        dataLayers: [
+          {
+            id: 'layer-1',
+            name: 'Layer 1',
+            maps: [{ id: 'map-1', name: 'Map 1' }],
+          },
+        ],
+      };
+      const mockUserInfo = { sub: 'user-123' };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { action: ActionType.DELETE },
+        assetLineage: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+      vi.mocked(cascadeDeleteDataSource).mockResolvedValue();
+      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: mockUserInfo,
+      } as any);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue();
+
+      const result = await deleteDataSourceService(
+        'ds-123',
+        'token123',
+        true,
+        'user-123',
+        mockTransaction
+      );
+
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith('ds-123');
+      expect(cascadeDeleteDataSource).toHaveBeenCalledWith(
+        mockDependencies,
+        'user-123',
+        mockTransaction
+      );
+      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(mockDataSource.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith('token123');
+      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        'asset-123',
+        { action: ActionType.DELETE },
+        [],
+        mockTransaction
+      );
+      expect(result).toEqual({ deleted: true });
+    });
+
+    it('should delete data source without dependencies when deleteConfirmation is true', async () => {
+      const mockDataSource = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        destroy: vi.fn(),
+      };
+      const mockDependencies = null;
+      const mockUserInfo = { sub: 'user-123' };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { action: ActionType.DELETE },
+        assetLineage: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: mockUserInfo,
+      } as any);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue();
+
+      const result = await deleteDataSourceService(
+        'ds-123',
+        'token123',
+        true,
+        'user-123',
+        mockTransaction
+      );
+
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith('ds-123');
+      expect(cascadeDeleteDataSource).not.toHaveBeenCalled();
+      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(mockDataSource.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        'asset-123',
+        { action: ActionType.DELETE },
+        [],
+        mockTransaction
+      );
+      expect(result).toEqual({ deleted: true });
     });
   });
 });

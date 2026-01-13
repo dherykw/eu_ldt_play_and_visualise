@@ -1,0 +1,704 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Luis Aviles
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  DeleteActions,
+  IDataLayer,
+  IDatasource,
+  IMap,
+} from '../../../../src/types/deleteDependencies.types';
+import {
+  determineMapActions,
+  processDataLayerDependencies,
+  processDataSourceDependencies,
+  processMapDependencies,
+} from '../../../../src/utils/deleteDependencies/processDependencieshelper';
+
+describe('processDependencieshelper', () => {
+  describe('processDataSourceDependencies', () => {
+    it('should process a datasource with no datalayers', () => {
+      const datasource: IDatasource = {
+        id: 'ds1',
+        name: 'DataSource 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processDataSourceDependencies(datasource);
+
+      expect(result.DataSource).toBeDefined();
+      expect(result.DataSource.id).toBe('ds1');
+      expect(result.DataSource.name).toBe('DataSource 1');
+      expect(result.DataSource.actions).toBe(DeleteActions.REMOVE);
+      expect(result.DataSource.DataLayers).toEqual([]);
+    });
+
+    it('should process a datasource with datalayers', () => {
+      const datasource: IDatasource = {
+        id: 'ds1',
+        name: 'DataSource 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        DataLayers: [
+          {
+            id: 'dl1',
+            name: 'DataLayer 1',
+            datasource_id: 'ds1',
+            type: 'vector',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Maps: [],
+          },
+        ],
+      };
+
+      const result = processDataSourceDependencies(datasource);
+
+      expect(result.DataSource.DataLayers).toBeDefined();
+      expect(result.DataSource.DataLayers).toHaveLength(1);
+      expect(result.DataSource.DataLayers![0].id).toBe('dl1');
+      expect((result.DataSource.DataLayers![0] as any).actions).toBe(
+        DeleteActions.REMOVE
+      );
+    });
+
+    it('should preserve datasource metadata', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const datasource: IDatasource = {
+        id: 'ds-test',
+        name: 'Test DataSource',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processDataSourceDependencies(datasource);
+
+      expect(result.DataSource.id).toBe('ds-test');
+      expect(result.DataSource.name).toBe('Test DataSource');
+      expect(result.DataSource.created_at).toBe(createdDate);
+      expect(result.DataSource.updated_at).toBe(updatedDate);
+    });
+
+    it('should handle multiple datalayers', () => {
+      const datasource: IDatasource = {
+        id: 'ds1',
+        name: 'DataSource 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        DataLayers: [
+          {
+            id: 'dl1',
+            name: 'DataLayer 1',
+            datasource_id: 'ds1',
+            type: 'vector',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Maps: [],
+          },
+          {
+            id: 'dl2',
+            name: 'DataLayer 2',
+            datasource_id: 'ds1',
+            type: 'raster',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Maps: [],
+          },
+        ],
+      };
+
+      const result = processDataSourceDependencies(datasource);
+
+      expect(result.DataSource.DataLayers).toBeDefined();
+      expect(result.DataSource.DataLayers).toHaveLength(2);
+      expect(result.DataSource.DataLayers![0].id).toBe('dl1');
+      expect(result.DataSource.DataLayers![1].id).toBe('dl2');
+    });
+  });
+
+  describe('processDataLayerDependencies', () => {
+    it('should process a datalayer with no maps or plots', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processDataLayerDependencies(dataLayer);
+
+      expect(result.id).toBe('dl1');
+      expect(result.name).toBe('DataLayer 1');
+      expect(result.datasource_id).toBe('ds1');
+      expect(result.type).toBe('vector');
+      expect(result.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Maps).toEqual([]);
+      expect(result.Plots).toBeUndefined();
+    });
+
+    it('should process a datalayer with plots', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'line',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          },
+        ],
+      };
+
+      const result = processDataLayerDependencies(dataLayer);
+
+      expect(result.Plots).toBeDefined();
+      expect(result.Plots).toHaveLength(1);
+      expect(result.Plots![0].id).toBe('plot1');
+      expect((result.Plots![0] as any).actions).toBe(DeleteActions.REMOVE);
+    });
+
+    it('should process a datalayer with maps', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'dl1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+      };
+
+      const result = processDataLayerDependencies(dataLayer);
+
+      expect(result.Maps).toBeDefined();
+      expect(result.Maps).toHaveLength(1);
+      expect(result.Maps![0].id).toBe('map1');
+    });
+
+    it('should preserve datalayer metadata', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const dataLayer: IDataLayer = {
+        id: 'dl-test',
+        name: 'Test Layer',
+        datasource_id: 'ds-test',
+        type: 'raster',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processDataLayerDependencies(dataLayer);
+
+      expect(result.id).toBe('dl-test');
+      expect(result.name).toBe('Test Layer');
+      expect(result.datasource_id).toBe('ds-test');
+      expect(result.type).toBe('raster');
+      expect(result.created_at).toBe(createdDate);
+      expect(result.updated_at).toBe(updatedDate);
+    });
+
+    it('should handle empty plots array', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [],
+      };
+
+      const result = processDataLayerDependencies(dataLayer);
+
+      expect(result.Plots).toBeUndefined();
+    });
+  });
+
+  describe('processMapDependencies', () => {
+    it('should process map with style_url matching dataLayerId as REMOVE', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'dl1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].id).toBe('map1');
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.REMOVE);
+    });
+
+    it('should process map with style_url not matching dataLayerId as DISASSOCIATE', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'other-style',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].id).toBe('map1');
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should process map with reports and action REMOVE', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'dl1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Reports: [
+          {
+            id: 'report1',
+            name: 'Report 1',
+            layers: ['dl1-layer1'],
+            plots: [],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          },
+        ],
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps[0].Reports).toBeDefined();
+      expect((result.processedMaps[0].Reports![0] as any).actions).toBe(
+        DeleteActions.REMOVE
+      );
+    });
+
+    it('should process map with plots and action REMOVE', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'dl1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'line',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps[0].Plots).toBeDefined();
+      expect((result.processedMaps[0].Plots![0] as any).actions).toBe(
+        DeleteActions.REMOVE
+      );
+    });
+
+    it('should preserve map metadata', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const map: IMap = {
+        id: 'map-test',
+        name: 'Test Map',
+        style_url: 'dl1',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps[0].id).toBe('map-test');
+      expect(result.processedMaps[0].name).toBe('Test Map');
+      expect(result.processedMaps[0].created_at).toBe(createdDate);
+      expect(result.processedMaps[0].updated_at).toBe(updatedDate);
+    });
+
+    it('should filter plots belonging to datalayer in DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'other-style',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'line',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            id: 'plot2',
+            name: 'Plot 2',
+            plot_type: 'bar',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const dataLayerPlots = [
+        {
+          id: 'plot1',
+          name: 'Plot 1',
+          plot_type: 'line',
+          created_at: new Date('2025-01-01'),
+          updated_at: new Date('2025-01-02'),
+        },
+      ];
+
+      const result = processMapDependencies('dl1', dataLayerPlots, map);
+
+      expect(result.processedMaps[0].Plots).toBeDefined();
+      expect(result.processedMaps[0].Plots).toHaveLength(1);
+      expect(result.processedMaps[0].Plots![0].id).toBe('plot1');
+      expect((result.processedMaps[0].Plots![0] as any).actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should filter reports by datalayer in layers in DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'other-style',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Reports: [
+          {
+            id: 'report1',
+            name: 'Report 1',
+            layers: ['dl1-layer1', 'dl1-layer2'],
+            plots: [],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          },
+          {
+            id: 'report2',
+            name: 'Report 2',
+            layers: ['dl2-layer1'],
+            plots: [],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          },
+        ],
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps[0].Reports).toBeDefined();
+      expect(result.processedMaps[0].Reports).toHaveLength(1);
+      expect(result.processedMaps[0].Reports![0].id).toBe('report1');
+      expect((result.processedMaps[0].Reports![0] as any).actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should handle map with MapDatalayers in DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'other-style',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            key: 'layer2',
+            datalayer_id: 'dl2',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies('dl1', [], map);
+
+      expect(result.processedMaps[0].MapDatalayers).toBeDefined();
+      expect(result.processedMaps[0].MapDatalayers).toHaveLength(1);
+      expect(result.processedMaps[0].MapDatalayers![0].datalayer_id).toBe(
+        'dl1'
+      );
+      expect((result.processedMaps[0].MapDatalayers![0] as any).actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+  });
+
+  describe('determineMapActions', () => {
+    it('should return empty array when datalayer has no maps', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toEqual([]);
+    });
+
+    it('should process maps with style_url matching dataLayerId as REMOVE', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'dl1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].id).toBe('map1');
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.REMOVE);
+    });
+
+    it('should process maps with style_url not matching dataLayerId as DISASSOCIATE', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'other-style',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].id).toBe('map1');
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should process multiple maps with different actions', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'dl1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+          {
+            id: 'map2',
+            name: 'Map 2',
+            style_url: 'other-style',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toHaveLength(2);
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.REMOVE);
+      expect(result.processedMaps[1].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should handle maps with plots', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'line',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          },
+        ],
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'other-style',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should handle maps with MapDatalayers', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'other-style',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+            MapDatalayers: [
+              {
+                key: 'layer1',
+                datalayer_id: 'dl1',
+                configuration: {},
+                actions: DeleteActions.DISASSOCIATE,
+              },
+            ],
+          },
+        ],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toHaveLength(1);
+      expect(result.processedMaps[0].MapDatalayers).toBeDefined();
+    });
+
+    it('should handle empty map array', () => {
+      const dataLayer: IDataLayer = {
+        id: 'dl1',
+        name: 'DataLayer 1',
+        datasource_id: 'ds1',
+        type: 'vector',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [],
+      };
+
+      const result = determineMapActions(dataLayer);
+
+      expect(result.processedMaps).toEqual([]);
+    });
+  });
+
+  describe('integration tests', () => {
+    it('should process a complete datasource hierarchy', () => {
+      const datasource: IDatasource = {
+        id: 'ds1',
+        name: 'Complete DataSource',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        DataLayers: [
+          {
+            id: 'dl1',
+            name: 'DataLayer 1',
+            datasource_id: 'ds1',
+            type: 'vector',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Plots: [
+              {
+                id: 'plot1',
+                name: 'Plot 1',
+                plot_type: 'line',
+                created_at: new Date('2025-01-01'),
+                updated_at: new Date('2025-01-02'),
+              },
+            ],
+            Maps: [
+              {
+                id: 'map1',
+                name: 'Map 1',
+                style_url: 'dl1',
+                created_at: new Date('2025-01-01'),
+                updated_at: new Date('2025-01-02'),
+                actions: DeleteActions.REMOVE,
+              },
+            ],
+          },
+        ],
+      };
+
+      const result = processDataSourceDependencies(datasource);
+
+      expect(result.DataSource.id).toBe('ds1');
+      expect(result.DataSource.actions).toBe(DeleteActions.REMOVE);
+      expect(result.DataSource.DataLayers).toBeDefined();
+      expect(result.DataSource.DataLayers).toHaveLength(1);
+      expect(result.DataSource.DataLayers![0].Plots).toHaveLength(1);
+      expect(result.DataSource.DataLayers![0].Maps).toHaveLength(1);
+    });
+  });
+});

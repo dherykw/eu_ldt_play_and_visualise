@@ -35,8 +35,6 @@ export function processDataSourceDependencies(
     DataLayers,
   };
 
-  // console.log('processDataSourceDependencies result:');
-  // console.log(JSON.stringify(result, null, 2));
   return { DataSource: result };
 }
 
@@ -44,8 +42,6 @@ export function processDataLayerDependencies(
   dataLayer: IDataLayer
 ): IProcessedDataLayer {
   const Maps: MapWithActions[] = [];
-
-  console.log('datalayer:', dataLayer);
 
   dataLayer?.Maps?.forEach((map) => {
     const { processedMaps: mapResults } = processMapDependencies(
@@ -85,8 +81,6 @@ export function processMapDependencies(
   processedMaps: MapWithActions[];
 } {
   const processedMaps: MapWithActions[] = [];
-
-  console.log('style url:', map.style_url, 'dataLayerId:', dataLayerId);
 
   if (map.style_url === dataLayerId) {
     const processedMap = processRemoveMapDependencies(map);
@@ -133,7 +127,6 @@ function processRemoveMapDependencies(map: IMap): MapWithActions {
     created_at: map.created_at,
     updated_at: map.updated_at,
     actions: DeleteActions.REMOVE,
-    // Municipalities: map.Municipalities,
     MapDatalayers: map.MapDatalayers,
   };
 
@@ -171,7 +164,6 @@ function processDisassociateMapDependencies(
     created_at: map.created_at,
     updated_at: map.updated_at,
     actions: DeleteActions.DISASSOCIATE,
-    // Municipalities: map.Municipalities,
   };
 
   if (map.Plots && map.Plots.length > 0) {

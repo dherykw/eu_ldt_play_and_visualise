@@ -66,7 +66,6 @@ export async function analyzeDataSourcesDependencies(
     throw new Error('dataSourceId is required');
   }
 
-  // 1. Fetch DataSource with primary relations
   const dataSource = await fetchDataSourceWithRelations(dataSourceId);
   if (!dataSource) {
     return null;
@@ -74,7 +73,6 @@ export async function analyzeDataSourcesDependencies(
 
   const plainData = dataSource.toJSON();
 
-  // 2. Fetch and merge Maps related via style_url
   const dataLayerIds = plainData.DataLayers?.map((dl: any) => dl.id) ?? [];
   const mapsWithStyleUrl = await fetchMapsByStyleUrl(dataLayerIds);
 
@@ -83,7 +81,6 @@ export async function analyzeDataSourcesDependencies(
     mergeAdditionalMaps(plainData.DataLayers, mapsByStyleUrl);
   }
 
-  // 3. Fetch and merge Maps related via Plots
   const plotIds =
     plainData.DataLayers?.flatMap(
       (dl: any) => dl.Plots?.map((p: any) => p.id) ?? []
@@ -92,7 +89,6 @@ export async function analyzeDataSourcesDependencies(
   const mapsWithPlots = await fetchMapsByPlots(plotIds);
 
   if (mapsWithPlots.length > 0) {
-    // Merge Maps found via Plots into each DataLayer
     plainData.DataLayers?.forEach((dataLayer: any) => {
       const dataLayerPlotIds = dataLayer.Plots?.map((p: any) => p.id) ?? [];
 
@@ -100,7 +96,6 @@ export async function analyzeDataSourcesDependencies(
         const mapJson = map.toJSON() as IMap;
         const mapPlots = mapJson.Plots ?? [];
 
-        // Only add this map if it has plots from this dataLayer
         const hasPlotFromThisLayer = mapPlots.some((p: any) =>
           dataLayerPlotIds.includes(p.id)
         );
@@ -119,7 +114,6 @@ export async function analyzeDataSourcesDependencies(
     });
   }
 
-  // 4. Process dependencies and determine actions
   const result = processDataSourceDependencies(plainData);
 
   return result;

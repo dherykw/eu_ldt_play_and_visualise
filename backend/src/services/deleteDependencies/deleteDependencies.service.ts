@@ -51,17 +51,17 @@ async function handleMapDisassociation(
 }
 
 async function handleMapRemoval(
-  map: any,
+  map: MapWithActions,
   userId: string,
   t: any
 ): Promise<void> {
   await dissasociateMapDataLayerService(map.id, t);
   await dissasociateMapPlotService(map.id, t);
   await deleteAllMapReports(map, userId, t);
-  await deleteMapService(map.id, userId);
+  await deleteMapService(map.id, userId, t);
 }
 
-async function disassociateMapDataLayers(map: any): Promise<void> {
+async function disassociateMapDataLayers(map: MapWithActions): Promise<void> {
   for (const mapDatalayer of map.MapDatalayers ?? []) {
     if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapDataLayerService(map.id, mapDatalayer.datalayer_id);
@@ -69,7 +69,7 @@ async function disassociateMapDataLayers(map: any): Promise<void> {
   }
 }
 
-async function disassociateMapPlots(map: any): Promise<void> {
+async function disassociateMapPlots(map: MapWithActions): Promise<void> {
   for (const mapPlot of map.Plots ?? []) {
     if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapPlotService(map.id, mapPlot.id);
@@ -128,7 +128,7 @@ async function updateReportsAfterDisassociation(
 }
 
 async function deleteAllMapReports(
-  map: any,
+  map: MapWithActions,
   userId: string,
   t: any
 ): Promise<void> {
@@ -138,7 +138,7 @@ async function deleteAllMapReports(
 }
 
 async function deleteDataLayerPlots(
-  dataLayer: any,
+  dataLayer: IDataLayer,
   userId: string,
   t: any
 ): Promise<void> {

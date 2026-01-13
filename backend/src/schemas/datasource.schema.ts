@@ -160,7 +160,7 @@ export const deleteDataSourceSchema = {
   querystring: {
     type: 'object',
     properties: {
-      deleteAll: {
+      deleteConfirmation: {
         type: 'boolean',
         description:
           'If true, deletes the data source and all associations. If false, only returns dependencies.',

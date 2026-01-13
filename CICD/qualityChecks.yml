@@ -100,10 +100,15 @@ jobs:
         displayName: "Install Node.js"
 
       - script: |
-          sudo apt-get remove --purge -y 'libpng.*'
-          sudo apt-get autoremove -y
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            python3 \
+            make \
+            g++ \
+            build-essential \
+            libicu-dev \
+            fontconfig \
+            fonts-liberation \
             libcurl4 \
             libegl1 \
             libgl1 \
@@ -111,13 +116,11 @@ jobs:
             libicu74 \
             libjpeg-turbo8 \
             libopengl0 \
-            libpng-dev \
+            libpng16-16t64 \
             libuv1-dev \
             libwebp-dev \
-            xvfb \
-            fonts-liberation \
-            fontconfig
-        displayName: 'Install system dependencies for maplibre-gl-native'
+            xvfb
+        displayName: 'Install system dependencies for skia-canvas and maplibre-gl-native'
 
       - script: |
           cd backend

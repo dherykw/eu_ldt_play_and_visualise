@@ -107,6 +107,8 @@ jobs:
             g++ \
             build-essential \
             libicu-dev \
+            libpng-dev \
+            libjpeg-turbo8-dev \
             fontconfig \
             fonts-liberation \
             libcurl4 \

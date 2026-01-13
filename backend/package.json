@@ -21,9 +21,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@connectrpc/connect": "^2.0.2",
-    "@connectrpc/connect-fastify": "^2.0.2",
-    "@connectrpc/connect-node": "^2.0.2",
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^10.0.2",
     "@fastify/oauth2": "^8.1.2",
@@ -49,7 +46,7 @@
     "fastify-sse-v2": "^4.2.1",
     "geojson": "^0.5.0",
     "js-yaml": "^4.1.0",
-    "jspdf": "^3.0.3",
+    "jspdf": "^4.0.0",
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-oauth2": "^1.8.0",

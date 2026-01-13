@@ -9,6 +9,8 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { FastifyRequest, FastifyReply } from 'fastify';
 import '@fastify/cookie';
 
+const TEST_API_KEY = `api-key-${Date.now()}`;
+
 const mockNotificationsServiceCreateNotification = vi.fn();
 vi.doMock('../../../src/services/notifications.service.js', () => ({
   NotificationsService: {
@@ -20,12 +22,14 @@ describe('Notifications Controller', () => {
   let mockRequest: Partial<FastifyRequest>;
   let mockReply: Partial<FastifyReply>;
   let mockSend: ReturnType<typeof vi.fn>;
-  let mockCode: ReturnType<typeof vi.fn>;
+  let mockCode: FastifyReply['code'];
   let createNotificationController: typeof import('../../../src/controllers/notifications.controller.js').createNotification;
 
   beforeEach(async () => {
     mockSend = vi.fn();
-    mockCode = vi.fn().mockReturnValue({ send: mockSend });
+    mockCode = vi
+      .fn()
+      .mockReturnValue({ send: mockSend }) as unknown as FastifyReply['code'];
     mockReply = {
       code: mockCode,
     };
@@ -36,7 +40,7 @@ describe('Notifications Controller', () => {
       } as any,
       params: {
         DATALAYER_ID: 'testDatalayerId',
-        API_KEY: 'testApiKey',
+        API_KEY: TEST_API_KEY,
       },
       body: {
         test: 'payload',
@@ -63,7 +67,7 @@ describe('Notifications Controller', () => {
 
       expect(mockNotificationsServiceCreateNotification).toHaveBeenCalledWith(
         'testDatalayerId',
-        'testApiKey',
+        TEST_API_KEY,
         { test: 'payload' },
         expect.any(Date)
       );
@@ -86,7 +90,7 @@ describe('Notifications Controller', () => {
 
       expect(mockNotificationsServiceCreateNotification).toHaveBeenCalledWith(
         'testDatalayerId',
-        'testApiKey',
+        TEST_API_KEY,
         { test: 'payload' },
         expect.any(Date)
       );

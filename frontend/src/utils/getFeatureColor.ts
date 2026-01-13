@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
 export interface FeatureColor {
   default: string;
   type: 'FIX' | 'CAT' | 'NUM';
@@ -115,6 +121,6 @@ export const getFeatureColor = (color: string, properties: Record<string, unknow
   const strategy = colorStrategies[config.type];
   const strategyColor = strategy?.(config, properties);
 
-  const currentColor = strategyColor || config.default || color;
+  const currentColor = strategyColor ?? config.default ?? color;
   return stripAlphaChannel(currentColor);
 };

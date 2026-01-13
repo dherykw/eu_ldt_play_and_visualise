@@ -303,7 +303,7 @@ function InstancesFilter({
                 }
               }}
               error={toDateError}
-              minDate={fromDate || undefined}
+              minDate={fromDate ?? undefined}
             />
           </Box>
 

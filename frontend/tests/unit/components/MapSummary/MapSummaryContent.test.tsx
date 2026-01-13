@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -60,7 +61,7 @@ jest.mock('../../../../src/components/PVDataGrid/PVDataGrid', () => ({
         });
       });
     }
-    return <div>DataGrid with {rows?.length || 0} rows</div>;
+    return <div>DataGrid with {rows?.length ?? 0} rows</div>;
   },
 }));
 

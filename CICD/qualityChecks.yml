@@ -128,9 +128,8 @@ jobs:
           cd backend
           npm cache clean --force
           rm -rf node_modules
-          npm install
+          npm install --build-from-source
           npm install ajv-draft-04
-          npm rebuild
         displayName: "Install tool dependencies"
       - script: |
           cd backend

@@ -4,6 +4,9 @@ ARG NODE_VERSION=22.14.0
 FROM ubuntu:24.04 AS builder
 ARG NODE_VERSION
 
+# Add environment variables for unit tests in the pipeline
+ENV DB_DIALECT=postgres
+
 # Install Node.js and build dependencies with matching ICU version
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -16,6 +19,19 @@ RUN apt-get update && \
         g++ \
         build-essential \
         libicu-dev \
+        fontconfig \
+        fonts-liberation \
+        libcurl4 \
+        libegl1 \
+        libgl1 \
+        libglx0 \
+        libicu74 \
+        libjpeg-turbo8 \
+        libopengl0 \
+        libpng16-16t64 \
+        libuv1-dev \
+        libwebp-dev \
+        xvfb \
     && \
     ARCH="$(dpkg --print-architecture)" && \
     NODE_ARCH="x64" && \
@@ -23,6 +39,7 @@ RUN apt-get update && \
     curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o nodejs.tar.xz && \
     tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
     rm nodejs.tar.xz && \
+    fc-cache -f -v && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -36,6 +53,7 @@ RUN npm install
 COPY tsconfig.json ./
 COPY vitest.config.ts ./
 COPY src/ ./src
+COPY tests/ ./tests
 
 # Build the application and validate output
 RUN npm run build

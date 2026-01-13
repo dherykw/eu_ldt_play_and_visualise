@@ -128,8 +128,10 @@ jobs:
           cd backend
           npm cache clean --force
           rm -rf node_modules
-          npm install --build-from-source
+          export npm_config_build_from_source=true
+          npm install
           npm install ajv-draft-04
+          npm rebuild
         displayName: "Install tool dependencies"
       - script: |
           cd backend

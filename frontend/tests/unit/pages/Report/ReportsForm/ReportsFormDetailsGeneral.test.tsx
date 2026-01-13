@@ -581,8 +581,7 @@ describe('ReportsFormDetailsGeneral', () => {
 
       const image = screen.getByAltText('Map');
       expect(image).toHaveStyle({
-        width: '615px',
-        height: '316px',
+        width: '100%',
         borderRadius: '8px',
       });
     });

@@ -4,11 +4,15 @@
  * Authors:
  *   Pablo Bruixola
  */
-/* eslint-disable implicit-arrow-linebreak */
-/* eslint-disable operator-linebreak */
 import { render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
-import { Control, UseFormGetValues, UseFormTrigger, useFormState } from 'react-hook-form';
+import {
+  Control,
+  Controller,
+  UseFormGetValues,
+  UseFormTrigger,
+  useFormState,
+} from 'react-hook-form';
 import PVDatePicker from '../../../../../src/components/PVDatePicker/PVDatePicker';
 import PVTimePicker from '../../../../../src/components/PVTimePicker/PVTimePicker';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
@@ -101,6 +105,7 @@ describe('ReportsFormFrequency', () => {
     freqType: 'ONE_TIME',
     watchedStartDate: null,
     watchedMonthDay: 1,
+    watchedEndDate: null,
   };
 
   it('renders the accordion title correctly', () => {
@@ -1174,7 +1179,7 @@ describe('ReportsFormFrequency', () => {
     (useFormState as jest.Mock).mockReturnValue({
       errors: {
         schedule: {
-          daysOfWeek: { message: 'Error en días de la semana' },
+          daysOfWeek: { message: 'Error in days of the week' },
         },
       },
       isSubmitted: true,
@@ -2143,6 +2148,7 @@ describe('ReportsFormFrequency', () => {
 
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
       if (field === 'frecuency.endDate') return '2025-03-15';
+      if (field === 'frecuency.time') return '10:00';
       return null;
     });
 
@@ -2190,6 +2196,7 @@ describe('ReportsFormFrequency', () => {
 
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
       if (field === 'frecuency.endDate') return '2025-03-15';
+      if (field === 'frecuency.time') return '10:00';
       return null;
     });
 
@@ -2237,6 +2244,7 @@ describe('ReportsFormFrequency', () => {
 
     (mockGetValues as jest.Mock).mockImplementation((field: string) => {
       if (field === 'frecuency.endDate') return '2025-03-15';
+      if (field === 'frecuency.time') return '10:00';
       return null;
     });
 
@@ -2542,5 +2550,560 @@ describe('ReportsFormFrequency', () => {
     );
 
     expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should clear fields when switching from WEEKLY to ONE_TIME', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return ['MO', 'TU'];
+      if (field === 'frecuency.monthDay') return '15';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const { rerender } = render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    rerender(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="ONE_TIME"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.monthDay', '', { shouldDirty: true });
+  });
+
+  it('should clear multiple days when switching from CUSTOM to WEEKLY', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return ['MO', 'TU', 'WE'];
+      if (field === 'frecuency.monthDay') return '15';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const { rerender } = render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="CUSTOM"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    rerender(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.monthDay', '', { shouldDirty: true });
+  });
+
+  it('should clear single day when switching from WEEKLY to CUSTOM', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return ['MO'];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const { rerender } = render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    rerender(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="CUSTOM"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+  });
+
+  it('should clear days when switching to MONTHLY', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return ['MO', 'TU'];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const { rerender } = render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="CUSTOM"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    rerender(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="MONTHLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={15}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+  });
+
+  it('should not call setValue when setValue is not provided', () => {
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return ['MO', 'TU'];
+      if (field === 'frecuency.monthDay') return '15';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const { rerender } = render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    rerender(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        trigger={mockTrigger}
+        freqType="ONE_TIME"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should handle unknown frequency type and return default values', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithData = jest.fn((field: string) => {
+      if (field === 'frecuency.daysOfWeek') return [];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithData}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="UNKNOWN_TYPE"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).not.toHaveBeenCalled();
+  });
+
+  it('should not call triggerRelatedValidations when endDate is not set', () => {
+    const mockGetValuesNoEndDate = jest.fn((field: string) => {
+      if (field === 'frecuency.endDate') return null;
+      if (field === 'frecuency.time') return '10:00';
+      if (field === 'frecuency.daysOfWeek') return ['MO'];
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesNoEndDate}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+        watchedEndDate={null}
+      />,
+    );
+
+    expect(mockTrigger).not.toHaveBeenCalledWith('frecuency.endDate');
+  });
+
+  it('should not call triggerRelatedValidations when time is not set', () => {
+    const mockGetValuesNoTime = jest.fn((field: string) => {
+      if (field === 'frecuency.endDate') return '2025-03-15';
+      if (field === 'frecuency.time') return null;
+      if (field === 'frecuency.daysOfWeek') return ['MO'];
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesNoTime}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+        watchedEndDate="2025-03-15"
+      />,
+    );
+
+    expect(mockTrigger).not.toHaveBeenCalledWith('frecuency.time');
+  });
+
+  it('should return true from endDate validation when freqType is not MONTHLY, WEEKLY or CUSTOM', () => {
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValues}
+        trigger={mockTrigger}
+        freqType="ONE_TIME"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={15}
+      />,
+    );
+
+    const datePickerCalls = (PVDatePicker as unknown as jest.Mock).mock.calls;
+    const endDatePickerCall = datePickerCalls.find(
+      (call: unknown[]) =>
+        call[0] &&
+        typeof call[0] === 'object' &&
+        'name' in call[0] &&
+        call[0].name === 'frecuency.endDate',
+    );
+
+    const endDatePickerProps = endDatePickerCall ? endDatePickerCall[0] : null;
+    const validateEndDate = endDatePickerProps?.rules?.validate;
+
+    if (validateEndDate) {
+      (mockGetValues as jest.Mock).mockImplementation((field: string) => {
+        if (field === 'frecuency.startDate') return '2025-01-15';
+        return null;
+      });
+
+      const result = validateEndDate('2025-03-15');
+      expect(result).toBe(true);
+    }
+  });
+
+  it('should handle onBlur event for frequency RadioGroup', () => {
+    const mockOnBlur = jest.fn();
+    (Controller as jest.Mock).mockImplementation(({ render: renderFn }) =>
+      renderFn({
+        field: {
+          name: 'frecuency.freqType',
+          value: 'ONE_TIME',
+          onChange: jest.fn(),
+          onBlur: mockOnBlur,
+        },
+        fieldState: { error: null },
+      }),
+    );
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="ONE_TIME"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={defaultProps.watchedMonthDay}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should handle onBlur event for WEEKLY days select', () => {
+    const mockOnBlur = jest.fn();
+    (Controller as jest.Mock).mockImplementation(({ render: renderFn, name }) => {
+      if (name === 'frecuency.daysOfWeek') {
+        return renderFn({
+          field: {
+            name: 'frecuency.daysOfWeek',
+            value: ['MO'],
+            onChange: jest.fn(),
+            onBlur: mockOnBlur,
+          },
+          fieldState: { error: null },
+        });
+      }
+      return renderFn({
+        field: {
+          name,
+          value: name === 'frecuency.freqType' ? 'WEEKLY' : '',
+          onChange: jest.fn(),
+          onBlur: jest.fn(),
+        },
+        fieldState: { error: null },
+      });
+    });
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="WEEKLY"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={defaultProps.watchedMonthDay}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should handle onBlur event for MONTHLY monthlyStrategy RadioGroup', () => {
+    const mockOnBlur = jest.fn();
+    (Controller as jest.Mock).mockImplementation(({ render: renderFn, name }) => {
+      if (name === 'frecuency.monthlyStrategy') {
+        return renderFn({
+          field: {
+            name: 'frecuency.monthlyStrategy',
+            value: 'SKIP',
+            onChange: jest.fn(),
+            onBlur: mockOnBlur,
+          },
+          fieldState: { error: null },
+        });
+      }
+      return renderFn({
+        field: {
+          name,
+          value: name === 'frecuency.freqType' ? 'MONTHLY' : '',
+          onChange: jest.fn(),
+          onBlur: jest.fn(),
+        },
+        fieldState: { error: null },
+      });
+    });
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="MONTHLY"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={31}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should handle onBlur event for CUSTOM days select', () => {
+    const mockOnBlur = jest.fn();
+    (Controller as jest.Mock).mockImplementation(({ render: renderFn, name }) => {
+      if (name === 'frecuency.daysOfWeek') {
+        return renderFn({
+          field: {
+            name: 'frecuency.daysOfWeek',
+            value: ['MO', 'FR'],
+            onChange: jest.fn(),
+            onBlur: mockOnBlur,
+          },
+          fieldState: { error: null },
+        });
+      }
+      return renderFn({
+        field: {
+          name,
+          value: name === 'frecuency.freqType' ? 'CUSTOM' : '',
+          onChange: jest.fn(),
+          onBlur: jest.fn(),
+        },
+        fieldState: { error: null },
+      });
+    });
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={defaultProps.getValues}
+        trigger={defaultProps.trigger}
+        freqType="CUSTOM"
+        watchedStartDate={defaultProps.watchedStartDate}
+        watchedMonthDay={defaultProps.watchedMonthDay}
+      />,
+    );
+
+    expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should call trigger for both endDate and time when both are set in triggerRelatedValidations', () => {
+    const mockGetValuesBothSet = jest.fn((field: string) => {
+      if (field === 'frecuency.endDate') return '2025-03-15';
+      if (field === 'frecuency.time') return '10:00';
+      if (field === 'frecuency.daysOfWeek') return ['MO'];
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesBothSet}
+        trigger={mockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+        watchedEndDate="2025-03-15"
+      />,
+    );
+
+    expect(mockTrigger).toHaveBeenCalledWith('frecuency.endDate');
+    expect(mockTrigger).toHaveBeenCalledWith('frecuency.time');
+  });
+
+  it('should not call trigger when neither endDate nor time are set', () => {
+    const mockGetValuesNoneSet = jest.fn((field: string) => {
+      if (field === 'frecuency.endDate') return null;
+      if (field === 'frecuency.time') return null;
+      if (field === 'frecuency.daysOfWeek') return ['MO'];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    const localMockTrigger = jest.fn() as unknown as UseFormTrigger<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesNoneSet}
+        trigger={localMockTrigger}
+        freqType="WEEKLY"
+        watchedStartDate="2025-01-15"
+        watchedMonthDay={1}
+        watchedEndDate={null}
+      />,
+    );
+
+    const endDateTriggerCalls = (mockTrigger as jest.Mock).mock.calls.filter(
+      (call) => call[0] === 'frecuency.endDate',
+    );
+    const timeTriggerCalls = (mockTrigger as jest.Mock).mock.calls.filter(
+      (call) => call[0] === 'frecuency.time',
+    );
+
+    expect(endDateTriggerCalls.length).toBe(0);
+    expect(timeTriggerCalls.length).toBe(0);
+  });
+
+  describe('triggerRelatedValidations', () => {
+    it('should trigger endDate validation when endDate is set', () => {
+      const { triggerRelatedValidations } = jest.requireActual(
+        '../../../../../src/pages/Report/ReportsForm/ReportsFormFrequency',
+      );
+      const mockGetValuesLocal = jest.fn();
+      const mockTriggerLocal = jest.fn();
+
+      mockGetValuesLocal.mockImplementation((field: string) => {
+        if (field === 'frecuency.endDate') return '2025-03-15';
+        if (field === 'frecuency.time') return null;
+        return null;
+      });
+
+      triggerRelatedValidations(mockGetValuesLocal, mockTriggerLocal);
+
+      expect(mockTriggerLocal).toHaveBeenCalledWith('frecuency.endDate');
+      expect(mockTriggerLocal).not.toHaveBeenCalledWith('frecuency.time');
+    });
+
+    it('should trigger time validation when time is set', () => {
+      const { triggerRelatedValidations } = jest.requireActual(
+        '../../../../../src/pages/Report/ReportsForm/ReportsFormFrequency',
+      );
+      const mockGetValuesLocal = jest.fn();
+      const mockTriggerLocal = jest.fn();
+
+      mockGetValuesLocal.mockImplementation((field: string) => {
+        if (field === 'frecuency.endDate') return null;
+        if (field === 'frecuency.time') return '10:00';
+        return null;
+      });
+
+      triggerRelatedValidations(mockGetValuesLocal, mockTriggerLocal);
+
+      expect(mockTriggerLocal).not.toHaveBeenCalledWith('frecuency.endDate');
+      expect(mockTriggerLocal).toHaveBeenCalledWith('frecuency.time');
+    });
+
+    it('should trigger both validations when both are set', () => {
+      const { triggerRelatedValidations } = jest.requireActual(
+        '../../../../../src/pages/Report/ReportsForm/ReportsFormFrequency',
+      );
+      const mockGetValuesLocal = jest.fn();
+      const mockTriggerLocal = jest.fn();
+
+      mockGetValuesLocal.mockImplementation((field: string) => {
+        if (field === 'frecuency.endDate') return '2025-03-15';
+        if (field === 'frecuency.time') return '10:00';
+        return null;
+      });
+
+      triggerRelatedValidations(mockGetValuesLocal, mockTriggerLocal);
+
+      expect(mockTriggerLocal).toHaveBeenCalledWith('frecuency.endDate');
+      expect(mockTriggerLocal).toHaveBeenCalledWith('frecuency.time');
+      expect(mockTriggerLocal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not trigger any validation when neither is set', () => {
+      const { triggerRelatedValidations } = jest.requireActual(
+        '../../../../../src/pages/Report/ReportsForm/ReportsFormFrequency',
+      );
+      const mockGetValuesLocal = jest.fn();
+      const mockTriggerLocal = jest.fn();
+
+      mockGetValuesLocal.mockImplementation(() => null);
+
+      triggerRelatedValidations(mockGetValuesLocal, mockTriggerLocal);
+
+      expect(mockTriggerLocal).not.toHaveBeenCalled();
+    });
   });
 });

@@ -100,37 +100,6 @@ jobs:
         displayName: "Install Node.js"
 
       - script: |
-          sudo apt-get remove --purge -y 'libpng.*'
-          sudo apt-get autoremove -y
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libcurl4 \
-            libegl1 \
-            libgl1 \
-            libglx0 \
-            libicu74 \
-            libjpeg-turbo8 \
-            libopengl0 \
-            libpng-dev \
-            libuv1-dev \
-            libwebp-dev \
-            xvfb \
-            fonts-liberation \
-            fontconfig
-        displayName: 'Install system dependencies for maplibre-gl-native'
-
-      - script: |
-          cd backend
-          npm cache clean --force
-          npm install
-          npm install ajv-draft-04
-        displayName: "Install tool dependencies"
-      - script: |
-          cd backend
-          cp .env.example .env
-          npm run build
-        displayName: "Build Backend"
-      - script: |
           npm install --save-dev jest-environment-jsdom
           npm run build --workspace=frontend
         displayName: "Build Frontend"
@@ -139,8 +108,10 @@ jobs:
         displayName: "Run Frontend unit tests"
       - script: |
           cd backend
-          cp .env.example .env
-          npm run coverage
+          docker build -t backend-test --target builder .
+          docker run --name backend-test-container backend-test npm run coverage
+          docker cp backend-test-container:/app/coverage ./coverage
+          docker rm backend-test-container
         displayName: "Run Backend unit tests"
       - task: SonarQubePrepare@7
         displayName: "Prepare Analysis"

@@ -4,6 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
+import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -128,6 +129,7 @@ const Reports = function ReportsComponent(): ReactElement {
         color: 'primary',
         disabled,
         sx: { opacity: disabled ? 0.5 : 1 },
+        startIcon: <AddIcon />,
       },
     ];
   }, [t, handlers.onNew, state.status]);

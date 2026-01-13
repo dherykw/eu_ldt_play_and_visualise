@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 // src/components/PageHeader.tsx
 import FilterListIcon from '@mui/icons-material/FilterList';
@@ -80,6 +81,7 @@ const PageHeader = function pageHeader({
               onClick={action.onClick}
               variants={{ type: 'primary', scope: 'crud' }}
               modifiers={{ disabled: !!action.disabled }}
+              startIcon={action.startIcon}
             >
               {action.label}
             </PVButton>

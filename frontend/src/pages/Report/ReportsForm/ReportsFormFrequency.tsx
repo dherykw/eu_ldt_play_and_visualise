@@ -28,6 +28,7 @@ import {
   Control,
   Controller,
   UseFormGetValues,
+  UseFormSetValue,
   UseFormTrigger,
   useFormState,
 } from 'react-hook-form';
@@ -41,25 +42,84 @@ import {
   validateMonthlyEndDate,
   validateWeeklyEndDate,
   validateCustomEndDate,
+  validateRecurringTimeExecution,
 } from '../utils/reportsValidations';
+import { DAYS_OF_WEEK } from '../utils/reports.const';
+
+interface FieldsClearingStrategy {
+  shouldClearDays: boolean;
+  shouldClearMonth: boolean;
+}
+
+export function triggerRelatedValidations(
+  getValues: UseFormGetValues<ReportsFormData>,
+  trigger: UseFormTrigger<ReportsFormData>,
+): void {
+  const endDate = getValues('frecuency.endDate');
+  if (endDate) {
+    trigger('frecuency.endDate');
+  }
+  const time = getValues('frecuency.time');
+  if (time) {
+    trigger('frecuency.time');
+  }
+}
+
+function getFieldsClearingStrategy(
+  freqType: string,
+  currentDaysOfWeek: string[],
+  currentMonthDay: string,
+): FieldsClearingStrategy {
+  switch (freqType) {
+    case 'ONE_TIME':
+      return {
+        shouldClearDays: currentDaysOfWeek.length > 0,
+        shouldClearMonth: !!currentMonthDay,
+      };
+    case 'WEEKLY':
+      return {
+        shouldClearDays: currentDaysOfWeek.length > 1,
+        shouldClearMonth: !!currentMonthDay,
+      };
+    case 'MONTHLY':
+      return {
+        shouldClearDays: currentDaysOfWeek.length > 0,
+        shouldClearMonth: false,
+      };
+    case 'CUSTOM':
+      return {
+        shouldClearDays: currentDaysOfWeek.length === 1,
+        shouldClearMonth: !!currentMonthDay,
+      };
+    default:
+      return {
+        shouldClearDays: false,
+        shouldClearMonth: false,
+      };
+  }
+}
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
   readonly getValues: UseFormGetValues<ReportsFormData>;
+  readonly setValue?: UseFormSetValue<ReportsFormData>;
   readonly trigger: UseFormTrigger<ReportsFormData>;
   readonly freqType: string;
   readonly watchedStartDate: string | null;
   readonly watchedMonthDay: number | string;
+  readonly watchedEndDate?: string | null;
   readonly isReadOnly?: boolean;
 }
 
 function ReportsFormFrequency({
   control,
   getValues,
+  setValue,
   trigger,
   freqType,
   watchedStartDate,
   watchedMonthDay,
+  watchedEndDate,
   isReadOnly = false,
 }: ReportsFormFrequencyProps): React.ReactElement {
   const { t } = useTranslation();
@@ -77,7 +137,33 @@ function ReportsFormFrequency({
     }
   }, [watchedMonthDay, watchedStartDate, freqType, getValues, trigger]);
 
-  const DAYS_OF_WEEK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  useEffect(() => {
+    const time = getValues('frecuency.time');
+    if (time) {
+      trigger('frecuency.time');
+    }
+  }, [watchedStartDate, watchedEndDate, watchedMonthDay, freqType, getValues, trigger]);
+
+  useEffect(() => {
+    if (!setValue) return;
+
+    const currentDaysOfWeek = getValues('frecuency.daysOfWeek') || [];
+    const currentMonthDay = getValues('frecuency.monthDay') || '';
+
+    const { shouldClearDays, shouldClearMonth } = getFieldsClearingStrategy(
+      freqType,
+      currentDaysOfWeek,
+      currentMonthDay,
+    );
+
+    if (shouldClearDays) {
+      setValue('frecuency.daysOfWeek', [], { shouldDirty: true });
+    }
+
+    if (shouldClearMonth) {
+      setValue('frecuency.monthDay', '', { shouldDirty: true });
+    }
+  }, [freqType, setValue, getValues]);
 
   const timePickerRules = {
     required: t('common.required_field'),
@@ -85,10 +171,19 @@ function ReportsFormFrequency({
       const timeVal = val as string | null;
       const startDate = getValues('frecuency.startDate');
 
-      if (!validateTimeNotInPast(timeVal, startDate)) {
-        return t(`${TRANSLATION_PREFIX}.errors.timeInPast`);
+      if (!startDate || !dayjs(startDate).isSame(dayjs(), 'day')) {
+        return true;
       }
-      return true;
+
+      if (validateTimeNotInPast(timeVal, startDate)) {
+        return true;
+      }
+
+      const endDate = getValues('frecuency.endDate');
+      const daysOfWeek = getValues('frecuency.daysOfWeek');
+      const monthDay = getValues('frecuency.monthDay');
+
+      return validateRecurringTimeExecution(freqType, daysOfWeek, monthDay, endDate, t);
     },
   };
 
@@ -319,10 +414,7 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange([e.target.value]);
                             trigger('frecuency.daysOfWeek');
-                            const endDate = getValues('frecuency.endDate');
-                            if (endDate) {
-                              trigger('frecuency.endDate');
-                            }
+                            triggerRelatedValidations(getValues, trigger);
                           }}
                           input={
                             <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
@@ -391,10 +483,7 @@ function ReportsFormFrequency({
                         value={field.value}
                         onChange={(e) => {
                           field.onChange(e);
-                          const endDate = getValues('frecuency.endDate');
-                          if (endDate) {
-                            trigger('frecuency.endDate');
-                          }
+                          triggerRelatedValidations(getValues, trigger);
                         }}
                         onBlur={field.onBlur}
                       >
@@ -440,10 +529,7 @@ function ReportsFormFrequency({
                           onChange={(e) => {
                             field.onChange(e);
                             trigger('frecuency.daysOfWeek');
-                            const endDate = getValues('frecuency.endDate');
-                            if (endDate) {
-                              trigger('frecuency.endDate');
-                            }
+                            triggerRelatedValidations(getValues, trigger);
                           }}
                           onBlur={field.onBlur}
                           labelId="days-label"

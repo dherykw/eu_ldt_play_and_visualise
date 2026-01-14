@@ -83,7 +83,7 @@ describe('Report Model', () => {
         },
         layers: {
           type: DataTypes.JSONB,
-          allowNull: false,
+          allowNull: true,
           defaultValue: [],
         },
         plots: {

@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -114,7 +115,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}
-              label={t('common.key')}
+              label={t('common.key') + ' *'}
               placeholder={t('common.key')}
               data-testid={`${name}-key-${index}`}
               sx={{ flex: '1 1 30%' }}
@@ -122,7 +123,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.value` as Path<TFormValues>}
-              label={t('common.value')}
+              label={t('common.value') + ' *'}
               placeholder={t('common.value')}
               data-testid={`${name}-value-${index}`}
               sx={{ flex: '1 1 70%' }}

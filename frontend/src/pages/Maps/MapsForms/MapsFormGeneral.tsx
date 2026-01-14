@@ -157,7 +157,7 @@ function MapsFormGeneral({
       {showLayersPlots && (
         <>
           <MapsFormListItem
-            data-testId="maps-form-item-layers"
+            data-testid="maps-form-item-layers"
             title={t(`${TRANSLATION_PREFIX}.sections.layersInformation`)}
             titleButton={t('common.add')}
             items={layers}
@@ -174,7 +174,7 @@ function MapsFormGeneral({
             onReorder={onReorderLayers}
           />
           <MapsFormListItem
-            data-testId="maps-form-item-plots"
+            data-testid="maps-form-item-plots"
             title={t(`${TRANSLATION_PREFIX}.sections.plotsInformation`)}
             titleButton={t('common.add')}
             items={plots}

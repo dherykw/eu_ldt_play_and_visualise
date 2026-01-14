@@ -44,6 +44,8 @@ import {
   toDataSourceTechnicianResponse,
 } from '../../../src/utils/datasources.mapper';
 
+const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
+
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
     create: vi.fn(),
@@ -153,7 +155,7 @@ describe('data-source.service', () => {
         headers: { 'Content-Type': 'application/json' },
         authServer: 'https://auth.example.com',
         clientId: 'client123',
-        clientSecret: 'secret123',
+        clientSecret: FAKE_CLIENT_SECRET,
       };
       const dataSourceId = 'ds-123';
 
@@ -169,7 +171,7 @@ describe('data-source.service', () => {
         datasource_id: 'ds-123',
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
-        client_secret: 'secret123',
+        client_secret: FAKE_CLIENT_SECRET,
       });
     });
 
@@ -555,7 +557,7 @@ describe('data-source.service', () => {
         type: SecurityType.EXTERNAL_OAUTH2,
         authServer: 'https://auth.updated.com',
         clientId: 'updatedClient',
-        clientSecret: 'updatedSecret',
+        clientSecret: FAKE_CLIENT_SECRET,
         headers: { 'Updated-Auth': 'token' },
       },
     };

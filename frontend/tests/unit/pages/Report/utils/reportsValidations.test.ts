@@ -11,6 +11,10 @@ import {
   validateMonthlyEndDate,
   validateWeeklyEndDate,
   validateCustomEndDate,
+  hasNextWeeklyExecution,
+  hasNextMonthlyExecution,
+  hasNextCustomExecution,
+  validateRecurringTimeExecution,
 } from '../../../../../src/pages/Report/utils/reportsValidations';
 
 describe('reportsValidations', () => {
@@ -261,6 +265,170 @@ describe('reportsValidations', () => {
         '2025-01-31',
         ['MO', 'TU', 'WE', 'TH', 'FR'],
         mockT,
+      );
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('hasNextWeeklyExecution', () => {
+    it('should return true when endDate is null', () => {
+      expect(hasNextWeeklyExecution('MO', null)).toBe(true);
+    });
+
+    it('should return true when next occurrence exists within range', () => {
+      const result = hasNextWeeklyExecution('MO', '2026-01-31');
+      expect(result).toBe(true);
+    });
+
+    it('should return false when no occurrence exists within range', () => {
+      const result = hasNextWeeklyExecution('MO', '2026-01-09');
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('hasNextMonthlyExecution', () => {
+    it('should return true when endDate is null', () => {
+      expect(hasNextMonthlyExecution('15', null)).toBe(true);
+    });
+
+    it('should return true when next occurrence exists within range', () => {
+      const result = hasNextMonthlyExecution('15', '2026-01-31');
+      expect(result).toBe(true);
+    });
+
+    it('should return false when no occurrence exists within range', () => {
+      const result = hasNextMonthlyExecution('15', '2026-01-09');
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('hasNextCustomExecution', () => {
+    it('should return true when selectedDays is empty', () => {
+      expect(hasNextCustomExecution([], '2026-01-31')).toBe(true);
+    });
+
+    it('should return true when endDate is null', () => {
+      expect(hasNextCustomExecution(['MO', 'TU'], null)).toBe(true);
+    });
+
+    it('should return true when next occurrence exists within range', () => {
+      const result = hasNextCustomExecution(['MO', 'FR'], '2026-01-31');
+      expect(result).toBe(true);
+    });
+
+    it('should return false when no occurrence exists within range', () => {
+      const result = hasNextCustomExecution(['MO'], '2026-01-09');
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('validateRecurringTimeExecution', () => {
+    const mockTError = (key: string) => {
+      if (key === 'domains.reports.errors.timeInPast') {
+        return 'Selected time is in the past';
+      }
+      return key;
+    };
+
+    it('should return error for ONE_TIME frequency', () => {
+      const result = validateRecurringTimeExecution('ONE_TIME', null, null, null, mockTError);
+      expect(result).toBe('Selected time is in the past');
+    });
+
+    it('should return true for WEEKLY with valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'WEEKLY',
+        ['MO'],
+        null,
+        '2026-01-31',
+        mockTError,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return error for WEEKLY with no valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'WEEKLY',
+        ['MO'],
+        null,
+        '2026-01-09',
+        mockTError,
+      );
+      expect(result).toBe('Selected time is in the past');
+    });
+
+    it('should return true for WEEKLY with invalid daysOfWeek', () => {
+      const result = validateRecurringTimeExecution('WEEKLY', null, null, '2026-01-31', mockTError);
+      expect(result).toBe(true);
+    });
+
+    it('should return true for MONTHLY with valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'MONTHLY',
+        null,
+        '15',
+        '2026-01-31',
+        mockTError,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return error for MONTHLY with no valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'MONTHLY',
+        null,
+        '15',
+        '2026-01-09',
+        mockTError,
+      );
+      expect(result).toBe('Selected time is in the past');
+    });
+
+    it('should return true for MONTHLY with invalid monthDay', () => {
+      const result = validateRecurringTimeExecution(
+        'MONTHLY',
+        null,
+        null,
+        '2026-01-31',
+        mockTError,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return true for CUSTOM with valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'CUSTOM',
+        ['MO', 'FR'],
+        null,
+        '2026-01-31',
+        mockTError,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return error for CUSTOM with no valid next execution', () => {
+      const result = validateRecurringTimeExecution(
+        'CUSTOM',
+        ['MO'],
+        null,
+        '2026-01-09',
+        mockTError,
+      );
+      expect(result).toBe('Selected time is in the past');
+    });
+
+    it('should return true for CUSTOM with invalid daysOfWeek', () => {
+      const result = validateRecurringTimeExecution('CUSTOM', null, null, '2026-01-31', mockTError);
+      expect(result).toBe(true);
+    });
+
+    it('should return true for unknown frequency type', () => {
+      const result = validateRecurringTimeExecution(
+        'UNKNOWN',
+        null,
+        null,
+        '2026-01-31',
+        mockTError,
       );
       expect(result).toBe(true);
     });

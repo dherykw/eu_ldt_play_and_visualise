@@ -35,6 +35,9 @@ import {
 } from '../../../src/types/dataSource.types';
 import { FAKE_TOKEN } from '../../constants';
 
+const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
+const FAKE_SECOND_CLIENT_SECRET = `newSecret-${Date.now()}`;
+
 vi.mock('../../../src/services/data-source.service', () => ({
   createDataSourceService: vi.fn(),
   listDataSourcesService: vi.fn(),
@@ -106,7 +109,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
         dataLayers: ['layer1'],
@@ -144,7 +147,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };
@@ -177,7 +180,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: 'INVALID' as any,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };
@@ -210,7 +213,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };
@@ -243,7 +246,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.eu-ldt.com',
         },
       };
@@ -283,7 +286,7 @@ describe('datasource.controller', () => {
           securityConfiguration: {
             type: SecurityType.EXTERNAL_OAUTH2,
             clientId: 'client123',
-            clientSecret: 'secret123',
+            clientSecret: FAKE_CLIENT_SECRET,
             authServer: 'https://auth.example.com',
           },
           dataLayers: ['layer1'],
@@ -354,7 +357,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };
@@ -579,7 +582,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };
@@ -660,7 +663,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'newClient123',
-          clientSecret: 'newSecret123',
+          clientSecret: FAKE_SECOND_CLIENT_SECRET,
           authServer: 'https://newauth.example.com',
         },
         dataLayers: ['layer1'],
@@ -706,7 +709,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'newClient123',
-          clientSecret: 'newSecret123',
+          clientSecret: FAKE_SECOND_CLIENT_SECRET,
           authServer: 'https://newauth.example.com',
         },
       };
@@ -737,7 +740,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'newClient123',
-          clientSecret: 'newSecret123',
+          clientSecret: FAKE_SECOND_CLIENT_SECRET,
           authServer: 'https://newauth.example.com',
         },
       };
@@ -768,7 +771,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'newClient123',
-          clientSecret: 'newSecret123',
+          clientSecret: FAKE_SECOND_CLIENT_SECRET,
           authServer: 'https://newauth.example.com',
         },
       };
@@ -808,7 +811,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'newClient123',
-          clientSecret: 'newSecret123',
+          clientSecret: FAKE_SECOND_CLIENT_SECRET,
           authServer: 'https://newauth.example.com',
         },
       };
@@ -851,7 +854,7 @@ describe('datasource.controller', () => {
         securityConfiguration: {
           type: SecurityType.EXTERNAL_OAUTH2,
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           authServer: 'https://auth.example.com',
         },
       };

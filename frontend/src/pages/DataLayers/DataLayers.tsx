@@ -4,7 +4,9 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
+import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -339,6 +341,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
         color: 'primary',
         disabled: isVisibleAndDisabled,
         sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        startIcon: <AddIcon />,
       });
     }
     return result;

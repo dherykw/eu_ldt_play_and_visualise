@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 /* eslint-disable prettier/prettier */
 import { Button, ButtonProps } from '@mui/material';
@@ -43,6 +44,7 @@ interface PVButtonComponentProps {
   readonly ['aria-label']?: string;
   readonly type?: ButtonProps['type'];
   readonly form?: string;
+  readonly startIcon?: React.ReactNode;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -81,6 +83,7 @@ function PVButton({
   'aria-label': ariaLabel,
   type,
   form,
+  startIcon,
 }: PVButtonComponentProps) {
   const theme = useTheme();
 
@@ -91,15 +94,29 @@ function PVButton({
     ...modifiers,
   });
 
+  const finalStyles = startIcon
+    ? {
+        ...styles,
+        '& .MuiButton-startIcon': {
+          marginRight: 0,
+        },
+        '& .MuiButton-startIcon > *': {
+          width: '18px',
+          height: '18px',
+        },
+      }
+    : styles;
+
   return (
     <Button
-      sx={styles}
+      sx={finalStyles}
       onClick={onClick}
       disabled={modifiers?.disabled}
       data-testid={dataTestId}
       aria-label={ariaLabel}
       type={type}
       form={form}
+      startIcon={startIcon}
     >
       {children}
     </Button>
@@ -112,6 +129,7 @@ PVButton.defaultProps = {
   'data-testid': undefined,
   'aria-label': undefined,
   type: undefined,
+  startIcon: undefined,
   form: undefined,
 };
 

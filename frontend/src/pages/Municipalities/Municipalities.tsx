@@ -3,7 +3,9 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
+import AddIcon from '@mui/icons-material/Add';
 import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -332,6 +334,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
         color: 'primary',
         disabled: isVisibleAndDisabled,
         sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        startIcon: <AddIcon />,
       });
     }
     return result;

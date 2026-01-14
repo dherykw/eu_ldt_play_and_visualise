@@ -256,6 +256,50 @@ describe('Report Controller', () => {
       });
     });
 
+    it('should return error when layers is empty array', async () => {
+      const mapId = 'map-123';
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: { ...mockReportData, layers: [] },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'At least one layer is required',
+      });
+    });
+
+    it('should return error when layers is undefined', async () => {
+      const mapId = 'map-123';
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: { ...mockReportData, layers: undefined as any },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'At least one layer is required',
+      });
+    });
+
     it('should handle authentication failure', async () => {
       const mapId = 'map-123';
 
@@ -1338,6 +1382,80 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating report',
         details: 'Request body is required',
+      });
+    });
+
+    it('should return error when layers is empty array', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: { ...mockReportData, layers: [] },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      vi.mocked(getReportDataById).mockResolvedValue({
+        report: { dataValues: { id: reportId } },
+        map: { scope_type: 'PUBLIC' },
+      });
+      vi.mocked(validateMapAccess).mockReturnValue(true);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'At least one layer is required',
+      });
+    });
+
+    it('should return error when layers is undefined', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId, reportId },
+        body: { ...mockReportData, layers: undefined as any },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      vi.mocked(getReportDataById).mockResolvedValue({
+        report: { dataValues: { id: reportId } },
+        map: { scope_type: 'PUBLIC' },
+      });
+      vi.mocked(validateMapAccess).mockReturnValue(true);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'At least one layer is required',
       });
     });
 

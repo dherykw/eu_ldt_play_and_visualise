@@ -123,7 +123,6 @@ export const getDataSourceById = async (
 export const deleteDataSource = async (
   req: FastifyRequest<{
     Params: DataSourceParams;
-    Querystring: { deleteConfirmation?: boolean };
   }>,
   res: FastifyReply
 ): Promise<void> => {
@@ -131,28 +130,16 @@ export const deleteDataSource = async (
 
   try {
     const { dataSourceId } = req.params;
-    const { deleteConfirmation = false } = req.query;
-
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
-    const result = await deleteDataSourceService(
+    await deleteDataSourceService(
       dataSourceId,
       req.cookies.access_token,
-      deleteConfirmation,
       userInfo.sub,
       transaction
     );
-
-    if (result?.dependencies) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Cannot delete data source',
-        details:
-          'Data source has associated data layers. Please remove all associations before deleting.',
-        dependencies: result.dependencies,
-      });
-    }
 
     await transaction?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();

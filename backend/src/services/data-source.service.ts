@@ -322,7 +322,6 @@ export async function updateDataSourceService(
 export async function deleteDataSourceService(
   dataSourceId: string,
   token: string | undefined,
-  deleteConfirmation: boolean,
   userId: string,
   t: any
 ) {
@@ -341,40 +340,34 @@ export async function deleteDataSourceService(
   const dataSourceWithDependencies =
     await analyzeDataSourcesDependencies(dataSourceId);
 
-  if (deleteConfirmation) {
-    if (dataSourceWithDependencies) {
-      await cascadeDeleteDataSource(dataSourceWithDependencies, userId, t);
-    }
-
-    await SourceConfigModel.destroy({
-      where: { datasource_id: dataSourceId },
-      transaction: t,
-    });
-
-    await SecurityConfigModel.destroy({
-      where: { datasource_id: dataSourceId },
-      transaction: t,
-    });
-
-    await dataSource.destroy({ transaction: t });
-
-    const { userInfo } = await authProvider.getUserInfo(token);
-
-    const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
-
-    await updateAssetWithLineage(
-      assetsData.assetId,
-      assetsData.assetChange,
-      assetsData.assetLineage,
-      t
-    );
-
-    return { deleted: true };
-  } else {
-    return {
-      dependencies: dataSourceWithDependencies,
-    };
+  if (dataSourceWithDependencies) {
+    await cascadeDeleteDataSource(dataSourceWithDependencies, userId, t);
   }
+
+  await SourceConfigModel.destroy({
+    where: { datasource_id: dataSourceId },
+    transaction: t,
+  });
+
+  await SecurityConfigModel.destroy({
+    where: { datasource_id: dataSourceId },
+    transaction: t,
+  });
+
+  await dataSource.destroy({ transaction: t });
+
+  const { userInfo } = await authProvider.getUserInfo(token);
+
+  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    t
+  );
+
+  return { deleted: true };
 }
 
 export async function checkDataSourceDependenciesService(dataSourceId: string) {

@@ -1622,14 +1622,6 @@ paths:
       tags:
         - DataSources
       parameters:
-        - type: boolean
-          description: >-
-            If true, deletes the data source and all associations. If false,
-            only returns dependencies.
-          default: false
-          required: false
-          in: query
-          name: deleteConfirmation
         - type: string
           format: uuid
           required: true

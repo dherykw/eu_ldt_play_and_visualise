@@ -133,7 +133,6 @@ export async function datasourceRoutes(server: FastifyInstance) {
   // Route to delete a data source by ID
   server.delete<{
     Params: DataSourceParams;
-    Querystring: { deleteConfirmation?: boolean };
   }>(
     '/dataSources/:dataSourceId',
     {

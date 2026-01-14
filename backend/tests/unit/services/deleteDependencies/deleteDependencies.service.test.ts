@@ -236,15 +236,17 @@ describe('deleteDependencies.service', () => {
 
       expect(dissasociateMapDataLayerService).toHaveBeenCalledWith(
         'map-123',
+        mockTransaction,
         'layer-456'
       );
       expect(dissasociateMapPlotService).toHaveBeenCalledWith(
         'map-123',
+        mockTransaction,
         'plot-456'
       );
       expect(getReportByIdService).toHaveBeenCalledWith(
-        'report-123',
         'map-123',
+        'report-123',
         mockUserId
       );
       expect(updateReportService).toHaveBeenCalledWith(
@@ -301,8 +303,8 @@ describe('deleteDependencies.service', () => {
       await processDataLayerMaps(mockDataLayer, mockUserId, mockTransaction);
 
       expect(deleteReportService).toHaveBeenCalledWith(
-        'report-123',
         'map-123',
+        'report-123',
         mockUserId,
         mockTransaction
       );

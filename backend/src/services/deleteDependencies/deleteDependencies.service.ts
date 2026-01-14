@@ -45,9 +45,9 @@ async function handleMapDisassociation(
   userId: string,
   t: any
 ): Promise<void> {
-  await disassociateMapDataLayers(map);
-  await disassociateMapPlots(map);
-  await updateReportsAfterDisassociation(map, userId);
+  await disassociateMapDataLayers(map, t);
+  await disassociateMapPlots(map, t);
+  await updateReportsAfterDisassociation(map, userId, t);
 }
 
 async function handleMapRemoval(
@@ -61,25 +61,36 @@ async function handleMapRemoval(
   await deleteMapService(map.id, userId, t);
 }
 
-async function disassociateMapDataLayers(map: MapWithActions): Promise<void> {
+async function disassociateMapDataLayers(
+  map: MapWithActions,
+  t: any
+): Promise<void> {
   for (const mapDatalayer of map.MapDatalayers ?? []) {
     if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
-      await dissasociateMapDataLayerService(map.id, mapDatalayer.datalayer_id);
+      await dissasociateMapDataLayerService(
+        map.id,
+        t,
+        mapDatalayer.datalayer_id
+      );
     }
   }
 }
 
-async function disassociateMapPlots(map: MapWithActions): Promise<void> {
+async function disassociateMapPlots(
+  map: MapWithActions,
+  t: any
+): Promise<void> {
   for (const mapPlot of map.Plots ?? []) {
     if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
-      await dissasociateMapPlotService(map.id, mapPlot.id);
+      await dissasociateMapPlotService(map.id, t, mapPlot.id);
     }
   }
 }
 
 async function updateReportsAfterDisassociation(
   map: MapWithActions,
-  userId: string
+  userId: string,
+  t: any
 ): Promise<void> {
   const disassociatedLayerKeys = new Set(
     (map.MapDatalayers ?? [])
@@ -93,22 +104,22 @@ async function updateReportsAfterDisassociation(
   );
 
   for (const report of map.Reports ?? []) {
-    const updatedLayers = report.layers.filter(
+    const updatedLayers = (report.layers ?? []).filter(
       (layerKey) => !disassociatedLayerKeys.has(layerKey)
     );
 
-    const updatedPlots = report.plots.filter(
+    const updatedPlots = (report.plots ?? []).filter(
       (plotId) => !disassociatedPlotIds.has(plotId)
     );
 
     const hasChanges =
-      updatedLayers.length !== report.layers.length ||
-      updatedPlots.length !== report.plots.length;
+      updatedLayers.length !== (report.layers ?? []).length ||
+      updatedPlots.length !== (report.plots ?? []).length;
 
     if (hasChanges) {
       const actualReport = await getReportByIdService(
-        report.id,
         map.id,
+        report.id,
         userId
       );
 
@@ -133,7 +144,7 @@ async function deleteAllMapReports(
   t: any
 ): Promise<void> {
   for (const report of map.Reports ?? []) {
-    await deleteReportService(report.id, map.id, userId, t);
+    await deleteReportService(map.id, report.id, userId, t);
   }
 }
 

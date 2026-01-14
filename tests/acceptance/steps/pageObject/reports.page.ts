@@ -68,6 +68,5 @@ export class ReportsPage extends CommonPage {
 
     async downloadReportFromRow(rowNumber: number) {
         await this.page.getByRole('button', { name: 'download' }).nth(rowNumber - 1).click();
-        // await expect(this.page.getByTestId(`report-form-${listName}`)).toBeVisible();
     }
 }

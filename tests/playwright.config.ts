@@ -84,7 +84,7 @@ export default defineConfig({
             }
         },
         {
-            name: "MicrosoftEdge",
+            name: "msedge",
             use: {
                 ...devices["Desktop Edge"], channel: "msedge",
                 viewport: {width: 1920, height: 1080},

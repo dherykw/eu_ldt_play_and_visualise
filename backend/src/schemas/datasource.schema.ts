@@ -310,3 +310,21 @@ export const updateDataSourceSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkDataSourceDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the data source has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Data source dependencies information including data layers, maps, and plots',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};

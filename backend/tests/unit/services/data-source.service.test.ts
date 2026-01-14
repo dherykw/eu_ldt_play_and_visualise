@@ -19,6 +19,7 @@ import {
 } from '../../../src/services/asset.service';
 import {
   buildSecurityConfigData,
+  checkDataSourceDependenciesService,
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
@@ -955,6 +956,78 @@ describe('data-source.service', () => {
         mockTransaction
       );
       expect(result).toEqual({ deleted: true });
+    });
+  });
+
+  describe('checkDataSourceDependenciesService', () => {
+    it('should throw error when dataSourceId is not provided', async () => {
+      await expect(checkDataSourceDependenciesService('')).rejects.toThrow(
+        'dataSourceId is required'
+      );
+    });
+
+    it('should throw error when data source is not found', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      await expect(
+        checkDataSourceDependenciesService(dataSourceId)
+      ).rejects.toThrow('Data source not found');
+    });
+
+    it('should return dependencies when data source has dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+      const mockDependencies = {
+        DataSource: {
+          DataLayers: [
+            {
+              id: 'layer-1',
+              name: 'Layer 1',
+              type: 'Feature Layer',
+            },
+            {
+              id: 'layer-2',
+              name: 'Layer 2',
+              type: 'Raster Layer',
+            },
+          ],
+        },
+      };
+
+      const mockDataSource = {
+        id: dataSourceId,
+        name: 'Test DataSource',
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      const result = await checkDataSourceDependenciesService(dataSourceId);
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId);
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith(dataSourceId);
+      expect(result).toEqual(mockDependencies);
+    });
+
+    it('should return null when data source has no dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const mockDataSource = {
+        id: dataSourceId,
+        name: 'Test DataSource',
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(null);
+
+      const result = await checkDataSourceDependenciesService(dataSourceId);
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId);
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith(dataSourceId);
+      expect(result).toBeNull();
     });
   });
 });

@@ -12,6 +12,7 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { DataSource } from '../models/dataSource.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
+  checkDataSourceDependenciesService,
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
@@ -223,6 +224,46 @@ export const updateDataSource = async (
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',
+      details: (error as Error).message,
+    });
+  }
+};
+
+export const checkDataSourceDependencies = async (
+  req: FastifyRequest<{
+    Params: DataSourceParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataSourceId } = req.params;
+
+    if (!dataSourceId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataSourceId is required' });
+    }
+
+    const dependencies = await checkDataSourceDependenciesService(dataSourceId);
+    const hasDependencies =
+      (dependencies?.DataSource?.DataLayers?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: dependencies ?? null,
+    });
+  } catch (error: unknown) {
+    console.error('Check data source dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Data source not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: error.message });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking data source dependencies',
       details: (error as Error).message,
     });
   }

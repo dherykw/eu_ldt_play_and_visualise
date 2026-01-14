@@ -8,6 +8,7 @@
  *   Luis Aviles
  */
 import {
+  checkDataSourceDependenciesResponseSchema,
   DataSourceSchema,
   deleteDataSourceSchema,
   errorResponseSchema,
@@ -19,6 +20,7 @@ import {
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
 import {
+  checkDataSourceDependencies,
   createDataSource,
   deleteDataSource,
   getDataSourceById,
@@ -82,6 +84,27 @@ export async function datasourceRoutes(server: FastifyInstance) {
       },
     },
     getDataSourceById
+  );
+
+  server.get<DataSourceRoute>(
+    '/dataSources/:dataSourceId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: {
+        tags: ['DataSources'],
+        summary: 'Check data source dependencies',
+        description:
+          'Checks if a data source has dependencies (data layers associated with it)',
+        response: {
+          200: checkDataSourceDependenciesResponseSchema,
+          400: errorResponseSchema,
+          401: unauthorizedResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
+      },
+    },
+    checkDataSourceDependencies
   );
 
   // Route to create a new data source

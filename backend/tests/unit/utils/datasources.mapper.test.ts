@@ -11,6 +11,8 @@ import {
 } from '../../../src/utils/datasources.mapper';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 
+const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
+
 describe('datasources.mapper', () => {
   describe('toDataSourceResponse', () => {
     it('should correctly map dataSource, sourceConfig, and securityConfig to DataSourceResponse with all fields', () => {
@@ -31,7 +33,7 @@ describe('datasources.mapper', () => {
         security_type_id: SecurityType.EXTERNAL_OAUTH2,
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
-        client_secret: 'secret123',
+        client_secret: FAKE_CLIENT_SECRET,
         headers: [{ key: 'Auth', value: 'Bearer Token' }],
       };
 
@@ -53,7 +55,7 @@ describe('datasources.mapper', () => {
           type: SecurityType.EXTERNAL_OAUTH2,
           authServer: 'https://auth.example.com',
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           headers: [{ key: 'Auth', value: 'Bearer Token' }],
         },
         municipalities: [{ id: 'mun1', name: 'Municipality 1' }],
@@ -75,7 +77,7 @@ describe('datasources.mapper', () => {
         security_type_id: SecurityType.EXTERNAL_OAUTH2,
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
-        client_secret: 'secret123',
+        client_secret: FAKE_CLIENT_SECRET,
       };
 
       const result = toDataSourceResponse(
@@ -96,7 +98,7 @@ describe('datasources.mapper', () => {
           type: SecurityType.EXTERNAL_OAUTH2,
           authServer: 'https://auth.example.com',
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           headers: [],
         },
         municipalities: [],
@@ -162,7 +164,7 @@ describe('datasources.mapper', () => {
         security_type_id: SecurityType.EXTERNAL_OAUTH2,
         auth_server: 'https://auth.example.com',
         client_id: 'client123',
-        client_secret: 'secret123',
+        client_secret: FAKE_CLIENT_SECRET,
       };
 
       const result = toDataSourceResponse(
@@ -183,7 +185,7 @@ describe('datasources.mapper', () => {
           type: SecurityType.EXTERNAL_OAUTH2,
           authServer: 'https://auth.example.com',
           clientId: 'client123',
-          clientSecret: 'secret123',
+          clientSecret: FAKE_CLIENT_SECRET,
           headers: [],
         },
         municipalities: [],

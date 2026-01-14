@@ -20,8 +20,8 @@ export interface ReportAttributes {
   map_id: string;
   owner_id: string;
   scope: MapScope;
-  layers: string[];
-  plots: string[];
+  layers: string[] | null;
+  plots: string[] | null;
   frecuency: string;
   next_run: Date | null;
   createdAt?: Date;
@@ -44,8 +44,8 @@ export class Report extends BaseModel<
   declare map_id: string;
   declare owner_id: string;
   declare scope: MapScope;
-  declare layers: string[];
-  declare plots: string[];
+  declare layers: string[] | null;
+  declare plots: string[] | null;
   declare frecuency: string;
   declare next_run: Date | null;
   declare createdAt: Date;
@@ -81,7 +81,7 @@ export class Report extends BaseModel<
         },
         layers: {
           type: DataTypes.JSONB,
-          allowNull: false,
+          allowNull: true,
           defaultValue: [],
         },
         plots: {

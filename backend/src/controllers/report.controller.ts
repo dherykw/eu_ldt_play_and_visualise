@@ -160,7 +160,11 @@ export const createReport = async (
       return;
     }
 
-    if (!req.body.layers || req.body.layers.length === 0) {
+    if (
+      !req.body.layers ||
+      !Array.isArray(req.body.layers) ||
+      req.body.layers.length === 0
+    ) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
         details: 'At least one layer is required',
@@ -347,7 +351,11 @@ export const updateReport = async (
       return;
     }
 
-    if (!req.body.layers || req.body.layers.length === 0) {
+    if (
+      !req.body.layers ||
+      !Array.isArray(req.body.layers) ||
+      req.body.layers.length === 0
+    ) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating report',
         details: 'At least one layer is required',

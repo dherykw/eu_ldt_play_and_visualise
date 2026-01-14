@@ -244,7 +244,7 @@ function ReportsForm({
       />
 
       <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-        <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testId={'report-form-layers'}>
+        <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testid={'report-form-layers'}>
           <ReportsFormLayers
             control={control}
             initialLayers={initialData?.layers ?? []}
@@ -259,7 +259,7 @@ function ReportsForm({
           />
         </Box>
 
-        <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testId={'report-form-plots'}>
+        <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testid={'report-form-plots'}>
           <ReportsFormPlots
             control={control}
             initialPlots={initialData?.plots ?? []}

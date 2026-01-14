@@ -73,6 +73,7 @@ function ReportsForm({
   const [mapErrors] = useState<MapError[]>([]);
   const lastValidatedName = useRef<string | null>(null);
   const lastNameValidationResult = useRef<boolean | string>(true);
+  const lastInitialDataId = useRef<string | null>(null);
 
   const {
     control,
@@ -108,6 +109,7 @@ function ReportsForm({
   const watchedPlots = watch('plots');
   const watchedStartDate = watch('frecuency.startDate');
   const watchedMonthDay = watch('frecuency.monthDay');
+  const watchedEndDate = watch('frecuency.endDate');
 
   const selectedLayerItems = useSelectedMapItems(watchedLayers, availableLayers);
   const selectedPlotItems = useSelectedMapItems(watchedPlots, availablePlots);
@@ -122,7 +124,15 @@ function ReportsForm({
   }, [onChange, watch]);
 
   useEffect(() => {
-    if (initialData && availableLayers.length > 0 && availablePlots.length > 0) {
+    const currentDataId =
+      (initialData as ReportsFormData & { id?: string })?.id ?? initialData?.name ?? '';
+
+    if (
+      initialData &&
+      availableLayers.length > 0 &&
+      availablePlots.length > 0 &&
+      lastInitialDataId.current !== currentDataId
+    ) {
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
@@ -131,6 +141,7 @@ function ReportsForm({
         plots: transformDataSources(initialData.plots),
         frecuency: initialData.frecuency,
       });
+      lastInitialDataId.current = currentDataId;
     }
   }, [initialData, reset, availableLayers, availablePlots]);
 
@@ -232,7 +243,7 @@ function ReportsForm({
         isReadOnly={isReadOnly}
       />
 
-      <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
+      <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
         <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testId={'report-form-layers'}>
           <ReportsFormLayers
             control={control}
@@ -268,10 +279,12 @@ function ReportsForm({
         <ReportsFormFrequency
           control={control}
           getValues={getValues}
+          setValue={setValue}
           trigger={trigger}
           freqType={freqType}
           watchedStartDate={watchedStartDate}
           watchedMonthDay={watchedMonthDay}
+          watchedEndDate={watchedEndDate}
           isReadOnly={isReadOnly}
         />
       )}

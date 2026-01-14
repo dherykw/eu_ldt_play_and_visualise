@@ -10,6 +10,8 @@ import { SecurityConfiguration } from '../../../src/models/securityConfiguration
 
 import { SecurityType } from '../../../src/types/dataSource.types';
 
+const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
+
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
     constructor(attributes: any) {
@@ -114,7 +116,7 @@ describe('SecurityConfiguration Model', () => {
       security_type_id: SecurityType.EXTERNAL_OAUTH2,
       auth_server: 'http://auth.example.com',
       client_id: 'client123',
-      client_secret: 'secret123',
+      client_secret: FAKE_CLIENT_SECRET,
       headers: [{ key: 'X-Custom-Header', value: 'CustomValue' }],
     });
 
@@ -130,7 +132,7 @@ describe('SecurityConfiguration Model', () => {
       security_type_id: SecurityType.EU_LDT_IDENTITY_MANAGEMENT,
       auth_server: 'http://auth.another.example.com',
       client_id: 'client456',
-      client_secret: 'secret456',
+      client_secret: FAKE_CLIENT_SECRET,
     });
 
     expect(securityConfig.headers).toBeUndefined();

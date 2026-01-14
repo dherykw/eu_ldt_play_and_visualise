@@ -74,13 +74,23 @@ describe('Municipality Model', () => {
           allowNull: false,
           field: 'max_longitude',
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'municipality',
         timestamps: true,
-        underscored: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

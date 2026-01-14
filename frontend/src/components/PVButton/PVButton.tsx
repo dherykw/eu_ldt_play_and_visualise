@@ -97,12 +97,10 @@ function PVButton({
   const finalStyles = startIcon
     ? {
         ...styles,
-        fontSize: '14px',
         '& .MuiButton-startIcon': {
           marginRight: 0,
         },
         '& .MuiButton-startIcon > *': {
-          fontSize: '18px',
           width: '18px',
           height: '18px',
         },

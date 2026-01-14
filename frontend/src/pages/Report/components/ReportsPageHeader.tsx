@@ -87,8 +87,8 @@ function ReportsPageHeader({
     </>
   );
 
-  const hasActions = actions && (actions.onEdit || actions.onDelete || actions.onExport);
-  const hasMenuActions = actions && (actions.onEdit || actions.onDelete);
+  const hasActions = actions && (actions.onEdit ?? actions.onDelete ?? actions.onExport);
+  const hasMenuActions = actions && (actions.onEdit ?? actions.onDelete);
 
   return (
     <Box>

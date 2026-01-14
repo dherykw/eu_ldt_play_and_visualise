@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { describe, it, expect } from 'vitest';
 import { CirclePaint } from 'mapbox-gl';
@@ -92,7 +93,7 @@ describe('Layer Prop Mappers', () => {
       expect(result.beforeId).toBe('another-layer');
       expect(result.layer.layout).toEqual({ visibility: 'visible' });
       expect(result.layer.paint).toEqual({
-        'fill-color': '#ff0000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 0.5,
       });
     });
@@ -105,7 +106,7 @@ describe('Layer Prop Mappers', () => {
       const result = mapFillLayerProps(minimalLayer);
       expect(result.layer.layout).toEqual({ visibility: 'none' });
       expect(result.layer.paint).toEqual({
-        'fill-color': '#000000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 1,
       });
     });
@@ -126,7 +127,7 @@ describe('Layer Prop Mappers', () => {
       const result = mapLineLayerProps(lineLayer);
       expect(result.layer.type).toBe('line');
       expect(result.layer.paint).toEqual({
-        'line-color': '#ff0000',
+        'line-color': ['get', 'pv-color-line'],
         'line-opacity': 0.5,
         'line-width': 3,
       });
@@ -154,7 +155,10 @@ describe('Layer Prop Mappers', () => {
           'text-font': ['Arial Unicode MS Regular'],
         })
       );
-      expect(result.layer.paint).toHaveProperty('text-color', '#ff0000');
+      expect(result.layer.paint).toHaveProperty('text-color', [
+        'get',
+        'pv-color-symbol',
+      ]);
     });
   });
 

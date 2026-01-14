@@ -20,6 +20,7 @@ import {
 } from './mapExport.js';
 import { MapResponse } from './maps.mapper.js';
 import { mapLayerConfigToLayerProps, sortLayers } from './mapsLayers.js';
+import { getProcessedMapSource } from './getProcessedMapSource.js';
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
 
@@ -106,11 +107,14 @@ export async function renderMap(
     const uniqueLayers = [...uniqueLayersMap.values()];
 
     map.load(dataStyle);
-    // eslint-disable-next-line no-restricted-syntax
-    for (const layer of uniqueLayers) {
-      // eslint-disable-next-line no-await-in-loop
-      const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
+    for (const layer of uniqueLayers) {
+      const rawDataSource = await getData(layer.id, DataLayerDataType.GEO);
+      const dataSource = getProcessedMapSource(
+        layer.id,
+        rawDataSource,
+        sortedLayers
+      );
       map.addSource(layer.id, {
         type: 'geojson',
         data: dataSource ?? { type: 'FeatureCollection', features: [] },

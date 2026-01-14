@@ -271,40 +271,6 @@ export const getDataLayerByName = async (
   }
 };
 
-export const getDataLayerDataSSE = (
-  req: FastifyRequest<{
-    Params: DataLayerParams;
-    Querystring: { type?: DataLayerDataType };
-  }>,
-  res: FastifyReply
-): void => {
-  let count = 0;
-  const maxEvents = 15;
-
-  const intervalId = setInterval(() => {
-    count += 1;
-
-    res.sse({
-      id: String(count),
-      event: 'update',
-      data: JSON.stringify({
-        message: `Hello - Event ${count}`,
-        index: count - 1,
-      }),
-      retry: count * 1000,
-    });
-
-    if (count >= maxEvents) {
-      res.sseContext.source.end();
-      clearInterval(intervalId);
-    }
-  }, 1000);
-
-  req.socket.on('close', () => {
-    clearInterval(intervalId);
-  });
-};
-
 export const getDataLayerData = async (
   req: FastifyRequest<{
     Params: DataLayerParams;

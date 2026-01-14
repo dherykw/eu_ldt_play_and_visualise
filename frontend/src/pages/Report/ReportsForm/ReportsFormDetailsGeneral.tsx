@@ -123,7 +123,7 @@ function ReportsFormDetailsGeneral({
           </Typography>
           <TableContainer
             sx={detailsLayoutStyles.informationTable}
-            data-testId={'report-form-details-table'}
+            data-testid={'report-form-details-table'}
           >
             <Table>
               <TableBody>

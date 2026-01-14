@@ -118,7 +118,7 @@ const colorStrategies: Record<string, ColorStrategy> = {
   NUM: applyNumericStrategy,
 };
 
-export const getDefaultLayerColor = (color: string): string => {
+export const getDefaultLayerColorBackend = (color: string): string => {
   let layerColor: string;
   try {
     const jsonColor = JSON.parse(color);
@@ -129,7 +129,7 @@ export const getDefaultLayerColor = (color: string): string => {
   return layerColor;
 };
 
-export const getFeatureColor = (
+export const getFeatureColorBackend = (
   color: string,
   properties: Record<string, unknown>
 ): string => {

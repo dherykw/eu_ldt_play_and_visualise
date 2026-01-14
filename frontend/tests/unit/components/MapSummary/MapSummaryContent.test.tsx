@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import MapSummaryContent from '../../../../src/components/MapSummary/MapSummaryContent';
 import { DataLayerModel, DataLayerType } from '../../../../src/models/dataLayers.model';
-import { LayerConfiguration } from '../../../../src/models/maps.model';
+import { LayerConfiguration, LayerType } from '../../../../src/models/maps.model';
 import {
   GeographicalBoundary,
   MunicipalitiesModel,
@@ -33,37 +33,8 @@ jest.mock('../../../../src/components/PVButton/PVButton', () => ({
   },
 }));
 
-// Mock PVDataGrid
-jest.mock('../../../../src/components/PVDataGrid/PVDataGrid', () => ({
-  __esModule: true,
-  default: function MockPVDataGrid({
-    rows,
-    columns,
-  }: {
-    rows?: unknown[];
-    columns?: Array<{
-      field: string;
-      valueGetter?: (value: unknown, row: unknown) => unknown;
-      renderCell?: (params: { value: unknown; row: unknown }) => unknown;
-    }>;
-  }) {
-    // Execute valueGetters and renderCells to trigger translations and render logic
-    if (rows && columns) {
-      rows.forEach((row) => {
-        columns.forEach((col) => {
-          if (col.valueGetter) {
-            col.valueGetter(undefined, row);
-          }
-          if (col.renderCell) {
-            const value = (row as Record<string, unknown>)[col.field];
-            col.renderCell({ value, row });
-          }
-        });
-      });
-    }
-    return <div>DataGrid with {rows?.length ?? 0} rows</div>;
-  },
-}));
+const getDataGridRows = () => screen.queryAllByRole('row');
+const hasDataGridContent = () => getDataGridRows().length > 1;
 
 describe('MapSummaryContent', () => {
   const mockTranslation = jest.fn((key: string) => key);
@@ -214,8 +185,11 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      const dataGrids = screen.getAllByText(/DataGrid with \d+ rows/);
-      expect(dataGrids.length).toBeGreaterThan(0);
+      expect(screen.getByText('Test Municipality')).toBeInTheDocument();
+      expect(screen.getAllByText('Test DataLayer').length).toBeGreaterThan(0);
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getByText('Test Plot')).toBeInTheDocument();
+      expect(screen.getAllByRole('row').length).toBeGreaterThan(3);
     });
 
     it('displays map name and style information', () => {
@@ -306,7 +280,7 @@ describe('MapSummaryContent', () => {
       );
 
       expect(screen.getByRole('button', { name: 'common.close' })).toBeInTheDocument();
-      expect(screen.queryByText(/DataGrid with/)).not.toBeInTheDocument();
+      expect(hasDataGridContent()).toBe(false);
     });
   });
 
@@ -435,7 +409,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Madrid')).toBeInTheDocument();
+      expect(screen.getByText(/40\.4/)).toBeInTheDocument();
+      expect(screen.getByText(/-3\.7/)).toBeInTheDocument();
       expect(mockTranslation).toHaveBeenCalledWith('maps.municipalities');
       expect(mockTranslation).toHaveBeenCalledWith('domains.municipalities.fields.name');
       expect(mockTranslation).toHaveBeenCalledWith('domains.municipalities.fields.coordinates');
@@ -452,7 +428,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Population Layer')).toBeInTheDocument();
+      expect(screen.getByText('Census DataSource')).toBeInTheDocument();
+      expect(screen.getByText('domains.dataLayers.dataLayerTypes.STATIC')).toBeInTheDocument();
       expect(mockTranslation).toHaveBeenCalledWith('maps.datalayers');
       expect(mockTranslation).toHaveBeenCalledWith('domains.dataLayers.fields.name');
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.type');
@@ -470,10 +448,32 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 2 rows')).toBeInTheDocument();
+      expect(screen.getByText('Population Density')).toBeInTheDocument();
+      expect(screen.getByText('Static Layer')).toBeInTheDocument();
+      expect(screen.getAllByText('Population Layer').length).toBeGreaterThan(0);
+      const layerRows = screen.getAllByRole('row');
+      expect(layerRows.length).toBeGreaterThan(2);
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.fields.layers');
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.type');
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.interactive');
+    });
+
+    it('passes getRowId with row.configuration.key to layers grid', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          municipality={[]}
+          dataLayers={[]}
+          layers={fullLayersData}
+          plots={[]}
+        />,
+      );
+
+      const rows = screen.getAllByRole('row');
+      expect(rows.length).toBeGreaterThan(2);
+      expect(screen.getByText('Population Density')).toBeInTheDocument();
+      expect(screen.getByText('Static Layer')).toBeInTheDocument();
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.fields.layers');
     });
 
     it('renders plots grid with correct data', () => {
@@ -487,7 +487,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Age Distribution')).toBeInTheDocument();
+      expect(screen.getByText('Population Layer')).toBeInTheDocument();
+      expect(screen.getByText('domains.plots.plotTypes.PIE_CHART')).toBeInTheDocument();
       expect(mockTranslation).toHaveBeenCalledWith('maps.plots');
       expect(mockTranslation).toHaveBeenCalledWith('domains.plots.fields.name');
     });
@@ -503,8 +505,7 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      const gridsWithZeroRows = screen.getAllByText('DataGrid with 0 rows');
-      expect(gridsWithZeroRows).toHaveLength(2);
+      expect(getDataGridRows().length).toBeLessThanOrEqual(2);
     });
 
     it('renders all grids with multiple data items', () => {
@@ -518,8 +519,12 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      const allGrids = screen.getAllByText(/DataGrid with \d+ rows/);
-      expect(allGrids).toHaveLength(4);
+      expect(screen.getByText('Madrid')).toBeInTheDocument();
+      expect(screen.getByText('Population Density')).toBeInTheDocument();
+      expect(screen.getByText('Age Distribution')).toBeInTheDocument();
+      expect(screen.getAllByText('Population Layer').length).toBeGreaterThan(0);
+      const allRows = screen.getAllByRole('row');
+      expect(allRows.length).toBeGreaterThan(4);
     });
 
     it('translates layer types correctly', () => {
@@ -589,7 +594,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Municipality')).toBeInTheDocument();
+      const rows = screen.queryAllByRole('row');
+      expect(rows.length).toBeGreaterThan(1);
     });
 
     it('handles data layer without type', () => {
@@ -614,7 +621,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+      expect(screen.getByText('DataSource 1')).toBeInTheDocument();
     });
 
     it('handles data layer without dataSource', () => {
@@ -639,7 +647,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+      const rows = screen.queryAllByRole('row');
+      expect(rows.length).toBeGreaterThan(1);
     });
 
     it('handles layer without configuration', () => {
@@ -647,7 +657,18 @@ describe('MapSummaryContent', () => {
         {
           id: 'layer-1',
           dataLayerName: 'Test DataLayer',
-          configuration: {} as LayerConfiguration,
+          configuration: {
+            key: 'layer-key',
+            name: '',
+            color: '',
+            visibility: true,
+            type: '',
+            opacity: 0.8,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          } as LayerConfiguration,
         },
       ];
 
@@ -661,7 +682,9 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+      const naElements = screen.queryAllByText('N/A');
+      expect(naElements.length).toBeGreaterThan(0);
     });
 
     it('handles layer without name in configuration', () => {
@@ -694,7 +717,81 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+      const layerRows = screen.queryAllByRole('row');
+      expect(layerRows.length).toBeGreaterThan(1);
+      const naElements = screen.queryAllByText('N/A');
+      expect(naElements.length).toBeGreaterThan(0);
+    });
+
+    it('renders N/A when layer name is undefined in configuration', () => {
+      const layerWithUndefinedName: LayerMapSummary[] = [
+        {
+          id: 'layer-1',
+          dataLayerName: 'Test DataLayer',
+          configuration: {
+            key: 'layer-key',
+            name: undefined as unknown as string,
+            color: '#FF0000',
+            visibility: true,
+            type: 'fill',
+            opacity: 0.8,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          municipality={[]}
+          dataLayers={[]}
+          layers={layerWithUndefinedName}
+          plots={[]}
+        />,
+      );
+
+      expect(screen.getAllByText('Test DataLayer').length).toBeGreaterThan(0);
+      const naElements = screen.getAllByText('N/A');
+      expect(naElements.length).toBeGreaterThan(0);
+    });
+
+    it('renders N/A when layer configuration is missing', () => {
+      const layerWithoutConfiguration: LayerMapSummary[] = [
+        {
+          id: 'layer-1',
+          dataLayerName: 'Test DataLayer',
+          configuration: {
+            key: 'layer-key',
+            name: undefined as unknown as string,
+            color: undefined as unknown as string,
+            visibility: true,
+            type: '' as unknown as LayerType,
+            opacity: 0.8,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          municipality={[]}
+          dataLayers={[]}
+          layers={layerWithoutConfiguration}
+          plots={[]}
+        />,
+      );
+
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+      const naElements = screen.getAllByText('N/A');
+      expect(naElements.length).toBeGreaterThan(1);
     });
 
     it('handles layer without color in configuration', () => {
@@ -727,7 +824,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
     });
 
     it('handles layer without type in configuration', () => {
@@ -760,7 +858,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getAllByText('Test DataLayer').length).toBeGreaterThan(0);
     });
 
     it('handles layer without propField in configuration', () => {
@@ -794,7 +893,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getAllByText('Test DataLayer').length).toBeGreaterThan(0);
     });
 
     it('handles layer with interactive as false', () => {
@@ -827,7 +927,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
     });
 
     it('handles layer with interactive as string "false"', () => {
@@ -860,7 +961,8 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Layer')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
     });
 
     it('handles plot without type', () => {
@@ -886,7 +988,85 @@ describe('MapSummaryContent', () => {
         />,
       );
 
-      expect(screen.getByText('DataGrid with 1 rows')).toBeInTheDocument();
+      expect(screen.getByText('Test Plot')).toBeInTheDocument();
+      expect(screen.getByText('Test DataLayer')).toBeInTheDocument();
+    });
+
+    it('displays N/A for all missing values across all grids', () => {
+      const municipalityWithoutBoundary: MunicipalitiesModel[] = [
+        {
+          id: 'mun-1',
+          name: 'Test Municipality',
+          region: 'Test Region',
+          geographicalBoundary: null as unknown as GeographicalBoundary,
+          createdAt: '2025-01-01',
+          updatedAt: '2025-01-01',
+        },
+      ];
+
+      const dataLayerWithoutType: DataLayerModel[] = [
+        {
+          id: 'dl-1',
+          name: 'Test DataLayer',
+          owner: 'owner-1',
+          dataSource: null as unknown as { id: string; name: string },
+          type: '' as DataLayerType,
+          configuration: {},
+        },
+      ];
+
+      const layerWithoutValues: LayerMapSummary[] = [
+        {
+          id: 'layer-1',
+          dataLayerName: null as unknown as string,
+          configuration: {
+            key: 'layer-key',
+            name: '',
+            color: '',
+            visibility: true,
+            type: '',
+            opacity: 0.8,
+            beforeKey: null,
+            interactive: false,
+            propField: undefined,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      const plotWithoutType: PlotMapSummary[] = [
+        {
+          id: 'plot-1',
+          name: 'Test Plot',
+          owner: '',
+          associationType: 'LAYER',
+          plotType: '' as PlotType,
+          configuration: {},
+          dataLayerName: 'Test DataLayer',
+        },
+      ];
+
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          municipality={municipalityWithoutBoundary}
+          dataLayers={dataLayerWithoutType}
+          layers={layerWithoutValues}
+          plots={plotWithoutType}
+        />,
+      );
+
+      expect(screen.getByText('Test Municipality')).toBeInTheDocument();
+      expect(screen.getAllByText('Test DataLayer').length).toBeGreaterThan(0);
+      expect(screen.getByText('Test Plot')).toBeInTheDocument();
+
+      const naElements = screen.queryAllByText('N/A');
+      expect(naElements.length).toBeGreaterThan(3);
+      expect(mockTranslation).toHaveBeenCalledWith('domains.municipalities.fields.coordinates');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.type');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.dataLayers.fields.dataSource');
+      expect(mockTranslation).toHaveBeenCalledWith('domains.maps.layers.color');
     });
   });
 

@@ -7,19 +7,19 @@
 import { describe, it, expect } from 'vitest';
 import {
   FeatureColor,
-  getFeatureColor,
-  getDefaultLayerColor,
-} from '../../../src/utils/getFeatureColor';
+  getFeatureColorBackend,
+  getDefaultLayerColorBackend,
+} from '../../../src/utils/getFeatureColorBackend';
 
-describe('getFeatureColor', () => {
+describe('getFeatureColorBackend', () => {
   it('should return color without alpha channel when valid 9-character hex color is provided', () => {
-    const result = getFeatureColor('#FF5733FF', {});
+    const result = getFeatureColorBackend('#FF5733FF', {});
     expect(result).toBe('#FF5733');
   });
 
   it('should extract color from JSON string with default property containing color code', () => {
     const colorJson: FeatureColor = { default: '#00AA22FF', type: 'FIX' };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       default: '#123456FF',
     });
     expect(result).toBe('#00AA22');
@@ -32,7 +32,7 @@ describe('getFeatureColor', () => {
       catColors: { default: '#001122FF', A: '#112233FF', B: '#445566FF' },
       propField: 'category',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       category: 'A',
     });
     expect(result).toBe('#112233');
@@ -45,7 +45,7 @@ describe('getFeatureColor', () => {
       catColors: { A: '#112233FF', B: '#445566FF' },
       propField: 'category',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       category: 'a',
     });
     expect(result).toBe('#00AA22');
@@ -58,7 +58,7 @@ describe('getFeatureColor', () => {
       catColors: { A: '#112233FF', B: '#445566FF' },
       propField: 'unknownField',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       otherField: 'A',
     });
     expect(result).toBe('#00AA22');
@@ -71,7 +71,7 @@ describe('getFeatureColor', () => {
       catColors: { default: '#001122FF', A: '#112233FF', B: '#445566FF' },
       propField: 'unknownField',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       category: 'a',
     });
     expect(result).toBe('#001122');
@@ -82,7 +82,7 @@ describe('getFeatureColor', () => {
       default: '#00AA22FF',
       type: 'CAT',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       category: 'A',
     });
     expect(result).toBe('#00AA22');
@@ -93,7 +93,7 @@ describe('getFeatureColor', () => {
       default: '#00AA22FF',
       type: 'NUM',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       category: 'A',
     });
     expect(result).toBe('#00AA22');
@@ -108,7 +108,9 @@ describe('getFeatureColor', () => {
       maxValue: 100,
       maxColor: '#0000FFFF',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), { value: 5 });
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
+      value: 5,
+    });
     expect(result).toBe('#FF0000');
   });
 
@@ -121,7 +123,7 @@ describe('getFeatureColor', () => {
       maxValue: 100,
       maxColor: '#0000FFFF',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), {
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
       value: 'not a number',
     });
     expect(result).toBe('#FF0000');
@@ -136,7 +138,9 @@ describe('getFeatureColor', () => {
       maxValue: 100,
       maxColor: '#0000FFFF',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), { value: 100 });
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
+      value: 100,
+    });
     expect(result).toBe('#0000FF');
   });
 
@@ -149,32 +153,34 @@ describe('getFeatureColor', () => {
       maxValue: 100,
       maxColor: '#FF0000FF',
     };
-    const result = getFeatureColor(JSON.stringify(colorJson), { value: 50 });
+    const result = getFeatureColorBackend(JSON.stringify(colorJson), {
+      value: 50,
+    });
     expect(result).toBe('#808000');
   });
 });
 
-describe('getDefaultLayerColor', () => {
+describe('getDefaultLayerColorBackend', () => {
   it('should return the default color from JSON when valid JSON string is provided', () => {
     const colorJson = { default: '#FF5733FF' };
-    const result = getDefaultLayerColor(JSON.stringify(colorJson));
+    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
     expect(result).toBe('#FF5733FF');
   });
 
   it('should return #000000 when JSON does not have a default property', () => {
     const colorJson = { other: 'test' };
-    const result = getDefaultLayerColor(JSON.stringify(colorJson));
+    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
     expect(result).toBe('#000000');
   });
 
   it('should return the plain color string when invalid JSON is provided', () => {
-    const result = getDefaultLayerColor('#FF5733FF');
+    const result = getDefaultLayerColorBackend('#FF5733FF');
     expect(result).toBe('#FF5733FF');
   });
 
   it('should return #000000 when default property is null or undefined', () => {
     const colorJson = { default: null };
-    const result = getDefaultLayerColor(JSON.stringify(colorJson));
+    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
     expect(result).toBe('#000000');
   });
 });

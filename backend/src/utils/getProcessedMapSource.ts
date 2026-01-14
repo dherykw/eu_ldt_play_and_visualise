@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { MapLayersPlots } from '../types/map.types.js';
-import { getFeatureColor } from './getFeatureColor.js';
+import { getFeatureColorBackend } from './getFeatureColorBackend.js';
 
 export const getProcessedMapSource = (
   sourceId: string,
@@ -30,7 +30,10 @@ export const getProcessedMapSource = (
       const propertyName = `pv-color-${layer.configuration.type}`;
       return (
         feature.properties?.[propertyName] ===
-        getFeatureColor(layer.configuration.color, feature.properties ?? {})
+        getFeatureColorBackend(
+          layer.configuration.color,
+          feature.properties ?? {}
+        )
       );
     })
   );
@@ -46,7 +49,10 @@ export const getProcessedMapSource = (
 
       filteredLayers.forEach((layer) => {
         updatedProperties[`pv-color-${layer.configuration.type}`] =
-          getFeatureColor(layer.configuration.color, feature.properties ?? {});
+          getFeatureColorBackend(
+            layer.configuration.color,
+            feature.properties ?? {}
+          );
       });
 
       return { ...feature, properties: updatedProperties };

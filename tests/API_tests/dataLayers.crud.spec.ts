@@ -15,7 +15,6 @@ function randSuffix() {
 
 test.describe('DataLayers CRUD', () => {
     const dataSource = JSON.parse(fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataSources/AT_Airports.json', 'utf8'));
-    const municipality = JSON.parse(fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/MUN_Airports.json', 'utf8'));
     test('POST -> PUT -> DELETE', async () => {
         const api = await newApiContext();
         const name = `test-dl-${randSuffix()}`;
@@ -24,7 +23,6 @@ test.describe('DataLayers CRUD', () => {
             "dataSource": dataSource.id,
             "scope": {
                 "type": "UNIVERSAL",
-                "municipality": municipality.id
             },
             "type": "BASE",
             "configuration": {}
@@ -58,7 +56,6 @@ test.describe('DataLayers CRUD', () => {
             "dataSource": "3a0e701c-e527-4c78-8af0-0b9247becac0",
             "scope": {
                 "type": "UNIVERSAL",
-                "municipality": municipality.id
             },
             "type": "BASE",
             "configuration": {}

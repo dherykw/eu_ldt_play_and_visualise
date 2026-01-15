@@ -63,16 +63,15 @@ function Toolbar() {
     setAccountAnchorEl(null);
   };
 
-  const isValidHelperUrl =
-    config?.helperUrl && config.helperUrl.trim() && !config.helperUrl.includes('_%');
+  const isValidHelperUrl = config?.helperUrl?.trim() && !config?.helperUrl?.includes('_%');
 
   const handleHelp = () => {
-    if (isValidHelperUrl) {
+    if (isValidHelperUrl && config?.helperUrl) {
       helpWindowRef.current = window.open(config.helperUrl, '_blank');
       setIsHelpActive(true);
 
       const checkWindow = setInterval(() => {
-        if (helpWindowRef.current && helpWindowRef.current.closed) {
+        if (helpWindowRef.current?.closed) {
           setIsHelpActive(false);
           clearInterval(checkWindow);
           helpWindowRef.current = null;

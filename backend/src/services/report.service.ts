@@ -625,8 +625,6 @@ export async function deleteReportService(
     throw new Error('Owner ID is required');
   }
 
-  // const transaction = await Report.sequelize!.transaction();
-
   try {
     const map = await Map.findByPk(mapId);
     if (!map) throw new Error('Map not found');

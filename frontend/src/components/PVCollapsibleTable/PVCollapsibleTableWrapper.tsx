@@ -31,7 +31,7 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     }
 
     const item = value as Record<string, unknown>;
-    const id = (item.id as string) || `${key}-${Math.random()}`;
+    const id = item.id as string;
     const name = (item.name as string) || key;
     const creationDate = formatDate((item.created_at as string) || '');
     const lastUpdated = formatDate((item.updated_at as string) || '');

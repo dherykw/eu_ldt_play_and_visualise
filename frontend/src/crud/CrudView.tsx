@@ -15,6 +15,7 @@ import type { ActionButtonProps } from '../components/Pages/PageHeader';
 import PageHeader from '../components/Pages/PageHeader';
 import PVSnackbar, { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
+import { DependencyResponse } from '../types/dependencies.types';
 
 type ApiError = { code?: string; message?: string };
 
@@ -56,7 +57,7 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly currentRecord: TModel | null;
   readonly currentFilters: IFilter[];
   readonly isMutating: boolean;
-  readonly dependencies?: unknown;
+  readonly dependencies?: DependencyResponse | null;
   readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;

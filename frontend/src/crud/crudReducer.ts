@@ -4,7 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Pablo Bruixola
+ *   Luis Aviles
  */
+import { DependencyResponse } from '../types/dependencies.types';
+
 export const CRUD_STATE = {
   IDLE: 'IDLE',
   LOADING: 'LOADING',
@@ -60,7 +63,7 @@ export interface CrudState<TModel, TFormData> {
   isMutating: boolean;
   viewMode: 'list' | 'kanban';
   hasKanbanView: boolean;
-  dependencies?: unknown;
+  dependencies?: DependencyResponse | null;
 }
 
 export type CrudSnack = { message: string; severity: 'success' };
@@ -79,7 +82,7 @@ export type CrudAction<TModel, TFormData> =
   | { type: typeof CRUD_ACTION_TYPE.SAVE_EDIT_REQ }
   | {
       type: typeof CRUD_ACTION_TYPE.DELETE_CONFIRM_REQ;
-      payload: { id: string; record?: TModel; dependencies?: unknown[] };
+      payload: { id: string; record?: TModel; dependencies?: DependencyResponse | null };
     }
   | { type: typeof CRUD_ACTION_TYPE.DELETE_REQ }
   | { type: typeof CRUD_ACTION_TYPE.OP_SUCCESS; operation: CrudOp }

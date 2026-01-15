@@ -4,9 +4,9 @@
  * Authors:
  *   Luis Aviles
  */
-import { MapDatalayer } from '@models/mapDatalayer.model';
-import { Municipality } from '@models/municipality.model';
-import { Plot } from '@models/plot.model';
+import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { Municipality } from '@models/municipality.model.js';
+import { Plot } from '@models/plot.model.js';
 import { Report } from '@models/report.model.js';
 import { Op } from 'sequelize';
 import { Map as MapModel } from '../../../models/map.model.js';

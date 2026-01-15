@@ -237,7 +237,12 @@
         "mapFonts": "Schriftart",
         "interactive": "Interaktiv",
         "height": "Höhe",
-        "unitMeasurement": "Maßeinheit"
+        "unitMeasurement": "Maßeinheit",
+        "catColors": "Kategorie Farben",
+        "minValue": "Min",
+        "maxValue": "Max",
+        "minColor": "Farbe",
+        "maxColor": "Farbe"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -251,7 +256,12 @@
         "type": "Wählen Sie den Typ",
         "color": "Geben Sie die Farbe ein",
         "mapFonts": "Schriftart auswählen",
-        "unitMeasurement": "Maßeinheit"
+        "unitMeasurement": "Maßeinheit",
+        "propField": "Name des Eigenschaftsfelds",
+        "catColors": "Wählen Sie Kategoriefarben",
+        "minValue": "Mindestwert",
+        "maxValue": "Maximalwert",
+        "maxColor": "Farbe"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -260,6 +270,11 @@
         "PUBLIC": "Öffentlich",
         "RESTRICTED": "Eingeschränkt",
         "PRIVATE": "Privat"
+      },
+      "colorTypes": {
+        "FIX": "Fest",
+        "NUM": "Nach Wert",
+        "CAT": "Nach Kategorie"
       },
       "buttons": {
         "layer": "Ebene Hinzufügen",

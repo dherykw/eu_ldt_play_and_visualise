@@ -4,11 +4,8 @@
  * Authors:
  *   Fernando Navarro
  */
-import {
-  FeatureColor,
-  getFeatureColor,
-  getDefaultLayerColor,
-} from '../../../src/utils/getFeatureColor';
+import { FeatureColor } from '../../../src/models/maps.model';
+import { getFeatureColor, getDefaultLayerColor } from '../../../src/utils/getFeatureColor';
 
 describe('getFeatureColor', () => {
   it('should return color without alpha channel when valid 9-character hex color is provided', () => {

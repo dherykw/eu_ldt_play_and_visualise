@@ -4,15 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-export interface FeatureColor {
-  default: string;
-  type: 'FIX' | 'CAT' | 'NUM';
-  propField?: string;
-  catColors?: Record<string, string>;
-  minValue?: number;
-  maxValue?: number;
-  maxColor?: string;
-}
+import { FeatureColor } from '../models/maps.model';
 
 type ColorStrategy = (config: FeatureColor, properties: Record<string, unknown>) => string | null;
 
@@ -98,24 +90,27 @@ const colorStrategies: Record<string, ColorStrategy> = {
   NUM: applyNumericStrategy,
 };
 
-export const getDefaultLayerColor = (color: string): string => {
+export const getDefaultLayerColor = (color: string | FeatureColor): string => {
   let layerColor: string;
   try {
-    const jsonColor = JSON.parse(color);
+    const jsonColor = JSON.parse(String(color)) as FeatureColor;
     layerColor = jsonColor.default ?? '#000000';
   } catch {
-    layerColor = color;
+    layerColor = typeof color === 'string' ? color : '#000000';
   }
   return layerColor;
 };
 
-export const getFeatureColor = (color: string, properties: Record<string, unknown>): string => {
+export const getFeatureColor = (
+  color: string | FeatureColor,
+  properties: Record<string, unknown>,
+): string => {
   let config: FeatureColor;
 
   try {
-    config = JSON.parse(color);
+    config = JSON.parse(String(color)) as FeatureColor;
   } catch {
-    return stripAlphaChannel(color);
+    return stripAlphaChannel(String(color));
   }
 
   const strategy = colorStrategies[config.type];

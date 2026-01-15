@@ -237,7 +237,12 @@
         "mapFonts": "Type de police",
         "interactive": "Interactif",
         "height": "Hauteur",
-        "unitMeasurement": "Unité de mesure"
+        "unitMeasurement": "Unité de mesure",
+        "catColors": "Couleurs de Catégorie",
+        "minValue": "Min",
+        "maxValue": "Max",
+        "minColor": "Couleur",
+        "maxColor": "Couleur"
       },
       "placeholders": {
         "name": "Entrez le nom de la carte",
@@ -251,7 +256,12 @@
         "type": "Sélectionnez le type",
         "color": "Entrez la couleur",
         "mapFonts": "Sélectionner le type de police",
-        "unitMeasurement": "Unité de mesure"
+        "unitMeasurement": "Unité de mesure",
+        "propField": "Nom du champ de propriété",
+        "catColors": "Sélectionnez les couleurs de catégorie",
+        "minValue": "Valeur minimale",
+        "maxValue": "Valeur maximale",
+        "maxColor": "Couleur"
       },
       "confirmation": {
         "mapsModified": "La carte a été modifiée. Voulez-vous enregistrer les modifications ?"
@@ -260,6 +270,11 @@
         "PUBLIC": "Public",
         "RESTRICTED": "Restreint",
         "PRIVATE": "Privé"
+      },
+      "colorTypes": {
+        "FIX": "Fixe",
+        "NUM": "Par valeur",
+        "CAT": "Par catégorie"
       },
       "buttons": {
         "layer": "Ajouter Couche",

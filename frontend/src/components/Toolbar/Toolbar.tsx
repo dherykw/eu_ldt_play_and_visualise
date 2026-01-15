@@ -7,15 +7,17 @@
  */
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import AppsOutlinedIcon from '@mui/icons-material/AppsOutlined';
+import HelpIcon from '@mui/icons-material/Help';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { IconButton, Tooltip } from '@mui/material';
-import { MouseEvent, useEffect, useState } from 'react';
+import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
 import { useApiService } from '../../context/ApiServiceContext';
 import useApiCall from '../../hooks/useApiCall';
+import { useAppConfig } from '../../hooks/useAppConfig';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
 import PVButton from '../PVButton/PVButton';
@@ -26,11 +28,16 @@ export interface ToolsApiResponse {
   groups: ToolGroup[];
 }
 
+const ICON_COLOR = '#6F797A';
+
 function Toolbar() {
   const { t } = useTranslation();
   const [accountAnchorEl, setAccountAnchorEl] = useState<null | HTMLElement>(null);
   const [toolsAnchorEl, setToolsAnchorEl] = useState<null | HTMLElement>(null);
+  const [isHelpActive, setIsHelpActive] = useState(false);
+  const helpWindowRef = useRef<Window | null>(null);
 
+  const { config } = useAppConfig();
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
     apiService as FetchApiService,
@@ -56,9 +63,22 @@ function Toolbar() {
     setAccountAnchorEl(null);
   };
 
-  const handleSettings = () => {};
-  const handleHelp = () => {};
-  const handleNotifications = () => {};
+  const isValidHelperUrl = config?.helperUrl?.trim() && !config?.helperUrl?.includes('_%');
+
+  const handleHelp = () => {
+    if (isValidHelperUrl && config?.helperUrl) {
+      helpWindowRef.current = window.open(config.helperUrl, '_blank');
+      setIsHelpActive(true);
+
+      const checkWindow = setInterval(() => {
+        if (helpWindowRef.current?.closed) {
+          setIsHelpActive(false);
+          clearInterval(checkWindow);
+          helpWindowRef.current = null;
+        }
+      }, 500);
+    }
+  };
 
   const hasToolsData = toolsData && typeof toolsData !== 'boolean';
   const groups = hasToolsData ? toolsData.groups : [];
@@ -84,25 +104,31 @@ function Toolbar() {
           {hasTools && (
             <>
               <Tooltip title={t('toolbar.buttons.settings')}>
-                <IconButton onClick={handleSettings} data-testid="settings-button">
-                  <SettingsOutlinedIcon sx={{ color: '#6F797A' }} />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={t('toolbar.buttons.help')}>
-                <IconButton onClick={handleHelp} data-testid="help-button">
-                  <HelpOutlineOutlinedIcon sx={{ color: '#6F797A' }} />
+                <IconButton data-testid="settings-button" sx={{ display: 'none' }}>
+                  <SettingsOutlinedIcon sx={{ color: ICON_COLOR }} />
                 </IconButton>
               </Tooltip>
               <Tooltip title={t('toolbar.buttons.notifications')}>
-                <IconButton onClick={handleNotifications} data-testid="notifications-button">
-                  <NotificationsActiveOutlinedIcon sx={{ color: '#6F797A' }} />
+                <IconButton data-testid="notifications-button" sx={{ display: 'none' }}>
+                  <NotificationsActiveOutlinedIcon sx={{ color: ICON_COLOR }} />
                 </IconButton>
               </Tooltip>
             </>
           )}
+          {isValidHelperUrl && (
+            <Tooltip title={t('toolbar.buttons.help')}>
+              <IconButton onClick={handleHelp} data-testid="help-button">
+                {isHelpActive ? (
+                  <HelpIcon sx={{ color: ICON_COLOR }} />
+                ) : (
+                  <HelpOutlineOutlinedIcon sx={{ color: ICON_COLOR }} />
+                )}
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip title={t('toolbar.buttons.account')}>
             <IconButton onClick={handleAccountMenuOpen} data-testid="account-button">
-              <AccountCircleOutlinedIcon sx={{ color: '#6F797A' }} />
+              <AccountCircleOutlinedIcon sx={{ color: ICON_COLOR }} />
             </IconButton>
           </Tooltip>
         </div>

@@ -4,11 +4,14 @@
  * Authors:
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
-import DataSourceForm from '../../../../src/pages/DataSources/DataSourceForm';
+import DataSourceForm, {
+  DataSourceFormAdapter,
+} from '../../../../src/pages/DataSources/DataSourceForm';
 
 jest.mock('../../../../src/hooks/useValidateUnique');
 
@@ -278,13 +281,13 @@ describe('DataSourceForm Component', () => {
 
       // OAuth2 fields should now be visible
       const authServerInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer *`,
       );
       const clientIdInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId *`,
       );
       const clientSecretInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`,
       );
 
       expect(authServerInput).toBeInTheDocument();
@@ -388,13 +391,13 @@ describe('DataSourceForm Component', () => {
       await user.click(saveButton);
 
       const authServerInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer *`,
       );
       const clientIdInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId *`,
       );
       const clientSecretInput = screen.getByLabelText(
-        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`,
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`,
       );
 
       expect(
@@ -435,6 +438,22 @@ describe('DataSourceForm Component', () => {
           selector: `#${clientSecretInput.id}-helper-text`,
         }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('DataSourceFormAdapter', () => {
+    it('should render DataSourceFormAdapter correctly', () => {
+      render(
+        <DataSourceFormAdapter
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Adapter Test"
+        />,
+      );
+
+      expect(screen.getByText('Adapter Test')).toBeInTheDocument();
+      expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
     });
   });
 });

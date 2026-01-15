@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { IApiService, CustomError } from '../services/api/IApiService';
 import { MapSource, MapError, LayerConfig } from '../components/Maps/maps.interfaces';
 import fetchMissingSources from '../utils/fetchMissingSourcesSSE';
@@ -36,6 +36,7 @@ const handleFetchSources = async (
   existingSourceIds: Set<string>,
   setNewSourceErrors: React.Dispatch<React.SetStateAction<MapError[]>>,
   setAllMapSources: React.Dispatch<React.SetStateAction<MapSource[]>>,
+  loadingIdsRef: { current: Set<string> },
 ) => {
   try {
     const { fetchedSources, errors } = await fetchMissingSources(
@@ -62,6 +63,8 @@ const handleFetchSources = async (
             : new CustomError('Unknown error during fetch', 'UNKNOWN_FETCH_ERROR'),
       },
     ]);
+  } finally {
+    missingSourceIds.forEach((id) => loadingIdsRef.current.delete(id));
   }
 };
 
@@ -70,15 +73,12 @@ const useNewMapSources = ({
   layers,
   mapSources,
   allMapSources,
-  isLoadingMapData,
   setAllMapSources,
   setNewSourceErrors,
 }: UseNewMapSourcesProps) => {
-  useEffect(() => {
-    if (isLoadingMapData) {
-      return;
-    }
+  const loadingIdsRef = useRef<Set<string>>(new Set());
 
+  useEffect(() => {
     const requiredSourceIds = new Set<string>();
     layers.forEach((layer) => {
       if (layer.id) {
@@ -91,10 +91,12 @@ const useNewMapSources = ({
     allMapSources.forEach((source) => existingSourceIds.add(source.id));
 
     const missingSourceIds = Array.from(requiredSourceIds).filter(
-      (sourceId) => !existingSourceIds.has(sourceId),
+      (sourceId) => !existingSourceIds.has(sourceId) && !loadingIdsRef.current.has(sourceId),
     );
 
     if (missingSourceIds.length > 0) {
+      missingSourceIds.forEach((id) => loadingIdsRef.current.add(id));
+
       setNewSourceErrors([]);
 
       handleFetchSources(
@@ -103,17 +105,10 @@ const useNewMapSources = ({
         existingSourceIds,
         setNewSourceErrors,
         setAllMapSources,
+        loadingIdsRef,
       );
     }
-  }, [
-    layers,
-    mapSources,
-    isLoadingMapData,
-    allMapSources,
-    apiService,
-    setAllMapSources,
-    setNewSourceErrors,
-  ]);
+  }, [layers, mapSources, allMapSources, apiService, setAllMapSources, setNewSourceErrors]);
 };
 
 export default useNewMapSources;

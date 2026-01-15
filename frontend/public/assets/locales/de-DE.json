@@ -19,7 +19,7 @@
   "domains": {
     "dataSources": {
       "home": "Datenquellenverwaltung",
-      "create": "Neue Datenquelle",
+      "create": "Erstellen",
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
       "edit": "Datenquelle bearbeiten",
       "edit_success": "Datenquelle erfolgreich aktualisiert",
@@ -80,7 +80,7 @@
     },
     "municipalities": {
       "home": "Gemeinden verwalten",
-      "create": "Neue Gemeinde",
+      "create": "Erstellen",
       "create_success": "Eine neue Gemeinde wurde hinzugefügt",
       "edit": "Gemeinde bearbeiten",
       "edit_success": "Gemeinde erfolgreich aktualisiert",
@@ -129,7 +129,7 @@
     },
     "dataLayers": {
       "home": "Datenebenen verwalten",
-      "create": "Neue Datenebene",
+      "create": "Erstellen",
       "create_success": "Eine neue Datenebene wurde hinzugefügt",
       "edit": "Datenebene bearbeiten",
       "edit_success": "Datenebene erfolgreich aktualisiert",
@@ -185,7 +185,7 @@
     },
     "maps": {
       "home": "Kartenliste",
-      "create": "Neue Karte",
+      "create": "Erstellen",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
       "view": "Karte anzeigen",
@@ -341,7 +341,7 @@
       "instance_history": "Instanzverlauf",
       "no_instances": "Keine Instanzen für diesen Bericht gefunden.",
       "click_run_report": "Instanzen werden erstellt, wenn Berichte ausgeführt werden.",
-      "create": "Bericht Erstellen",
+      "create": "Erstellen",
       "create_success": "Ein neuer Bericht wurde hinzugefügt",
       "edit": "Bericht bearbeiten",
       "edit_success": "Bericht erfolgreich aktualisiert",
@@ -442,7 +442,7 @@
     },
     "plots": {
       "home": "Diagramme zu {{dataLayerName}}",
-      "create": "Neues Diagramm",
+      "create": "Erstellen",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
       "edit_success": "Diagramm erfolgreich aktualisiert",

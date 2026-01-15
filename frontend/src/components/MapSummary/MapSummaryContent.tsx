@@ -15,6 +15,7 @@ import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
 import PVButton from '../PVButton/PVButton';
 import PVDataGrid from '../PVDataGrid/PVDataGrid';
+import { getDefaultLayerColor } from '../../utils/getFeatureColor';
 
 interface MapSummaryContentProps {
   readonly isLoading: boolean;
@@ -211,7 +212,7 @@ export default function MapSummaryContent({
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => {
-        const color = params.row.configuration?.color;
+        const color = getDefaultLayerColor(params.row.configuration?.color);
         if (!color) return 'N/A';
         return (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -443,6 +444,7 @@ export default function MapSummaryContent({
           columns={layerColumns}
           disableRowSelectionOnClick
           hidePagination
+          getRowId={(row: LayerMapSummary) => row.configuration.key}
         />
       </Box>
 

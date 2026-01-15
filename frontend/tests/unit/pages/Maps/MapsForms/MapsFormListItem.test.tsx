@@ -196,7 +196,23 @@ describe('MapsFormListItem', () => {
           key: 'item2',
           name: 'type2',
           type: 'line' as LayerType,
-          color: '#0000FF',
+          color: '{"default":"#0000FF"}',
+          opacity: 0.5,
+          visibility: false,
+          beforeKey: null,
+          interactive: false,
+          height: 0,
+          unit: '',
+        },
+      },
+      {
+        id: 'item3',
+        rhfId: 'rhfId3',
+        configuration: {
+          key: 'item3',
+          name: 'type3',
+          type: 'fill' as LayerType,
+          color: '{"other":"#aeff00"}',
           opacity: 0.5,
           visibility: false,
           beforeKey: null,
@@ -225,6 +241,11 @@ describe('MapsFormListItem', () => {
     );
     expect(screen.getByText('type1')).toBeInTheDocument();
     expect(screen.getByText('type2')).toBeInTheDocument();
+    expect(screen.getByText('type3')).toBeInTheDocument();
+    const colorBars = document.querySelectorAll('[data-testid="color-bar"]');
+    expect(colorBars[0]).toHaveStyle({ backgroundColor: '#FF0000' });
+    expect(colorBars[1]).toHaveStyle({ backgroundColor: '#0000FF' });
+    expect(colorBars[2]).toHaveStyle({ backgroundColor: '#000000' });
   });
 
   it('should render MapsFormItem components based on the plots prop', () => {

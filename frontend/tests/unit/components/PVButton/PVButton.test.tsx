@@ -315,4 +315,40 @@ describe('PVButton', () => {
       });
     });
   });
+
+  describe('startIcon functionality', () => {
+    it('renders button with startIcon', () => {
+      const TestIcon = () => <span data-testid="test-icon">+</span>;
+
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'crud' }} startIcon={<TestIcon />}>
+          Create
+        </PVButton>,
+      );
+
+      expect(screen.getByRole('button')).toBeInTheDocument();
+      expect(screen.getByText('Create')).toBeInTheDocument();
+      expect(screen.getByTestId('test-icon')).toBeInTheDocument();
+    });
+
+    it('applies custom styles when startIcon is provided', () => {
+      const TestIcon = () => <span data-testid="test-icon">+</span>;
+
+      renderWithTheme(
+        <PVButton variants={{ type: 'primary', scope: 'crud' }} startIcon={<TestIcon />}>
+          Create
+        </PVButton>,
+      );
+
+      const button = screen.getByRole('button');
+      expect(button).toHaveStyle('font-size: 14px');
+    });
+
+    it('does not apply startIcon styles when startIcon is not provided', () => {
+      renderWithTheme(<PVButton variants={{ type: 'primary', scope: 'crud' }}>Create</PVButton>);
+
+      const button = screen.getByRole('button');
+      expect(button).toBeInTheDocument();
+    });
+  });
 });

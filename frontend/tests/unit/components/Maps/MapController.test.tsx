@@ -27,10 +27,12 @@ jest.mock('../../../../src/hooks/useNewMapSources', () => ({
   default: jest.fn(),
 }));
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let capturedOnFeatureClick: any;
+
 jest.mock('../../../../src/components/Maps/MapModeController', () => ({
   __esModule: true,
   default: jest.fn((props: Record<string, unknown>) => {
-    // Trigger a map error on the first render to test error handling
     const onMapError = props.onMapError as ((error: unknown) => void) | undefined;
     if (onMapError) {
       setTimeout(() => {
@@ -40,6 +42,7 @@ jest.mock('../../../../src/components/Maps/MapModeController', () => ({
         });
       }, 0);
     }
+    capturedOnFeatureClick = props.onFeatureClick;
     return <div data-testid="map-mode-controller-mock" />;
   }),
 }));
@@ -173,7 +176,7 @@ describe('MapController', () => {
         expect.any(Function),
         expect.any(Function),
       );
-      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1); // Only for mapStyle
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
@@ -248,7 +251,7 @@ describe('MapController', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         'AJAXError: Not Found (maps.example.com)',
       );
-      expect(onErrorsMock).toHaveBeenCalledWith([]); // Map view errors are handled internally
+      expect(onErrorsMock).toHaveBeenCalledWith([]);
     });
   });
 
@@ -281,7 +284,6 @@ describe('MapController', () => {
       );
     });
 
-    // Clear errors and retry
     await act(async () => {
       screen.getByRole('button', { name: 'errorBoundary.retryButton' }).click();
       jest.runAllTimers();
@@ -289,7 +291,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2); // Initial call + retry
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -332,7 +334,7 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(onErrorsMock).toHaveBeenCalled(); // Ensure it was called at least once
+      expect(onErrorsMock).toHaveBeenCalled();
       const lastCallArgs = onErrorsMock.mock.calls.at(-1)![0];
       expect(lastCallArgs.length).toBeGreaterThan(0);
       expect(lastCallArgs[0]).toEqual(
@@ -380,7 +382,7 @@ describe('MapController', () => {
     });
 
     await waitFor(() => {
-      expect(onErrorsMock).toHaveBeenCalled(); // Ensure it was called at least once
+      expect(onErrorsMock).toHaveBeenCalled();
       const lastCallArgs = onErrorsMock.mock.calls.at(-1)![0];
       expect(lastCallArgs.length).toBeGreaterThan(0);
       expect(lastCallArgs[0]).toEqual(
@@ -401,7 +403,7 @@ describe('MapController', () => {
         <MapController
           apiService={defaultProps.apiService}
           initialViewState={defaultProps.initialViewState}
-          mapStyle={undefined} // Test with undefined mapStyle
+          mapStyle={undefined}
           style={defaultProps.style}
           id="test-id"
           mapRef={mockMapRef}
@@ -427,7 +429,7 @@ describe('MapController', () => {
         <MapController
           apiService={defaultProps.apiService}
           initialViewState={defaultProps.initialViewState}
-          mapStyle="" // Test with empty string mapStyle
+          mapStyle=""
           style={defaultProps.style}
           id="test-id"
           mapRef={mockMapRef}
@@ -491,5 +493,155 @@ describe('MapController', () => {
       const { error } = lastCallArgs[0][0];
       expect(error.message).toContain('Failed to parse SSE data');
     });
+  });
+
+  test('should call onFeatureClick and filter out properties starting with pv-color-', async () => {
+    const onFeatureClickMock = jest.fn();
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={[]}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          onFeatureClick={onFeatureClickMock}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+    });
+
+    const mockFeatureProperties = {
+      name: 'Feature Name',
+      'pv-color-primary': '#FF0000',
+      'pv-color-secondary': '#00FF00',
+      description: 'Test Description',
+    };
+
+    if (capturedOnFeatureClick) {
+      await act(async () => {
+        capturedOnFeatureClick!(mockFeatureProperties);
+      });
+
+      expect(onFeatureClickMock).toHaveBeenCalledWith({
+        name: 'Feature Name',
+        description: 'Test Description',
+      });
+    } else {
+      throw new Error('onFeatureClick prop was not captured by the mock MapModeController.');
+    }
+  });
+
+  test('should process layers and set interactive layers when layers array has length > 0', async () => {
+    const on3DStatusChangeMock = jest.fn();
+    const mockLayers = [
+      {
+        id: 'layer1',
+        name: 'Layer 1',
+        configuration: {
+          key: 'interactive-layer-1',
+          interactive: 'true',
+          type: 'fill',
+        },
+      },
+      {
+        id: 'layer2',
+        name: 'Layer 2',
+        configuration: {
+          key: 'non-interactive-layer',
+          interactive: 'false',
+          type: 'line',
+        },
+      },
+      {
+        id: 'layer3',
+        name: 'Layer 3',
+        configuration: {
+          key: 'fill-extrusion-layer',
+          interactive: 'true',
+          type: 'fill-extrusion',
+        },
+      },
+    ];
+
+    jest.spyOn(useMapData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={mockLayers as never}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={on3DStatusChangeMock}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+      expect(on3DStatusChangeMock).toHaveBeenCalledWith(true);
+    });
+  });
+
+  test('should not process layers when layers array is empty', async () => {
+    const on3DStatusChangeMock = jest.fn();
+
+    jest.spyOn(useMapData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={[]}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={on3DStatusChangeMock}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+    });
+
+    expect(on3DStatusChangeMock).toHaveBeenCalledWith(false);
+    expect(on3DStatusChangeMock).not.toHaveBeenCalledWith(true);
   });
 });

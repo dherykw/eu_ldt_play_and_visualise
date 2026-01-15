@@ -7,7 +7,13 @@
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { ThemeProvider } from '@mui/material/styles';
 import PageHeader from '../../../../src/components/Pages/PageHeader';
+import theme from '../../../../src/theme/theme';
+
+const renderWithTheme = (component: React.ReactElement) => {
+  return render(<ThemeProvider theme={theme}>{component}</ThemeProvider>);
+};
 
 describe('PageHeader', () => {
   it('renders with only title', () => {
@@ -194,5 +200,26 @@ describe('PageHeader', () => {
     expect(screen.getByText('Test Title')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Test Action' })).toBeInTheDocument();
     expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
+  });
+
+  it('renders action button with startIcon', () => {
+    const handleClick = jest.fn();
+    const TestIcon = () => (
+      <svg data-testid="action-icon" width="18" height="18">
+        <circle cx="9" cy="9" r="8" />
+      </svg>
+    );
+    const actions = [
+      {
+        label: 'Create',
+        onClick: handleClick,
+        startIcon: <TestIcon />,
+      },
+    ];
+
+    renderWithTheme(<PageHeader title="Test" actions={actions} />);
+
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+    expect(screen.getByTestId('action-icon')).toBeInTheDocument();
   });
 });

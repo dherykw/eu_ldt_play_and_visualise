@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -52,8 +53,8 @@ describe('KeyValueArrayField Component', () => {
     fireEvent.click(addButton);
 
     await waitFor(() => {
-      const keyInputs = screen.getAllByLabelText('common.key');
-      const valueInputs = screen.getAllByLabelText('common.value');
+      const keyInputs = screen.getAllByLabelText('common.key *');
+      const valueInputs = screen.getAllByLabelText('common.value *');
       expect(keyInputs).toHaveLength(1);
       expect(valueInputs).toHaveLength(1);
     });
@@ -67,8 +68,8 @@ describe('KeyValueArrayField Component', () => {
     fireEvent.click(addButton);
 
     await waitFor(() => {
-      const keyInputs = screen.getAllByLabelText('common.key');
-      const valueInputs = screen.getAllByLabelText('common.value');
+      const keyInputs = screen.getAllByLabelText('common.key *');
+      const valueInputs = screen.getAllByLabelText('common.value *');
       expect(keyInputs).toHaveLength(2);
       expect(valueInputs).toHaveLength(2);
     });
@@ -81,14 +82,14 @@ describe('KeyValueArrayField Component', () => {
     fireEvent.click(addButton); // Add second pair
 
     await waitFor(() => {
-      expect(screen.getAllByLabelText('common.key')).toHaveLength(2);
+      expect(screen.getAllByLabelText('common.key *')).toHaveLength(2);
     });
 
     const deleteButtons = screen.getAllByLabelText('common.delete');
     fireEvent.click(deleteButtons[0]); // Remove the first pair
 
     await waitFor(() => {
-      expect(screen.getAllByLabelText('common.key')).toHaveLength(1);
+      expect(screen.getAllByLabelText('common.key *')).toHaveLength(1);
     });
   });
 
@@ -105,7 +106,7 @@ describe('KeyValueArrayField Component', () => {
     expect(screen.getByDisplayValue('initialValue1')).toBeInTheDocument();
     expect(screen.getByDisplayValue('initialKey2')).toBeInTheDocument();
     expect(screen.getByDisplayValue('initialValue2')).toBeInTheDocument();
-    expect(screen.getAllByLabelText('common.key')).toHaveLength(2);
+    expect(screen.getAllByLabelText('common.key *')).toHaveLength(2);
   });
 
   it('should update key and value fields', async () => {
@@ -113,8 +114,8 @@ describe('KeyValueArrayField Component', () => {
     const addButton = screen.getByRole('button', { name: 'common.add' });
     fireEvent.click(addButton);
 
-    const keyInput = screen.getByLabelText('common.key');
-    const valueInput = screen.getByLabelText('common.value');
+    const keyInput = screen.getByLabelText('common.key *');
+    const valueInput = screen.getByLabelText('common.value *');
 
     fireEvent.change(keyInput, { target: { value: 'newKey' } });
     fireEvent.change(valueInput, { target: { value: 'newValue' } });
@@ -153,8 +154,8 @@ describe('KeyValueArrayField Component', () => {
     const addButton = screen.getByRole('button', { name: 'common.add' });
     fireEvent.click(addButton);
 
-    const keyInput = screen.getByLabelText('common.key');
-    const valueInput = screen.getByLabelText('common.value');
+    const keyInput = screen.getByLabelText('common.key *');
+    const valueInput = screen.getByLabelText('common.value *');
 
     fireEvent.change(keyInput, { target: { value: 'submittedKey' } });
     fireEvent.change(valueInput, { target: { value: 'submittedValue' } });

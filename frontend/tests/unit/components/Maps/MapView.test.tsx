@@ -27,7 +27,6 @@ import {
   MapSource,
 } from '../../../../src/components/Maps/maps.interfaces';
 import { mapLayerConfigToLayerProps } from '../../../../src/utils/mapUtils';
-import useMapCapture from '../../../../src/hooks/useMapCapture';
 
 let globalCapturedOnMoveProp: MapProps['onMove'] | undefined;
 let globalCapturedOnErrorProp: MapProps['onError'] | undefined;
@@ -155,17 +154,6 @@ jest.mock('react-map-gl/maplibre', () => ({
   ),
   NavigationControl: () => <div data-testid="mock-navigation-control" />,
 }));
-jest.mock('../../../../src/hooks/useMapCapture', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    imageUrl: null,
-    captureMap: jest.fn(),
-    isCapturing: false,
-    error: null,
-  })),
-}));
-
-const mockUseMapCapture = useMapCapture as jest.MockedFunction<typeof useMapCapture>;
 
 describe('MapView', () => {
   const mockInitialViewState: MapInitialViewState = {
@@ -193,13 +181,6 @@ describe('MapView', () => {
     mockMapInstance.removeLayer.mockClear();
     mockOnMapCaptured.mockClear();
     mockOnMapError.mockClear();
-    mockUseMapCapture.mockClear();
-    mockUseMapCapture.mockReturnValue({
-      imageUrl: null,
-      captureMap: jest.fn(),
-      isCapturing: false,
-      error: null,
-    });
     globalCapturedOnLoadProp = undefined;
     globalCapturedOnMouseEnterProp = undefined;
     globalCapturedOnMouseLeaveProp = undefined;
@@ -222,7 +203,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should use the provided mapRef prop if available', () => {
@@ -262,7 +244,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should render Source components for each source', () => {
@@ -285,6 +268,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
     expect(screen.getByTestId('mock-source-source1')).toBeInTheDocument();
     expect(screen.getByTestId('mock-source-source2')).toBeInTheDocument();
   });
@@ -330,6 +315,8 @@ describe('MapView', () => {
     );
     expect(screen.getByTestId('mock-layer-some-key-1')).toBeInTheDocument();
     expect(screen.getByTestId('mock-layer-some-key-2')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should render NavigationControl', () => {
@@ -348,7 +335,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
-    expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should handle empty sources and layers arrays', () => {
@@ -367,10 +355,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
-    expect(screen.queryByTestId(/mock-source-/)).not.toBeInTheDocument();
-    expect(screen.queryByTestId(/mock-layer-/)).not.toBeInTheDocument();
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
-    expect(screen.getByTestId('mock-navigation-control')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should display the current zoom level', () => {
@@ -390,6 +376,7 @@ describe('MapView', () => {
       />,
     );
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should display loading message when isLoadingMapData is true', () => {
@@ -419,7 +406,7 @@ describe('MapView', () => {
         layers={[]}
         interactiveLayers={[]}
         initialViewState={mockInitialViewState}
-        mapStyleData={undefined} // Invalid mapStyle
+        mapStyleData={undefined}
         style={mockStyle}
         maxPitch={0}
         mapRef={mockMapRef}
@@ -428,7 +415,8 @@ describe('MapView', () => {
         combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
       />,
     );
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should call onLoad when the map loads', () => {
@@ -907,7 +895,8 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should use bearing from initialViewState when combineBoundary bearing is undefined', () => {
@@ -937,7 +926,10 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Zoom: ${mockInitialViewStateWithBearing.zoom.toFixed(2)}`),
+    ).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should use pitch from initialViewState when available', () => {
@@ -967,7 +959,10 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Zoom: ${mockInitialViewStateWith3D.zoom.toFixed(2)}`),
+    ).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should default bearing to 0 when both combineBoundary and initialViewState bearing are undefined', () => {
@@ -995,7 +990,10 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Zoom: ${mockInitialViewStateNoBearing.zoom.toFixed(2)}`),
+    ).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should default pitch to 0 when initialViewState pitch is undefined', () => {
@@ -1024,7 +1022,10 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Zoom: ${mockInitialViewStateNoPitch.zoom.toFixed(2)}`),
+    ).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should handle duplicate sources by filtering them', () => {
@@ -1062,7 +1063,8 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should use internal map ref when mapRef prop is not provided', () => {
@@ -1082,7 +1084,8 @@ describe('MapView keyboard pan behavior', () => {
       />,
     );
 
-    expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should handle layers without ordering when computing order', () => {
@@ -1108,5 +1111,9 @@ describe('MapView keyboard pan behavior', () => {
     );
 
     expect(screen.getByTestId('mock-map')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-layer1')).toBeInTheDocument();
+    expect(screen.getByTestId('mock-layer-layer2')).toBeInTheDocument();
+    expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 });

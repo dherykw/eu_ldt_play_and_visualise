@@ -59,7 +59,10 @@ export const useSseResources = (
     };
 
     manager.startFetching(parsedResourceIds, callbacks);
-    manager.abort(); // Cleanup on unmount or resourceIdKey change
+
+    return () => {
+      manager.abort();
+    };
   }, [manager, resourceIdKey]);
 
   const isLoading = loadingIds.size > 0;

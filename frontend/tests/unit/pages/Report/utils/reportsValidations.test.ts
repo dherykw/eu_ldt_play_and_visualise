@@ -18,6 +18,15 @@ import {
 } from '../../../../../src/pages/Report/utils/reportsValidations';
 
 describe('reportsValidations', () => {
+  beforeAll(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-01-10T10:00:00.000Z'));
+  });
+
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
   const mockT = (key: string, options?: Record<string, unknown>) => {
     if (key === 'domains.reports.errors.noValidMonthsInRange') {
       return `No valid months in range for day ${options?.day}`;

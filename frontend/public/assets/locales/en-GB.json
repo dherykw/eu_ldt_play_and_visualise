@@ -562,6 +562,27 @@
   "delete": {
     "buttons": {
       "confirm": "Yes, delete"
+    },
+    "dependenciesTable" :{
+      "headers" : {
+        "name": "Name",
+        "type": "Type",
+        "creationDate": "Creation Date",
+        "lastUpdated": "Last Updated",
+        "actions": "Actions"
+      },
+      "types": {
+        "map": "Map",
+        "dataLayer": "Data Layer",
+        "report": "Report",
+        "plot": "Plot",
+        "dataSource": "Data Source"
+      },
+      "actions" : {
+        "remove": "Remove",
+        "disassociate": "Disassociate"
+      },
+      "information": "Deleting this {{entityType}} will also affect its associated elements. They will be either deleted or disassociated automatically. You can review the outcome of this action for each element in the Actions column."
     }
   },
   "save": {

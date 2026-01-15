@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import PVConfirmDelete from '../../../../src/components/Forms/PVConfirmDelete';
 
 describe('PVConfirmDelete', () => {
@@ -14,6 +14,7 @@ describe('PVConfirmDelete', () => {
     content: 'Are you sure you want to delete X?',
     onCancel: jest.fn(),
     onConfirm: jest.fn(),
+    expanded: false,
   };
 
   it('renders correctly when open is true', () => {
@@ -24,6 +25,7 @@ describe('PVConfirmDelete', () => {
         content={defaultProps.content}
         onCancel={defaultProps.onCancel}
         onConfirm={defaultProps.onConfirm}
+        expanded={defaultProps.expanded}
       />,
     );
 
@@ -41,6 +43,7 @@ describe('PVConfirmDelete', () => {
         content={defaultProps.content}
         onCancel={defaultProps.onCancel}
         onConfirm={defaultProps.onConfirm}
+        expanded={defaultProps.expanded}
       />,
     );
 
@@ -55,6 +58,7 @@ describe('PVConfirmDelete', () => {
         content={defaultProps.content}
         onCancel={defaultProps.onCancel}
         onConfirm={defaultProps.onConfirm}
+        expanded={defaultProps.expanded}
       />,
     );
 
@@ -70,10 +74,43 @@ describe('PVConfirmDelete', () => {
         content={defaultProps.content}
         onCancel={defaultProps.onCancel}
         onConfirm={defaultProps.onConfirm}
+        expanded={defaultProps.expanded}
       />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'delete.buttons.confirm' }));
     expect(defaultProps.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders with expanded scope variant when expanded is true', () => {
+    render(
+      <PVConfirmDelete
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        onCancel={defaultProps.onCancel}
+        onConfirm={defaultProps.onConfirm}
+        expanded={true}
+      />,
+    );
+
+    expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
+  });
+
+  it('calls onCancel when dialog onClose is triggered', () => {
+    const onCancel = jest.fn();
+    render(
+      <PVConfirmDelete
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        onCancel={onCancel}
+        onConfirm={defaultProps.onConfirm}
+        expanded={defaultProps.expanded}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+    expect(onCancel).toHaveBeenCalled();
   });
 });

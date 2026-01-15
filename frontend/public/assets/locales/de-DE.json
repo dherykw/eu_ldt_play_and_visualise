@@ -562,6 +562,27 @@
   "delete": {
     "buttons": {
       "confirm": "Ja, löschen"
+    },
+    "dependenciesTable" :{
+      "headers": {
+        "name": "Name",
+        "type": "Typ",
+        "creationDate": "Erstellungsdatum",
+        "lastUpdated": "Zuletzt aktualisiert",
+        "actions": "Aktionen"
+      },
+      "types": {
+        "map": "Karte",
+        "dataLayer": "Datenebene",
+        "report": "Bericht",
+        "plot": "Diagramm",
+        "dataSource": "Datenquelle"
+      },
+      "actions" : {
+        "remove": "Entfernen",
+        "disassociate": "Trennen"
+      },
+      "information": "Die folgenden abhängigen Elemente müssen entfernt oder getrennt werden, bevor Sie dieses Element löschen können."
     }
   },
   "save": {

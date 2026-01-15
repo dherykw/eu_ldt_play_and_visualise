@@ -4,16 +4,16 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
-import DataSources from '../../../../src/pages/DataSources/DataSources';
-import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { DataSourceModel } from '../../../../src/models/datasources.model';
+import DataSources from '../../../../src/pages/DataSources/DataSources';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { BREADCRUMBS } from '../../../../src/config/routes.const';
-import { getInitialState, CRUD_STATE as CS } from '../../../../src/crud/crudReducer';
 
 const DATASOURCES_HOME_TITLE = 'domains.dataSources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.dataSources.create';
@@ -382,6 +382,12 @@ describe('DataSources component', () => {
       remove: mockRemove,
       loading: false,
       error: null,
+    });
+
+    // Mock the check-dependencies API call
+    (mockApiService.request as jest.Mock).mockResolvedValue({
+      hasDependencies: false,
+      dependencies: {},
     });
 
     (getInitialState as jest.Mock).mockReturnValue({

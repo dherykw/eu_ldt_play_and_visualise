@@ -340,7 +340,10 @@ export async function deleteDataSourceService(
   const dataSourceWithDependencies =
     await analyzeDataSourcesDependencies(dataSourceId);
 
-  if (dataSourceWithDependencies) {
+  if (
+    dataSourceWithDependencies &&
+    (dataSourceWithDependencies?.DataSource?.DataLayers?.length ?? 0) > 0
+  ) {
     await cascadeDeleteDataSource(dataSourceWithDependencies, userId, t);
   }
 
@@ -382,8 +385,6 @@ export async function checkDataSourceDependenciesService(dataSourceId: string) {
   }
 
   const dependencies = await analyzeDataSourcesDependencies(dataSourceId);
-
-  console.log('Dependencies found:', dependencies);
 
   return dependencies;
 }

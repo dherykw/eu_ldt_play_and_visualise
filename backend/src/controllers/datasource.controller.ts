@@ -237,7 +237,7 @@ export const checkDataSourceDependencies = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       hasDependencies,
-      dependencies: dependencies ?? null,
+      dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
     console.error('Check data source dependencies error:', error);

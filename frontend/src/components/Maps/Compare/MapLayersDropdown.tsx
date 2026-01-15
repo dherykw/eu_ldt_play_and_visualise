@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { toBool } from '../../../utils/mapLayerUtils';
 import PVButton from '../../PVButton/PVButton';
 import type { LayerConfig } from '../maps.interfaces';
+import { getDefaultLayerColor } from '../../../utils/getFeatureColor';
 
 interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];
@@ -82,7 +83,7 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
                 sx={{
                   width: '4px',
                   height: '40px',
-                  backgroundColor: l.configuration.color,
+                  backgroundColor: getDefaultLayerColor(l.configuration.color),
                 }}
               />
               <Box sx={{ flexGrow: 1 }}>

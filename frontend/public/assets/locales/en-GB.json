@@ -19,7 +19,7 @@
   "domains": {
     "dataSources": {
       "home": "Managing Data Sources",
-      "create": "New Data Source",
+      "create": "Create",
       "create_success": "A new Data Source has been added",
       "edit": "Edit Data Source",
       "edit_success": "Data Source updated successfully",
@@ -80,7 +80,7 @@
     },
     "municipalities": {
       "home": "Managing Municipalities",
-      "create": "New Municipality",
+      "create": "Create",
       "create_success": "A new Municipality has been added",
       "edit": "Edit Municipality",
       "edit_success": "Municipality updated successfully",
@@ -129,7 +129,7 @@
     },
     "dataLayers": {
       "home": "Managing Data Layers",
-      "create": "New Data Layer",
+      "create": "Create",
       "create_success": "A new data layer has been added",
       "edit": "Edit Data Layer",
       "edit_success": "Data layer updated successfully",
@@ -185,7 +185,7 @@
     },
     "maps": {
       "home": "Map List",
-      "create": "New Map",
+      "create": "Create",
       "create_success": "A new map has been added",
       "edit": "Edit map",
       "view": "View map",
@@ -341,7 +341,7 @@
       "instance_history": "Instance History",
       "no_instances": "No instances found for this report.",
       "click_run_report": "Instances are created when reports are executed.",
-      "create": "Create Report",
+      "create": "Create",
       "create_success": "A new report has been added",
       "edit": "Edit Report",
       "edit_success": "Report updated successfully",
@@ -442,7 +442,7 @@
     },
     "plots": {
       "home": "Plots Associated to {{dataLayerName}}",
-      "create": "New Plot",
+      "create": "Create",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",
       "edit_success": "Plot updated successfully",

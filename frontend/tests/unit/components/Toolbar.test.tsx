@@ -6,21 +6,59 @@
  *   Luis Aviles
  */
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Toolbar from '../../../src/components/Toolbar/Toolbar';
 import useApiCall from '../../../src/hooks/useApiCall';
+import { useAppConfig } from '../../../src/hooks/useAppConfig';
 import { FetchApiService } from '../../../src/services/api';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 
 jest.mock('../../../src/hooks/useApiCall');
+jest.mock('../../../src/hooks/useAppConfig');
 jest.mock('../../../src/services/api/FetchApiService');
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
 jest.mock('../../../src/components/AccountMenu/AccountMenu', () => {
-  function MockAccountMenu() {
-    return <div data-testid="account-menu">Mocked AccountMenu</div>;
+  function MockAccountMenu({
+    anchorEl,
+    handleClose,
+  }: {
+    readonly anchorEl: HTMLElement | null;
+    readonly handleClose: () => void;
+  }) {
+    if (!anchorEl) return null;
+
+    return (
+      <div>
+        <div data-testid="account-menu">Mocked AccountMenu</div>
+        <button type="button" onClick={handleClose} data-testid="account-backdrop">
+          Close
+        </button>
+      </div>
+    );
   }
   return MockAccountMenu;
+});
+jest.mock('../../../src/components/Toolbar/ToolsMenu', () => {
+  function MockToolsMenu({
+    anchorEl,
+    handleClose,
+  }: {
+    readonly anchorEl: HTMLElement | null;
+    readonly handleClose: () => void;
+  }) {
+    if (!anchorEl) return null;
+
+    return (
+      <div>
+        <div data-testid="tools-menu">Mocked ToolsMenu</div>
+        <button type="button" onClick={handleClose} data-testid="tools-backdrop">
+          Close
+        </button>
+      </div>
+    );
+  }
+  return MockToolsMenu;
 });
 
 const mockToolsData = {
@@ -45,6 +83,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
+    (useAppConfig as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api', helperUrl: 'https://help.example.com' },
+      loading: false,
+      error: null,
+    });
     (FetchApiService as jest.Mock).mockImplementation(() => ({
       request: jest.fn(),
     }));
@@ -61,14 +104,14 @@ describe('Toolbar', () => {
       </ApiServiceContext.Provider>,
     );
     expect(screen.getByAltText('EU LDT Toolbox')).toBeInTheDocument();
-    expect(screen.getByTestId('account-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('account-button')).toBeInTheDocument();
     expect(mockMakeCall).toHaveBeenCalledWith('getTools', 'GET');
 
     await waitFor(() => {
       expect(screen.getByText('toolbar.buttons.tools')).toBeInTheDocument();
       expect(screen.getByTestId('settings-button')).toBeInTheDocument();
-      expect(screen.getByTestId('help-button')).toBeInTheDocument();
       expect(screen.getByTestId('notifications-button')).toBeInTheDocument();
+      expect(screen.getByTestId('help-button')).toBeInTheDocument();
       expect(screen.getByTestId('account-button')).toBeInTheDocument();
     });
   });
@@ -80,6 +123,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
+    (useAppConfig as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api' },
+      loading: false,
+      error: null,
+    });
     render(
       <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
         <Toolbar />
@@ -89,8 +137,8 @@ describe('Toolbar', () => {
     await waitFor(() => {
       expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
       expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
       expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
       expect(screen.getByTestId('account-button')).toBeInTheDocument(); // Account button always visible
     });
   });
@@ -102,6 +150,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
+    (useAppConfig as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api' },
+      loading: false,
+      error: null,
+    });
     render(
       <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
         <Toolbar />
@@ -111,8 +164,8 @@ describe('Toolbar', () => {
     await waitFor(() => {
       expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
       expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
-      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
       expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
       expect(screen.getByTestId('account-button')).toBeInTheDocument(); // Account button always visible
     });
   });
@@ -143,5 +196,120 @@ describe('Toolbar', () => {
     const userIcon = screen.getByTestId('account-button');
     await userEvent.click(userIcon);
     expect(screen.getByTestId('account-menu')).toBeInTheDocument();
+
+    const backdrop = screen.getByTestId('account-backdrop');
+    await userEvent.click(backdrop);
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('account-menu')).not.toBeInTheDocument();
+    });
+  });
+
+  test('opens and closes tools menu when tools button is clicked', async () => {
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    const toolsButton = screen.getByTestId('tools-button');
+
+    await userEvent.click(toolsButton);
+    await waitFor(() => {
+      expect(screen.getByTestId('tools-menu')).toBeInTheDocument();
+    });
+
+    const backdrop = screen.getByTestId('tools-backdrop');
+    await userEvent.click(backdrop);
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('tools-menu')).not.toBeInTheDocument();
+    });
+  });
+
+  test('opens help URL in new tab when help button is clicked', async () => {
+    const mockWindowOpen = jest.fn().mockReturnValue({ closed: false });
+    const originalWindowOpen = globalThis.window.open;
+    globalThis.window.open = mockWindowOpen as typeof globalThis.window.open;
+
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    const helpButton = screen.getByTestId('help-button');
+    await userEvent.click(helpButton);
+
+    expect(mockWindowOpen).toHaveBeenCalledWith('https://help.example.com', '_blank');
+
+    globalThis.window.open = originalWindowOpen;
+  });
+
+  test('help button is not visible when helperUrl is not provided', async () => {
+    (useAppConfig as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api' },
+      loading: false,
+      error: null,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
+    });
+  });
+
+  test('changes icon back to outline when help window is closed', async () => {
+    jest.useFakeTimers();
+
+    const mockWindow = {
+      closed: false,
+    };
+    const mockWindowOpen = jest.fn(() => mockWindow as Window);
+    const originalWindowOpen = globalThis.window.open;
+    globalThis.window.open = mockWindowOpen as typeof globalThis.window.open;
+
+    const { rerender } = render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    const helpButton = screen.getByTestId('help-button');
+
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.click(helpButton);
+
+    await waitFor(() => {
+      const helpButtonAfterClick = screen.getByTestId('help-button');
+      expect(helpButtonAfterClick.querySelector('[data-testid="HelpIcon"]')).toBeInTheDocument();
+    });
+
+    mockWindow.closed = true;
+
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+
+    rerender(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      const helpButtonAfterClose = screen.getByTestId('help-button');
+      expect(
+        helpButtonAfterClose.querySelector('[data-testid="HelpOutlineOutlinedIcon"]'),
+      ).toBeInTheDocument();
+    });
+
+    globalThis.window.open = originalWindowOpen;
+    jest.useRealTimers();
   });
 });

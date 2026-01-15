@@ -40,23 +40,6 @@ describe('useNewMapSources', () => {
     jest.clearAllMocks();
   });
 
-  it('should not subscribe if isLoadingMapData is true', () => {
-    renderHook(() => {
-      const params = {
-        apiService: mockApiService,
-        layers: [{ id: 'layer1' } as LayerConfig],
-        mapSources: [],
-        allMapSources: [],
-        isLoadingMapData: true,
-        setAllMapSources: mockSetAllMapSources,
-        setNewSourceErrors: mockSetNewSourceErrors,
-      };
-      return useNewMapSources(params);
-    });
-
-    expect(mockApiService.subscribeToSse).not.toHaveBeenCalled();
-  });
-
   it('should subscribe and add new sources when they are missing', async () => {
     const layerId = 'layer1';
     const newSource: MapSource = {

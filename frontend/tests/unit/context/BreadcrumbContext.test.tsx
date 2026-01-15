@@ -4,7 +4,6 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-// src/contexts/BreadcrumbContext.test.tsx
 import { renderHook, act, render, fireEvent } from '@testing-library/react';
 import React, { ReactNode } from 'react';
 import {
@@ -171,9 +170,7 @@ describe('BreadcrumbProvider Component', () => {
       const ctx = useBreadcrumb();
       if (!firstContext) {
         firstContext = ctx;
-      } else if (!secondContext) {
-        secondContext = ctx;
-      }
+      } else secondContext ??= ctx;
       return null;
     }
 

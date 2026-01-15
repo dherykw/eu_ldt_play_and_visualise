@@ -14,7 +14,6 @@ import {
   listDataLayers,
   updateDataLayer,
   getDataLayerData,
-  getDataLayerDataSSE,
 } from '@controllers/dataLayer.controller.js';
 import {
   createDataLayerSchema,
@@ -94,16 +93,5 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: getDataLayerDataSchema,
     },
     getDataLayerData
-  );
-
-  server.get<DataLayerRoute>(
-    '/dataLayers/:dataLayerId/sseUpdateLayer',
-    {
-      // preHandler: [
-      //   server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-      // ],
-      schema: getDataLayerDataSchema,
-    },
-    getDataLayerDataSSE
   );
 }

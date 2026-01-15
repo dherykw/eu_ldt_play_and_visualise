@@ -29,7 +29,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'fill' as LayerType,
       source: 'fill-source-id',
       paint: {
-        'fill-color': '#FF0000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 0.8,
       },
       layout: {
@@ -57,7 +57,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'fill' as LayerType,
       source: 'fill-source-id-no-opacity',
       paint: {
-        'fill-color': '#FF0000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 1,
       },
       layout: {
@@ -85,7 +85,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'fill' as LayerType,
       source: 'fill-source-id-no-color',
       paint: {
-        'fill-color': '#000000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 0.8,
       },
       layout: {
@@ -117,7 +117,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'line',
       source: 'line-source-id',
       paint: {
-        'line-color': '#0000FF',
+        'line-color': ['get', 'pv-color-line'],
         'line-width': 2,
         'line-opacity': 1,
       },
@@ -147,7 +147,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'line',
       source: 'line-source-id-no-props',
       paint: {
-        'line-color': '#000000',
+        'line-color': ['get', 'pv-color-line'],
         'line-width': 1,
         'line-opacity': 1,
       },
@@ -179,7 +179,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'fill' as LayerType,
       source: 'fill-source-id-invalid',
       paint: {
-        'fill-color': '#FF0000',
+        'fill-color': ['get', 'pv-color-fill'],
         'fill-opacity': 1, // Expect default opacity
       },
       layout: {
@@ -206,6 +206,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id-no-props',
       paint: {
+        'text-color': ['get', 'pv-color-symbol'],
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
         'text-opacity': 1,
@@ -241,7 +242,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'fill' as LayerType,
       source: 'fill-source-id',
       paint: {
-        'fill-color': '#000000', // Expect default color
+        'fill-color': ['get', 'pv-color-fill'], // Expect default color
         'fill-opacity': 0.8,
       },
       layout: {
@@ -268,7 +269,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'circle',
       source: 'circle-source-id-no-props',
       paint: {
-        'circle-color': '#000000',
+        'circle-color': ['get', 'pv-color-circle'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
@@ -300,6 +301,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
+        'text-color': ['get', 'pv-color-symbol'],
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
         'text-opacity': 0.9,
@@ -339,7 +341,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'line',
       source: 'line-source-id',
       paint: {
-        'line-color': '#000000', // Expect default color
+        'line-color': ['get', 'pv-color-line'], // Expect default color
         'line-width': 1, // Expect default width
         'line-opacity': 1, // Expect default opacity
       },
@@ -372,7 +374,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'circle',
       source: 'circle-source-id',
       paint: {
-        'circle-color': '#00FF00',
+        'circle-color': ['get', 'pv-color-circle'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
         'circle-opacity': 1,
       },
@@ -404,6 +406,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id',
       paint: {
+        'text-color': ['get', 'pv-color-symbol'],
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
         'text-opacity': 1,
@@ -441,6 +444,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'symbol',
       source: 'symbol-source-id-with-textfield',
       paint: {
+        'text-color': ['get', 'pv-color-symbol'],
         'text-halo-color': '#FFFFFF',
         'text-halo-width': 1,
         'text-opacity': 0.9,
@@ -505,7 +509,7 @@ describe('mapLayerConfigToLayerProps', () => {
       type: 'circle',
       source: 'circle-source-id',
       paint: {
-        'circle-color': '#000000', // Expect default color
+        'circle-color': ['get', 'pv-color-circle'], // Expect default color
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5], // Expect default radius
         'circle-opacity': 1, // Expect default opacity
       },
@@ -581,7 +585,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
-          'fill-color': '#FF0000',
+          'fill-color': ['get', 'pv-color-fill'],
           'fill-opacity': 0.8,
         },
         layout: {
@@ -611,7 +615,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
-          'fill-color': '#FF0000',
+          'fill-color': ['get', 'pv-color-fill'],
           'fill-opacity': 0.8,
         },
         layout: {
@@ -641,7 +645,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
-          'fill-color': '#FF0000',
+          'fill-color': ['get', 'pv-color-fill'],
           'fill-opacity': 0.8,
         },
         layout: {
@@ -671,7 +675,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill' as LayerType,
         source: 'fill-source-id',
         paint: {
-          'fill-color': '#FF0000',
+          'fill-color': ['get', 'pv-color-fill'],
           'fill-opacity': 0.8,
         },
         layout: {
@@ -705,7 +709,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'line',
         source: 'line-source-id',
         paint: {
-          'line-color': '#0000FF',
+          'line-color': ['get', 'pv-color-line'],
           'line-width': 2,
           'line-opacity': 1,
         },
@@ -741,7 +745,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'line',
         source: 'line-source-id',
         paint: {
-          'line-color': '#0000FF',
+          'line-color': ['get', 'pv-color-line'],
           'line-width': 2,
           'line-opacity': 1,
         },
@@ -777,7 +781,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'line',
         source: 'line-source-id',
         paint: {
-          'line-color': '#0000FF',
+          'line-color': ['get', 'pv-color-line'],
           'line-width': 2,
           'line-opacity': 1,
         },
@@ -813,6 +817,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
+          'text-color': ['get', 'pv-color-symbol'],
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
           'text-opacity': 0.9,
@@ -852,6 +857,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
+          'text-color': ['get', 'pv-color-symbol'],
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
           'text-opacity': 0.9,
@@ -891,6 +897,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'symbol',
         source: 'symbol-source-id',
         paint: {
+          'text-color': ['get', 'pv-color-symbol'],
           'text-halo-color': '#FFFFFF',
           'text-halo-width': 1,
           'text-opacity': 0.9,
@@ -929,7 +936,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'circle',
         source: 'circle-source-id',
         paint: {
-          'circle-color': '#00FF00',
+          'circle-color': ['get', 'pv-color-circle'],
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
           'circle-opacity': 1,
         },
@@ -961,7 +968,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'circle',
         source: 'circle-source-id',
         paint: {
-          'circle-color': '#00FF00',
+          'circle-color': ['get', 'pv-color-circle'],
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
           'circle-opacity': 1,
         },
@@ -993,7 +1000,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'circle',
         source: 'circle-source-id',
         paint: {
-          'circle-color': '#00FF00',
+          'circle-color': ['get', 'pv-color-circle'],
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 1, 3, 5],
           'circle-opacity': 1,
         },
@@ -1113,7 +1120,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill-extrusion',
         source: 'extrusion-source-id',
         paint: {
-          'fill-extrusion-color': '#FFA500',
+          'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
           'fill-extrusion-opacity': 0.75,
           'fill-extrusion-height': ['get', 'building_height'],
         },
@@ -1146,7 +1153,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill-extrusion',
         source: 'extrusion-source-cm',
         paint: {
-          'fill-extrusion-color': '#8A2BE2',
+          'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
           'fill-extrusion-opacity': 1,
           'fill-extrusion-height': ['/', ['get', 'building_height_cm'], 100],
         },
@@ -1177,7 +1184,7 @@ describe('mapLayerConfigToLayerProps', () => {
         type: 'fill-extrusion',
         source: 'extrusion-source-defaults',
         paint: {
-          'fill-extrusion-color': '#000000',
+          'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
           'fill-extrusion-opacity': 1,
           'fill-extrusion-height': ['get', 'height_prop'],
         },

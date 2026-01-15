@@ -3,8 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
+ *   Luis Avilés
  */
-import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import AddIcon from '@mui/icons-material/Add';
+import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
@@ -342,6 +345,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
         color: 'primary',
         disabled: isVisibleAndDisabled,
         sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        startIcon: <AddIcon />,
       });
     }
     return result;

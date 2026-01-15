@@ -4,7 +4,9 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Pablo Bruixola
  */
+import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router-dom';
@@ -360,6 +362,7 @@ const Plots = function PlotsComponent(): ReactElement {
         color: 'primary',
         disabled: isVisibleAndDisabled,
         sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        startIcon: <AddIcon />,
       });
     }
     return result;

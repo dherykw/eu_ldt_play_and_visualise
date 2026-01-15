@@ -122,6 +122,30 @@ describe('DataSources component', () => {
     });
   });
 
+  it('should render Create button with AddIcon', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [{ id: '1', name: 'Test Data Source' }],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [{ id: '1', name: 'Test Data Source' }],
+      isLoadingList: false,
+      isMutating: false,
+    });
+    renderWithContext(<DataSources />);
+
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    expect(createButtons.length).toBeGreaterThanOrEqual(1);
+
+    const createButton = createButtons[0];
+    expect(createButton).toBeInTheDocument();
+    expect(createButton.querySelector('svg')).toBeInTheDocument();
+  });
+
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
     (useList as jest.Mock).mockReturnValue({
       data: [],

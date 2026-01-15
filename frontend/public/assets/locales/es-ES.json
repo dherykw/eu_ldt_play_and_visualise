@@ -19,7 +19,7 @@
   "domains": {
     "dataSources": {
       "home": "Gestión de fuentes de datos",
-      "create": "Nueva fuente de datos",
+      "create": "Crear",
       "create_success": "Se ha añadido una nueva fuente de datos como activo",
       "edit": "Editar fuente de datos",
       "edit_success": "Fuente de datos actualizada correctamente",
@@ -80,7 +80,7 @@
     },
     "municipalities": {
       "home": "Gestión de Municipios",
-      "create": "Nuevo Municipio",
+      "create": "Crear",
       "create_success": "Se ha añadido un nuevo Municipio",
       "edit": "Editar Municipio",
       "edit_success": "Municipio actualizado correctamente",
@@ -129,7 +129,7 @@
     },
     "dataLayers": {
       "home": "Gestión de Capas de Datos",
-      "create": "Nueva Capa de Datos",
+      "create": "Crear",
       "create_success": "Se ha añadido una nueva capa de datos",
       "edit": "Editar Capa de Datos",
       "edit_success": "Capa de datos actualizada correctamente",
@@ -185,7 +185,7 @@
     },
     "maps": {
       "home": "Lista de Mapas",
-      "create": "Nuevo Mapa",
+      "create": "Crear",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",
       "view": "Ver mapa",
@@ -342,7 +342,7 @@
       "instance_history": "Historial de Instancias",
       "no_instances": "No se han encontrado instancias para este informe.",
       "click_run_report": "Las instancias se crean cuando se ejecutan los informes.",
-      "create": "Crear Informe",
+      "create": "Crear",
       "create_success": "Se ha añadido un nuevo informe",
       "edit": "Editar Informe",
       "edit_success": "Informe actualizado correctamente",
@@ -443,7 +443,7 @@
     },
     "plots": {
       "home": "Gráficos Asociados a {{dataLayerName}}",
-      "create": "Nuevo Gráfico",
+      "create": "Crear",
       "create_success": "Se ha añadido un nuevo gráfico",
       "edit": "Editar Gráfico",
       "edit_success": "Gráfico actualizado correctamente",

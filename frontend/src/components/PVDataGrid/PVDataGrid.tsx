@@ -28,6 +28,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly height?: number;
   readonly variants: PVDataGridProps['variants'];
   readonly hidePagination?: boolean;
+  readonly getRowId?: (row: T) => string | number;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -45,6 +46,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     height,
     variants,
     hidePagination,
+    getRowId,
   } = props;
 
   const [page, setPage] = useState(0);
@@ -85,6 +87,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         disableColumnResize
         data-testid={testId}
         hideFooter
+        getRowId={getRowId}
       />
       {!hidePagination && (
         <TablePagination

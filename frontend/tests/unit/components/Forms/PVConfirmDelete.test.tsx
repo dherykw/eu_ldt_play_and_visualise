@@ -29,7 +29,7 @@ describe('PVConfirmDelete', () => {
       />,
     );
 
-    expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
+    expect(screen.getByText((content) => content.includes(defaultProps.title))).toBeInTheDocument();
     expect(screen.getByText('Are you sure you want to delete X?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'delete.buttons.confirm' })).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('PVConfirmDelete', () => {
       />,
     );
 
-    expect(screen.getByText(defaultProps.title)).toBeInTheDocument();
+    expect(screen.getByText((content) => content.includes(defaultProps.title))).toBeInTheDocument();
   });
 
   it('calls onCancel when dialog onClose is triggered', () => {

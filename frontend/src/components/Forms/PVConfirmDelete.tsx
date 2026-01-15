@@ -44,10 +44,10 @@ const PVConfirmDelete = function PVConfirmDelete({
   return (
     <PVDialog
       open={open}
-      title={title}
+      title={title + '?'}
       content={content}
       buttons={buttons}
-      dialogIcon={<WarningIcon color="error" />}
+      dialogIcon={<WarningIcon sx={{ color: '#D32F2F' }} />}
       variants={{ scope: expanded ? 'confirmExpanded' : 'confirm' }}
       onClose={onCancel}
     />

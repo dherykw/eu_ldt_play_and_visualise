@@ -27,7 +27,7 @@ export const MAP_INCLUDES = [
   {
     model: Report,
     as: 'Reports',
-    attributes: ['id', 'name', 'layers', 'plots'],
+    attributes: ['id', 'name', 'layers', 'plots', 'created_at', 'updated_at'],
   },
   {
     model: Plot,
@@ -78,7 +78,14 @@ export async function fetchMapsByPlots(plotIds: string[]): Promise<MapModel[]> {
       {
         model: Report,
         as: 'Reports',
-        attributes: ['id', 'name', 'layers', 'plots'],
+        attributes: [
+          'id',
+          'name',
+          'layers',
+          'plots',
+          'created_at',
+          'updated_at',
+        ],
       },
     ],
   });

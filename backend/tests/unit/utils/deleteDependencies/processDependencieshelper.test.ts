@@ -294,6 +294,12 @@ describe('processDependencieshelper', () => {
       expect((result.processedMaps[0].Reports![0] as any).actions).toBe(
         DeleteActions.REMOVE
       );
+      expect(
+        (result.processedMaps[0].Reports![0] as any).created_at
+      ).toBeDefined();
+      expect(
+        (result.processedMaps[0].Reports![0] as any).updated_at
+      ).toBeDefined();
     });
 
     it('should process map with plots and action REMOVE', () => {
@@ -424,6 +430,12 @@ describe('processDependencieshelper', () => {
       expect((result.processedMaps[0].Reports![0] as any).actions).toBe(
         DeleteActions.DISASSOCIATE
       );
+      expect(
+        (result.processedMaps[0].Reports![0] as any).created_at
+      ).toBeDefined();
+      expect(
+        (result.processedMaps[0].Reports![0] as any).updated_at
+      ).toBeDefined();
     });
 
     it('should handle map with MapDatalayers in DISASSOCIATE action', () => {

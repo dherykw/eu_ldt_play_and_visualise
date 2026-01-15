@@ -136,6 +136,8 @@ function processRemoveMapDependencies(map: IMap): MapWithActions {
       name: report.name,
       layers: report.layers,
       plots: report.plots,
+      created_at: report.created_at,
+      updated_at: report.updated_at,
       actions: DeleteActions.REMOVE,
     }));
   }
@@ -200,6 +202,8 @@ function processDisassociateMapDependencies(
       name: report.name,
       layers: report.layers,
       plots: report.plots,
+      created_at: report.created_at,
+      updated_at: report.updated_at,
       actions: DeleteActions.DISASSOCIATE,
     }));
   }

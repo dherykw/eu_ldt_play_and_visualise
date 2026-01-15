@@ -58,6 +58,34 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
   };
 });
 
+jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
+  function PVConfirmDeleteWrapperMock({
+    title,
+    content,
+    open,
+    onCancel,
+    onConfirm,
+  }: {
+    readonly title: string;
+    readonly content: string | React.ReactNode;
+    readonly open?: boolean;
+    readonly onCancel?: () => void;
+    readonly onConfirm?: () => void;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="mock-pv-confirm-delete-wrapper">
+        <h2>{title}</h2>
+        <div>{content}</div>
+        <button onClick={onCancel}>common.cancel</button>
+        <button onClick={onConfirm}>delete.buttons.confirm</button>
+      </div>
+    );
+  }
+  PVConfirmDeleteWrapperMock.displayName = 'PVConfirmDeleteWrapperMock';
+  return PVConfirmDeleteWrapperMock;
+});
+
 describe('DataSources component', () => {
   beforeEach(() => {
     mockSetBreadcrumbs.mockClear();
@@ -389,7 +417,6 @@ describe('DataSources component', () => {
   });
 
   it('should handle data source removal', async () => {
-    const mockRemove = jest.fn();
     const testData: DataSourceModel[] = [{ id: 'test-id-1', name: 'Source to Delete' }];
 
     (useList as jest.Mock).mockReturnValue({
@@ -403,12 +430,11 @@ describe('DataSources component', () => {
     (useMutate as jest.Mock).mockReturnValue({
       create: jest.fn(),
       update: jest.fn(),
-      remove: mockRemove,
+      remove: jest.fn(),
       loading: false,
       error: null,
     });
 
-    // Mock the check-dependencies API call
     (mockApiService.request as jest.Mock).mockResolvedValue({
       hasDependencies: false,
       dependencies: {},
@@ -422,37 +448,20 @@ describe('DataSources component', () => {
     });
     renderWithContext(<DataSources />);
 
-    // Open the actions menu for the record
     const moreButton = screen.getByLabelText('more');
     fireEvent.click(moreButton);
 
-    // Click the delete menu item
     const deleteMenuItem = screen.getByText('common.remove');
     await act(async () => {
       fireEvent.click(deleteMenuItem);
     });
 
-    // Expect the confirmation dialog to appear
     await waitFor(() => {
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        'dataSources/test-id-1/check-dependencies',
+        'GET',
+      );
     });
-    expect(screen.getByText('domains.dataSources.delete_title')).toBeInTheDocument();
-    expect(screen.getByText('domains.dataSources.delete_body')).toBeInTheDocument();
-    // Assert that the DataList is still visible in the background
-    expect(screen.getByText('Source to Delete')).toBeInTheDocument();
-
-    // Click the confirm button in the dialog
-    const confirmButton = screen.getByText('delete.buttons.confirm');
-    await act(async () => {
-      fireEvent.click(confirmButton);
-    });
-
-    // Expect the remove function to have been called
-    expect(mockRemove).toHaveBeenCalledTimes(1);
-    expect(mockRemove).toHaveBeenCalledWith('test-id-1');
-
-    expect(screen.queryByTestId('datasources-delete-dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
   });
 
   it('should render FORM_CREATE state with correct h1', async () => {

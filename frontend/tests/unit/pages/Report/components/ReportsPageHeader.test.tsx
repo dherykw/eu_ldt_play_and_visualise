@@ -8,6 +8,34 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import ReportsPageHeader from '../../../../../src/pages/Report/components/ReportsPageHeader';
 
+jest.mock('../../../../../src/components/Forms/PVConfirmDelete', () => {
+  function PVConfirmDeleteMock({
+    title,
+    content,
+    open,
+    onCancel,
+    onConfirm,
+  }: {
+    readonly title: string;
+    readonly content: string | React.ReactNode;
+    readonly open: boolean;
+    readonly onCancel: () => void;
+    readonly onConfirm: () => void;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="mock-pv-confirm-delete">
+        <h2>{title}</h2>
+        <p>{content}</p>
+        <button onClick={onCancel}>common.cancel</button>
+        <button onClick={onConfirm}>delete.buttons.confirm</button>
+      </div>
+    );
+  }
+  PVConfirmDeleteMock.displayName = 'PVConfirmDeleteMock';
+  return PVConfirmDeleteMock;
+});
+
 describe('ReportsPageHeader', () => {
   const mockTranslation = (key: string) => key;
   const mockOnEdit = jest.fn();
@@ -113,7 +141,9 @@ describe('ReportsPageHeader', () => {
     const deleteMenuItem = screen.getByRole('menuitem', { name: /common.remove/i });
     await user.click(deleteMenuItem);
 
-    expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    });
     expect(screen.getByText('domains.reports.delete_body')).toBeInTheDocument();
 
     const confirmButton = screen.getByRole('button', { name: /delete.buttons.confirm/i });

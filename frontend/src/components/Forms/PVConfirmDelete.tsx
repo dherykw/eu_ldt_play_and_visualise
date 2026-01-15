@@ -16,7 +16,7 @@ interface PVConfirmDeleteProps {
   readonly content: string | ReactNode;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
-  readonly expanded: boolean;
+  readonly expanded?: boolean;
 }
 
 const PVConfirmDelete = function PVConfirmDelete({
@@ -25,7 +25,7 @@ const PVConfirmDelete = function PVConfirmDelete({
   content,
   onCancel,
   onConfirm,
-  expanded,
+  expanded = false,
 }: PVConfirmDeleteProps) {
   const { t } = useTranslation();
 

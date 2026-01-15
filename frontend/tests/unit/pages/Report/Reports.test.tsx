@@ -11,11 +11,11 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
+import { useMapNameResolver } from '../../../../src/hooks/useMapNameResolver';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { useMapNameResolver } from '../../../../src/hooks/useMapNameResolver';
 
 interface Breadcrumb {
   label: string;
@@ -83,6 +83,34 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
       setBreadcrumbs: mockSetBreadcrumbs,
     }),
   };
+});
+
+jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
+  function PVConfirmDeleteWrapperMock({
+    title,
+    content,
+    open,
+    onCancel,
+    onConfirm,
+  }: {
+    readonly title: string;
+    readonly content: string | React.ReactNode;
+    readonly open?: boolean;
+    readonly onCancel?: () => void;
+    readonly onConfirm?: () => void;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="mock-pv-confirm-delete-wrapper">
+        <h2>{title}</h2>
+        <div>{content}</div>
+        <button onClick={onCancel}>common.cancel</button>
+        <button onClick={onConfirm}>delete.buttons.confirm</button>
+      </div>
+    );
+  }
+  PVConfirmDeleteWrapperMock.displayName = 'PVConfirmDeleteWrapperMock';
+  return PVConfirmDeleteWrapperMock;
 });
 
 jest.mock('react-i18next', () => ({

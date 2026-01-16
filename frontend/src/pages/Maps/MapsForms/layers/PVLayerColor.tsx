@@ -273,7 +273,7 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                   <PVColor
                     name={`${String(name)}_default` as Path<TF>}
                     control={control}
-                    label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}
+                    label={t(`${TRANSLATION_PREFIX}.layers.defaultColor`) + '*'}
                     defVal={config.default as PathValue<TF, Path<TF>>}
                     rules={createAuxiliaryRules(rules)}
                     muiProps={{
@@ -284,8 +284,11 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
                 </Box>
 
                 <Box sx={{ flex: '1 1 100%' }}>
-                  <Button variant="outlined" fullWidth>
-                    {t(`${TRANSLATION_PREFIX}.buttons.editCategories`)}
+                  <Button
+                    variant="text"
+                    sx={{ justifyContent: 'flex-start', textTransform: 'none', fontWeight: 'bold' }}
+                  >
+                    {t(`${TRANSLATION_PREFIX}.layers.setCategoryColors`)}
                   </Button>
                 </Box>
               </>

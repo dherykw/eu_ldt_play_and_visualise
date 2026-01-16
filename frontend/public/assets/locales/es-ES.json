@@ -299,6 +299,8 @@
           "fill-extrusion": "Edificio"
         },
         "color": "Color",
+        "defaultColor": "Color por defecto",
+        "setCategoryColors": "<> Establecer colores de categoría",
         "property": "Propiedad",
         "interactive": "Interactivo",
         "type": "Tipo",

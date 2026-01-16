@@ -78,6 +78,13 @@ jest.mock('../../../../../../src/components/Forms/PVSwitch', () => ({
   ),
 }));
 
+jest.mock('../../../../../../src/pages/Maps/MapsForms/layers/PVLayerColor', () => ({
+  __esModule: true,
+  default: ({ label, name }: { label: string; name: string }) => (
+    <div data-testid={`mock-pvlayercolor-${name}`} aria-label={label} />
+  ),
+}));
+
 describe('MapsFormLayer Component', () => {
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
@@ -170,10 +177,7 @@ describe('MapsFormLayer Component', () => {
       setFocus: mockSetFocus,
     }));
 
-    // Mock the implementation of useWatch
     (useWatch as jest.Mock).mockImplementation(({ name, defaultValue }) => {
-      // This mock will return the value from mockWatch based on the name
-      // or the defaultValue if mockWatch doesn't have a specific value for it.
       if (name === 'configuration.type') {
         return mockWatch();
       }
@@ -205,7 +209,7 @@ describe('MapsFormLayer Component', () => {
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.color`)).toBeInTheDocument();
+    expect(screen.getByTestId('mock-pvlayercolor-configuration.color')).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.dataLayers *`)).toBeInTheDocument();
     expect(
       screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.mapFonts`),
@@ -297,7 +301,7 @@ describe('MapsFormLayer Component', () => {
   });
 
   it('should show configuration.propField when layer type is symbol', () => {
-    mockWatch.mockReturnValue('symbol'); // Simulate layer type being 'symbol'
+    mockWatch.mockReturnValue('symbol');
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MapsFormLayer
@@ -315,7 +319,7 @@ describe('MapsFormLayer Component', () => {
   });
 
   it('should hide configuration.propField and configuration.mapFonts when layer type is not in LAYER_TYPES_WITH_TEXT_FIELD', () => {
-    mockWatch.mockReturnValue('circle'); // Simulate layer type being 'circle'
+    mockWatch.mockReturnValue('circle');
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MapsFormLayer

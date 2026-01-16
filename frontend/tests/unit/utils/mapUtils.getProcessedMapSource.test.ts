@@ -5,24 +5,23 @@
  *   Fernando Navarro Páez
  */
 import { getProcessedMapSource } from '../../../src/utils/mapUtils';
-import type { MapSource } from '../../../src/components/Maps/maps.interfaces';
-import type { MapLayer } from '../../../src/models/maps.model';
+import type { MapSource, LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 
 describe('getProcessedMapSource', () => {
-  const fakeLayer: MapLayer = {
+  const fakeLayer: LayerConfig = {
     id: 'test-source',
     rhfId: 'layer-1',
     configuration: {
       key: 'test-layer',
       name: 'Test Layer',
-      visibility: true,
+      visibility: 'true',
       type: 'fill',
-      opacity: 1,
-      beforeKey: null,
-      interactive: false,
-      height: 0,
+      opacity: '1',
+      beforeKey: '',
+      interactive: 'false',
+      height: '0',
       unit: '',
-      color: '#FF5733',
+      color: JSON.stringify({ default: '#FF5733', type: 'FIX' }),
     },
   };
 
@@ -61,7 +60,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: MapLayer[] = [{ ...fakeLayer, id: 'other-source' }];
+    const layers: LayerConfig[] = [{ ...fakeLayer, id: 'other-source' }];
 
     const result = getProcessedMapSource(mapSource, layers);
 
@@ -191,7 +190,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: MapLayer[] = [
+    const layers: LayerConfig[] = [
       {
         id: 'buildings-source',
         rhfId: 'layer-1',
@@ -211,7 +210,7 @@ describe('getProcessedMapSource', () => {
           key: 'buildings-line',
           name: 'Buildings Line',
           type: 'line',
-          color: '#000000',
+          color: JSON.stringify({ default: '#214aa2', type: 'FIX' }),
         },
       },
     ];
@@ -220,7 +219,7 @@ describe('getProcessedMapSource', () => {
 
     const resultData = result.data as GeoJSON.FeatureCollection;
     expect(resultData.features[0].properties?.['pv-color-fill']).toBe('#FF5733');
-    expect(resultData.features[0].properties?.['pv-color-line']).toBe('#000000');
+    expect(resultData.features[0].properties?.['pv-color-line']).toBe('#214aa2');
   });
 
   it('should work correctly with less than 3 features', () => {
@@ -246,7 +245,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: MapLayer[] = [
+    const layers: LayerConfig[] = [
       {
         ...fakeLayer,
         configuration: {
@@ -313,7 +312,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: MapLayer[] = [];
+    const layers: LayerConfig[] = [];
 
     const result = getProcessedMapSource(mapSource, layers);
 

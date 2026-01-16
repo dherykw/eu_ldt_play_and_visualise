@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import FormButtons from '../../../../src/components/Forms/FormButtons';
@@ -255,6 +256,56 @@ describe('FormButtons Component', () => {
       name: 'common.keep_editing',
     });
     fireEvent.click(keepEditingButton);
+
+    await waitFor(() => {
+      expect(onCancelMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog', { name: 'cancel.cancelTitle' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('should close save dialog when X button is clicked', async () => {
+    const onSaveMock = jest.fn();
+    render(
+      <FormButtons
+        onSave={onSaveMock}
+        onCancel={() => {}}
+        isLoading={false}
+        isSubmitDisabled={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+
+    const saveDialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+    expect(saveDialog).toBeInTheDocument();
+
+    const closeButton = within(saveDialog).getByRole('button', { name: 'close' });
+    fireEvent.click(closeButton);
+
+    await waitFor(() => {
+      expect(onSaveMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog', { name: 'save.saveTitle' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('should close discard dialog when X button is clicked', async () => {
+    const onCancelMock = jest.fn();
+    render(
+      <FormButtons
+        onCancel={onCancelMock}
+        onSave={() => {}}
+        isLoading={false}
+        isSubmitDisabled={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
+
+    const discardDialog = await screen.findByRole('dialog', { name: 'cancel.cancelTitle' });
+    expect(discardDialog).toBeInTheDocument();
+
+    const closeButton = within(discardDialog).getByRole('button', { name: 'close' });
+    fireEvent.click(closeButton);
 
     await waitFor(() => {
       expect(onCancelMock).not.toHaveBeenCalled();

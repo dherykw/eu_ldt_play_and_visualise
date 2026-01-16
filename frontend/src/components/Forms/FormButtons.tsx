@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import WarningIcon from '@mui/icons-material/Warning';
 import { Box } from '@mui/material';
@@ -126,6 +127,7 @@ function FormButtons({
           },
         ]}
         variants={{ scope: 'confirm' }}
+        onClose={handleCloseSaveConfirm}
       />
 
       <PVDialog
@@ -146,6 +148,7 @@ function FormButtons({
           },
         ]}
         variants={{ scope: 'confirm' }}
+        onClose={handleCloseDiscardConfirm}
       />
     </>
   );

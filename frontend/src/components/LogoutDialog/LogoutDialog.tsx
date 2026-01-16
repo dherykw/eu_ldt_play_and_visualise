@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,7 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
       title={t('dialog.logout.title')}
       content={t('dialog.logout.body')}
       variants={{ scope: 'logout' }}
+      onClose={handleClose}
       buttons={[
         {
           text: t('dialog.logout.buttons.cancel'),

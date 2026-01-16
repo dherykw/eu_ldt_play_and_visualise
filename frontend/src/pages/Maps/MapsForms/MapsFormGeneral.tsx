@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import IosShareIcon from '@mui/icons-material/IosShare';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
@@ -98,7 +99,7 @@ function MapsFormGeneral({
           aria-label="Export map"
           onClick={onExport}
           data-testid="export-map-button"
-          disabled={!isEditContext}
+          disabled={!isReadOnly && isEditContext}
         >
           <IosShareIcon />
         </IconButton>

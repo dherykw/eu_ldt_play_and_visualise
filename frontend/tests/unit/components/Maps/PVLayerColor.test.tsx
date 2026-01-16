@@ -473,13 +473,10 @@ describe('PVLayerColor Component', () => {
         const config = JSON.parse(finalValue!) as FeatureColor;
         expect(config.type).toBe('NUM');
         expect(config.propField).toBe('temp');
-        expect(typeof config.minValue).toBe('number');
-        expect(typeof config.maxValue).toBe('number');
+        expect(config.minValue).toBeUndefined();
+        expect(config.maxValue).toBeUndefined();
         expect(config.maxColor).toBeDefined();
         expect(config.maxColor!.length).toBe(9);
-        if (typeof config.minValue === 'number' && typeof config.maxValue === 'number') {
-          expect(config.maxValue).toBeGreaterThan(config.minValue);
-        }
       });
     });
   });

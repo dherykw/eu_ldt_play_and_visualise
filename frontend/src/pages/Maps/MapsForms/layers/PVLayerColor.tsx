@@ -88,14 +88,16 @@ const buildFeatureColorJson = (
         catColors: catColors ?? {},
       });
 
-    case 'NUM':
-      return JSON.stringify({
+    case 'NUM': {
+      const numConfig: FeatureColor = {
         ...base,
         propField: propField ?? '',
-        minValue: minValue ?? 0,
-        maxValue: maxValue ?? 100,
         maxColor: maxColor ?? '#FF0000ff',
-      });
+      };
+      if (minValue !== undefined) numConfig.minValue = minValue;
+      if (maxValue !== undefined) numConfig.maxValue = maxValue;
+      return JSON.stringify(numConfig);
+    }
 
     default:
       return JSON.stringify(base);

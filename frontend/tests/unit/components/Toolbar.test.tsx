@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { render, screen, waitFor, act } from '@testing-library/react';

@@ -9,7 +9,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
   Scenario Outline: Map exporting preparation
     Given I am logged in as <user>
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description   | Scope Type  | Map Style Information | Municipalities |

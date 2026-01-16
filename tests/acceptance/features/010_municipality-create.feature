@@ -11,7 +11,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12599 @admin @axe
   Scenario: P&V-MUN01-FTC01 - (AA) The system successfully creates a new municipality with valid data
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun-FTC01"
     And I click "Save" button
@@ -23,7 +23,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12600 @admin @axe
   Scenario Outline: P&V-MUN01-FTC02 - (AA) The system displays a validation error when attempting to create a municipality with missing required fields
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun_test"
     When I fill municipality without "<missingField>" value
@@ -42,7 +42,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12601 @admin
   Scenario Outline: P&V-MUN01-FTC03 - The system displays a validation error when attempting to create a municipality with invalid fields
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "MUN_test_<name>"
     When I fill invalid boundary information for municipality field "<invalidField>"
@@ -57,7 +57,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12602 @admin
   Scenario: P&V-MUN01-FTC04 - The system handles a database error during the municipality creation process
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun"
     And municipality connection to database is unavailable
@@ -66,7 +66,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12603 @admin
   Scenario: P&V-MUN01-FTC05 - The system does not create a new municipality when the creation is cancelled
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun1"
     And I click "Cancel" button
@@ -77,7 +77,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
 
   @TC12604 @admin
   Scenario: P&V-MUN01-FTC06 - The system does not allow creating a municipality with an already existing name
-    When I click "New Municipality" button
+    When I click "Create" button
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_duplicate"
     Then error message "Municipality name already exists" appear for field

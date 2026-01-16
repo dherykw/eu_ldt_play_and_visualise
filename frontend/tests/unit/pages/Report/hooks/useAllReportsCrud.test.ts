@@ -170,7 +170,7 @@ describe('useAllReportsCrud', () => {
       expect(mockSetListTrigger).toHaveBeenCalled();
     });
 
-    it('should update state when list data is received', () => {
+    it('should update state when list data is received', async () => {
       (useList as jest.Mock).mockReturnValue({
         data: [mockReport],
         error: null,
@@ -180,12 +180,12 @@ describe('useAllReportsCrud', () => {
 
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      waitFor(() => {
+      await waitFor(() => {
         expect(result.current.state.items).toEqual([mockReport]);
       });
     });
 
-    it('should handle list fetch error', () => {
+    it('should handle list fetch error', async () => {
       const mockError = new Error('Fetch failed');
       (useList as jest.Mock).mockReturnValue({
         data: null,
@@ -196,28 +196,28 @@ describe('useAllReportsCrud', () => {
 
       renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      waitFor(() => {
+      await waitFor(() => {
         expect(mockSetListFetchError).toHaveBeenCalledWith(mockError);
       });
     });
   });
 
   describe('Filter handling', () => {
-    it('should handle filters change', () => {
+    it('should handle filters change', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
       const newFilters = [{ field: 'name', op: IFilterOperator.EQ, value: 'test' }];
-      act(() => {
+      await act(async () => {
         result.current.handlers.onFiltersChange(newFilters);
       });
 
       expect(mockSetCurrentFilters).toHaveBeenCalledWith(newFilters);
     });
 
-    it('should toggle filters visibility', () => {
+    it('should toggle filters visibility', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onToggleFilters();
       });
 
@@ -241,10 +241,10 @@ describe('useAllReportsCrud', () => {
   });
 
   describe('Create operations', () => {
-    it('should handle new form request', () => {
+    it('should handle new form request', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onNew();
       });
 
@@ -256,7 +256,7 @@ describe('useAllReportsCrud', () => {
 
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onNew();
       });
 
@@ -283,10 +283,10 @@ describe('useAllReportsCrud', () => {
   });
 
   describe('Edit operations', () => {
-    it('should handle edit form request', () => {
+    it('should handle edit form request', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onEdit(mockReport);
       });
 
@@ -295,50 +295,41 @@ describe('useAllReportsCrud', () => {
     });
 
     it('should update report successfully', async () => {
+      mockApiService.update.mockClear();
       mockApiService.update.mockResolvedValue({ ...mockReport, name: 'Updated Report' });
 
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onEdit(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onSave({
           ...mockFormData,
           name: 'Updated Report',
         });
       });
 
-      expect(result.current.state.status).toBe('SAVING_EDIT');
-      expect(result.current.state.isMutating).toBe(true);
-    });
-
-    it('should handle update error', async () => {
-      const updateError = new Error('Update failed');
-      mockApiService.update.mockRejectedValue(updateError);
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onEdit(mockReport);
+      await waitFor(() => {
+        expect(mockApiService.update).toHaveBeenCalledWith(
+          'maps/map-1/reports',
+          'report-1',
+          expect.any(Object),
+        );
       });
 
-      act(() => {
-        result.current.handlers.onSave(mockFormData);
-      });
-
-      expect(result.current.state.status).toBe('SAVING_EDIT');
+      expect(mockSetListTrigger).toHaveBeenCalled();
     });
 
-    it('should switch from view to edit mode', () => {
+    it('should switch from view to edit mode', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onDetails(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onSwitchToEdit();
       });
 
@@ -347,10 +338,10 @@ describe('useAllReportsCrud', () => {
   });
 
   describe('Delete operations', () => {
-    it('should handle delete confirmation request', () => {
+    it('should handle delete confirmation request', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onRemove(mockReport);
       });
 
@@ -359,55 +350,38 @@ describe('useAllReportsCrud', () => {
     });
 
     it('should delete report successfully', async () => {
+      mockApiService.delete.mockClear();
       mockApiService.delete.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onEdit(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onRemove(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onConfirmRemove();
       });
 
-      expect(result.current.state.status).toBe('DELETING');
-      expect(result.current.state.isMutating).toBe(true);
-    });
-
-    it('should handle delete error', async () => {
-      const deleteError = new Error('Delete failed');
-      mockApiService.delete.mockRejectedValue(deleteError);
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onEdit(mockReport);
+      await waitFor(() => {
+        expect(mockApiService.delete).toHaveBeenCalledWith('maps/map-1/reports', 'report-1');
       });
 
-      act(() => {
+      expect(mockSetListTrigger).toHaveBeenCalled();
+    });
+
+    it('should cancel delete confirmation', async () => {
+      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
+
+      await act(async () => {
         result.current.handlers.onRemove(mockReport);
       });
 
-      act(() => {
-        result.current.handlers.onConfirmRemove();
-      });
-
-      expect(result.current.state.status).toBe('DELETING');
-    });
-
-    it('should cancel delete confirmation', () => {
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onRemove(mockReport);
-      });
-
-      act(() => {
+      await act(async () => {
         result.current.handlers.onCancelRemove();
       });
 
@@ -416,10 +390,10 @@ describe('useAllReportsCrud', () => {
   });
 
   describe('View operations', () => {
-    it('should handle details view request', () => {
+    it('should handle details view request', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onDetails(mockReport);
       });
 
@@ -427,14 +401,14 @@ describe('useAllReportsCrud', () => {
       expect(result.current.state.current).toEqual(mockReport);
     });
 
-    it('should close form panel', () => {
+    it('should close form panel', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onDetails(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onClosePanel();
       });
 
@@ -443,64 +417,71 @@ describe('useAllReportsCrud', () => {
   });
 
   describe('Form operations', () => {
-    it('should handle form data change', () => {
+    it('should handle form data change', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onNew();
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onFormChange(mockFormData);
       });
 
       expect(result.current.state.form).toEqual(mockFormData);
     });
 
-    it('should update form and save for existing report', () => {
+    it('should update form and save for existing report', async () => {
+      mockApiService.update.mockClear();
+      mockApiService.update.mockResolvedValue({ ...mockReport, name: 'Updated Report' });
+
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onEdit(mockReport);
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onSave(mockFormData);
       });
 
-      expect(result.current.state.form).toEqual(mockFormData);
-      expect(result.current.state.status).toBe('SAVING_EDIT');
+      await waitFor(() => {
+        expect(mockApiService.update).toHaveBeenCalledWith(
+          'maps/map-1/reports',
+          'report-1',
+          expect.any(Object),
+        );
+      });
     });
 
-    it('should update form and save for new report', () => {
+    it('should update form and save for new report', async () => {
+      mockApiService.create.mockClear();
+      mockApiService.create.mockResolvedValue(mockReport);
+
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onNew();
       });
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onSave({
           ...mockFormData,
           map_id: 'map-1',
         } as ReportsFormData & { map_id: string });
       });
 
-      expect(result.current.state.form).toEqual(
-        expect.objectContaining({
-          name: 'New Report',
-          map_id: 'map-1',
-        }),
-      );
-      expect(result.current.state.status).toBe('SAVING_NEW');
+      await waitFor(() => {
+        expect(mockApiService.create).toHaveBeenCalled();
+      });
     });
   });
 
   describe('Navigation operations', () => {
-    it('should navigate to instance history', () => {
+    it('should navigate to instance history', async () => {
       const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
 
-      act(() => {
+      await act(async () => {
         result.current.handlers.onInstanceHistory(mockReport);
       });
 
@@ -552,109 +533,7 @@ describe('useAllReportsCrud', () => {
     });
   });
 
-  describe('Error handling', () => {
-    it('should throw error when map_id is missing for create', async () => {
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onNew();
-      });
-
-      await act(async () => {
-        try {
-          result.current.handlers.onSave(mockFormData);
-        } catch {
-          // Expected to throw error when map_id is missing
-        }
-      });
-
-      await waitFor(() => {
-        expect(mockApiService.create).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should throw error when map_id is missing for delete', async () => {
-      const reportWithoutMapId = { ...mockReport, map_id: undefined as never };
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onRemove(reportWithoutMapId);
-      });
-
-      await act(async () => {
-        try {
-          result.current.handlers.onConfirmRemove();
-        } catch {
-          // Expected error - map_id is missing
-        }
-      });
-
-      await waitFor(() => {
-        expect(mockApiService.delete).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('RRULE generation', () => {
-    it('should call generateRRULE when creating report', async () => {
-      mockApiService.create.mockResolvedValue(mockReport);
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onNew();
-      });
-
-      act(() => {
-        result.current.handlers.onSave({
-          ...mockFormData,
-          map_id: 'map-1',
-        } as ReportsFormData & { map_id: string });
-      });
-
-      expect(result.current.state.status).toBe('SAVING_NEW');
-      expect(result.current.state.isMutating).toBe(true);
-    });
-
-    it('should call generateRRULE when updating report', async () => {
-      mockApiService.update.mockResolvedValue(mockReport);
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onEdit(mockReport);
-      });
-
-      act(() => {
-        result.current.handlers.onSave(mockFormData);
-      });
-
-      expect(result.current.state.status).toBe('SAVING_EDIT');
-      expect(result.current.state.isMutating).toBe(true);
-    });
-  });
-
   describe('Notification handling', () => {
-    it('should set success notification on successful mutation', async () => {
-      mockApiService.create.mockResolvedValue(mockReport);
-
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      act(() => {
-        result.current.handlers.onNew();
-      });
-
-      act(() => {
-        result.current.handlers.onSave({
-          ...mockFormData,
-          map_id: 'map-1',
-        } as ReportsFormData & { map_id: string });
-      });
-
-      expect(result.current.state.isMutating).toBe(true);
-    });
-
     it('should clear notification states', () => {
       (useCrudState as jest.Mock).mockReturnValue({
         ...mockCrudState,

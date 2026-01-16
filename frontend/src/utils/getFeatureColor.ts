@@ -93,7 +93,8 @@ const colorStrategies: Record<string, ColorStrategy> = {
 export const getDefaultLayerColor = (color: string | FeatureColor): string => {
   let layerColor: string;
   try {
-    const jsonColor = JSON.parse(String(color)) as FeatureColor;
+    const colorString = typeof color === 'string' ? color : JSON.stringify(color);
+    const jsonColor = JSON.parse(colorString) as FeatureColor;
     layerColor = jsonColor.default ?? '#000000';
   } catch {
     layerColor = typeof color === 'string' ? color : '#000000';
@@ -108,9 +109,10 @@ export const getFeatureColor = (
   let config: FeatureColor;
 
   try {
-    config = JSON.parse(String(color)) as FeatureColor;
+    const colorString = typeof color === 'string' ? color : JSON.stringify(color);
+    config = JSON.parse(colorString) as FeatureColor;
   } catch {
-    return stripAlphaChannel(String(color));
+    return stripAlphaChannel(typeof color === 'string' ? color : JSON.stringify(color));
   }
 
   const strategy = colorStrategies[config.type];

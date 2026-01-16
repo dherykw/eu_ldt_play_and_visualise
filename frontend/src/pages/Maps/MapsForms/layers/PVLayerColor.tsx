@@ -164,18 +164,20 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   }, [watchedCatColors]);
 
   useEffect(() => {
-    if (onChangeRef.current) {
-      const json = buildFeatureColorJson(
-        watchedType,
-        watchedDefault,
-        watchedPropField,
-        watchedCatColors,
-        watchedMinValue,
-        watchedMaxValue,
-        watchedMaxColor,
-      );
-      onChangeRef.current(json);
+    if (!onChangeRef.current || watchedType === undefined || watchedDefault === undefined) {
+      return;
     }
+
+    const json = buildFeatureColorJson(
+      watchedType,
+      watchedDefault,
+      watchedPropField,
+      watchedCatColors,
+      watchedMinValue,
+      watchedMaxValue,
+      watchedMaxColor,
+    );
+    onChangeRef.current(json);
   }, [
     watchedType,
     watchedDefault,
@@ -236,7 +238,7 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               />
             </Box>
 
-            {watchedType === 'FIX' && (
+            {config.type === 'FIX' && (
               <Box sx={{ flex: '1 1 100%' }}>
                 <PVColor
                   name={`${String(name)}_default` as Path<TF>}
@@ -251,7 +253,7 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               </Box>
             )}
 
-            {watchedType === 'CAT' && (
+            {config.type === 'CAT' && (
               <>
                 <Box sx={{ flex: '1 1 100%' }}>
                   <PVTextField
@@ -294,7 +296,7 @@ function PVLayerColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
               </>
             )}
 
-            {watchedType === 'NUM' && (
+            {config.type === 'NUM' && (
               <>
                 <Box sx={{ flex: '1 1 100%' }}>
                   <PVTextField

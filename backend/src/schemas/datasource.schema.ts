@@ -162,7 +162,18 @@ export const deleteDataSourceSchema = {
       type: 'null',
       description: 'Data source deleted successfully',
     },
-    400: errorResponseSchema,
+    400: {
+      type: 'object',
+      properties: {
+        error: { type: 'string' },
+        details: { type: 'string' },
+        dependencies: {
+          type: 'object',
+          additionalProperties: true,
+        },
+      },
+      required: ['error'],
+    },
     401: unauthorizedResponseSchema,
     404: errorResponseSchema,
     500: errorResponseSchema,
@@ -287,4 +298,22 @@ export const updateDataSourceSchema: FastifySchema = {
     404: errorResponseSchema,
     500: errorResponseSchema,
   },
+};
+
+export const checkDataSourceDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the data source has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Data source dependencies information including data layers, maps, and plots',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
 };

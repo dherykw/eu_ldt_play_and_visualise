@@ -16,6 +16,7 @@ interface PVConfirmDeleteProps {
   readonly content: string | ReactNode;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
+  readonly expanded?: boolean;
 }
 
 const PVConfirmDelete = function PVConfirmDelete({
@@ -24,6 +25,7 @@ const PVConfirmDelete = function PVConfirmDelete({
   content,
   onCancel,
   onConfirm,
+  expanded = false,
 }: PVConfirmDeleteProps) {
   const { t } = useTranslation();
 
@@ -42,11 +44,11 @@ const PVConfirmDelete = function PVConfirmDelete({
   return (
     <PVDialog
       open={open}
-      title={title}
+      title={title + '?'}
       content={content}
       buttons={buttons}
-      dialogIcon={<WarningIcon color="error" />}
-      variants={{ scope: 'confirm' }}
+      dialogIcon={<WarningIcon sx={{ color: '#D32F2F' }} />}
+      variants={{ scope: expanded ? 'confirmExpanded' : 'confirm' }}
       onClose={onCancel}
     />
   );

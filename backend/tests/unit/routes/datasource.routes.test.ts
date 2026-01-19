@@ -30,6 +30,15 @@ describe('datasourceRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'checkDataSourceDependencies').mockImplementation(
+      async (req, reply) => {
+        reply.send({
+          hasDependencies: false,
+          dependencies: null,
+        });
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Admin'],
     });
@@ -78,5 +87,90 @@ describe('datasourceRoutes', () => {
       error: 'Forbidden: insufficient permissions',
     });
     expect(controller.getDataSourceById).not.toHaveBeenCalled();
+  });
+
+  test('GET /dataSources/:dataSourceId/check-dependencies returns dependencies when they exist', async () => {
+    const mockDependencies = {
+      DataSource: {
+        DataLayers: [
+          {
+            id: 'layer-1',
+            name: 'Layer 1',
+          },
+          {
+            id: 'layer-2',
+            name: 'Layer 2',
+          },
+        ],
+      },
+    };
+
+    vi.mocked(controller.checkDataSourceDependencies).mockImplementation(
+      async (req, reply) => {
+        reply.send({
+          hasDependencies: true,
+          dependencies: mockDependencies,
+        });
+      }
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataSources/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const responseBody = response.json();
+    expect(responseBody.hasDependencies).toBe(true);
+    expect(responseBody.dependencies).toEqual(mockDependencies);
+    expect(controller.checkDataSourceDependencies).toHaveBeenCalled();
+  });
+
+  test('GET /dataSources/:dataSourceId/check-dependencies returns no dependencies when empty', async () => {
+    vi.mocked(controller.checkDataSourceDependencies).mockImplementation(
+      async (req, reply) => {
+        reply.send({
+          hasDependencies: false,
+          dependencies: null,
+        });
+      }
+    );
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataSources/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const responseBody = response.json();
+    expect(responseBody.hasDependencies).toBe(false);
+    expect(responseBody.dependencies).toBeNull();
+    expect(controller.checkDataSourceDependencies).toHaveBeenCalled();
+  });
+
+  test('GET /dataSources/:dataSourceId/check-dependencies denies access if user does not have proper role', async () => {
+    vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+      roles: ['User'],
+    });
+
+    const response = await server.inject({
+      method: 'GET',
+      url: '/dataSources/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+      headers: {
+        authorization: 'Bearer fake-token',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({
+      error: 'Forbidden: insufficient permissions',
+    });
+    expect(controller.checkDataSourceDependencies).not.toHaveBeenCalled();
   });
 });

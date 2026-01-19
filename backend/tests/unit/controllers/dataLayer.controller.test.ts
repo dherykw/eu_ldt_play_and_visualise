@@ -6,13 +6,13 @@
  *   Luis Aviles
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { Transaction } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  getDataLayerById,
-  listDataLayers,
   deleteDataLayer,
+  getDataLayerById,
   getDataLayerByName,
+  listDataLayers,
 } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
@@ -22,8 +22,8 @@ import {
   getDataLayerByNameService,
   listDataLayersService,
 } from '../../../src/services/dataLayer.service';
-import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { DataLayerParams } from '../../../src/types/dataLayer.types';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
@@ -234,6 +234,19 @@ describe('listDataLayers', () => {
 });
 
 describe('deleteDataLayer', () => {
+  let mockTransaction: any;
+
+  beforeEach(() => {
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+    vi.clearAllMocks();
+    (DataLayer.sequelize as any) = {
+      transaction: vi.fn().mockResolvedValue(mockTransaction),
+    };
+  });
+
   test('should return status 204 on successful deletion', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
@@ -255,7 +268,8 @@ describe('deleteDataLayer', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
-      'user-id-123'
+      'user-id-123',
+      mockTransaction
     );
     expect(mockReply.status).toHaveBeenCalledWith(204);
     expect(mockReply.send).toHaveBeenCalled();
@@ -284,7 +298,8 @@ describe('deleteDataLayer', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
-      'user-id-123'
+      'user-id-123',
+      mockTransaction
     );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
@@ -333,7 +348,8 @@ describe('deleteDataLayer', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
-      'user-id-123'
+      'user-id-123',
+      mockTransaction
     );
     expect(mockReply.status).toHaveBeenCalledWith(404);
     expect(mockReply.send).toHaveBeenCalledWith({
@@ -387,7 +403,8 @@ describe('deleteDataLayer', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
-      'user-id-123'
+      'user-id-123',
+      mockTransaction
     );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
@@ -418,7 +435,8 @@ describe('deleteDataLayer', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).toHaveBeenCalledWith(
       dataLayerId,
-      'user-id-123'
+      'user-id-123',
+      mockTransaction
     );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({

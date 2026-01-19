@@ -9,7 +9,10 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { DataSource } from '../models/dataSource.model.js';
+import { authProvider } from '../providers/provider-resolver.js';
 import {
+  checkDataSourceDependenciesService,
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
@@ -118,27 +121,31 @@ export const getDataSourceById = async (
 };
 
 export const deleteDataSource = async (
-  req: FastifyRequest<{ Params: DataSourceParams }>,
+  req: FastifyRequest<{
+    Params: DataSourceParams;
+  }>,
   res: FastifyReply
 ): Promise<void> => {
+  const transaction = await DataSource.sequelize?.transaction();
+
   try {
     const { dataSourceId } = req.params;
-
-    const result = await deleteDataSourceService(
-      dataSourceId,
+    const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
-    if (result?.hasAssociations) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Cannot delete data source',
-        details:
-          'Data source has associated data layers. Please remove all associations before deleting.',
-      });
-    }
+    await deleteDataSourceService(
+      dataSourceId,
+      req.cookies.access_token,
+      userInfo.sub,
+      transaction
+    );
 
+    await transaction?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
+    await transaction?.rollback();
+    console.error('Delete data source error:', error);
     if (error instanceof Error && error.message === 'dataSource not found') {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -146,6 +153,7 @@ export const deleteDataSource = async (
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error deleting data source',
+      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -203,6 +211,46 @@ export const updateDataSource = async (
   } catch (error) {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',
+      details: (error as Error).message,
+    });
+  }
+};
+
+export const checkDataSourceDependencies = async (
+  req: FastifyRequest<{
+    Params: DataSourceParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataSourceId } = req.params;
+
+    if (!dataSourceId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataSourceId is required' });
+    }
+
+    const dependencies = await checkDataSourceDependenciesService(dataSourceId);
+    const hasDependencies =
+      (dependencies?.DataSource?.DataLayers?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check data source dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Data source not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: error.message });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking data source dependencies',
       details: (error as Error).message,
     });
   }

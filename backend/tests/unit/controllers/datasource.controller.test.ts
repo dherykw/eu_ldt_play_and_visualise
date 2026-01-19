@@ -10,6 +10,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkDataSourceDependencies,
   createDataSource,
   deleteDataSource,
   getDataSourceById,
@@ -18,7 +19,9 @@ import {
   updateDataSource,
 } from '../../../src/controllers/datasource.controller';
 import { DataSource } from '../../../src/models/dataSource.model';
+import { authProvider } from '../../../src/providers/provider-resolver';
 import {
+  checkDataSourceDependenciesService,
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
@@ -32,18 +35,26 @@ import {
   SecurityType,
   SourceType,
 } from '../../../src/types/dataSource.types';
+import { DeleteActions } from '../../../src/types/deleteDependencies.types';
 import { FAKE_TOKEN } from '../../constants';
 
 const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
 const FAKE_SECOND_CLIENT_SECRET = `newSecret-${Date.now()}`;
 
 vi.mock('../../../src/services/data-source.service', () => ({
+  checkDataSourceDependenciesService: vi.fn(),
   createDataSourceService: vi.fn(),
   listDataSourcesService: vi.fn(),
   getDataSourceByIdService: vi.fn(),
   getDataSourceByNameService: vi.fn(),
   deleteDataSourceService: vi.fn(),
   updateDataSourceService: vi.fn(),
+}));
+
+vi.mock('../../../src/providers/provider-resolver.js', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  },
 }));
 
 vi.mock('../../../src/models/dataSource.model', () => ({
@@ -59,6 +70,10 @@ describe('datasource.controller', () => {
   let mockTransaction: any;
 
   const fakeToken = FAKE_TOKEN;
+  const mockUserInfo = {
+    sub: 'test-user-123',
+    name: 'Test User',
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -76,6 +91,11 @@ describe('datasource.controller', () => {
     vi.mocked(DataSource.sequelize!.transaction).mockResolvedValue(
       mockTransaction
     );
+
+    // Mock authProvider.getUserInfo
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
   });
 
   afterEach(() => {
@@ -441,7 +461,9 @@ describe('datasource.controller', () => {
 
   describe('deleteDataSource', () => {
     it('should delete a data source and return 204', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
           access_token: fakeToken,
@@ -454,14 +476,18 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(204);
       expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return 400 if data source is not found', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
           access_token: fakeToken,
@@ -476,7 +502,9 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -485,34 +513,10 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 400 if data source has associations', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
-        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
-        cookies: {
-          access_token: fakeToken,
-        },
-      } as any;
-
-      vi.mocked(deleteDataSourceService).mockResolvedValue({
-        hasAssociations: true,
-      });
-
-      await deleteDataSource(mockRequest, mockReply);
-
-      expect(deleteDataSourceService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
-      );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Cannot delete data source',
-        details:
-          'Data source has associated data layers. Please remove all associations before deleting.',
-      });
-    });
-
     it('should return 400 for unexpected errors during deletion', async () => {
-      const mockRequest: FastifyRequest<{ Params: DataSourceParams }> = {
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
         params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
         cookies: {
           access_token: fakeToken,
@@ -527,11 +531,14 @@ describe('datasource.controller', () => {
 
       expect(deleteDataSourceService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        fakeToken
+        fakeToken,
+        mockUserInfo.sub,
+        mockTransaction
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
+        details: 'Database error',
       });
     });
   });
@@ -852,6 +859,141 @@ describe('datasource.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+  });
+
+  describe('checkDataSourceDependencies', () => {
+    it('should return hasDependencies=true with dependencies list when data source has dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+      const mockDependencies = {
+        DataSource: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+          created_at: new Date(),
+          updated_at: new Date(),
+          actions: DeleteActions.DISASSOCIATE,
+          DataLayers: [
+            {
+              id: 'layer-1',
+              name: 'Layer 1',
+              type: 'Feature Layer',
+            },
+            {
+              id: 'layer-2',
+              name: 'Layer 2',
+              type: 'Raster Layer',
+            },
+          ],
+        },
+      };
+
+      vi.mocked(checkDataSourceDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
+        params: { dataSourceId },
+      } as any;
+
+      await checkDataSourceDependencies(mockRequest, mockReply);
+
+      expect(checkDataSourceDependenciesService).toHaveBeenCalledWith(
+        dataSourceId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: true,
+        dependencies: mockDependencies,
+      });
+    });
+
+    it('should return hasDependencies=false with null dependencies when data source has no dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(checkDataSourceDependenciesService).mockResolvedValue(null);
+
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
+        params: { dataSourceId },
+      } as any;
+
+      await checkDataSourceDependencies(mockRequest, mockReply);
+
+      expect(checkDataSourceDependenciesService).toHaveBeenCalledWith(
+        dataSourceId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: false,
+        dependencies: null,
+      });
+    });
+
+    it('should return 400 error when dataSourceId is not provided', async () => {
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
+        params: {},
+      } as any;
+
+      await checkDataSourceDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'dataSourceId is required',
+      });
+      expect(checkDataSourceDependenciesService).not.toHaveBeenCalled();
+    });
+
+    it('should return 404 error when data source is not found', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(checkDataSourceDependenciesService).mockRejectedValue(
+        new Error('Data source not found')
+      );
+
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
+        params: { dataSourceId },
+      } as any;
+
+      await checkDataSourceDependencies(mockRequest, mockReply);
+
+      expect(checkDataSourceDependenciesService).toHaveBeenCalledWith(
+        dataSourceId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Data source not found',
+      });
+    });
+
+    it('should return 500 error when an unexpected error occurs', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+      const error = new Error('Database connection error');
+
+      vi.mocked(checkDataSourceDependenciesService).mockRejectedValue(error);
+
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+      }> = {
+        params: { dataSourceId },
+      } as any;
+
+      await checkDataSourceDependencies(mockRequest, mockReply);
+
+      expect(checkDataSourceDependenciesService).toHaveBeenCalledWith(
+        dataSourceId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error checking data source dependencies',
+        details: 'Database connection error',
+      });
     });
   });
 });

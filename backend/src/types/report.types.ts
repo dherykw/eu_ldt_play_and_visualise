@@ -6,8 +6,8 @@
  *   Fernando Navarro Páez
  */
 import { Map } from '@models/map.model.js';
-import { MapScope } from './map.types.js';
 import { DataLayerConfiguration } from './dataLayer.types.js';
+import { MapScope } from './map.types.js';
 
 export interface BaseReportData {
   name: string;

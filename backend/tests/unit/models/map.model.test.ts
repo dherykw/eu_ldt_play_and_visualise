@@ -5,8 +5,8 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Map } from '../../../src/models/map.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -140,10 +140,16 @@ describe('Map Model', () => {
         timestamps: false,
       });
 
-      expect(hasManySpy).toHaveBeenCalledOnce();
+      expect(hasManySpy).toHaveBeenCalledTimes(2);
+      expect(hasManySpy).toHaveBeenCalledWith(mockModels.MapDatalayer, {
+        foreignKey: 'map_id',
+        sourceKey: 'id',
+        as: 'MapDatalayers',
+      });
       expect(hasManySpy).toHaveBeenCalledWith(mockModels.Report, {
         foreignKey: 'map_id',
         sourceKey: 'id',
+        as: 'Reports',
       });
     });
   });

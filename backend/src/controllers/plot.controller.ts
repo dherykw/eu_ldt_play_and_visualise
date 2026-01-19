@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import { DataLayer } from '@models/dataLayer.model.js';
 import {
   createPlotService,
   deletePlotService,
@@ -253,6 +254,8 @@ export const deletePlot = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  const transaction = await DataLayer.sequelize!.transaction();
+
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
@@ -266,10 +269,13 @@ export const deletePlot = async (
       req.cookies.access_token
     );
 
-    await deletePlotService(dataLayerId, plotId, userInfo.sub);
+    await deletePlotService(dataLayerId, plotId, userInfo.sub, transaction);
+
+    await transaction.commit();
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    await transaction.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 

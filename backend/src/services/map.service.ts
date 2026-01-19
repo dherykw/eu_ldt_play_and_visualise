@@ -10,14 +10,15 @@ import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
+import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
 import { col, fn, Op, where } from 'sequelize';
-import { Municipality } from '@models/municipality.model.js';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { FilterParams } from '../types/filter.type.js';
 import {
   MapBody,
   MapLayersPlots,
@@ -30,10 +31,9 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
-import { FilterParams } from '../types/filter.type.js';
-import { generateMapImage } from '../utils/generateMapImage.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -617,33 +617,62 @@ export async function updateMapService(
   }
 }
 
-export async function deleteMapService(mapId: string, userId: string) {
+export async function deleteMapService(mapId: string, userId: string, t: any) {
   if (!mapId) {
     throw new Error('mapId is required');
   }
 
-  const t = await Map.sequelize?.transaction();
-  try {
-    const map = await Map.findByPk(mapId, {});
+  const map = await Map.findByPk(mapId, {});
 
-    if (!map) {
-      throw new Error('map not found');
-    }
-
-    await map.destroy({ transaction: t });
-
-    const assetsData = await deleteAssetHandler(mapId, userId);
-
-    await updateAssetWithLineage(
-      assetsData.assetId,
-      assetsData.assetChange,
-      assetsData.assetLineage,
-      t
-    );
-    await t?.commit();
-    return true;
-  } catch (error) {
-    await t?.rollback();
-    throw error;
+  if (!map) {
+    throw new Error('map not found');
   }
+
+  await map.destroy({ transaction: t });
+
+  const assetsData = await deleteAssetHandler(mapId, userId);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    t
+  );
+  return true;
+}
+
+export async function dissasociateMapPlotService(
+  mapId: string,
+  t: any,
+  plotId?: string
+) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const where: any = { map_id: mapId };
+
+  if (plotId) {
+    where.plot_id = plotId;
+  }
+
+  await MapPlot.destroy({ where, transaction: t });
+}
+
+export async function dissasociateMapDataLayerService(
+  mapId: string,
+  t: any,
+  dataLayerId?: string
+) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const where: any = { map_id: mapId };
+
+  if (dataLayerId) {
+    where.datalayer_id = dataLayerId;
+  }
+
+  await MapDatalayer.destroy({ where, transaction: t });
 }

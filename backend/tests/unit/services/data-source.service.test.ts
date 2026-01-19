@@ -19,6 +19,7 @@ import {
 } from '../../../src/services/asset.service';
 import {
   buildSecurityConfigData,
+  checkDataSourceDependenciesService,
   createDataSourceService,
   deleteDataSourceService,
   getDataSourceByIdService,
@@ -26,6 +27,10 @@ import {
   listDataSourcesService,
   updateDataSourceService,
 } from '../../../src/services/data-source.service';
+import {
+  analyzeDataSourcesDependencies,
+  cascadeDeleteDataSource,
+} from '../../../src/services/deleteDependencies/deleteDataSource.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { Roles } from '../../../src/types/roles.enum';
@@ -110,6 +115,14 @@ vi.mock('../../../src/utils/datasources.mapper', () => ({
   toDataSourceResponse: vi.fn(),
   toDataSourceTechnicianResponse: vi.fn(),
 }));
+
+vi.mock(
+  '../../../src/services/deleteDependencies/deleteDataSource.service',
+  () => ({
+    analyzeDataSourcesDependencies: vi.fn(),
+    cascadeDeleteDataSource: vi.fn(),
+  })
+);
 
 describe('data-source.service', () => {
   let mockTransaction: {
@@ -533,80 +546,6 @@ describe('data-source.service', () => {
     });
   });
 
-  describe('deleteDataSourceService', () => {
-    it('should throw error if dataSourceId is not provided', async () => {
-      await expect(deleteDataSourceService('', 'token123')).rejects.toThrow(
-        'dataSourceId is required'
-      );
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should throw error if data source not found', async () => {
-      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
-
-      await expect(
-        deleteDataSourceService('ds-123', 'token123')
-      ).rejects.toThrow('dataSource not found');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should return hasAssociations true if data source has data layers', async () => {
-      const mockDataSource = {
-        DataLayers: [{ id: 'layer-1' }],
-      };
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
-
-      const result = await deleteDataSourceService('ds-123', 'token123');
-
-      expect(result).toEqual({ hasAssociations: true });
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
-
-    it('should delete data source successfully when no associations', async () => {
-      const mockDataSource = {
-        DataLayers: [],
-        destroy: vi.fn(),
-      };
-      const mockUserInfo = { sub: 'user-123' };
-      const mockAssetsData = {
-        assetId: 'asset-123',
-        assetChange: { action: ActionType.DELETE },
-        assetLineage: [],
-      };
-
-      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
-      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1);
-      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1);
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: mockUserInfo,
-      } as any);
-      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
-      vi.mocked(updateAssetWithLineage).mockResolvedValue();
-
-      const result = await deleteDataSourceService('ds-123', 'token123');
-
-      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: 'ds-123' },
-        transaction: mockTransaction,
-      });
-      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
-        where: { datasource_id: 'ds-123' },
-        transaction: mockTransaction,
-      });
-      expect(mockDataSource.destroy).toHaveBeenCalledWith({
-        transaction: mockTransaction,
-      });
-      expect(updateAssetWithLineage).toHaveBeenCalledWith(
-        'asset-123',
-        { action: ActionType.DELETE },
-        [],
-        mockTransaction
-      );
-      expect(mockTransaction.commit).toHaveBeenCalled();
-      expect(result).toEqual({ deleted: true });
-    });
-  });
-
   describe('updateDataSourceService', () => {
     const mockBody = {
       name: 'Updated DataSource',
@@ -820,6 +759,227 @@ describe('data-source.service', () => {
       expect(SecurityConfigModel.update).toHaveBeenCalled();
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockUpdatedDataSource);
+    });
+  });
+
+  describe('deleteDataSourceService', () => {
+    it('should throw error if dataSourceId is not provided', async () => {
+      await expect(
+        deleteDataSourceService('', 'token123', 'user-123', mockTransaction)
+      ).rejects.toThrow('dataSourceId is required');
+    });
+
+    it('should throw error if data source not found', async () => {
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      await expect(
+        deleteDataSourceService(
+          'ds-123',
+          'token123',
+          'user-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('dataSource not found');
+    });
+
+    it('should delete data source with dependencies', async () => {
+      const mockDataSource = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        destroy: vi.fn(),
+      };
+      const mockDependencies = {
+        DataSource: {
+          id: 'ds-123',
+          name: 'Test DataSource',
+          DataLayers: [
+            {
+              id: 'layer-1',
+              name: 'Layer 1',
+            },
+          ],
+        },
+      };
+      const mockUserInfo = { sub: 'user-123' };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { action: ActionType.DELETE },
+        assetLineage: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+      vi.mocked(cascadeDeleteDataSource).mockResolvedValue();
+      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: mockUserInfo,
+      } as any);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue();
+
+      const result = await deleteDataSourceService(
+        'ds-123',
+        'token123',
+        'user-123',
+        mockTransaction
+      );
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith('ds-123', {
+        transaction: mockTransaction,
+      });
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith('ds-123');
+      expect(cascadeDeleteDataSource).toHaveBeenCalledWith(
+        mockDependencies,
+        'user-123',
+        mockTransaction
+      );
+      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(mockDataSource.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        'asset-123',
+        { action: ActionType.DELETE },
+        [],
+        mockTransaction
+      );
+      expect(result).toEqual({ deleted: true });
+    });
+
+    it('should delete data source without dependencies', async () => {
+      const mockDataSource = {
+        id: 'ds-123',
+        name: 'Test DataSource',
+        destroy: vi.fn(),
+      };
+      const mockUserInfo = { sub: 'user-123' };
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { action: ActionType.DELETE },
+        assetLineage: [],
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(null);
+      vi.mocked(SourceConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(SecurityConfigModel.destroy).mockResolvedValue(1 as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: mockUserInfo,
+      } as any);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue();
+
+      const result = await deleteDataSourceService(
+        'ds-123',
+        'token123',
+        'user-123',
+        mockTransaction
+      );
+
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith('ds-123');
+      expect(cascadeDeleteDataSource).not.toHaveBeenCalled();
+      expect(SourceConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(SecurityConfigModel.destroy).toHaveBeenCalledWith({
+        where: { datasource_id: 'ds-123' },
+        transaction: mockTransaction,
+      });
+      expect(mockDataSource.destroy).toHaveBeenCalledWith({
+        transaction: mockTransaction,
+      });
+      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(updateAssetWithLineage).toHaveBeenCalledWith(
+        'asset-123',
+        { action: ActionType.DELETE },
+        [],
+        mockTransaction
+      );
+      expect(result).toEqual({ deleted: true });
+    });
+  });
+
+  describe('checkDataSourceDependenciesService', () => {
+    it('should throw error when dataSourceId is not provided', async () => {
+      await expect(checkDataSourceDependenciesService('')).rejects.toThrow(
+        'dataSourceId is required'
+      );
+    });
+
+    it('should throw error when data source is not found', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(null);
+
+      await expect(
+        checkDataSourceDependenciesService(dataSourceId)
+      ).rejects.toThrow('Data source not found');
+    });
+
+    it('should return dependencies when data source has dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+      const mockDependencies = {
+        DataSource: {
+          DataLayers: [
+            {
+              id: 'layer-1',
+              name: 'Layer 1',
+              type: 'Feature Layer',
+            },
+            {
+              id: 'layer-2',
+              name: 'Layer 2',
+              type: 'Raster Layer',
+            },
+          ],
+        },
+      };
+
+      const mockDataSource = {
+        id: dataSourceId,
+        name: 'Test DataSource',
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      const result = await checkDataSourceDependenciesService(dataSourceId);
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId);
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith(dataSourceId);
+      expect(result).toEqual(mockDependencies);
+    });
+
+    it('should return null when data source has no dependencies', async () => {
+      const dataSourceId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const mockDataSource = {
+        id: dataSourceId,
+        name: 'Test DataSource',
+      };
+
+      vi.mocked(DataSource.findByPk).mockResolvedValue(mockDataSource as any);
+      vi.mocked(analyzeDataSourcesDependencies).mockResolvedValue(null);
+
+      const result = await checkDataSourceDependenciesService(dataSourceId);
+
+      expect(DataSource.findByPk).toHaveBeenCalledWith(dataSourceId);
+      expect(analyzeDataSourcesDependencies).toHaveBeenCalledWith(dataSourceId);
+      expect(result).toBeNull();
     });
   });
 });

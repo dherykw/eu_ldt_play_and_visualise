@@ -229,10 +229,9 @@ export async function updatePlotService(
 export async function deletePlotService(
   dataLayerId: string,
   plotId: string,
-  userId: string
+  userId: string,
+  transaction: any
 ) {
-  const transaction = await DataLayer.sequelize!.transaction();
-
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -240,32 +239,26 @@ export async function deletePlotService(
     throw new Error('plotId is required');
   }
 
-  try {
-    const dataLayer = await DataLayer.findByPk(dataLayerId);
-    if (!dataLayer) {
-      throw new Error('DataLayer not found');
-    }
-
-    const plot = await Plot.findByPk(plotId, { transaction });
-    if (!plot) {
-      throw new Error('Plot not found');
-    }
-
-    await plot.destroy({ transaction });
-
-    const assetsData = await deleteAssetHandler(plotId, userId);
-
-    await updateAssetWithLineage(
-      assetsData.assetId,
-      assetsData.assetChange,
-      assetsData.assetLineage,
-      transaction
-    );
-
-    await transaction.commit();
-    return true;
-  } catch (err) {
-    await transaction.rollback();
-    throw err;
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
   }
+
+  const plot = await Plot.findByPk(plotId, { transaction });
+  if (!plot) {
+    throw new Error('Plot not found');
+  }
+
+  await plot.destroy({ transaction });
+
+  const assetsData = await deleteAssetHandler(plotId, userId);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    transaction
+  );
+
+  return true;
 }

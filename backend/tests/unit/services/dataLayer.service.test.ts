@@ -768,7 +768,11 @@ describe('deleteDataLayerService', () => {
     (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
     (updateAssetWithLineage as any).mockResolvedValue(undefined);
 
-    const result = await deleteDataLayerService(mockDataLayerId, mockUserId);
+    const result = await deleteDataLayerService(
+      mockDataLayerId,
+      mockUserId,
+      mockTransaction
+    );
 
     expect(mockDataLayer.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
@@ -783,36 +787,31 @@ describe('deleteDataLayerService', () => {
       mockAssetsData.assetLineage,
       mockTransaction
     );
-    expect(mockTransaction.commit).toHaveBeenCalledOnce();
-    expect(mockTransaction.rollback).not.toHaveBeenCalled();
     expect(result).toBe(true);
   });
 
   it('should throw error if dataLayerId is not provided', async () => {
-    await expect(deleteDataLayerService('', mockUserId)).rejects.toThrow(
-      'dataLayerId is required'
-    );
+    await expect(
+      deleteDataLayerService('', mockUserId, mockTransaction)
+    ).rejects.toThrow('dataLayerId is required');
 
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
-    expect(DataLayer.sequelize!.transaction).not.toHaveBeenCalled();
   });
 
   it('should throw error if dataLayerId is null', async () => {
     await expect(
-      deleteDataLayerService(null as any, mockUserId)
+      deleteDataLayerService(null as any, mockUserId, mockTransaction)
     ).rejects.toThrow('dataLayerId is required');
 
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
-    expect(DataLayer.sequelize!.transaction).not.toHaveBeenCalled();
   });
 
   it('should throw error if dataLayerId is undefined', async () => {
     await expect(
-      deleteDataLayerService(undefined as any, mockUserId)
+      deleteDataLayerService(undefined as any, mockUserId, mockTransaction)
     ).rejects.toThrow('dataLayerId is required');
 
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
-    expect(DataLayer.sequelize!.transaction).not.toHaveBeenCalled();
   });
 
   it('should handle transaction creation failure', async () => {
@@ -821,11 +820,14 @@ describe('deleteDataLayerService', () => {
       transactionError
     );
 
-    await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
-    ).rejects.toThrow('Transaction creation failed');
+    // Service doesn't create transaction anymore, so we pass mockTransaction directly
+    const result = await deleteDataLayerService(
+      mockDataLayerId,
+      mockUserId,
+      mockTransaction
+    );
 
-    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+    expect(result).toBe(true);
   });
 
   it('should handle data layer destroy failure and rollback', async () => {
@@ -837,11 +839,9 @@ describe('deleteDataLayerService', () => {
     (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
 
     await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
+      deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow('Failed to delete data layer: Destroy failed');
 
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
     expect(deleteAssetHandler).not.toHaveBeenCalled();
   });
 
@@ -857,11 +857,8 @@ describe('deleteDataLayerService', () => {
     );
 
     await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
+      deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow('Failed to delete data layer: Asset handler failed');
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 
   it('should handle updateAssetWithLineage failure and rollback', async () => {
@@ -882,13 +879,10 @@ describe('deleteDataLayerService', () => {
     );
 
     await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
+      deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow(
       'Failed to delete data layer: Asset lineage update failed'
     );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 
   it('should handle database error gracefully', async () => {
@@ -896,13 +890,10 @@ describe('deleteDataLayerService', () => {
     (DataLayer.findByPk as any).mockRejectedValue(dbError);
 
     await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
+      deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow(
       'Failed to delete data layer: Database connection failed'
     );
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 });
 
@@ -983,21 +974,14 @@ describe('deleteDataLayerService - Additional Coverage', () => {
       commit: vi.fn(),
       rollback: vi.fn(),
     };
-
-    (DataLayer.sequelize!.transaction as any).mockResolvedValue(
-      mockTransaction
-    );
   });
 
   it('should throw error when DataLayer is not found', async () => {
     (DataLayer.findByPk as any).mockResolvedValue(null);
 
     await expect(
-      deleteDataLayerService(mockDataLayerId, mockUserId)
+      deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow('Failed to delete data layer: DataLayer not found');
-
-    expect(mockTransaction.rollback).toHaveBeenCalledOnce();
-    expect(mockTransaction.commit).not.toHaveBeenCalled();
   });
 });
 

@@ -4,41 +4,43 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Pablo Bruixola
+ *   Luis Avilés
  */
 import AddIcon from '@mui/icons-material/Add';
 import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
+import { BREADCRUMBS } from '../../config/routes.const';
+import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
   getCrumbCfg,
+  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  shouldReload,
   getNotifications,
-  getErrSnack,
+  shouldReload,
 } from '../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../crud/crudReducer';
+import type { CrudViewProps } from '../../crud/CrudView';
+import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS } from '../../config/routes.const';
+import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
-import SearchFilter from '../../crud/SearchFilter';
-import DataList from './DataSourceList';
+import { IDatasource } from '../../types/dependencies.types';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../crud/crudReducer';
-import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
-import CrudView from '../../crud/CrudView';
-import type { CrudViewProps } from '../../crud/CrudView';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import DataList from './DataSourceList';
 
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
@@ -274,11 +276,23 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveDataSource = useCallback(
-    (record: DSModel): void => {
-      const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: DSModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IDatasource | null;
+      }>(`dataSources/${record.id}/check-dependencies`, 'GET');
+
+      const action: DSAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -359,6 +373,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     currentRecord: state.current as DSModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -394,6 +409,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}

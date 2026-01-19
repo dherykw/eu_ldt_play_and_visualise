@@ -32,9 +32,9 @@ import {
   DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 export const createDataLayer = async (
   req: FastifyRequest<{ Body: DataLayerBody }>,
@@ -209,6 +209,8 @@ export const deleteDataLayer = async (
 ): Promise<void> => {
   const { dataLayerId } = req.params;
 
+  const transaction = await DataLayer.sequelize?.transaction();
+
   if (!dataLayerId) {
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -219,7 +221,11 @@ export const deleteDataLayer = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const result = await deleteDataLayerService(dataLayerId, userInfo.sub);
+    const result = await deleteDataLayerService(
+      dataLayerId,
+      userInfo.sub,
+      transaction
+    );
 
     if (!result) {
       return res
@@ -227,8 +233,11 @@ export const deleteDataLayer = async (
         .send({ error: 'Data layer not found' });
     }
 
+    await transaction?.commit();
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    await transaction?.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 

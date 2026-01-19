@@ -4,49 +4,50 @@
  * Authors:
  *   Pablo Bruixola
  *   Fernando Navarro Páez
+ *   Luis Aviles
  */
-import { Report } from '@models/report.model.js';
-import { Map } from '@models/map.model.js';
 import { Instance } from '@models/instance.model.js';
-import { col, fn, Op, where } from 'sequelize';
+import { Map } from '@models/map.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
+import { Report } from '@models/report.model.js';
+import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { FilterParams } from '../types/filter.type.js';
 import {
-  createAssetHandler,
-  updateAssetHandler,
-  deleteAssetHandler,
-} from '../utils/assetHelper.js';
-import { insertAsset, updateAssetWithLineage } from './asset.service.js';
-import {
-  ReportResponseData,
   ReportBody,
   ReportCreationData,
+  ReportResponseData,
   ReportWithMapResponse,
 } from '../types/report.types.js';
+import { Roles } from '../types/roles.enum.js';
+import {
+  createAssetHandler,
+  deleteAssetHandler,
+  updateAssetHandler,
+} from '../utils/assetHelper.js';
+import { buildQuery } from '../utils/buildQueryFilter.js';
+import { MapResponse } from '../utils/maps.mapper.js';
+import { ReportImageInput } from '../utils/PdfBuilder.js';
 import {
   toReportResponse,
   toReportWithMapResponse,
 } from '../utils/report.mapper.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
-import { FilterParams } from '../types/filter.type.js';
-import { Roles } from '../types/roles.enum.js';
 import {
   calculateNextRun,
   generatePdf,
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
+import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
-import { MapResponse } from '../utils/maps.mapper.js';
 import { exportMapAsImage } from './mapExport.service.js';
-import { ReportImageInput } from '../utils/PdfBuilder.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -211,7 +212,7 @@ export async function getAllReportsData(
     where: {
       map_id: mapId,
     },
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
   });
 
   return { reports, map };
@@ -224,7 +225,7 @@ export async function getAllReportsDataWithFilter(
 
   const reports = await Report.findAll({
     where: filter,
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
   });
 
   return reports;
@@ -475,7 +476,7 @@ export async function listReportsService(
 
   const reports = await Report.findAll({
     where: combinedFilter,
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
   });
 
   const reportIds = reports.map((report) => report.dataValues.id);
@@ -510,7 +511,7 @@ export async function getReportsService(
     where: {
       [Op.and]: [{ map_id: mapId }, permissionFilter],
     },
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
   });
 
   const reportsResponse: ReportResponseData[] = filteredReports.map((report) =>
@@ -552,7 +553,8 @@ export async function updateReportService(
   mapId: string,
   reportId: string,
   body: ReportBody,
-  userId: string
+  userId: string,
+  disableNextRun?: boolean
 ): Promise<Report> {
   const transaction = await Report.sequelize!.transaction();
 
@@ -573,6 +575,10 @@ export async function updateReportService(
 
     await validateLayersAndPlots(mapId, body);
 
+    const nextRunValue = disableNextRun
+      ? null
+      : calculateNextRun(body.frecuency, new Date(), null);
+
     const updateData = {
       name: body.name,
       description: body.description,
@@ -580,7 +586,7 @@ export async function updateReportService(
       layers: body.layers,
       plots: body.plots || [],
       frecuency: body.frecuency,
-      next_run: calculateNextRun(body.frecuency, new Date(), null),
+      next_run: nextRunValue,
     };
 
     await existingReport.update(updateData, { transaction });
@@ -604,7 +610,8 @@ export async function updateReportService(
 export async function deleteReportService(
   mapId: string,
   reportId: string,
-  userId: string
+  userId: string,
+  transaction: any
 ): Promise<boolean> {
   if (!mapId) {
     throw new Error('Map ID is required');
@@ -617,8 +624,6 @@ export async function deleteReportService(
   if (!userId) {
     throw new Error('Owner ID is required');
   }
-
-  const transaction = await Report.sequelize!.transaction();
 
   try {
     const map = await Map.findByPk(mapId);
@@ -641,10 +646,8 @@ export async function deleteReportService(
       transaction
     );
 
-    await transaction.commit();
     return true;
   } catch (error) {
-    await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
 }

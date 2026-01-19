@@ -19,6 +19,7 @@ import {
   listPlots,
   updatePlot,
 } from '../../../src/controllers/plot.controller';
+import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
@@ -47,6 +48,13 @@ vi.mock('../../../src/providers/provider-resolver');
 vi.mock('../../../src/utils/sanitizeResponse');
 vi.mock('../../../src/models/plot.model', () => ({
   Plot: {
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
+vi.mock('../../../src/models/dataLayer.model', () => ({
+  DataLayer: {
     sequelize: {
       transaction: vi.fn(),
     },
@@ -925,8 +933,13 @@ describe('deletePlot controller', () => {
   let res: FastifyReply;
   let sendMock: ReturnType<typeof vi.fn>;
   let statusMock: ReturnType<typeof vi.fn>;
+  let mockTransaction: any;
 
   beforeEach(() => {
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
     sendMock = vi.fn();
     statusMock = vi.fn().mockReturnValue({ send: sendMock });
     req = {
@@ -940,6 +953,10 @@ describe('deletePlot controller', () => {
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
+
+    (DataLayer.sequelize as any) = {
+      transaction: vi.fn().mockResolvedValue(mockTransaction),
+    };
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
@@ -984,7 +1001,8 @@ describe('deletePlot controller', () => {
     expect(deletePlotService).toHaveBeenCalledWith(
       'data-layer-123',
       'plot-id-456',
-      'user-123'
+      'user-123',
+      mockTransaction
     );
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT

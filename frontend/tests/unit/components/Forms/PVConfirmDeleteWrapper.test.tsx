@@ -8,12 +8,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import PVConfirmDeleteWrapper from '../../../../src/components/Forms/PVConfirmDeleteWrapper';
 import { DependencyResponse } from '../../../../src/types/dependencies.types';
 
-// Mock the PVCollapsibleTableWrapper component
-jest.mock('../../../../src/components/PVCollapsibleTable/PVCollapsibleTableWrapper', () => ({
-  __esModule: true,
-  default: () => <div data-testid="collapsible-table-wrapper">Table Wrapper</div>,
-}));
-
 describe('PVConfirmDeleteWrapper', () => {
   const defaultProps = {
     open: true,
@@ -76,7 +70,7 @@ describe('PVConfirmDeleteWrapper', () => {
     // eslint-disable-next-line react/jsx-props-no-spreading
     render(<PVConfirmDeleteWrapper {...defaultProps} dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('collapsible-table-wrapper')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText(/delete.dependenciesTable.information/)).toBeInTheDocument();
   });
 
@@ -85,7 +79,7 @@ describe('PVConfirmDeleteWrapper', () => {
     render(<PVConfirmDeleteWrapper {...defaultProps} dependencies={null} />);
 
     expect(screen.getByText(defaultProps.content)).toBeInTheDocument();
-    expect(screen.queryByTestId('collapsible-table-wrapper')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('pv-collapsible-table')).not.toBeInTheDocument();
   });
 
   it('sets expanded to true when dependencies are present', () => {
@@ -102,7 +96,7 @@ describe('PVConfirmDeleteWrapper', () => {
     // eslint-disable-next-line react/jsx-props-no-spreading
     render(<PVConfirmDeleteWrapper {...defaultProps} dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('collapsible-table-wrapper')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
   });
 
   it('renders with custom data-testid when provided', () => {

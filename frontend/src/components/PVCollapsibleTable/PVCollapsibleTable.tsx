@@ -131,6 +131,14 @@ export const PVCollapsibleTable = ({ data }: PVCollapsibleTableProps) => {
     ...theme.typography.bodyMediumBold,
   };
 
+  const headerColumns = [
+    { key: 'name', width: '29%', label: 'delete.dependenciesTable.headers.name' },
+    { key: 'type', width: '13%', label: 'delete.dependenciesTable.headers.type' },
+    { key: 'creationDate', width: '15%', label: 'delete.dependenciesTable.headers.creationDate' },
+    { key: 'lastUpdated', width: '15%', label: 'delete.dependenciesTable.headers.lastUpdated' },
+    { key: 'actions', width: '13%', label: 'delete.dependenciesTable.headers.actions' },
+  ];
+
   return (
     <TableContainer
       component={Paper}
@@ -162,21 +170,11 @@ export const PVCollapsibleTable = ({ data }: PVCollapsibleTableProps) => {
       <Table sx={{ tableLayout: 'fixed', width: '100%' }}>
         <TableHead sx={{ position: 'sticky', top: 0, zIndex: 1 }}>
           <TableRow sx={{ backgroundColor: theme.palette.grey[50] }}>
-            <TableCell sx={{ width: '29%', ...tHeadStyles }}>
-              {t('delete.dependenciesTable.headers.name')}
-            </TableCell>
-            <TableCell sx={{ width: '13%', ...tHeadStyles }}>
-              {t('delete.dependenciesTable.headers.type')}
-            </TableCell>
-            <TableCell sx={{ width: '15%', ...tHeadStyles }}>
-              {t('delete.dependenciesTable.headers.creationDate')}
-            </TableCell>
-            <TableCell sx={{ width: '15%', ...tHeadStyles }}>
-              {t('delete.dependenciesTable.headers.lastUpdated')}
-            </TableCell>
-            <TableCell sx={{ width: '13%', ...tHeadStyles }}>
-              {t('delete.dependenciesTable.headers.actions')}
-            </TableCell>
+            {headerColumns.map((column) => (
+              <TableCell key={column.key} sx={{ width: column.width, ...tHeadStyles }}>
+                {t(column.label)}
+              </TableCell>
+            ))}
           </TableRow>
         </TableHead>
         <TableBody sx={{ paddingTop: '8px' }}>

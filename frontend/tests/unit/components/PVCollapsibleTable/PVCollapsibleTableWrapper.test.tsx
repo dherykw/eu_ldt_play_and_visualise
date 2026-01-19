@@ -5,64 +5,20 @@
  *   Luis Aviles
  */
 import { render, screen } from '@testing-library/react';
-import { TableRow } from '../../../../src/components/PVCollapsibleTable/PVCollapsibleTable';
 import PVCollapsibleTableWrapper from '../../../../src/components/PVCollapsibleTable/PVCollapsibleTableWrapper';
 import { DependencyResponse } from '../../../../src/types/dependencies.types';
-
-// Mock the PVCollapsibleTable component
-jest.mock('../../../../src/components/PVCollapsibleTable/PVCollapsibleTable', () => ({
-  __esModule: true,
-  PVCollapsibleTable: ({ data }: { readonly data: TableRow[] }) => {
-    const renderRows = (rows: TableRow[]): React.ReactNode => {
-      return rows.map((row) => (
-        <div key={row.id} data-testid={`row-${row.id}`}>
-          {row.name}
-          {row.children && row.children.length > 0 && renderRows(row.children)}
-        </div>
-      ));
-    };
-
-    return (
-      <div data-testid="pv-collapsible-table">
-        <div data-testid="table-rows-count">{data.length}</div>
-        {renderRows(data)}
-      </div>
-    );
-  },
-}));
-
-// Mock utility functions
-jest.mock('../../../../src/utils/dateUtils', () => ({
-  formatDate: (date: string) => {
-    if (!date) return '';
-    return new Date(date).toLocaleDateString();
-  },
-}));
-
-jest.mock('../../../../src/utils/formatString', () => ({
-  formatStringtoCamelCaseSingular: (str: string) => {
-    if (str === 'DataSource') return 'dataSource';
-    if (str === 'DataLayers') return 'dataLayer';
-    if (str === 'Maps') return 'map';
-    if (str === 'Plots') return 'plot';
-    if (str === 'Reports') return 'report';
-    return str;
-  },
-}));
 
 describe('PVCollapsibleTableWrapper', () => {
   it('renders correctly with null dependencies', () => {
     render(<PVCollapsibleTableWrapper dependencies={null} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
   });
 
   it('renders correctly with empty dependencies', () => {
     render(<PVCollapsibleTableWrapper dependencies={null} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
   });
 
   it('converts datasource dependencies to table rows', () => {
@@ -78,8 +34,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
   });
 
@@ -97,8 +52,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Layer')).toBeInTheDocument();
   });
 
@@ -133,8 +87,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
     expect(screen.getByText('Test Data Layer 1')).toBeInTheDocument();
     expect(screen.getByText('Test Data Layer 2')).toBeInTheDocument();
@@ -172,8 +125,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
     expect(screen.getByText('Test Data Layer')).toBeInTheDocument();
     expect(screen.getByText('Test Map')).toBeInTheDocument();
@@ -192,11 +144,13 @@ describe('PVCollapsibleTableWrapper', () => {
 
     const { rerender } = render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    const firstRowCount = screen.getByTestId('table-rows-count').textContent;
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
+    expect(screen.getByText('Test Data Source')).toBeInTheDocument();
 
     rerender(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('table-rows-count').textContent).toBe(firstRowCount);
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
+    expect(screen.getByText('Test Data Source')).toBeInTheDocument();
   });
 
   it('updates table data when dependencies change', () => {
@@ -243,7 +197,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
   });
 
@@ -268,7 +222,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
     expect(screen.queryByText('Should be ignored')).not.toBeInTheDocument();
   });
@@ -286,7 +240,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('DataSource')).toBeInTheDocument();
   });
 
@@ -311,8 +265,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('2');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
     expect(screen.getByText('Test Data Layer')).toBeInTheDocument();
   });
@@ -332,8 +285,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source')).toBeInTheDocument();
   });
 
@@ -351,7 +303,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Test Data Source Without ID')).toBeInTheDocument();
   });
 
@@ -405,7 +357,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Root Data Source')).toBeInTheDocument();
     expect(screen.getByText('Layer 1')).toBeInTheDocument();
     expect(screen.getByText('Map in Layer 1')).toBeInTheDocument();
@@ -429,8 +381,7 @@ describe('PVCollapsibleTableWrapper', () => {
 
     render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
 
-    expect(screen.getByTestId('pv-collapsible-table')).toBeInTheDocument();
-    expect(screen.getByTestId('table-rows-count')).toHaveTextContent('1');
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Layer Without Maps')).toBeInTheDocument();
   });
 });

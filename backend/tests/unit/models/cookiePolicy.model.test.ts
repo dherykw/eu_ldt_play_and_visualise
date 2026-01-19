@@ -61,23 +61,13 @@ describe('CookiePolicy Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        created_at: {
-          type: DataTypes.DATE,
-          field: 'created_at',
-        },
-        updated_at: {
-          type: DataTypes.DATE,
-          field: 'updated_at',
-        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'cookie_policy',
         timestamps: true,
-        underscored: false,
-        createdAt: 'created_at',
-        updatedAt: 'updated_at',
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

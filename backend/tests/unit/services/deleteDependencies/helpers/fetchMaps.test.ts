@@ -63,6 +63,8 @@ describe('fetchMaps helpers', () => {
         'name',
         'layers',
         'plots',
+        'created_at',
+        'updated_at',
       ]);
     });
 

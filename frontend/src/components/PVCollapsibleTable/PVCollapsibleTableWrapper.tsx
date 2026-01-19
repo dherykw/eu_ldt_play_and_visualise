@@ -25,13 +25,13 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     Reports: [],
   };
 
-  const processItem = (key: string, value: unknown): TableRow | null => {
+  const processItem = (key: string, value: unknown, index?: number): TableRow | null => {
     if (typeof value !== 'object' || value === null) {
       return null;
     }
 
     const item = value as Record<string, unknown>;
-    const id = item.id as string;
+    const id = (item.id as string) || `${key}-${index ?? 0}`;
     const name = (item.name as string) || key;
     const creationDate = formatDate((item.created_at as string) || '');
     const lastUpdated = formatDate((item.updated_at as string) || '');
@@ -43,9 +43,9 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     const allowedForThisKey = allowedChildren[key] || [];
     Object.entries(item).forEach(([nestedKey, nestedValue]) => {
       if (allowedForThisKey.includes(nestedKey) && Array.isArray(nestedValue)) {
-        nestedValue.forEach((nestedItem) => {
+        nestedValue.forEach((nestedItem, index) => {
           if (typeof nestedItem === 'object' && nestedItem !== null) {
-            const child = processItem(nestedKey, nestedItem);
+            const child = processItem(nestedKey, nestedItem, index);
             if (child) {
               children.push(child);
             }
@@ -66,9 +66,9 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
   };
 
   if (dependencies) {
-    Object.entries(dependencies).forEach(([key, value]) => {
+    Object.entries(dependencies).forEach(([key, value], index) => {
       if (typeof value === 'object' && value !== null) {
-        const item = processItem(key, value);
+        const item = processItem(key, value, index);
         if (item) {
           items.push(item);
         }

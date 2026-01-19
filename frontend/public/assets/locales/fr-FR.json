@@ -258,7 +258,7 @@
         "mapFonts": "Sélectionner le type de police",
         "unitMeasurement": "Unité de mesure",
         "propField": "Nom du champ de propriété",
-        "catColors": "Sélectionnez les couleurs de catégorie",
+        "catColors": "{\"catégorie\": \"#couleur\"}",
         "minValue": "Valeur minimale",
         "maxValue": "Valeur maximale",
         "maxColor": "Couleur"

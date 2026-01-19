@@ -90,34 +90,48 @@ const colorStrategies: Record<string, ColorStrategy> = {
   NUM: applyNumericStrategy,
 };
 
-export const getDefaultLayerColor = (color: string | FeatureColor): string => {
-  let layerColor: string;
-  try {
-    const colorString = typeof color === 'string' ? color : JSON.stringify(color);
-    const jsonColor = JSON.parse(colorString) as FeatureColor;
-    layerColor = jsonColor.default ?? '#000000';
-  } catch {
-    layerColor = typeof color === 'string' ? color : '#000000';
+const parseToFeatureColor = (value: unknown): FeatureColor => {
+  if (typeof value === 'object' && value !== null && 'type' in value) {
+    return value as FeatureColor;
   }
-  return layerColor;
+
+  const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+  try {
+    return JSON.parse(stringValue) as FeatureColor;
+  } catch {
+    return { default: stringValue, type: 'FIX' };
+  }
+};
+
+export const parseColorConfig = (value: unknown): FeatureColor => {
+  const config = parseToFeatureColor(value);
+  return {
+    type: config.type ?? 'FIX',
+    default: config.default ?? '#000000ff',
+    propField: config.propField,
+    catColors: config.catColors,
+    minValue: config.minValue,
+    maxValue: config.maxValue,
+    maxColor: config.maxColor,
+  };
+};
+
+export const getDefaultLayerColor = (color: string | FeatureColor): string => {
+  try {
+    const parsed = parseToFeatureColor(color);
+    return parsed.default ?? '#000000';
+  } catch {
+    return typeof color === 'string' ? color : '#000000';
+  }
 };
 
 export const getFeatureColor = (
   color: string | FeatureColor,
   properties: Record<string, unknown>,
 ): string => {
-  let config: FeatureColor;
-
-  try {
-    const colorString = typeof color === 'string' ? color : JSON.stringify(color);
-    config = JSON.parse(colorString) as FeatureColor;
-  } catch {
-    return stripAlphaChannel(typeof color === 'string' ? color : JSON.stringify(color));
-  }
-
+  const config = parseColorConfig(color);
   const strategy = colorStrategies[config.type];
   const strategyColor = strategy?.(config, properties);
-
   const currentColor = strategyColor ?? config.default ?? color;
   return stripAlphaChannel(currentColor);
 };

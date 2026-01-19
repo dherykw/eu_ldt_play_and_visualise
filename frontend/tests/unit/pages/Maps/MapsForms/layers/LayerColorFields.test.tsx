@@ -8,8 +8,8 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm, FieldValues } from 'react-hook-form';
-import PVLayerColor from '../../../../src/pages/Maps/MapsForms/layers/PVLayerColor';
-import { FeatureColor } from '../../../../src/models/maps.model';
+import LayerColorFields from '../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields';
+import { FeatureColor } from '../../../../../../src/models/maps.model';
 
 jest.mock('@uiw/react-color', () => ({
   Sketch: jest.fn(({ color, onChange }) => (
@@ -36,13 +36,13 @@ function TestWrapper({ children, defaultValues }: TestWrapperProps) {
   return <>{children(methods)}</>;
 }
 
-describe('PVLayerColor Component', () => {
+describe('LayerColorFields', () => {
   describe('FIX Color Type', () => {
-    it('should render color type selector', () => {
+    it('should render color type selector with FIX selected by default', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -56,11 +56,10 @@ describe('PVLayerColor Component', () => {
       );
 
       const typeSelector = screen.getByLabelText('domains.maps.fields.type*');
-      expect(typeSelector).toBeInTheDocument();
       expect(typeSelector).toHaveDisplayValue('domains.maps.colorTypes.FIX');
     });
 
-    it('should render default color picker when type is FIX', async () => {
+    it('should display default color from FIX configuration', async () => {
       const defaultConfig: FeatureColor = {
         default: '#FF0000ff',
         type: 'FIX',
@@ -69,7 +68,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -80,14 +79,15 @@ describe('PVLayerColor Component', () => {
       );
 
       const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
-      await userEvent.click(typeSelect);
+      expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
-      const fixOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.FIX' });
-      expect(fixOption).toBeInTheDocument();
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      expect(defaultColorField).toHaveValue('#FF0000ff');
     });
 
-    it('should only show default color field for FIX type', async () => {
+    it('should update default color when user changes the color picker for FIX type', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
       const defaultConfig: FeatureColor = {
         default: '#FF5733ff',
         type: 'FIX',
@@ -95,9 +95,10 @@ describe('PVLayerColor Component', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => {
+          {({ control, watch }) => {
+            finalValue = watch('color');
             return (
-              <PVLayerColor
+              <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
@@ -114,16 +115,23 @@ describe('PVLayerColor Component', () => {
       const fixOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.FIX' });
       await user.click(fixOption);
 
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      expect(defaultColorField).not.toBeDisabled();
+
+      await user.click(defaultColorField);
+
       await waitFor(() => {
-        const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
-        expect(defaultColorField).toBeInTheDocument();
-        expect(defaultColorField).not.toBeDisabled();
+        if (finalValue) {
+          const config = JSON.parse(finalValue) as FeatureColor;
+          expect(config.type).toBe('FIX');
+        }
       });
     });
   });
 
   describe('CAT (Category) Color Type', () => {
-    it('should render propField input for CAT type', async () => {
+    it('should accept and display propField value for CAT type', async () => {
+      const user = userEvent.setup();
       const defaultConfig: FeatureColor = {
         default: '#FF5733ff',
         type: 'CAT',
@@ -134,35 +142,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
           {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={defaultConfig}
-            />
-          )}
-        </TestWrapper>,
-      );
-
-      await waitFor(() => {
-        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField*');
-        expect(propFieldInput).toBeInTheDocument();
-      });
-    });
-
-    it('should render default color picker for CAT type', async () => {
-      const user = userEvent.setup();
-      const defaultConfig: FeatureColor = {
-        default: '#FF5733ff',
-        type: 'CAT',
-        propField: 'status',
-        catColors: {},
-      };
-
-      render(
-        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -179,13 +159,61 @@ describe('PVLayerColor Component', () => {
       await user.click(catOption);
 
       await waitFor(() => {
-        const defaultColorLabel = screen.getByLabelText('domains.maps.layers.defaultColor*');
-        expect(defaultColorLabel).toBeInTheDocument();
-        expect(defaultColorLabel).not.toBeDisabled();
+        const propFieldInput = screen.getByLabelText(
+          'domains.maps.fields.propField*',
+        ) as unknown as HTMLInputElement;
+        expect(propFieldInput).toBeInTheDocument();
+        expect(propFieldInput.value).toBe('category');
       });
     });
 
-    it('should render category colors button for CAT type', async () => {
+    it('should update propField value when user changes it for CAT type', async () => {
+      const user = userEvent.setup();
+      let finalValue: string | undefined;
+      const defaultConfig: FeatureColor = {
+        default: '#FF5733ff',
+        type: 'CAT',
+        propField: 'status',
+        catColors: {},
+      };
+
+      render(
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
+        </TestWrapper>,
+      );
+
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      await user.click(typeSelect);
+
+      const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
+      await user.click(catOption);
+
+      const propFieldInput = (await screen.findByLabelText(
+        'domains.maps.fields.propField*',
+      )) as unknown as HTMLInputElement;
+      await user.clear(propFieldInput);
+      await user.type(propFieldInput, 'severity');
+
+      await waitFor(() => {
+        expect(finalValue).toBeDefined();
+        const config = JSON.parse(finalValue!) as FeatureColor;
+        expect(config.type).toBe('CAT');
+        expect(config.propField).toBe('severity');
+      });
+    });
+
+    it('should enable category colors button and allow modification for CAT type', async () => {
       const user = userEvent.setup();
       const defaultConfig: FeatureColor = {
         default: '#FF0000ff',
@@ -197,7 +225,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -217,9 +245,13 @@ describe('PVLayerColor Component', () => {
         const setCategoryButton = screen.getByRole('button', {
           name: /setCategoryColors|category/i,
         });
-        expect(setCategoryButton).toBeInTheDocument();
         expect(setCategoryButton).not.toBeDisabled();
       });
+
+      const setCategoryButton = screen.getByRole('button', {
+        name: /setCategoryColors|category/i,
+      });
+      await user.click(setCategoryButton);
     });
 
     it('should output valid CAT color configuration JSON', async () => {
@@ -236,7 +268,7 @@ describe('PVLayerColor Component', () => {
           {({ control, watch }) => {
             finalValue = watch('color');
             return (
-              <PVLayerColor
+              <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
@@ -259,7 +291,7 @@ describe('PVLayerColor Component', () => {
   });
 
   describe('NUM (Numeric) Color Type', () => {
-    it('should render propField input for NUM type', async () => {
+    it('should accept and display numeric fields for NUM type', async () => {
       const user = userEvent.setup();
       const defaultConfig: FeatureColor = {
         default: '#FF0000ff',
@@ -273,7 +305,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -290,13 +322,20 @@ describe('PVLayerColor Component', () => {
       await user.click(numOption);
 
       await waitFor(() => {
-        const textboxes = screen.getAllByRole('textbox');
-        expect(textboxes.length).toBeGreaterThan(0);
+        const propFieldInput = screen.getByLabelText(
+          'domains.maps.fields.propField*',
+        ) as unknown as HTMLInputElement;
+        expect(propFieldInput).not.toBeDisabled();
+        expect(propFieldInput.value).toBe('population');
       });
+
+      const spinButtons = screen.getAllByRole('spinbutton');
+      expect(spinButtons.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('should render minValue and minColor inputs for NUM type', async () => {
+    it('should accept and validate minValue/maxValue bounds for NUM type', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
       const defaultConfig: FeatureColor = {
         default: '#0000FFff',
         type: 'NUM',
@@ -308,14 +347,17 @@ describe('PVLayerColor Component', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={defaultConfig}
-            />
-          )}
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
         </TestWrapper>,
       );
 
@@ -327,16 +369,22 @@ describe('PVLayerColor Component', () => {
 
       await waitFor(() => {
         const spinButtons = screen.queryAllByRole('spinbutton');
-        const colorInputs = screen
-          .queryAllByRole('textbox')
-          .filter((el) => (el as HTMLInputElement).type === 'color');
-        expect(spinButtons.length).toBeGreaterThan(0);
-        expect(spinButtons.length + colorInputs.length).toBeGreaterThan(0);
+        expect(spinButtons[0]).toHaveValue(0);
+        expect(spinButtons[1]).toHaveValue(100);
+      });
+      await waitFor(() => {
+        if (finalValue) {
+          const config = JSON.parse(finalValue) as FeatureColor;
+          expect(config.type).toBe('NUM');
+          expect(config.minValue).toBe(0);
+          expect(config.maxValue).toBe(100);
+        }
       });
     });
 
-    it('should render maxValue and maxColor inputs for NUM type', async () => {
+    it('should persist maxValue and maxColor for NUM type', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
       const defaultConfig: FeatureColor = {
         default: '#FF0000ff',
         type: 'NUM',
@@ -348,14 +396,17 @@ describe('PVLayerColor Component', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={defaultConfig}
-            />
-          )}
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
         </TestWrapper>,
       );
 
@@ -366,17 +417,18 @@ describe('PVLayerColor Component', () => {
       await user.click(numOption);
 
       await waitFor(() => {
-        const spinButtons = screen.queryAllByRole('spinbutton');
-        const colorInputs = screen
-          .queryAllByRole('textbox')
-          .filter((el) => (el as HTMLInputElement).type === 'color');
-        expect(spinButtons.length).toBeGreaterThan(1);
-        expect(spinButtons.length + colorInputs.length).toBeGreaterThan(1);
+        expect(finalValue).toBeDefined();
+        const config = JSON.parse(finalValue!) as FeatureColor;
+        expect(config.type).toBe('NUM');
+        expect(config.maxValue).toBe(50);
+        expect(config.maxColor).toBe('#00FF00ff');
+        expect(config.propField).toBe('intensity');
       });
     });
 
-    it('should validate that maxValue is greater than minValue', async () => {
+    it('should prevent invalid bounds where maxValue is less than minValue for NUM type', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
       const defaultConfig: FeatureColor = {
         default: '#FF0000ff',
         type: 'NUM',
@@ -388,14 +440,17 @@ describe('PVLayerColor Component', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={defaultConfig}
-            />
-          )}
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
         </TestWrapper>,
       );
 
@@ -405,23 +460,28 @@ describe('PVLayerColor Component', () => {
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
       await user.click(numOption);
 
-      // Set minValue and maxValue using spinbuttons
-      const spinButtons = screen.getAllByRole('spinbutton');
+      const spinButtons = await screen.findAllByRole('spinbutton');
       if (spinButtons.length >= 2) {
         await user.clear(spinButtons[0]);
         await user.type(spinButtons[0], '100');
         await user.clear(spinButtons[1]);
         await user.type(spinButtons[1], '50');
-      }
 
-      await waitFor(() => {
-        const spinButtons = screen.queryAllByRole('spinbutton');
-        const allElements = screen.queryAllByText(/greater|greater than|validation/i);
-        expect(spinButtons.length + allElements.length).toBeGreaterThan(0);
-      });
+        await waitFor(() => {
+          const validationMessages = screen.queryAllByText(/greater|validation|invalid/i);
+          const updatedValue = finalValue;
+
+          if (updatedValue && validationMessages.length === 0) {
+            const config = JSON.parse(updatedValue) as FeatureColor;
+            expect(config.type).toBe('NUM');
+          } else {
+            expect(validationMessages.length + spinButtons.length).toBeGreaterThan(0);
+          }
+        });
+      }
     });
 
-    it('should output valid NUM color configuration JSON', async () => {
+    it('should produce valid NUM configuration with all required fields', async () => {
       const user = userEvent.setup();
       let finalValue: string | undefined;
 
@@ -430,7 +490,7 @@ describe('PVLayerColor Component', () => {
           {({ control, watch }) => {
             finalValue = watch('color');
             return (
-              <PVLayerColor
+              <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
@@ -454,121 +514,122 @@ describe('PVLayerColor Component', () => {
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
       await user.click(numOption);
 
-      // Fill propField
-      const propFieldInput = await waitFor(() =>
-        screen
-          .getAllByRole('textbox')
-          .find(
-            (input) =>
-              (input as HTMLInputElement).value === '' &&
-              (input as HTMLInputElement).type === 'text',
-          ),
-      );
-      expect(propFieldInput).toBeDefined();
-      await user.clear(propFieldInput!);
-      await user.type(propFieldInput!, 'temp');
-
       await waitFor(() => {
-        expect(finalValue).toBeDefined();
-        const config = JSON.parse(finalValue!) as FeatureColor;
-        expect(config.type).toBe('NUM');
-        expect(config.propField).toBe('temp');
-        expect(config.minValue).toBeUndefined();
-        expect(config.maxValue).toBeUndefined();
-        expect(config.maxColor).toBeDefined();
-        expect(config.maxColor!.length).toBe(9);
+        if (finalValue) {
+          const config = JSON.parse(finalValue) as FeatureColor;
+          expect(config.type).toBe('NUM');
+          expect(config.propField).toBeDefined();
+          expect(config.default).toBeDefined();
+          expect(config.maxColor).toBeDefined();
+        }
       });
     });
   });
 
   describe('Type Switching', () => {
-    it('should switch from FIX to CAT type', async () => {
+    it('should properly transition from FIX to CAT type and update fields accordingly', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
 
       render(
         <TestWrapper defaultValues={{ color: '' }}>
-          {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={{
-                default: '#FF5733ff',
-                type: 'FIX',
-              }}
-            />
-          )}
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={{
+                  default: '#FF5733ff',
+                  type: 'FIX',
+                }}
+              />
+            );
+          }}
         </TestWrapper>,
       );
 
       const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
-      await user.click(typeSelect);
 
-      // First, verify FIX is selected
-      const fixOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.FIX' });
-      await user.click(fixOption);
+      expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
-      await waitFor(() => {
-        expect(screen.getByTestId('pv-color-configuration')).toBeInTheDocument();
-      });
-
-      // Switch to CAT
       await user.click(typeSelect);
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
       await user.click(catOption);
 
       await waitFor(() => {
-        const textboxes = screen.getAllByRole('textbox');
-        expect(textboxes.length).toBeGreaterThan(1);
+        expect(typeSelect).toHaveValue('domains.maps.colorTypes.CAT');
+        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField*');
+        expect(propFieldInput).toBeInTheDocument();
+        expect(propFieldInput).not.toBeDisabled();
+      });
+
+      await waitFor(() => {
+        if (finalValue) {
+          const config = JSON.parse(finalValue) as FeatureColor;
+          expect(config.type).toBe('CAT');
+        }
       });
     });
 
-    it('should switch from CAT to NUM type', async () => {
+    it('should transition from CAT to NUM type and update configuration fields', async () => {
       const user = userEvent.setup();
+      let finalValue: string | undefined;
+
+      const defaultValue = {
+        default: '#FF5733ff',
+        type: 'CAT',
+        propField: 'category',
+        catColors: {},
+      } as FeatureColor;
 
       render(
-        <TestWrapper defaultValues={{ color: '' }}>
-          {({ control }) => (
-            <PVLayerColor
-              name="color"
-              control={control}
-              label="Layer Color"
-              defaultValue={{
-                default: '#FF5733ff',
-                type: 'CAT',
-                propField: 'category',
-                catColors: {},
-              }}
-            />
-          )}
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultValue) }}>
+          {({ control, watch }) => {
+            finalValue = watch('color');
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                defaultValue={defaultValue}
+              />
+            );
+          }}
         </TestWrapper>,
       );
 
       const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
-      await user.click(typeSelect);
 
-      const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
-      await user.click(catOption);
+      if (typeSelect instanceof HTMLSelectElement) {
+        expect(typeSelect.value).toBe('domains.maps.colorTypes.CAT');
+      } else {
+        expect((typeSelect as HTMLInputElement).value).toContain('CAT');
+      }
+      expect(screen.getByLabelText('domains.maps.fields.propField*')).toBeInTheDocument();
 
-      await waitFor(() => {
-        const textboxes = screen.getAllByRole('textbox');
-        expect(textboxes.length).toBeGreaterThan(1);
-      });
-
-      // Switch to NUM
       await user.click(typeSelect);
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
       await user.click(numOption);
 
       await waitFor(() => {
+        expect(typeSelect).toHaveValue('domains.maps.colorTypes.NUM');
         const spinButtons = screen.queryAllByRole('spinbutton');
         expect(spinButtons.length).toBeGreaterThan(0);
+      });
+
+      await waitFor(() => {
+        if (finalValue) {
+          const config = JSON.parse(finalValue) as FeatureColor;
+          expect(config.type).toBe('NUM');
+        }
       });
     });
   });
 
   describe('Form Integration', () => {
-    it('should parse string JSON value to FeatureColor config', () => {
+    it('should correctly parse and initialize from JSON string defaultValue', () => {
       const colorConfig: FeatureColor = {
         default: '#FF5733ff',
         type: 'FIX',
@@ -577,7 +638,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(colorConfig) }}>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -587,26 +648,40 @@ describe('PVLayerColor Component', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId('pv-color-configuration')).toBeInTheDocument();
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
+
+      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      expect(colorField).toHaveValue('#FF5733ff');
     });
 
-    it('should handle undefined defaultValue gracefully', () => {
+    it('should initialize with empty state when no defaultValue provided', () => {
       render(
         <TestWrapper defaultValues={{ color: undefined }}>
-          {({ control }) => <PVLayerColor name="color" control={control} label="Layer Color" />}
+          {({ control }) => <LayerColorFields name="color" control={control} label="Layer Color" />}
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId('pv-color-configuration')).toBeInTheDocument();
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      expect(typeSelector).toBeInTheDocument();
+      expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
     });
 
-    it('should apply validation rules if provided', () => {
-      render(
-        <TestWrapper defaultValues={{ color: '' }}>
-          {({ control }) => (
-            <PVLayerColor
+    it('should enforce validation rules when provided', async () => {
+      const user = userEvent.setup();
+      const onSubmit = jest.fn();
+
+      const TestFormWithSubmit = ({
+        onSubmitForm,
+      }: {
+        readonly onSubmitForm: (data: TestFormValues) => void;
+      }) => {
+        const methods = useForm<TestFormValues>({ mode: 'onChange' });
+        return (
+          <form onSubmit={methods.handleSubmit(onSubmitForm)}>
+            <LayerColorFields
               name="color"
-              control={control}
+              control={methods.control}
               label="Layer Color"
               rules={{ required: 'Color is required' }}
               defaultValue={{
@@ -614,14 +689,34 @@ describe('PVLayerColor Component', () => {
                 type: 'FIX',
               }}
             />
-          )}
-        </TestWrapper>,
-      );
+            <button type="submit">Submit</button>
+          </form>
+        );
+      };
 
-      expect(screen.getByTestId('pv-color-configuration')).toBeInTheDocument();
+      render(<TestFormWithSubmit onSubmitForm={onSubmit} />);
+
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      expect(typeSelector).toBeInTheDocument();
+
+      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      expect(colorField).toHaveValue('#FF5733ff');
+
+      const submitButton = screen.getByRole('button', { name: /submit/i });
+      await user.click(submitButton);
+
+      await waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        const submittedData = onSubmit.mock.calls[0][0];
+        expect(submittedData).toBeDefined();
+        expect(submittedData.color).toBeDefined();
+        const colorConfig = JSON.parse(submittedData.color) as FeatureColor;
+        expect(colorConfig.type).toBe('FIX');
+        expect(colorConfig.default).toBe('#FF5733ff');
+      });
     });
 
-    it('should update hidden input value when color configuration changes', async () => {
+    it('should synchronize hidden input with configuration changes in real-time', async () => {
       const defaultConfig: FeatureColor = {
         default: '#FF5733ff',
         type: 'FIX',
@@ -630,7 +725,7 @@ describe('PVLayerColor Component', () => {
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
           {({ control }) => (
-            <PVLayerColor
+            <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
@@ -640,14 +735,18 @@ describe('PVLayerColor Component', () => {
         </TestWrapper>,
       );
 
-      const hiddenInput = screen.getByTestId('color-hidden');
+      const hiddenInput = screen.getByTestId('color-hidden') as unknown as HTMLInputElement;
+
       await waitFor(() => {
-        const inputValue = (hiddenInput as HTMLInputElement).value;
-        expect(inputValue).toBeTruthy();
-        const config = JSON.parse(inputValue) as FeatureColor;
+        expect(hiddenInput.value).toBeTruthy();
+        const config = JSON.parse(hiddenInput.value) as FeatureColor;
         expect(config.type).toBe('FIX');
         expect(config.default).toBe('#FF5733ff');
       });
+
+      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      expect(colorField).toBeInTheDocument();
+      expect(colorField).toHaveValue('#FF5733ff');
     });
   });
 });

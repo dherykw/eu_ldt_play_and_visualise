@@ -78,6 +78,8 @@ function PVDialog({
       sx={dialogStyles}
       aria-labelledby="responsive-dialog-title"
       data-testid={dataTestId}
+      disableRestoreFocus
+      keepMounted={false}
     >
       <DialogTitle id="responsive-dialog-title">
         {dialogIcon}

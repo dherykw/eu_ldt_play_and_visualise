@@ -78,7 +78,7 @@ jest.mock('../../../../../../src/components/Forms/PVSwitch', () => ({
   ),
 }));
 
-jest.mock('../../../../../../src/pages/Maps/MapsForms/layers/PVLayerColor', () => ({
+jest.mock('../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields', () => ({
   __esModule: true,
   default: ({ label, name }: { label: string; name: string }) => (
     <div data-testid={`mock-pvlayercolor-${name}`} aria-label={label} />

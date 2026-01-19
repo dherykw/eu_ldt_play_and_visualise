@@ -10,7 +10,7 @@ import { Box } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVLayerColor from './PVLayerColor';
+import LayerColorFields from './LayerColorFields';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
 import PVTextField from '../../../../components/Forms/PVTextField';
@@ -218,7 +218,7 @@ function MapsFormLayer({
         </Box>
       )}
       <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-        <PVLayerColor
+        <LayerColorFields
           name="configuration.color"
           control={control}
           label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}

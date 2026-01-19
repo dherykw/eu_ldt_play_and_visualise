@@ -50,11 +50,21 @@ const mockMapData = {
   layers: [
     {
       id: 'layer-1',
-      configuration: { name: 'Layer 1', color: '#ff0000', key: 'layer-1-key' },
+      configuration: {
+        name: 'Layer 1',
+        color: '#ff0000',
+        key: 'layer-1-key',
+        visibility: 'true',
+      },
     },
     {
       id: 'layer-2',
-      configuration: { name: 'Layer 2', color: '#00ff00', key: 'layer-2-key' },
+      configuration: {
+        name: 'Layer 2',
+        color: '#00ff00',
+        key: 'layer-2-key',
+        visibility: 'true',
+      },
     },
   ],
   plots: [],

@@ -155,7 +155,6 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
   }, [watchedCatColors]);
 
   useEffect(() => {
-    // Saltarse la primera ejecución para evitar bucle en el montaje inicial
     if (isFirstRenderRef.current) {
       isFirstRenderRef.current = false;
       return;

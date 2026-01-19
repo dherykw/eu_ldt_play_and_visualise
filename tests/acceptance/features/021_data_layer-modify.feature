@@ -9,7 +9,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
   Scenario Outline: P&V-LAY01-<Test> - (AA)  The system successfully creates a new base data layer with valid data
     Given I am logged in as technician
     And I navigate to "Data Layers"
-    When I click "New data layer" button
+    When I click "Create" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name   | Data Layer Type | Data Source  | Interval   |

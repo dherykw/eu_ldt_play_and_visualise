@@ -9,7 +9,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   Scenario: P&V-MAP01-FTC01 - (AA) The system successfully creates a new map
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name  | Description | Scope Type | Map Style Information | Municipalities       |
@@ -25,7 +25,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   Scenario Outline: P&V-MAP01-FTC03 - The system displays a validation error when attempting to create a map with missing required fields
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description   | Scope Type   | Map Style Information   | Municipalities   |
@@ -44,7 +44,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   Scenario Outline: P&V-MAP01-FTC04 - The system displays a validation error when attempting to create a map with invalid fields
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description   |
@@ -61,7 +61,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   Scenario: P&V-MAP01-FTC05 - The system does not allow creating a map with an already existing name
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name  | Description | Map Style Information |
@@ -73,7 +73,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
   Scenario: P&V-MAP01-FTC06 - The system display and error when the map hasn’t been saved
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name  | Description | Map Style Information |

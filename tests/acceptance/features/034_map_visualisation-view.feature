@@ -10,7 +10,7 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario Outline: Add maps to visual testing
     Given I am logged in as <user>
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description   | Scope Type  | Map Style Information | Municipalities       |

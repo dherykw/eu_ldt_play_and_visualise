@@ -9,7 +9,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC01 - The system successfully adds an additional layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information | Municipalities       |
@@ -27,7 +27,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario Outline: P&V-MAP01-FTC0X - The system displays an error when attempting to create a new map without layer required fields
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information | Municipalities       |
@@ -49,7 +49,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC02 - The system displays an error when there isn't any layer available
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information | Municipalities       |
@@ -64,7 +64,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP03-FTC03 - The system displays an error when attempting to add an incompatible layer
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name   | Description | Scope Type | Map Style Information | Municipalities       |
@@ -109,7 +109,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP05-FTC01 - Successfully change the layer order
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I click "New map" button
+    And I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information | Municipalities       |
@@ -134,7 +134,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP06-FTC01 - The system successfully changes the visuals
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information | Municipalities       |
@@ -169,7 +169,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP06-FTC02 - The system does not change the visuals when the modification is cancelled
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name         | Description | Scope Type | Map Style Information | Municipalities       |
@@ -207,7 +207,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
   Scenario: P&V-MAP01-FTC01 - Successfully include one or more plots in a map when the user confirms the selection
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description | Scope Type | Map Style Information |

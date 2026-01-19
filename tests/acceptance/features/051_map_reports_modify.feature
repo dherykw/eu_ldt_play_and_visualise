@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TP12611 @TS12624 @mode:serial @technician
+@TP12611 @TS12624 @mode:serial @technician @webGL
 Feature: [P&V-REP02] Modify the configuration of an existing report for a map
 
   Background:
@@ -11,7 +11,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
 
 
   Scenario: Precondition - Create a map for reports - modify
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description | Scope Type | Map Style Information |
@@ -34,7 +34,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
   Scenario Outline: Precondition - Create a report to be modified
     And I open more "Map_report_modify" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name   | Description                  | Scope  |
@@ -68,7 +68,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name         | Description         |
       | <reportName> | <reportDescription> |
@@ -86,7 +86,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name                 | Description    |
       | UCS_Report_API_error | API Error Test |
@@ -103,6 +103,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              | Description |
       | UCS_Report_Cancel | Cancel Test |
@@ -118,6 +119,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              |
       | Duplicated_Report |
@@ -131,7 +133,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     And I click "Reports" menu item
     And I open more "Edit_Report" in table
     And I click "Edit" menu item
-    And I wait for 2 seconds
+    And I wait for name to have value "Edit_Report" in maps
     When I fill general report details:
       | Name              | Description          |
       | UCS_Report_edited | Modified description |

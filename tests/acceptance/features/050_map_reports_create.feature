@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TP12611 @TS12621 @mode:serial @technician
+@TP12611 @TS12621 @mode:serial @technician @webGL
 Feature: [P&V-REP01] Create and configure a new report for a map
 
   Background:
@@ -11,7 +11,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
 
   @precondition
   Scenario: Precondition - Create a map for reports
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name              | Description | Scope Type | Map Style Information |
@@ -34,7 +34,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Scenario: P&V-REP01-FTC01 - The technician creates a new report for a map
     And I open more "Map_report_create" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name        | Description                  | Scope  |
@@ -64,7 +64,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Scenario Outline: P&V-REP01-FTC02 - The system displays a validation error when attempting to create a report with missing required fields
     And I open more "Map_report_create" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name         | Description         |
@@ -92,7 +92,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Scenario: P&V-REP01-FTC03 - The system throws an error when it saves the changes
     And I open more "Map_report_create" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name            | Description                  | Scope  |
@@ -119,7 +119,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Scenario: P&V-REP01-FTC04 - The system does not create a new report when the creation is cancelled
     And I open more "Map_report_create" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name             | Description                  | Scope  |
@@ -145,7 +145,7 @@ Feature: [P&V-REP01] Create and configure a new report for a map
   Scenario: P&V-REP01-FTC05 - The system does not allow creating a report with an already existing name for that map
     And I open more "Map_report_create" in maps
     And I click "Reports" menu item
-    And I click "Create Report" button
+    And I click "Create" button
     Then a form to add a new report is displayed
     When I fill general report details:
       | Name        | Description                  | Scope  |

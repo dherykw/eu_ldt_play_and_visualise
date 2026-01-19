@@ -14,7 +14,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_bar"
     And I open more "AT_Test_bar" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Bar Diagram" in plot type
     Then specific plot configuration options for "Bar Diagram" are displayed
@@ -39,7 +39,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_pie"
     And I open more "AT_Test_pie" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Pie Chart" in plot type
     Then specific plot configuration options for "Pie Chart" are displayed
@@ -61,7 +61,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_his"
     And I open more "AT_Test_his" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Histogram" in plot type
     Then specific plot configuration options for "Histogram" are displayed
@@ -89,7 +89,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_sca"
     And I open more "AT_Test_sca" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Scatter Plot" in plot type
     Then specific plot configuration options for "Scatter Plot" are displayed
@@ -113,7 +113,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_tim"
     And I open more "AT_Test_tim" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Time Series Plot" in plot type
     Then specific plot configuration options for "Time Series Plot" are displayed
@@ -138,7 +138,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_Create"
     And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Bar Diagram" in plot type
     Then specific plot configuration options for "Bar Diagram" are displayed
@@ -172,7 +172,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_Create"
     And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Pie Chart" in plot type
     Then specific plot configuration options for "Pie Chart" are displayed
@@ -195,7 +195,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_Create"
     And I open more "AT_Test_Create" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Bar Diagram" in plot type
     Then specific plot configuration options for "Bar Diagram" are displayed
@@ -213,7 +213,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
     And I filter data with "AT_Test_bar"
     And I open more "AT_Test_bar" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Pie Chart" in plot type
     Then specific plot configuration options for "Pie Chart" are displayed

@@ -21,17 +21,6 @@ const DEFAULT_LINE_WIDTH = 1;
 const DEFAULT_CIRCLE_RADIUS = 5;
 
 export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
-  console.log('[sortLayers] input layers:', layers.length);
-  console.log(
-    '[sortLayers] layer details:',
-    layers.map((l) => ({
-      id: l.id,
-      configKey: l.configuration?.key,
-      beforeKey: l.configuration?.beforeKey,
-      hasConfiguration: !!l.configuration,
-    }))
-  );
-
   const layerMap = new Map<string, MapLayersPlots>();
   const inDegree = new Map<string, number>();
   const dependentsMap = new Map<string, string[]>();
@@ -47,7 +36,6 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
     const { key } = layer.configuration;
     const dependencyKey = layer.configuration.beforeKey;
 
-    // Only create a dependency if the dependency exists in the layerMap
     if (dependencyKey && layerMap.has(dependencyKey)) {
       inDegree.set(key, (inDegree.get(key) ?? 0) + 1);
       dependentsMap.get(dependencyKey)?.push(key);
@@ -57,9 +45,6 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   const queue: MapLayersPlots[] = layers.filter(
     (layer) => inDegree.get(layer.configuration.key) === 0
   );
-
-  console.log('[sortLayers] queue after filter:', queue.length);
-  console.log('[sortLayers] inDegree map:', Array.from(inDegree.entries()));
 
   const sortedLayers: MapLayersPlots[] = [];
   while (queue.length > 0) {
@@ -77,7 +62,6 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
     });
   }
 
-  console.log('[sortLayers] output sortedLayers:', sortedLayers.length);
   return sortedLayers;
 };
 

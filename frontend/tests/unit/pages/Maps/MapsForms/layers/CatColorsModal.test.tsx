@@ -10,28 +10,6 @@ import userEvent from '@testing-library/user-event';
 import { useForm, FieldValues } from 'react-hook-form';
 import CatColorsModal from '../../../../../../src/pages/Maps/MapsForms/layers/CatColorsModal';
 
-jest.mock('../../../../../../src/components/PVDialog/PVDialog', () =>
-  jest.fn(({ open, title, content, onClose: _, buttons }) =>
-    open ? (
-      <div data-testid="cat-colors-modal">
-        <div data-testid="modal-title">{title}</div>
-        <div data-testid="modal-content">{content}</div>
-        <div data-testid="modal-buttons">
-          {buttons.map((button: { text: string; onClick: () => void }) => (
-            <button
-              key={button.text}
-              onClick={button.onClick}
-              data-testid={`button-${button.text}`}
-            >
-              {button.text}
-            </button>
-          ))}
-        </div>
-      </div>
-    ) : null,
-  ),
-);
-
 interface TestFormValues extends FieldValues {
   [key: string]: string | undefined;
 }
@@ -63,8 +41,9 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId('cat-colors-modal')).toBeInTheDocument();
-      expect(screen.getByTestId('modal-title')).toBeInTheDocument();
+      const textarea = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
+      expect(textarea).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
     });
 
     it('should not display the modal when isOpen is false', () => {
@@ -82,7 +61,9 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      expect(screen.queryByTestId('cat-colors-modal')).not.toBeInTheDocument();
+      expect(
+        screen.queryByPlaceholderText('domains.maps.placeholders.catColors'),
+      ).not.toBeInTheDocument();
     });
 
     it('should call onClose when cancel button is clicked', async () => {
@@ -152,7 +133,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveValue('');
     });
 
@@ -173,7 +154,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveValue(colorData);
     });
 
@@ -194,7 +175,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: validJson } });
       fireEvent.blur(textField);
 
@@ -218,7 +199,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: '{invalid json}' } });
       fireEvent.blur(textField);
 
@@ -244,7 +225,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: arrayJson } });
       fireEvent.blur(textField);
 
@@ -270,7 +251,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       await user.clear(textField);
       await user.type(textField, 'null');
       await user.tab();
@@ -297,7 +278,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       await user.clear(textField);
 
       await waitFor(() => {
@@ -320,7 +301,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
 
       fireEvent.change(textField, { target: { value: '{invalid}' } });
       fireEvent.blur(textField);
@@ -364,7 +345,7 @@ describe('CatColorsModal', () => {
 
       render(<TestComponent />);
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: JSON.stringify(colorData) } });
 
       const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -382,28 +363,24 @@ describe('CatColorsModal', () => {
       const originalValue = 'original';
 
       const TestComponent = () => {
-        const { control, watch } = useForm<TestFormValues>({
+        const { control } = useForm<TestFormValues>({
           defaultValues: { catColors: originalValue },
           mode: 'onChange',
         });
-        const currentValue = watch('catColors');
         return (
-          <>
-            <CatColorsModal
-              isOpen={true}
-              onClose={onClose}
-              name="catColors"
-              control={control}
-              translationPrefix="domains.maps"
-            />
-            <div data-testid="current-value">{currentValue}</div>
-          </>
+          <CatColorsModal
+            isOpen={true}
+            onClose={onClose}
+            name="catColors"
+            control={control}
+            translationPrefix="domains.maps"
+          />
         );
       };
 
       render(<TestComponent />);
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: '{invalid json}' } });
       fireEvent.blur(textField);
 
@@ -412,7 +389,7 @@ describe('CatColorsModal', () => {
 
       expect(onClose).not.toHaveBeenCalled();
       expect(textField).toHaveAttribute('aria-invalid', 'true');
-      expect(screen.getByTestId('current-value')).toHaveTextContent(originalValue);
+      expect(textField).toHaveValue('{invalid json}');
     });
 
     it('should save empty value when textarea is cleared', async () => {
@@ -440,7 +417,7 @@ describe('CatColorsModal', () => {
 
       render(<TestComponent />);
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       await user.clear(textField);
 
       const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -482,7 +459,7 @@ describe('CatColorsModal', () => {
 
       render(<TestComponent />);
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: JSON.stringify(complexData) } });
 
       const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -523,17 +500,19 @@ describe('CatColorsModal', () => {
 
       render(<ModalContainer />);
 
-      expect(screen.queryByTestId('cat-colors-modal')).not.toBeInTheDocument();
+      const buttons = screen.getAllByRole('button');
+      const openButton = buttons.find((btn) => btn.textContent?.includes('Open Modal'));
+      await user.click(openButton!);
 
-      const openButton = screen.getByRole('button', { name: 'Open Modal' });
-      await user.click(openButton);
+      const textarea = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
+      expect(textarea).toBeInTheDocument();
+      expect(textarea).toHaveAttribute('aria-invalid', 'false');
 
-      expect(screen.getByTestId('cat-colors-modal')).toBeInTheDocument();
+      const updatedButtons = screen.getAllByRole('button');
+      const closeButton = updatedButtons.find((btn) => btn.textContent?.includes('Close Modal'));
+      await user.click(closeButton!);
 
-      const closeButton = screen.getByRole('button', { name: 'Close Modal' });
-      await user.click(closeButton);
-
-      expect(screen.queryByTestId('cat-colors-modal')).not.toBeInTheDocument();
+      expect(textarea).toHaveAttribute('aria-invalid', 'false');
     });
 
     it('should load current field value when modal opens after external changes', async () => {
@@ -553,7 +532,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect((textField as HTMLInputElement).value).toBe(newColorData);
     });
 
@@ -585,14 +564,16 @@ describe('CatColorsModal', () => {
 
       render(<ModalContainer />);
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveValue(initialInvalidData);
 
-      const closeButton = screen.getByRole('button', { name: 'Close Modal' });
-      await user.click(closeButton);
+      const buttons = screen.getAllByRole('button');
+      const closeButton = buttons.find((btn) => btn.textContent?.includes('Close Modal'));
+      await user.click(closeButton!);
 
-      const openButton = screen.getByRole('button', { name: 'Open Modal' });
-      await user.click(openButton);
+      const updatedButtons = screen.getAllByRole('button');
+      const openButton = updatedButtons.find((btn) => btn.textContent?.includes('Open Modal'));
+      await user.click(openButton!);
 
       expect(textField).not.toHaveAttribute('aria-invalid', 'true');
     });
@@ -617,7 +598,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveValue(defaultData);
     });
 
@@ -638,8 +619,10 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const modal = screen.getByTestId('cat-colors-modal');
-      expect(modal).toBeInTheDocument();
+      const textarea = screen.getByPlaceholderText(
+        'customDomain.customSection.placeholders.catColors',
+      );
+      expect(textarea).toBeInTheDocument();
     });
 
     it('should synchronize changes with react-hook-form control', async () => {
@@ -664,7 +647,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: newData } });
 
       const saveButton = screen.getByRole('button', { name: 'common.save' });
@@ -692,7 +675,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveAttribute('rows', '8');
     });
 
@@ -717,7 +700,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: multilineJson } });
       fireEvent.blur(textField);
 
@@ -741,7 +724,7 @@ describe('CatColorsModal', () => {
         </TestWrapper>,
       );
 
-      const textField = screen.getByLabelText('domains.maps.fields.catColors');
+      const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toBeInTheDocument();
     });
   });

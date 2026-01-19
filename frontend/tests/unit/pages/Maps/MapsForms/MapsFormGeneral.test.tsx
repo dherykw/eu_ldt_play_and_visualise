@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Control, FieldArrayWithId, useForm } from 'react-hook-form';
@@ -687,5 +688,340 @@ describe('MapsFormGeneral', () => {
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
+  });
+
+  it('should render export button', () => {
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
+      />,
+    );
+    const exportButton = screen.getByTestId('export-map-button');
+    expect(exportButton).toBeInTheDocument();
+  });
+
+  it('should disable export button when in edit mode (isReadOnly=false and isEditContext=true)', () => {
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={false}
+        isEditContext
+      />,
+    );
+    const exportButton = screen.getByTestId('export-map-button');
+    expect(exportButton).toBeDisabled();
+  });
+
+  it('should enable export button when in view mode (isReadOnly=true)', () => {
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly
+        isEditContext
+      />,
+    );
+    const exportButton = screen.getByTestId('export-map-button');
+    expect(exportButton).not.toBeDisabled();
+  });
+
+  it('should enable export button when creating a new map (isEditContext=false)', () => {
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={false}
+        isEditContext={false}
+      />,
+    );
+    const exportButton = screen.getByTestId('export-map-button');
+    expect(exportButton).not.toBeDisabled();
+  });
+
+  it('should call onExport when export button is clicked', () => {
+    const onExport = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly
+        isEditContext
+        onExport={onExport}
+      />,
+    );
+    const exportButton = screen.getByTestId('export-map-button');
+    fireEvent.click(exportButton);
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call onEditPlot when onEditItem is triggered for plots', async () => {
+    const mockPlot = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        key: '1-plot',
+        name: 'Plot 1',
+        visibility: true,
+      },
+    } as FieldArrayWithId<MapsFormData, 'plots', 'rhfId'>;
+    const onEditPlot = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: false, plots: true }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={[mockPlot]}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext
+        onEditPlot={onEditPlot}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByLabelText('more')[0]);
+
+    const menu = await screen.findByRole('menu');
+
+    fireEvent.click(await within(menu).findByRole('menuitem', { name: 'common.edit' }));
+    expect(onEditPlot).toHaveBeenCalledWith(mockPlot);
+  });
+
+  it('should call onDeletePlot when onDeleteItem is triggered for plots', async () => {
+    const mockPlot = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        key: '1-plot',
+        name: 'Plot 1',
+        visibility: true,
+      },
+    } as FieldArrayWithId<MapsFormData, 'plots', 'rhfId'>;
+    const onDeletePlot = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: false, plots: true }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={[mockPlot]}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext
+        onDeletePlot={onDeletePlot}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByLabelText('more')[0]);
+
+    const menu = await screen.findByRole('menu');
+
+    fireEvent.click(await within(menu).findByRole('menuitem', { name: 'common.remove' }));
+    expect(onDeletePlot).toHaveBeenCalledWith(mockPlot);
+  });
+
+  it('should call onTogglePlotVisibility when onToggleVisibility is triggered for plots', () => {
+    const mockPlot = {
+      id: '1',
+      rhfId: '1',
+      configuration: {
+        key: '1-plot',
+        name: 'Plot 1',
+        visibility: true,
+      },
+    } as FieldArrayWithId<MapsFormData, 'plots', 'rhfId'>;
+    const onTogglePlotVisibility = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="layersPlots"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={{ layers: false, plots: true }}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={[mockPlot]}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext
+        onTogglePlotVisibility={onTogglePlotVisibility}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByLabelText('domains.maps.layers.visibility')[0]);
+    expect(onTogglePlotVisibility).toHaveBeenCalledWith(mockPlot);
+  });
+
+  it('should call onClickShowMapInformation when map information button is clicked', () => {
+    const onClickShowMapInformation = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
+        onClickShowMapInformation={onClickShowMapInformation}
+      />,
+    );
+
+    const mapButton = screen.getByTestId('map-information-button');
+    fireEvent.click(mapButton);
+    expect(onClickShowMapInformation).toHaveBeenCalledTimes(1);
+  });
+
+  it('should call onClickShowLayersPlots when layers/plots button is clicked', () => {
+    const onClickShowLayersPlots = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly={defaultProps.isReadOnly}
+        isEditContext={false}
+        onClickShowLayersPlots={onClickShowLayersPlots}
+      />,
+    );
+
+    const layersButton = screen.getByTestId('layers-plots-button');
+    fireEvent.click(layersButton);
+    expect(onClickShowLayersPlots).toHaveBeenCalledTimes(1);
   });
 });

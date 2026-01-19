@@ -17,17 +17,19 @@ import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface DataLayerAttributes {
+export interface DataLayerAttributes {
   id: string;
   name: string;
   datasource_id: string;
   owner_id: string;
   type: DataLayerType;
   configuration: DataLayerConfiguration;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface DataLayerCreationAttributes
-  extends Optional<DataLayerAttributes, 'id'> {}
+  extends Optional<DataLayerAttributes, 'id' | 'created_at' | 'updated_at'> {}
 
 export class DataLayer
   extends BaseModel<DataLayerAttributes, DataLayerCreationAttributes>
@@ -73,11 +75,22 @@ export class DataLayer
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }
@@ -95,6 +108,10 @@ export class DataLayer
       through: 'map_datalayer',
       foreignKey: 'datalayer_id',
       otherKey: 'map_id',
+    });
+    DataLayer.hasMany(models.Plot, {
+      foreignKey: 'data_layer_id',
+      as: 'Plots',
     });
   }
 }

@@ -61,7 +61,7 @@ Given(/^I create data source for deletion tests$/, async ({page}) => {
         "Source Configuration Url": "http://localhost.eu",
         "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT"
     };
-    await page.getByRole("button", {name: "New data source"})
+    await page.getByRole("button", {name: "Create"})
         .first()
         .click();
     await dataSourcePage.fillDataSourceForm(dataSourceForDeletion);
@@ -92,7 +92,7 @@ Given('data source {string} exists', async ({page}, name: string) => {
 
     await dataSourcePage.sidebarNavigateTo("Data Sources");
 
-    await page.getByRole("button", {name: "New data source"}).first().click();
+    await page.getByRole("button", {name: "Create"}).first().click();
     await dataSourcePage.fillDataSourceForm(newDataSource);
     await page.getByRole("button", {name: "Save"}).first().click();
     await page.waitForTimeout(1000);
@@ -113,7 +113,7 @@ Given(/^I create data source "([^"]*)"$/, async ({}, name: string) => {
         "Source Configuration Url": configUrl, //name.includes('Fake') ? 'http://localhost:8081/' : 'https://tiles.openfreemap.org/styles/liberty',
         "Security Configuration Type": "Other"
     };
-    await dataSourcePage.clickButton("New data source");
+    await dataSourcePage.clickButton("Create");
     await dataSourcePage.fillDataSourceForm(dataSourceConfiguration);
     await dataSourcePage.clickButton("Save");
 });

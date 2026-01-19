@@ -10,11 +10,11 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
-import useAllReportsCrud from '../../../../src/pages/Report/hooks/useAllReportsCrud';
+import { MapsModel } from '../../../../src/models/maps.model';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import AllReports from '../../../../src/pages/Report/AllReports';
+import useAllReportsCrud from '../../../../src/pages/Report/hooks/useAllReportsCrud';
 import { IApiService } from '../../../../src/services/api/IApiService';
-import { MapsModel } from '../../../../src/models/maps.model';
 
 jest.mock('../../../../src/pages/Report/hooks/useAllReportsCrud');
 jest.mock('../../../../src/hooks/useList');
@@ -105,6 +105,34 @@ jest.mock('../../../../src/crud/SearchFilter', () => ({
     return <div data-testid="mock-search-filter">Search Filter</div>;
   },
 }));
+
+jest.mock('../../../../src/components/Forms/PVConfirmDelete', () => {
+  function PVConfirmDeleteMock({
+    title,
+    content,
+    open,
+    onCancel,
+    onConfirm,
+  }: {
+    readonly title: string;
+    readonly content: string | React.ReactNode;
+    readonly open: boolean;
+    readonly onCancel: () => void;
+    readonly onConfirm: () => void;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="mock-pv-confirm-delete">
+        <h2>{title}</h2>
+        <div>{content}</div>
+        <button onClick={onCancel}>common.cancel</button>
+        <button onClick={onConfirm}>delete.buttons.confirm</button>
+      </div>
+    );
+  }
+  PVConfirmDeleteMock.displayName = 'PVConfirmDeleteMock';
+  return PVConfirmDeleteMock;
+});
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),

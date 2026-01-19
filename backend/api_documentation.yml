@@ -1639,6 +1639,9 @@ paths:
                 type: string
               details:
                 type: string
+              dependencies:
+                type: object
+                additionalProperties: true
             required:
               - error
         '401':
@@ -1871,6 +1874,79 @@ paths:
                   clientId: null
                   clientSecret: null
                   headers: []
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Unauthorized
+          schema:
+            description: Unauthorized
+            type: object
+            properties:
+              error:
+                type: string
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/dataSources/{dataSourceId}/check-dependencies:
+    get:
+      summary: Check data source dependencies
+      description: >-
+        Checks if a data source has dependencies (data layers associated with
+        it)
+      tags:
+        - DataSources
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: dataSourceId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the data source has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: >-
+                  Data source dependencies information including data layers,
+                  maps, and plots
+            required:
+              - hasDependencies
+              - dependencies
         '400':
           description: Default Response
           schema:

@@ -14,7 +14,7 @@ const UI = {
     SECURITY_CONFIGURATION_TEXT: "Security Configuration",
     SECURITY_TYPE_LABEL: "Security Type" + UI_REQ_LABEL_SUFFIX,
     SERVER_LABEL: "Server",
-    CLIENT_ID_LABEL: "Client ID",
+    CLIENT_ID_LABEL: "Client ID" + UI_REQ_LABEL_SUFFIX,
     SOURCE_TYPE_LABEL: "Source Type" + UI_REQ_LABEL_SUFFIX,
     SOURCE_URL_LABEL: "Source URL" + UI_REQ_LABEL_SUFFIX,
     AUTH_SERVER_LABEL: "Auth Server",
@@ -113,9 +113,12 @@ export class DataSourcePage extends CommonPage {
         if (clientId !== undefined) await this.page.getByRole("textbox", {name: UI.CLIENT_ID_LABEL})
             .fill(clientId);
         if (clientSecret !== undefined) {
-            await this.page.getByRole("textbox", {name: 'Client Secret', exact: true})
+            await this.page.getByRole("textbox", {name: 'Client Secret' + UI_REQ_LABEL_SUFFIX, exact: true})
                 .fill(clientSecret);
-            await this.page.getByRole("textbox", {name: 'Client Secret', exact: true}).press("Tab");
+            await this.page.getByRole("textbox", {
+                name: 'Client Secret' + UI_REQ_LABEL_SUFFIX,
+                exact: true
+            }).press("Tab");
         }
     }
 
@@ -178,6 +181,7 @@ export class DataSourcePage extends CommonPage {
             }
         }
     }
+
     async removeHeadersFromConfigurations(config: string, data: any) {
         if (config === "Source") {
             for (let i = 0; i < data.length; i++) {

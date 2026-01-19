@@ -8,17 +8,19 @@
  *   Luis Aviles
  */
 import {
+  checkDataSourceDependenciesResponseSchema,
   DataSourceSchema,
   deleteDataSourceSchema,
+  errorResponseSchema,
   getDataSourceByNameSchema,
   listResponseSchema,
   singleResponseSchema,
-  updateDataSourceSchema,
-  errorResponseSchema,
   unauthorizedResponseSchema,
+  updateDataSourceSchema,
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
 import {
+  checkDataSourceDependencies,
   createDataSource,
   deleteDataSource,
   getDataSourceById,
@@ -26,7 +28,10 @@ import {
   listDataSources,
   updateDataSource,
 } from '../controllers/datasource.controller.js';
-import { DataSourceRoute } from '../types/dataSource.types.js';
+import {
+  DataSourceParams,
+  DataSourceRoute,
+} from '../types/dataSource.types.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 
@@ -81,6 +86,27 @@ export async function datasourceRoutes(server: FastifyInstance) {
     getDataSourceById
   );
 
+  server.get<DataSourceRoute>(
+    '/dataSources/:dataSourceId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: {
+        tags: ['DataSources'],
+        summary: 'Check data source dependencies',
+        description:
+          'Checks if a data source has dependencies (data layers associated with it)',
+        response: {
+          200: checkDataSourceDependenciesResponseSchema,
+          400: errorResponseSchema,
+          401: unauthorizedResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
+      },
+    },
+    checkDataSourceDependencies
+  );
+
   // Route to create a new data source
   server.post<DataSourceRoute>(
     '/dataSources',
@@ -105,7 +131,9 @@ export async function datasourceRoutes(server: FastifyInstance) {
   );
 
   // Route to delete a data source by ID
-  server.delete<DataSourceRoute>(
+  server.delete<{
+    Params: DataSourceParams;
+  }>(
     '/dataSources/:dataSourceId',
     {
       preHandler: [server.authorizeRoles([Roles.ADMIN])],

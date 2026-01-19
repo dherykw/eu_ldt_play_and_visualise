@@ -7,8 +7,8 @@
  *   Luis Aviles
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { SecurityType } from '../types/dataSource.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -20,10 +20,15 @@ interface SecurityConfigurationAttributes {
   client_id?: string;
   client_secret?: string;
   headers?: object;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface SecurityConfigurationCreationAttributes
-  extends Optional<SecurityConfigurationAttributes, 'id'> {}
+  extends Optional<
+    SecurityConfigurationAttributes,
+    'id' | 'created_at' | 'updated_at'
+  > {}
 
 export class SecurityConfiguration
   extends BaseModel<
@@ -78,11 +83,22 @@ export class SecurityConfiguration
           type: DataTypes.JSONB,
           allowNull: true,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'security_configuration',
         timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

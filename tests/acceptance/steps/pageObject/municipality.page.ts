@@ -113,7 +113,7 @@ export class MunicipalityPage extends CommonPage {
                 .fill(boundaries[toCamelCase(options.fieldName)].toFixed(options.lengthAfterDot)
                     .slice(0, -1) + "1");
             await this.spinButtonLocator(options.fieldName)
-                .press("Tab");
+                .press("Shift+Tab");
         }
         await this.page.waitForLoadState("networkidle");
     }

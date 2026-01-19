@@ -4,16 +4,17 @@
  * Authors:
  *   Pablo Bruixola
  *   Fernando Navarro Páez
+ *   Luis Aviles
  */
+import type { Map } from '../models/map.model.js';
+import type { ReportAttributes } from '../models/report.model.js';
 import {
-  ReportResponseData,
-  ReportWithMapResponse,
-  MapResponseData,
   MapDatalayerData,
   MapPlotData,
+  MapResponseData,
+  ReportResponseData,
+  ReportWithMapResponse,
 } from '../types/report.types.js';
-import type { ReportAttributes } from '../models/report.model.js';
-import type { Map } from '../models/map.model.js';
 
 interface ReportSetup extends Partial<ReportAttributes> {
   dataValues?: Partial<ReportAttributes>;
@@ -38,8 +39,8 @@ export function toReportResponse(
     frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
     instances: instanceCount,
     next_run: report?.dataValues?.next_run ?? report?.next_run ?? null,
-    createdAt: (report?.dataValues?.createdAt ?? report?.createdAt) as Date,
-    updatedAt: (report?.dataValues?.updatedAt ?? report?.updatedAt) as Date,
+    createdAt: (report?.dataValues?.created_at ?? report?.created_at) as Date,
+    updatedAt: (report?.dataValues?.updated_at ?? report?.updated_at) as Date,
   };
 }
 

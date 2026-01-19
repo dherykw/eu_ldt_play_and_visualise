@@ -87,7 +87,7 @@ When("I fill overlapping boundary information for municipality", async ({}) => {
 });
 
 Given(/^I create municipality for deletion tests$/, async ({ page }) => {
-  await page.getByRole("button", { name: "New Municipality" })
+  await page.getByRole("button", { name: "Create" })
     .first()
     .click();
   await municipalityPage.fillMunicipalityForm("AT_MUN_del" + Date.now());
@@ -101,7 +101,7 @@ Given(/^I create municipality for deletion tests$/, async ({ page }) => {
   await municipalityPage.closeAlertDialog();
 });
 Then(/^I create municipality "([^"]*)" connected to "([^"]*)"$/, async ({}, name:string, dataSourceName:string) => {
-  await municipalityPage.clickButton("New Municipality")
+  await municipalityPage.clickButton("Create")
   await municipalityPage.fillMunicipalityForm(name, false, dataSourceName);
   await municipalityPage.clickButton("Save");
 });

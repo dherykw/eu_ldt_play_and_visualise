@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SecurityConfiguration } from '../../../src/models/securityConfiguration.model';
 
 import { SecurityType } from '../../../src/types/dataSource.types';
@@ -81,12 +81,23 @@ describe('SecurityConfiguration Model', () => {
           type: DataTypes.JSONB,
           allowNull: true,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'security_configuration',
         timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

@@ -14,7 +14,7 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     And I filter data with "AT_Test_plots_delete"
     And I open more "AT_Test_plots_delete" in table
     And I click "Plots" menu item
-    And I click "New plot" button
+    And I click "Create" button
     Then a form to add a new plot is displayed
     When I choose "Bar Diagram" in plot type
     Then specific plot configuration options for "Bar Diagram" are displayed

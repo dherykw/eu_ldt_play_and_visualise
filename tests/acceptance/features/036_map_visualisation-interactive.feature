@@ -11,7 +11,7 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
 
   @precondition
   Scenario Outline: Create Map for details interactions
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name                   | Description | Scope Type | Map Style Information | Municipalities |

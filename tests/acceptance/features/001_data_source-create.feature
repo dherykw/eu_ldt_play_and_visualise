@@ -8,7 +8,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
   Background:
     Given I am logged in as admin
     And I navigate to "Data Sources"
-    When I click "New data source" button
+    When I click "Create" button
     Then a form to add a new data source is displayed
 
   @TC12541 @axe

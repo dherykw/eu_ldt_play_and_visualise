@@ -16,11 +16,15 @@ interface CookieAttributes {
   id: string;
   name: string;
   createdAt?: Date;
+  updatedAt?: Date;
   deletedAt?: Date;
 }
 
 interface CookieCreationAttributes
-  extends Optional<CookieAttributes, 'id' | 'createdAt' | 'deletedAt'> {}
+  extends Optional<
+    CookieAttributes,
+    'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+  > {}
 
 export class Cookie extends BaseModel<
   CookieAttributes,
@@ -38,10 +42,6 @@ export class Cookie extends BaseModel<
           type: DataTypes.STRING,
           allowNull: false,
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          defaultValue: DataTypes.NOW,
-        },
         deletedAt: {
           type: DataTypes.DATE,
           allowNull: true,
@@ -51,9 +51,8 @@ export class Cookie extends BaseModel<
         sequelize,
         tableName: 'cookies',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: false,
-        deletedAt: 'deletedAt',
+        underscored: true,
+        deletedAt: 'deleted_at',
         paranoid: true,
       }
     );

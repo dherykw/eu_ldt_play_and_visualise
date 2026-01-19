@@ -5,39 +5,40 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { FastifyReply, FastifyRequest, RouteGenericInterface } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createReport,
-  getReports,
+  deleteReport,
   getReportById,
   getReportByName,
-  listReports,
   getReportFile,
+  getReports,
+  listReports,
   updateReport,
-  deleteReport,
 } from '../../../src/controllers/report.controller.js';
+import { Report } from '../../../src/models/report.model.js';
+import { authProvider } from '../../../src/providers/provider-resolver.js';
 import {
   createReportService,
-  getReportsService,
+  deleteReportService,
+  generateReportWithInstanceService,
+  getAllReportsData,
   getReportByNameService,
+  getReportDataById,
+  getReportsService,
   listReportsService,
   updateReportService,
-  deleteReportService,
-  getReportDataById,
-  getAllReportsData,
-  validateReportAccess,
   validateMapAccess,
-  generateReportWithInstanceService,
+  validateReportAccess,
 } from '../../../src/services/report.service.js';
-import { MapScope } from '../../../src/types/map.types.js';
-import { authProvider } from '../../../src/providers/provider-resolver.js';
 import { FilterRoute } from '../../../src/types/filter.type.js';
+import { MapScope } from '../../../src/types/map.types.js';
 import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
-import { VALID_TOKEN_MOCK, INVALID_ACCESS_TOKEN } from '../../constants.js';
 import { toReportResponse } from '../../../src/utils/report.mapper.js';
+import { INVALID_ACCESS_TOKEN, VALID_TOKEN_MOCK } from '../../constants.js';
 
 const FAKE_NOW = 1762870601001;
 
@@ -48,6 +49,13 @@ vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
 vi.mock('../../../src/utils/report.mapper.js');
+vi.mock('../../../src/models/report.model.js', () => ({
+  Report: {
+    sequelize: {
+      transaction: vi.fn(),
+    },
+  },
+}));
 
 const VALID_TOKEN = VALID_TOKEN_MOCK;
 const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
@@ -105,8 +113,8 @@ describe('Report Controller', () => {
     ...mockReportData,
     map_id: 'map-123',
     owner_id: 'user-123',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    created_at: new Date(),
+    updated_at: new Date(),
   };
 
   describe('createReport', () => {
@@ -537,8 +545,8 @@ describe('Report Controller', () => {
         layers: [],
         plots: [],
         frecuency: 'weekly',
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        created_at: new Date(),
+        updated_at: new Date(),
       };
 
       const getReportByNameRequest = createMockRequest<{
@@ -1772,6 +1780,18 @@ describe('Report Controller', () => {
     });
   });
   describe('deleteReport', () => {
+    let mockTransaction: any;
+
+    beforeEach(() => {
+      mockTransaction = {
+        commit: vi.fn(),
+        rollback: vi.fn(),
+      };
+      vi.mocked(Report.sequelize!.transaction).mockResolvedValue(
+        mockTransaction
+      );
+    });
+
     it('should delete a report successfully', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
@@ -1816,7 +1836,12 @@ describe('Report Controller', () => {
         userId,
         roles
       );
-      expect(deleteReportService).toHaveBeenCalledWith(mapId, reportId, userId);
+      expect(deleteReportService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        userId,
+        mockTransaction
+      );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
       );

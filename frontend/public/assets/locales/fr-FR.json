@@ -579,6 +579,27 @@
   "delete": {
     "buttons": {
       "confirm": "Oui, supprimer"
+    },
+    "dependenciesTable" :{
+      "headers": {
+        "name": "Nom",
+        "type": "Type",
+        "creationDate": "Date de Création",
+        "lastUpdated": "Dernière Mise à Jour",
+        "actions": "Actions"
+      },
+      "types": {
+        "map": "Carte",
+        "dataLayer": "Couche de Données",
+        "report": "Rapport",
+        "plot": "Graphique",
+        "dataSource": "Source de Données"
+      },
+      "actions" : {
+        "remove": "Supprimer",
+        "disassociate": "Dissocier"
+      },
+      "information": "La suppression de ce {{entityType}} affectera également ses éléments associés. Ils seront soit supprimés, soit dissociés automatiquement. Vous pouvez consulter le résultat de cette action pour chaque élément dans la colonne Actions."
     }
   },
   "save": {

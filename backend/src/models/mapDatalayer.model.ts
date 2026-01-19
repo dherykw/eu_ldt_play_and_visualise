@@ -13,7 +13,7 @@ import { DataLayerConfiguration } from '../types/dataLayer.types.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface MapDatalayerAttributes {
+export interface MapDatalayerAttributes {
   map_id: string;
   datalayer_id: string;
   key: string;

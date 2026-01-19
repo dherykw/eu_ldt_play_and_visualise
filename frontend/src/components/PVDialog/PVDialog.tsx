@@ -39,7 +39,8 @@ export interface PVDialogProps {
       | 'confirm'
       | 'export'
       | 'summary'
-      | 'compactSummary';
+      | 'compactSummary'
+      | 'confirmExpanded';
   };
 }
 

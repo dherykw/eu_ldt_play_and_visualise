@@ -8,8 +8,8 @@
  *   Víctor Joaquín Ruipérez Oya
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { MapScope } from '../types/map.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -24,14 +24,14 @@ export interface ReportAttributes {
   plots: string[] | null;
   frecuency: string;
   next_run: Date | null;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 export interface ReportCreationAttributes
   extends Optional<
     ReportAttributes,
-    'id' | 'layers' | 'plots' | 'createdAt' | 'updatedAt'
+    'id' | 'layers' | 'plots' | 'created_at' | 'updated_at'
   > {}
 
 export class Report extends BaseModel<
@@ -48,8 +48,8 @@ export class Report extends BaseModel<
   declare plots: string[] | null;
   declare frecuency: string;
   declare next_run: Date | null;
-  declare createdAt: Date;
-  declare updatedAt: Date;
+  declare created_at: Date;
+  declare updated_at: Date;
 
   static initialize(sequelize: SequelizePkg.Sequelize) {
     Report.init(
@@ -97,21 +97,22 @@ export class Report extends BaseModel<
           type: DataTypes.DATE,
           allowNull: true,
         },
-        createdAt: {
+        created_at: {
           type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
+          field: 'created_at',
         },
-        updatedAt: {
+        updated_at: {
           type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
+          field: 'updated_at',
         },
       },
       {
         sequelize,
         tableName: 'report',
         timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
         indexes: [
           {
             unique: true,

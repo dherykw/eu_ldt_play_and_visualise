@@ -7,6 +7,7 @@
  *   Luis Aviles
  */
 import { Map } from '@models/map.model.js';
+import { getInstanceByIdService } from '@services/instance.service.js';
 import {
   createMapService,
   deleteMapService,
@@ -15,18 +16,17 @@ import {
   listMapsService,
   updateMapService,
 } from '@services/map.service.js';
-import { getInstanceByIdService } from '@services/instance.service.js';
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
 import {
   exportMapAsData,
   exportMapAsImage,
 } from '@services/mapExport.service.js';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
+import { ExportParams, ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams, MapScope } from '../types/map.types.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { ExportParams, ExportRoute } from '../types/export.type.js';
 
 export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
@@ -227,7 +227,11 @@ export const deleteMap = async (
 ): Promise<void> => {
   const { mapId } = req.params;
 
+  const t = await Map.sequelize?.transaction();
+
   if (!mapId) {
+    await t?.rollback();
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
       .send({ error: 'Error deleting map', details: 'mapId is required' });
@@ -237,16 +241,20 @@ export const deleteMap = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const result = await deleteMapService(mapId, userInfo.sub);
+    const result = await deleteMapService(mapId, userInfo.sub, t);
 
     if (!result) {
+      await t?.rollback();
+
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error deleting map', details: 'Map not found' });
     }
 
+    await t?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    await t?.rollback();
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 

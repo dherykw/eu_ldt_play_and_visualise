@@ -5,33 +5,35 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { FastifyInstance } from 'fastify';
 import {
+  checkMapDependencies,
+  createMap,
+  deleteMap,
+  exportMapData,
+  exportMapImage,
+  getInstanceFile,
+  getMapById,
+  getMapByName,
+  listMaps,
+  updateMap,
+} from '@controllers/map.controller.js';
+import {
+  checkMapDependenciesSchema,
   createMapSchema,
   deleteMapSchema,
   exportMapDataSchema,
   exportMapImageSchema,
+  getInstanceFileSchema,
   getMapByIdSchema,
   getMapByNameSchema,
   listMapSchema,
   updateMapSchema,
-  getInstanceFileSchema,
 } from '@schemas/map.schema.js';
-import {
-  createMap,
-  getMapById,
-  updateMap,
-  deleteMap,
-  getMapByName,
-  listMaps,
-  exportMapImage,
-  exportMapData,
-  getInstanceFile,
-} from '@controllers/map.controller.js';
+import { FastifyInstance } from 'fastify';
+import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
-import { ExportRoute } from '../types/export.type.js';
 
 const bodyLimit = 2 * 1024 * 1024;
 
@@ -119,5 +121,14 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: getInstanceFileSchema,
     },
     getInstanceFile
+  );
+
+  server.get<MapRoute>(
+    '/maps/:mapId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapDependenciesSchema,
+    },
+    checkMapDependencies
   );
 }

@@ -109,6 +109,10 @@ vi.mock('../../../src/services/asset.service', () => ({
   updateAssetWithLineage: vi.fn(),
 }));
 
+vi.mock('../../../src/services/deleteDependencies/deleteMap.service', () => ({
+  analyzeMapDependencies: vi.fn(),
+}));
+
 vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
     getUserInfo: vi.fn(),
@@ -913,6 +917,85 @@ describe('map.service', () => {
         )
       ).rejects.toThrow('delete failed');
     });
+
+    it('should throw error if deleteAssetHandler fails', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: 'http://example.com/style.json',
+          map_image: mockB64Image,
+          scope: MapScope.PRIVATE,
+          layers: [],
+          plots: [],
+        },
+        destroy: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(deleteAssetHandler).mockRejectedValue(
+        new Error('Asset handler error')
+      );
+
+      await expect(
+        deleteMapService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          'user-id-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('Asset handler error');
+
+      expect(Map.findByPk).toHaveBeenCalled();
+      expect(mockMap.destroy).toHaveBeenCalled();
+      expect(deleteAssetHandler).toHaveBeenCalled();
+    });
+
+    it('should throw error if updateAssetWithLineage fails', async () => {
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: 'http://example.com/style.json',
+          map_image: mockB64Image,
+          scope: MapScope.PRIVATE,
+          layers: [],
+          plots: [],
+        },
+        destroy: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.DELETE,
+          fields: [],
+        },
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockRejectedValue(
+        new Error('Lineage update error')
+      );
+
+      await expect(
+        deleteMapService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          'user-id-123',
+          mockTransaction
+        )
+      ).rejects.toThrow('Lineage update error');
+
+      expect(Map.findByPk).toHaveBeenCalled();
+      expect(mockMap.destroy).toHaveBeenCalled();
+      expect(deleteAssetHandler).toHaveBeenCalled();
+      expect(updateAssetWithLineage).toHaveBeenCalled();
+    });
   });
 
   describe('getMapByNameService', () => {
@@ -1653,6 +1736,174 @@ describe('map.service', () => {
       await expect(
         dissasociateMapDataLayerService('', mockTransaction, dataLayerId)
       ).rejects.toThrow('mapId is required');
+    });
+  });
+
+  describe('checkMapDependenciesService', () => {
+    it('should return map dependencies when mapId is valid and map exists', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const now = new Date();
+      const mockDependencies = {
+        Map: {
+          id: mapId,
+          name: 'Test Map',
+          style_url: 'http://example.com/style.json',
+          created_at: now,
+          updated_at: now,
+          actions: 'disassociate' as const,
+          Reports: [
+            {
+              id: 'report-1',
+              name: 'Report 1',
+              layers: [],
+              plots: [],
+              created_at: now,
+              updated_at: now,
+            },
+          ],
+          Plots: [
+            {
+              id: 'plot-1',
+              name: 'Plot 1',
+              plot_type: 'SCATTER',
+              created_at: now,
+              updated_at: now,
+              actions: 'disassociate' as const,
+            },
+          ],
+          Municipalities: [
+            {
+              id: 'municipality-1',
+              name: 'Municipality 1',
+              created_at: now,
+              updated_at: now,
+            },
+          ],
+        },
+      } as any;
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'Test Map',
+        },
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const { analyzeMapDependencies } = await import(
+        '../../../src/services/deleteDependencies/deleteMap.service'
+      );
+
+      vi.mocked(analyzeMapDependencies).mockResolvedValue(mockDependencies);
+
+      const {
+        checkMapDependenciesService: checkMapDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapDependenciesServiceImported(mapId);
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(analyzeMapDependencies).toHaveBeenCalledWith(mapId);
+      expect(result).toEqual(mockDependencies);
+    });
+
+    it('should return map dependencies with no dependencies', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const now = new Date();
+      const mockDependencies = {
+        Map: {
+          id: mapId,
+          name: 'Test Map',
+          style_url: 'http://example.com/style.json',
+          created_at: now,
+          updated_at: now,
+          actions: 'remove' as const,
+          Reports: [],
+          Plots: [],
+          Municipalities: [],
+        },
+      } as any;
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'Test Map',
+        },
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const { analyzeMapDependencies } = await import(
+        '../../../src/services/deleteDependencies/deleteMap.service'
+      );
+
+      vi.mocked(analyzeMapDependencies).mockResolvedValue(mockDependencies);
+
+      const {
+        checkMapDependenciesService: checkMapDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapDependenciesServiceImported(mapId);
+
+      expect(result).toEqual(mockDependencies);
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const {
+        checkMapDependenciesService: checkMapDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(checkMapDependenciesServiceImported('')).rejects.toThrow(
+        'mapId is required'
+      );
+
+      expect(Map.findByPk).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if map is not found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const {
+        checkMapDependenciesService: checkMapDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(checkMapDependenciesServiceImported(mapId)).rejects.toThrow(
+        'Map not found'
+      );
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+    });
+
+    it('should throw error from analyzeMapDependencies if it fails', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'Test Map',
+        },
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const { analyzeMapDependencies } = await import(
+        '../../../src/services/deleteDependencies/deleteMap.service'
+      );
+
+      vi.mocked(analyzeMapDependencies).mockRejectedValue(
+        new Error('Analysis failed')
+      );
+
+      const {
+        checkMapDependenciesService: checkMapDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(checkMapDependenciesServiceImported(mapId)).rejects.toThrow(
+        'Analysis failed'
+      );
     });
   });
 });

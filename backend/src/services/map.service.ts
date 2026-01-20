@@ -34,6 +34,7 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { analyzeMapDependencies } from './deleteDependencies/deleteMap.service.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -675,4 +676,20 @@ export async function dissasociateMapDataLayerService(
   }
 
   await MapDatalayer.destroy({ where, transaction: t });
+}
+
+export async function checkMapDependenciesService(mapId: string) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const dependencies = await analyzeMapDependencies(mapId);
+
+  return dependencies;
 }

@@ -9,6 +9,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkMapDependencies,
   createMap,
   deleteMap,
   exportMapData,
@@ -23,6 +24,7 @@ import { Map } from '../../../src/models/map.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
+  checkMapDependenciesService,
   createMapService,
   deleteMapService,
   getMapByIdService,
@@ -49,6 +51,7 @@ vi.mock('../../../src/services/map.service', () => ({
   getMapByNameService: vi.fn(),
   listMapsService: vi.fn(),
   updateMapService: vi.fn(),
+  checkMapDependenciesService: vi.fn(),
 }));
 
 vi.mock('../../../src/services/instance.service', () => ({
@@ -1777,6 +1780,243 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
+      });
+    });
+  });
+
+  describe('checkMapDependencies', () => {
+    it('should return 200 with hasDependencies false when map has no dependencies', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      const mockDependencies = {
+        Map: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          style_url: 'http://example.com/style.json',
+          created_at: new Date('2025-01-20'),
+          updated_at: new Date('2025-01-20'),
+          Reports: [],
+          Plots: [],
+          Municipalities: [],
+          actions: 'remove',
+        },
+      };
+
+      vi.mocked(checkMapDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(checkMapDependenciesService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: false,
+        dependencies: null,
+      });
+    });
+
+    it('should return 200 with hasDependencies true when map has report dependencies', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      const mockDependencies = {
+        Map: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          style_url: 'http://example.com/style.json',
+          created_at: new Date('2025-01-20'),
+          updated_at: new Date('2025-01-20'),
+          Reports: [
+            {
+              id: 'report-1',
+              name: 'Report 1',
+            },
+          ],
+          Plots: [],
+          Municipalities: [],
+          actions: 'disassociate',
+        },
+      };
+
+      vi.mocked(checkMapDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: true,
+        dependencies: mockDependencies,
+      });
+    });
+
+    it('should return 200 with hasDependencies true when map has plot dependencies', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      const mockDependencies = {
+        Map: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          style_url: 'http://example.com/style.json',
+          created_at: new Date('2025-01-20'),
+          updated_at: new Date('2025-01-20'),
+          Reports: [],
+          Plots: [
+            {
+              id: 'plot-1',
+              name: 'Plot 1',
+            },
+          ],
+          Municipalities: [],
+          actions: 'disassociate',
+        },
+      };
+
+      vi.mocked(checkMapDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: true,
+        dependencies: mockDependencies,
+      });
+    });
+
+    it('should return 200 with hasDependencies true when map has municipality dependencies', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      const mockDependencies = {
+        Map: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          style_url: 'http://example.com/style.json',
+          created_at: new Date('2025-01-20'),
+          updated_at: new Date('2025-01-20'),
+          Reports: [],
+          Plots: [],
+          Municipalities: [
+            {
+              id: 'municipality-1',
+              name: 'Municipality 1',
+            },
+          ],
+          actions: 'disassociate',
+        },
+      };
+
+      vi.mocked(checkMapDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: true,
+        dependencies: mockDependencies,
+      });
+    });
+
+    it('should return 400 if mapId is missing', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: {} as MapParams,
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'mapId is required',
+      });
+      expect(checkMapDependenciesService).not.toHaveBeenCalled();
+    });
+
+    it('should return 404 if map is not found', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapDependenciesService).mockRejectedValue(
+        new Error('Map not found')
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Map not found',
+      });
+    });
+
+    it('should return 400 if mapId validation fails', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapDependenciesService).mockRejectedValue(
+        new Error('mapId is required')
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'mapId is required',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId: '123e4567-e89b-12d3-a456-426614174000' },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapDependenciesService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error checking map dependencies',
       });
     });
   });

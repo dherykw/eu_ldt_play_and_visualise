@@ -443,3 +443,35 @@ export const getInstanceFileSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkMapDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the map has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Map dependencies information including reports, plots, and data layers',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};
+
+export const checkMapDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map dependencies',
+  description:
+    'Checks if a map has dependencies (reports, plots, and data layers associated with it)',
+  response: {
+    200: checkMapDependenciesResponseSchema,
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

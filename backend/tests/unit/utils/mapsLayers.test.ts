@@ -68,6 +68,89 @@ describe('sortLayers', () => {
   it('should return an empty array for empty input', () => {
     expect(sortLayers([])).toEqual([]);
   });
+
+  it('should handle a single populated places layer without beforeKey', () => {
+    const layers: MapLayersPlots[] = [
+      {
+        id: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270',
+        configuration: {
+          key: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle',
+          name: 'Populated places',
+          type: 'circle',
+          unit: 'M',
+          color:
+            '{"type":"CAT","default":"#f5a623ff","propField":"iso_a2","catColors":{"ES":"blue","FR":"red"}}',
+          height: '0',
+          opacity: '100',
+          beforeKey: null,
+          color_type: 'CAT',
+          visibility: 'true',
+          interactive: 'true',
+          color_default: '#f5a623ff',
+          color_propField: 'iso_a2',
+        },
+      } as any,
+    ];
+    const sorted = sortLayers(layers);
+    expect(sorted).toHaveLength(1);
+    expect(sorted[0].configuration.key).toBe(
+      'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle'
+    );
+  });
+
+  it('should handle filtered layers with filter() method', () => {
+    const allLayers: MapLayersPlots[] = [
+      {
+        id: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270',
+        configuration: {
+          key: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle',
+          name: 'Populated places',
+          type: 'circle',
+          beforeKey: null,
+        },
+      } as any,
+      {
+        id: 'other-id',
+        configuration: {
+          key: 'other-key',
+          name: 'Other Layer',
+          type: 'fill',
+          beforeKey: null,
+        },
+      } as any,
+    ];
+
+    const onlyLayers = ['e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle'];
+    const filteredLayers = allLayers.filter((layer) =>
+      onlyLayers.includes(layer?.configuration?.key)
+    );
+
+    const sorted = sortLayers(filteredLayers);
+    expect(sorted).toHaveLength(1);
+    expect(sorted[0].configuration.key).toBe(
+      'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle'
+    );
+  });
+
+  it('should ignore missing dependencies when filtering layers', () => {
+    const layers: MapLayersPlots[] = [
+      {
+        id: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270',
+        configuration: {
+          key: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle',
+          name: 'Populated places',
+          type: 'circle',
+          beforeKey: 'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-symbol',
+        },
+      } as any,
+    ];
+
+    const sorted = sortLayers(layers);
+    expect(sorted).toHaveLength(1);
+    expect(sorted[0].configuration.key).toBe(
+      'e1d6d3ce-5577-4fdb-b46a-1fc4a2204270-circle'
+    );
+  });
 });
 
 describe('Layer Prop Mappers', () => {

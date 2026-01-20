@@ -5,6 +5,7 @@ WORKDIR /app
 # Copy package files and install dependencies
 COPY package*.json ./
 RUN npm install
+RUN npx update-browserslist-db@latest
 
 # Copy source code and config files
 COPY . .

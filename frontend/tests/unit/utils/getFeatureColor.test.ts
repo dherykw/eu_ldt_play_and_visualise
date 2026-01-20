@@ -4,10 +4,11 @@
  * Authors:
  *   Fernando Navarro
  */
+import { FeatureColor } from '../../../src/models/maps.model';
 import {
-  FeatureColor,
   getFeatureColor,
   getDefaultLayerColor,
+  parseColorConfig,
 } from '../../../src/utils/getFeatureColor';
 
 describe('getFeatureColor', () => {
@@ -159,5 +160,95 @@ describe('getDefaultLayerColor', () => {
     const colorJson = { default: null };
     const result = getDefaultLayerColor(JSON.stringify(colorJson));
     expect(result).toBe('#000000');
+  });
+});
+
+describe('parseColorConfig', () => {
+  it('should parse a JSON string with FIX type', () => {
+    const colorJson: FeatureColor = { default: '#FF5733FF', type: 'FIX' };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.type).toBe('FIX');
+    expect(result.default).toBe('#FF5733FF');
+  });
+
+  it('should parse a FeatureColor object directly', () => {
+    const colorJson: FeatureColor = { default: '#FF5733FF', type: 'FIX' };
+    const result = parseColorConfig(colorJson);
+    expect(result.type).toBe('FIX');
+    expect(result.default).toBe('#FF5733FF');
+  });
+
+  it('should parse CAT type with catColors', () => {
+    const colorJson: FeatureColor = {
+      default: '#00AA22FF',
+      type: 'CAT',
+      propField: 'category',
+      catColors: { A: '#112233FF', B: '#445566FF' },
+    };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.type).toBe('CAT');
+    expect(result.propField).toBe('category');
+    expect(result.catColors).toEqual({ A: '#112233FF', B: '#445566FF' });
+  });
+
+  it('should parse NUM type with minValue, maxValue, and maxColor', () => {
+    const colorJson: FeatureColor = {
+      default: '#FF0000FF',
+      type: 'NUM',
+      propField: 'value',
+      minValue: 10,
+      maxValue: 100,
+      maxColor: '#0000FFFF',
+    };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.type).toBe('NUM');
+    expect(result.propField).toBe('value');
+    expect(result.minValue).toBe(10);
+    expect(result.maxValue).toBe(100);
+    expect(result.maxColor).toBe('#0000FFFF');
+  });
+
+  it('should default to FIX type when type is missing', () => {
+    const colorJson = { default: '#FF5733FF' };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.type).toBe('FIX');
+  });
+
+  it('should default to #000000ff when default is missing', () => {
+    const colorJson = { type: 'FIX' };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.default).toBe('#000000ff');
+  });
+
+  it('should handle invalid JSON by treating it as a plain color string', () => {
+    const result = parseColorConfig('#FF5733FF');
+    expect(result.type).toBe('FIX');
+    expect(result.default).toBe('#FF5733FF');
+  });
+
+  it('should return normalized object with all fields when partial config is provided', () => {
+    const colorJson = {
+      type: 'CAT',
+      propField: 'status',
+    };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.type).toBe('CAT');
+    expect(result.default).toBe('#000000ff');
+    expect(result.propField).toBe('status');
+    expect(result.catColors).toBeUndefined();
+  });
+
+  it('should preserve optional fields in the parsed config', () => {
+    const colorJson: FeatureColor = {
+      type: 'NUM',
+      default: '#FFFFFFFF',
+      propField: 'temperature',
+      minValue: 0,
+      maxValue: 50,
+    };
+    const result = parseColorConfig(JSON.stringify(colorJson));
+    expect(result.minValue).toBe(0);
+    expect(result.maxValue).toBe(50);
+    expect(result.propField).toBe('temperature');
   });
 });

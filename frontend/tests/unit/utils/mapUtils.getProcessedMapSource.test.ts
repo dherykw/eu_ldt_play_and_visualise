@@ -5,10 +5,26 @@
  *   Fernando Navarro Páez
  */
 import { getProcessedMapSource } from '../../../src/utils/mapUtils';
-import type { MapSource } from '../../../src/components/Maps/maps.interfaces';
-import type { LayerConfig } from '../../../src/components/Maps/maps.interfaces';
+import type { MapSource, LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 
 describe('getProcessedMapSource', () => {
+  const fakeLayer: LayerConfig = {
+    id: 'test-source',
+    rhfId: 'layer-1',
+    configuration: {
+      key: 'test-layer',
+      name: 'Test Layer',
+      visibility: 'true',
+      type: 'fill',
+      opacity: '1',
+      beforeKey: '',
+      interactive: 'false',
+      height: '0',
+      unit: '',
+      color: JSON.stringify({ default: '#FF5733', type: 'FIX' }),
+    },
+  };
+
   it('should return mapSource unchanged with empty features', () => {
     const geoJsonData: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
@@ -21,15 +37,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
-
-    const result = getProcessedMapSource(mapSource, layers);
+    const result = getProcessedMapSource(mapSource, [fakeLayer]);
 
     expect(result).toEqual(mapSource);
   });
@@ -52,13 +60,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'other-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
+    const layers: LayerConfig[] = [{ ...fakeLayer, id: 'other-source' }];
 
     const result = getProcessedMapSource(mapSource, layers);
 
@@ -93,15 +95,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
-
-    const result = getProcessedMapSource(mapSource, layers);
+    const result = getProcessedMapSource(mapSource, [fakeLayer]);
 
     expect(result).toEqual(mapSource);
   });
@@ -134,15 +128,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
-
-    const result = getProcessedMapSource(mapSource, layers);
+    const result = getProcessedMapSource(mapSource, [fakeLayer]);
 
     expect(result.data).not.toBe(geoJsonData);
     const resultData = result.data as GeoJSON.FeatureCollection;
@@ -175,15 +161,7 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
-
-    const result = getProcessedMapSource(mapSource, layers);
+    const result = getProcessedMapSource(mapSource, [fakeLayer]);
 
     expect(result.data).not.toBe(geoJsonData);
     expect(
@@ -216,20 +194,32 @@ describe('getProcessedMapSource', () => {
       {
         id: 'buildings-source',
         rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
+        configuration: {
+          ...fakeLayer.configuration,
+          key: 'buildings-fill',
+          name: 'Buildings Fill',
+          type: 'fill',
+          color: '#FF5733',
+        },
+      },
       {
         id: 'buildings-source',
         rhfId: 'layer-2',
-        configuration: { type: 'line', color: '#000000' },
-      } as LayerConfig,
+        configuration: {
+          ...fakeLayer.configuration,
+          key: 'buildings-line',
+          name: 'Buildings Line',
+          type: 'line',
+          color: JSON.stringify({ default: '#214aa2', type: 'FIX' }),
+        },
+      },
     ];
 
     const result = getProcessedMapSource(mapSource, layers);
 
     const resultData = result.data as GeoJSON.FeatureCollection;
     expect(resultData.features[0].properties?.['pv-color-fill']).toBe('#FF5733');
-    expect(resultData.features[0].properties?.['pv-color-line']).toBe('#000000');
+    expect(resultData.features[0].properties?.['pv-color-line']).toBe('#214aa2');
   });
 
   it('should work correctly with less than 3 features', () => {
@@ -257,10 +247,15 @@ describe('getProcessedMapSource', () => {
 
     const layers: LayerConfig[] = [
       {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'circle', color: '#0000FF' },
-      } as LayerConfig,
+        ...fakeLayer,
+        configuration: {
+          ...fakeLayer.configuration,
+          key: 'test-circle',
+          name: 'Test Circle',
+          type: 'circle',
+          color: '#0000FF',
+        },
+      },
     ];
 
     const result = getProcessedMapSource(mapSource, layers);
@@ -289,17 +284,9 @@ describe('getProcessedMapSource', () => {
       data: geoJsonData,
     };
 
-    const layers: LayerConfig[] = [
-      {
-        id: 'test-source',
-        rhfId: 'layer-1',
-        configuration: { type: 'fill', color: '#FF5733' },
-      } as LayerConfig,
-    ];
-
     const originalMapSourceData = JSON.parse(JSON.stringify(mapSource.data));
 
-    getProcessedMapSource(mapSource, layers);
+    getProcessedMapSource(mapSource, [fakeLayer]);
 
     expect(mapSource.data).toEqual(originalMapSourceData);
     expect((mapSource.data as GeoJSON.FeatureCollection).features[0].properties).not.toHaveProperty(

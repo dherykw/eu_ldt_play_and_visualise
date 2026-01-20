@@ -18,6 +18,7 @@ import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { ExportParams } from '../types/export.type.js';
 import { sortLayers } from '../utils/mapsLayers.js';
 import { MapResponse } from '../utils/maps.mapper.js';
+import { getDefaultLayerColorBackend } from '../utils/getFeatureColorBackend.js';
 
 export async function exportMapAsImage(
   mapData: MapResponse | null,
@@ -45,8 +46,12 @@ export async function exportMapAsImage(
     raw: { width, height, channels: 4 },
   });
 
-  if (legend) {
-    const imageLegend = createLegend(layers, width, height);
+  if (legend && layers.length > 0) {
+    const leyendLayers = layers.map((layer) => ({
+      label: layer.label,
+      color: getDefaultLayerColorBackend(layer.color),
+    }));
+    const imageLegend = createLegend(leyendLayers, width, height);
     const legendBuffer = await sharp(Buffer.from(imageLegend)).png().toBuffer();
     imageProcessor = imageProcessor.composite([
       { input: legendBuffer, gravity: 'southeast' },

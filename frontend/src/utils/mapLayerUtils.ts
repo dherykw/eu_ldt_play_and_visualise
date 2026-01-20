@@ -173,3 +173,28 @@ export const handleActualLayerSubmit = async (
   setShowLayerForm(false);
   setEditLayerIndex(null);
 };
+
+const normalizeLayerColor = (color: unknown): string => {
+  if (typeof color === 'string') {
+    try {
+      const parsed = JSON.parse(color);
+      return JSON.stringify(parsed);
+    } catch {
+      return JSON.stringify({
+        default: color,
+        type: 'FIX',
+      });
+    }
+  }
+  return JSON.stringify(color);
+};
+
+export const getFormLayersToDB = (layers: MapLayer[]): MapLayer[] => {
+  return layers.map((layer) => ({
+    id: layer.id,
+    configuration: {
+      ...layer.configuration,
+      color: normalizeLayerColor(layer.configuration.color),
+    },
+  }));
+};

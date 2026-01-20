@@ -8,6 +8,7 @@ import { DataLayerAttributes } from '@models/dataLayer.model';
 import { DataSourceAttributes } from '@models/dataSource.model';
 import { MapAttributes } from '@models/map.model';
 import { MapDatalayerAttributes } from '@models/mapDatalayer.model';
+import { MunicipalityAttributes } from '@models/municipality.model';
 import { PlotAttributes } from '@models/plot.model';
 import { ReportAttributes } from '@models/report.model';
 
@@ -41,6 +42,11 @@ type DataSourceBasic = Pick<
   'id' | 'name' | 'created_at' | 'updated_at'
 >;
 
+type MunicipalityBasic = Pick<
+  MunicipalityAttributes,
+  'id' | 'name' | 'created_at' | 'updated_at'
+>;
+
 export interface MapPlotWithActions extends PlotBasic {
   actions: DeleteActions;
 }
@@ -49,6 +55,7 @@ export interface IMap extends MapBasic {
   Reports?: ReportBasic[];
   Plots?: MapPlotWithActions[];
   MapDatalayers?: MapDatalayerWithActions[];
+  Municipalities?: MunicipalityBasic[];
 }
 
 export interface IDataLayer extends DataLayerBasic {
@@ -73,12 +80,20 @@ export interface IProcessedDataSource extends IDatasource {
   actions: DeleteActions;
 }
 
+export interface IProcessedMap extends IMap {
+  actions: DeleteActions;
+}
+
 export interface IDataSourceDependenciesResponse {
   DataSource: IProcessedDataSource;
 }
 
 export interface IDataLayerDependenciesResponse {
   DataLayer: IProcessedDataLayer;
+}
+
+export interface IMapDependenciesResponse {
+  Map: IProcessedMap;
 }
 
 export interface MapWithActions extends IMap {

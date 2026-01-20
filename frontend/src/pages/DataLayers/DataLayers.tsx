@@ -284,14 +284,6 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     dispatch(action);
   }, [dispatch]);
 
-  // const handleRemoveDataLayers = useCallback(
-  //   (record: DLModel): void => {
-  //     const action: DLAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
-  //     dispatch(action);
-  //   },
-  //   [dispatch],
-  // );
-
   const handleRemoveDataLayers = useCallback(
     async (record: DLModel): Promise<void> => {
       const result = await apiService.request<{

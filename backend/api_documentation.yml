@@ -4786,6 +4786,76 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/check-dependencies:
+    get:
+      summary: Check map dependencies
+      description: >-
+        Checks if a map has dependencies (reports, plots, and data layers
+        associated with it)
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the map has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: >-
+                  Map dependencies information including reports, plots, and
+                  data layers
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID

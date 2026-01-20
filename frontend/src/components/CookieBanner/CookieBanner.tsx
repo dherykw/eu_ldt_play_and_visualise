@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
@@ -189,6 +190,7 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
       title={t(`${TRANSLATION_PREFIX}.banner.title`)}
       content={cookieContent}
       buttons={buttons}
+      onClose={handleLogout}
       variants={{ scope: 'cookies' }}
     />
   );

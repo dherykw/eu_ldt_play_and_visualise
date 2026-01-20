@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -51,7 +52,7 @@ interface Props {
   readonly buttons: ButtonConfig[];
   readonly dialogIcon?: ReactNode;
   readonly variants: PVDialogProps['variants'];
-  readonly onClose?: () => void;
+  readonly onClose: () => void;
   readonly 'data-testid'?: string;
 }
 
@@ -79,6 +80,8 @@ function PVDialog({
       sx={dialogStyles}
       aria-labelledby="responsive-dialog-title"
       data-testid={dataTestId}
+      disableRestoreFocus
+      keepMounted={false}
     >
       <DialogTitle id="responsive-dialog-title">
         {dialogIcon}

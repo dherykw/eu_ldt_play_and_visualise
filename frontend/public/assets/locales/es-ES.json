@@ -237,7 +237,12 @@
         "mapFonts": "Tipo de letra",
         "interactive": "Interactivo",
         "height": "Altura",
-        "unitMeasurement": "Unidad de medida"
+        "unitMeasurement": "Unidad de medida",
+        "catColors": "Colores de Categoría",
+        "minValue": "Mín",
+        "maxValue": "Máx",
+        "minColor": "Color",
+        "maxColor": "Color"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -251,7 +256,12 @@
         "type": "Seleccione el tipo",
         "color": "Ingrese el color",
         "mapFonts": "Seleccione tipo de letra",
-        "unitMeasurement": "Unidad de medida"
+        "unitMeasurement": "Unidad de medida",
+        "propField": "Nombre del campo de propiedad",
+        "catColors": "{\"categoría\": \"#color\"}",
+        "minValue": "Valor mínimo",
+        "maxValue": "Valor máximo",
+        "maxColor": "Color"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -260,6 +270,11 @@
         "PUBLIC": "Público",
         "RESTRICTED": "Restringido",
         "PRIVATE": "Privado"
+      },
+      "colorTypes": {
+        "FIX": "Fijo",
+        "NUM": "Por valor",
+        "CAT": "Por categoría"
       },
       "buttons": {
         "layer": "Añadir Capa",
@@ -284,6 +299,8 @@
           "fill-extrusion": "Edificio"
         },
         "color": "Color",
+        "defaultColor": "Color por defecto",
+        "setCategoryColors": "<> Establecer colores de categoría",
         "property": "Propiedad",
         "interactive": "Interactivo",
         "type": "Tipo",

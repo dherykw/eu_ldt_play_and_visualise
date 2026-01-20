@@ -4,15 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-export interface FeatureColor {
-  default: string;
-  type: 'FIX' | 'CAT' | 'NUM';
-  propField?: string;
-  catColors?: Record<string, string>;
-  minValue?: number;
-  maxValue?: number;
-  maxColor?: string;
-}
+import { FeatureColor } from '../models/maps.model';
 
 type ColorStrategy = (config: FeatureColor, properties: Record<string, unknown>) => string | null;
 
@@ -98,29 +90,48 @@ const colorStrategies: Record<string, ColorStrategy> = {
   NUM: applyNumericStrategy,
 };
 
-export const getDefaultLayerColor = (color: string): string => {
-  let layerColor: string;
-  try {
-    const jsonColor = JSON.parse(color);
-    layerColor = jsonColor.default ?? '#000000';
-  } catch {
-    layerColor = color;
+const parseToFeatureColor = (value: unknown): FeatureColor => {
+  if (typeof value === 'object' && value !== null && 'type' in value) {
+    return value as FeatureColor;
   }
-  return layerColor;
+
+  const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+  try {
+    return JSON.parse(stringValue) as FeatureColor;
+  } catch {
+    return { default: stringValue, type: 'FIX' };
+  }
 };
 
-export const getFeatureColor = (color: string, properties: Record<string, unknown>): string => {
-  let config: FeatureColor;
+export const parseColorConfig = (value: unknown): FeatureColor => {
+  const config = parseToFeatureColor(value);
+  return {
+    type: config.type ?? 'FIX',
+    default: config.default ?? '#000000ff',
+    propField: config.propField,
+    catColors: config.catColors,
+    minValue: config.minValue,
+    maxValue: config.maxValue,
+    maxColor: config.maxColor,
+  };
+};
 
+export const getDefaultLayerColor = (color: string | FeatureColor): string => {
   try {
-    config = JSON.parse(color);
+    const parsed = parseToFeatureColor(color);
+    return parsed.default ?? '#000000';
   } catch {
-    return stripAlphaChannel(color);
+    return typeof color === 'string' ? color : '#000000';
   }
+};
 
+export const getFeatureColor = (
+  color: string | FeatureColor,
+  properties: Record<string, unknown>,
+): string => {
+  const config = parseColorConfig(color);
   const strategy = colorStrategies[config.type];
   const strategyColor = strategy?.(config, properties);
-
   const currentColor = strategyColor ?? config.default ?? color;
   return stripAlphaChannel(currentColor);
 };

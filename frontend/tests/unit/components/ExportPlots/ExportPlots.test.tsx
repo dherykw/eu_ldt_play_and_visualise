@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -525,6 +526,52 @@ describe('ExportPlots', () => {
       });
 
       errorSpy.mockRestore();
+    });
+  });
+
+  describe('Close button (X)', () => {
+    it('calls onClose when close button (X) is clicked', () => {
+      const onCloseMock = jest.fn();
+      renderComponent({ onClose: onCloseMock });
+
+      const closeButton = screen.getByRole('button', { name: 'close' });
+      fireEvent.click(closeButton);
+
+      expect(onCloseMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Error handling in export data', () => {
+    it('handles error when exporting as data file fails', async () => {
+      requestMock.mockRejectedValueOnce(new Error('Data export failed'));
+      renderComponent();
+
+      fireEvent.click(screen.getByTestId('type-tabs'));
+
+      const exportButton = screen.getByRole('button', { name: /export/i });
+      fireEvent.click(exportButton);
+
+      await waitFor(() => {
+        expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument();
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          'Error exporting plot as data file:',
+          expect.any(Error),
+        );
+      });
+    });
+
+    it('logs error when export handler catches exception', async () => {
+      requestMock.mockImplementation(() => {
+        throw new Error('Unexpected error');
+      });
+
+      renderComponent();
+      const exportButton = screen.getByRole('button', { name: /export/i });
+      fireEvent.click(exportButton);
+
+      await waitFor(() => {
+        expect(consoleErrorSpy).toHaveBeenCalled();
+      });
     });
   });
 });

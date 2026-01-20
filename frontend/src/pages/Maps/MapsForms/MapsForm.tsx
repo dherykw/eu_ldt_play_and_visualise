@@ -724,6 +724,7 @@ function MapsForm({
         title={t('domains.maps.export.titleMap')}
         content={<MapsExport onSubmit={handleExportSubmit} error={exportError} />}
         buttons={exportDialogButtons}
+        onClose={handleCloseExportModal}
         variants={{
           scope: 'export',
         }}

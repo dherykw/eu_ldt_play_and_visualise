@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -111,5 +112,22 @@ describe('LogoutDialog Component', () => {
       expect(logout).toHaveBeenCalledWith(mockApiService);
       expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     });
+  });
+
+  test('calls handleClose when close button (X) is clicked', () => {
+    jest.clearAllMocks();
+    render(
+      <AppConfigProvider>
+        <ApiServiceContext.Provider value={mockApiService}>
+          <LogoutDialog open handleClose={mockHandleClose} />
+        </ApiServiceContext.Provider>
+      </AppConfigProvider>,
+    );
+
+    const closeButton = screen.getByRole('button', { name: 'close' });
+    fireEvent.click(closeButton);
+
+    expect(mockHandleClose).toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
   });
 });

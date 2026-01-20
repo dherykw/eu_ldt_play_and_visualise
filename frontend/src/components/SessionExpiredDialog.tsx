@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { useTranslation } from 'react-i18next';
 import { useAppConfigContext } from '../context/AppConfigContext';
@@ -29,6 +30,7 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
       open={open}
       title="Your session expired"
       variants={{ scope: 'sessionExpired' }}
+      onClose={handleLoginRedirect}
       // prettier-ignore
       content={(
         <>

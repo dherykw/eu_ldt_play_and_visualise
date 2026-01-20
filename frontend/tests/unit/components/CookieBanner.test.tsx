@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -290,6 +291,87 @@ describe('CookieBanner', () => {
         expect.any(Error),
       );
       expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  test('should call handleLogout when close button (X) is clicked', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+    (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+    (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
+
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    const closeButton = screen.getByRole('button', { name: 'close' });
+    fireEvent.click(closeButton);
+
+    await waitFor(() => {
+      expect(logout).toHaveBeenCalledWith(mockApiService);
+      expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
+    });
+  });
+
+  test('should toggle cookie acceptance when switch is turned on after being off', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+    (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+    (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
+
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    const analyticsAccordion = screen
+      .getByText('domains.cookies.analytics.name')
+      .closest('.MuiAccordion-root');
+    const analyticsSwitch = analyticsAccordion!.querySelector('input[type="checkbox"]')!;
+
+    fireEvent.click(analyticsSwitch);
+    expect(analyticsSwitch).not.toBeChecked();
+
+    fireEvent.click(analyticsSwitch);
+    expect(analyticsSwitch).toBeChecked();
+  });
+
+  test('should handle error during logout when reject button is clicked', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+    (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+    (getCookiesPolicybyUserId as jest.Mock).mockResolvedValue(false);
+    (logout as jest.Mock).mockRejectedValueOnce(new Error('Logout error'));
+
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    const rejectButton = screen.getByRole('button', { name: /domains.cookies.buttons.reject/i });
+    fireEvent.click(rejectButton);
+
+    await waitFor(() => {
+      expect(logout).toHaveBeenCalledWith(mockApiService);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error during logout:', expect.any(Error));
+      expect(redirectToLogin).not.toHaveBeenCalled();
     });
 
     consoleErrorSpy.mockRestore();

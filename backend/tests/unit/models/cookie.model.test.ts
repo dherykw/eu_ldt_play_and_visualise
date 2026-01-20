@@ -53,10 +53,6 @@ describe('Cookie Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
-        deletedAt: {
-          type: DataTypes.DATE,
-          allowNull: true,
-        },
       };
 
       const expectedOptions = {

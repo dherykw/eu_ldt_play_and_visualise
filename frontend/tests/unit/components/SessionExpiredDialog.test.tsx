@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -74,6 +75,21 @@ describe('SessionExpiredDialog component', () => {
     const button = screen.getByRole('button', { name: /Login again/i });
 
     fireEvent.click(button);
+
+    await Promise.resolve();
+
+    expect(authService.redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
+  });
+
+  it('should call redirectToLogin when close button is clicked', async () => {
+    render(
+      <AppConfigProvider>
+        <SessionExpiredDialog open />
+      </AppConfigProvider>,
+    );
+    const closeButton = screen.getByLabelText('close');
+
+    fireEvent.click(closeButton);
 
     await Promise.resolve();
 

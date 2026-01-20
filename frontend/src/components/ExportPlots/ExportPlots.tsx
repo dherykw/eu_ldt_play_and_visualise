@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { CircularProgress, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -234,6 +235,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
       open={open}
       title={t('domains.plots.export.title', { plotName: plot?.configuration.name })}
       content={dialogContent}
+      onClose={onClose}
       buttons={[
         {
           text: t('common.cancel'),

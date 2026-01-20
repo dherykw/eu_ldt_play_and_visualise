@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import { render, screen } from '@testing-library/react';
@@ -11,10 +12,13 @@ import userEvent from '@testing-library/user-event';
 import PVDialog from '../../../../src/components/PVDialog/PVDialog';
 
 describe('PVDialog', () => {
+  const mockOnClose = jest.fn();
+
   const defaultProps = {
     open: true,
     title: 'Test Title',
     content: 'Test Content',
+    onClose: mockOnClose,
     buttons: [
       {
         text: 'Button 1',
@@ -29,6 +33,10 @@ describe('PVDialog', () => {
     ],
   };
 
+  beforeEach(() => {
+    mockOnClose.mockClear();
+  });
+
   it('renders the dialog with title and content', () => {
     render(
       <PVDialog
@@ -36,6 +44,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        onClose={defaultProps.onClose}
         variants={{ scope: 'confirm' }}
       />,
     );
@@ -50,6 +59,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        onClose={defaultProps.onClose}
         variants={{ scope: 'confirm' }}
       />,
     );
@@ -64,6 +74,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        onClose={defaultProps.onClose}
         dialogIcon={<WarningAmberOutlinedIcon data-testid="warning-icon" />}
         variants={{ scope: 'confirm' }}
       />,
@@ -78,6 +89,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={defaultProps.buttons}
+        onClose={defaultProps.onClose}
         variants={{ scope: 'confirm' }}
       />,
     );
@@ -86,12 +98,19 @@ describe('PVDialog', () => {
 
   it('applies defaultProps correctly', () => {
     render(
-      <PVDialog open title="Test" variants={{ scope: 'confirm' }} content="Content" buttons={[]} />,
+      <PVDialog
+        open
+        title="Test"
+        variants={{ scope: 'confirm' }}
+        content="Content"
+        buttons={[]}
+        onClose={mockOnClose}
+      />,
     );
     expect(PVDialog.defaultProps.dialogIcon).toBeNull();
   });
 
-  it('renders close button when onClose is provided', () => {
+  it('renders close button', () => {
     const onCloseMock = jest.fn();
     render(
       <PVDialog
@@ -105,20 +124,6 @@ describe('PVDialog', () => {
     );
     const closeButton = screen.getByRole('button', { name: 'close' });
     expect(closeButton).toBeInTheDocument();
-  });
-
-  it('does not render close button when onClose is not provided', () => {
-    render(
-      <PVDialog
-        open={defaultProps.open}
-        title={defaultProps.title}
-        content={defaultProps.content}
-        buttons={defaultProps.buttons}
-        variants={{ scope: 'confirm' }}
-      />,
-    );
-    const closeButton = screen.queryByRole('button', { name: 'close' });
-    expect(closeButton).not.toBeInTheDocument();
   });
 
   it('calls onClose when close button is clicked', async () => {
@@ -146,6 +151,7 @@ describe('PVDialog', () => {
         title={defaultProps.title}
         content={defaultProps.content}
         buttons={[]}
+        onClose={defaultProps.onClose}
         variants={{ scope: 'confirm' }}
       />,
     );

@@ -1066,6 +1066,36 @@ describe('MapsForm', () => {
       });
     });
 
+    it('should close the export modal when X button is clicked', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      await act(async () => {
+        onExportFn();
+      });
+
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toBeInTheDocument();
+
+      const closeButton = screen.getByRole('button', { name: 'close' });
+      await act(async () => {
+        fireEvent.click(closeButton);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+
     it('should handle export submission correctly', async () => {
       await act(async () => {
         renderWithProviders(

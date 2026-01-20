@@ -27,15 +27,15 @@ import {
   updateMapService,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
+import { FilterParams } from '../../../src/types/filter.type';
 import { MapScope } from '../../../src/types/map.types';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
-import { FilterParams } from '../../../src/types/filter.type';
-import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 import { generateMapImage } from '../../../src/utils/generateMapImage';
+import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 
@@ -821,7 +821,8 @@ describe('map.service', () => {
 
       const result = await deleteMapService(
         '123e4567-e89b-12d3-a456-426614174000',
-        'user-id-123'
+        'user-id-123',
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(
@@ -845,9 +846,9 @@ describe('map.service', () => {
     });
 
     it('should throw error if mapId is missing', async () => {
-      await expect(deleteMapService('', 'user-id-123')).rejects.toThrow(
-        'mapId is required'
-      );
+      await expect(
+        deleteMapService('', 'user-id-123', mockTransaction)
+      ).rejects.toThrow('mapId is required');
       expect(Map.findByPk).not.toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
       expect(updateAssetWithLineage).not.toHaveBeenCalled();
@@ -856,9 +857,9 @@ describe('map.service', () => {
     it('should return notFound if map does not exist', async () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
-      await expect(deleteMapService('123', 'user-id-123')).rejects.toThrow(
-        'map not found'
-      );
+      await expect(
+        deleteMapService('123', 'user-id-123', mockTransaction)
+      ).rejects.toThrow('map not found');
 
       expect(Map.findByPk).toHaveBeenCalled();
       expect(deleteAssetHandler).not.toHaveBeenCalled();
@@ -905,7 +906,11 @@ describe('map.service', () => {
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
       await expect(
-        deleteMapService('123e4567-e89b-12d3-a456-426614174000', 'user-id-123')
+        deleteMapService(
+          '123e4567-e89b-12d3-a456-426614174000',
+          'user-id-123',
+          mockTransaction
+        )
       ).rejects.toThrow('delete failed');
     });
   });
@@ -1536,6 +1541,118 @@ describe('map.service', () => {
       await expect(
         updateMapService(mapId, body as any, 'user-id-123', mockTransaction)
       ).rejects.toThrow('update failed');
+    });
+  });
+
+  describe('dissasociateMapPlotService', () => {
+    it('should dissassociate a specific map and plot', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-id-123';
+
+      vi.mocked(MapPlot.destroy).mockResolvedValue(1);
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapPlotService(mapId, mockTransaction, plotId);
+
+      expect(MapPlot.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          plot_id: plotId,
+        },
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should dissassociate all plots from a map when plotId is not provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(MapPlot.destroy).mockResolvedValue(3);
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapPlotService(mapId, mockTransaction);
+
+      expect(MapPlot.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+        },
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const plotId = 'plot-id-123';
+
+      const { dissasociateMapPlotService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        dissasociateMapPlotService('', mockTransaction, plotId)
+      ).rejects.toThrow('mapId is required');
+    });
+  });
+
+  describe('dissasociateMapDataLayerService', () => {
+    it('should dissassociate a specific map and data layer', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const dataLayerId = 'data-layer-id-123';
+
+      vi.mocked(MapDatalayer.destroy).mockResolvedValue(1);
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapDataLayerService(
+        mapId,
+        mockTransaction,
+        dataLayerId
+      );
+
+      expect(MapDatalayer.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+          datalayer_id: dataLayerId,
+        },
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should dissassociate all data layers from a map when dataLayerId is not provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(MapDatalayer.destroy).mockResolvedValue(2);
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapDataLayerService(mapId, mockTransaction);
+
+      expect(MapDatalayer.destroy).toHaveBeenCalledWith({
+        where: {
+          map_id: mapId,
+        },
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const dataLayerId = 'data-layer-id-123';
+
+      const { dissasociateMapDataLayerService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        dissasociateMapDataLayerService('', mockTransaction, dataLayerId)
+      ).rejects.toThrow('mapId is required');
     });
   });
 });

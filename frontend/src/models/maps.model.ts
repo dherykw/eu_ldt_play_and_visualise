@@ -24,8 +24,17 @@ export type PlotType = 'bar';
 export interface LayerPlotsCommon {
   key: string;
   name: string;
-  color: string;
   visibility: boolean;
+}
+
+export interface FeatureColor {
+  default: string;
+  type: 'FIX' | 'CAT' | 'NUM';
+  propField?: string;
+  catColors?: Record<string, string>;
+  minValue?: number;
+  maxValue?: number;
+  maxColor?: string;
 }
 
 export interface LayerConfiguration extends LayerPlotsCommon {
@@ -37,12 +46,10 @@ export interface LayerConfiguration extends LayerPlotsCommon {
   interactive: boolean;
   height: number;
   unit: string;
+  color: string | FeatureColor;
 }
 
-export interface PlotConfiguration {
-  name: string;
-  key: string;
-  visibility: boolean;
+export interface PlotConfiguration extends LayerPlotsCommon {
   dataLayerId: string;
 }
 
@@ -55,12 +62,6 @@ export interface MapLayer {
 export interface MapPlot {
   id: string;
   configuration: PlotConfiguration;
-}
-
-export interface MapLayersPlotsModel {
-  id: string;
-  name: string;
-  configuration: Configuration;
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';

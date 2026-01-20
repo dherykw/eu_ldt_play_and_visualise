@@ -110,8 +110,10 @@ jobs:
           cd backend
           docker build -t backend-test --target builder .
           docker run --name backend-test-container backend-test npm run coverage
+          EXIT_CODE=$?
           docker cp backend-test-container:/app/coverage ./coverage
           docker rm backend-test-container
+          exit $EXIT_CODE
         displayName: "Run Backend unit tests"
       - task: SonarQubePrepare@7
         displayName: "Prepare Analysis"

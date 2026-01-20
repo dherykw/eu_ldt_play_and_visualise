@@ -24,6 +24,34 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   })),
 }));
 
+jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
+  function PVConfirmDeleteWrapperMock({
+    title,
+    content,
+    open,
+    onCancel,
+    onConfirm,
+  }: {
+    readonly title: string;
+    readonly content: string | React.ReactNode;
+    readonly open?: boolean;
+    readonly onCancel?: () => void;
+    readonly onConfirm?: () => void;
+  }) {
+    if (!open) return null;
+    return (
+      <div data-testid="mock-pv-confirm-delete-wrapper">
+        <h2>{title}</h2>
+        <div>{content}</div>
+        <button onClick={onCancel}>common.cancel</button>
+        <button onClick={onConfirm}>delete.buttons.confirm</button>
+      </div>
+    );
+  }
+  PVConfirmDeleteWrapperMock.displayName = 'PVConfirmDeleteWrapperMock';
+  return PVConfirmDeleteWrapperMock;
+});
+
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),

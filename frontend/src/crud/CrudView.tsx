@@ -7,14 +7,15 @@
  */
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
-import PVConfirmDelete from '../components/Forms/PVConfirmDelete';
+import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 import FormManager from '../components/Forms/FormManager';
+import PVConfirmDeleteWrapper from '../components/Forms/PVConfirmDeleteWrapper';
 import EmptyState from '../components/Pages/NoRecords';
 import type { ActionButtonProps } from '../components/Pages/PageHeader';
 import PageHeader from '../components/Pages/PageHeader';
 import PVSnackbar, { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
-import type { FormComponentRenderProps } from '../components/Forms/FormManager';
+import { DependencyResponse } from '../types/dependencies.types';
 
 type ApiError = { code?: string; message?: string };
 
@@ -56,6 +57,7 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly currentRecord: TModel | null;
   readonly currentFilters: IFilter[];
   readonly isMutating: boolean;
+  readonly dependencies?: DependencyResponse | null;
   readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
@@ -89,6 +91,7 @@ function CrudView<TModel, TFormData>({
   currentRecord,
   currentFilters,
   isMutating,
+  dependencies,
   handlers,
   text,
   t,
@@ -173,12 +176,14 @@ function CrudView<TModel, TFormData>({
         )}
 
         {uiFlags.showDeleteConfirm && (
-          <PVConfirmDelete
+          <PVConfirmDeleteWrapper
             open
             title={text.deleteTitle}
             content={text.deleteBody}
             onCancel={handlers.onCancelRemove}
             onConfirm={handlers.onConfirmRemove}
+            dependencies={dependencies}
+            domain={text.domain}
             data-testid={`domains.${text.domain}-delete-dialog`}
           />
         )}

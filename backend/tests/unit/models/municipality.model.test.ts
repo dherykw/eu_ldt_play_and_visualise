@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Municipality } from '../../../src/models/municipality.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -74,24 +74,13 @@ describe('Municipality Model', () => {
           allowNull: false,
           field: 'max_longitude',
         },
-        createdAt: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
-        updatedAt: {
-          type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
-        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'municipality',
         timestamps: true,
-        createdAt: 'createdAt',
-        updatedAt: 'updatedAt',
+        underscored: true,
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

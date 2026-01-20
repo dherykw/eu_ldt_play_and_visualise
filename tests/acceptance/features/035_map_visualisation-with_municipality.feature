@@ -8,7 +8,7 @@ Feature: Create map with municipalities
   Scenario: Single municipality - check if map is updating
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
       | Name  | Description | Scope Type | Map Style Information |
@@ -23,7 +23,7 @@ Feature: Create map with municipalities
   Scenario: Multiple municipality - check if map is updating
     Given I am logged in as technician
     And I navigate to "Maps"
-    When I click "New map" button
+    When I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
       | Name  | Description | Scope Type | Map Style Information |

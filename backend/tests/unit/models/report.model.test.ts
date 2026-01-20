@@ -5,8 +5,8 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Report } from '../../../src/models/report.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -98,15 +98,13 @@ describe('Report Model', () => {
           type: DataTypes.DATE,
           allowNull: true,
         },
-        createdAt: {
+        created_at: {
           type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
+          field: 'created_at',
         },
-        updatedAt: {
+        updated_at: {
           type: DataTypes.DATE,
-          allowNull: false,
-          defaultValue: DataTypes.NOW,
+          field: 'updated_at',
         },
       };
 
@@ -114,6 +112,9 @@ describe('Report Model', () => {
         sequelize: mockSequelize,
         tableName: 'report',
         timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
         indexes: [
           {
             unique: true,

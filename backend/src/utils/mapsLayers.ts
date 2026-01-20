@@ -36,7 +36,7 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
     const { key } = layer.configuration;
     const dependencyKey = layer.configuration.beforeKey;
 
-    if (dependencyKey) {
+    if (dependencyKey && layerMap.has(dependencyKey)) {
       inDegree.set(key, (inDegree.get(key) ?? 0) + 1);
       dependentsMap.get(dependencyKey)?.push(key);
     }

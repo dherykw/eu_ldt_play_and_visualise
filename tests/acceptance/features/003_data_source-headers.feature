@@ -11,7 +11,7 @@ Feature: [P&V-DAT04] Modify a data source
 
   @admin
   Scenario: P&V-DAT04-FTC01 - Successfully create Data Source with headers
-    When I click "New data source" button
+    When I click "Create" button
     And I fill required fields for data source:
       | Name       | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_headers | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
@@ -64,7 +64,7 @@ Feature: [P&V-DAT04] Modify a data source
 
   @admin
   Scenario: P&V-DAT04-FTC04 - Missing value - create Data Source with headers
-    When I click "New data source" button
+    When I click "Create" button
     And I fill required fields for data source:
       | Name           | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_headers_e_1 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |
@@ -77,7 +77,7 @@ Feature: [P&V-DAT04] Modify a data source
 
   @admin
   Scenario: P&V-DAT04-FTC04_1 - Missing key - create Data Source with headers
-    When I click "New data source" button
+    When I click "Create" button
     And I fill required fields for data source:
       | Name           | Source Configuration Type | Source Configuration Url | Security Configuration Type |
       | AT_headers_e_2 | EU LDT Data Platform      | http://localhost:1233/   | EU LDT IDENTITY MANAGEMENT  |

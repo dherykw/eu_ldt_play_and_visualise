@@ -31,6 +31,10 @@ import {
   toDataSourceTechnicianResponse,
 } from '../utils/datasources.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  analyzeDataSourcesDependencies,
+  cascadeDeleteDataSource,
+} from './deleteDependencies/deleteDataSource.service.js';
 
 export function buildSecurityConfigData(
   securityConfig: SecurityConfiguration,
@@ -234,65 +238,6 @@ export async function getDataSourceByIdService(
   return toDataSourceResponse(dataSource, sourceConfig, securityConfig);
 }
 
-export async function deleteDataSourceService(
-  dataSourceId: string,
-  token: any
-) {
-  const t = await DataSource.sequelize?.transaction();
-
-  try {
-    if (!dataSourceId) {
-      throw new Error('dataSourceId is required');
-    }
-
-    const dataSource = await DataSource.findByPk(dataSourceId, {
-      include: { model: DataLayer, as: 'DataLayers' },
-      transaction: t,
-    });
-
-    if (!dataSource) {
-      throw new Error('dataSource not found');
-    }
-
-    const hasAssociations =
-      dataSource.DataLayers && dataSource.DataLayers.length > 0;
-
-    if (hasAssociations) {
-      await t?.rollback();
-      return { hasAssociations: true };
-    }
-
-    await SourceConfigModel.destroy({
-      where: { datasource_id: dataSourceId },
-      transaction: t,
-    });
-
-    await SecurityConfigModel.destroy({
-      where: { datasource_id: dataSourceId },
-      transaction: t,
-    });
-
-    await dataSource.destroy({ transaction: t });
-
-    const { userInfo } = await authProvider.getUserInfo(token);
-
-    const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
-
-    await updateAssetWithLineage(
-      assetsData.assetId,
-      assetsData.assetChange,
-      assetsData.assetLineage,
-      t
-    );
-
-    await t?.commit();
-    return { deleted: true };
-  } catch (error) {
-    await t?.rollback();
-    throw error;
-  }
-}
-
 export async function updateDataSourceService(
   dataSourceId: string,
   body: DataSourceBody,
@@ -372,4 +317,74 @@ export async function updateDataSourceService(
     await t?.rollback();
     throw error;
   }
+}
+
+export async function deleteDataSourceService(
+  dataSourceId: string,
+  token: string | undefined,
+  userId: string,
+  t: any
+) {
+  if (!dataSourceId) {
+    throw new Error('dataSourceId is required');
+  }
+
+  const dataSource = await DataSource.findByPk(dataSourceId, {
+    transaction: t,
+  });
+
+  if (!dataSource) {
+    throw new Error('dataSource not found');
+  }
+
+  const dataSourceWithDependencies =
+    await analyzeDataSourcesDependencies(dataSourceId);
+
+  if (
+    dataSourceWithDependencies &&
+    (dataSourceWithDependencies?.DataSource?.DataLayers?.length ?? 0) > 0
+  ) {
+    await cascadeDeleteDataSource(dataSourceWithDependencies, userId, t);
+  }
+
+  await SourceConfigModel.destroy({
+    where: { datasource_id: dataSourceId },
+    transaction: t,
+  });
+
+  await SecurityConfigModel.destroy({
+    where: { datasource_id: dataSourceId },
+    transaction: t,
+  });
+
+  await dataSource.destroy({ transaction: t });
+
+  const { userInfo } = await authProvider.getUserInfo(token);
+
+  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+
+  await updateAssetWithLineage(
+    assetsData.assetId,
+    assetsData.assetChange,
+    assetsData.assetLineage,
+    t
+  );
+
+  return { deleted: true };
+}
+
+export async function checkDataSourceDependenciesService(dataSourceId: string) {
+  if (!dataSourceId) {
+    throw new Error('dataSourceId is required');
+  }
+
+  const dataSource = await DataSource.findByPk(dataSourceId);
+
+  if (!dataSource) {
+    throw new Error('Data source not found');
+  }
+
+  const dependencies = await analyzeDataSourcesDependencies(dataSourceId);
+
+  return dependencies;
 }

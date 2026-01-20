@@ -14,6 +14,7 @@ import {
   validateLayerName,
   validateLayerKey,
   handleActualLayerSubmit,
+  getFormLayersToDB,
 } from '../../../src/utils/mapLayerUtils';
 
 type MockTFunction = ((key: string) => string) & { $TFunctionBrand: unknown };
@@ -34,7 +35,7 @@ describe('mapLayerUtils', () => {
         visibility: true,
         opacity: 100,
         beforeKey: null,
-        color: '#FFFFFF',
+        color: '#FF5733',
         interactive: true,
         height: 0,
         unit: '',
@@ -49,7 +50,7 @@ describe('mapLayerUtils', () => {
         visibility: false,
         opacity: 80,
         beforeKey: 'key1',
-        color: '#000000',
+        color: { default: '#00AA22FF', type: 'FIX' },
         interactive: true,
         height: 0,
         unit: '',
@@ -64,10 +65,38 @@ describe('mapLayerUtils', () => {
         visibility: true,
         opacity: 50,
         beforeKey: null,
-        color: '#FF0000',
+        color: {
+          default: '#FF0000FF',
+          type: 'CAT',
+          catColors: { A: '#112233FF', B: '#445566FF' },
+          propField: 'category',
+        },
         interactive: true,
         height: 0,
         unit: '',
+      },
+    },
+    {
+      id: '4',
+      configuration: {
+        key: '4-fill-extrusion',
+        name: 'Layer 4',
+        type: 'fill-extrusion',
+        visibility: true,
+        opacity: 75,
+        beforeKey: null,
+        color: {
+          default: '#0000FFFF',
+          type: 'NUM',
+          propField: 'value',
+          minValue: 0,
+          maxValue: 100,
+          maxColor: '#FF0000FF',
+        },
+        interactive: true,
+        height: 100,
+        unit: 'm',
+        propField: 'height',
       },
     },
   ];
@@ -137,7 +166,7 @@ describe('mapLayerUtils', () => {
       const layerToDelete: MapLayer = mockLayerFields[1];
       deleteMapLayer(layerToDelete, dependencies);
 
-      const expected = [mockLayerFields[0], mockLayerFields[2]];
+      const expected = [mockLayerFields[0], mockLayerFields[2], mockLayerFields[3]];
       expect(mockSetValue).toHaveBeenCalledWith('layers', expected, { shouldDirty: true });
     });
 
@@ -364,6 +393,73 @@ describe('mapLayerUtils', () => {
       expect(mockResetLayerForm).toHaveBeenCalled();
       expect(mockSetShowLayerForm).toHaveBeenCalledWith(false);
       expect(mockSetEditLayerIndex).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe('getFormLayersToDB', () => {
+    it('should convert layer with string color to DB format', () => {
+      const layerWithStringColor = mockLayerFields.filter(
+        (layer) => typeof layer.configuration.color === 'string',
+      );
+      const result = getFormLayersToDB(layerWithStringColor);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(layerWithStringColor[0].id);
+      expect(result[0].configuration).toEqual({
+        ...layerWithStringColor[0].configuration,
+        color: JSON.stringify({
+          default: layerWithStringColor[0].configuration.color,
+          type: 'FIX',
+        }),
+      });
+    });
+
+    it('should convert layer with FIX color object to DB format', () => {
+      const layerWithFixColor = mockLayerFields.filter(
+        (layer) =>
+          typeof layer.configuration.color === 'object' && layer.configuration.color.type === 'FIX',
+      );
+      const result = getFormLayersToDB(layerWithFixColor);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(layerWithFixColor[0].id);
+      expect(result[0].configuration.color).toBe(
+        JSON.stringify(layerWithFixColor[0].configuration.color),
+      );
+      expect(result[0].configuration).toEqual({
+        ...layerWithFixColor[0].configuration,
+        color: JSON.stringify(layerWithFixColor[0].configuration.color),
+      });
+    });
+
+    it('should convert layer with CAT color object to DB format', () => {
+      const layerWithCatColor = mockLayerFields.filter(
+        (layer) =>
+          typeof layer.configuration.color === 'object' && layer.configuration.color.type === 'CAT',
+      );
+      const result = getFormLayersToDB(layerWithCatColor);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(layerWithCatColor[0].id);
+      expect(result[0].configuration).toEqual({
+        ...layerWithCatColor[0].configuration,
+        color: JSON.stringify(layerWithCatColor[0].configuration.color),
+      });
+    });
+
+    it('should convert layer with NUM color object to DB format', () => {
+      const layerWithNumColor = mockLayerFields.filter(
+        (layer) =>
+          typeof layer.configuration.color === 'object' && layer.configuration.color.type === 'NUM',
+      );
+      const result = getFormLayersToDB(layerWithNumColor);
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(layerWithNumColor[0].id);
+      expect(result[0].configuration).toEqual({
+        ...layerWithNumColor[0].configuration,
+        color: JSON.stringify(layerWithNumColor[0].configuration.color),
+      });
     });
   });
 });

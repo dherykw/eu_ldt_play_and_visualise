@@ -5,27 +5,28 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { Report } from '@models/report.model.js';
 import {
   createReportService,
-  getReportsService,
+  deleteReportService,
+  generateReportWithInstanceService,
+  getAllReportsData,
   getReportByNameService,
+  getReportDataById,
+  getReportsService,
   listReportsService,
   updateReportService,
-  deleteReportService,
-  getReportDataById,
-  getAllReportsData,
-  validateReportAccess,
   validateMapAccess,
-  generateReportWithInstanceService,
+  validateReportAccess,
 } from '@services/report.service.js';
-import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { ReportResponseData, ReportBody } from '../types/report.types.js';
-import { toReportResponse } from '../utils/report.mapper.js';
-import { FilterRoute } from '../types/filter.type.js';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
+import { FilterRoute } from '../types/filter.type.js';
+import { ReportBody, ReportResponseData } from '../types/report.types.js';
+import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 function handleServiceError(
   error: unknown,
@@ -447,6 +448,8 @@ export const deleteReport = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  const transaction = await Report.sequelize!.transaction();
+
   try {
     const validation = await validateReportAccessWithAuth(req, res, 'deleting');
     if (!validation.success) return;
@@ -454,9 +457,15 @@ export const deleteReport = async (
     const { userInfo } = validation;
     const { mapId, reportId } = req.params;
 
-    const result = await deleteReportService(mapId, reportId, userInfo.sub);
+    const result = await deleteReportService(
+      mapId,
+      reportId,
+      userInfo.sub,
+      transaction
+    );
 
     if (!result) {
+      await transaction.rollback();
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting report',
         details: 'Report not found',
@@ -464,8 +473,11 @@ export const deleteReport = async (
       return;
     }
 
+    await transaction.commit();
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
+    await transaction.rollback();
     handleServiceError(error, res, 'deleting');
   }
 };

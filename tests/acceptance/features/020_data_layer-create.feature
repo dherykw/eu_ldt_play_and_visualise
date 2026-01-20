@@ -11,7 +11,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   Scenario Outline: P&V-LAY01-FTC06 - (AA) The system displays a validation error when attempting to create a data layer with missing required fields
     Given I am logged in as technician
     And I navigate to "Data Layers"
-    When I click "New data layer" button
+    When I click "Create" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name   | Data Layer Type | Data Source   |
@@ -29,7 +29,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   Scenario: P&V-LAY01-FTC08 - The system handles a data source error during the data layer creation process
     Given I am logged in as technician
     And I navigate to "Data Layers"
-    When I click "New data layer" button
+    When I click "Create" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name  | Data Layer Type | Data Source  |
@@ -42,7 +42,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   Scenario: P&V-LAY01-FTC09 - The system does not create a new data layer when the creation is cancelled
     Given I am logged in as technician
     And I navigate to "Data Layers"
-    When I click "New data layer" button
+    When I click "Create" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name  | Data Layer Type | Data Source  |
@@ -56,7 +56,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
   Scenario: P&V-LAY01-FTC10 - The system does not allow creating a data layer with an already existing name
     Given I am logged in as technician
     And I navigate to "Data Layers"
-    When I click "New data layer" button
+    When I click "Create" button
     Then a form to add a new data layer is displayed
     When I fill required fields for data layer:
       | Name | Data Layer Type | Data Source  |

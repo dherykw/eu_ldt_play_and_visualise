@@ -454,7 +454,7 @@ describe('tokenExchange', () => {
 
   it('should exchange token successfully with token-exchange grant', async () => {
     const fakeTokens = {
-      access_token: 'new_access',
+      access_token: ACCESS_TOKEN_BASE_AUTH,
       refresh_token: 'new_refresh',
       id_token: 'new_id',
     };
@@ -474,7 +474,7 @@ describe('tokenExchange', () => {
     );
 
     expect(tokens).toEqual({
-      accessToken: 'new_access',
+      accessToken: ACCESS_TOKEN_BASE_AUTH,
       refreshToken: 'new_refresh',
       idToken: 'new_id',
     });
@@ -506,7 +506,7 @@ describe('tokenExchange', () => {
 
   it('should include audience in token exchange request', async () => {
     const fakeTokens = {
-      access_token: 'new_access',
+      access_token: ACCESS_TOKEN_BASE_AUTH,
       refresh_token: 'new_refresh',
       id_token: 'new_id',
     };
@@ -524,7 +524,7 @@ describe('tokenExchange', () => {
 
   it('should handle token exchange with special characters in token', async () => {
     const fakeTokens = {
-      access_token: 'new_access_with_special_chars',
+      access_token: `new_access_with_special_chars_${Date.now()}`,
       refresh_token: 'new_refresh_token',
       id_token: 'new_id_token',
     };
@@ -535,6 +535,6 @@ describe('tokenExchange', () => {
     const specialToken = 'token_with-special.chars/+=';
     const tokens = await instance.tokenExchange(specialToken);
 
-    expect(tokens.accessToken).toBe('new_access_with_special_chars');
+    expect(tokens.accessToken).toBe(fakeTokens.access_token);
   });
 });

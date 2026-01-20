@@ -19,10 +19,9 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
 
   const allowedChildren: Record<string, string[]> = {
     DataSource: ['DataLayers'],
-    DataLayers: ['Plots', 'Maps'],
+    DataLayer: ['Maps', 'Plots'],
+    DataLayers: ['Maps', 'Plots'],
     Maps: ['Reports'],
-    Plots: [],
-    Reports: [],
   };
 
   const processItem = (key: string, value: unknown, index?: number): TableRow | null => {

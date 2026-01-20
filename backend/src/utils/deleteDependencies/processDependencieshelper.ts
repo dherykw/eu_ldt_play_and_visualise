@@ -193,9 +193,7 @@ function processDisassociateMapDependencies(
   if (map.Reports && map.Reports.length > 0) {
     mapWithActions.Reports = map.Reports.filter((report) => {
       return report.layers?.some((layer: string) => {
-        const parts = layer.split('-');
-        const layerBaseId = parts.slice(0, -1).join('-');
-        return layerBaseId === dataLayerId;
+        return layer.startsWith(`${dataLayerId}-`);
       });
     }).map((report) => ({
       id: report.id,

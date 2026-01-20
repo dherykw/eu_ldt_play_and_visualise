@@ -77,6 +77,10 @@ export interface IDataSourceDependenciesResponse {
   DataSource: IProcessedDataSource;
 }
 
+export interface IDataLayerDependenciesResponse {
+  DataLayer: IProcessedDataLayer;
+}
+
 export interface MapWithActions extends IMap {
   actions: DeleteActions;
 }

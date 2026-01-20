@@ -10,7 +10,7 @@ import {
   analyzeDataSourcesDependencies,
   cascadeDeleteDataSource,
 } from '../../../../src/services/deleteDependencies/deleteDataSource.service';
-import { processDeleteDataLayerDependencies } from '../../../../src/services/deleteDependencies/deleteDependencies.service';
+import { processDeleteDataSourceDependencies } from '../../../../src/services/deleteDependencies/deleteDependencies.service';
 import {
   fetchMapsByPlots,
   fetchMapsByStyleUrl,
@@ -30,6 +30,7 @@ describe('deleteDataSource.service', () => {
     // Set default mock returns for fetch functions
     vi.mocked(fetchMapsByStyleUrl).mockResolvedValue([]);
     vi.mocked(fetchMapsByPlots).mockResolvedValue([]);
+    vi.mocked(processDeleteDataSourceDependencies).mockResolvedValue(undefined);
   });
 
   describe('analyzeDataSourcesDependencies', () => {
@@ -402,7 +403,7 @@ describe('deleteDataSource.service', () => {
   });
 
   describe('cascadeDeleteDataSource', () => {
-    it('should call processDeleteDataLayerDependencies for each DataLayer', async () => {
+    it('should call processDeleteDataSourceDependencies for each DataLayer', async () => {
       const userId = 'user-123';
       const mockTransaction = {};
       const dataSourceDependencies = {
@@ -435,10 +436,10 @@ describe('deleteDataSource.service', () => {
         },
       };
 
-      vi.mocked(processDeleteDataLayerDependencies).mockResolvedValueOnce(
+      vi.mocked(processDeleteDataSourceDependencies).mockResolvedValueOnce(
         undefined
       );
-      vi.mocked(processDeleteDataLayerDependencies).mockResolvedValueOnce(
+      vi.mocked(processDeleteDataSourceDependencies).mockResolvedValueOnce(
         undefined
       );
 
@@ -448,14 +449,14 @@ describe('deleteDataSource.service', () => {
         mockTransaction
       );
 
-      expect(processDeleteDataLayerDependencies).toHaveBeenCalledTimes(2);
-      expect(processDeleteDataLayerDependencies).toHaveBeenNthCalledWith(
+      expect(processDeleteDataSourceDependencies).toHaveBeenCalledTimes(2);
+      expect(processDeleteDataSourceDependencies).toHaveBeenNthCalledWith(
         1,
         dataSourceDependencies.DataSource.DataLayers[0],
         userId,
         mockTransaction
       );
-      expect(processDeleteDataLayerDependencies).toHaveBeenNthCalledWith(
+      expect(processDeleteDataSourceDependencies).toHaveBeenNthCalledWith(
         2,
         dataSourceDependencies.DataSource.DataLayers[1],
         userId,
@@ -483,7 +484,7 @@ describe('deleteDataSource.service', () => {
         mockTransaction
       );
 
-      expect(processDeleteDataLayerDependencies).not.toHaveBeenCalled();
+      expect(processDeleteDataSourceDependencies).not.toHaveBeenCalled();
     });
 
     it('should handle undefined DataLayers', async () => {
@@ -506,10 +507,10 @@ describe('deleteDataSource.service', () => {
         mockTransaction
       );
 
-      expect(processDeleteDataLayerDependencies).not.toHaveBeenCalled();
+      expect(processDeleteDataSourceDependencies).not.toHaveBeenCalled();
     });
 
-    it('should propagate errors from processDeleteDataLayerDependencies', async () => {
+    it('should propagate errors from processDeleteDataSourceDependencies', async () => {
       const userId = 'user-123';
       const mockTransaction = {};
       const dataSourceDependencies = {
@@ -534,7 +535,7 @@ describe('deleteDataSource.service', () => {
       };
 
       const error = new Error('Delete failed');
-      vi.mocked(processDeleteDataLayerDependencies).mockRejectedValueOnce(
+      vi.mocked(processDeleteDataSourceDependencies).mockRejectedValueOnce(
         error
       );
 

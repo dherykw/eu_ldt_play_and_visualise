@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteDataLayerService } from '../../../../src/services/dataLayer.service';
 import {
   processDataLayerMaps,
-  processDeleteDataLayerDependencies,
+  processDeleteDataSourceDependencies,
 } from '../../../../src/services/deleteDependencies/deleteDependencies.service';
 import {
   deleteMapService,
@@ -61,7 +61,7 @@ describe('deleteDependencies.service', () => {
     vi.clearAllMocks();
   });
 
-  describe('processDeleteDataLayerDependencies', () => {
+  describe('processDeleteDataSourceDependencies', () => {
     it('should process data layer dependencies successfully', async () => {
       const mockDataLayer: IDataLayer = {
         id: 'layer-123',
@@ -76,7 +76,7 @@ describe('deleteDependencies.service', () => {
 
       (deleteDataLayerService as any).mockResolvedValue(undefined);
 
-      await processDeleteDataLayerDependencies(
+      await processDeleteDataSourceDependencies(
         mockDataLayer,
         mockUserId,
         mockTransaction
@@ -126,7 +126,7 @@ describe('deleteDependencies.service', () => {
       (dissasociateMapDataLayerService as any).mockResolvedValue(undefined);
       (dissasociateMapPlotService as any).mockResolvedValue(undefined);
 
-      await processDeleteDataLayerDependencies(
+      await processDeleteDataSourceDependencies(
         mockDataLayer,
         mockUserId,
         mockTransaction
@@ -161,7 +161,7 @@ describe('deleteDependencies.service', () => {
       (deleteDataLayerService as any).mockRejectedValue(error);
 
       await expect(
-        processDeleteDataLayerDependencies(
+        processDeleteDataSourceDependencies(
           mockDataLayer,
           mockUserId,
           mockTransaction
@@ -612,7 +612,7 @@ describe('deleteDependencies.service', () => {
       (deletePlotService as any).mockResolvedValue(undefined);
       (deleteDataLayerService as any).mockResolvedValue(undefined);
 
-      await processDeleteDataLayerDependencies(
+      await processDeleteDataSourceDependencies(
         mockDataLayer,
         mockUserId,
         mockTransaction
@@ -651,7 +651,7 @@ describe('deleteDependencies.service', () => {
 
       (deleteDataLayerService as any).mockResolvedValue(undefined);
 
-      await processDeleteDataLayerDependencies(
+      await processDeleteDataSourceDependencies(
         mockDataLayer,
         mockUserId,
         mockTransaction
@@ -679,7 +679,7 @@ describe('deleteDependencies.service', () => {
 
       (deleteDataLayerService as any).mockResolvedValue(undefined);
 
-      await processDeleteDataLayerDependencies(
+      await processDeleteDataSourceDependencies(
         mockDataLayer,
         mockUserId,
         mockTransaction

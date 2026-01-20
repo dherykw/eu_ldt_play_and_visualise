@@ -16,7 +16,7 @@ import {
   updateReportService,
 } from '../report.service.js';
 
-export async function processDeleteDataLayerDependencies(
+export async function processDeleteDataSourceDependencies(
   dataLayer: IDataLayer,
   userId: string,
   t: any
@@ -24,6 +24,15 @@ export async function processDeleteDataLayerDependencies(
   await processDataLayerMaps(dataLayer, userId, t);
   await deleteDataLayerPlots(dataLayer, userId, t);
   await deleteDataLayerService(dataLayer.id, userId, t);
+}
+
+export async function processDeleteDataLayerDependencies(
+  dataLayer: IDataLayer,
+  userId: string,
+  t: any
+): Promise<void> {
+  await processDataLayerMaps(dataLayer, userId, t);
+  await deleteDataLayerPlots(dataLayer, userId, t);
 }
 
 export async function processDataLayerMaps(

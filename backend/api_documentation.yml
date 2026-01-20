@@ -2770,6 +2770,74 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/check-dependencies:
+    get:
+      summary: Check data layer dependencies
+      description: >-
+        Checks if a data layer has dependencies (maps and plots associated with
+        it)
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the data layer has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: Data layer dependencies information including maps and plots
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer

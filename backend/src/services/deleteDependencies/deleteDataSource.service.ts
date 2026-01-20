@@ -17,7 +17,7 @@ import {
   mergeAdditionalMaps,
 } from '../../utils/deleteDependencies/mapIndexers.js';
 import { processDataSourceDependencies } from '../../utils/deleteDependencies/processDependencieshelper.js';
-import { processDeleteDataLayerDependencies } from './deleteDependencies.service.js';
+import { processDeleteDataSourceDependencies } from './deleteDependencies.service.js';
 import {
   fetchMapsByPlots,
   fetchMapsByStyleUrl,
@@ -127,6 +127,6 @@ export async function cascadeDeleteDataSource(
   const { DataSource: dataSourceDependencies } = dataSourceWithDependencies;
 
   for (const dataLayer of dataSourceDependencies.DataLayers ?? []) {
-    await processDeleteDataLayerDependencies(dataLayer, userId, t);
+    await processDeleteDataSourceDependencies(dataLayer, userId, t);
   }
 }

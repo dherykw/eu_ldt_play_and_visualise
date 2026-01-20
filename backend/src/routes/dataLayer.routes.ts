@@ -7,15 +7,17 @@
  *   Luis Aviles
  */
 import {
+  checkDataLayerDependencies,
   createDataLayer,
   deleteDataLayer,
   getDataLayerById,
   getDataLayerByName,
+  getDataLayerData,
   listDataLayers,
   updateDataLayer,
-  getDataLayerData,
 } from '@controllers/dataLayer.controller.js';
 import {
+  checkDataLayerDependenciesSchema,
   createDataLayerSchema,
   deleteDataLayerSchema,
   getDataLayerByIdSchema,
@@ -82,6 +84,15 @@ export async function dataLayerRoutes(server: FastifyInstance) {
       schema: getDataLayerByNameSchema,
     },
     getDataLayerByName
+  );
+
+  server.get<DataLayerRoute>(
+    '/dataLayers/:dataLayerId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkDataLayerDependenciesSchema,
+    },
+    checkDataLayerDependencies
   );
 
   server.get<DataLayerRoute>(

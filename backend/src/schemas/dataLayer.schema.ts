@@ -236,3 +236,35 @@ export const getDataLayerByNameSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkDataLayerDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the data layer has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Data layer dependencies information including maps and plots',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};
+
+export const checkDataLayerDependenciesSchema: FastifySchema = {
+  tags: ['DataLayers'],
+  summary: 'Check data layer dependencies',
+  description:
+    'Checks if a data layer has dependencies (maps and plots associated with it)',
+  response: {
+    200: checkDataLayerDependenciesResponseSchema,
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

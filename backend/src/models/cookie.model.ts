@@ -15,15 +15,15 @@ const { DataTypes } = SequelizePkg;
 interface CookieAttributes {
   id: string;
   name: string;
-  createdAt?: Date;
-  updatedAt?: Date;
-  deletedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
+  deleted_at?: Date;
 }
 
 interface CookieCreationAttributes
   extends Optional<
     CookieAttributes,
-    'id' | 'createdAt' | 'updatedAt' | 'deletedAt'
+    'id' | 'created_at' | 'updated_at' | 'deleted_at'
   > {}
 
 export class Cookie extends BaseModel<
@@ -41,10 +41,6 @@ export class Cookie extends BaseModel<
         name: {
           type: DataTypes.STRING,
           allowNull: false,
-        },
-        deletedAt: {
-          type: DataTypes.DATE,
-          allowNull: true,
         },
       },
       {

@@ -415,9 +415,11 @@ export const checkDataLayerDependencies = async (
       }
     }
 
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error checking data layer dependencies',
-      details: (error as Error).message,
+      details: errorMessage,
     });
   }
 };

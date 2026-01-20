@@ -252,7 +252,8 @@ export async function deleteDataLayerService(
 
     if (
       dataLayerWithDependencies &&
-      (dataLayerWithDependencies?.DataLayer?.Maps?.length ?? 0) > 0
+      ((dataLayerWithDependencies?.DataLayer?.Maps?.length ?? 0) > 0 ||
+        (dataLayerWithDependencies?.DataLayer?.Plots?.length ?? 0) > 0)
     ) {
       await cascadeDeleteDataLayer(
         dataLayerWithDependencies.DataLayer,

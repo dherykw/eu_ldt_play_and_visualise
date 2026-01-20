@@ -9,6 +9,7 @@ import {
   getLocaleFromAccessToken,
   getTokenDates,
   getRefreshInterval,
+  getAzpFromToken,
 } from '../../../src/utils/jwt.utils';
 
 const createMockJwt = (payload: object): string => {
@@ -217,6 +218,72 @@ describe('jwt.utils', () => {
       const accessToken = `header.${payload}.signature`;
 
       expect(getRefreshInterval(accessToken)).toBe(1000 * 60);
+    });
+  });
+
+  describe('getAzpFromToken', () => {
+    it('should return azp value from token payload', () => {
+      const accessToken = createMockJwt({ azp: 'my-client-app' });
+      expect(getAzpFromToken(accessToken)).toBe('my-client-app');
+    });
+
+    it('should return null when azp is not present in token', () => {
+      const accessToken = createMockJwt({
+        sub: 'user123',
+        email: 'test@example.com',
+      });
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null when azp is explicitly null', () => {
+      const accessToken = createMockJwt({ azp: null });
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null for an invalid JWT format (less than 3 parts)', () => {
+      const accessToken = `invalid.jwt-${Date.now()}`;
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null for an invalid JWT format (more than 3 parts)', () => {
+      const accessToken = `invalid.jwt.format.${Date.now()}`;
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null for a malformed payload (not valid base64)', () => {
+      const header = Buffer.from(
+        JSON.stringify({ alg: 'HS256', typ: 'JWT' })
+      ).toString('base64url');
+      const malformedPayload = '!!!!'; // Not valid base64
+      const signature = 'mock_signature';
+      const accessToken = `${header}.${malformedPayload}.${signature}`;
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null for a payload that is not valid JSON', () => {
+      const header = Buffer.from(
+        JSON.stringify({ alg: 'HS256', typ: 'JWT' })
+      ).toString('base64url');
+      const invalidJsonPayload =
+        Buffer.from('not a json').toString('base64url');
+      const signature = 'mock_signature';
+      const accessToken = `${header}.${invalidJsonPayload}.${signature}`;
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should return null for an empty string', () => {
+      const accessToken = '';
+      expect(getAzpFromToken(accessToken)).toBeNull();
+    });
+
+    it('should handle azp as empty string', () => {
+      const accessToken = createMockJwt({ azp: '' });
+      expect(getAzpFromToken(accessToken)).toBe('');
+    });
+
+    it('should handle azp with special characters', () => {
+      const accessToken = createMockJwt({ azp: 'client-app_123.test' });
+      expect(getAzpFromToken(accessToken)).toBe('client-app_123.test');
     });
   });
 });

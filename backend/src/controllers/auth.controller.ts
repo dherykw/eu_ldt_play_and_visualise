@@ -13,6 +13,7 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { Roles } from '../types/roles.enum.js';
 import {
+  getAzpFromToken,
   getLocaleFromAccessToken,
   getRefreshInterval,
 } from '../utils/jwt.utils.js';
@@ -64,6 +65,36 @@ const getCookieOptions = (httpOnly = true) => {
 
   return options;
 };
+
+export async function exchangeTokenIfNeeded(
+  accessTokenCookie: string | undefined,
+  logger: FastifyRequest['log']
+): Promise<{
+  accessToken: string;
+  refreshToken?: string;
+  idToken?: string;
+} | null> {
+  if (!accessTokenCookie) {
+    return null;
+  }
+
+  const tokenAzp = getAzpFromToken(accessTokenCookie);
+
+  if (tokenAzp && tokenAzp !== process.env.OAUTH2_CLIENT_ID) {
+    try {
+      const tokens = await authProvider.tokenExchange(accessTokenCookie);
+      return tokens;
+    } catch (exchangeError) {
+      logger.error(
+        { error: (exchangeError as Error).message },
+        `Token exchange from (${tokenAzp}) failed`
+      );
+      return null;
+    }
+  }
+
+  return null;
+}
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   const accessToken = request.cookies.access_token;
@@ -173,13 +204,24 @@ export async function refreshToken(
 ) {
   try {
     const refreshTokenCookie = request.cookies.refresh_token;
+    const accessTokenCookie = request.cookies.access_token;
     if (!refreshTokenCookie) {
       return reply
         .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
         .send({ error: 'Refresh token is missing' });
     }
 
-    const tokens = await authProvider.refreshToken(refreshTokenCookie);
+    let tokens;
+    const exchangedTokens = await exchangeTokenIfNeeded(
+      accessTokenCookie,
+      request.log
+    );
+
+    if (exchangedTokens) {
+      tokens = exchangedTokens;
+    } else {
+      tokens = await authProvider.refreshToken(refreshTokenCookie);
+    }
 
     reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
 
@@ -203,12 +245,21 @@ export async function refreshToken(
 }
 
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
-  const idToken = request.cookies.id_token;
+  let idToken = request.cookies.id_token;
+  const accessTokenCookie = request.cookies.access_token;
 
   if (!idToken) {
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'ID token is missing, cannot log out' });
+  }
+
+  const exchangedTokens = await exchangeTokenIfNeeded(
+    accessTokenCookie,
+    request.log
+  );
+  if (exchangedTokens?.idToken) {
+    idToken = exchangedTokens.idToken;
   }
 
   try {

@@ -45,17 +45,18 @@ class TestAuthProvider extends BaseAuthProvider {
 
 describe('BaseAuthProvider', () => {
   beforeEach(() => {
-    process.env.OAUTH2_BASE_URL = 'https://fake-oauth.com';
-    process.env.OAUTH2_CLIENT_ID = 'fake-client-id';
-    process.env.OAUTH2_CLIENT_SECRET = 'fake-client-secret';
-    process.env.OAUTH2_CALLBACK_URL = 'https://callback.url';
-    process.env.OAUTH2_REALM = 'fake-realm';
+    vi.stubEnv('OAUTH2_BASE_URL', 'https://fake-oauth.com');
+    vi.stubEnv('OAUTH2_CLIENT_ID', 'fake-client-id');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', 'fake-client-secret');
+    vi.stubEnv('OAUTH2_CALLBACK_URL', 'https://callback.url');
+    vi.stubEnv('OAUTH2_REALM', 'fake-realm');
 
     vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('constructor initializes correctly', () => {
@@ -432,5 +433,108 @@ describe('getClientCredentialsToken', () => {
         clientSecret
       )
     ).rejects.toThrow('Access token not found in response');
+  });
+});
+
+describe('tokenExchange', () => {
+  beforeEach(() => {
+    vi.stubEnv('OAUTH2_BASE_URL', 'https://fake-oauth.com');
+    vi.stubEnv('OAUTH2_CLIENT_ID', 'fake-client-id');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', 'fake-client-secret');
+    vi.stubEnv('OAUTH2_CALLBACK_URL', 'https://callback.url');
+    vi.stubEnv('OAUTH2_REALM', 'fake-realm');
+
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('should exchange token successfully with token-exchange grant', async () => {
+    const fakeTokens = {
+      access_token: 'new_access',
+      refresh_token: 'new_refresh',
+      id_token: 'new_id',
+    };
+
+    vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
+
+    const instance = new TestAuthProvider();
+    const tokens = await instance.tokenExchange('old_refresh_token');
+
+    expect(fetch).toHaveBeenCalledWith(
+      'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: expect.any(URLSearchParams),
+      })
+    );
+
+    expect(tokens).toEqual({
+      accessToken: 'new_access',
+      refreshToken: 'new_refresh',
+      idToken: 'new_id',
+    });
+
+    const callBody = (fetch as Mock).mock.calls[0][1].body;
+    expect(callBody.toString()).toContain(
+      'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange'
+    );
+    expect(callBody.toString()).toContain('subject_token=old_refresh_token');
+    expect(callBody.toString()).toContain(
+      'subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token'
+    );
+    expect(callBody.toString()).toContain(
+      'requested_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token'
+    );
+    expect(callBody.toString()).toContain(
+      `client_id=${process.env.OAUTH2_CLIENT_ID}`
+    );
+  });
+
+  it('should throw error if token exchange fetch fails', async () => {
+    vi.stubGlobal('fetch', createFailureFetch('Token exchange failed'));
+
+    const instance = new TestAuthProvider();
+    await expect(instance.tokenExchange('invalid_token')).rejects.toThrow(
+      'Failed to exchange token: Token exchange failed'
+    );
+  });
+
+  it('should include audience in token exchange request', async () => {
+    const fakeTokens = {
+      access_token: 'new_access',
+      refresh_token: 'new_refresh',
+      id_token: 'new_id',
+    };
+
+    vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
+
+    const instance = new TestAuthProvider();
+    await instance.tokenExchange('old_refresh_token');
+
+    const callBody = (fetch as Mock).mock.calls[0][1].body;
+    expect(callBody.toString()).toContain(
+      `audience=${process.env.OAUTH2_CLIENT_ID}`
+    );
+  });
+
+  it('should handle token exchange with special characters in token', async () => {
+    const fakeTokens = {
+      access_token: 'new_access_with_special_chars',
+      refresh_token: 'new_refresh_token',
+      id_token: 'new_id_token',
+    };
+
+    vi.stubGlobal('fetch', createSuccessFetch(fakeTokens));
+
+    const instance = new TestAuthProvider();
+    const specialToken = 'token_with-special.chars/+=';
+    const tokens = await instance.tokenExchange(specialToken);
+
+    expect(tokens.accessToken).toBe('new_access_with_special_chars');
   });
 });

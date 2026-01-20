@@ -683,7 +683,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "¡Ups! Parece que no tienes permiso para acceder.",
+      "title": "Parece que no tienes permiso para acceder a esta página",
       "description": "No tienes permiso para acceder a este recurso.",
       "summary": "Asegúrate de tener las credenciales o derechos de acceso necesarios."
     },
@@ -692,13 +692,30 @@
       "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
       "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
     },
+    "serviceUnavailable": {
+      "title": "Nuestras disculpas, el servicio está temporalmente no disponible",
+      "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
+      "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
+    },
+    "notFound": {
+      "title": "¡Ups! No pudimos encontrar la página que buscas",
+      "description": "La página que buscas podría haber sido eliminada, cambiado su nombre o estar temporalmente",
+      "summary": "no disponible."
+    },
     "defaultError": {
       "title": "¡Ups! Algo salió mal.",
       "description": "Un error inesperado ha ocurrido.",
       "summary": "Por favor, inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
     },
     "button": {
-      "continue": "Continuar"
+      "loginToAccess": "Iniciar sesión para acceder",
+      "returnToLoginPage": "Volver a la página de inicio de sesión",
+      "returnToDashboard": "Volver al panel principal"
+    },
+    "support": {
+      "message": "¿Necesitas ayuda? Contacta con nuestro ",
+      "linkText": "equipo de soporte",
+      "messageSuffix": "."
     },
     "errorCode": "Código de Error: "
   }

@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
 import { useMemo } from 'react';
@@ -112,6 +113,7 @@ function AppContent() {
           <Route path="/403" element={<ErrorPage code={403} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
+          <Route path="/503" element={<ErrorPage code={503} apiBaseUrl={config.apiBaseUrl} />} />
           <Route
             path="/not-found"
             element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />}

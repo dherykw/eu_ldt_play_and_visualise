@@ -682,7 +682,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Oops! It seems you don't have permission to access.",
+      "title": "It seems you don't have permission to access this page",
       "description": "You do not have permission to access this resource.",
       "summary" : "Ensure you have the necessary credentials or access rights."
     },
@@ -691,13 +691,30 @@
       "description": "Our site is currently down for maintenance or experiencing high traffic.",
       "summary": "We apologize for the inconvenience and thank you for your patience."
     },
+    "serviceUnavailable": {
+      "title": "Our apologies, the service is temporarily unavailable",
+      "description": "Our site is currently down for maintenance or experiencing high traffic.",
+      "summary": "We apologize for the inconvenience and thank you for your patience."
+    },
+    "notFound": {
+      "title": "Oops! We couldn't find the page you're looking for",
+      "description": "The page you are looking for might have been removed, had its name changed, or is temporarily",
+      "summary": "unavailable."
+    },
     "defaultError": {
       "title": "Oops! Something went wrong.",
       "description": "An unexpected error occurred.",
       "summary": "Please try again later or contact support if the issue persists."
     },
     "button": {
-      "continue": "Continue"
+      "loginToAccess": "Login to access",
+      "returnToLoginPage": "Return to Login page",
+      "returnToDashboard": "Return to dashboard"
+    },
+    "support": {
+      "message": "Need help? Reach out to our ",
+      "linkText": "support team",
+      "messageSuffix": "."
     },
     "errorCode" : "Error Code: "
   }

@@ -682,7 +682,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Hoppla! Es scheint, dass Sie keine Berechtigung zum Zugriff haben.",
+      "title": "Es scheint, dass Sie keine Berechtigung zum Zugriff auf diese Seite haben",
       "description": "Sie haben keine Berechtigung, auf diese Ressource zuzugreifen.",
       "summary": "Stellen Sie sicher, dass Sie über die erforderlichen Anmeldeinformationen oder Zugriffsrechte verfügen."
     },
@@ -691,13 +691,30 @@
       "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
       "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
     },
+    "serviceUnavailable": {
+      "title": "Entschuldigung, der Service ist vorübergehend nicht verfügbar",
+      "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
+      "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
+    },
+    "notFound": {
+      "title": "Hoppla! Wir konnten die gesuchte Seite nicht finden",
+      "description": "Die gesuchte Seite wurde möglicherweise entfernt, hat ihren Namen geändert oder ist vorübergehend",
+      "summary": "nicht verfügbar."
+    },
     "defaultError": {
       "title": "Hoppla! Etwas ist schief gelaufen.",
       "description": "Ein unerwarteter Fehler ist aufgetreten.",
       "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
     },
     "button": {
-      "continue": "Weiter"
+      "loginToAccess": "Anmelden zum Zugriff",
+      "returnToLoginPage": "Zurück zur Anmeldeseite",
+      "returnToDashboard": "Zurück zum Dashboard"
+    },
+    "support": {
+      "message": "Benötigen Sie Hilfe? Wenden Sie sich an unser ",
+      "linkText": "Support-Team",
+      "messageSuffix": "."
     },
     "errorCode": "Fehlercode: "
   }

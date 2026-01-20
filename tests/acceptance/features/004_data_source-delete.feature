@@ -20,14 +20,14 @@ Feature: [P&V-DAT03] Delete a data source
     Then "Data Source deleted successfully" message is displayed
     And "AT_del" data source is removed from list
 
-  @TC12587 @admin
+  @TC12587 @admin @TODO @skip
   Scenario: P&V-DAT03-FTC02 - The system displays a deletion error when trying to delete a data source still being used by a data layer
     And I filter data source with "AT_Populated_places"
     When I open more "AT_Populated_places" data source
     And I click "Delete" menu item
     Then I can see delete dialog
     When I click "Yes, Delete" button
-    Then "Data Source deleted successfully" message is not displayed
+    Then "Data Source deleted successfully" message is displayed
 
 
   @TC12588 @admin

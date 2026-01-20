@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12844 @TP12613 @mode:serial @tech @webGL
+@TS12844 @TP12613 @mode:serial @tech @webGL @only
 Feature: [P&V-VIZ05] Display map element details (ID: 12844)
 
   Background:

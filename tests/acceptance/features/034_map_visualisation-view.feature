@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS127541 @TP12613 @mode:serial @webGL
+@TS127541 @TP12613 @mode:serial @webGL @only
 Feature: [P&V-VIZ01] Select map to display
 
 

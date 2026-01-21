@@ -19,9 +19,6 @@ export function redirectToLogin(apiBaseUrl: string): void {
 }
 
 export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
-  const tokenData = sessionStorage.getItem('token');
-  const tokens = tokenData ? JSON.parse(tokenData) : null;
-
   const requestOptions: RequestInit = {
     headers: {
       'Content-Type': 'application/json',
@@ -29,22 +26,19 @@ export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
     body: JSON.stringify({}),
   };
 
-  if (tokens?.refresh_token) {
-    try {
-      const payload = JSON.parse(atob(tokens.refresh_token.split('.')[1]));
-      const isExpired = !payload.exp || Date.now() > payload.exp * 1000;
-      if (isExpired) {
-        requestOptions.credentials = 'include';
-      } else {
-        requestOptions.headers = {
-          ...requestOptions.headers,
-          Cookie: `refresh_token=${tokens.refresh_token}; id_token=${tokens.id_token}`,
-        };
-      }
-    } catch {
+  try {
+    const tokenData = sessionStorage.getItem('token');
+    const tokens = tokenData ? JSON.parse(tokenData) : null;
+
+    if (tokens?.refresh_token) {
+      requestOptions.headers = {
+        ...requestOptions.headers,
+        Cookie: `refresh_token=${tokens.refresh_token}; id_token=${tokens.id_token}`,
+      };
+    } else {
       requestOptions.credentials = 'include';
     }
-  } else {
+  } catch {
     requestOptions.credentials = 'include';
   }
 

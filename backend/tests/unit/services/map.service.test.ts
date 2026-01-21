@@ -1739,6 +1739,94 @@ describe('map.service', () => {
     });
   });
 
+  describe('dissasociateMapMunicipalityService', () => {
+    it('should dissassociate a specific municipality from a map', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const municipalityId = 'municipality-id-123';
+
+      const mockMap = {
+        removeMunicipality: vi.fn().mockResolvedValue(1),
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { dissasociateMapMunicipalityService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapMunicipalityService(
+        mapId,
+        mockTransaction,
+        municipalityId
+      );
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
+        transaction: mockTransaction,
+      });
+      expect(mockMap.removeMunicipality).toHaveBeenCalledWith(municipalityId, {
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should dissassociate all municipalities from a map when municipalityId is not provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const mockMap = {
+        setMunicipalities: vi.fn().mockResolvedValue(3),
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { dissasociateMapMunicipalityService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await dissasociateMapMunicipalityService(mapId, mockTransaction);
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
+        transaction: mockTransaction,
+      });
+      expect(mockMap.setMunicipalities).toHaveBeenCalledWith([], {
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const municipalityId = 'municipality-id-123';
+
+      const { dissasociateMapMunicipalityService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        dissasociateMapMunicipalityService('', mockTransaction, municipalityId)
+      ).rejects.toThrow('mapId is required');
+    });
+
+    it('should throw error if map is not found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const municipalityId = 'municipality-id-123';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const { dissasociateMapMunicipalityService } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        dissasociateMapMunicipalityService(
+          mapId,
+          mockTransaction,
+          municipalityId
+        )
+      ).rejects.toThrow('Map not found');
+
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
+        transaction: mockTransaction,
+      });
+    });
+  });
+
   describe('checkMapDependenciesService', () => {
     it('should return map dependencies when mapId is valid and map exists', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';

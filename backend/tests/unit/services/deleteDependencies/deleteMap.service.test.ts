@@ -6,7 +6,10 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Map } from '../../../../src/models/map.model';
-import { analyzeMapDependencies } from '../../../../src/services/deleteDependencies/deleteMap.service';
+import {
+  analyzeMapDependencies,
+  cascadeDeleteMap,
+} from '../../../../src/services/deleteDependencies/deleteMap.service';
 import {
   DeleteActions,
   IMapDependenciesResponse,
@@ -17,6 +20,13 @@ vi.mock('../../../../src/models/map.model', () => ({
     findByPk: vi.fn(),
   },
 }));
+
+vi.mock(
+  '../../../../src/services/deleteDependencies/deleteDependencies.service',
+  () => ({
+    processDeleteMapDependencies: vi.fn(),
+  })
+);
 
 describe('deleteMap.service - analyzeMapDependencies', () => {
   beforeEach(() => {
@@ -55,15 +65,12 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
         style_url: 'http://example.com/style.json',
         created_at: now,
         updated_at: now,
-        Reports: [],
-        Plots: [],
-        Municipalities: [],
         actions: DeleteActions.REMOVE,
       },
     } as IMapDependenciesResponse);
   });
 
-  it('should return dependencies with DISASSOCIATE action when map has report dependencies', async () => {
+  it('should return dependencies with REMOVE action when map has report dependencies', async () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
     const now = new Date();
 
@@ -108,11 +115,10 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
             plots: [],
             created_at: now,
             updated_at: now,
+            actions: DeleteActions.REMOVE,
           },
         ],
-        Plots: [],
-        Municipalities: [],
-        actions: DeleteActions.DISASSOCIATE,
+        actions: DeleteActions.REMOVE,
       },
     } as IMapDependenciesResponse);
   });
@@ -154,7 +160,6 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
         style_url: 'http://example.com/style.json',
         created_at: now,
         updated_at: now,
-        Reports: [],
         Plots: [
           {
             id: 'plot-1',
@@ -165,7 +170,6 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
             actions: DeleteActions.DISASSOCIATE,
           },
         ],
-        Municipalities: [],
         actions: DeleteActions.DISASSOCIATE,
       },
     } as IMapDependenciesResponse);
@@ -206,14 +210,13 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
         style_url: 'http://example.com/style.json',
         created_at: now,
         updated_at: now,
-        Reports: [],
-        Plots: [],
         Municipalities: [
           {
             id: 'municipality-1',
             name: 'Municipality 1',
             created_at: now,
             updated_at: now,
+            actions: DeleteActions.DISASSOCIATE,
           },
         ],
         actions: DeleteActions.DISASSOCIATE,
@@ -221,7 +224,7 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
     } as IMapDependenciesResponse);
   });
 
-  it('should return dependencies with DISASSOCIATE action when map has multiple types of dependencies', async () => {
+  it('should return dependencies with REMOVE action when map has multiple types of dependencies (with Reports)', async () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
     const now = new Date();
 
@@ -249,7 +252,6 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
             plot_type: 'SCATTER',
             created_at: now,
             updated_at: now,
-            actions: DeleteActions.DISASSOCIATE,
           },
         ],
         Municipalities: [
@@ -267,7 +269,7 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
 
     const result = await analyzeMapDependencies(mapId);
 
-    expect(result?.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+    expect(result?.Map.actions).toBe(DeleteActions.REMOVE);
     expect(result?.Map.Reports).toHaveLength(1);
     expect(result?.Map.Plots).toHaveLength(1);
     expect(result?.Map.Municipalities).toHaveLength(1);
@@ -327,5 +329,202 @@ describe('deleteMap.service - analyzeMapDependencies', () => {
 
     expect(result?.Map.actions).toBe(DeleteActions.REMOVE);
     expect(Map.findByPk).toHaveBeenCalled();
+  });
+});
+
+describe('deleteMap.service - cascadeDeleteMap', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should call processDeleteMapDependencies with correct parameters', async () => {
+    const userId = 'user-123';
+    const mockTransaction = {};
+    const now = new Date();
+
+    const mapWithDependencies: IMapDependenciesResponse = {
+      Map: {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: now,
+        updated_at: now,
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [],
+            plots: [],
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+        Plots: [],
+        Municipalities: [],
+        actions: DeleteActions.REMOVE,
+      },
+    };
+
+    const { processDeleteMapDependencies } = await import(
+      '../../../../src/services/deleteDependencies/deleteDependencies.service'
+    );
+
+    await cascadeDeleteMap(mapWithDependencies, userId, mockTransaction);
+
+    expect(processDeleteMapDependencies).toHaveBeenCalledWith(
+      mapWithDependencies.Map,
+      userId,
+      mockTransaction
+    );
+  });
+
+  it('should handle cascade delete with multiple dependencies', async () => {
+    const userId = 'user-456';
+    const mockTransaction = { id: 'transaction-123' };
+    const now = new Date();
+
+    const mapWithDependencies: IMapDependenciesResponse = {
+      Map: {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Complex Map',
+        style_url: 'http://example.com/style.json',
+        created_at: now,
+        updated_at: now,
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [],
+            plots: [],
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.REMOVE,
+          },
+          {
+            id: 'report-2',
+            name: 'Report 2',
+            layers: [],
+            plots: [],
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+        Plots: [
+          {
+            id: 'plot-1',
+            name: 'Plot 1',
+            plot_type: 'SCATTER',
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+        Municipalities: [
+          {
+            id: 'municipality-1',
+            name: 'Municipality 1',
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+        actions: DeleteActions.REMOVE,
+      },
+    };
+
+    const { processDeleteMapDependencies } = await import(
+      '../../../../src/services/deleteDependencies/deleteDependencies.service'
+    );
+
+    await cascadeDeleteMap(mapWithDependencies, userId, mockTransaction);
+
+    expect(processDeleteMapDependencies).toHaveBeenCalledWith(
+      mapWithDependencies.Map,
+      userId,
+      mockTransaction
+    );
+    expect(processDeleteMapDependencies).toHaveBeenCalledOnce();
+  });
+
+  it('should handle cascade delete with no dependencies', async () => {
+    const userId = 'user-789';
+    const mockTransaction = {};
+    const now = new Date();
+
+    const mapWithDependencies: IMapDependenciesResponse = {
+      Map: {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Simple Map',
+        style_url: 'http://example.com/style.json',
+        created_at: now,
+        updated_at: now,
+        Reports: [],
+        Plots: [],
+        Municipalities: [],
+        actions: DeleteActions.REMOVE,
+      },
+    };
+
+    const { processDeleteMapDependencies } = await import(
+      '../../../../src/services/deleteDependencies/deleteDependencies.service'
+    );
+
+    await cascadeDeleteMap(mapWithDependencies, userId, mockTransaction);
+
+    expect(processDeleteMapDependencies).toHaveBeenCalledWith(
+      mapWithDependencies.Map,
+      userId,
+      mockTransaction
+    );
+  });
+
+  it('should throw error if processDeleteMapDependencies fails', async () => {
+    const userId = 'user-123';
+    const mockTransaction = {};
+    const now = new Date();
+
+    const mapWithDependencies: IMapDependenciesResponse = {
+      Map: {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: now,
+        updated_at: now,
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [],
+            plots: [],
+            created_at: now,
+            updated_at: now,
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+        Plots: [],
+        Municipalities: [],
+        actions: DeleteActions.REMOVE,
+      },
+    };
+
+    const { processDeleteMapDependencies } = await import(
+      '../../../../src/services/deleteDependencies/deleteDependencies.service'
+    );
+
+    vi.mocked(processDeleteMapDependencies).mockRejectedValue(
+      new Error('Delete failed')
+    );
+
+    await expect(
+      cascadeDeleteMap(mapWithDependencies, userId, mockTransaction)
+    ).rejects.toThrow('Delete failed');
+
+    expect(processDeleteMapDependencies).toHaveBeenCalledWith(
+      mapWithDependencies.Map,
+      userId,
+      mockTransaction
+    );
   });
 });

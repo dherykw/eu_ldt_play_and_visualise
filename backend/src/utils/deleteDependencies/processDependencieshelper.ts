@@ -10,8 +10,10 @@ import {
   IDatasource,
   IDataSourceDependenciesResponse,
   IMap,
+  IMapDependenciesResponse,
   IProcessedDataLayer,
   IProcessedDataSource,
+  IProcessedMap,
   MapDatalayerWithActions,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
@@ -44,11 +46,12 @@ export function processDataLayerDependencies(
   const Maps: MapWithActions[] = [];
 
   dataLayer?.Maps?.forEach((map) => {
-    const { processedMaps: mapResults } = processMapDependencies(
-      dataLayer.id,
-      dataLayer.Plots ?? [],
-      map
-    );
+    const { processedMaps: mapResults } =
+      processMapDependenciesInDataLayerContext(
+        dataLayer.id,
+        dataLayer.Plots ?? [],
+        map
+      );
     Maps.push(...mapResults);
   });
 
@@ -73,7 +76,7 @@ export function processDataLayerDependencies(
   return result;
 }
 
-export function processMapDependencies(
+export function processMapDependenciesInDataLayerContext(
   dataLayerId: string,
   dataLayerPlots: any[],
   map: IMap
@@ -207,4 +210,62 @@ function processDisassociateMapDependencies(
   }
 
   return mapWithActions;
+}
+
+export function processMapDependencies(map: IMap): IMapDependenciesResponse {
+  const hasReports = (map.Reports?.length ?? 0) > 0;
+  const hasPlots = (map.Plots?.length ?? 0) > 0;
+  const hasMunicipalities = (map.Municipalities?.length ?? 0) > 0;
+
+  let mapAction = DeleteActions.REMOVE;
+  if (hasReports) {
+    mapAction = DeleteActions.REMOVE;
+  } else if (hasPlots || hasMunicipalities) {
+    mapAction = DeleteActions.DISASSOCIATE;
+  }
+
+  const processedMap: IProcessedMap = {
+    id: map.id,
+    name: map.name,
+    style_url: map.style_url,
+    created_at: map.created_at,
+    updated_at: map.updated_at,
+    actions: mapAction,
+  };
+
+  if (map.Reports && map.Reports.length > 0) {
+    processedMap.Reports = map.Reports.map((report) => ({
+      id: report.id,
+      name: report.name,
+      layers: report.layers,
+      plots: report.plots,
+      created_at: report.created_at,
+      updated_at: report.updated_at,
+      actions: DeleteActions.REMOVE,
+    }));
+  }
+
+  if (map.Plots && map.Plots.length > 0) {
+    processedMap.Plots = map.Plots.map((plot) => ({
+      id: plot.id,
+      name: plot.name,
+      plot_type: plot.plot_type,
+      created_at: plot.created_at,
+      updated_at: plot.updated_at,
+      actions: DeleteActions.DISASSOCIATE,
+    }));
+  }
+
+  if (map.Municipalities && map.Municipalities.length > 0) {
+    processedMap.Municipalities = map.Municipalities.map((municipality) => ({
+      ...municipality,
+      actions: DeleteActions.DISASSOCIATE,
+    }));
+  }
+
+  if (map.MapDatalayers && map.MapDatalayers.length > 0) {
+    processedMap.MapDatalayers = map.MapDatalayers;
+  }
+
+  return { Map: processedMap };
 }

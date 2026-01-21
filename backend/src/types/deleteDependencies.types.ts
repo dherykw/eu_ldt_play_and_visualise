@@ -47,15 +47,23 @@ type MunicipalityBasic = Pick<
   'id' | 'name' | 'created_at' | 'updated_at'
 >;
 
+export interface ReportWithActions extends ReportBasic {
+  actions: DeleteActions;
+}
+
 export interface MapPlotWithActions extends PlotBasic {
   actions: DeleteActions;
 }
 
+export interface MunicipalityWithActions extends MunicipalityBasic {
+  actions: DeleteActions;
+}
+
 export interface IMap extends MapBasic {
-  Reports?: ReportBasic[];
+  Reports?: ReportWithActions[];
   Plots?: MapPlotWithActions[];
   MapDatalayers?: MapDatalayerWithActions[];
-  Municipalities?: MunicipalityBasic[];
+  Municipalities?: MunicipalityWithActions[];
 }
 
 export interface IDataLayer extends DataLayerBasic {

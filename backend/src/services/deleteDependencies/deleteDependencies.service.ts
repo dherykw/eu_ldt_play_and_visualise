@@ -7,6 +7,7 @@ import { deleteDataLayerService } from '../dataLayer.service.js';
 import {
   deleteMapService,
   dissasociateMapDataLayerService,
+  dissasociateMapMunicipalityService,
   dissasociateMapPlotService,
 } from '../map.service.js';
 import { deletePlotService } from '../plot.service.js';
@@ -33,6 +34,17 @@ export async function processDeleteDataLayerDependencies(
 ): Promise<void> {
   await processDataLayerMaps(dataLayer, userId, t);
   await deleteDataLayerPlots(dataLayer, userId, t);
+}
+
+export async function processDeleteMapDependencies(
+  map: MapWithActions,
+  userId: string,
+  t: any
+): Promise<void> {
+  await dissasociateMapDataLayerService(map.id, t);
+  await dissasociateMapPlotService(map.id, t);
+  await deleteAllMapReports(map, userId, t);
+  await dissasociateMapMunicipalityService(map.id, t);
 }
 
 export async function processDataLayerMaps(

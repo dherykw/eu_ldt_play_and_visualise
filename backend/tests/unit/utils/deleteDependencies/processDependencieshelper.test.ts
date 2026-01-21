@@ -16,6 +16,7 @@ import {
   processDataLayerDependencies,
   processDataSourceDependencies,
   processMapDependencies,
+  processMapDependenciesInDataLayerContext,
 } from '../../../../src/utils/deleteDependencies/processDependencieshelper';
 
 describe('processDependencieshelper', () => {
@@ -236,7 +237,7 @@ describe('processDependencieshelper', () => {
     });
   });
 
-  describe('processMapDependencies', () => {
+  describe('processMapDependenciesInDataLayerContext', () => {
     it('should process map with style_url matching dataLayerId as REMOVE', () => {
       const map: IMap = {
         id: 'map1',
@@ -246,7 +247,7 @@ describe('processDependencieshelper', () => {
         updated_at: new Date('2025-01-02'),
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps).toHaveLength(1);
       expect(result.processedMaps[0].id).toBe('map1');
@@ -262,7 +263,7 @@ describe('processDependencieshelper', () => {
         updated_at: new Date('2025-01-02'),
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps).toHaveLength(1);
       expect(result.processedMaps[0].id).toBe('map1');
@@ -284,11 +285,12 @@ describe('processDependencieshelper', () => {
             plots: [],
             created_at: new Date('2025-01-01'),
             updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
           },
         ],
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps[0].Reports).toBeDefined();
       expect((result.processedMaps[0].Reports![0] as any).actions).toBe(
@@ -321,7 +323,7 @@ describe('processDependencieshelper', () => {
         ],
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps[0].Plots).toBeDefined();
       expect((result.processedMaps[0].Plots![0] as any).actions).toBe(
@@ -340,7 +342,7 @@ describe('processDependencieshelper', () => {
         updated_at: updatedDate,
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps[0].id).toBe('map-test');
       expect(result.processedMaps[0].name).toBe('Test Map');
@@ -385,7 +387,11 @@ describe('processDependencieshelper', () => {
         },
       ];
 
-      const result = processMapDependencies('dl1', dataLayerPlots, map);
+      const result = processMapDependenciesInDataLayerContext(
+        'dl1',
+        dataLayerPlots,
+        map
+      );
 
       expect(result.processedMaps[0].Plots).toBeDefined();
       expect(result.processedMaps[0].Plots).toHaveLength(1);
@@ -410,6 +416,7 @@ describe('processDependencieshelper', () => {
             plots: [],
             created_at: new Date('2025-01-01'),
             updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
           },
           {
             id: 'report2',
@@ -418,11 +425,12 @@ describe('processDependencieshelper', () => {
             plots: [],
             created_at: new Date('2025-01-01'),
             updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
           },
         ],
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps[0].Reports).toBeDefined();
       expect(result.processedMaps[0].Reports).toHaveLength(1);
@@ -461,7 +469,7 @@ describe('processDependencieshelper', () => {
         ],
       };
 
-      const result = processMapDependencies('dl1', [], map);
+      const result = processMapDependenciesInDataLayerContext('dl1', [], map);
 
       expect(result.processedMaps[0].MapDatalayers).toBeDefined();
       expect(result.processedMaps[0].MapDatalayers).toHaveLength(1);
@@ -711,6 +719,280 @@ describe('processDependencieshelper', () => {
       expect(result.DataSource.DataLayers).toHaveLength(1);
       expect(result.DataSource.DataLayers![0].Plots).toHaveLength(1);
       expect(result.DataSource.DataLayers![0].Maps).toHaveLength(1);
+    });
+  });
+
+  describe('processMapDependencies', () => {
+    it('should process map with no dependencies as REMOVE', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.id).toBe('map1');
+      expect(result.Map.name).toBe('Map 1');
+      expect(result.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Map.Reports).toBeUndefined();
+      expect(result.Map.Plots).toBeUndefined();
+      expect(result.Map.Municipalities).toBeUndefined();
+    });
+
+    it('should process map with Reports as REMOVE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Reports: [
+          {
+            id: 'report1',
+            name: 'Report 1',
+            layers: ['layer1'],
+            plots: ['plot1'],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Map.Reports).toBeDefined();
+      expect(result.Map.Reports).toHaveLength(1);
+      expect(result.Map.Reports![0].id).toBe('report1');
+    });
+
+    it('should process map with Plots only as DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'SCATTER',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Map.Plots).toBeDefined();
+      expect(result.Map.Plots).toHaveLength(1);
+      expect(result.Map.Plots![0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should process map with Municipalities only as DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Municipalities: [
+          {
+            id: 'mun1',
+            name: 'Municipality 1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Map.Municipalities).toBeDefined();
+      expect(result.Map.Municipalities).toHaveLength(1);
+    });
+
+    it('should process map with both Plots and Municipalities as DISASSOCIATE action', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'SCATTER',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+        Municipalities: [
+          {
+            id: 'mun1',
+            name: 'Municipality 1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Map.Plots).toBeDefined();
+      expect(result.Map.Municipalities).toBeDefined();
+    });
+
+    it('should process map with Reports and Plots, Reports takes precedence', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Reports: [
+          {
+            id: 'report1',
+            name: 'Report 1',
+            layers: ['layer1'],
+            plots: ['plot1'],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'SCATTER',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Map.Reports).toBeDefined();
+    });
+
+    it('should process map with MapDatalayers', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.MapDatalayers).toBeDefined();
+      expect(result.Map.MapDatalayers).toHaveLength(1);
+      expect(result.Map.MapDatalayers![0].datalayer_id).toBe('dl1');
+    });
+
+    it('should process map with all dependencies', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Reports: [
+          {
+            id: 'report1',
+            name: 'Report 1',
+            layers: ['layer1'],
+            plots: ['plot1'],
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.REMOVE,
+          },
+        ],
+        Plots: [
+          {
+            id: 'plot1',
+            name: 'Plot 1',
+            plot_type: 'SCATTER',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+        Municipalities: [
+          {
+            id: 'mun1',
+            name: 'Municipality 1',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.id).toBe('map1');
+      expect(result.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Map.Reports).toBeDefined();
+      expect(result.Map.Plots).toBeDefined();
+      expect(result.Map.Municipalities).toBeDefined();
+      expect(result.Map.MapDatalayers).toBeDefined();
+    });
+
+    it('should preserve map metadata correctly', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+
+      const map: IMap = {
+        id: 'map-test',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.id).toBe('map-test');
+      expect(result.Map.name).toBe('Test Map');
+      expect(result.Map.style_url).toBe('http://example.com/style.json');
+      expect(result.Map.created_at).toBe(createdDate);
+      expect(result.Map.updated_at).toBe(updatedDate);
     });
   });
 });

@@ -34,7 +34,10 @@ import { buildQuery } from '../utils/buildQueryFilter.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
-import { analyzeMapDependencies } from './deleteDependencies/deleteMap.service.js';
+import {
+  analyzeMapDependencies,
+  cascadeDeleteMap,
+} from './deleteDependencies/deleteMap.service.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -629,6 +632,17 @@ export async function deleteMapService(mapId: string, userId: string, t: any) {
     throw new Error('map not found');
   }
 
+  const mapWithDependencies = await analyzeMapDependencies(mapId);
+
+  if (
+    mapWithDependencies &&
+    ((mapWithDependencies?.Map?.Reports?.length ?? 0) > 0 ||
+      (mapWithDependencies?.Map?.Plots?.length ?? 0) > 0 ||
+      (mapWithDependencies?.Map?.Municipalities?.length ?? 0) > 0)
+  ) {
+    await cascadeDeleteMap(mapWithDependencies, userId, t);
+  }
+
   await map.destroy({ transaction: t });
 
   const assetsData = await deleteAssetHandler(mapId, userId);
@@ -676,6 +690,27 @@ export async function dissasociateMapDataLayerService(
   }
 
   await MapDatalayer.destroy({ where, transaction: t });
+}
+
+export async function dissasociateMapMunicipalityService(
+  mapId: string,
+  t: any,
+  municipalityId?: string
+) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId, { transaction: t });
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  if (municipalityId) {
+    await map.removeMunicipality(municipalityId, { transaction: t });
+  } else {
+    await map.setMunicipalities([], { transaction: t });
+  }
 }
 
 export async function checkMapDependenciesService(mapId: string) {

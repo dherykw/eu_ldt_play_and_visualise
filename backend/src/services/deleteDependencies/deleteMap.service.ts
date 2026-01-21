@@ -5,10 +5,9 @@
  *   Luis Aviles
  */
 import { Map } from '@models/map.model.js';
-import {
-  DeleteActions,
-  IMapDependenciesResponse,
-} from '../../types/deleteDependencies.types.js';
+import { IMapDependenciesResponse } from '../../types/deleteDependencies.types.js';
+import { processMapDependencies } from '../../utils/deleteDependencies/processDependencieshelper.js';
+import { processDeleteMapDependencies } from './deleteDependencies.service.js';
 import { MAP_INCLUDES } from './helpers/fetchMaps.js';
 
 async function fetchMapWithRelations(mapId: string): Promise<Map | null> {
@@ -30,20 +29,18 @@ export async function analyzeMapDependencies(
     return null;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const plainData: any = map.toJSON();
+  const plainData = map.toJSON();
 
-  const hasDependencies =
-    (plainData.Reports?.length ?? 0) > 0 ||
-    (plainData.Plots?.length ?? 0) > 0 ||
-    (plainData.Municipalities?.length ?? 0) > 0;
+  const result = processMapDependencies(plainData);
 
-  return {
-    Map: {
-      ...plainData,
-      actions: hasDependencies
-        ? DeleteActions.DISASSOCIATE
-        : DeleteActions.REMOVE,
-    },
-  };
+  return result;
+}
+
+export async function cascadeDeleteMap(
+  mapWithDependencies: IMapDependenciesResponse,
+  userId: string,
+  t: any
+): Promise<void> {
+  const { Map: map } = mapWithDependencies;
+  await processDeleteMapDependencies(map, userId, t);
 }

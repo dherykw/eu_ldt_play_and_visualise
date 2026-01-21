@@ -64,6 +64,7 @@ export interface IMap extends MapBasic {
   Plots?: MapPlotWithActions[];
   MapDatalayers?: MapDatalayerWithActions[];
   Municipalities?: MunicipalityWithActions[];
+  DataLayers?: DataLayerBasic[];
 }
 
 export interface IDataLayer extends DataLayerBasic {
@@ -90,6 +91,7 @@ export interface IProcessedDataSource extends IDatasource {
 
 export interface IProcessedMap extends IMap {
   actions: DeleteActions;
+  DataLayers?: DataLayerBasic[];
 }
 
 export interface IDataSourceDependenciesResponse {
@@ -110,4 +112,5 @@ export interface MapWithActions extends IMap {
 
 export interface MapDatalayerWithActions extends MapDatalayerBasic {
   actions: DeleteActions;
+  DataLayer?: DataLayerBasic;
 }

@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
+import { DataLayer } from '@models/dataLayer.model.js';
 import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
@@ -17,12 +18,19 @@ export const MAP_INCLUDES = [
     as: 'MapDatalayers',
     attributes: ['key', 'datalayer_id', 'configuration'],
     required: false,
+    include: [
+      {
+        model: DataLayer,
+        attributes: ['id', 'name', 'created_at', 'updated_at'],
+        required: false,
+      },
+    ],
   },
   {
     model: Municipality,
     as: 'Municipalities',
     through: { attributes: [] },
-    attributes: ['id', 'name'],
+    attributes: ['id', 'name', 'created_at', 'updated_at'],
   },
   {
     model: Report,
@@ -32,7 +40,7 @@ export const MAP_INCLUDES = [
   {
     model: Plot,
     through: { attributes: [] },
-    attributes: ['id', 'name', 'plot_type'],
+    attributes: ['id', 'name', 'plot_type', 'created_at', 'updated_at'],
   },
 ];
 
@@ -60,7 +68,7 @@ export async function fetchMapsByPlots(plotIds: string[]): Promise<MapModel[]> {
         model: Plot,
         through: { attributes: [] },
         where: { id: { [Op.in]: plotIds } },
-        attributes: ['id', 'name', 'plot_type'],
+        attributes: ['id', 'name', 'plot_type', 'created_at', 'updated_at'],
         required: true,
       },
       {
@@ -68,6 +76,13 @@ export async function fetchMapsByPlots(plotIds: string[]): Promise<MapModel[]> {
         as: 'MapDatalayers',
         attributes: ['key', 'datalayer_id', 'configuration'],
         required: false,
+        include: [
+          {
+            model: DataLayer,
+            attributes: ['id', 'name', 'created_at', 'updated_at'],
+            required: false,
+          },
+        ],
       },
       {
         model: Municipality,

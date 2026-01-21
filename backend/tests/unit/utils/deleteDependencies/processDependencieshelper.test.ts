@@ -906,15 +906,23 @@ describe('processDependencieshelper', () => {
             datalayer_id: 'dl1',
             configuration: { opacity: 0.5 },
             actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
           },
         ],
       };
 
       const result = processMapDependencies(map);
 
-      expect(result.Map.MapDatalayers).toBeDefined();
-      expect(result.Map.MapDatalayers).toHaveLength(1);
-      expect(result.Map.MapDatalayers![0].datalayer_id).toBe('dl1');
+      expect(result.Map.DataLayers).toBeDefined();
+      expect(result.Map.DataLayers).toHaveLength(1);
+      expect(result.Map.DataLayers![0].id).toBe('dl1');
     });
 
     it('should process map with all dependencies', () => {
@@ -960,6 +968,14 @@ describe('processDependencieshelper', () => {
             datalayer_id: 'dl1',
             configuration: { opacity: 0.5 },
             actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
           },
         ],
       };
@@ -971,7 +987,7 @@ describe('processDependencieshelper', () => {
       expect(result.Map.Reports).toBeDefined();
       expect(result.Map.Plots).toBeDefined();
       expect(result.Map.Municipalities).toBeDefined();
-      expect(result.Map.MapDatalayers).toBeDefined();
+      expect(result.Map.DataLayers).toBeDefined();
     });
 
     it('should preserve map metadata correctly', () => {

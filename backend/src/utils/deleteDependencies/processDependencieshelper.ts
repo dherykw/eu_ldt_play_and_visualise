@@ -264,7 +264,10 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
   }
 
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
-    processedMap.MapDatalayers = map.MapDatalayers;
+    processedMap.DataLayers = map.MapDatalayers.map((mapDatalayer: any) => ({
+      ...mapDatalayer.DataLayer,
+      actions: mapAction,
+    })).filter((dataLayer) => Boolean(dataLayer.id));
   }
 
   return { Map: processedMap };

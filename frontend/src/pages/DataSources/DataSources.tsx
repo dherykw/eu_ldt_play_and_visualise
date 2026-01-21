@@ -339,7 +339,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create`),
+        label: t(`${domainKey}.create_button`),
         onClick: handleNewDataSource,
         variant: 'contained',
         color: 'primary',

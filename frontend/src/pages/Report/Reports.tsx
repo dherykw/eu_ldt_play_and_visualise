@@ -123,7 +123,7 @@ const Reports = function ReportsComponent(): ReactElement {
     const disabled = isButtonDisabled(state.status);
     return [
       {
-        label: t(`${domainKey}.create`),
+        label: t(`${domainKey}.create_button`),
         onClick: handlers.onNew,
         variant: 'contained',
         color: 'primary',

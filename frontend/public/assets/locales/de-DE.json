@@ -19,7 +19,8 @@
   "domains": {
     "dataSources": {
       "home": "Datenquellenverwaltung",
-      "create": "Erstellen",
+      "create": "Datenquelle Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
       "edit": "Datenquelle bearbeiten",
       "edit_success": "Datenquelle erfolgreich aktualisiert",
@@ -80,7 +81,8 @@
     },
     "municipalities": {
       "home": "Gemeinden verwalten",
-      "create": "Erstellen",
+      "create": "Gemeinde Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Gemeinde wurde hinzugefügt",
       "edit": "Gemeinde bearbeiten",
       "edit_success": "Gemeinde erfolgreich aktualisiert",
@@ -129,7 +131,8 @@
     },
     "dataLayers": {
       "home": "Datenebenen verwalten",
-      "create": "Erstellen",
+      "create": "Datenebene Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Datenebene wurde hinzugefügt",
       "edit": "Datenebene bearbeiten",
       "edit_success": "Datenebene erfolgreich aktualisiert",
@@ -184,8 +187,9 @@
       "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
-      "home": "Kartenliste",
-      "create": "Erstellen",
+      "home": "Kartenverwaltung",
+      "create": "Karte Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
       "view": "Karte anzeigen",
@@ -353,12 +357,13 @@
     },
     "reports": {
       "home": "Berichte der Karte",
-      "all_reports": "Berichte",
+      "all_reports": "Berichtsverwaltung",
       "instances_of": "Instanzen von",
       "instance_history": "Instanzverlauf",
       "no_instances": "Keine Instanzen für diesen Bericht gefunden.",
       "click_run_report": "Instanzen werden erstellt, wenn Berichte ausgeführt werden.",
-      "create": "Erstellen",
+      "create": "Bericht Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Ein neuer Bericht wurde hinzugefügt",
       "edit": "Bericht bearbeiten",
       "edit_success": "Bericht erfolgreich aktualisiert",
@@ -459,7 +464,8 @@
     },
     "plots": {
       "home": "Diagramme zu {{dataLayerName}}",
-      "create": "Erstellen",
+      "create": "Diagramm Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
       "edit_success": "Diagramm erfolgreich aktualisiert",

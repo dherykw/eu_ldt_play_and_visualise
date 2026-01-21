@@ -383,7 +383,7 @@ const Maps = function MapsComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create`),
+        label: t(`${domainKey}.create_button`),
         onClick: handleNewMaps,
         variant: 'contained',
         color: 'primary',
@@ -395,7 +395,7 @@ const Maps = function MapsComponent(): ReactElement {
     return result;
   }, [t, handleNewMaps, state.status]);
 
-  let pageTitle = t('sidebar.maps');
+  let pageTitle = t(`${domainKey}.home`);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && !isReadOnly) {

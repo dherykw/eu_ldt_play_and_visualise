@@ -328,7 +328,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create`),
+        label: t(`${domainKey}.create_button`),
         onClick: handleNewMunicipalities,
         variant: 'contained',
         color: 'primary',

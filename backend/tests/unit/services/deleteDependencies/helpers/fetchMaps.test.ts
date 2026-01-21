@@ -49,7 +49,12 @@ describe('fetchMaps helpers', () => {
       );
       expect(municipalityInclude).toBeDefined();
       expect(municipalityInclude?.as).toBe('Municipalities');
-      expect(municipalityInclude?.attributes).toEqual(['id', 'name']);
+      expect(municipalityInclude?.attributes).toEqual([
+        'id',
+        'name',
+        'created_at',
+        'updated_at',
+      ]);
     });
 
     it('should define the correct include structure for Reports', () => {
@@ -73,7 +78,13 @@ describe('fetchMaps helpers', () => {
         (include: any) => include.model === Plot
       );
       expect(plotInclude).toBeDefined();
-      expect(plotInclude?.attributes).toEqual(['id', 'name', 'plot_type']);
+      expect(plotInclude?.attributes).toEqual([
+        'id',
+        'name',
+        'plot_type',
+        'created_at',
+        'updated_at',
+      ]);
     });
 
     it('should have 4 includes configured', () => {

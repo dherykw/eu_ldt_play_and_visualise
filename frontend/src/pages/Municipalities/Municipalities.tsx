@@ -16,6 +16,7 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
+  createPageActionButton,
 } from '../../crud/crud.utils';
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
@@ -328,12 +329,11 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create_button`),
-        onClick: handleNewMunicipalities,
-        variant: 'contained',
-        color: 'primary',
-        disabled: isVisibleAndDisabled,
-        sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        ...createPageActionButton(
+          t(`${domainKey}.create_button`),
+          handleNewMunicipalities,
+          isVisibleAndDisabled,
+        ),
         startIcon: <AddIcon />,
       });
     }

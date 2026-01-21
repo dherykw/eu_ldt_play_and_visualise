@@ -594,7 +594,8 @@
         "report": "Report",
         "plot": "Plot",
         "dataSource": "Data Source",
-        "municipalitie": "Municipality"
+        "municipalitie": "Municipality",
+        "municipality": "Municipality"
       },
       "actions" : {
         "remove": "Remove",

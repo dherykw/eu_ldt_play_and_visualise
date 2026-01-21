@@ -6,42 +6,43 @@
  *   Pablo Bruixola
  */
 import AddIcon from '@mui/icons-material/Add';
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../../config/interfaces';
+import { BREADCRUMBS } from '../../config/routes.const';
+import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
   getCrumbCfg,
+  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  shouldReload,
   getNotifications,
-  getErrSnack,
+  shouldReload,
 } from '../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../crud/crudReducer';
+import type { CrudViewProps } from '../../crud/CrudView';
+import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS } from '../../config/routes.const';
+import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
-import SearchFilter from '../../crud/SearchFilter';
-import DataList from './MunicipalitiesList';
+import { IMunicipalityDependency } from '../../types/dependencies.types';
 import {
-  MunicipalitiesFormAdapter,
   MunicipalitiesFormData as MUFormData,
+  MunicipalitiesFormAdapter,
 } from './MunicipalitiesForm';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../crud/crudReducer';
-import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
-import CrudView from '../../crud/CrudView';
-import type { CrudViewProps } from '../../crud/CrudView';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import DataList from './MunicipalitiesList';
 
 type MUState = CrudState<MUModel, MUFormData>;
 type MUAction = CrudAction<MUModel, MUFormData>;
@@ -277,11 +278,23 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveMunicipalities = useCallback(
-    (record: MUModel): void => {
-      const action: MUAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: MUModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IMunicipalityDependency | null;
+      }>(`municipalities/${record.id}/check-dependencies`, 'GET');
+
+      const action: MUAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -362,6 +375,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     currentRecord: state.current as MUModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -397,6 +411,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}

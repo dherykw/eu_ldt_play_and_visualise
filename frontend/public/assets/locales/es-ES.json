@@ -595,7 +595,8 @@
         "report": "Informe",
         "plot": "Gráfico",
         "dataSource": "Fuente de Datos",
-        "municipalitie": "Municipio"
+        "municipalitie": "Municipio",
+        "municipality": "Municipio"
       },
       "actions" : {
         "remove": "Eliminar",

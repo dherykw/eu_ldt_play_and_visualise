@@ -594,7 +594,8 @@
         "report": "Rapport",
         "plot": "Graphique",
         "dataSource": "Source de Données",
-        "municipalitie": "Municipalité"
+        "municipalitie": "Municipalité",
+        "municipality": "Municipalité"
       },
       "actions" : {
         "remove": "Supprimer",

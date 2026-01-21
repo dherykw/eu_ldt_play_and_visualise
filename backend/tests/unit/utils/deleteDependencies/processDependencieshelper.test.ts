@@ -1051,7 +1051,7 @@ describe('processDependencieshelper', () => {
 
       const result = processMunicipalityDependencies(municipality);
 
-      expect(result.Municipality.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
       expect(result.Municipality.Maps).toBeDefined();
       expect(result.Municipality.Maps).toHaveLength(1);
       expect(result.Municipality.Maps![0].id).toBe('map1');
@@ -1086,7 +1086,7 @@ describe('processDependencieshelper', () => {
 
       const result = processMunicipalityDependencies(municipality);
 
-      expect(result.Municipality.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
       expect(result.Municipality.Maps).toHaveLength(2);
       expect(result.Municipality.Maps![0].id).toBe('map1');
       expect(result.Municipality.Maps![1].id).toBe('map2');

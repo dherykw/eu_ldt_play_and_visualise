@@ -280,19 +280,13 @@ export function processMunicipalityDependencies(
   municipality: IMunicipality
 ): IMunicipalityDependenciesResponse {
   const Maps = municipality.Maps ?? [];
-  const hasMaps = (Maps?.length ?? 0) > 0;
-
-  let municipalityAction = DeleteActions.REMOVE;
-  if (hasMaps) {
-    municipalityAction = DeleteActions.DISASSOCIATE;
-  }
 
   const processedMunicipality: IProcessedMunicipality = {
     id: municipality.id,
     name: municipality.name,
     created_at: municipality.created_at,
     updated_at: municipality.updated_at,
-    actions: municipalityAction,
+    actions: DeleteActions.REMOVE,
   };
 
   if (Maps && Maps.length > 0) {

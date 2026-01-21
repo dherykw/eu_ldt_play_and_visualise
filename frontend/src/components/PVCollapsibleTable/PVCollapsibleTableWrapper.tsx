@@ -23,6 +23,7 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     DataLayers: ['Maps', 'Plots'],
     Maps: ['Reports'],
     Map: ['Reports', 'Municipalities', 'Plots', 'DataLayers'],
+    Municipality: ['Maps'],
   };
 
   const processItem = (key: string, value: unknown, index?: number): TableRow | null => {

@@ -594,7 +594,8 @@
         "report": "Bericht",
         "plot": "Diagramm",
         "dataSource": "Datenquelle",
-        "municipalitie": "Gemeinde"
+        "municipalitie": "Gemeinde",
+        "municipality": "Gemeinde"
       },
       "actions" : {
         "remove": "Entfernen",

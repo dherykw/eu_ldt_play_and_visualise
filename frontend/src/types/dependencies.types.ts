@@ -22,12 +22,17 @@ export interface IReportDependency {
   Report: IReport;
 }
 
+export interface IMunicipalityDependency {
+  Municipality: IProcessedMunicipality;
+}
+
 export type DependencyResponse =
   | IDatasource
   | IDataLayer
   | IMapDependency
   | IPlotDependency
-  | IReportDependency;
+  | IReportDependency
+  | IMunicipalityDependency;
 
 export interface IProcessedDataSource {
   id: string;
@@ -74,6 +79,24 @@ export interface IMunicipality {
   id: string;
   name: string;
   actions: string;
+}
+
+export interface IProcessedMunicipality {
+  id: string;
+  name: string;
+  actions: string;
+  created_at: string;
+  updated_at: string;
+  Maps?: IMapFromMunicipality[];
+}
+
+export interface IMapFromMunicipality {
+  id: string;
+  name: string;
+  style_url?: string;
+  actions: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface IReport {

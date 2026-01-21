@@ -572,8 +572,10 @@
       }
     },
     "sessionExpired": {
-      "title": "Your session has expired due to inactivity.",
-      "body": "Please login again to continue using the app."
+      "title": "Your session expired",
+      "body": "Your session has expired due to inactivity.",
+      "summary": "Please login again to continue using the app.",
+      "button": "Login again"
     }
   },
   "delete": {
@@ -699,6 +701,6 @@
     "button": {
       "continue": "Continue"
     },
-    "errorCode" : "Error Code: "
+    "errorCode": "Error Code: "
   }
 }

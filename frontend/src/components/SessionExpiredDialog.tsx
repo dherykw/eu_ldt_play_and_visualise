@@ -28,20 +28,20 @@ function SessionExpiredDialog({ open }: SessionExpiredDialogProps) {
   return (
     <PVDialog
       open={open}
-      title="Your session expired"
+      title={t('dialog.sessionExpired.title')}
       variants={{ scope: 'sessionExpired' }}
       onClose={handleLoginRedirect}
       // prettier-ignore
       content={(
         <>
-          {t('dialog.sessionExpired.title')}
-          <br />
           {t('dialog.sessionExpired.body')}
+          <br />
+          {t('dialog.sessionExpired.summary')}
         </>
       )}
       buttons={[
         {
-          text: 'Login again',
+          text: t('dialog.sessionExpired.button'),
           onClick: handleLoginRedirect,
           variants: { type: 'primary', scope: 'dialog' },
           autoFocus: true,

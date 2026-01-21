@@ -22,8 +22,10 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
-        'dialog.sessionExpired.title': 'Your session has expired due to inactivity.',
-        'dialog.sessionExpired.body': 'Please login again to continue using the app.',
+        'dialog.sessionExpired.title': 'Your session expired',
+        'dialog.sessionExpired.body': 'Your session has expired due to inactivity.',
+        'dialog.sessionExpired.summary': 'Please login again to continue using the app.',
+        'dialog.sessionExpired.button': 'Login again',
       };
       return translations[key] || key;
     },

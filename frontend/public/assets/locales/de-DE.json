@@ -572,8 +572,10 @@
       }
     },
     "sessionExpired": {
-      "title": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
-      "body": "Bitte melden Sie sich erneut an, um die App weiterhin nutzen zu können."
+      "title": "Ihre Sitzung ist abgelaufen",
+      "body": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
+      "summary": "Bitte melden Sie sich erneut an, um die App weiter zu nutzen.",
+      "button": "Erneut anmelden"
     }
   },
   "delete": {
@@ -599,7 +601,7 @@
         "remove": "Entfernen",
         "disassociate": "Trennen"
       },
-      "information": "Die folgenden abhängigen Elemente müssen entfernt oder getrennt werden, bevor Sie dieses Element löschen können."
+      "information": "Das Löschen dieses {{entityType}} wirkt sich auch auf die zugehörigen Elemente aus. Sie werden entweder automatisch gelöscht oder getrennt. Sie können das Ergebnis dieser Aktion für jedes Element in der Spalte Aktionen überprüfen."
     }
   },
   "save": {

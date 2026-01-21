@@ -10,6 +10,10 @@ export interface IMapDependency {
   Map: IMap;
 }
 
+export interface IMapDependencies {
+  Map: IMap;
+}
+
 export interface IPlotDependency {
   Plot: IPlot;
 }
@@ -48,18 +52,28 @@ export interface IProcessedDataLayer {
 export interface IMap {
   id: string;
   name: string;
+  style_url?: string;
   actions: string;
   created_at: string;
   updated_at: string;
   Reports?: IReport[];
+  Plots?: IPlot[];
+  Municipalities?: IMunicipality[];
 }
 
 export interface IPlot {
   id: string;
   name: string;
+  plot_type?: string;
   actions: string;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface IMunicipality {
+  id: string;
+  name: string;
+  actions: string;
 }
 
 export interface IReport {

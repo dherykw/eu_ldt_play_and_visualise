@@ -593,7 +593,8 @@
         "dataLayer": "Datenebene",
         "report": "Bericht",
         "plot": "Diagramm",
-        "dataSource": "Datenquelle"
+        "dataSource": "Datenquelle",
+        "municipalitie": "Gemeinde"
       },
       "actions" : {
         "remove": "Entfernen",

@@ -18,7 +18,7 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Managing Data Sources",
+      "home": "Manage Data Sources",
       "create": "Create Data Source",
       "create_button": "Create",
       "create_success": "A new Data Source has been added",
@@ -80,7 +80,7 @@
       }
     },
     "municipalities": {
-      "home": "Managing Municipalities",
+      "home": "Manage Municipalities",
       "create": "Create Municipality",
       "create_button": "Create",
       "create_success": "A new Municipality has been added",
@@ -130,7 +130,7 @@
       }
     },
     "dataLayers": {
-      "home": "Managing Data Layers",
+      "home": "Manage Data Layers",
       "create": "Create Data Layer",
       "create_button": "Create",
       "create_success": "A new data layer has been added",
@@ -187,7 +187,7 @@
       "saveToGenerateUrl": "The URL to trigger real-time updates will be generated after saving the record"
     },
     "maps": {
-      "home": "Managing Maps",
+      "home": "Manage Maps",
       "create": "Create Map",
       "create_button": "Create",
       "create_success": "A new map has been added",
@@ -357,7 +357,7 @@
     },
     "reports": {
       "home": "Reports of Map",
-      "all_reports": "Managing Reports",
+      "all_reports": "Manage Reports",
       "instances_of": "Instances of",
       "instance_history": "Instance History",
       "no_instances": "No instances found for this report.",

@@ -18,7 +18,7 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Gestión de fuentes de datos",
+      "home": "Gestionar fuentes de datos",
       "create": "Crear Fuente de Datos",
       "create_button": "Crear",
       "create_success": "Se ha añadido una nueva fuente de datos como activo",
@@ -80,7 +80,7 @@
       }
     },
     "municipalities": {
-      "home": "Gestión de Municipios",
+      "home": "Gestionar Municipios",
       "create": "Crear Municipio",
       "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo Municipio",
@@ -130,7 +130,7 @@
       }
     },
     "dataLayers": {
-      "home": "Gestión de Capas de Datos",
+      "home": "Gestionar Capas de Datos",
       "create": "Crear Capa de Datos",
       "create_button": "Crear",
       "create_success": "Se ha añadido una nueva capa de datos",
@@ -187,7 +187,7 @@
       "saveToGenerateUrl": "La URL para activar las actualizaciones en tiempo real se generará después de guardar el registro"
     },
     "maps": {
-      "home": "Gestión de Mapas",
+      "home": "Gestionar Mapas",
       "create": "Crear Mapa",
       "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo mapa",
@@ -358,7 +358,7 @@
     },
     "reports": {
       "home": "Informes del Mapa",
-      "all_reports": "Gestión de Informes",
+      "all_reports": "Gestionar Informes",
       "instances_of": "Instancias de",
       "instance_history": "Historial de Instancias",
       "no_instances": "No se han encontrado instancias para este informe.",

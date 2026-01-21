@@ -18,7 +18,7 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Datenquellenverwaltung",
+      "home": "Datenquellen verwalten",
       "create": "Datenquelle Erstellen",
       "create_button": "Erstellen",
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
@@ -187,7 +187,7 @@
       "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
-      "home": "Kartenverwaltung",
+      "home": "Karten verwalten",
       "create": "Karte Erstellen",
       "create_button": "Erstellen",
       "create_success": "Eine neue Karte wurde hinzugefügt",
@@ -357,7 +357,7 @@
     },
     "reports": {
       "home": "Berichte der Karte",
-      "all_reports": "Berichtsverwaltung",
+      "all_reports": "Berichte verwalten",
       "instances_of": "Instanzen von",
       "instance_history": "Instanzverlauf",
       "no_instances": "Keine Instanzen für diesen Bericht gefunden.",

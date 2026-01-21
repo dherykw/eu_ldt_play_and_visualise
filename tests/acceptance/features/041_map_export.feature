@@ -2,7 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12933 @TP12617 @webGL @mode:serial @only
+@TS12933 @TP12617 @webGL @mode:serial
 Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
 
   @precondition

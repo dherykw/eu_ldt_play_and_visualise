@@ -19,7 +19,7 @@ const UI = {
     DESCRIPTION_LABEL: "Description",
     STYLE_LABEL: "Style",
     MUNICIPALITIES_LABEL: "Municipalities",
-    COLOR_LABEL: "Color",
+    COLOR_LABEL: "Colour",
     HEX_LABEL: /^Hex$/,
     OK_BUTTON_TEXT: "Ok",
     OPACITY_LABEL: "Opacity",
@@ -69,7 +69,7 @@ export class MapsPage extends CommonPage {
         this.addLayerToMapButton = this.mapItemsListLayersLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.addPlotToMapButton = this.mapItemsListPlotsLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
-        this.layoutColorPickerLocator = this.page.getByTestId('configuration.color-color-selector')
+        this.layoutColorPickerLocator = this.page.getByTestId('configuration.color_default-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
         this.mapActionButtons = (name: string) => this.page.getByTestId('map-actions-buttons').getByRole('button', {name})
         this.mapZoomValue = this.page.getByTestId('zoom-level-indicator')
@@ -244,9 +244,9 @@ export class MapsPage extends CommonPage {
         }
 
         if (layerData['Color'] !== undefined && layerData['Color'] !== '') {
-            await this.mapItemsListLayersLocator.getByRole('textbox', {name: UI.COLOR_LABEL}).locator('..').click();
-            if (!await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').isVisible()) {
-                await this.mapItemsListLayersLocator.getByRole('textbox', {name: UI.COLOR_LABEL}).locator('..').click();
+            await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
+            if (!await this.layoutColorPickerLocator.getByText('Hex', {exact:true}).isVisible()) {
+                await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
             }
             await expect(this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
             await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData.Color);

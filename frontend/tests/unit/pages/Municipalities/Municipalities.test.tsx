@@ -71,6 +71,9 @@ describe('Municipalities Component', () => {
     (mockApiService.create as jest.Mock).mockResolvedValue({});
     (mockApiService.update as jest.Mock).mockResolvedValue({});
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
+    (mockApiService.request as jest.Mock).mockResolvedValue({
+      dependencies: null,
+    });
 
     (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });
   });

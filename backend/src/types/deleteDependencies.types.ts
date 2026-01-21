@@ -76,6 +76,10 @@ export interface IDatasource extends DataSourceBasic {
   DataLayers?: IDataLayer[];
 }
 
+export interface IMunicipality extends MunicipalityBasic {
+  Maps?: MapWithActions[];
+}
+
 export enum DeleteActions {
   REMOVE = 'remove',
   DISASSOCIATE = 'disassociate',
@@ -94,6 +98,10 @@ export interface IProcessedMap extends IMap {
   DataLayers?: DataLayerBasic[];
 }
 
+export interface IProcessedMunicipality extends IMunicipality {
+  actions: DeleteActions;
+}
+
 export interface IDataSourceDependenciesResponse {
   DataSource: IProcessedDataSource;
 }
@@ -104,6 +112,10 @@ export interface IDataLayerDependenciesResponse {
 
 export interface IMapDependenciesResponse {
   Map: IProcessedMap;
+}
+
+export interface IMunicipalityDependenciesResponse {
+  Municipality: IProcessedMunicipality;
 }
 
 export interface MapWithActions extends IMap {

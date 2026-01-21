@@ -9,8 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteDataLayerService } from '../../../../src/services/dataLayer.service';
 import {
   processDataLayerMaps,
+  processDeleteDataLayerDependencies,
   processDeleteDataSourceDependencies,
   processDeleteMapDependencies,
+  processDeleteMunicipalityDependencies,
 } from '../../../../src/services/deleteDependencies/deleteDependencies.service';
 import {
   deleteMapService,
@@ -27,6 +29,7 @@ import {
 import {
   DeleteActions,
   IDataLayer,
+  IMap,
   MapWithActions,
 } from '../../../../src/types/deleteDependencies.types';
 
@@ -216,6 +219,7 @@ describe('deleteDependencies.service', () => {
                 plots: ['plot-456', 'plot-keep'],
                 created_at: new Date(),
                 updated_at: new Date(),
+                actions: DeleteActions.REMOVE,
               },
             ],
           } as MapWithActions,
@@ -291,6 +295,7 @@ describe('deleteDependencies.service', () => {
                 plots: ['plot-123'],
                 created_at: new Date(),
                 updated_at: new Date(),
+                actions: DeleteActions.REMOVE,
               },
             ],
           } as MapWithActions,
@@ -351,6 +356,7 @@ describe('deleteDependencies.service', () => {
                 plots: [],
                 created_at: new Date(),
                 updated_at: new Date(),
+                actions: DeleteActions.REMOVE,
               },
             ],
           } as MapWithActions,
@@ -418,6 +424,7 @@ describe('deleteDependencies.service', () => {
                 plots: [],
                 created_at: new Date(),
                 updated_at: new Date(),
+                actions: DeleteActions.REMOVE,
               },
             ],
           } as MapWithActions,
@@ -749,6 +756,7 @@ describe('deleteDependencies.service', () => {
             plots: [],
             created_at: new Date(),
             updated_at: new Date(),
+            actions: DeleteActions.REMOVE,
           },
           {
             id: 'report-456',
@@ -757,6 +765,7 @@ describe('deleteDependencies.service', () => {
             plots: [],
             created_at: new Date(),
             updated_at: new Date(),
+            actions: DeleteActions.REMOVE,
           },
         ],
       };
@@ -856,6 +865,310 @@ describe('deleteDependencies.service', () => {
         mockTransaction
       );
       expect(dissasociateMapMunicipalityService).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('processDeleteDataLayerDependencies', () => {
+    it('should process data layer maps and plots without deletion', async () => {
+      const mockDataLayer: IDataLayer = {
+        id: 'layer-123',
+        name: 'Test Layer',
+        datasource_id: 'datasource-123',
+        type: 'BASE',
+        created_at: new Date(),
+        updated_at: new Date(),
+        Maps: [
+          {
+            id: 'map-123',
+            name: 'Test Map',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date(),
+            updated_at: new Date(),
+            actions: DeleteActions.DISASSOCIATE,
+            MapDatalayers: [],
+            Plots: [],
+            Reports: [],
+          } as MapWithActions,
+        ],
+        Plots: [
+          {
+            id: 'plot-123',
+            name: 'Test Plot',
+            plot_type: 'LINE',
+            created_at: new Date(),
+            updated_at: new Date(),
+          },
+        ],
+      };
+
+      (dissasociateMapDataLayerService as any).mockResolvedValue(undefined);
+      (dissasociateMapPlotService as any).mockResolvedValue(undefined);
+      (deletePlotService as any).mockResolvedValue(undefined);
+
+      await processDeleteDataLayerDependencies(
+        mockDataLayer,
+        mockUserId,
+        mockTransaction
+      );
+
+      // Since there are no MapDatalayers with DISASSOCIATE action, dissasociateMapDataLayerService won't be called
+      expect(dissasociateMapDataLayerService).not.toHaveBeenCalled();
+      expect(deletePlotService).toHaveBeenCalledWith(
+        'layer-123',
+        'plot-123',
+        mockUserId,
+        mockTransaction
+      );
+      // DataLayer itself should NOT be deleted
+      expect(deleteDataLayerService).not.toHaveBeenCalled();
+    });
+
+    it('should handle multiple maps with different actions', async () => {
+      const mockDataLayer: IDataLayer = {
+        id: 'layer-123',
+        name: 'Test Layer',
+        datasource_id: 'datasource-123',
+        type: 'BASE',
+        created_at: new Date(),
+        updated_at: new Date(),
+        Maps: [
+          {
+            id: 'map-123',
+            name: 'Test Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date(),
+            updated_at: new Date(),
+            actions: DeleteActions.DISASSOCIATE,
+            MapDatalayers: [],
+            Plots: [],
+            Reports: [],
+          } as MapWithActions,
+          {
+            id: 'map-456',
+            name: 'Test Map 2',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date(),
+            updated_at: new Date(),
+            actions: DeleteActions.REMOVE,
+            MapDatalayers: [],
+            Plots: [],
+            Reports: [],
+          } as MapWithActions,
+        ],
+        Plots: [],
+      };
+
+      (dissasociateMapDataLayerService as any).mockResolvedValue(undefined);
+      (dissasociateMapPlotService as any).mockResolvedValue(undefined);
+      (deleteReportService as any).mockResolvedValue(undefined);
+      (deleteMapService as any).mockResolvedValue(undefined);
+
+      await processDeleteDataLayerDependencies(
+        mockDataLayer,
+        mockUserId,
+        mockTransaction
+      );
+
+      // For DISASSOCIATE map - since there are no MapDatalayers, dissasociateMapDataLayerService with specific id won't be called
+      // But for REMOVE map, dissasociateMapDataLayerService is called without datalayer_id
+      expect(dissasociateMapDataLayerService).toHaveBeenCalledWith(
+        'map-456',
+        mockTransaction
+      );
+      // For REMOVE map - should delete reports and map
+      expect(deleteReportService).not.toHaveBeenCalled(); // No reports in this test
+      expect(deleteMapService).toHaveBeenCalledWith(
+        'map-456',
+        mockUserId,
+        mockTransaction
+      );
+    });
+
+    it('should handle empty maps and plots', async () => {
+      const mockDataLayer: IDataLayer = {
+        id: 'layer-123',
+        name: 'Test Layer',
+        datasource_id: 'datasource-123',
+        type: 'BASE',
+        created_at: new Date(),
+        updated_at: new Date(),
+        Maps: [],
+        Plots: [],
+      };
+
+      await processDeleteDataLayerDependencies(
+        mockDataLayer,
+        mockUserId,
+        mockTransaction
+      );
+
+      expect(dissasociateMapDataLayerService).not.toHaveBeenCalled();
+      expect(deletePlotService).not.toHaveBeenCalled();
+      expect(deleteDataLayerService).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if map processing fails', async () => {
+      const mockDataLayer: IDataLayer = {
+        id: 'layer-123',
+        name: 'Test Layer',
+        datasource_id: 'datasource-123',
+        type: 'BASE',
+        created_at: new Date(),
+        updated_at: new Date(),
+        Maps: [
+          {
+            id: 'map-123',
+            name: 'Test Map',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date(),
+            updated_at: new Date(),
+            actions: DeleteActions.REMOVE,
+            MapDatalayers: [],
+            Plots: [],
+            Reports: [],
+          } as MapWithActions,
+        ],
+        Plots: [],
+      };
+
+      const error = new Error('Map processing failed');
+      (dissasociateMapDataLayerService as any).mockRejectedValue(error);
+      (dissasociateMapPlotService as any).mockResolvedValue(undefined);
+      (deleteReportService as any).mockResolvedValue(undefined);
+      (deleteMapService as any).mockResolvedValue(undefined);
+
+      await expect(
+        processDeleteDataLayerDependencies(
+          mockDataLayer,
+          mockUserId,
+          mockTransaction
+        )
+      ).rejects.toThrow('Map processing failed');
+    });
+
+    it('should throw error if plot deletion fails', async () => {
+      const mockDataLayer: IDataLayer = {
+        id: 'layer-123',
+        name: 'Test Layer',
+        datasource_id: 'datasource-123',
+        type: 'BASE',
+        created_at: new Date(),
+        updated_at: new Date(),
+        Maps: [],
+        Plots: [
+          {
+            id: 'plot-123',
+            name: 'Test Plot',
+            plot_type: 'LINE',
+            created_at: new Date(),
+            updated_at: new Date(),
+          },
+        ],
+      };
+
+      const error = new Error('Plot deletion failed');
+      (deletePlotService as any).mockRejectedValue(error);
+
+      await expect(
+        processDeleteDataLayerDependencies(
+          mockDataLayer,
+          mockUserId,
+          mockTransaction
+        )
+      ).rejects.toThrow('Plot deletion failed');
+    });
+  });
+
+  describe('processDeleteMunicipalityDependencies', () => {
+    it('should disassociate municipality from map', async () => {
+      const mockMap: IMap = {
+        id: 'map-123',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      (dissasociateMapMunicipalityService as any).mockResolvedValue(undefined);
+
+      await processDeleteMunicipalityDependencies(mockMap, mockTransaction);
+
+      expect(dissasociateMapMunicipalityService).toHaveBeenCalledWith(
+        'map-123',
+        mockTransaction
+      );
+    });
+
+    it('should handle disassociation successfully', async () => {
+      const mockMap: IMap = {
+        id: 'map-456',
+        name: 'Municipality Map',
+        style_url: 'http://example.com/municipality-style.json',
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      (dissasociateMapMunicipalityService as any).mockResolvedValue(undefined);
+
+      await expect(
+        processDeleteMunicipalityDependencies(mockMap, mockTransaction)
+      ).resolves.not.toThrow();
+
+      expect(dissasociateMapMunicipalityService).toHaveBeenCalledTimes(1);
+    });
+
+    it('should throw error if disassociation fails', async () => {
+      const mockMap: IMap = {
+        id: 'map-789',
+        name: 'Failing Map',
+        style_url: 'http://example.com/failing-style.json',
+        created_at: new Date(),
+        updated_at: new Date(),
+      };
+
+      const error = new Error('Municipality disassociation failed');
+      (dissasociateMapMunicipalityService as any).mockRejectedValue(error);
+
+      await expect(
+        processDeleteMunicipalityDependencies(mockMap, mockTransaction)
+      ).rejects.toThrow('Municipality disassociation failed');
+    });
+
+    it('should work with multiple different maps', async () => {
+      const mockMaps: IMap[] = [
+        {
+          id: 'map-1',
+          name: 'Map 1',
+          style_url: 'http://example.com/style1.json',
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+        {
+          id: 'map-2',
+          name: 'Map 2',
+          style_url: 'http://example.com/style2.json',
+          created_at: new Date(),
+          updated_at: new Date(),
+        },
+      ];
+
+      (dissasociateMapMunicipalityService as any).mockResolvedValue(undefined);
+
+      for (const map of mockMaps) {
+        await processDeleteMunicipalityDependencies(map, mockTransaction);
+      }
+
+      expect(dissasociateMapMunicipalityService).toHaveBeenCalledTimes(2);
+      expect(dissasociateMapMunicipalityService).toHaveBeenNthCalledWith(
+        1,
+        'map-1',
+        mockTransaction
+      );
+      expect(dissasociateMapMunicipalityService).toHaveBeenNthCalledWith(
+        2,
+        'map-2',
+        mockTransaction
+      );
     });
   });
 });

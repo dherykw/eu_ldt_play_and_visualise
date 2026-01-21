@@ -810,6 +810,81 @@ paths:
                 type: string
             required:
               - error
+  /api/municipalities/{id}/check-dependencies:
+    get:
+      summary: Check municipality dependencies
+      description: Checks if a municipality has dependencies (maps associated with it)
+      tags:
+        - Municipalities
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the municipality has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: >-
+                  Municipality dependencies information including maps and
+                  related entities
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user

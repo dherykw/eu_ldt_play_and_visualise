@@ -18,6 +18,10 @@ import {
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  analyzeMunicipalitiesDependencies,
+  cascadeDeleteMunicipality,
+} from './deleteDependencies/deleteMunicipality.service.js';
 
 export async function findMunicipalityByNameService(
   name: string
@@ -113,6 +117,20 @@ export async function deleteMunicipality(
       throw new Error('municipality not found');
     }
 
+    const municipalitiesWithDependencies =
+      await analyzeMunicipalitiesDependencies(id);
+
+    if (
+      municipalitiesWithDependencies &&
+      (municipalitiesWithDependencies.Municipality.Maps?.length ?? 0) > 0
+    ) {
+      await cascadeDeleteMunicipality(
+        municipalitiesWithDependencies,
+        userId,
+        transaction
+      );
+    }
+
     await municipality.destroy({ transaction });
 
     const assetsData = await deleteAssetHandler(id, userId);
@@ -196,4 +214,22 @@ export async function updateMunicipality(
     await transaction.rollback();
     throw error;
   }
+}
+
+export async function checkMunicipalityDependenciesService(
+  municipalityId: string
+) {
+  if (!municipalityId) {
+    throw new Error('municipalityId is required');
+  }
+
+  const municipality = await Municipality.findByPk(municipalityId);
+
+  if (!municipality) {
+    throw new Error('Municipality not found');
+  }
+
+  const dependencies = await analyzeMunicipalitiesDependencies(municipalityId);
+
+  return dependencies;
 }

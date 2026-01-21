@@ -184,3 +184,36 @@ export const getMunicipalityByNameSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkMunicipalityDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the municipality has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Municipality dependencies information including maps and related entities',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};
+
+export const checkMunicipalityDependenciesSchema: FastifySchema = {
+  tags: ['Municipalities'],
+  summary: 'Check municipality dependencies',
+  description:
+    'Checks if a municipality has dependencies (maps associated with it)',
+  params: municipalityParamsSchema,
+  response: {
+    200: checkMunicipalityDependenciesResponseSchema,
+    400: errorResponseSchema,
+    401: errorResponseSchema,
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

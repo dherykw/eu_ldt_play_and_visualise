@@ -10,6 +10,7 @@ import {
   IDataLayer,
   IDatasource,
   IMap,
+  IMunicipality,
 } from '../../../../src/types/deleteDependencies.types';
 import {
   determineMapActions,
@@ -17,6 +18,7 @@ import {
   processDataSourceDependencies,
   processMapDependencies,
   processMapDependenciesInDataLayerContext,
+  processMunicipalityDependencies,
 } from '../../../../src/utils/deleteDependencies/processDependencieshelper';
 
 describe('processDependencieshelper', () => {
@@ -1009,6 +1011,169 @@ describe('processDependencieshelper', () => {
       expect(result.Map.style_url).toBe('http://example.com/style.json');
       expect(result.Map.created_at).toBe(createdDate);
       expect(result.Map.updated_at).toBe(updatedDate);
+    });
+  });
+
+  describe('processMunicipalityDependencies', () => {
+    it('should process a municipality with no maps', () => {
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality).toBeDefined();
+      expect(result.Municipality.id).toBe('mun1');
+      expect(result.Municipality.name).toBe('Municipality 1');
+      expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Municipality.Maps).toBeUndefined();
+    });
+
+    it('should process a municipality with maps', () => {
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+        ],
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Municipality.Maps).toBeDefined();
+      expect(result.Municipality.Maps).toHaveLength(1);
+      expect(result.Municipality.Maps![0].id).toBe('map1');
+      expect(result.Municipality.Maps![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should process a municipality with multiple maps', () => {
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style1.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+          {
+            id: 'map2',
+            name: 'Map 2',
+            style_url: 'http://example.com/style2.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+        ],
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Municipality.Maps).toHaveLength(2);
+      expect(result.Municipality.Maps![0].id).toBe('map1');
+      expect(result.Municipality.Maps![1].id).toBe('map2');
+      expect(result.Municipality.Maps![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+      expect(result.Municipality.Maps![1].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should preserve municipality metadata', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const municipality: IMunicipality = {
+        id: 'mun-test',
+        name: 'Test Municipality',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.id).toBe('mun-test');
+      expect(result.Municipality.name).toBe('Test Municipality');
+      expect(result.Municipality.created_at).toBe(createdDate);
+      expect(result.Municipality.updated_at).toBe(updatedDate);
+    });
+
+    it('should preserve map metadata in municipality maps', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map-test',
+            name: 'Test Map',
+            style_url: 'http://example.com/style.json',
+            created_at: createdDate,
+            updated_at: updatedDate,
+          } as any,
+        ],
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.Maps![0].id).toBe('map-test');
+      expect(result.Municipality.Maps![0].name).toBe('Test Map');
+      expect(result.Municipality.Maps![0].style_url).toBe(
+        'http://example.com/style.json'
+      );
+      expect(result.Municipality.Maps![0].created_at).toBe(createdDate);
+      expect(result.Municipality.Maps![0].updated_at).toBe(updatedDate);
+    });
+
+    it('should handle undefined maps gracefully', () => {
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: undefined,
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Municipality.Maps).toBeUndefined();
+    });
+
+    it('should handle empty maps array', () => {
+      const municipality: IMunicipality = {
+        id: 'mun1',
+        name: 'Municipality 1',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [],
+      };
+
+      const result = processMunicipalityDependencies(municipality);
+
+      expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Municipality.Maps).toBeUndefined();
     });
   });
 });

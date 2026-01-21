@@ -88,6 +88,7 @@ export class Municipality extends BaseModel<
       through: 'municipality_map',
       foreignKey: 'municipality_id',
       otherKey: 'map_id',
+      as: 'Maps',
       timestamps: false,
     });
     Municipality.hasMany(models.UserMunicipality, {

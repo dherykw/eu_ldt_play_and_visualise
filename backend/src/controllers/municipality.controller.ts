@@ -11,6 +11,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
+  checkMunicipalityDependenciesService,
   deleteMunicipality,
   findMunicipalityById,
   findMunicipalityByNameService,
@@ -256,6 +257,42 @@ export const getMunicipalityByName = async (
   } catch {
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error fetching municipality by name',
+    });
+  }
+};
+
+export const checkMunicipalityDependencies = async (
+  req: FastifyRequest<{ Params: MunicipalityParams }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'id is required' });
+    }
+
+    const dependencies = await checkMunicipalityDependenciesService(id);
+    const hasDependencies = (dependencies?.Municipality?.Maps?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check municipality dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Municipality not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: error.message });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking municipality dependencies',
     });
   }
 };

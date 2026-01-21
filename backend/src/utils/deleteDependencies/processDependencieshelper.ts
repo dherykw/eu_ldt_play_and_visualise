@@ -11,9 +11,12 @@ import {
   IDataSourceDependenciesResponse,
   IMap,
   IMapDependenciesResponse,
+  IMunicipality,
+  IMunicipalityDependenciesResponse,
   IProcessedDataLayer,
   IProcessedDataSource,
   IProcessedMap,
+  IProcessedMunicipality,
   MapDatalayerWithActions,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
@@ -271,4 +274,37 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
   }
 
   return { Map: processedMap };
+}
+
+export function processMunicipalityDependencies(
+  municipality: IMunicipality
+): IMunicipalityDependenciesResponse {
+  const Maps = municipality.Maps ?? [];
+  const hasMaps = (Maps?.length ?? 0) > 0;
+
+  let municipalityAction = DeleteActions.REMOVE;
+  if (hasMaps) {
+    municipalityAction = DeleteActions.DISASSOCIATE;
+  }
+
+  const processedMunicipality: IProcessedMunicipality = {
+    id: municipality.id,
+    name: municipality.name,
+    created_at: municipality.created_at,
+    updated_at: municipality.updated_at,
+    actions: municipalityAction,
+  };
+
+  if (Maps && Maps.length > 0) {
+    processedMunicipality.Maps = Maps.map((map) => ({
+      id: map.id,
+      name: map.name,
+      style_url: map.style_url,
+      created_at: map.created_at,
+      updated_at: map.updated_at,
+      actions: DeleteActions.DISASSOCIATE,
+    }));
+  }
+
+  return { Municipality: processedMunicipality };
 }

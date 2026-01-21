@@ -9,6 +9,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
+  checkMunicipalityDependencies,
   deleteMunicipalityById,
   getAllMunicipalities,
   getMunicipalityById,
@@ -19,6 +20,7 @@ import {
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getAssetByDataId } from '../../../src/services/asset.service';
 import {
+  checkMunicipalityDependenciesService,
   deleteMunicipality,
   findMunicipalityById,
   findMunicipalityByNameService,
@@ -42,6 +44,7 @@ vi.mock('../../../src/services/municipality.service', () => ({
   deleteMunicipality: vi.fn(),
   updateMunicipality: vi.fn(),
   findMunicipalityByNameService: vi.fn(),
+  checkMunicipalityDependenciesService: vi.fn(),
 }));
 
 vi.mock('../../../src/services/asset.service', () => ({
@@ -286,7 +289,7 @@ describe('municipalityController', () => {
       },
     };
 
-    const request: MunicipalityParams = {
+    const request: FastifyRequest<{ Params: MunicipalityParams }> = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
         access_token: fakeToken,
@@ -303,7 +306,7 @@ describe('municipalityController', () => {
 
     vi.mocked(findMunicipalityById).mockResolvedValue(mockMunicipality);
 
-    await getMunicipalityById(request as any, reply);
+    await getMunicipalityById(request, reply);
 
     expect(reply.status).toHaveBeenCalledWith(200);
     expect(reply.send).toHaveBeenCalledWith({
@@ -357,7 +360,7 @@ describe('municipalityController', () => {
   });
 
   test('should return 400 if service findById throws error', async () => {
-    const request: MunicipalityParams = {
+    const request: FastifyRequest<{ Params: MunicipalityParams }> = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
     } as any;
 
@@ -456,7 +459,7 @@ describe('municipalityController', () => {
   });
 
   test('should return 400 if service deleteMunicipalityById throws error', async () => {
-    const request: MunicipalityParams = {
+    const request: FastifyRequest<{ Params: MunicipalityParams }> = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
         access_token: fakeToken,
@@ -474,7 +477,7 @@ describe('municipalityController', () => {
 
     vi.mocked(deleteMunicipality).mockRejectedValue(new Error('DB error'));
 
-    await deleteMunicipalityById(request as any, reply);
+    await deleteMunicipalityById(request, reply);
 
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
@@ -808,6 +811,152 @@ describe('getMunicipalityByName', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality by name',
+    });
+  });
+});
+
+describe('checkMunicipalityDependencies', () => {
+  let mockReply: any;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+  });
+
+  test('should return hasDependencies=true with dependencies list when municipality has dependencies', async () => {
+    const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+    const mockDependencies = {
+      Municipality: {
+        id: municipalityId,
+        name: 'Test Municipality',
+        created_at: new Date(),
+        updated_at: new Date(),
+        actions: 'disassociate',
+        Maps: [
+          {
+            id: 'map-1',
+            name: 'Map 1',
+            style_url: 'http://example.com',
+            created_at: new Date(),
+            updated_at: new Date(),
+            actions: 'disassociate',
+          },
+        ],
+      },
+    };
+
+    vi.mocked(checkMunicipalityDependenciesService).mockResolvedValue(
+      mockDependencies as any
+    );
+
+    const mockRequest: FastifyRequest<{
+      Params: { id: string };
+    }> = {
+      params: { id: municipalityId },
+    } as any;
+
+    await checkMunicipalityDependencies(mockRequest, mockReply);
+
+    expect(checkMunicipalityDependenciesService).toHaveBeenCalledWith(
+      municipalityId
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      hasDependencies: true,
+      dependencies: mockDependencies,
+    });
+  });
+
+  test('should return hasDependencies=false with null dependencies when municipality has no dependencies', async () => {
+    const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+
+    vi.mocked(checkMunicipalityDependenciesService).mockResolvedValue({
+      Municipality: {
+        id: municipalityId,
+        name: 'Test Municipality',
+        created_at: new Date(),
+        updated_at: new Date(),
+        actions: 'remove',
+        Maps: [],
+      },
+    } as any);
+
+    const mockRequest: FastifyRequest<{
+      Params: { id: string };
+    }> = {
+      params: { id: municipalityId },
+    } as any;
+
+    await checkMunicipalityDependencies(mockRequest, mockReply);
+
+    expect(checkMunicipalityDependenciesService).toHaveBeenCalledWith(
+      municipalityId
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      hasDependencies: false,
+      dependencies: null,
+    });
+  });
+
+  test('should return 400 error when id is not provided', async () => {
+    const mockRequest: FastifyRequest<{
+      Params: { id: string };
+    }> = {
+      params: {} as any,
+    } as any;
+
+    await checkMunicipalityDependencies(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'id is required',
+    });
+    expect(checkMunicipalityDependenciesService).not.toHaveBeenCalled();
+  });
+
+  test('should return 404 error when municipality is not found', async () => {
+    const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+
+    vi.mocked(checkMunicipalityDependenciesService).mockRejectedValue(
+      new Error('Municipality not found')
+    );
+
+    const mockRequest: FastifyRequest<{
+      Params: { id: string };
+    }> = {
+      params: { id: municipalityId },
+    } as any;
+
+    await checkMunicipalityDependencies(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Municipality not found',
+    });
+  });
+
+  test('should return 500 error when service throws unexpected error', async () => {
+    const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+
+    vi.mocked(checkMunicipalityDependenciesService).mockRejectedValue(
+      new Error('Unexpected error')
+    );
+
+    const mockRequest: FastifyRequest<{
+      Params: { id: string };
+    }> = {
+      params: { id: municipalityId },
+    } as any;
+
+    await checkMunicipalityDependencies(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error checking municipality dependencies',
     });
   });
 });

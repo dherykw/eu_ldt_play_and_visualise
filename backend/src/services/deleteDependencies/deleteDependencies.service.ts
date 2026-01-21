@@ -1,6 +1,7 @@
 import {
   DeleteActions,
   IDataLayer,
+  IMap,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
 import { deleteDataLayerService } from '../dataLayer.service.js';
@@ -177,4 +178,11 @@ async function deleteDataLayerPlots(
   for (const plot of dataLayer.Plots ?? []) {
     await deletePlotService(dataLayer.id, plot.id, userId, t);
   }
+}
+
+export async function processDeleteMunicipalityDependencies(
+  map: IMap,
+  t: any
+): Promise<void> {
+  await dissasociateMapMunicipalityService(map.id, t);
 }

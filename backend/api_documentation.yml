@@ -210,6 +210,10 @@ paths:
             properties:
               message:
                 type: string
+              refresh_token:
+                type: string
+              id_token:
+                type: string
         '401':
           description: Unauthorized
           schema:

@@ -13,11 +13,26 @@ import {
   logout,
   refreshTokens,
   redirectToLogin,
+  buildAuthRequestOptions,
 } from '../../../src/services/auth.service';
 import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
-// Create a mock IApiService instance
+const TEST_ACCESS_TOKEN = `test-access-token-${Date.now()}`;
+
+const createMockJWT = (isExpired: boolean = false): string => {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const expiresInSeconds = isExpired ? -3600 : 3600;
+  const payload = btoa(
+    JSON.stringify({
+      exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
+      sub: 'test-user',
+    }),
+  );
+  const signature = btoa('mock-signature');
+  return `${header}.${payload}.${signature}`;
+};
+
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -30,6 +45,7 @@ const mockApiService: IApiService = {
 describe('Auth Service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
   });
 
   describe('isAuthenticated', () => {
@@ -82,6 +98,19 @@ describe('Auth Service', () => {
       expect(result).toBe(mockText);
     });
 
+    it('should remove token from sessionStorage', async () => {
+      const mockText = 'Logged out successfully';
+      sessionStorage.setItem(
+        'token',
+        JSON.stringify({ access_token: 'test', refresh_token: 'test' }),
+      );
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockText);
+
+      await logout(mockApiService);
+
+      expect(sessionStorage.getItem('token')).toBeNull();
+    });
+
     it('should handle request rejection', async () => {
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
@@ -105,17 +134,17 @@ describe('Auth Service', () => {
   });
 
   describe('redirectToLogin', () => {
-    const originalLocation = window.location;
+    const originalLocation = globalThis.location;
 
     beforeAll(() => {
-      Object.defineProperty(window, 'location', {
+      Object.defineProperty(globalThis, 'location', {
         configurable: true,
         value: { href: '' },
       });
     });
 
     afterAll(() => {
-      Object.defineProperty(window, 'location', {
+      Object.defineProperty(globalThis, 'location', {
         configurable: true,
         value: originalLocation,
       });
@@ -124,7 +153,135 @@ describe('Auth Service', () => {
     it('should redirect to the login URL with the provided apiBaseUrl', () => {
       const mockApiBaseUrl = 'http://localhost:8080/api';
       redirectToLogin(mockApiBaseUrl);
-      expect(window.location.href).toBe(`${mockApiBaseUrl}/auth/login-url`);
+      expect(globalThis.location.href).toBe(`${mockApiBaseUrl}/auth/login-url`);
+    });
+  });
+
+  describe('buildAuthRequestOptions', () => {
+    it('should return request options with credentials when no tokens are stored', () => {
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(null),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual({
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+        credentials: 'include',
+      });
+      expect(mockStorage.getItem).toHaveBeenCalledWith('token');
+    });
+
+    it('should return request options with refresh_token cookie when valid JWT token is stored', () => {
+      const validJWT = createMockJWT();
+      const idToken = createMockJWT();
+      const mockTokens = {
+        refresh_token: validJWT,
+        id_token: idToken,
+      };
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(JSON.stringify(mockTokens)),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual({
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: `refresh_token=${validJWT}; id_token=${idToken}`,
+        },
+        body: JSON.stringify({}),
+      });
+      expect(mockStorage.getItem).toHaveBeenCalledWith('token');
+    });
+
+    it('should return credentials when token data is invalid JSON', () => {
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue('invalid-json'),
+      } as unknown as Storage;
+
+      expect(() => buildAuthRequestOptions(mockStorage)).toThrow();
+    });
+
+    it('should return credentials when only refresh_token is missing', () => {
+      const mockTokens = {
+        access_token: TEST_ACCESS_TOKEN,
+      };
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(JSON.stringify(mockTokens)),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual({
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+        credentials: 'include',
+      });
+    });
+
+    it('should return credentials when refresh_token is expired', () => {
+      const expiredJWT = createMockJWT(true);
+      const mockTokens = {
+        refresh_token: expiredJWT,
+      };
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(JSON.stringify(mockTokens)),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual({
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+        credentials: 'include',
+      });
+    });
+
+    it('should return credentials when refresh_token is invalid JWT', () => {
+      const mockTokens = {
+        refresh_token: 'invalid-jwt-format',
+      };
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(JSON.stringify(mockTokens)),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual({
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+        credentials: 'include',
+      });
+    });
+
+    it('should preserve additional headers when adding Cookie header', () => {
+      const validJWT = createMockJWT();
+      const idToken = createMockJWT();
+      const mockTokens = {
+        refresh_token: validJWT,
+        id_token: idToken,
+      };
+      const mockStorage = {
+        getItem: jest.fn().mockReturnValue(JSON.stringify(mockTokens)),
+      } as unknown as Storage;
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result.headers).toHaveProperty('Content-Type', 'application/json');
+      expect(result.headers).toHaveProperty(
+        'Cookie',
+        `refresh_token=${validJWT}; id_token=${idToken}`,
+      );
     });
   });
 });

@@ -59,14 +59,3 @@ export function getRefreshInterval(accessToken: string): number {
   }
   return refreshInterval;
 }
-
-export function getAzpFromToken(token: string): string | null {
-  try {
-    const payload = JSON.parse(
-      Buffer.from(token.split('.')[1], 'base64').toString()
-    );
-    return payload?.azp ?? null;
-  } catch {
-    return null;
-  }
-}

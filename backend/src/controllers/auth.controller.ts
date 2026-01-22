@@ -172,14 +172,21 @@ export async function refreshToken(
   reply: FastifyReply
 ) {
   try {
-    const refreshTokenCookie = request.cookies.refresh_token;
-    if (!refreshTokenCookie) {
+    let refreshTokenReceived = request.cookies.refresh_token;
+    const authHeader = request.headers?.authorization;
+    if (authHeader) {
+      const refreshTokenMatch = /refresh_token=([^;]+)/.exec(authHeader);
+      if (refreshTokenMatch?.[1]) {
+        refreshTokenReceived = refreshTokenMatch[1];
+      }
+    }
+    if (!refreshTokenReceived) {
       return reply
         .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
         .send({ error: 'Refresh token is missing' });
     }
 
-    const tokens = await authProvider.refreshToken(refreshTokenCookie);
+    const tokens = await authProvider.refreshToken(refreshTokenReceived);
 
     reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
 
@@ -205,7 +212,14 @@ export async function refreshToken(
 }
 
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
-  const idToken = request.cookies.id_token;
+  let idToken = request.cookies.id_token;
+  const authHeader = request.headers?.authorization;
+  if (authHeader) {
+    const idTokenMatch = /id_token=([^;]+)/.exec(authHeader);
+    if (idTokenMatch?.[1]) {
+      idToken = idTokenMatch[1];
+    }
+  }
 
   if (!idToken) {
     return reply

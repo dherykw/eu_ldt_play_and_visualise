@@ -4,7 +4,6 @@ import {
   IMap,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
-import { deleteDataLayerService } from '../dataLayer.service.js';
 import {
   deleteMapService,
   dissasociateMapDataLayerService,
@@ -25,6 +24,7 @@ export async function processDeleteDataSourceDependencies(
 ): Promise<void> {
   await processDataLayerMaps(dataLayer, userId, t);
   await deleteDataLayerPlots(dataLayer, userId, t);
+  const { deleteDataLayerService } = await import('../dataLayer.service.js');
   await deleteDataLayerService(dataLayer.id, userId, t);
 }
 

@@ -4,12 +4,6 @@ import {
   IMap,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
-import { deletePlotService } from '../plot.service.js';
-import {
-  deleteReportService,
-  getReportByIdService,
-  updateReportService,
-} from '../report.service.js';
 
 export async function processDeleteDataSourceDependencies(
   dataLayer: IDataLayer,
@@ -120,6 +114,9 @@ async function updateReportsAfterDisassociation(
   userId: string,
   t: any
 ): Promise<void> {
+  const { getReportByIdService, updateReportService } = await import(
+    '../report.service.js'
+  );
   const disassociatedLayerKeys = new Set(
     (map.MapDatalayers ?? [])
       .filter((mdl) => mdl.actions === DeleteActions.DISASSOCIATE)
@@ -171,6 +168,7 @@ async function deleteAllMapReports(
   userId: string,
   t: any
 ): Promise<void> {
+  const { deleteReportService } = await import('../report.service.js');
   for (const report of map.Reports ?? []) {
     await deleteReportService(map.id, report.id, userId, t);
   }
@@ -181,6 +179,7 @@ async function deleteDataLayerPlots(
   userId: string,
   t: any
 ): Promise<void> {
+  const { deletePlotService } = await import('../plot.service.js');
   for (const plot of dataLayer.Plots ?? []) {
     await deletePlotService(dataLayer.id, plot.id, userId, t);
   }

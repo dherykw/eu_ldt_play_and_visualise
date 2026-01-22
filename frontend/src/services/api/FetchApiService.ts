@@ -6,6 +6,7 @@
  *   Diego Urseira
  */
 import { IApiService, GetAllParams, CustomError, HttpMethod, RequestOptions } from './IApiService';
+import { redirectToLogin } from '../auth.service';
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -160,12 +161,10 @@ class FetchApiService implements IApiService {
         message = responseBody?.error ?? responseBody?.details ?? message; // use nullish coalescing
       }
       if (status === 401) {
-        const error = new CustomError(`${this.errorMessage}: Unauthorized`, String(status));
-        throw error;
-      } else {
-        const error = new CustomError(message, String(status));
-        throw error;
+        redirectToLogin(this.baseURL);
       }
+      const error = new CustomError(message, String(status));
+      throw error;
     }
     return responseBody;
   }

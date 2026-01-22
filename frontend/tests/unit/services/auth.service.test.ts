@@ -18,8 +18,6 @@ import {
 import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
-const TEST_ACCESS_TOKEN = `test-access-token-${Date.now()}`;
-
 const createMockJWT = (isExpired: boolean = false): string => {
   const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const expiresInSeconds = isExpired ? -3600 : 3600;
@@ -79,6 +77,40 @@ describe('Auth Service', () => {
 
       await expect(refreshTokens(mockApiService)).rejects.toThrow('HTTP error: 401');
     });
+
+    it('should remove token from sessionStorage when request fails', async () => {
+      const mockRefreshToken = createMockJWT();
+      const mockIdToken = createMockJWT();
+      sessionStorage.setItem(
+        'token',
+        JSON.stringify({ refresh_token: mockRefreshToken, id_token: mockIdToken }),
+      );
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 401'));
+
+      await expect(refreshTokens(mockApiService)).rejects.toThrow('HTTP error: 401');
+      expect(sessionStorage.getItem('token')).toBeNull();
+    });
+
+    it('should save tokens to sessionStorage when request succeeds', async () => {
+      const mockRefreshToken = createMockJWT();
+      const mockIdToken = createMockJWT();
+      const mockResponse = {
+        message: 'Token refreshed',
+        refresh_token: mockRefreshToken,
+        id_token: mockIdToken,
+      };
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockResponse);
+
+      const result = await refreshTokens(mockApiService);
+
+      expect(result.message).toBe('Token refreshed');
+      const storedToken = sessionStorage.getItem('token');
+      expect(storedToken).not.toBeNull();
+      expect(JSON.parse(storedToken!)).toEqual({
+        refresh_token: mockRefreshToken,
+        id_token: mockIdToken,
+      });
+    });
   });
 
   describe('logout', () => {
@@ -100,9 +132,10 @@ describe('Auth Service', () => {
 
     it('should remove token from sessionStorage', async () => {
       const mockText = 'Logged out successfully';
+      const mockRefreshToken = createMockJWT();
       sessionStorage.setItem(
         'token',
-        JSON.stringify({ access_token: 'test', refresh_token: 'test' }),
+        JSON.stringify({ access_token: createMockJWT(), refresh_token: mockRefreshToken }),
       );
       (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockText);
 
@@ -220,7 +253,7 @@ describe('Auth Service', () => {
 
     it('should return credentials when only refresh_token is missing', () => {
       const mockTokens = {
-        access_token: TEST_ACCESS_TOKEN,
+        access_token: createMockJWT(),
       };
       const mockStorage = createMockStorage(JSON.stringify(mockTokens));
 

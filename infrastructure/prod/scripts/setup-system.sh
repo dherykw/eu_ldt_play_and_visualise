@@ -116,6 +116,11 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  ✅ System setup completed successfully!              ${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════════${NC}"
 echo ""
+
+command_exists() {
+  command -V "$1" >/dev/null 2>&1
+}
+
 echo -e "${CYAN}Installed versions:${NC}"
 command_exists docker && echo -e "  ${GREEN}✓${NC} Docker:    $(docker --version | cut -d' ' -f3 | cut -d',' -f1)"
 command_exists kubectl && echo -e "  ${GREEN}✓${NC} kubectl:   $(kubectl version --client --short 2>/dev/null | cut -d' ' -f3 || kubectl version --client -o json 2>/dev/null | jq -r '.clientVersion.gitVersion')"
@@ -131,7 +136,7 @@ echo -e "  ${GREEN}✓${NC} Docker service:   $(sudo systemctl is-active docker)
 echo -e "  ${GREEN}✓${NC} SSH service:      $(sudo systemctl is-active ssh)"
 echo -e "  ${GREEN}✓${NC} Time sync:        $(sudo systemctl is-active chrony)"
 echo -e "  ${GREEN}✓${NC} Docker group:     User '$USER' added"
-echo -e "  ${GREEN}✓${NC} mkcert CA:        $MKCERT_CA_PATH"
+echo -e "  ${GREEN}✓${NC} mkcert CA:        $(mkcert -CAROOT)"
 echo ""
 echo -e "${YELLOW}⚠️  Important notes:${NC}"
 echo -e "  1. ${RED}Log out and back in${NC} for Docker group permissions to take effect."

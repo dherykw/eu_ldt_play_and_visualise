@@ -7,7 +7,7 @@
  *   Luis Avilés
  */
 import AddIcon from '@mui/icons-material/Add';
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
@@ -386,7 +386,9 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditDataSource,
-        onRemove: handleRemoveDataSource,
+        onRemove: (record: DSModel): void => {
+          handleRemoveDataSource(record);
+        },
       },
     },
     text: {

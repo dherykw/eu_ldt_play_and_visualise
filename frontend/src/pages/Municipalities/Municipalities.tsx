@@ -388,7 +388,9 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditMunicipalities,
-        onRemove: handleRemoveMunicipalities,
+        onRemove: (record: MUModel): void => {
+          handleRemoveMunicipalities(record);
+        },
       },
     },
     text: {

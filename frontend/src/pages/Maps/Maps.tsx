@@ -451,7 +451,9 @@ const Maps = function MapsComponent(): ReactElement {
       },
       listActions: {
         onEdit: handleEditMaps,
-        onRemove: handleRemoveMaps,
+        onRemove: (record: MPModel): void => {
+          handleRemoveMaps(record);
+        },
         onReports: handleReportsMap,
       },
     },

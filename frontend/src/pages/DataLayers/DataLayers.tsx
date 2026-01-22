@@ -395,7 +395,9 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditDataLayers,
-        onRemove: handleRemoveDataLayers,
+        onRemove: (record: DLModel): void => {
+          handleRemoveDataLayers(record);
+        },
         onPlots: handlePlotsDataLayers,
       },
     },

@@ -690,7 +690,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Oups ! Il semble que vous n'ayez pas la permission d'accéder.",
+      "title": "Il semble que vous n'ayez pas la permission d'accéder à cette page",
       "description": "Vous n'avez pas la permission d'accéder à cette ressource.",
       "summary": "Assurez-vous de disposer des identifiants ou des droits d'accès nécessaires."
     },
@@ -699,13 +699,30 @@
       "description": "Notre site est actuellement en maintenance ou rencontre un trafic élevé.",
       "summary": "Nous nous excusons pour le désagrément et vous remercions de votre patience."
     },
+    "serviceUnavailable": {
+      "title": "Nos excuses, le service est temporairement indisponible",
+      "description": "Notre site est actuellement en maintenance ou rencontre un trafic élevé.",
+      "summary": "Nous nous excusons pour le désagrément et vous remercions de votre patience."
+    },
+    "notFound": {
+      "title": "Oups ! Nous n'avons pas trouvé la page que vous recherchez",
+      "description": "La page que vous recherchez a peut-être été supprimée, a changé de nom ou est temporairement",
+      "summary": "indisponible."
+    },
     "defaultError": {
       "title": "Oups ! Quelque chose s'est mal passé.",
       "description": "Une erreur inattendue est survenue.",
       "summary": "Veuillez réessayer plus tard ou contacter le support si le problème persiste."
     },
     "button": {
-      "continue": "Continuer"
+      "loginToAccess": "Se connecter pour accéder",
+      "returnToLoginPage": "Retour à la page de connexion",
+      "returnToDashboard": "Retour au tableau de bord"
+    },
+    "support": {
+      "message": "Besoin d'aide? Contactez notre ",
+      "linkText": "équipe d'assistance",
+      "messageSuffix": "."
     },
     "errorCode": "Code d'erreur: "
   }

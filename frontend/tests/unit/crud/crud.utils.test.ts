@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import {
   needsReload,
@@ -16,6 +17,7 @@ import {
   GetNotificationsParams,
   GetErrSnackFn,
   shouldReload,
+  createPageActionButton,
 } from '../../../src/crud/crud.utils';
 import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
 import { BREADCRUMBS } from '../../../src/config/routes.const';
@@ -562,5 +564,53 @@ describe('shouldReload', () => {
     expect(shouldReload(CS.LIST_VIEW)).toBe(false);
     expect(shouldReload(CS.LOADING)).toBe(false);
     expect(shouldReload(CS.IDLE)).toBe(false);
+  });
+});
+
+describe('createPageActionButton', () => {
+  it('should create a button configuration with all properties', () => {
+    const mockOnClick = jest.fn();
+    const result = createPageActionButton('Create Item', mockOnClick, false);
+
+    expect(result).toEqual({
+      label: 'Create Item',
+      onClick: mockOnClick,
+      variant: 'contained',
+      color: 'primary',
+      disabled: false,
+      sx: { opacity: 1 },
+    });
+  });
+
+  it('should set opacity to 0.5 when disabled is true', () => {
+    const mockOnClick = jest.fn();
+    const result = createPageActionButton('Create Item', mockOnClick, true);
+
+    expect(result.disabled).toBe(true);
+    expect(result.sx).toEqual({ opacity: 0.5 });
+  });
+
+  it('should set opacity to 1 when disabled is false', () => {
+    const mockOnClick = jest.fn();
+    const result = createPageActionButton('Create Item', mockOnClick, false);
+
+    expect(result.disabled).toBe(false);
+    expect(result.sx).toEqual({ opacity: 1 });
+  });
+
+  it('should use the provided label', () => {
+    const mockOnClick = jest.fn();
+    const customLabel = 'Custom Action';
+    const result = createPageActionButton(customLabel, mockOnClick, false);
+
+    expect(result.label).toBe(customLabel);
+  });
+
+  it('should use the provided onClick handler', () => {
+    const mockOnClick = jest.fn();
+    const result = createPageActionButton('Create Item', mockOnClick, false);
+
+    result.onClick();
+    expect(mockOnClick).toHaveBeenCalledTimes(1);
   });
 });

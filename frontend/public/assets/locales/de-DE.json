@@ -18,8 +18,9 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Datenquellenverwaltung",
-      "create": "Erstellen",
+      "home": "Datenquellen verwalten",
+      "create": "Datenquelle Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Datenquelle wurde als Asset hinzugefügt",
       "edit": "Datenquelle bearbeiten",
       "edit_success": "Datenquelle erfolgreich aktualisiert",
@@ -80,7 +81,8 @@
     },
     "municipalities": {
       "home": "Gemeinden verwalten",
-      "create": "Erstellen",
+      "create": "Gemeinde Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Gemeinde wurde hinzugefügt",
       "edit": "Gemeinde bearbeiten",
       "edit_success": "Gemeinde erfolgreich aktualisiert",
@@ -129,7 +131,8 @@
     },
     "dataLayers": {
       "home": "Datenebenen verwalten",
-      "create": "Erstellen",
+      "create": "Datenebene Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Datenebene wurde hinzugefügt",
       "edit": "Datenebene bearbeiten",
       "edit_success": "Datenebene erfolgreich aktualisiert",
@@ -184,8 +187,9 @@
       "saveToGenerateUrl": "Die URL zur Auslösung von Echtzeit-Updates wird nach dem Speichern des Datensatzes generiert"
     },
     "maps": {
-      "home": "Kartenliste",
-      "create": "Erstellen",
+      "home": "Karten verwalten",
+      "create": "Karte Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Eine neue Karte wurde hinzugefügt",
       "edit": "Karte bearbeiten",
       "view": "Karte anzeigen",
@@ -353,12 +357,13 @@
     },
     "reports": {
       "home": "Berichte der Karte",
-      "all_reports": "Berichte",
+      "all_reports": "Berichte verwalten",
       "instances_of": "Instanzen von",
       "instance_history": "Instanzverlauf",
       "no_instances": "Keine Instanzen für diesen Bericht gefunden.",
       "click_run_report": "Instanzen werden erstellt, wenn Berichte ausgeführt werden.",
-      "create": "Erstellen",
+      "create": "Bericht Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Ein neuer Bericht wurde hinzugefügt",
       "edit": "Bericht bearbeiten",
       "edit_success": "Bericht erfolgreich aktualisiert",
@@ -459,7 +464,8 @@
     },
     "plots": {
       "home": "Diagramme zu {{dataLayerName}}",
-      "create": "Erstellen",
+      "create": "Diagramm Erstellen",
+      "create_button": "Erstellen",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",
       "edit": "Diagramm bearbeiten",
       "edit_success": "Diagramm erfolgreich aktualisiert",
@@ -572,8 +578,10 @@
       }
     },
     "sessionExpired": {
-      "title": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
-      "body": "Bitte melden Sie sich erneut an, um die App weiterhin nutzen zu können."
+      "title": "Ihre Sitzung ist abgelaufen",
+      "body": "Ihre Sitzung ist aufgrund von Inaktivität abgelaufen.",
+      "summary": "Bitte melden Sie sich erneut an, um die App weiter zu nutzen.",
+      "button": "Erneut anmelden"
     }
   },
   "delete": {
@@ -599,7 +607,7 @@
         "remove": "Entfernen",
         "disassociate": "Trennen"
       },
-      "information": "Die folgenden abhängigen Elemente müssen entfernt oder getrennt werden, bevor Sie dieses Element löschen können."
+      "information": "Das Löschen dieses {{entityType}} wirkt sich auch auf die zugehörigen Elemente aus. Sie werden entweder automatisch gelöscht oder getrennt. Sie können das Ergebnis dieser Aktion für jedes Element in der Spalte Aktionen überprüfen."
     }
   },
   "save": {
@@ -682,7 +690,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Hoppla! Es scheint, dass Sie keine Berechtigung zum Zugriff haben.",
+      "title": "Es scheint, dass Sie keine Berechtigung zum Zugriff auf diese Seite haben",
       "description": "Sie haben keine Berechtigung, auf diese Ressource zuzugreifen.",
       "summary": "Stellen Sie sicher, dass Sie über die erforderlichen Anmeldeinformationen oder Zugriffsrechte verfügen."
     },
@@ -691,13 +699,30 @@
       "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
       "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
     },
+    "serviceUnavailable": {
+      "title": "Entschuldigung, der Service ist vorübergehend nicht verfügbar",
+      "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
+      "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
+    },
+    "notFound": {
+      "title": "Hoppla! Wir konnten die gesuchte Seite nicht finden",
+      "description": "Die gesuchte Seite wurde möglicherweise entfernt, hat ihren Namen geändert oder ist vorübergehend",
+      "summary": "nicht verfügbar."
+    },
     "defaultError": {
       "title": "Hoppla! Etwas ist schief gelaufen.",
       "description": "Ein unerwarteter Fehler ist aufgetreten.",
       "summary": "Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support, wenn das Problem weiterhin besteht."
     },
     "button": {
-      "continue": "Weiter"
+      "loginToAccess": "Anmelden zum Zugriff",
+      "returnToLoginPage": "Zurück zur Anmeldeseite",
+      "returnToDashboard": "Zurück zum Dashboard"
+    },
+    "support": {
+      "message": "Benötigen Sie Hilfe? Wenden Sie sich an unser ",
+      "linkText": "Support-Team",
+      "messageSuffix": "."
     },
     "errorCode": "Fehlercode: "
   }

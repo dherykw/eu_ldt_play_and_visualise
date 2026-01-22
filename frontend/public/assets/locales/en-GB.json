@@ -18,8 +18,9 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Managing Data Sources",
-      "create": "Create",
+      "home": "Manage Data Sources",
+      "create": "Create Data Source",
+      "create_button": "Create",
       "create_success": "A new Data Source has been added",
       "edit": "Edit Data Source",
       "edit_success": "Data Source updated successfully",
@@ -79,8 +80,9 @@
       }
     },
     "municipalities": {
-      "home": "Managing Municipalities",
-      "create": "Create",
+      "home": "Manage Municipalities",
+      "create": "Create Municipality",
+      "create_button": "Create",
       "create_success": "A new Municipality has been added",
       "edit": "Edit Municipality",
       "edit_success": "Municipality updated successfully",
@@ -128,8 +130,9 @@
       }
     },
     "dataLayers": {
-      "home": "Managing Data Layers",
-      "create": "Create",
+      "home": "Manage Data Layers",
+      "create": "Create Data Layer",
+      "create_button": "Create",
       "create_success": "A new data layer has been added",
       "edit": "Edit Data Layer",
       "edit_success": "Data layer updated successfully",
@@ -184,8 +187,9 @@
       "saveToGenerateUrl": "The URL to trigger real-time updates will be generated after saving the record"
     },
     "maps": {
-      "home": "Map List",
-      "create": "Create",
+      "home": "Manage Maps",
+      "create": "Create Map",
+      "create_button": "Create",
       "create_success": "A new map has been added",
       "edit": "Edit map",
       "view": "View map",
@@ -353,12 +357,13 @@
     },
     "reports": {
       "home": "Reports of Map",
-      "all_reports": "Reports",
+      "all_reports": "Manage Reports",
       "instances_of": "Instances of",
       "instance_history": "Instance History",
       "no_instances": "No instances found for this report.",
       "click_run_report": "Instances are created when reports are executed.",
-      "create": "Create",
+      "create": "Create Report",
+      "create_button": "Create",
       "create_success": "A new report has been added",
       "edit": "Edit Report",
       "edit_success": "Report updated successfully",
@@ -459,7 +464,8 @@
     },
     "plots": {
       "home": "Plots Associated to {{dataLayerName}}",
-      "create": "Create",
+      "create": "Create Plot",
+      "create_button": "Create",
       "create_success": "A new plot has been added",
       "edit": "Edit Plot",
       "edit_success": "Plot updated successfully",
@@ -572,8 +578,10 @@
       }
     },
     "sessionExpired": {
-      "title": "Your session has expired due to inactivity.",
-      "body": "Please login again to continue using the app."
+      "title": "Your session expired",
+      "body": "Your session has expired due to inactivity.",
+      "summary": "Please login again to continue using the app.",
+      "button": "Login again"
     }
   },
   "delete": {
@@ -682,7 +690,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "Oops! It seems you don't have permission to access.",
+      "title": "It seems you don't have permission to access this page",
       "description": "You do not have permission to access this resource.",
       "summary" : "Ensure you have the necessary credentials or access rights."
     },
@@ -691,14 +699,31 @@
       "description": "Our site is currently down for maintenance or experiencing high traffic.",
       "summary": "We apologize for the inconvenience and thank you for your patience."
     },
+    "serviceUnavailable": {
+      "title": "Our apologies, the service is temporarily unavailable",
+      "description": "Our site is currently down for maintenance or experiencing high traffic.",
+      "summary": "We apologize for the inconvenience and thank you for your patience."
+    },
+    "notFound": {
+      "title": "Oops! We couldn't find the page you're looking for",
+      "description": "The page you are looking for might have been removed, had its name changed, or is temporarily",
+      "summary": "unavailable."
+    },
     "defaultError": {
       "title": "Oops! Something went wrong.",
       "description": "An unexpected error occurred.",
       "summary": "Please try again later or contact support if the issue persists."
     },
     "button": {
-      "continue": "Continue"
+      "loginToAccess": "Login to access",
+      "returnToLoginPage": "Return to Login page",
+      "returnToDashboard": "Return to dashboard"
     },
-    "errorCode" : "Error Code: "
+    "support": {
+      "message": "Need help? Reach out to our ",
+      "linkText": "support team",
+      "messageSuffix": "."
+    },
+    "errorCode": "Error Code: "
   }
 }

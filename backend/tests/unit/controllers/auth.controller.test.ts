@@ -1244,6 +1244,60 @@ describe('Auth Controller', () => {
         id_token: undefined,
       });
     });
+
+    test('should extract refresh_token from Authorization header when present', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+
+      mockRequest.cookies = {};
+      mockRequest.headers = {
+        authorization: `refresh_token=${REFRESH_TOKEN_MOCK}; id_token=test_id`,
+      };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.refreshToken).toHaveBeenCalledWith(
+        REFRESH_TOKEN_MOCK
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 300000,
+        refresh_token: REFRESH_TOKEN_MOCK,
+        id_token: ID_TOKEN_MOCK,
+      });
+    });
+
+    test('should prefer refresh_token from Authorization header over cookies', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const headerRefreshToken = 'header_refresh_token';
+
+      mockRequest.cookies = { refresh_token: 'cookie_refresh_token' };
+      mockRequest.headers = {
+        authorization: `refresh_token=${headerRefreshToken}; id_token=test_id`,
+      };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.refreshToken).toHaveBeenCalledWith(
+        headerRefreshToken
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+    });
   });
 
   describe('logout', () => {
@@ -1492,6 +1546,46 @@ describe('Auth Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to logout',
         detail: 'Failed to logout',
+      });
+    });
+
+    test('should extract id_token from Authorization header when present', async () => {
+      mockRequest.cookies = {};
+      mockRequest.headers = {
+        authorization: `refresh_token=test_refresh; id_token=${ID_TOKEN_MOCK}`,
+      };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should prefer id_token from Authorization header over cookies', async () => {
+      const headerIdToken = 'header_id_token';
+
+      mockRequest.cookies = { id_token: 'cookie_id_token' };
+      mockRequest.headers = {
+        authorization: `refresh_token=test_refresh; id_token=${headerIdToken}`,
+      };
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(authProvider.logout).toHaveBeenCalledWith(headerIdToken);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
       });
     });
   });

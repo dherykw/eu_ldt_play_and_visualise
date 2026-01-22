@@ -4,12 +4,6 @@ import {
   IMap,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
-import {
-  deleteMapService,
-  dissasociateMapDataLayerService,
-  dissasociateMapMunicipalityService,
-  dissasociateMapPlotService,
-} from '../map.service.js';
 import { deletePlotService } from '../plot.service.js';
 import {
   deleteReportService,
@@ -42,6 +36,11 @@ export async function processDeleteMapDependencies(
   userId: string,
   t: any
 ): Promise<void> {
+  const {
+    dissasociateMapDataLayerService,
+    dissasociateMapPlotService,
+    dissasociateMapMunicipalityService,
+  } = await import('../map.service.js');
   await dissasociateMapDataLayerService(map.id, t);
   await dissasociateMapPlotService(map.id, t);
   await deleteAllMapReports(map, userId, t);
@@ -77,6 +76,11 @@ async function handleMapRemoval(
   userId: string,
   t: any
 ): Promise<void> {
+  const {
+    dissasociateMapDataLayerService,
+    dissasociateMapPlotService,
+    deleteMapService,
+  } = await import('../map.service.js');
   await dissasociateMapDataLayerService(map.id, t);
   await dissasociateMapPlotService(map.id, t);
   await deleteAllMapReports(map, userId, t);
@@ -87,6 +91,7 @@ async function disassociateMapDataLayers(
   map: MapWithActions,
   t: any
 ): Promise<void> {
+  const { dissasociateMapDataLayerService } = await import('../map.service.js');
   for (const mapDatalayer of map.MapDatalayers ?? []) {
     if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapDataLayerService(
@@ -102,6 +107,7 @@ async function disassociateMapPlots(
   map: MapWithActions,
   t: any
 ): Promise<void> {
+  const { dissasociateMapPlotService } = await import('../map.service.js');
   for (const mapPlot of map.Plots ?? []) {
     if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapPlotService(map.id, t, mapPlot.id);
@@ -184,5 +190,8 @@ export async function processDeleteMunicipalityDependencies(
   map: IMap,
   t: any
 ): Promise<void> {
+  const { dissasociateMapMunicipalityService } = await import(
+    '../map.service.js'
+  );
   await dissasociateMapMunicipalityService(map.id, t);
 }

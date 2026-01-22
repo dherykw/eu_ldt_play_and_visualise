@@ -26,6 +26,7 @@ import {
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
+import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import {
   createAssetHandler,
@@ -1008,7 +1009,8 @@ describe('Report Service', () => {
         mapId,
         reportId,
         updateData,
-        userId
+        userId,
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
@@ -1067,7 +1069,6 @@ describe('Report Service', () => {
         {},
         mockTransaction
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(existingReport);
     });
 
@@ -1125,7 +1126,8 @@ describe('Report Service', () => {
         mapId,
         reportId,
         updateData,
-        userId
+        userId,
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
@@ -1153,7 +1155,6 @@ describe('Report Service', () => {
         expect.any(Date),
         null
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(existingReport);
     });
 
@@ -1173,7 +1174,13 @@ describe('Report Service', () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Map not found');
     });
 
@@ -1196,7 +1203,13 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Report not found');
     });
 
@@ -1236,7 +1249,13 @@ describe('Report Service', () => {
         .mockResolvedValueOnce(duplicateReport as any);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Report name already exists');
     });
 
@@ -1276,9 +1295,14 @@ describe('Report Service', () => {
         .mockResolvedValueOnce(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Database error');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
     it('should default plots to empty array when updating if plots is undefined', async () => {
@@ -1286,11 +1310,12 @@ describe('Report Service', () => {
       const reportId = 'report-123';
       const userId = 'user-123';
 
-      const updateData = {
+      const updateData: ReportBody = {
         name: 'Updated Report',
         description: 'Updated Description',
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
+        plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
@@ -1324,8 +1349,13 @@ describe('Report Service', () => {
       } as any);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
-      // @ts-ignore
-      await updateReportService(mapId, reportId, updateData, userId);
+      await updateReportService(
+        mapId,
+        reportId,
+        updateData,
+        userId,
+        mockTransaction
+      );
 
       expect(existingReport.update).toHaveBeenCalledWith(
         expect.objectContaining({

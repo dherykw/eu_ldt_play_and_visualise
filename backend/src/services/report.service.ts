@@ -554,10 +554,9 @@ export async function updateReportService(
   reportId: string,
   body: ReportBody,
   userId: string,
+  transaction: any,
   disableNextRun?: boolean
 ): Promise<Report> {
-  const transaction = await Report.sequelize!.transaction();
-
   try {
     const map = await Map.findByPk(mapId);
     if (!map) throw new Error('Map not found');
@@ -598,11 +597,9 @@ export async function updateReportService(
       existingReport.dataValues,
       transaction
     );
-    await transaction.commit();
 
     return existingReport;
   } catch (error) {
-    await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
 }

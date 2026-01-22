@@ -62,13 +62,21 @@ const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
 
 describe('Report Controller', () => {
   let mockReply: Partial<FastifyReply>;
+  let mockTransaction: any;
 
   beforeEach(() => {
+    mockTransaction = {
+      commit: vi.fn(),
+      rollback: vi.fn(),
+    };
+
     mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn().mockReturnThis(),
       header: vi.fn().mockReturnThis(),
     };
+
+    vi.mocked(Report.sequelize!.transaction).mockResolvedValue(mockTransaction);
 
     vi.clearAllMocks();
   });
@@ -1207,7 +1215,8 @@ describe('Report Controller', () => {
         mapId,
         reportId,
         mockReportData,
-        userId
+        userId,
+        expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK

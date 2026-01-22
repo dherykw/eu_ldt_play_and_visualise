@@ -352,7 +352,7 @@ export function processPlotDependencies(
           plots: report.plots,
           created_at: report.created_at,
           updated_at: report.updated_at,
-          actions: DeleteActions.REMOVE,
+          actions: DeleteActions.DISASSOCIATE,
         }));
       }
 

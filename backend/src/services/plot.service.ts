@@ -7,6 +7,8 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Plot, PlotAttributes } from '@models/plot.model.js';
+import { Report } from '@models/report.model.js';
+import { Op } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
@@ -252,6 +254,8 @@ export async function deletePlotService(
 
   await plot.destroy({ transaction });
 
+  await cleanUpReportsWithPlot(plotId, transaction);
+
   const assetsData = await deleteAssetHandler(plotId, userId);
 
   await updateAssetWithLineage(
@@ -289,4 +293,21 @@ export async function checkPlotDependenciesService(
   const dependencies = await analyzePlotDependencies(dataLayerId, plotId);
 
   return dependencies;
+}
+
+async function cleanUpReportsWithPlot(
+  plotId: string,
+  transaction: any
+): Promise<void> {
+  const reports = await Report.findAll({
+    where: {
+      plots: { [Op.contains]: [plotId] },
+    },
+    transaction,
+  });
+
+  for (const report of reports) {
+    const updatedPlots = (report.plots ?? []).filter((id) => id !== plotId);
+    await report.update({ plots: updatedPlots }, { transaction });
+  }
 }

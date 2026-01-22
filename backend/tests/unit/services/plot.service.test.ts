@@ -7,6 +7,7 @@
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
+import { Report } from '../../../src/models/report.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -32,6 +33,7 @@ import { toPlotResponse } from '../../../src/utils/plots.mapper';
 
 vi.mock('../../../src/models/plot.model');
 vi.mock('../../../src/models/dataLayer.model');
+vi.mock('../../../src/models/report.model');
 vi.mock('../../../src/utils/assetHelper');
 vi.mock('../../../src/services/asset.service');
 vi.mock('../../../src/utils/plots.mapper');
@@ -1346,6 +1348,7 @@ describe('deletePlotService', () => {
 
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([]);
     (deleteAssetHandler as Mock).mockResolvedValue({
       assetId: 'asset-id-123',
       assetChange: { changed: true },
@@ -1456,6 +1459,7 @@ describe('deletePlotService', () => {
 
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([]);
     (deleteAssetHandler as Mock).mockRejectedValue(
       new Error('Asset handler error')
     );
@@ -1479,6 +1483,7 @@ describe('deletePlotService', () => {
 
     (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
     (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([]);
     (deleteAssetHandler as Mock).mockResolvedValue({
       assetId: 'asset-id-123',
       assetChange: { changed: true },
@@ -1716,5 +1721,178 @@ describe('checkPlotDependenciesService', () => {
     await expect(
       checkPlotDependenciesService('data-layer-123', undefined as any)
     ).rejects.toThrow('plotId is required');
+  });
+});
+
+describe('cleanUpReportsWithPlot', () => {
+  let mockTransaction: any;
+  let mockDataLayerId: string;
+  let mockPlotId: string;
+  let mockUserId: string;
+
+  beforeEach(() => {
+    mockTransaction = {};
+    mockDataLayerId = 'data-layer-123';
+    mockPlotId = 'plot-id-456';
+    mockUserId = 'user-123';
+    vi.clearAllMocks();
+
+    (DataLayer.sequelize as any) = {
+      transaction: vi.fn().mockResolvedValue(mockTransaction),
+    };
+  });
+
+  it('should remove plotId from reports that contain it', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      destroy: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const mockReport1 = {
+      id: 'report-1',
+      plots: ['plot-456', 'plot-id-456', 'plot-789'],
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const mockReport2 = {
+      id: 'report-2',
+      plots: ['plot-id-456', 'plot-999'],
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([mockReport1, mockReport2]);
+    (deleteAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+
+    await deletePlotService(
+      mockDataLayerId,
+      mockPlotId,
+      mockUserId,
+      mockTransaction
+    );
+
+    expect(Report.findAll).toHaveBeenCalled();
+    const findAllCall = (Report.findAll as Mock).mock.calls[0][0];
+    expect(findAllCall.transaction).toBe(mockTransaction);
+    expect(findAllCall.where.plots).toBeDefined();
+
+    expect(mockReport1.update).toHaveBeenCalledWith(
+      { plots: ['plot-456', 'plot-789'] },
+      { transaction: mockTransaction }
+    );
+    expect(mockReport2.update).toHaveBeenCalledWith(
+      { plots: ['plot-999'] },
+      { transaction: mockTransaction }
+    );
+  });
+
+  it('should handle reports with null or undefined plots array', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      destroy: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const mockReportWithNullPlots = {
+      id: 'report-1',
+      plots: null,
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([mockReportWithNullPlots]);
+    (deleteAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+
+    await deletePlotService(
+      mockDataLayerId,
+      mockPlotId,
+      mockUserId,
+      mockTransaction
+    );
+
+    expect(mockReportWithNullPlots.update).toHaveBeenCalledWith(
+      { plots: [] },
+      { transaction: mockTransaction }
+    );
+  });
+
+  it('should not update report if plot is not in the plots array', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      destroy: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const mockReportWithoutPlot = {
+      id: 'report-1',
+      plots: ['plot-456', 'plot-789'],
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([mockReportWithoutPlot]);
+    (deleteAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+
+    await deletePlotService(
+      mockDataLayerId,
+      mockPlotId,
+      mockUserId,
+      mockTransaction
+    );
+
+    expect(mockReportWithoutPlot.update).toHaveBeenCalledWith(
+      { plots: ['plot-456', 'plot-789'] },
+      { transaction: mockTransaction }
+    );
+  });
+
+  it('should handle empty reports list', async () => {
+    const mockDataLayer = { id: mockDataLayerId };
+    const mockPlot = {
+      dataValues: { id: mockPlotId },
+      destroy: vi.fn().mockResolvedValue(undefined),
+    };
+
+    (DataLayer.findByPk as Mock).mockResolvedValue(mockDataLayer);
+    (Plot.findByPk as Mock).mockResolvedValue(mockPlot);
+    (Report.findAll as Mock).mockResolvedValue([]);
+    (deleteAssetHandler as Mock).mockResolvedValue({
+      assetId: 'asset-id-123',
+      assetChange: { changed: true },
+      assetLineage: { lineage: 'data' },
+    });
+    (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+
+    const result = await deletePlotService(
+      mockDataLayerId,
+      mockPlotId,
+      mockUserId,
+      mockTransaction
+    );
+
+    expect(result).toBe(true);
+    expect(Report.findAll).toHaveBeenCalled();
+    const findAllCall = (Report.findAll as Mock).mock.calls[0][0];
+    expect(findAllCall.transaction).toBe(mockTransaction);
+    expect(findAllCall.where.plots).toBeDefined();
   });
 });

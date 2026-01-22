@@ -1287,7 +1287,7 @@ describe('processDependencieshelper', () => {
       expect(result.Plot.Maps![0].Reports).toHaveLength(1);
       expect(result.Plot.Maps![0].Reports![0].id).toBe('report1');
       expect(result.Plot.Maps![0].Reports![0].actions).toBe(
-        DeleteActions.REMOVE
+        DeleteActions.DISASSOCIATE
       );
     });
 

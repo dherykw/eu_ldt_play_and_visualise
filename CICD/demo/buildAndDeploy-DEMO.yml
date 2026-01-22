@@ -6,6 +6,7 @@ name: Tool1-Build&DeployDEMO-$(date:yyyyMMdd)$(rev:.r)
 #  - main
 
 trigger: none
+pr: none
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -14,34 +15,8 @@ variables:
   tag: '$(Build.BuildId)'
 
 jobs:
-- job: buildAndPushDockerfileDEMO
-  displayName: "Build Tool Images; Push to ACR; Deploy Tool - INTEGRATION"
-  variables:
-  - group: 'TOOL1 - PV - Demo'
-  - group: 'Tool 1 - Resources Configuration - Demo'
-  steps:
-    - task: Docker@2
-      displayName: Build and push backend
-      inputs:
-        command: buildAndPush
-        repository: eu-ldt-pv-demo
-        dockerfile: backend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-        tags: |
-          be-$(tag)
-
-    - task: Docker@2
-      displayName: Build and push frontend
-      inputs:
-        command: buildAndPush
-        repository: eu-ldt-pv-demo
-        dockerfile: frontend/Dockerfile
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
-        tags: |
-          fe-$(tag)
 
 - job: deploymentDEMO
-  dependsOn: buildAndPushDockerfileDEMO
   displayName: "Kubectl Tool1 deployment - DEMO"
   variables:
   - group: 'TOOL1 - PV - DEMO'
@@ -146,6 +121,16 @@ jobs:
         command: 'apply'
         arguments: '-f infrastructure/demo/configMap.yml'
     - task: Kubernetes@1
+      displayName: "Apply ConfigMap Fluentbit "
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+        azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+        kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+        namespace: 'playvisualise'
+        command: 'apply'
+        arguments: '-f infrastructure/int/fluent-configMap.yml'
+    - task: Kubernetes@1
       displayName: "Apply SecretsMap (Tool1)"
       inputs:
         connectionType: 'Azure Resource Manager'
@@ -195,3 +180,13 @@ jobs:
         namespace: 'playvisualise'
         command: 'apply'
         arguments: '-f infrastructure/demo/ingress.yml'
+    - task: Kubernetes@1
+      displayName: 'Restart StatefulSet - Tool1-0'
+      inputs:
+          connectionType: 'Azure Resource Manager'
+          azureSubscriptionEndpoint: 'EU-LDT-Toolbox-TF-Shared-DEMO'
+          azureResourceGroup: 'EU-LDT-Toolbox-Shared-demo'
+          kubernetesCluster: 'eu-ldt-tool-01-playvisualise-demo'
+          namespace: 'playvisualise'
+          command: 'rollout'
+          arguments: 'restart statefulset tool1'

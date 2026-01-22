@@ -248,7 +248,11 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ message: '300000' });
+    expect(response.json()).toEqual({
+      message: '300000',
+      refresh_token: NEW_MOCK_REFRESH_TOKEN,
+      id_token: NEW_MOCK_ID_TOKEN,
+    });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -396,7 +400,11 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ message: '300000' });
+    expect(response.json()).toEqual({
+      message: '300000',
+      refresh_token: NEW_MOCK_REFRESH_TOKEN,
+      id_token: NEW_MOCK_ID_TOKEN,
+    });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `access_token=${NEW_MOCK_ACCESS_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`

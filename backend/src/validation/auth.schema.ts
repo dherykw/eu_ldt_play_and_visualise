@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 export const RefreshTokenSchema = {
   summary: 'Refresh User Session',
@@ -14,6 +15,8 @@ export const RefreshTokenSchema = {
       type: 'object',
       properties: {
         message: { type: 'string' },
+        refresh_token: { type: 'string' },
+        id_token: { type: 'string' },
       },
     },
     401: {

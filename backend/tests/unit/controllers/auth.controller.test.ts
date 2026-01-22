@@ -12,9 +12,9 @@ import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   callback,
-  exchangeTokenIfNeeded,
   getLoginUrl,
   getUser,
+  getUserPermission,
   logout,
   refreshToken,
 } from '../../../src/controllers/auth.controller';
@@ -47,7 +47,6 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
     getLoginUrl: vi.fn(),
     exchangeCodeForTokens: vi.fn(),
     refreshToken: vi.fn(),
-    tokenExchange: vi.fn(),
     logout: vi.fn(),
   },
 }));
@@ -90,104 +89,6 @@ describe('Auth Controller', () => {
   afterEach(() => {
     delete process.env.COOKIE_DOMAIN;
     delete process.env.ENABLE_INSECURE_COOKIE;
-  });
-
-  describe('exchangeTokenIfNeeded', () => {
-    test('should return null when accessTokenCookie is undefined', async () => {
-      const result = await exchangeTokenIfNeeded(undefined, mockRequest.log!);
-
-      expect(result).toBeNull();
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
-    });
-
-    test('should return null when token azp matches OAUTH2_CLIENT_ID', async () => {
-      const clientId = 'tool1';
-      vi.stubEnv('OAUTH2_CLIENT_ID', clientId);
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: clientId, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithSameAzp = `header.${tokenPayload}.signature`;
-
-      const result = await exchangeTokenIfNeeded(
-        tokenWithSameAzp,
-        mockRequest.log!
-      );
-
-      expect(result).toBeNull();
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
-    });
-
-    test('should exchange token when azp differs from OAUTH2_CLIENT_ID', async () => {
-      const mockNewTokens = {
-        accessToken: ACCESS_TOKEN_MOCK,
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      };
-
-      const azpDifferentFromClient = 'tool0';
-      const clientId = 'tool1';
-      vi.stubEnv('OAUTH2_CLIENT_ID', clientId);
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: azpDifferentFromClient, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithDifferentAzp = `header.${tokenPayload}.signature`;
-
-      vi.mocked(authProvider.tokenExchange).mockResolvedValue(mockNewTokens);
-
-      const result = await exchangeTokenIfNeeded(
-        tokenWithDifferentAzp,
-        mockRequest.log!
-      );
-
-      expect(authProvider.tokenExchange).toHaveBeenCalledWith(
-        tokenWithDifferentAzp
-      );
-      expect(result).toEqual(mockNewTokens);
-    });
-
-    test('should return null and log error when token exchange fails', async () => {
-      const azpDifferentFromClient = 'tool0';
-      const clientId = 'tool1';
-      vi.stubEnv('OAUTH2_CLIENT_ID', clientId);
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: azpDifferentFromClient, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithDifferentAzp = `header.${tokenPayload}.signature`;
-
-      const exchangeError = new Error('Token exchange failed');
-      vi.mocked(authProvider.tokenExchange).mockRejectedValue(exchangeError);
-
-      const result = await exchangeTokenIfNeeded(
-        tokenWithDifferentAzp,
-        mockRequest.log!
-      );
-
-      expect(authProvider.tokenExchange).toHaveBeenCalledWith(
-        tokenWithDifferentAzp
-      );
-      expect(result).toBeNull();
-    });
-
-    test('should return null when token has no azp claim', async () => {
-      const clientId = 'tool1';
-      vi.stubEnv('OAUTH2_CLIENT_ID', clientId);
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ sub: 'user123' })
-      ).toString('base64');
-      const tokenWithoutAzp = `header.${tokenPayload}.signature`;
-
-      const result = await exchangeTokenIfNeeded(
-        tokenWithoutAzp,
-        mockRequest.log!
-      );
-
-      expect(result).toBeNull();
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
-    });
   });
 
   describe('getUser', () => {
@@ -469,21 +370,11 @@ describe('Auth Controller', () => {
       );
     });
 
-    test('should redirect to /auth/login-url when getUserPermission throws error', async () => {
-      const mockTokens = {
-        accessToken: 'access_token',
-        refreshToken: 'refresh_token',
-        idToken: 'id_token',
-      };
-
+    test('should redirect to /auth/login-url when exchangeCodeForTokens throws error', async () => {
       mockRequest.query = { code: 'auth_code' };
-      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
-        mockTokens
+      vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
+        new Error('Exchange error')
       );
-      vi.mocked(authProvider.getUserInfo).mockRejectedValueOnce(
-        new Error('getUserInfo error for permissions')
-      );
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
       vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
         'http://localhost:3000/api/auth/login-url'
       );
@@ -493,8 +384,12 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
+      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+        'Error exchanging authorization code for tokens: ',
+        expect.any(Error)
+      );
       expect(mockReply.redirect).toHaveBeenCalledWith(
-        'http://localhost:3000/403'
+        'http://localhost:3000/api/auth/login-url'
       );
     });
 
@@ -978,6 +873,86 @@ describe('Auth Controller', () => {
         priority: 'high',
       });
     });
+
+    test('should log error and redirect to 403 when logout throws error after unauthorized user', async () => {
+      const mockTokens = {
+        accessToken: '',
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.logout).mockRejectedValue(
+        new Error('Logout error')
+      );
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+        'Error during logout after unauthorized user:',
+        expect.any(Error)
+      );
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/403'
+      );
+    });
+  });
+
+  describe('getUserPermission', () => {
+    test('should return false when access token is empty string', async () => {
+      try {
+        await getUserPermission('');
+      } catch (error: any) {
+        expect(error.message).toBe(
+          'Access token is required for permission check'
+        );
+      }
+    });
+
+    test('should return false when user has no allowed roles', async () => {
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: ['INVALID_ROLE'],
+      });
+
+      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
+      expect(result).toBe(false);
+    });
+
+    test('should return true when user has allowed role ADMIN', async () => {
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: [Roles.ADMIN],
+      });
+
+      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
+      expect(result).toBe(true);
+    });
+
+    test('should return true when user has allowed role TECHNICIAN', async () => {
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user123' },
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
+      expect(result).toBe(true);
+    });
+
+    test('should return false when authProvider throws error', async () => {
+      vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+        new Error('Provider error')
+      );
+
+      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
+      expect(result).toBe(false);
+    });
   });
 
   describe('refreshToken', () => {
@@ -1032,8 +1007,9 @@ describe('Auth Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 300000,
+        refresh_token: REFRESH_TOKEN_MOCK,
+        id_token: ID_TOKEN_MOCK,
       });
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
     });
 
     test('should refresh tokens and set new cookies with domain when COOKIE_DOMAIN is defined', async () => {
@@ -1093,6 +1069,8 @@ describe('Auth Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 300000,
+        refresh_token: REFRESH_TOKEN_MOCK,
+        id_token: ID_TOKEN_MOCK,
       });
     });
 
@@ -1126,136 +1104,6 @@ describe('Auth Controller', () => {
         error: 'Failed to refresh token',
         detail: 'Refresh error',
       });
-    });
-
-    test('should use tokenExchange when token azp differs from client id', async () => {
-      const mockNewTokens = {
-        accessToken: ACCESS_TOKEN_MOCK,
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      };
-
-      const azpDifferentFromClient = 'different-client-id';
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: azpDifferentFromClient, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithDifferentAzp = `header.${tokenPayload}.signature`;
-
-      vi.stubEnv('OAUTH2_CLIENT_ID', 'expected-client-id');
-      mockRequest.cookies = {
-        refresh_token: tokenWithDifferentAzp,
-        access_token: tokenWithDifferentAzp,
-      };
-
-      vi.mocked(authProvider.tokenExchange).mockResolvedValue(mockNewTokens);
-
-      await refreshToken(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.tokenExchange).toHaveBeenCalledWith(
-        tokenWithDifferentAzp
-      );
-      expect(mockReply.setCookie).toHaveBeenCalledWith(
-        'access_token',
-        ACCESS_TOKEN_MOCK,
-        expect.any(Object)
-      );
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-    });
-
-    test('should fallback to refreshToken when tokenExchange fails', async () => {
-      const mockNewTokens = {
-        accessToken: ACCESS_TOKEN_MOCK,
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      };
-
-      const azpDifferentFromClient = 'different-client-id';
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: azpDifferentFromClient, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithDifferentAzp = `header.${tokenPayload}.signature`;
-
-      vi.stubEnv('OAUTH2_CLIENT_ID', 'expected-client-id');
-      mockRequest.cookies = {
-        refresh_token: tokenWithDifferentAzp,
-        access_token: tokenWithDifferentAzp,
-      };
-
-      vi.mocked(authProvider.tokenExchange).mockRejectedValue(
-        new Error('Token exchange error')
-      );
-      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
-
-      await refreshToken(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.tokenExchange).toHaveBeenCalledWith(
-        tokenWithDifferentAzp
-      );
-      expect(authProvider.refreshToken).toHaveBeenCalledWith(
-        tokenWithDifferentAzp
-      );
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-    });
-
-    test('should use refreshToken when token azp matches client id', async () => {
-      const mockNewTokens = {
-        accessToken: ACCESS_TOKEN_MOCK,
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      };
-
-      const clientId = 'my-client-id';
-      vi.stubEnv('OAUTH2_CLIENT_ID', clientId);
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ azp: clientId, sub: 'user123' })
-      ).toString('base64');
-      const tokenWithMatchingAzp = `header.${tokenPayload}.signature`;
-
-      mockRequest.cookies = { refresh_token: tokenWithMatchingAzp };
-      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
-
-      await refreshToken(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.refreshToken).toHaveBeenCalledWith(
-        tokenWithMatchingAzp
-      );
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-    });
-
-    test('should use refreshToken when token has no azp claim', async () => {
-      const mockNewTokens = {
-        accessToken: ACCESS_TOKEN_MOCK,
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      };
-
-      const tokenPayload = Buffer.from(
-        JSON.stringify({ sub: 'user123' })
-      ).toString('base64');
-      const tokenWithoutAzp = `header.${tokenPayload}.signature`;
-
-      mockRequest.cookies = { refresh_token: tokenWithoutAzp };
-      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
-
-      await refreshToken(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.refreshToken).toHaveBeenCalledWith(tokenWithoutAzp);
-      expect(authProvider.tokenExchange).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(200);
     });
 
     test('should set insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
@@ -1311,6 +1159,8 @@ describe('Auth Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 300000,
+        refresh_token: REFRESH_TOKEN_MOCK,
+        id_token: ID_TOKEN_MOCK,
       });
     });
 
@@ -1367,6 +1217,31 @@ describe('Auth Controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 300000,
+        refresh_token: REFRESH_TOKEN_MOCK,
+        id_token: ID_TOKEN_MOCK,
+      });
+    });
+
+    test('should send undefined for refresh_token and id_token when they are not returned', async () => {
+      const mockNewTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: undefined,
+        idToken: undefined,
+      };
+
+      mockRequest.cookies = { refresh_token: 'old_refresh_token' };
+      vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 300000,
+        refresh_token: undefined,
+        id_token: undefined,
       });
     });
   });

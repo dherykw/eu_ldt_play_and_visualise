@@ -13,10 +13,13 @@ import {
   IMapDependenciesResponse,
   IMunicipality,
   IMunicipalityDependenciesResponse,
+  IPlot,
+  IPlotDependenciesResponse,
   IProcessedDataLayer,
   IProcessedDataSource,
   IProcessedMap,
   IProcessedMunicipality,
+  IProcessedPlot,
   MapDatalayerWithActions,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
@@ -301,4 +304,70 @@ export function processMunicipalityDependencies(
   }
 
   return { Municipality: processedMunicipality };
+}
+
+export function processPlotDependencies(
+  plot: IPlot
+): IPlotDependenciesResponse {
+  const Maps = plot.Maps ?? [];
+  const dataLayer = (plot as any).dataLayer;
+
+  const processedPlot: IProcessedPlot = {
+    id: plot.id,
+    name: plot.name,
+    plot_type: plot.plot_type,
+    created_at: plot.created_at,
+    updated_at: plot.updated_at,
+    actions: DeleteActions.REMOVE,
+  };
+
+  if (dataLayer) {
+    processedPlot.DataLayer = {
+      id: dataLayer.id,
+      name: dataLayer.name,
+      datasource_id: dataLayer.datasource_id,
+      type: dataLayer.type,
+      created_at: dataLayer.created_at,
+      updated_at: dataLayer.updated_at,
+      actions: DeleteActions.DISASSOCIATE,
+    };
+  }
+
+  if (Maps && Maps.length > 0) {
+    processedPlot.Maps = Maps.map((map: IMap): MapWithActions => {
+      const processedMap: MapWithActions = {
+        id: map.id,
+        name: map.name,
+        style_url: map.style_url,
+        created_at: map.created_at,
+        updated_at: map.updated_at,
+        actions: DeleteActions.DISASSOCIATE,
+      };
+
+      if (map.Reports && map.Reports.length > 0) {
+        processedMap.Reports = map.Reports.map((report) => ({
+          id: report.id,
+          name: report.name,
+          layers: report.layers,
+          plots: report.plots,
+          created_at: report.created_at,
+          updated_at: report.updated_at,
+          actions: DeleteActions.REMOVE,
+        }));
+      }
+
+      if (map.Municipalities && map.Municipalities.length > 0) {
+        processedMap.Municipalities = map.Municipalities.map(
+          (municipality) => ({
+            ...municipality,
+            actions: DeleteActions.DISASSOCIATE,
+          })
+        );
+      }
+
+      return processedMap;
+    });
+  }
+
+  return { Plot: processedPlot };
 }

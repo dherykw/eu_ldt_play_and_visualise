@@ -3658,6 +3658,80 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/plots/{plotId}/check-dependencies:
+    get:
+      summary: Check plot dependencies
+      description: Checks if a plot has dependencies (maps associated with it)
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the plot has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: Plot dependencies information including associated maps
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/getTools:
     get:
       summary: Get list of available tools

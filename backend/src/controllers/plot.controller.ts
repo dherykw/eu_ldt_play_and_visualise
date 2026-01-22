@@ -7,6 +7,7 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import {
+  checkPlotDependenciesService,
   createPlotService,
   deletePlotService,
   findPlotByNameService,
@@ -446,6 +447,55 @@ export const exportPlotAsImage = async (
     req.log.error(error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting plot as image',
+    });
+  }
+};
+
+export const checkPlotDependencies = async (
+  req: FastifyRequest<{
+    Params: PlotParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId, plotId } = req.params;
+
+    if (!dataLayerId || !plotId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId and plotId are required' });
+    }
+
+    const dependencies = await checkPlotDependenciesService(
+      dataLayerId,
+      plotId
+    );
+    const hasDependencies = (dependencies?.Plot?.Maps?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check plot dependencies error:', error);
+    if (error instanceof Error) {
+      if (
+        error.message === 'Plot not found' ||
+        error.message === 'DataLayer not found'
+      ) {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: error.message });
+      }
+      if (error.message.includes('is required')) {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: error.message });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking plot dependencies',
     });
   }
 };

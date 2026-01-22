@@ -11,6 +11,7 @@ import {
   IDatasource,
   IMap,
   IMunicipality,
+  IPlot,
 } from '../../../../src/types/deleteDependencies.types';
 import {
   determineMapActions,
@@ -19,6 +20,7 @@ import {
   processMapDependencies,
   processMapDependenciesInDataLayerContext,
   processMunicipalityDependencies,
+  processPlotDependencies,
 } from '../../../../src/utils/deleteDependencies/processDependencieshelper';
 
 describe('processDependencieshelper', () => {
@@ -1174,6 +1176,339 @@ describe('processDependencieshelper', () => {
 
       expect(result.Municipality.actions).toBe(DeleteActions.REMOVE);
       expect(result.Municipality.Maps).toBeUndefined();
+    });
+  });
+
+  describe('processPlotDependencies', () => {
+    it('should process a plot with no dependencies', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      };
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot).toBeDefined();
+      expect(result.Plot.id).toBe('plot1');
+      expect(result.Plot.name).toBe('Plot 1');
+      expect(result.Plot.plot_type).toBe('SCATTER');
+      expect(result.Plot.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Plot.DataLayer).toBeUndefined();
+      expect(result.Plot.Maps).toBeUndefined();
+    });
+
+    it('should process a plot with a datalayer', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        dataLayer: {
+          id: 'dl1',
+          name: 'DataLayer 1',
+          datasource_id: 'ds1',
+          type: 'vector',
+          created_at: new Date('2025-01-01'),
+          updated_at: new Date('2025-01-02'),
+        },
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.DataLayer).toBeDefined();
+      expect(result.Plot.DataLayer!.id).toBe('dl1');
+      expect(result.Plot.DataLayer!.name).toBe('DataLayer 1');
+      expect(result.Plot.DataLayer!.actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should process a plot with maps', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.Maps).toBeDefined();
+      expect(result.Plot.Maps).toHaveLength(1);
+      expect(result.Plot.Maps![0].id).toBe('map1');
+      expect(result.Plot.Maps![0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should process a plot with maps and reports', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Reports: [
+              {
+                id: 'report1',
+                name: 'Report 1',
+                layers: ['layer1'],
+                plots: ['plot1'],
+                created_at: new Date('2025-01-01'),
+                updated_at: new Date('2025-01-02'),
+              },
+            ],
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.Maps).toBeDefined();
+      expect(result.Plot.Maps).toHaveLength(1);
+      expect(result.Plot.Maps![0].Reports).toBeDefined();
+      expect(result.Plot.Maps![0].Reports).toHaveLength(1);
+      expect(result.Plot.Maps![0].Reports![0].id).toBe('report1');
+      expect(result.Plot.Maps![0].Reports![0].actions).toBe(
+        DeleteActions.REMOVE
+      );
+    });
+
+    it('should process a plot with maps and municipalities', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+            Municipalities: [
+              {
+                id: 'mun1',
+                name: 'Municipality 1',
+                created_at: new Date('2025-01-01'),
+                updated_at: new Date('2025-01-02'),
+              },
+            ],
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.Maps).toBeDefined();
+      expect(result.Plot.Maps).toHaveLength(1);
+      expect(result.Plot.Maps![0].Municipalities).toBeDefined();
+      expect(result.Plot.Maps![0].Municipalities).toHaveLength(1);
+      expect(result.Plot.Maps![0].Municipalities![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should process a plot with multiple maps', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style1.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+          {
+            id: 'map2',
+            name: 'Map 2',
+            style_url: 'http://example.com/style2.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.Maps).toBeDefined();
+      expect(result.Plot.Maps).toHaveLength(2);
+      expect(result.Plot.Maps![0].id).toBe('map1');
+      expect(result.Plot.Maps![1].id).toBe('map2');
+      expect(result.Plot.Maps![0].actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Plot.Maps![1].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should preserve plot metadata', () => {
+      const createdDate = new Date('2025-01-01');
+      const updatedDate = new Date('2025-01-02');
+      const plot: IPlot = {
+        id: 'plot-test',
+        name: 'Test Plot',
+        plot_type: 'BAR',
+        created_at: createdDate,
+        updated_at: updatedDate,
+      };
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.id).toBe('plot-test');
+      expect(result.Plot.name).toBe('Test Plot');
+      expect(result.Plot.plot_type).toBe('BAR');
+      expect(result.Plot.created_at).toBe(createdDate);
+      expect(result.Plot.updated_at).toBe(updatedDate);
+    });
+
+    it('should handle undefined Maps gracefully', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: undefined,
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Plot.Maps).toBeUndefined();
+    });
+
+    it('should handle empty Maps array', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.actions).toBe(DeleteActions.REMOVE);
+      expect(result.Plot.Maps).toBeUndefined();
+    });
+
+    it('should process a plot with datalayer and maps together', () => {
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        dataLayer: {
+          id: 'dl1',
+          name: 'DataLayer 1',
+          datasource_id: 'ds1',
+          type: 'vector',
+          created_at: new Date('2025-01-01'),
+          updated_at: new Date('2025-01-02'),
+        },
+        Maps: [
+          {
+            id: 'map1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style.json',
+            created_at: new Date('2025-01-01'),
+            updated_at: new Date('2025-01-02'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.DataLayer).toBeDefined();
+      expect(result.Plot.DataLayer!.id).toBe('dl1');
+      expect(result.Plot.DataLayer!.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result.Plot.Maps).toBeDefined();
+      expect(result.Plot.Maps).toHaveLength(1);
+      expect(result.Plot.Maps![0].actions).toBe(DeleteActions.DISASSOCIATE);
+    });
+
+    it('should preserve map metadata within plot', () => {
+      const mapCreatedDate = new Date('2025-01-01');
+      const mapUpdatedDate = new Date('2025-01-02');
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Maps: [
+          {
+            id: 'map-test',
+            name: 'Test Map',
+            style_url: 'http://example.com/style.json',
+            created_at: mapCreatedDate,
+            updated_at: mapUpdatedDate,
+          } as any,
+        ],
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.Maps![0].id).toBe('map-test');
+      expect(result.Plot.Maps![0].name).toBe('Test Map');
+      expect(result.Plot.Maps![0].style_url).toBe(
+        'http://example.com/style.json'
+      );
+      expect(result.Plot.Maps![0].created_at).toBe(mapCreatedDate);
+      expect(result.Plot.Maps![0].updated_at).toBe(mapUpdatedDate);
+    });
+
+    it('should preserve datalayer metadata within plot', () => {
+      const dlCreatedDate = new Date('2025-01-01');
+      const dlUpdatedDate = new Date('2025-01-02');
+      const plot: IPlot = {
+        id: 'plot1',
+        name: 'Plot 1',
+        plot_type: 'SCATTER',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        dataLayer: {
+          id: 'dl-test',
+          name: 'Test DataLayer',
+          datasource_id: 'ds1',
+          type: 'vector',
+          created_at: dlCreatedDate,
+          updated_at: dlUpdatedDate,
+        },
+      } as any;
+
+      const result = processPlotDependencies(plot);
+
+      expect(result.Plot.DataLayer!.id).toBe('dl-test');
+      expect(result.Plot.DataLayer!.name).toBe('Test DataLayer');
+      expect(result.Plot.DataLayer!.datasource_id).toBe('ds1');
+      expect(result.Plot.DataLayer!.type).toBe('vector');
+      expect(result.Plot.DataLayer!.created_at).toBe(dlCreatedDate);
+      expect(result.Plot.DataLayer!.updated_at).toBe(dlUpdatedDate);
     });
   });
 });

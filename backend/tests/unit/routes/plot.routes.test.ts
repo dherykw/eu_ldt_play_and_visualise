@@ -200,6 +200,44 @@ describe('plotRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'checkPlotDependencies').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === '123e4567-e89b-12d3-a456-426614174999') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+            .send({ error: 'DataLayer not found' });
+        }
+        if (req.params.plotId === '123e4567-e89b-12d3-a456-426614174002') {
+          return reply
+            .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+            .send({ error: 'Plot not found' });
+        }
+        return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+          hasDependencies: true,
+          dependencies: {
+            Plot: {
+              id: req.params.plotId,
+              name: 'Mock Plot',
+              plot_type: 'SCATTER',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+              actions: 'REMOVE',
+              Maps: [
+                {
+                  id: 'map1',
+                  name: 'Map 1',
+                  style_url: 'http://example.com/style.json',
+                  created_at: new Date('2025-01-01'),
+                  updated_at: new Date('2025-01-02'),
+                  actions: 'DISASSOCIATE',
+                },
+              ],
+            },
+          },
+        });
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
       sub: 'owner-id',
@@ -754,6 +792,135 @@ describe('plotRoutes', () => {
         error: 'Error exporting plot as image',
       });
       expect(controller.exportPlotAsImage).toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/plots/:plotId/check-dependencies', () => {
+    test('denies access if user does not have Technician or Administrator role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['User'],
+        sub: 'owner-id',
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.checkPlotDependencies).not.toHaveBeenCalled();
+    });
+
+    test('returns 400 if dataLayerId is invalid', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/invalid-uuid/plots/123e4567-e89b-12d3-a456-426614174001/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+      });
+      expect(controller.checkPlotDependencies).not.toHaveBeenCalled();
+    });
+
+    test('returns 400 if plotId is invalid', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/invalid-uuid/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
+      expect(response.json()).toMatchObject({
+        error: 'Bad Request',
+      });
+      expect(controller.checkPlotDependencies).not.toHaveBeenCalled();
+    });
+
+    test('returns 404 if dataLayerId does not exist', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174999/plots/123e4567-e89b-12d3-a456-426614174001/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND);
+      expect(response.json()).toMatchObject({
+        error: 'DataLayer not found',
+      });
+      expect(controller.checkPlotDependencies).toHaveBeenCalled();
+    });
+
+    test('returns 404 if plotId does not exist', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174002/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND);
+      expect(response.json()).toMatchObject({
+        error: 'Plot not found',
+      });
+      expect(controller.checkPlotDependencies).toHaveBeenCalled();
+    });
+
+    test('returns 200 with dependencies if plot has dependencies', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      const data = response.json();
+      expect(data).toMatchObject({
+        hasDependencies: true,
+        dependencies: {
+          Plot: {
+            id: '123e4567-e89b-12d3-a456-426614174001',
+            name: 'Mock Plot',
+            plot_type: 'SCATTER',
+          },
+        },
+      });
+      expect(data.dependencies.Plot.Maps).toHaveLength(1);
+      expect(data.dependencies.Plot.Maps[0].id).toBe('map1');
+      expect(controller.checkPlotDependencies).toHaveBeenCalled();
+    });
+
+    test('returns 200 with hasDependencies set to true when plot has dependencies', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      const data = response.json();
+      expect(data.hasDependencies).toBe(true);
+      expect(data.dependencies).not.toBeNull();
+      expect(controller.checkPlotDependencies).toHaveBeenCalled();
     });
   });
 });

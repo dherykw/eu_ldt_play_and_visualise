@@ -21,6 +21,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toPlotResponse } from '../utils/plots.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { analyzePlotDependencies } from './deleteDependencies/deletePlot.service.js';
 
 export async function findPlotByNameService(
   datalayerId: string,
@@ -261,4 +262,31 @@ export async function deletePlotService(
   );
 
   return true;
+}
+
+export async function checkPlotDependenciesService(
+  dataLayerId: string,
+  plotId: string
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findByPk(plotId);
+  if (!plot) {
+    throw new Error('Plot not found');
+  }
+
+  const dependencies = await analyzePlotDependencies(dataLayerId, plotId);
+
+  return dependencies;
 }

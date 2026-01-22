@@ -102,6 +102,16 @@ export interface IProcessedMunicipality extends IMunicipality {
   actions: DeleteActions;
 }
 
+export interface IPlot extends PlotBasic {
+  Maps?: MapWithActions[];
+  DataLayer?: DataLayerBasic;
+}
+
+export interface IProcessedPlot extends IPlot {
+  actions: DeleteActions;
+  DataLayer?: DataLayerWithActions;
+}
+
 export interface IDataSourceDependenciesResponse {
   DataSource: IProcessedDataSource;
 }
@@ -118,7 +128,15 @@ export interface IMunicipalityDependenciesResponse {
   Municipality: IProcessedMunicipality;
 }
 
+export interface IPlotDependenciesResponse {
+  Plot: IProcessedPlot;
+}
+
 export interface MapWithActions extends IMap {
+  actions: DeleteActions;
+}
+
+export interface DataLayerWithActions extends DataLayerBasic {
   actions: DeleteActions;
 }
 

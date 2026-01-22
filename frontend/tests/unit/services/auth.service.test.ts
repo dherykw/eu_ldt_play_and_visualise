@@ -182,7 +182,13 @@ describe('Auth Service', () => {
       expect(mockStorage.getItem).toHaveBeenCalledWith('token');
     });
 
-    it('should return request options with refresh_token cookie when valid JWT token is stored', () => {
+    it('should handle gracefully when sessionStorage is null or undefined', () => {
+      const result = buildAuthRequestOptions(null as unknown as Storage);
+
+      expect(result).toEqual(credentialsRequestOptions);
+    });
+
+    it('should return request options with refresh_token Authorization header when valid JWT token is stored', () => {
       const validJWT = createMockJWT();
       const idToken = createMockJWT();
       const mockTokens = {
@@ -196,9 +202,10 @@ describe('Auth Service', () => {
       expect(result).toEqual({
         headers: {
           ...baseHeaders,
-          Cookie: `refresh_token=${validJWT}; id_token=${idToken}`,
+          Authorization: `refresh_token=${validJWT}; id_token=${idToken}`,
         },
         body: JSON.stringify({}),
+        credentials: 'include' as const,
       });
       expect(mockStorage.getItem).toHaveBeenCalledWith('token');
     });
@@ -222,7 +229,7 @@ describe('Auth Service', () => {
       expect(result).toEqual(credentialsRequestOptions);
     });
 
-    it('should preserve additional headers when adding Cookie header', () => {
+    it('should preserve additional headers when adding Authorization header', () => {
       const validJWT = createMockJWT();
       const idToken = createMockJWT();
       const mockTokens = {
@@ -235,7 +242,7 @@ describe('Auth Service', () => {
 
       expect(result.headers).toHaveProperty('Content-Type', 'application/json');
       expect(result.headers).toHaveProperty(
-        'Cookie',
+        'Authorization',
         `refresh_token=${validJWT}; id_token=${idToken}`,
       );
     });

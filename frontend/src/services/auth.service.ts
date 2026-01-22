@@ -24,6 +24,7 @@ export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({}),
+    credentials: 'include',
   };
 
   try {
@@ -33,13 +34,11 @@ export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
     if (tokens?.refresh_token) {
       requestOptions.headers = {
         ...requestOptions.headers,
-        Cookie: `refresh_token=${tokens.refresh_token}; id_token=${tokens.id_token}`,
+        Authorization: `refresh_token=${tokens.refresh_token}; id_token=${tokens.id_token}`,
       };
-    } else {
-      requestOptions.credentials = 'include';
     }
   } catch {
-    requestOptions.credentials = 'include';
+    // Ignore JSON parse errors
   }
 
   return requestOptions;

@@ -8,11 +8,13 @@
 
   .content {
     height: 436px;
-    width: 779px;
+    max-width: 900px;
+    width: 90%;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
+    text-align: center;
 
     img {
       width: 205px;
@@ -20,15 +22,44 @@
       margin-bottom: 30px;
     }
 
+    h3 {
+      font-size: 24px;
+      font-weight: 700;
+      font-style: normal;
+      margin: 0px 0px 10px 0px;
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: 700;
+      font-style: normal;
+      margin: 0px 0px 15px 0px;
+    }
+
     p {
       text-align: center;
-      padding-left: 80px;
-      padding-right: 80px;
       margin: 0px;
     }
 
     .error-summary {
-      margin-bottom: 35px;
+      margin-bottom: 40px;
+    }
+
+    .support-message {
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(0, 0, 0, 0.87);
+
+      .support-link {
+        color: rgba(0, 0, 0, 0.87);
+        text-decoration: underline;
+        cursor: pointer;
+
+        &:hover {
+          color: rgba(0, 0, 0, 0.6);
+        }
+      }
     }
   }
 }

@@ -5,6 +5,7 @@
  *   Pablo Bruixola
  */
 import AddIcon from '@mui/icons-material/Add';
+import { createPageActionButton } from '../../crud/crud.utils';
 import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -123,12 +124,7 @@ const Reports = function ReportsComponent(): ReactElement {
     const disabled = isButtonDisabled(state.status);
     return [
       {
-        label: t(`${domainKey}.create`),
-        onClick: handlers.onNew,
-        variant: 'contained',
-        color: 'primary',
-        disabled,
-        sx: { opacity: disabled ? 0.5 : 1 },
+        ...createPageActionButton(t(`${domainKey}.create_button`), handlers.onNew, disabled),
         startIcon: <AddIcon />,
       },
     ];

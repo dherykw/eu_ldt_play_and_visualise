@@ -18,8 +18,9 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Gestión de fuentes de datos",
-      "create": "Crear",
+      "home": "Gestionar fuentes de datos",
+      "create": "Crear Fuente de Datos",
+      "create_button": "Crear",
       "create_success": "Se ha añadido una nueva fuente de datos como activo",
       "edit": "Editar fuente de datos",
       "edit_success": "Fuente de datos actualizada correctamente",
@@ -79,8 +80,9 @@
       }
     },
     "municipalities": {
-      "home": "Gestión de Municipios",
-      "create": "Crear",
+      "home": "Gestionar Municipios",
+      "create": "Crear Municipio",
+      "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo Municipio",
       "edit": "Editar Municipio",
       "edit_success": "Municipio actualizado correctamente",
@@ -128,8 +130,9 @@
       }
     },
     "dataLayers": {
-      "home": "Gestión de Capas de Datos",
-      "create": "Crear",
+      "home": "Gestionar Capas de Datos",
+      "create": "Crear Capa de Datos",
+      "create_button": "Crear",
       "create_success": "Se ha añadido una nueva capa de datos",
       "edit": "Editar Capa de Datos",
       "edit_success": "Capa de datos actualizada correctamente",
@@ -184,8 +187,9 @@
       "saveToGenerateUrl": "La URL para activar las actualizaciones en tiempo real se generará después de guardar el registro"
     },
     "maps": {
-      "home": "Lista de Mapas",
-      "create": "Crear",
+      "home": "Gestionar Mapas",
+      "create": "Crear Mapa",
+      "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo mapa",
       "edit": "Editar mapa",
       "view": "Ver mapa",
@@ -354,12 +358,13 @@
     },
     "reports": {
       "home": "Informes del Mapa",
-      "all_reports": "Informes",
+      "all_reports": "Gestionar Informes",
       "instances_of": "Instancias de",
       "instance_history": "Historial de Instancias",
       "no_instances": "No se han encontrado instancias para este informe.",
       "click_run_report": "Las instancias se crean cuando se ejecutan los informes.",
-      "create": "Crear",
+      "create": "Crear Informe",
+      "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo informe",
       "edit": "Editar Informe",
       "edit_success": "Informe actualizado correctamente",
@@ -460,7 +465,8 @@
     },
     "plots": {
       "home": "Gráficos Asociados a {{dataLayerName}}",
-      "create": "Crear",
+      "create": "Crear Gráfico",
+      "create_button": "Crear",
       "create_success": "Se ha añadido un nuevo gráfico",
       "edit": "Editar Gráfico",
       "edit_success": "Gráfico actualizado correctamente",
@@ -573,8 +579,10 @@
       }
     },
     "sessionExpired": {
-      "title": "Su sesión ha expirado debido a la inactividad.",
-      "body": "Por favor, inicie sesión nuevamente para continuar utilizando la aplicación."
+      "title": "Tu sesión ha expirado",
+      "body": "Tu sesión ha expirado debido a la inactividad.",
+      "summary": "Por favor, inicia sesión de nuevo para continuar usando la aplicación.",
+      "button": "Iniciar sesión de nuevo"
     }
   },
   "delete": {
@@ -685,7 +693,7 @@
   },
   "errorPage": {
     "unauthorized": {
-      "title": "¡Ups! Parece que no tienes permiso para acceder.",
+      "title": "Parece que no tienes permiso para acceder a esta página",
       "description": "No tienes permiso para acceder a este recurso.",
       "summary": "Asegúrate de tener las credenciales o derechos de acceso necesarios."
     },
@@ -694,13 +702,30 @@
       "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
       "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
     },
+    "serviceUnavailable": {
+      "title": "Nuestras disculpas, el servicio está temporalmente no disponible",
+      "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
+      "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
+    },
+    "notFound": {
+      "title": "¡Ups! No pudimos encontrar la página que buscas",
+      "description": "La página que buscas podría haber sido eliminada, cambiado su nombre o estar temporalmente",
+      "summary": "no disponible."
+    },
     "defaultError": {
       "title": "¡Ups! Algo salió mal.",
       "description": "Un error inesperado ha ocurrido.",
       "summary": "Por favor, inténtelo de nuevo más tarde o contacte con el soporte si el problema persiste."
     },
     "button": {
-      "continue": "Continuar"
+      "loginToAccess": "Iniciar sesión para acceder",
+      "returnToLoginPage": "Volver a la página de inicio de sesión",
+      "returnToDashboard": "Volver al panel principal"
+    },
+    "support": {
+      "message": "¿Necesitas ayuda? Contacta con nuestro ",
+      "linkText": "equipo de soporte",
+      "messageSuffix": "."
     },
     "errorCode": "Código de Error: "
   }

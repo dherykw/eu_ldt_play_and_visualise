@@ -15,6 +15,7 @@ const DEFAULT_API_BASE_URL = 'http://localhost:3000/api';
 export interface AppConfig {
   apiBaseUrl: string;
   helperUrl?: string;
+  supportUrl?: string;
 }
 
 interface State {

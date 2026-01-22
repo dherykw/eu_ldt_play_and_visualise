@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -194,12 +195,12 @@ describe('Plots Component', () => {
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      const createButton = screen.getByRole('button', { name: 'domains.plots.create' });
+      const createButton = screen.getByRole('button', { name: 'domains.plots.create_button' });
       expect(createButton).toBeInTheDocument();
     });
 
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create_button' }));
     });
 
     await waitFor(() => {
@@ -278,7 +279,7 @@ describe('Plots Component', () => {
     });
 
     await waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create_button' }));
     });
 
     await waitFor(() => {

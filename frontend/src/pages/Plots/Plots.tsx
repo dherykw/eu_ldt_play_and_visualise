@@ -24,6 +24,7 @@ import {
   getMutOut,
   getNotifications,
   shouldReload,
+  createPageActionButton,
 } from '../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -369,12 +370,11 @@ const Plots = function PlotsComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create`),
-        onClick: handleNewPlots,
-        variant: 'contained',
-        color: 'primary',
-        disabled: isVisibleAndDisabled,
-        sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        ...createPageActionButton(
+          t(`${domainKey}.create_button`),
+          handleNewPlots,
+          isVisibleAndDisabled,
+        ),
         startIcon: <AddIcon />,
       });
     }

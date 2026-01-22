@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
@@ -191,12 +192,14 @@ describe('Municipalities Component', () => {
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      const createButton = screen.getByRole('button', { name: 'domains.municipalities.create' });
+      const createButton = screen.getByRole('button', {
+        name: 'domains.municipalities.create_button',
+      });
       expect(createButton).toBeInTheDocument();
     });
 
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.municipalities.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.municipalities.create_button' }));
     });
 
     await waitFor(() => {
@@ -282,7 +285,7 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.municipalities.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.municipalities.create_button' }));
     });
 
     await waitFor(() => {
@@ -342,7 +345,7 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       const createButtons = screen.queryAllByRole('button', {
-        name: 'domains.municipalities.create',
+        name: 'domains.municipalities.create_button',
       });
       expect(createButtons.length).toBeGreaterThanOrEqual(1);
       fireEvent.click(createButtons[0]);
@@ -457,7 +460,7 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.municipalities.create',
+        name: 'domains.municipalities.create_button',
       });
       fireEvent.click(createButtons[0]);
     });
@@ -650,7 +653,7 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.municipalities.create',
+        name: 'domains.municipalities.create_button',
       });
       fireEvent.click(createButtons[0]);
     });
@@ -914,7 +917,7 @@ describe('Municipalities Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.municipalities.create',
+        name: 'domains.municipalities.create_button',
       });
       fireEvent.click(createButtons[0]);
     });

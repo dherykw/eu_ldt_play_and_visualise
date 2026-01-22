@@ -162,6 +162,39 @@ export abstract class BaseAuthProvider implements AuthProvider {
     };
   }
 
+  async tokenExchange(subjectToken: string): Promise<AuthTokens> {
+    const body = new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+      subject_token: subjectToken,
+      subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
+      audience: this.clientId,
+      requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+    });
+
+    const response = await fetch(
+      `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to exchange token: ${error}`);
+    }
+
+    const tokens = await response.json();
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      idToken: tokens.id_token,
+    };
+  }
+
   static async getClientCredentialsToken(
     authServer: string,
     clientId: string,

@@ -4,11 +4,14 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/images/eu-ldt-toolbox.svg';
 import PVButton from '../../components/PVButton/PVButton';
 import { redirectToLogin } from '../../services/auth.service';
+import { APP_ROUTES } from '../../config/routes.const';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 import './ErrorPage.scss';
 
 interface Props {
@@ -16,33 +19,52 @@ interface Props {
   readonly apiBaseUrl: string;
 }
 
+type ErrorAction = 'login' | 'dashboard';
+
+interface ErrorConfig {
+  title: string;
+  description: string;
+  summary: string;
+  buttonText: string;
+  action: ErrorAction;
+}
+
 const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
   const { t } = useTranslation();
+  const { config } = useAppConfigContext();
 
   const handleClick = async () => {
-    redirectToLogin(apiBaseUrl);
+    const currentError = errorMessages[code] || defaultError;
+    if (currentError.action === 'dashboard') {
+      globalThis.location.href = `${globalThis.location.origin}${APP_ROUTES.MAPS_VISUALISATION}`;
+    } else {
+      redirectToLogin(apiBaseUrl);
+    }
   };
 
-  const errorMessages: Record<number, { title: string; description: string; summary: string }> = {
-    403: {
-      title: t('errorPage.unauthorized.title'),
-      description: t('errorPage.unauthorized.description'),
-      summary: t('errorPage.unauthorized.summary'),
-    },
-    500: {
-      title: t('errorPage.internalServerError.title'),
-      description: t('errorPage.internalServerError.description'),
-      summary: t('errorPage.internalServerError.summary'),
-    },
+  const createErrorConfig = (
+    errorType: string,
+    buttonKey: string,
+    action: ErrorAction,
+  ): ErrorConfig => ({
+    title: t(`errorPage.${errorType}.title`),
+    description: t(`errorPage.${errorType}.description`),
+    summary: t(`errorPage.${errorType}.summary`),
+    buttonText: t(`errorPage.button.${buttonKey}`),
+    action,
+  });
+
+  const errorMessages: Record<number, ErrorConfig> = {
+    403: createErrorConfig('unauthorized', 'loginToAccess', 'login'),
+    404: createErrorConfig('notFound', 'returnToDashboard', 'dashboard'),
+    500: createErrorConfig('internalServerError', 'returnToLoginPage', 'login'),
+    503: createErrorConfig('serviceUnavailable', 'returnToDashboard', 'dashboard'),
   };
 
-  const defaultError = {
-    title: t('errorPage.defaultError.title'),
-    description: t('errorPage.defaultError.description'),
-    summary: t('errorPage.defaultError.summary'),
-  };
+  const defaultError: ErrorConfig = createErrorConfig('defaultError', 'returnToLoginPage', 'login');
 
   const currentError = errorMessages[code] || defaultError;
+  const supportUrl = config?.supportUrl;
 
   return (
     <div className="error-page-container">
@@ -53,11 +75,21 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
         </h3>
         <h2>{currentError.title}</h2>
         <p>{currentError.description}</p>
-        <p className="error-summary">{currentError.summary}</p>
+        {currentError.summary && <p className="error-summary">{currentError.summary}</p>}
 
         <PVButton onClick={handleClick} variants={{ type: 'primary', scope: 'error' }}>
-          {t('errorPage.button.continue')}
+          {currentError.buttonText}
         </PVButton>
+
+        {supportUrl && (
+          <p className="support-message">
+            {t('errorPage.support.message')}
+            <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="support-link">
+              {t('errorPage.support.linkText')}
+            </a>
+            {t('errorPage.support.messageSuffix')}
+          </p>
+        )}
       </div>
     </div>
   );

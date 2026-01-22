@@ -2,6 +2,7 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  outline: none;
 }
 .app-scaffold-container .wrapper {
   display: flex;

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
@@ -17,6 +18,7 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 
 const DATASOURCES_HOME_TITLE = 'domains.dataSources.home';
 const DATASOURCES_CREATE_TITLE = 'domains.dataSources.create';
+const DATASOURCES_CREATE_BUTTON = 'domains.dataSources.create_button';
 const DATASOURCES_EDIT_TITLE = 'domains.dataSources.edit';
 
 // Mock the ApiService
@@ -143,7 +145,7 @@ describe('DataSources component', () => {
     });
     renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
-    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(1);
     createButtons.forEach((button) => {
       expect(button).toBeEnabled();
@@ -166,7 +168,7 @@ describe('DataSources component', () => {
     });
     renderWithContext(<DataSources />);
 
-    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(1);
 
     const createButton = createButtons[0];
@@ -191,7 +193,7 @@ describe('DataSources component', () => {
     renderWithContext(<DataSources />);
     expect(mockSetBreadcrumbs).toHaveBeenCalledTimes(1);
     expect(mockSetBreadcrumbs).toHaveBeenCalledWith([BREADCRUMBS.DATASOURCES]);
-    expect(screen.queryByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeNull();
+    expect(screen.queryByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeNull();
   });
 
   it('should render EMPTY_VIEW state', () => {
@@ -212,7 +214,7 @@ describe('DataSources component', () => {
     renderWithContext(<DataSources />);
 
     expect(screen.getByText('domains.dataSources.no_data')).toBeInTheDocument();
-    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(1);
     createButtons.forEach((button) => {
       expect(button).toBeEnabled();
@@ -242,8 +244,8 @@ describe('DataSources component', () => {
     expect(filterSection).toBeInTheDocument();
     fireEvent.click(filterButton);
     expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).not.toBeDisabled();
   });
 
   it('should render the filter section when showFilters is true', () => {
@@ -267,8 +269,8 @@ describe('DataSources component', () => {
     fireEvent.click(filterButton);
     const filterSection = screen.getByTestId('filters-container');
     expect(filterSection).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).not.toBeDisabled();
   });
 
   it('should not render the filter section when showFilters is false', () => {
@@ -336,8 +338,8 @@ describe('DataSources component', () => {
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_TITLE })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).not.toBeDisabled();
   });
 
   it('should render all data-testid elements', () => {
@@ -388,7 +390,7 @@ describe('DataSources component', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.dataSources.load_error')).toBeInTheDocument();
     });
-    const createButtons = screen.queryAllByRole('button', { name: DATASOURCES_CREATE_TITLE });
+    const createButtons = screen.queryAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(0);
   });
 

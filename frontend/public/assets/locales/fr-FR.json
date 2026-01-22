@@ -18,8 +18,9 @@
   },
   "domains": {
     "dataSources": {
-      "home": "Gestion des sources de données",
-      "create": "Créer",
+      "home": "Gérer les sources de données",
+      "create": "Créer une Source de Données",
+      "create_button": "Créer",
       "create_success": "Une nouvelle source de données a été ajoutée en tant qu'actif",
       "edit": "Modifier la source de données",
       "edit_success": "Source de données mise à jour avec succès",
@@ -79,8 +80,9 @@
       }
     },
     "municipalities": {
-      "home": "Gestion des Municipalités",
-      "create": "Créer",
+      "home": "Gérer les Municipalités",
+      "create": "Créer une Municipalité",
+      "create_button": "Créer",
       "create_success": "Une nouvelle Municipalité a été ajoutée",
       "edit": "Modifier la Municipalité",
       "edit_success": "Municipalité mise à jour avec succès",
@@ -128,8 +130,9 @@
       }
     },
     "dataLayers": {
-      "home": "Gestion des couches de données",
-      "create": "Créer",
+      "home": "Gérer les couches de données",
+      "create": "Créer une Couche de Données",
+      "create_button": "Créer",
       "create_success": "Une nouvelle couche de données a été ajoutée",
       "edit": "Modifier la couche de données",
       "edit_success": "Couche de données mise à jour avec succès",
@@ -184,8 +187,9 @@
       "saveToGenerateUrl": "L'URL pour déclencher les mises à jour en temps réel sera générée après l'enregistrement de l'enregistrement"
     },
     "maps": {
-      "home": "Liste des Cartes",
-      "create": "Créer",
+      "home": "Gérer les Cartes",
+      "create": "Créer une Carte",
+      "create_button": "Créer",
       "create_success": "Une nouvelle carte a été ajoutée",
       "edit": "Modifier la carte",
       "view": "Voir la carte",
@@ -353,12 +357,13 @@
     },
     "reports": {
       "home": "Rapports de la Carte",
-      "all_reports": "Rapports",
+      "all_reports": "Gérer les Rapports",
       "instances_of": "Instances de",
       "instance_history": "Historique des Instances",
       "no_instances": "Aucune instance trouvée pour ce rapport.",
       "click_run_report": "Les instances sont créées lors de l'exécution des rapports.",
-      "create": "Créer",
+      "create": "Créer un Rapport",
+      "create_button": "Créer",
       "create_success": "Un nouveau rapport a été ajouté",
       "edit": "Modifier le Rapport",
       "edit_success": "Rapport mis à jour avec succès",
@@ -459,7 +464,8 @@
     },
     "plots": {
       "home": "Graphiques Associés à {{dataLayerName}}",
-      "create": "Créer",
+      "create": "Créer un Graphique",
+      "create_button": "Créer",
       "create_success": "Un nouveau graphique a été ajouté",
       "edit": "Modifier le Graphique",
       "edit_success": "Graphique mis à jour avec succès",

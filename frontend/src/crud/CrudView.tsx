@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
@@ -147,7 +148,7 @@ function CrudView<TModel, TFormData>({
           <EmptyState
             title={t(`domains.${text.domain}.no_data`)}
             description={t(`domains.${text.domain}.click_new`)}
-            actionText={t(`domains.${text.domain}.create`)}
+            actionText={t(`domains.${text.domain}.create_button`)}
             onActionClick={handlers.onNew}
             minHeight="50vh"
           />

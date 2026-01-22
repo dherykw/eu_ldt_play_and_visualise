@@ -3,8 +3,10 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { CRUD_STATE as CS, CrudStateType, CrudAction, Identifiable } from './crudReducer';
+import type { ActionButtonProps } from '../components/Pages/PageHeader';
 
 export function needsReload(status: CrudStateType): boolean {
   return status === CS.DEL_ERROR;
@@ -224,4 +226,19 @@ export function getNotifications({
   }
 
   return notifications;
+}
+
+export function createPageActionButton(
+  label: string,
+  onClick: () => void,
+  disabled: boolean,
+): Omit<ActionButtonProps, 'startIcon'> & { startIcon?: ActionButtonProps['startIcon'] } {
+  return {
+    label,
+    onClick,
+    variant: 'contained',
+    color: 'primary',
+    disabled,
+    sx: { opacity: disabled ? 0.5 : 1 },
+  };
 }

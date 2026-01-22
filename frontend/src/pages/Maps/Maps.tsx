@@ -26,6 +26,7 @@ import {
   getMutOut,
   getNotifications,
   shouldReload,
+  createPageActionButton,
 } from '../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -383,19 +384,18 @@ const Maps = function MapsComponent(): ReactElement {
     const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
     if (isVisibleAndActive || isVisibleAndDisabled) {
       result.push({
-        label: t(`${domainKey}.create`),
-        onClick: handleNewMaps,
-        variant: 'contained',
-        color: 'primary',
-        disabled: isVisibleAndDisabled,
-        sx: { opacity: isVisibleAndDisabled ? 0.5 : 1 },
+        ...createPageActionButton(
+          t(`${domainKey}.create_button`),
+          handleNewMaps,
+          isVisibleAndDisabled,
+        ),
         startIcon: <AddIcon />,
       });
     }
     return result;
   }, [t, handleNewMaps, state.status]);
 
-  let pageTitle = t('sidebar.maps');
+  let pageTitle = t(`${domainKey}.home`);
   if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {
     pageTitle = t(`${domainKey}.create`);
   } else if ((state.status === CS.FORM_EDIT || state.status === CS.EDIT_ERROR) && !isReadOnly) {

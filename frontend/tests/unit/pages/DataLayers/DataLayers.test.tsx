@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -182,12 +183,12 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      const createButton = screen.getByRole('button', { name: 'domains.dataLayers.create' });
+      const createButton = screen.getByRole('button', { name: 'domains.dataLayers.create_button' });
       expect(createButton).toBeInTheDocument();
     });
 
     act(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create_button' }));
     });
 
     await waitFor(() => {
@@ -265,7 +266,7 @@ describe('DataLayers Component', () => {
     });
 
     await waitFor(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create' }));
+      fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create_button' }));
     });
 
     await waitFor(() => {
@@ -380,7 +381,7 @@ describe('DataLayers Component', () => {
 
     await act(async () => {
       const createButtons = screen.getAllByRole('button', {
-        name: 'domains.dataLayers.create',
+        name: 'domains.dataLayers.create_button',
       });
       fireEvent.click(createButtons[0]);
     });

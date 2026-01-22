@@ -500,7 +500,7 @@ describe('Reports component', () => {
 
     renderWithContext(<Reports />);
 
-    expect(screen.queryByRole('button', { name: 'domains.reports.create' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'domains.reports.create_button' })).toBeNull();
   });
 
   it('should handle map loading error', async () => {
@@ -595,7 +595,7 @@ describe('Reports component', () => {
       expect(container).toBeInTheDocument();
     });
 
-    const createButtons = screen.queryAllByText('domains.reports.create');
+    const createButtons = screen.queryAllByText('domains.reports.create_button');
     expect(createButtons.length).toBe(0);
   });
 

@@ -175,8 +175,8 @@ export async function refreshToken(
     let refreshTokenReceived = request.cookies.refresh_token;
     const authHeader = request.headers?.authorization;
     if (authHeader) {
-      const refreshTokenMatch = authHeader.match(/refresh_token=([^;]+)/);
-      if (refreshTokenMatch && refreshTokenMatch[1]) {
+      const refreshTokenMatch = /refresh_token=([^;]+)/.exec(authHeader);
+      if (refreshTokenMatch?.[1]) {
         refreshTokenReceived = refreshTokenMatch[1];
       }
     }
@@ -215,8 +215,8 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
   let idToken = request.cookies.id_token;
   const authHeader = request.headers?.authorization;
   if (authHeader) {
-    const idTokenMatch = authHeader.match(/id_token=([^;]+)/);
-    if (idTokenMatch && idTokenMatch[1]) {
+    const idTokenMatch = /id_token=([^;]+)/.exec(authHeader);
+    if (idTokenMatch?.[1]) {
       idToken = idTokenMatch[1];
     }
   }

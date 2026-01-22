@@ -24,6 +24,7 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     Maps: ['Reports'],
     Map: ['Reports', 'Municipalities', 'Plots', 'DataLayers'],
     Municipality: ['Maps'],
+    Plot: ['DataLayer', 'Maps'],
   };
 
   const processItem = (key: string, value: unknown, index?: number): TableRow | null => {
@@ -43,15 +44,22 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
 
     const allowedForThisKey = allowedChildren[key] || [];
     Object.entries(item).forEach(([nestedKey, nestedValue]) => {
-      if (allowedForThisKey.includes(nestedKey) && Array.isArray(nestedValue)) {
-        nestedValue.forEach((nestedItem, index) => {
-          if (typeof nestedItem === 'object' && nestedItem !== null) {
-            const child = processItem(nestedKey, nestedItem, index);
-            if (child) {
-              children.push(child);
+      if (allowedForThisKey.includes(nestedKey)) {
+        if (Array.isArray(nestedValue)) {
+          nestedValue.forEach((nestedItem, index) => {
+            if (typeof nestedItem === 'object' && nestedItem !== null) {
+              const child = processItem(nestedKey, nestedItem, index);
+              if (child) {
+                children.push(child);
+              }
             }
+          });
+        } else if (typeof nestedValue === 'object' && nestedValue !== null) {
+          const child = processItem(nestedKey, nestedValue, 0);
+          if (child) {
+            children.push(child);
           }
-        });
+        }
       }
     });
 

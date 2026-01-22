@@ -40,8 +40,9 @@ import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
-import DataList from './PlotsList';
+import { IPlotDependencies } from '../../types/dependencies.types';
 import { PlotsFormAdapter } from './PlotsForm';
+import DataList from './PlotsList';
 
 type PLState = CrudState<PLModel, PLFormData>;
 type PLAction = CrudAction<PLModel, PLFormData>;
@@ -305,11 +306,23 @@ const Plots = function PlotsComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemovePlots = useCallback(
-    (record: PLModel): void => {
-      const action: PLAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: PLModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IPlotDependencies | null;
+      }>(`dataLayers/${dataLayerId}/plots/${record.id}/check-dependencies`, 'GET');
+
+      const action: PLAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dataLayerId, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -390,6 +403,7 @@ const Plots = function PlotsComponent(): ReactElement {
     currentRecord: plotState.current as PLModel | null,
     currentFilters: plotCurrentFilters,
     isMutating: plotState.isMutating,
+    dependencies: plotState.dependencies,
     activeView: plotState.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -426,6 +440,7 @@ const Plots = function PlotsComponent(): ReactElement {
         currentRecord={plotViewProps.currentRecord}
         currentFilters={plotViewProps.currentFilters}
         isMutating={plotViewProps.isMutating}
+        dependencies={plotViewProps.dependencies}
         activeView={plotViewProps.activeView}
         handlers={plotViewProps.handlers}
         text={plotViewProps.text}

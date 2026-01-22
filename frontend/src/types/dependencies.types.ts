@@ -31,6 +31,7 @@ export type DependencyResponse =
   | IDataLayer
   | IMapDependency
   | IPlotDependency
+  | IPlotDependencies
   | IReportDependency
   | IMunicipalityDependency;
 
@@ -73,6 +74,32 @@ export interface IPlot {
   actions: string;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface IPlotDependencies {
+  Plot: IProcessedPlot;
+}
+
+export interface IProcessedPlot extends IPlot {
+  DataLayer?: IDataLayerInPlot;
+  Maps?: IMapInPlot[];
+}
+
+export interface IDataLayerInPlot {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
+  actions: string;
+}
+
+export interface IMapInPlot extends IMap {
+  Reports?: IReportInMap[];
+}
+
+export interface IReportInMap extends IReport {
+  layers?: string[];
+  plots?: string[];
 }
 
 export interface IMunicipality {

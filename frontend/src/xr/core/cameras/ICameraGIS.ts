@@ -1,5 +1,3 @@
-
-
 import { UniversalCamera } from '@babylonjs/core';
 
 export interface ICameraGIS {

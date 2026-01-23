@@ -1,5 +1,3 @@
-
-
 import { Scene, Vector3, KeyboardEventTypes, UniversalCamera } from '@babylonjs/core';
 import { ICameraGIS } from './ICameraGIS';
 

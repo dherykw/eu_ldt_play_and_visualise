@@ -1,4 +1,3 @@
-
 import { Color3, StandardMaterial, Texture, Scene } from '@babylonjs/core';
 
 /*eslint-disable*/

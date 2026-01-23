@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 
-
 export const useSceneLoading = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Cargando escena...');

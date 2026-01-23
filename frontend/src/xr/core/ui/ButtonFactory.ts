@@ -27,28 +27,23 @@ export class ButtonFactory {
   static createButton(scene: Scene, config: ButtonConfig): ButtonResult {
     const theme = config.theme ?? XRUITheme;
 
-    
     const mesh = MeshBuilder.CreatePlane(config.id, { size: theme.sizes.button }, scene);
     mesh.position.set(config.position.x, config.position.y, config.position.z);
     mesh.isPickable = true;
 
-    
     const material = new StandardMaterial(`${config.id}Mat`, scene);
     material.diffuseColor = theme.colors.button.normal.diffuse.clone();
     material.emissiveColor = theme.colors.button.normal.emissive.clone();
     mesh.material = material;
 
-    
     const updateColors = (state: 'normal' | 'hover' | 'active') => {
       const colorState = theme.colors.button[state];
       material.diffuseColor = colorState.diffuse.clone();
       material.emissiveColor = colorState.emissive.clone();
     };
 
-    
     mesh.actionManager = new ActionManager(scene);
 
-    
     mesh.actionManager.registerAction(
       new ExecuteCodeAction(ActionManager.OnPointerOverTrigger, () => {
         updateColors('hover');
@@ -56,7 +51,6 @@ export class ButtonFactory {
       }),
     );
 
-    
     mesh.actionManager.registerAction(
       new ExecuteCodeAction(ActionManager.OnPointerOutTrigger, () => {
         updateColors('normal');
@@ -64,7 +58,6 @@ export class ButtonFactory {
       }),
     );
 
-    
     mesh.actionManager.registerAction(
       new ExecuteCodeAction(ActionManager.OnPickTrigger, () => {
         updateColors('active');

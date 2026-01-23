@@ -1,0 +1,206 @@
+import {
+  Scene,
+  HemisphericLight,
+  Vector3,
+  StandardMaterial,
+  DirectionalLight,
+  CubeTexture,
+  Texture,
+  MeshBuilder,
+  Color4,
+  Color3,
+  Mesh,
+  Material,
+} from '@babylonjs/core';
+import { GISFloor } from './floor/GISFloor';
+
+/*eslint-disable*/
+
+export default class SceneBuilder {
+  public static floor: GISFloor;
+
+  public static shadowGen: null | undefined = null;
+
+  private static hemiLight: HemisphericLight | null = null;
+  private static dirLight: DirectionalLight | null = null;
+  private static skyboxMesh: Mesh | null = null;
+  private static baseClearColor: Color4 | null = null;
+  private static baseFogMode: number | null = null;
+  private static baseFogDensity: number | null = null;
+  private static baseFogColor: Color3 | null = null;
+  private static baseHemiIntensity: number | null = null;
+  private static baseDirIntensity: number | null = null;
+  private static skyboxTextureReady = false;
+  private static skyboxReadyCallbacks: Array<() => void> = [];
+
+  public static buildBaseEnvironment(scene: Scene): void {
+    SceneBuilder.setupLighting(scene);
+    SceneBuilder.createSkybox(scene);
+    SceneBuilder.applyFog(scene);
+
+    SceneBuilder.floor = new GISFloor(scene);
+  }
+
+  public static onSkyboxReady(callback: () => void): void {
+    if (SceneBuilder.skyboxTextureReady) {
+      callback();
+      return;
+    }
+    SceneBuilder.skyboxReadyCallbacks.push(callback);
+  }
+
+  public static isSkyboxTextureReady(): boolean {
+    return SceneBuilder.skyboxTextureReady;
+  }
+
+  private static notifySkyboxReady(): void {
+    if (SceneBuilder.skyboxTextureReady) return;
+    SceneBuilder.skyboxTextureReady = true;
+    const callbacks = SceneBuilder.skyboxReadyCallbacks.splice(0);
+    callbacks.forEach((cb) => {
+      try {
+        cb();
+      } catch (_) {}
+    });
+  }
+
+  public static applyRenderMode(scene: Scene, mode: 'vr' | 'ar'): void {
+    if (mode === 'ar') {
+      if (SceneBuilder.skyboxMesh) {
+        SceneBuilder.skyboxMesh.setEnabled(false);
+      }
+
+      scene.fogEnabled = false;
+      scene.clearColor = new Color4(0, 0, 0, 0);
+
+      if (SceneBuilder.hemiLight) {
+        SceneBuilder.hemiLight.setEnabled(true);
+        SceneBuilder.hemiLight.intensity = 0.9;
+      }
+      if (SceneBuilder.dirLight) {
+        SceneBuilder.dirLight.setEnabled(false);
+      }
+
+      return;
+    }
+
+    if (SceneBuilder.skyboxMesh) {
+      SceneBuilder.skyboxMesh.setEnabled(true);
+    }
+
+    if (SceneBuilder.baseClearColor) {
+      scene.clearColor = SceneBuilder.baseClearColor.clone();
+    }
+    if (SceneBuilder.baseFogMode !== null) {
+      scene.fogMode = SceneBuilder.baseFogMode;
+    }
+    if (SceneBuilder.baseFogDensity !== null) {
+      scene.fogDensity = SceneBuilder.baseFogDensity;
+    }
+    if (SceneBuilder.baseFogColor) {
+      scene.fogColor = SceneBuilder.baseFogColor.clone();
+      scene.fogEnabled = true;
+    }
+
+    if (SceneBuilder.hemiLight) {
+      SceneBuilder.hemiLight.setEnabled(true);
+      if (SceneBuilder.baseHemiIntensity !== null) {
+        SceneBuilder.hemiLight.intensity = SceneBuilder.baseHemiIntensity;
+      }
+    }
+    if (SceneBuilder.dirLight) {
+      SceneBuilder.dirLight.setEnabled(true);
+      if (SceneBuilder.baseDirIntensity !== null) {
+        SceneBuilder.dirLight.intensity = SceneBuilder.baseDirIntensity;
+      }
+    }
+  }
+
+  private static setupLighting(scene: Scene): void {
+    const hemi = new HemisphericLight('hemi', new Vector3(0, 1, 0), scene);
+    hemi.intensity = 0.7;
+
+    SceneBuilder.hemiLight = hemi;
+    SceneBuilder.baseHemiIntensity = hemi.intensity;
+
+    const dir = new DirectionalLight('dir', new Vector3(-0.3, -1, -0.3), scene);
+    dir.position = new Vector3(50, 120, 50);
+    dir.intensity = 0.35;
+
+    SceneBuilder.dirLight = dir;
+    SceneBuilder.baseDirIntensity = dir.intensity;
+  }
+
+  private static createSkybox(scene: Scene): void {
+    const cubeTexture = new CubeTexture('/XR/textures/skybox/skybox', scene, {
+      extensions: ['_px.jpg', '_py.jpg', '_pz.jpg', '_nx.jpg', '_ny.jpg', '_nz.jpg'],
+    });
+
+    cubeTexture.coordinatesMode = Texture.SKYBOX_MODE;
+
+    if (cubeTexture.onLoadObservable) {
+      cubeTexture.onLoadObservable.add(() => {
+        SceneBuilder.notifySkyboxReady();
+      });
+    }
+
+    const errorObservable = (cubeTexture as any).onErrorObservable;
+    if (errorObservable?.add) {
+      errorObservable.add(() => {
+        SceneBuilder.notifySkyboxReady();
+      });
+    }
+
+    if (cubeTexture.isReady && cubeTexture.isReady()) {
+      SceneBuilder.notifySkyboxReady();
+    }
+    // Allow rendering even if the skybox texture is still loading
+    try {
+      (cubeTexture as any).isBlocking = false;
+    } catch (_) {}
+
+    const sky = MeshBuilder.CreateBox('skyBox', { size: 10000 }, scene);
+
+    const skyMaterial = new StandardMaterial('skyMaterial', scene);
+    skyMaterial.backFaceCulling = false;
+    skyMaterial.disableLighting = true;
+    skyMaterial.fogEnabled = false;
+    skyMaterial.reflectionTexture = cubeTexture;
+
+    sky.material = skyMaterial;
+    sky.infiniteDistance = true;
+    sky.receiveShadows = false;
+    sky.isPickable = false;
+
+    // Ensure shader compiles with texture bound
+    try {
+      void skyMaterial.forceCompilationAsync(sky);
+    } catch (_) {}
+
+    // Force material rebind to avoid stale cached effect
+    try {
+      scene.resetCachedMaterial();
+      scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);
+      scene.getEngine().wipeCaches(true);
+    } catch (_) {}
+
+    SceneBuilder.skyboxMesh = sky;
+  }
+
+  private static applyFog(scene: Scene): void {
+    if (!SceneBuilder.baseClearColor) {
+      SceneBuilder.baseClearColor = scene.clearColor?.clone?.() ?? new Color4(0, 0, 0, 1);
+    }
+
+    scene.fogMode = Scene.FOGMODE_EXP2;
+    scene.fogDensity = 0.00025;
+    const sky = new Color3(0.78, 0.86, 0.92);
+    scene.fogColor = sky.clone();
+    scene.fogEnabled = true;
+    scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
+
+    SceneBuilder.baseFogMode = scene.fogMode;
+    SceneBuilder.baseFogDensity = scene.fogDensity;
+    SceneBuilder.baseFogColor = sky.clone();
+  }
+}

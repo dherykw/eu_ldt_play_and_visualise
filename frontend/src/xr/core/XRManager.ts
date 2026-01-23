@@ -1,0 +1,2824 @@
+/* eslint-disable */
+
+import {
+  Scene,
+  Vector3,
+  Color3,
+  Mesh,
+  MeshBuilder,
+  DynamicTexture,
+  VertexData,
+  VertexBuffer,
+  StandardMaterial,
+  HemisphericLight,
+  Quaternion,
+  TransformNode,
+  Observer,
+} from '@babylonjs/core';
+import type { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
+import { WebXRFeatureName } from '@babylonjs/core/XR/webXRFeaturesManager';
+import SceneBuilder from './SceneBuilder';
+import CameraManager from './cameras/CameraManager';
+import type { CameraMode } from './cameras/CameraManager';
+import InteractionManager from './interaction/InteractionManager';
+import { getTerrainHeightmap, type HeightmapResult } from './terrain/TerrainHeightmapProvider';
+import { SemanticClassifier } from './terrain/SemanticClassifier';
+import { SimpleWaterLayer } from './terrain/SimpleWaterLayer';
+import { createTerrainMapOverlay } from './terrain/GroundWithMapTiles';
+import CullingManager from './performance/CullingManager';
+import VoiceRecognitionManager from './interaction/VoiceRecognitionManager';
+import XRUIPanel from './ui/XRUIPanel';
+
+type GeoJSONPosition = [number, number];
+type GeoJSONPoint = GeoJSONPosition;
+type GeoJSONMultiPoint = GeoJSONPosition[];
+type GeoJSONPolygon = GeoJSONPosition[][];
+type GeoJSONMultiPolygon = GeoJSONPolygon[];
+
+type BBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+interface FeatureGeometry {
+  type?: 'Polygon' | 'MultiPolygon' | 'Point' | 'MultiPoint';
+  coordinates?: GeoJSONPolygon | GeoJSONMultiPolygon | GeoJSONPoint | GeoJSONMultiPoint;
+}
+
+interface FeatureProperties {
+  initial_uv?: string;
+  name?: string;
+  vr_radius?: number;
+  vr_color?: string;
+  vr_text?: string;
+  vr_text_size?: number;
+}
+
+interface GeoJSONFeature {
+  geometry?: FeatureGeometry;
+  properties?: FeatureProperties;
+}
+
+interface GeoJSONFile {
+  features?: GeoJSONFeature[];
+  data?: { features?: GeoJSONFeature[] };
+}
+
+type ExtrudeResult = { mesh: Mesh; center: Vector3; bbox: BBox } | null;
+
+type LonLatBounds = { minLon: number; minLat: number; maxLon: number; maxLat: number };
+type XRSessionMode = 'immersive-vr' | 'immersive-ar';
+type XRMode = 'vr' | 'ar' | 'none';
+
+export default class XRManager {
+  private readonly scene: Scene;
+  private readonly cameraManager: CameraManager;
+  private readonly interactionManager: InteractionManager;
+
+  private static readonly ENABLE_TERRAIN = true;
+  private static readonly TERRAIN_HEIGHT_SCALE = 1;
+  private static readonly MAX_RENDER_DISTANCE = 10000000;
+  private static readonly TEXT_ELEVATION_BOOST = 1000;
+  private static readonly TEXT_SIZE_SCALE = 750;
+  private static readonly MAX_TEXT_MATERIALS = 200;
+
+  // Default to tiles: FirstPersonView wants map-backed ground, and terrain is optional.
+  private floorMode: 'basic' | 'bbox' | 'tiles' = 'tiles';
+  private bbox: BBox | null = null;
+  private geoBounds: LonLatBounds | null = null;
+
+  private readonly obstacleMeshes: Mesh[] = [];
+  private heightmapResult: HeightmapResult | null = null;
+  private waterLayer: SimpleWaterLayer | null = null;
+  private terrainMapOverlay: Mesh | null = null;
+  private terrainMapOverlayRequestId = 0;
+
+  private xrHelper: WebXRDefaultExperience | null = null;
+  private xrMode: XRMode = 'none';
+
+  private centroid: Vector3 | null = null;
+  private worldOffset: Vector3 | null = null;
+  private originLon0: number | null = null;
+  private originLat0: number | null = null;
+  private terrainMesh: Mesh | null = null;
+  private contentRoot: TransformNode;
+
+  private readonly materialCache: Map<string, StandardMaterial> = new Map();
+  private readonly meshByFeatureKey: Map<string, Mesh> = new Map();
+  private readonly textMaterialCache: Map<string, StandardMaterial> = new Map();
+  private cullingManager: CullingManager;
+  private voiceRecognitionManager: VoiceRecognitionManager;
+  private xrUIPanel: XRUIPanel | null = null;
+  private lastTeleportTarget: Vector3 | null = null;
+  private infoOverlayActive = false;
+  private activeBadgeHand: 'left' | 'right' = 'right';
+  private arDomOverlayElement: HTMLElement | null = null;
+  private xrLoadingPlane: Mesh | null = null;
+  private xrLoadingMaterial: StandardMaterial | null = null;
+
+  private hasBuiltOnce = false;
+  private terrainOffsetRaw: number | null = null;
+
+  // Callback to notify when scene resources are fully loaded (tiles, buildings, skybox, etc.)
+  private onSceneReadyCallback: (() => void) | null = null;
+  private pendingTileLoad = 0; // Count of pending async tile operations
+  private pendingSceneAssets = 0;
+  private skyboxReadyHandled = false;
+
+  // AR (minimal / legacy-style)
+  private arPlacementDone = false;
+
+  // Content transform in AR
+  private arContentOffset: Vector3 = Vector3.Zero();
+  private arCurrentScale: number | null = null;
+  private arInitialScale = 0.15;
+  private arPlacementYOffset = -0.8;
+
+  // Pan limits (meters in content local space)
+  private arPanLimitX = 10;
+  private arPanLimitZ = 10;
+
+  // Zoom clamps (scale-based)
+  private arMinScale = 0.001;
+  private arMaxScale = 1;
+
+  // Tap detection threshold for AR raycast selection
+  private arTapThreshold = 10; // pixels
+
+  // AR overlay controls (pan crosshair + zoom slider)
+  private arControlOverlayEl: HTMLDivElement | null = null;
+  private arControlCanvas: HTMLCanvasElement | null = null;
+  private arControlCtx: CanvasRenderingContext2D | null = null;
+  private arControlSlider: HTMLInputElement | null = null;
+  private arPanPointerId: number | null = null;
+  private arPanVector: { x: number; y: number } | null = null;
+  private arPanRafId: number | null = null;
+  private arPanLastTs: number | null = null;
+  private arPanMaxRadius = 34;
+  private arSliderBaseY: number | null = null;
+  private arSliderYOffsetMin = -15;
+  private arSliderYOffsetMax = 0;
+  private arPhysicalMovementMultiplier = 50;
+  private arPhysicalMovementMinMeters = 0.01;
+  private arPhysicalMovementObserver: Observer<Scene> | null = null;
+  private arLastXRCameraPos: Vector3 | null = null;
+
+  constructor(scene: Scene) {
+    this.scene = scene;
+
+    this.contentRoot = new TransformNode('xr-content-root', scene);
+    this.contentRoot.rotationQuaternion = Quaternion.Identity();
+
+    this.cameraManager = new CameraManager(scene);
+    this.cameraManager.current.attach();
+
+    SceneBuilder.buildBaseEnvironment(scene);
+    this.ensureSceneFog();
+
+    if (!SceneBuilder.isSkyboxTextureReady()) {
+      this.pendingSceneAssets += 1;
+      SceneBuilder.onSkyboxReady(() => {
+        if (this.skyboxReadyHandled) return;
+        this.skyboxReadyHandled = true;
+        this.pendingSceneAssets = Math.max(0, this.pendingSceneAssets - 1);
+        this.checkAndNotifySceneReady();
+      });
+    } else {
+      this.skyboxReadyHandled = true;
+    }
+
+    this.interactionManager = new InteractionManager(scene);
+    this.cullingManager = new CullingManager(XRManager.MAX_RENDER_DISTANCE);
+    this.voiceRecognitionManager = new VoiceRecognitionManager();
+    this.xrUIPanel = new XRUIPanel(scene);
+    if (this.xrUIPanel) {
+      this.xrUIPanel.onClose = () => {
+        this.interactionManager.clearSelection();
+      };
+    }
+  }
+
+  public getScene(): Scene {
+    return this.scene;
+  }
+
+  /**
+   * Non-XR helper used by FirstPersonView click handler.
+   * Picks a registered interactive mesh from canvas coordinates.
+   */
+  public pickInteractiveMeshFromScreenPoint(
+    x: number,
+    y: number,
+    options?: { useViewport?: boolean },
+  ): Mesh | null {
+    return this.interactionManager.raycastFromScreenPoint(x, y, options);
+  }
+
+  /**
+   * Invoke selection handler if configured, and apply highlight for non-XR.
+   */
+  public selectMesh(mesh: Mesh): void {
+    // Apply the same highlight + label effect as XR
+    this.interactionManager.selectAndHighlightMesh(mesh);
+
+    // Invoke optional callback if configured
+    if (this.interactionManager.onSelect) {
+      this.interactionManager.onSelect(mesh);
+    }
+  }
+
+  public selectMeshNoHighlight(mesh: Mesh): void {
+    // Clear any previous selection and only fire callbacks (no highlight/label)
+    this.interactionManager.clearSelection();
+
+    if (this.interactionManager.onSelect) {
+      this.interactionManager.onSelect(mesh);
+    }
+  }
+
+  public setVRMeshSelectionCallback(
+    callback: (properties: GeoJSON.GeoJsonProperties | null) => void,
+  ): void {
+    // Also set as the interaction manager's callback for XR trigger selection
+    this.interactionManager.onSelect = (mesh: Mesh) => {
+      const metadata = mesh.metadata as any;
+      const featureProperties = metadata?.featureProperties;
+      callback(featureProperties ?? null);
+    };
+  }
+
+  /**
+   * Set the DOM overlay root element for AR sessions.
+   */
+  public setARDomOverlayElement(element: HTMLElement | null): void {
+    this.arDomOverlayElement = element;
+  }
+
+  /**
+   * Register a callback to be invoked when all scene resources are fully loaded.
+   * This includes: buildings, tiles, skybox, terrain, and any async overlays.
+   */
+  public setOnSceneReady(callback: (() => void) | null): void {
+    this.onSceneReadyCallback = callback;
+  }
+
+  /**
+   * Internal helper to check if all pending resources are ready and invoke callback.
+   */
+  private checkAndNotifySceneReady(): void {
+    // Only notify when there are no pending async tile loads
+    if (this.pendingTileLoad === 0 && this.pendingSceneAssets === 0 && this.onSceneReadyCallback) {
+      this.onSceneReadyCallback();
+    }
+  }
+
+  public dispose(): void {
+    this.teardownARSession();
+    this.disposeXRLoadingOverlay();
+
+    this.obstacleMeshes.forEach((m) => {
+      if (!m.isDisposed()) {
+        m.dispose();
+      }
+    });
+    this.obstacleMeshes.length = 0;
+
+    this.meshByFeatureKey.clear();
+
+    this.materialCache.forEach((mat) => {
+      mat.dispose();
+    });
+    this.materialCache.clear();
+
+    if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
+      this.terrainMapOverlay.dispose();
+    }
+    this.terrainMapOverlay = null;
+    this.terrainMapOverlayRequestId += 1;
+
+    if (this.terrainMesh && !this.terrainMesh.isDisposed()) {
+      this.terrainMesh.dispose();
+    }
+    this.terrainMesh = null;
+    this.heightmapResult = null;
+    this.geoBounds = null;
+
+    if (!this.contentRoot.isDisposed()) {
+      this.contentRoot.dispose();
+    }
+  }
+
+  public onXRReady(xr: WebXRDefaultExperience | null, sessionMode: XRSessionMode | null): void {
+    this.xrHelper = xr;
+    this.xrMode =
+      sessionMode === 'immersive-ar' ? 'ar' : sessionMode === 'immersive-vr' ? 'vr' : 'none';
+
+    if (this.xrHelper && this.xrMode === 'vr') {
+      this.interactionManager.attachXR(this.xrHelper);
+
+      if (this.xrHelper.teleportation) {
+        this.xrHelper.teleportation.onTargetMeshPositionUpdatedObservable.add((pickInfo) => {
+          if (pickInfo?.pickedPoint) {
+            this.lastTeleportTarget = pickInfo.pickedPoint.clone();
+          }
+        });
+      }
+    }
+
+    if (this.xrHelper && this.xrMode === 'ar') {
+      this.setupARSession();
+    } else {
+      this.teardownARSession();
+    }
+
+    this.applyRenderMode();
+
+    if (
+      this.heightmapResult &&
+      this.terrainMesh &&
+      this.xrHelper?.teleportation &&
+      this.xrMode === 'vr'
+    ) {
+      try {
+        this.xrHelper.teleportation.addFloorMesh(this.terrainMesh);
+      } catch (_) {}
+      if ((SceneBuilder as any).floor?.mesh) {
+        try {
+          (SceneBuilder as any).floor.mesh.isVisible = false;
+          (SceneBuilder as any).floor.mesh.setEnabled(false);
+        } catch (_) {}
+      }
+    }
+
+    this.setFloorMode(this.floorMode);
+  }
+
+  public updateCulling(): void {
+    this.cullingManager.update(this.cameraManager.current.camera);
+  }
+
+  public updateCamera(delta: number): void {
+    if (this.xrHelper?.baseExperience?.sessionManager?.session) {
+      return;
+    }
+    this.cameraManager.current.update(delta);
+    // Enforce limits every frame (non-XR and XR alike)
+    this.clampCameraToSceneLimits(0.5);
+  }
+
+  private convertWorldToLonLat(
+    x: number,
+    z: number,
+    lon0: number,
+    lat0: number,
+  ): { lon: number; lat: number } {
+    const radius = 6378137;
+    const radFactor = Math.PI / 180;
+
+    if (this.floorMode === 'tiles') {
+      const lon = lon0 + x / radius / radFactor;
+      const y0 = Math.log(Math.tan(Math.PI / 4 + (lat0 * radFactor) / 2));
+      const y1 = y0 + z / radius;
+      const lat = (2 * Math.atan(Math.exp(y1)) - Math.PI / 2) / radFactor;
+      return { lon, lat };
+    }
+
+    const cosLat0 = Math.cos(lat0 * radFactor);
+    const lon = lon0 + x / (radius * cosLat0) / radFactor;
+    const lat = lat0 + z / radius / radFactor;
+    return { lon, lat };
+  }
+
+  public clampCameraToSceneLimits(marginY: number = 0.5): void {
+    if (this.xrMode === 'ar') return;
+
+    const cam = this.cameraManager.current.camera;
+    if (!cam) return;
+
+    // --- Clamp height (Y) to terrain or floor ---
+    let minY: number | null = null;
+    if (this.heightmapResult && this.originLon0 !== null && this.originLat0 !== null) {
+      const offX = this.worldOffset?.x ?? 0;
+      const offZ = this.worldOffset?.z ?? 0;
+      const localX = cam.position.x - offX;
+      const localZ = cam.position.z - offZ;
+      const { lon, lat } = this.convertWorldToLonLat(
+        localX,
+        localZ,
+        this.originLon0,
+        this.originLat0,
+      );
+      const terrainY = this.sampleTerrainScaled(lon, lat);
+      const baseOffsetY = this.terrainMesh?.position.y ?? 0;
+      minY = terrainY + baseOffsetY + marginY;
+    } else {
+      const floorY = (SceneBuilder as any)?.floor?.mesh?.position?.y ?? 0;
+      minY = floorY + marginY;
+    }
+
+    if (minY !== null && cam.position.y < minY) {
+      cam.position.y = minY;
+    }
+
+    // --- Clamp X/Z to dataset/world bounds ---
+    let bounds: BBox | null = null;
+    if (this.bbox) {
+      bounds = this.bbox;
+    } else if (this.geoBounds && this.originLon0 !== null && this.originLat0 !== null) {
+      bounds = XRManager.computeWorldXZBoundsFromGeoBounds(
+        this.geoBounds,
+        this.originLon0,
+        this.originLat0,
+        this.worldOffset,
+        this.floorMode,
+      );
+    }
+
+    if (bounds) {
+      cam.position.x = Math.min(Math.max(cam.position.x, bounds.minX), bounds.maxX);
+      cam.position.z = Math.min(Math.max(cam.position.z, bounds.minZ), bounds.maxZ);
+    }
+  }
+
+  public rotateYaw(deltaRadians: number): void {
+    if (this.xrMode !== 'vr') return;
+
+    // If in XR, rotate the WebXR camera (uses quaternion)
+    const xrCam = this.xrHelper?.baseExperience?.camera as any;
+    if (xrCam?.rotationQuaternion) {
+      const yaw = Quaternion.FromEulerAngles(0, deltaRadians, 0);
+      xrCam.rotationQuaternion = yaw.multiply(xrCam.rotationQuaternion);
+      return;
+    }
+
+    // Fallback to non-XR camera
+    const cam = this.cameraManager.current.camera;
+    if (cam?.rotation) {
+      cam.rotation.y += deltaRadians;
+    }
+  }
+
+  public startVoiceRecognition(): void {
+    if (!this.voiceRecognitionManager.isSupported()) {
+      return;
+    }
+    this.voiceRecognitionManager.start();
+  }
+
+  public stopVoiceRecognition(): void {
+    this.voiceRecognitionManager.stop();
+  }
+
+  public isVoiceRecognitionSupported(): boolean {
+    return this.voiceRecognitionManager.isSupported();
+  }
+
+  public isVoiceListening(): boolean {
+    return this.voiceRecognitionManager.getIsListening();
+  }
+
+  public setVoiceCommandCallback(
+    callback: (command: string, confidence: number, transcript: string) => void,
+  ): void {
+    this.voiceRecognitionManager.onCommandDetected = callback;
+  }
+
+  public setXRLoadingVisible(visible: boolean): void {
+    if (!visible) {
+      if (this.xrLoadingPlane) {
+        this.xrLoadingPlane.setEnabled(false);
+      }
+      return;
+    }
+
+    if (!this.xrHelper?.baseExperience?.sessionManager?.session) {
+      return;
+    }
+
+    const xrCam =
+      this.xrHelper?.input?.xrCamera ?? this.xrHelper?.baseExperience?.camera ?? this.scene.activeCamera;
+    if (!xrCam) return;
+
+    this.ensureXRLoadingOverlay();
+
+    if (this.xrLoadingPlane) {
+      this.xrLoadingPlane.parent = xrCam as any;
+      this.xrLoadingPlane.position.set(0, 0, 1.2);
+      this.xrLoadingPlane.setEnabled(true);
+    }
+  }
+
+  public handleXRSessionEnded(): void {
+    // eslint-disable-next-line no-console
+    console.log('[XR] handleXRSessionEnded: start', {
+      xrMode: this.xrMode,
+      hasXR: !!this.xrHelper,
+      hasSession: !!this.xrHelper?.baseExperience?.sessionManager?.session,
+      activeCameraName: this.scene.activeCamera?.name,
+    });
+
+    if (this.xrMode === 'ar') {
+      // eslint-disable-next-line no-console
+      console.log('[XR] handleXRSessionEnded: teardown AR session');
+      this.teardownARSession();
+    }
+
+    if (this.xrMode === 'vr') {
+      // eslint-disable-next-line no-console
+      console.log('[XR] handleXRSessionEnded: stop voice recognition');
+      this.stopVoiceRecognition();
+    }
+
+    const cam = this.cameraManager.current.camera as any;
+    if (cam) {
+      this.scene.activeCamera = cam;
+      this.cameraManager.current.attach();
+      // eslint-disable-next-line no-console
+      console.log('[XR] handleXRSessionEnded: restored camera', {
+        cameraName: cam?.name,
+        activeCameraName: this.scene.activeCamera?.name,
+      });
+    } else {
+      // eslint-disable-next-line no-console
+      console.warn('[XR] handleXRSessionEnded: no camera to restore');
+    }
+
+    // eslint-disable-next-line no-console
+    console.log('[XR] handleXRSessionEnded: done');
+  }
+
+  public setVoiceStatus(): void {
+    // Badge is now visual only; kept for compatibility
+  }
+
+  public updateUIPanel(): void {
+    if (this.xrMode !== 'vr') return;
+    if (!this.xrUIPanel) return;
+
+    const xrCam = this.xrHelper?.baseExperience?.camera as any;
+    const cam = xrCam ?? this.scene.activeCamera;
+    if (!cam?.position || !cam.getDirection) return;
+
+    const forward = cam.getDirection(Vector3.Forward());
+
+    // Update panel position (floats in front of camera)
+    this.xrUIPanel.updateFromCamera(cam.position, forward);
+
+    // Update badge position (anchored to wrist)
+    const wristPos = this.getWristPosition();
+    if (wristPos) {
+      this.xrUIPanel.setBadgeAnchorPosition(wristPos);
+    }
+  }
+
+  public toggleBadgeHand(): 'left' | 'right' {
+    this.activeBadgeHand = this.activeBadgeHand === 'right' ? 'left' : 'right';
+    return this.activeBadgeHand;
+  }
+
+  private getWristPosition(): Vector3 | null {
+    if (!this.xrHelper?.input?.controllers) {
+      return null;
+    }
+
+    const controllers = this.xrHelper.input.controllers;
+    if (controllers.length === 0) {
+      return null;
+    }
+
+    // Find the controller for the active hand
+    for (let i = 0; i < controllers.length; i += 1) {
+      const controller = controllers[i];
+      if (!controller) continue;
+
+      // Check if this controller matches the active hand
+      const controllerHand = (controller as any).inputSource?.hand;
+      const isMatchingHand =
+        this.activeBadgeHand === 'right' ? controllerHand === 'right' : controllerHand === 'left';
+
+      // If no hand info, use controller index (0=left, 1=right is common, but varies)
+      const hasNoHandInfo = !controllerHand;
+      const isMatchingByIndex =
+        (this.activeBadgeHand === 'left' && i === 0) ||
+        (this.activeBadgeHand === 'right' && i === controllers.length - 1);
+
+      if (!isMatchingHand && !hasNoHandInfo && !isMatchingByIndex) {
+        continue;
+      }
+
+      // Try grip position first (works for both hands and controllers)
+      const grip = (controller as any).grip;
+      if (grip?.position) {
+        // Offset badge to sit on the wrist, slightly back toward the user
+        const offset = new Vector3(0, -0.06, -0.06);
+        const gripPos = grip.position.clone().add(offset);
+        return gripPos;
+      }
+
+      // Fallback: try pointer position
+      const pointer = (controller as any).pointer;
+      if (pointer?.position) {
+        const offset = new Vector3(0, -0.06, -0.06);
+        const pointerPos = pointer.position.clone().add(offset);
+        return pointerPos;
+      }
+    }
+
+    return null;
+  }
+
+  public teleportToLastTarget(): boolean {
+    if (this.xrMode !== 'vr') return false;
+    if (!this.xrHelper?.baseExperience?.camera) return false;
+    if (!this.lastTeleportTarget) return false;
+
+    const xrCam = this.xrHelper.baseExperience.camera as any;
+    const currentPos = xrCam.position as Vector3;
+    xrCam.position = new Vector3(
+      this.lastTeleportTarget.x,
+      currentPos.y,
+      this.lastTeleportTarget.z,
+    );
+
+    return true;
+  }
+
+  public toggleInfoOverlay(): boolean {
+    this.infoOverlayActive = !this.infoOverlayActive;
+    return this.infoOverlayActive;
+  }
+
+  public isInfoOverlayActive(): boolean {
+    return this.infoOverlayActive;
+  }
+
+  private static convert(lon: number, lat: number, lon0: number, lat0: number): Vector3 {
+    const radius = 6378137;
+    const radFactor = Math.PI / 180;
+    const cosLat0 = Math.cos(lat0 * radFactor);
+
+    const x = (lon - lon0) * radFactor * radius * cosLat0;
+    const z = (lat - lat0) * radFactor * radius;
+
+    return new Vector3(x, 0, z);
+  }
+
+  private static convertWebMercator(lon: number, lat: number, lon0: number, lat0: number): Vector3 {
+    const radius = 6378137;
+    const radFactor = Math.PI / 180;
+
+    const x = (lon - lon0) * radFactor * radius;
+
+    const y0 = Math.log(Math.tan(Math.PI / 4 + (lat0 * radFactor) / 2));
+    const y1 = Math.log(Math.tan(Math.PI / 4 + (lat * radFactor) / 2));
+    const z = (y1 - y0) * radius;
+
+    return new Vector3(x, 0, z);
+  }
+
+  private convertLonLatToWorld(lon: number, lat: number, lon0: number, lat0: number): Vector3 {
+    // Tiles floor uses XYZ WebMercator tiles; match that projection so 2D (MapLibre) and 3D align.
+    if (this.floorMode === 'tiles') {
+      return XRManager.convertWebMercator(lon, lat, lon0, lat0);
+    }
+
+    // Terrain mode is meter-based and already tuned around a local equirectangular approximation.
+    return XRManager.convert(lon, lat, lon0, lat0);
+  }
+
+  public getCentroid(): Vector3 | null {
+    return this.centroid;
+  }
+
+  private async buildTerrain(
+    geojson: GeoJSON.FeatureCollection,
+    lon0: number,
+    lat0: number,
+  ): Promise<void> {
+    try {
+      if (!geojson.features || geojson.features.length === 0) {
+        return;
+      }
+
+      this.heightmapResult = await getTerrainHeightmap(geojson);
+
+      const { heightData, width, height, metersPerPixel, bounds } = this.heightmapResult as any;
+
+      let minRaw = Infinity;
+      let maxRaw = -Infinity;
+      for (let i = 0; i < heightData.length; i += 1) {
+        const v = heightData[i];
+        if (v < minRaw) minRaw = v;
+        if (v > maxRaw) maxRaw = v;
+      }
+
+      const hasHeights = Number.isFinite(minRaw) && Number.isFinite(maxRaw);
+      if (!hasHeights) return;
+
+      // === CLASIFICACIÓN SEMÁNTICA ===
+      const buildingPolygons = SemanticClassifier.convertGeoJSONPolygonsToWorldSpace(
+        geojson.features as any,
+        lon0,
+        lat0,
+        this.worldOffset,
+      );
+
+      // Build spatial grid ANTES de clasificar (preprocesa una sola vez)
+      SemanticClassifier.buildSpatialGrid(buildingPolygons);
+
+      const target = 128; // reduced resolution: 256→128 para carga rápida
+      const step = Math.max(1, Math.ceil(Math.max(width, height) / target));
+      const wS = Math.floor(width / step);
+      const hS = Math.floor(height / step);
+
+      const positions: number[] = new Array(wS * hS * 3);
+      const colors: number[] = new Array(wS * hS * 4);
+      const uvs: number[] = new Array(wS * hS * 2);
+      const indices: number[] = [];
+
+      const uvRepeatMeters = 4;
+
+      const centerRaw = heightData[Math.floor(height / 2) * width + Math.floor(width / 2)];
+      const offset = centerRaw;
+      this.terrainOffsetRaw = offset;
+
+      const totalWidthMeters = width * metersPerPixel;
+      const totalHeightMeters = height * metersPerPixel;
+      const halfW = totalWidthMeters / 2;
+      const halfH = totalHeightMeters / 2;
+
+      // Rastrear mín/máx para luego aplanar agua
+      let waterYMin = Infinity;
+      let waterYMax = -Infinity;
+      let hasWater = false;
+
+      for (let j = 0; j < hS; j += 1) {
+        for (let i = 0; i < wS; i += 1) {
+          const srcX = i * step;
+          const srcY = j * step;
+          const idxSrc = srcY * width + srcX;
+          const raw = heightData[idxSrc];
+          const centered = raw - offset;
+          const y = centered * XRManager.TERRAIN_HEIGHT_SCALE;
+
+          const x = i * step * metersPerPixel - halfW + step * metersPerPixel * 0.5;
+          const z = j * step * metersPerPixel - halfH + step * metersPerPixel * 0.5;
+
+          const vi = j * wS + i;
+          positions[vi * 3 + 0] = x;
+          positions[vi * 3 + 1] = y;
+          positions[vi * 3 + 2] = z;
+
+          uvs[vi * 2 + 0] = (x / uvRepeatMeters) % 1.0;
+          uvs[vi * 2 + 1] = (z / uvRepeatMeters) % 1.0;
+
+          // === CLASIFICACIÓN SEMÁNTICA ===
+          const semanticType = SemanticClassifier.classifyPoint(x, z, buildingPolygons, 50);
+          const heightNormalized = (raw - minRaw) / (maxRaw - minRaw);
+          const semanticColor = SemanticClassifier.getSemanticColor(semanticType, heightNormalized);
+
+          // Rastrear agua para luego crear capa
+          if (semanticType === 'WATER') {
+            hasWater = true;
+            if (y < waterYMin) waterYMin = y;
+            if (y > waterYMax) waterYMax = y;
+          }
+
+          colors[vi * 4 + 0] = semanticColor.r;
+          colors[vi * 4 + 1] = semanticColor.g;
+          colors[vi * 4 + 2] = semanticColor.b;
+          colors[vi * 4 + 3] = 1.0;
+        }
+      }
+
+      for (let j = 0; j < hS - 1; j += 1) {
+        for (let i = 0; i < wS - 1; i += 1) {
+          const i0 = j * wS + i;
+          const i1 = i0 + 1;
+          const i2 = (j + 1) * wS + i;
+          const i3 = i2 + 1;
+          indices.push(i0, i1, i3, i0, i3, i2);
+        }
+      }
+
+      const terrainMesh = new Mesh('terrain', this.scene);
+      const vdata = new VertexData();
+      vdata.positions = positions;
+      vdata.indices = indices;
+      const normals: number[] = [];
+      VertexData.ComputeNormals(positions, indices, normals);
+      vdata.normals = normals;
+      vdata.colors = colors;
+      vdata.uvs = uvs;
+      vdata.applyToMesh(terrainMesh, true);
+
+      const centerLon = (bounds.minLon + bounds.maxLon) / 2;
+      const centerLat = (bounds.minLat + bounds.maxLat) / 2;
+      const centerWorld = XRManager.convert(centerLon, centerLat, lon0, lat0);
+      if (this.worldOffset) centerWorld.addInPlace(this.worldOffset);
+      terrainMesh.position = new Vector3(centerWorld.x, -0.1, centerWorld.z);
+      terrainMesh.parent = this.contentRoot;
+      terrainMesh.checkCollisions = true;
+      terrainMesh.receiveShadows = true;
+      terrainMesh.isPickable = false;
+
+      const terrainMat = new StandardMaterial('terrainMat', this.scene);
+      // Use pure vertex colors; avoid multiplying with a diffuse texture
+      terrainMat.diffuseColor = Color3.White();
+      terrainMat.specularColor = new Color3(0, 0, 0);
+      (terrainMat as any).useVertexColors = true;
+      terrainMat.alpha = 1.0;
+      terrainMat.backFaceCulling = false;
+      terrainMesh.material = terrainMat;
+
+      if (this.scene.lights.length === 0) {
+        const hemi = new HemisphericLight('terrainHemiLight', new Vector3(0, 1, 0), this.scene);
+        hemi.intensity = 0.9;
+      }
+
+      // === CAPA DE AGUA SIMPLE ===
+      if (hasWater && waterYMin !== Infinity) {
+        const waterY = (waterYMin + waterYMax) / 2;
+        if (!this.waterLayer) {
+          this.waterLayer = new SimpleWaterLayer();
+        }
+        const waterMesh = this.waterLayer.create(this.scene, {
+          height: totalHeightMeters,
+          width: totalWidthMeters,
+          depth: totalHeightMeters,
+          posX: centerWorld.x,
+          posY: waterY - 0.05,
+          posZ: centerWorld.z,
+        });
+        waterMesh.parent = this.contentRoot;
+        this.obstacleMeshes.push(waterMesh);
+      }
+
+      this.ensureSceneFog();
+
+      this.obstacleMeshes.push(terrainMesh);
+      this.terrainMesh = terrainMesh;
+
+      if (this.xrMode !== 'ar') {
+        // === MAP OVERLAY (MapLibre snapshot in tiles) ===
+        // Best-effort: if MapLibre snapshot fails, keep terrain as-is.
+        const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
+        try {
+          if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
+            this.terrainMapOverlay.dispose();
+          }
+          this.terrainMapOverlay = null;
+
+          // Track pending tile load
+          this.pendingTileLoad += 1;
+
+          // Fire-and-forget: do not block terrain build.
+          createTerrainMapOverlay({
+            scene: this.scene,
+            style: '/data/map_style.json',
+            bounds: {
+              minLon: bounds.minLon,
+              minLat: bounds.minLat,
+              maxLon: bounds.maxLon,
+              maxLat: bounds.maxLat,
+            },
+            worldCenterXZ: { x: centerWorld.x, z: centerWorld.z },
+            worldSizeMeters: { width: totalWidthMeters, height: totalHeightMeters },
+            y: -0.095,
+            maxTextureSizePx: 4096,
+            tileSizePx: 256,
+            maxTilesPerAxis: 20,
+            debugLabel: 'xr-terrain-map-overlay',
+          })
+            .then((overlay) => {
+              if (!overlay) {
+                this.pendingTileLoad -= 1;
+                this.checkAndNotifySceneReady();
+                return;
+              }
+              if (overlayRequestId !== this.terrainMapOverlayRequestId) {
+                try {
+                  overlay.dispose();
+                } catch (_) {}
+                this.pendingTileLoad -= 1;
+                this.checkAndNotifySceneReady();
+                return;
+              }
+
+              overlay.parent = this.contentRoot;
+              this.terrainMapOverlay = overlay;
+              this.obstacleMeshes.push(overlay);
+
+              // Mark tile load as complete
+              this.pendingTileLoad -= 1;
+              this.checkAndNotifySceneReady();
+            })
+            .catch(() => {
+              // Still mark as complete even if it fails
+              this.pendingTileLoad -= 1;
+              this.checkAndNotifySceneReady();
+            });
+        } catch (_) {
+          // ignore
+        }
+      }
+
+      if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
+        try {
+          this.xrHelper.teleportation.addFloorMesh(terrainMesh);
+        } catch (_) {}
+      }
+    } catch (error) {
+      this.setFloorMode('basic');
+    }
+  }
+
+  private sampleTerrainRaw(lon: number, lat: number): number | null {
+    if (!this.heightmapResult) return null;
+    const { bounds, width, height, heightData } = this.heightmapResult as any;
+    if (!bounds) return null;
+
+    const { minLon, maxLon, minLat, maxLat } = bounds;
+    if (lon < minLon || lon > maxLon || lat < minLat || lat > maxLat) return null;
+
+    const fx = ((lon - minLon) / (maxLon - minLon)) * (width - 1);
+    const fy = ((maxLat - lat) / (maxLat - minLat)) * (height - 1); // top-down
+
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const x1 = Math.min(x0 + 1, width - 1);
+    const y1 = Math.min(y0 + 1, height - 1);
+
+    const h00 = heightData[y0 * width + x0];
+    const h10 = heightData[y0 * width + x1];
+    const h01 = heightData[y1 * width + x0];
+    const h11 = heightData[y1 * width + x1];
+
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const h0 = h00 * (1 - tx) + h10 * tx;
+    const h1 = h01 * (1 - tx) + h11 * tx;
+    return h0 * (1 - ty) + h1 * ty;
+  }
+
+  private sampleTerrainScaled(lon: number, lat: number): number {
+    const raw = this.sampleTerrainRaw(lon, lat);
+    if (raw === null || this.terrainOffsetRaw === null) return 0;
+    return (raw - this.terrainOffsetRaw) * XRManager.TERRAIN_HEIGHT_SCALE;
+  }
+
+  public async loadGeoJSON(data: unknown): Promise<void> {
+    const { list, lon0, lat0 } = this.parseGeoJSON(data);
+    if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
+
+    // Compute lon/lat bounds once for map overlay use (independent of terrain).
+    // Use NO padding for tiles-floor alignment.
+    this.geoBounds = XRManager.computeLonLatBounds(data, 0);
+
+    this.originLon0 = lon0;
+    this.originLat0 = lat0;
+
+    let sum = new Vector3(0, 0, 0);
+    let count = 0;
+
+    list.forEach((feature) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const coords: GeoJSONMultiPolygon =
+          geom.type === 'Polygon'
+            ? [geom.coordinates as GeoJSONPolygon]
+            : (geom.coordinates as GeoJSONMultiPolygon);
+
+        const ring0 = coords[0]?.[0];
+        if (!Array.isArray(ring0) || ring0.length < 3) return;
+
+        let cx = 0;
+        let cz = 0;
+        let ptsCount = 0;
+
+        for (const coord of ring0) {
+          if (Array.isArray(coord) && coord.length >= 2) {
+            const point = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+            if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
+              cx += point.x;
+              cz += point.z;
+              ptsCount += 1;
+            }
+          }
+        }
+
+        if (ptsCount > 0) {
+          sum.addInPlace(new Vector3(cx / ptsCount, 0, cz / ptsCount));
+          count += 1;
+        }
+      }
+
+      if (geom.type === 'Point') {
+        const coord = geom.coordinates as GeoJSONPoint;
+        if (!Array.isArray(coord) || coord.length < 2) return;
+        const point = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+        if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
+          sum.addInPlace(new Vector3(point.x, 0, point.z));
+          count += 1;
+        }
+      }
+
+      if (geom.type === 'MultiPoint') {
+        const coords = geom.coordinates as GeoJSONMultiPoint;
+        if (!Array.isArray(coords) || coords.length === 0) return;
+        coords.forEach((coord) => {
+          if (!Array.isArray(coord) || coord.length < 2) return;
+          const point = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+          if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
+            sum.addInPlace(new Vector3(point.x, 0, point.z));
+            count += 1;
+          }
+        });
+      }
+    });
+
+    if (count === 0) return;
+
+    const centroidWorld = sum.scale(1 / count);
+    this.worldOffset = centroidWorld.clone().negate();
+
+    this.obstacleMeshes.forEach((m) => {
+      if (!m.isDisposed()) m.dispose();
+    });
+    this.obstacleMeshes.length = 0;
+    this.meshByFeatureKey.clear();
+
+    // Limpiar capa de agua si existe
+    if (this.waterLayer) {
+      this.waterLayer.dispose();
+      this.waterLayer = null;
+    }
+
+    const shouldUseTerrain =
+      XRManager.ENABLE_TERRAIN && this.floorMode !== 'tiles' && this.xrMode !== 'ar';
+    if (shouldUseTerrain) {
+      const geojsonData = data as GeoJSON.FeatureCollection;
+      await this.buildTerrain(geojsonData, lon0, lat0);
+    } else {
+      this.heightmapResult = null;
+
+      if (this.terrainMesh && !this.terrainMesh.isDisposed()) {
+        try {
+          this.terrainMesh.dispose();
+        } catch (_) {}
+      }
+      this.terrainMesh = null;
+    }
+
+    let globalMinX = Number.POSITIVE_INFINITY;
+    let globalMaxX = Number.NEGATIVE_INFINITY;
+    let globalMinZ = Number.POSITIVE_INFINITY;
+    let globalMaxZ = Number.NEGATIVE_INFINITY;
+
+    const textFocusPoint = this.findSceneFocusPoint(list, lon0, lat0);
+
+    list.forEach((feature, idx) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const coords: GeoJSONMultiPolygon =
+          geom.type === 'Polygon'
+            ? [geom.coordinates as GeoJSONPolygon]
+            : (geom.coordinates as GeoJSONMultiPolygon);
+
+        const heightMeters = XRManager.resolveHeightMeters(feature.properties);
+        const colorHex = XRManager.resolveColorHex(feature.properties);
+
+        const result = this.drawExtruded(coords, lon0, lat0, heightMeters, colorHex);
+        if (!result) return;
+
+        const featureKey = XRManager.resolveFeatureKey(feature.properties, idx);
+        this.meshByFeatureKey.set(featureKey, result.mesh);
+
+        const label =
+          (feature.properties as any)?.name ??
+          String((feature.properties as any)?.height ?? 'Building');
+
+        this.interactionManager.registerMesh(result.mesh, label, feature.properties ?? undefined);
+
+        globalMinX = Math.min(globalMinX, result.bbox.minX);
+        globalMaxX = Math.max(globalMaxX, result.bbox.maxX);
+        globalMinZ = Math.min(globalMinZ, result.bbox.minZ);
+        globalMaxZ = Math.max(globalMaxZ, result.bbox.maxZ);
+      }
+
+      if (geom.type === 'Point' || geom.type === 'MultiPoint') {
+        const colorHex = XRManager.resolveColorHex(feature.properties);
+        const radiusMeters = XRManager.resolveRadiusMeters(feature.properties);
+        const elevationMeters = XRManager.resolvePointElevationMeters(feature.properties);
+        const textValue = XRManager.resolveTextValue(feature.properties);
+        const textSize = XRManager.resolveTextSize(feature.properties);
+        const coords: GeoJSONMultiPoint =
+          geom.type === 'Point'
+            ? ([geom.coordinates as GeoJSONPoint] as GeoJSONMultiPoint)
+            : (geom.coordinates as GeoJSONMultiPoint);
+
+        coords.forEach((coord, pointIndex) => {
+          const isText = Boolean(textValue);
+          if (isText) {
+            if (textFocusPoint) {
+              const point = this.getWorldPoint(coord, lon0, lat0);
+              if (!point) return;
+            }
+          }
+          const mesh = isText
+            ? this.drawTextBillboard(
+                coord,
+                lon0,
+                lat0,
+                textValue as string,
+                textSize,
+                elevationMeters,
+                colorHex,
+              )
+            : this.drawPointSphere(coord, lon0, lat0, radiusMeters, elevationMeters, colorHex);
+          if (!mesh) return;
+          if (isText) {
+            // eslint-disable-next-line no-console
+            console.info('[XR][Text] rendered', {
+              label: textValue,
+              featureIndex: idx,
+              pointIndex,
+              coord,
+              textSize,
+            });
+          }
+
+          const featureKey = XRManager.resolvePointFeatureKey(
+            feature.properties,
+            idx,
+            geom.type === 'MultiPoint' ? pointIndex : undefined,
+            isText ? 'text' : 'circle',
+          );
+          this.meshByFeatureKey.set(featureKey, mesh);
+
+          const label =
+            (feature.properties as any)?.name ??
+            (isText ? textValue : String((feature.properties as any)?.radius ?? 'Point'));
+
+          this.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
+
+          const radius = isText ? Math.max(0.1, textSize * 0.01) : Math.max(0.01, radiusMeters);
+          globalMinX = Math.min(globalMinX, mesh.position.x - radius);
+          globalMaxX = Math.max(globalMaxX, mesh.position.x + radius);
+          globalMinZ = Math.min(globalMinZ, mesh.position.z - radius);
+          globalMaxZ = Math.max(globalMaxZ, mesh.position.z + radius);
+        });
+      }
+    });
+
+    const hasValidBounds =
+      globalMinX !== Number.POSITIVE_INFINITY &&
+      globalMaxX !== Number.NEGATIVE_INFINITY &&
+      globalMinZ !== Number.POSITIVE_INFINITY &&
+      globalMaxZ !== Number.NEGATIVE_INFINITY;
+
+    this.bbox = hasValidBounds
+      ? { minX: globalMinX, maxX: globalMaxX, minZ: globalMinZ, maxZ: globalMaxZ }
+      : null;
+
+    // In recentered space, centroid is at origin
+    this.centroid = Vector3.Zero();
+
+    // Desktop camera start at centroid (0,0,0 in recentered space)
+    const cam = this.cameraManager.current.camera;
+    cam.position.set(0, 1.7, 0);
+
+    this.setFloorMode(this.floorMode);
+
+    // If terrain is present, hide default floor plane completely to avoid occlusion
+    if (this.heightmapResult && (SceneBuilder as any).floor?.mesh) {
+      try {
+        (SceneBuilder as any).floor.mesh.isVisible = false;
+        (SceneBuilder as any).floor.mesh.setEnabled(false);
+      } catch (_) {
+        // ignore
+      }
+    } else if ((SceneBuilder as any).floor?.mesh) {
+      // No terrain: ensure floor is visible/enabled
+      try {
+        (SceneBuilder as any).floor.mesh.setEnabled(true);
+        (SceneBuilder as any).floor.mesh.isVisible = true;
+      } catch (_) {}
+    }
+
+    this.hasBuiltOnce = true;
+
+    // Check if scene is immediately ready (no pending tile loads)
+    this.checkAndNotifySceneReady();
+  }
+
+  /**
+   * Incremental update: reuses existing meshes and materials.
+   * - Does NOT recreate the scene
+   * - Does NOT reset the camera
+   * - Does NOT touch XR lifecycle
+   *
+   * If it has never been built, it falls back to loadGeoJSON().
+   */
+  public async updateGeoData(data: unknown): Promise<void> {
+    if (!this.hasBuiltOnce || this.meshByFeatureKey.size === 0) {
+      await this.loadGeoJSON(data);
+      return;
+    }
+
+    const { list, lon0, lat0 } = this.parseGeoJSON(data);
+    if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
+
+    // If we do not have a worldOffset, we cannot safely update heights/colors only.
+    // Fallback to full build.
+    if (!this.worldOffset) {
+      await this.loadGeoJSON(data);
+      return;
+    }
+
+    const seen = new Set<string>();
+
+    const textFocusPoint = this.findSceneFocusPoint(list, lon0, lat0);
+
+    list.forEach((feature, idx) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const featureKey = XRManager.resolveFeatureKey(feature.properties, idx);
+        seen.add(featureKey);
+
+        const existingMesh = this.meshByFeatureKey.get(featureKey);
+
+        const heightMeters = XRManager.resolveHeightMeters(feature.properties);
+        const colorHex = XRManager.resolveColorHex(feature.properties);
+
+        if (!existingMesh) {
+          const coords: GeoJSONMultiPolygon =
+            geom.type === 'Polygon'
+              ? [geom.coordinates as GeoJSONPolygon]
+              : (geom.coordinates as GeoJSONMultiPolygon);
+
+          const result = this.drawExtruded(coords, lon0, lat0, heightMeters, colorHex);
+          if (!result) return;
+
+          this.meshByFeatureKey.set(featureKey, result.mesh);
+
+          const label =
+            (feature.properties as any)?.name ??
+            String((feature.properties as any)?.vr_height ?? 'Building');
+
+          this.interactionManager.registerMesh(result.mesh, label, feature.properties ?? undefined);
+
+          return;
+        }
+
+        this.applyColor(existingMesh, colorHex);
+        this.applyHeight(existingMesh, heightMeters);
+
+        existingMesh.setEnabled(true);
+      }
+
+      if (geom.type === 'Point' || geom.type === 'MultiPoint') {
+        const colorHex = XRManager.resolveColorHex(feature.properties);
+        const radiusMeters = XRManager.resolveRadiusMeters(feature.properties);
+        const elevationMeters = XRManager.resolvePointElevationMeters(feature.properties);
+        const textValue = XRManager.resolveTextValue(feature.properties);
+        const textSize = XRManager.resolveTextSize(feature.properties);
+        const coords: GeoJSONMultiPoint =
+          geom.type === 'Point'
+            ? ([geom.coordinates as GeoJSONPoint] as GeoJSONMultiPoint)
+            : (geom.coordinates as GeoJSONMultiPoint);
+
+        coords.forEach((coord, pointIndex) => {
+          const isText = Boolean(textValue);
+          const featureKey = XRManager.resolvePointFeatureKey(
+            feature.properties,
+            idx,
+            geom.type === 'MultiPoint' ? pointIndex : undefined,
+            isText ? 'text' : 'circle',
+          );
+          seen.add(featureKey);
+
+          const existingMesh = this.meshByFeatureKey.get(featureKey);
+
+          if (isText) {
+            if (textFocusPoint) {
+              const point = this.getWorldPoint(coord, lon0, lat0);
+              if (!point) {
+                if (existingMesh && !existingMesh.isDisposed()) {
+                  existingMesh.setEnabled(false);
+                }
+                return;
+              }
+            }
+          }
+
+          if (!existingMesh) {
+            const mesh = isText
+              ? this.drawTextBillboard(
+                  coord,
+                  lon0,
+                  lat0,
+                  textValue as string,
+                  textSize,
+                  elevationMeters,
+                  colorHex,
+                )
+              : this.drawPointSphere(coord, lon0, lat0, radiusMeters, elevationMeters, colorHex);
+            if (!mesh) return;
+
+            if (isText) {
+              // eslint-disable-next-line no-console
+              console.info('[XR][Text][Update] rendered', {
+                label: textValue,
+                featureIndex: idx,
+                pointIndex,
+                coord,
+                textSize,
+              });
+            }
+
+            this.meshByFeatureKey.set(featureKey, mesh);
+
+            const label =
+              (feature.properties as any)?.name ??
+              (isText ? textValue : String((feature.properties as any)?.radius ?? 'Point'));
+
+            this.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
+            return;
+          }
+
+          if (!isText) {
+            this.applyColor(existingMesh, colorHex);
+            this.applyRadius(existingMesh, radiusMeters);
+          }
+          if (Array.isArray(coord) && coord.length >= 2) {
+            const baseY = this.sampleTerrainScaled(coord[0], coord[1]);
+            const y = baseY + Math.max(0.01, radiusMeters) + Math.max(0, elevationMeters);
+            existingMesh.position.y = y;
+          }
+          existingMesh.setEnabled(true);
+        });
+      }
+    });
+
+    this.meshByFeatureKey.forEach((mesh, key) => {
+      if (!seen.has(key)) {
+        if (!mesh.isDisposed()) {
+          mesh.setEnabled(false);
+        }
+      }
+    });
+
+    this.setFloorMode(this.floorMode);
+  }
+
+  private parseGeoJSON(data: unknown): {
+    list: GeoJSONFeature[];
+    lon0: number | null;
+    lat0: number | null;
+  } {
+    const json = data as GeoJSONFile;
+
+    const featuresFromRoot = Array.isArray(json.features) ? json.features : undefined;
+    const featuresFromData = Array.isArray(json.data?.features) ? json.data.features : undefined;
+    const list = featuresFromRoot ?? featuresFromData ?? [];
+
+    if (list.length === 0) return { list: [], lon0: null, lat0: null };
+
+    const first = list.find((feature) => feature.geometry?.coordinates && feature.geometry.type);
+    if (!first?.geometry?.coordinates) return { list: [], lon0: null, lat0: null };
+
+    const firstGeometry = first.geometry;
+
+    let lon0: number | null = null;
+    let lat0: number | null = null;
+
+    if (firstGeometry.type === 'Polygon' || firstGeometry.type === 'MultiPolygon') {
+      const root: GeoJSONMultiPolygon =
+        firstGeometry.type === 'Polygon'
+          ? [firstGeometry.coordinates as GeoJSONPolygon]
+          : (firstGeometry.coordinates as GeoJSONMultiPolygon);
+
+      const ring = root[0]?.[0];
+      if (!Array.isArray(ring) || ring.length === 0) return { list: [], lon0: null, lat0: null };
+
+      const p0 = ring[0];
+      if (!Array.isArray(p0) || p0.length < 2) return { list: [], lon0: null, lat0: null };
+
+      lon0 = p0[0];
+      lat0 = p0[1];
+    }
+
+    if (firstGeometry.type === 'Point') {
+      const p0 = firstGeometry.coordinates as GeoJSONPoint;
+      if (!Array.isArray(p0) || p0.length < 2) return { list: [], lon0: null, lat0: null };
+      lon0 = p0[0];
+      lat0 = p0[1];
+    }
+
+    if (firstGeometry.type === 'MultiPoint') {
+      const pts = firstGeometry.coordinates as GeoJSONMultiPoint;
+      const p0 = pts?.[0];
+      if (!Array.isArray(p0) || p0.length < 2) return { list: [], lon0: null, lat0: null };
+      lon0 = p0[0];
+      lat0 = p0[1];
+    }
+
+    if (lon0 === null || lat0 === null) return { list: [], lon0: null, lat0: null };
+
+    return { list, lon0, lat0 };
+  }
+
+  private static resolveHeightMeters(props?: FeatureProperties): number {
+    if (!props) return 5;
+
+    const direct = (props as any).vr_height;
+    if (Number.isFinite(direct)) return direct;
+
+    const height = (props as any).height;
+    if (Number.isFinite(height)) return height;
+
+    const legacy = Number((props as any).initial_uv);
+    if (Number.isFinite(legacy) && legacy > 0) return legacy / 10;
+
+    return 5;
+  }
+
+  private static resolveColorHex(properties?: FeatureProperties): string {
+    const raw = (properties as any)?.vr_color ?? (properties as any)?.color;
+    const normalized = XRManager.normalizeColorToHex(raw);
+    return normalized ?? '#9ea7bf';
+  }
+
+  private static normalizeColorToHex(raw: unknown): string | null {
+    if (typeof raw !== 'string') return null;
+    const value = raw.trim();
+    if (value.length === 0) return null;
+
+    if (value.startsWith('#') && (value.length === 7 || value.length === 9)) {
+      return value.length === 9 ? value.substring(0, 7) : value;
+    }
+
+    const rgbMatch = value.match(/^rgba?\(([^)]+)\)$/i);
+    if (rgbMatch) {
+      const parts = rgbMatch[1].split(',').map((p) => Number.parseFloat(p.trim()));
+      if (parts.length >= 3 && parts.slice(0, 3).every((v) => Number.isFinite(v))) {
+        const r = Math.max(0, Math.min(255, Math.round(parts[0])));
+        const g = Math.max(0, Math.min(255, Math.round(parts[1])));
+        const b = Math.max(0, Math.min(255, Math.round(parts[2])));
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
+          .toString(16)
+          .padStart(2, '0')}`;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const ctx = document.createElement('canvas').getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#000000';
+          ctx.fillStyle = value;
+          const normalized = ctx.fillStyle;
+          const normalizedMatch = normalized.match(/^rgba?\(([^)]+)\)$/i);
+          if (normalizedMatch) {
+            const parts = normalizedMatch[1].split(',').map((p) => Number.parseFloat(p.trim()));
+            if (parts.length >= 3 && parts.slice(0, 3).every((v) => Number.isFinite(v))) {
+              const r = Math.max(0, Math.min(255, Math.round(parts[0])));
+              const g = Math.max(0, Math.min(255, Math.round(parts[1])));
+              const b = Math.max(0, Math.min(255, Math.round(parts[2])));
+              return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
+                .toString(16)
+                .padStart(2, '0')}`;
+            }
+          }
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+
+    return null;
+  }
+
+  private static resolveRadiusMeters(properties?: FeatureProperties): number {
+    const raw = (properties as any)?.vr_radius ?? (properties as any)?.radius;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0) return value;
+    return 2;
+  }
+
+  private static resolvePointElevationMeters(properties?: FeatureProperties): number {
+    const raw = (properties as any)?.vr_height ?? (properties as any)?.height;
+    const value = Number(raw);
+    if (Number.isFinite(value)) return value;
+    return 1.5;
+  }
+
+  private static resolveTextValue(properties?: FeatureProperties): string | null {
+    const raw = (properties as any)?.vr_text;
+    if (typeof raw === 'string' && raw.trim().length > 0) return raw;
+    return null;
+  }
+
+  private static resolveTextSize(properties?: FeatureProperties): number {
+    const raw = (properties as any)?.vr_text_size;
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0) return value;
+    return 64;
+  }
+
+  private static resolvePointFeatureKey(
+    properties?: FeatureProperties,
+    idx?: number,
+    pointIndex?: number,
+    kind: 'circle' | 'text' = 'circle',
+  ): string {
+    const base = XRManager.resolveFeatureKey(properties, idx);
+    if (pointIndex === undefined || pointIndex === null) return `${base}_${kind}`;
+    return `${base}_${kind}_pt_${pointIndex}`;
+  }
+
+  private static resolveFeatureKey(properties?: FeatureProperties, idx?: number): string {
+    const p = properties as any;
+
+    const stable = p?.vr_id ?? p?.id ?? p?.osm_id ?? p?.fid ?? p?.feature_id ?? p?.name;
+
+    if (stable !== undefined && stable !== null && String(stable).length > 0) {
+      return String(stable);
+    }
+
+    return `idx_${idx ?? 0}`;
+  }
+
+  private findSceneFocusPoint(list: GeoJSONFeature[], lon0: number, lat0: number): Vector3 | null {
+    let sumX = 0;
+    let sumZ = 0;
+    let count = 0;
+
+    list.forEach((feature) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      const textValue = XRManager.resolveTextValue(feature.properties);
+      if (textValue) return; // skip text features
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const coords: GeoJSONMultiPolygon =
+          geom.type === 'Polygon'
+            ? [geom.coordinates as GeoJSONPolygon]
+            : (geom.coordinates as GeoJSONMultiPolygon);
+        const ring0 = coords[0]?.[0];
+        if (!Array.isArray(ring0) || ring0.length === 0) return;
+
+        let cx = 0;
+        let cz = 0;
+        let pts = 0;
+        for (const coord of ring0) {
+          if (Array.isArray(coord) && coord.length >= 2) {
+            const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+            const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+            if (Number.isFinite(point.x) && Number.isFinite(point.z)) {
+              cx += point.x;
+              cz += point.z;
+              pts += 1;
+            }
+          }
+        }
+        if (pts > 0) {
+          sumX += cx / pts;
+          sumZ += cz / pts;
+          count += 1;
+        }
+        return;
+      }
+
+      if (geom.type === 'Point' || geom.type === 'MultiPoint') {
+        const coords: GeoJSONMultiPoint =
+          geom.type === 'Point'
+            ? ([geom.coordinates as GeoJSONPoint] as GeoJSONMultiPoint)
+            : (geom.coordinates as GeoJSONMultiPoint);
+
+        coords.forEach((coord) => {
+          if (!Array.isArray(coord) || coord.length < 2) return;
+          const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+          const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+          if (Number.isFinite(point.x) && Number.isFinite(point.z)) {
+            sumX += point.x;
+            sumZ += point.z;
+            count += 1;
+          }
+        });
+      }
+    });
+
+    if (count === 0) return null;
+    return new Vector3(sumX / count, 0, sumZ / count);
+  }
+
+  private getWorldPoint(coord: GeoJSONPosition, lon0: number, lat0: number): Vector3 | null {
+    if (!Array.isArray(coord) || coord.length < 2) return null;
+    const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+    const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) return null;
+    return point;
+  }
+
+  private getOrCreateMaterial(colorHex: string): StandardMaterial {
+    const key = colorHex.toLowerCase();
+    const existing = this.materialCache.get(key);
+    if (existing) return existing;
+
+    const mat = new StandardMaterial(`buildingMat_${key}`, this.scene);
+
+    const c = Color3.FromHexString(key);
+    mat.diffuseColor = c.clone();
+    mat.emissiveColor = c.scale(0.15);
+
+    mat.specularColor.set(0, 0, 0);
+    mat.backFaceCulling = false;
+
+    this.materialCache.set(key, mat);
+    return mat;
+  }
+
+  private getOrCreateTextMaterial(
+    text: string,
+    textSize: number,
+    colorHex: string,
+  ): StandardMaterial | null {
+    const sizeKey = Math.max(8, Math.round(textSize));
+    const key = `${colorHex.toLowerCase()}|${sizeKey}|${text}`;
+    const existing = this.textMaterialCache.get(key);
+    if (existing) return existing;
+
+    if (this.textMaterialCache.size >= XRManager.MAX_TEXT_MATERIALS) return null;
+
+    const texWidth = 512;
+    const texHeight = 256;
+    const texture = new DynamicTexture(
+      `text-label-texture-${this.textMaterialCache.size}`,
+      { width: texWidth, height: texHeight },
+      this.scene,
+      false,
+    );
+    texture.hasAlpha = true;
+    texture.drawText(
+      text,
+      null,
+      texHeight * 0.7,
+      `bold ${Math.max(24, Math.round(sizeKey * 2.5))}px Inter`,
+      colorHex,
+      'transparent',
+      true,
+    );
+
+    const mat = new StandardMaterial(`text-label-mat-${this.textMaterialCache.size}`, this.scene);
+    mat.diffuseTexture = texture;
+    mat.emissiveTexture = texture;
+    mat.opacityTexture = texture;
+    mat.disableLighting = true;
+    mat.useAlphaFromDiffuseTexture = true;
+    mat.backFaceCulling = false;
+    mat.fogEnabled = false;
+    mat.disableDepthWrite = true;
+
+    this.textMaterialCache.set(key, mat);
+    return mat;
+  }
+
+  private applyColor(mesh: Mesh, colorHex: string): void {
+    mesh.material = this.getOrCreateMaterial(colorHex);
+  }
+
+  private applyHeight(mesh: Mesh, heightMeters: number): void {
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+    const indices = mesh.getIndices();
+
+    if (!positions || !indices || indices.length === 0) return;
+
+    const updatedPositions = positions.slice();
+
+    for (let i = 0; i < updatedPositions.length; i += 6) {
+      updatedPositions[i + 4] = heightMeters;
+    }
+
+    mesh.updateVerticesData(VertexBuffer.PositionKind, updatedPositions, true);
+
+    const normals: number[] = [];
+    VertexData.ComputeNormals(updatedPositions, indices, normals);
+    mesh.updateVerticesData(VertexBuffer.NormalKind, normals, true);
+  }
+
+  private applyRadius(mesh: Mesh, radiusMeters: number): void {
+    if (!Number.isFinite(radiusMeters) || radiusMeters <= 0) return;
+
+    const metadata = (mesh.metadata ?? {}) as any;
+    const baseRadius = Number(metadata.xrSphereBaseRadius);
+
+    if (!Number.isFinite(baseRadius) || baseRadius <= 0) {
+      metadata.xrSphereBaseRadius = radiusMeters;
+      mesh.metadata = metadata;
+      return;
+    }
+
+    const scale = radiusMeters / baseRadius;
+    mesh.scaling.setAll(scale);
+    metadata.xrSphereRadius = radiusMeters;
+    mesh.metadata = metadata;
+  }
+
+  private drawPointSphere(
+    coord: GeoJSONPosition,
+    lon0: number,
+    lat0: number,
+    radiusMeters: number,
+    elevationMeters: number,
+    colorHex: string,
+  ): Mesh | null {
+    if (!Array.isArray(coord) || coord.length < 2) return null;
+
+    const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+    const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) return null;
+
+    const baseY = this.sampleTerrainScaled(coord[0], coord[1]);
+    const y = baseY + Math.max(0.01, radiusMeters) + Math.max(0, elevationMeters);
+
+    const sphere = MeshBuilder.CreateSphere(
+      'circle-point',
+      { diameter: Math.max(0.01, radiusMeters * 2), segments: 16 },
+      this.scene,
+    );
+    sphere.parent = this.contentRoot;
+    sphere.position.set(point.x, y, point.z);
+    sphere.material = this.getOrCreateMaterial(colorHex);
+
+    const metadata = (sphere.metadata ?? {}) as any;
+    metadata.xrSphereBaseRadius = radiusMeters;
+    metadata.xrSphereRadius = radiusMeters;
+    sphere.metadata = metadata;
+
+    this.obstacleMeshes.push(sphere);
+    this.cullingManager.registerMesh(sphere, sphere.position.clone());
+
+    return sphere;
+  }
+
+  private drawTextBillboard(
+    coord: GeoJSONPosition,
+    lon0: number,
+    lat0: number,
+    text: string,
+    textSize: number,
+    elevationMeters: number,
+    colorHex: string,
+  ): Mesh | null {
+    if (!Array.isArray(coord) || coord.length < 2) return null;
+
+    const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+    const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) return null;
+
+    const baseY = this.sampleTerrainScaled(coord[0], coord[1]);
+    const y = baseY + Math.max(0, elevationMeters) + XRManager.TEXT_ELEVATION_BOOST;
+
+    const sizeScale = Math.max(1, textSize / 32) * XRManager.TEXT_SIZE_SCALE;
+    const width = Math.max(2.5, text.length * 0.5) * sizeScale;
+    const height = Math.max(0.6, width * 0.4);
+
+    const mat = this.getOrCreateTextMaterial(text, textSize, colorHex);
+    if (!mat) return null;
+
+    const plane = MeshBuilder.CreatePlane('text-label', { width, height }, this.scene);
+    plane.parent = this.contentRoot;
+    plane.position.set(point.x, y + height * 0.5, point.z);
+    plane.billboardMode = Mesh.BILLBOARDMODE_Y;
+    plane.renderingGroupId = 2;
+    plane.alwaysSelectAsActiveMesh = true;
+    plane.isPickable = false;
+    plane.material = mat;
+
+    this.obstacleMeshes.push(plane);
+    this.cullingManager.registerMesh(plane, plane.position.clone());
+
+    return plane;
+  }
+
+  private drawExtruded(
+    coords: GeoJSONMultiPolygon,
+    lon0: number,
+    lat0: number,
+    height: number,
+    colorHex: string,
+  ): ExtrudeResult {
+    const ring = coords[0]?.[0];
+    if (!Array.isArray(ring) || ring.length < 3) return null;
+
+    let minX = Number.POSITIVE_INFINITY;
+    let maxX = Number.NEGATIVE_INFINITY;
+    let minZ = Number.POSITIVE_INFINITY;
+    let maxZ = Number.NEGATIVE_INFINITY;
+
+    const pts: Vector3[] = [];
+
+    for (const coord of ring) {
+      if (Array.isArray(coord) && coord.length >= 2) {
+        const raw = this.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+        const point = this.worldOffset ? raw.add(this.worldOffset) : raw;
+
+        if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
+          pts.push(point);
+
+          minX = Math.min(minX, point.x);
+          maxX = Math.max(maxX, point.x);
+          minZ = Math.min(minZ, point.z);
+          maxZ = Math.max(maxZ, point.z);
+        }
+      }
+    }
+
+    if (pts.length < 3) return null;
+
+    let cx = 0;
+    let cz = 0;
+
+    for (const pt of pts) {
+      cx += pt.x;
+      cz += pt.z;
+    }
+
+    const center = new Vector3(cx / pts.length, 0, cz / pts.length);
+
+    // Compute lon/lat centroid to sample terrain base height
+    let lonSum = 0;
+    let latSum = 0;
+    let count = 0;
+    for (const coord of ring) {
+      if (Array.isArray(coord) && coord.length >= 2) {
+        lonSum += coord[0];
+        latSum += coord[1];
+        count += 1;
+      }
+    }
+    const lonC = count > 0 ? lonSum / count : lon0;
+    const latC = count > 0 ? latSum / count : lat0;
+    const baseY = this.sampleTerrainScaled(lonC, latC);
+
+    const positions: number[] = [];
+    const indices: number[] = [];
+
+    for (const point of pts) {
+      positions.push(point.x, baseY, point.z, point.x, baseY + height, point.z);
+    }
+
+    const n = pts.length;
+
+    for (let i = 0; i < n; i += 1) {
+      const nextIndex = (i + 1) % n;
+      const i0 = i * 2;
+      const i1 = nextIndex * 2;
+
+      indices.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1);
+    }
+
+    const mesh = new Mesh('building', this.scene);
+    mesh.parent = this.contentRoot;
+    const vertexData = new VertexData();
+
+    vertexData.positions = positions;
+    vertexData.indices = indices;
+    vertexData.normals = [];
+
+    VertexData.ComputeNormals(positions, indices, vertexData.normals);
+    vertexData.applyToMesh(mesh, true);
+
+    mesh.material = this.getOrCreateMaterial(colorHex);
+
+    this.obstacleMeshes.push(mesh);
+    this.cullingManager.registerMesh(mesh, center);
+
+    const bbox: BBox = { minX, maxX, minZ, maxZ };
+
+    return { mesh, center, bbox };
+  }
+
+  public setCameraMode(mode: CameraMode): void {
+    this.cameraManager.switch(mode);
+  }
+
+  public setFloorMode(mode: 'basic' | 'bbox' | 'tiles'): void {
+    this.floorMode = mode;
+
+    if (!SceneBuilder.floor) return;
+
+    // If user explicitly wants tiles floor, hide/disable terrain even if it exists.
+    if (mode === 'tiles' && this.terrainMesh) {
+      try {
+        // Dispose to avoid z-fighting/occlusion and to stop treating it as the active floor.
+        this.terrainMesh.dispose();
+      } catch (_) {}
+      this.terrainMesh = null;
+      this.heightmapResult = null;
+
+      if (this.waterLayer) {
+        try {
+          this.waterLayer.dispose();
+        } catch (_) {}
+        this.waterLayer = null;
+      }
+    }
+
+    if (this.heightmapResult && this.terrainMesh) {
+      if ((SceneBuilder as any).floor?.mesh) {
+        try {
+          (SceneBuilder as any).floor.mesh.isVisible = false;
+          (SceneBuilder as any).floor.mesh.setEnabled(false);
+        } catch (_) {}
+      }
+      if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
+        try {
+          this.xrHelper.teleportation.addFloorMesh(this.terrainMesh);
+        } catch (_) {}
+      }
+      return;
+    }
+
+    if (mode === 'basic') {
+      SceneBuilder.floor.createBasicFloor();
+    } else if (mode === 'bbox' && this.bbox) {
+      const { minX, maxX, minZ, maxZ } = this.bbox;
+      SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
+    } else if (mode === 'tiles') {
+      // Prefer a geo-bounds sized floor so the map overlay matches the same lon/lat extent.
+      const geoFloorBounds =
+        this.geoBounds && this.originLon0 !== null && this.originLat0 !== null
+          ? XRManager.computeWorldXZBoundsFromGeoBounds(
+              this.geoBounds,
+              this.originLon0,
+              this.originLat0,
+              this.worldOffset,
+              mode,
+            )
+          : null;
+
+      if (geoFloorBounds) {
+        SceneBuilder.floor.createBBoxFloor(
+          geoFloorBounds.minX,
+          geoFloorBounds.maxX,
+          geoFloorBounds.minZ,
+          geoFloorBounds.maxZ,
+        );
+      } else if (this.bbox) {
+        const { minX, maxX, minZ, maxZ } = this.bbox;
+        SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
+      } else {
+        SceneBuilder.floor.createTilesFloor();
+      }
+    }
+
+    // If tiles mode: try to build a MapLibre overlay over the (flat) floor using geo bounds.
+    if (
+      mode === 'tiles' &&
+      this.geoBounds &&
+      (this.bbox || (this.originLon0 !== null && this.originLat0 !== null))
+    ) {
+      const floorMesh = SceneBuilder.floor.mesh;
+      const worldBounds =
+        this.originLon0 !== null && this.originLat0 !== null
+          ? XRManager.computeWorldXZBoundsFromGeoBounds(
+              this.geoBounds,
+              this.originLon0,
+              this.originLat0,
+              this.worldOffset,
+              mode,
+            )
+          : null;
+
+      const sourceBounds = worldBounds ?? this.bbox;
+      if (!sourceBounds) return;
+      const { minX, maxX, minZ, maxZ } = sourceBounds;
+      const widthMeters = Math.abs(maxX - minX);
+      const heightMeters = Math.abs(maxZ - minZ);
+      const centerX = (minX + maxX) / 2;
+      const centerZ = (minZ + maxZ) / 2;
+
+      const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
+      if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
+        try {
+          this.terrainMapOverlay.dispose();
+        } catch (_) {}
+      }
+      this.terrainMapOverlay = null;
+
+      // Track pending tile load
+      this.pendingTileLoad += 1;
+
+      createTerrainMapOverlay({
+        scene: this.scene,
+        style: '/data/map_style.json',
+        bounds: this.geoBounds,
+        worldCenterXZ: { x: centerX, z: centerZ },
+        worldSizeMeters: { width: widthMeters, height: heightMeters },
+        y: -0.095,
+        maxTextureSizePx: 4096,
+        tileSizePx: 256,
+        maxTilesPerAxis: 20,
+        debugLabel: 'xr-tiles-floor-overlay',
+      })
+        .then((overlay) => {
+          if (!overlay) return;
+          if (overlayRequestId !== this.terrainMapOverlayRequestId) {
+            try {
+              overlay.dispose();
+            } catch (_) {}
+            this.pendingTileLoad -= 1;
+            this.checkAndNotifySceneReady();
+            return;
+          }
+          overlay.parent = this.contentRoot;
+          this.terrainMapOverlay = overlay;
+          this.obstacleMeshes.push(overlay);
+
+          // Ensure floor exists for teleport/collisions, but overlay is the visible surface.
+          if (floorMesh) {
+            try {
+              floorMesh.setEnabled(true);
+              floorMesh.isPickable = false;
+              floorMesh.isVisible = true;
+              // Keep it in the scene graph but don't render it (prevents z-fighting).
+              (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
+            } catch (_) {}
+          }
+
+          // Mark tile load as complete and check if all resources are ready
+          this.pendingTileLoad -= 1;
+          this.checkAndNotifySceneReady();
+        })
+        .catch(() => {
+          // Still mark as complete even if it fails
+          this.pendingTileLoad -= 1;
+          this.checkAndNotifySceneReady();
+        });
+    }
+
+    if (this.xrMode !== 'ar' && this.xrHelper?.teleportation && SceneBuilder.floor.mesh) {
+      SceneBuilder.floor.mesh.isPickable = false;
+      this.xrHelper.teleportation.addFloorMesh(SceneBuilder.floor.mesh);
+    }
+
+    if (this.xrMode === 'ar' && SceneBuilder.floor.mesh) {
+      try {
+        SceneBuilder.floor.mesh.parent = this.contentRoot;
+        SceneBuilder.floor.mesh.setEnabled(true);
+        SceneBuilder.floor.mesh.isVisible = true;
+      } catch (_) {}
+    }
+  }
+
+  private applyRenderMode(): void {
+    const mode: 'vr' | 'ar' = this.xrMode === 'ar' ? 'ar' : 'vr';
+    SceneBuilder.applyRenderMode(this.scene, mode);
+
+    if (this.xrUIPanel) {
+      this.xrUIPanel.setEnabled(mode === 'vr');
+    }
+  }
+
+  public clearSelection(): void {
+    this.interactionManager.clearSelection();
+  }
+
+  private ensureSceneFog(): void {
+    if (this.scene.fogEnabled) return;
+    this.scene.fogEnabled = true;
+    this.scene.fogMode = 1; // Exponential fog
+    this.scene.fogColor = new Color3(0.5, 0.6, 0.7);
+    this.scene.fogDensity = 0.0008; // Ajustable según distancia visual
+  }
+
+  private ensureXRLoadingOverlay(): void {
+    if (this.xrLoadingPlane && this.xrLoadingMaterial) return;
+
+    const plane = MeshBuilder.CreatePlane('xr-loading-overlay', { size: 2.6 }, this.scene);
+    plane.isPickable = false;
+    plane.renderingGroupId = 3;
+
+    const mat = new StandardMaterial('xr-loading-mat', this.scene);
+    mat.disableLighting = true;
+    mat.emissiveColor = new Color3(0, 0, 0);
+    mat.diffuseColor = new Color3(0, 0, 0);
+    mat.alpha = 0.85;
+
+    plane.material = mat;
+    plane.setEnabled(false);
+
+    this.xrLoadingPlane = plane;
+    this.xrLoadingMaterial = mat;
+  }
+
+  private disposeXRLoadingOverlay(): void {
+    if (this.xrLoadingPlane && !this.xrLoadingPlane.isDisposed()) {
+      this.xrLoadingPlane.dispose();
+    }
+    if (this.xrLoadingMaterial && !this.xrLoadingMaterial.isDisposed()) {
+      this.xrLoadingMaterial.dispose();
+    }
+    this.xrLoadingPlane = null;
+    this.xrLoadingMaterial = null;
+  }
+
+  private setupARSession(): void {
+    // eslint-disable-next-line no-console
+    console.log('[AR] setupARSession START');
+
+    // Reset AR state
+    this.arPlacementDone = false;
+    this.arContentOffset = Vector3.Zero();
+
+    try {
+      this.contentRoot.setEnabled(true);
+      if (this.arCurrentScale === null) {
+        this.arCurrentScale = this.arInitialScale;
+      }
+      this.contentRoot.scaling.setAll(this.arCurrentScale);
+    } catch (_) {}
+
+    // Keep DOM overlay enabled (but do NOT depend on touch handlers)
+    this.enableARDomOverlay();
+    this.setARDomOverlayPointerEvents(true);
+    // eslint-disable-next-line no-console
+    console.log('[AR] DOM overlay enabled');
+
+    // Attach pointer handlers for pan/pinch
+    this.attachARPointerHandlers();
+    // eslint-disable-next-line no-console
+    console.log('[AR] pointer handlers attached');
+
+    // Place content in front of camera on AR entry (legacy behavior)
+    this.placeContentInFrontOfCamera();
+
+    // Ensure overlay controls are visible in AR
+    this.ensureAROverlayControls();
+
+    // Amplify physical movement in AR (walk faster across large models)
+    this.enableARPhysicalMovementAmplifier();
+    // eslint-disable-next-line no-console
+    console.log('[AR] setupARSession DONE, arPlacementDone =', this.arPlacementDone);
+  }
+
+  private teardownARSession(): void {
+    // Detach pointer handlers
+    this.detachARPointerHandlers();
+
+    this.teardownAROverlayControls();
+
+    this.arPlacementDone = false;
+    this.arContentOffset = Vector3.Zero();
+    this.setARDomOverlayPointerEvents(false);
+    this.disableARPhysicalMovementAmplifier();
+
+    try {
+      this.contentRoot.setEnabled(true);
+      this.contentRoot.isVisible = true;
+      this.contentRoot.parent = null;
+      this.contentRoot.position.set(0, 0, 0);
+      this.contentRoot.rotationQuaternion = Quaternion.Identity();
+    } catch (_) {}
+
+    // Rebuild base environment when exiting AR (keep your existing behavior)
+    SceneBuilder.buildBaseEnvironment(this.scene);
+  }
+
+  private placeContentInFrontOfCamera(distance: number = 1.8): void {
+    // eslint-disable-next-line no-console
+    console.log('[AR] placeContentInFrontOfCamera START, distance =', distance);
+
+    const xrCamera = this.xrHelper?.baseExperience?.camera;
+    const cam = xrCamera ?? this.scene.activeCamera;
+    if (!cam || !this.contentRoot) {
+      // eslint-disable-next-line no-console
+      console.warn('[AR] placeContentInFrontOfCamera: no camera or contentRoot');
+      return;
+    }
+
+    const target = xrCamera?.getFrontPosition
+      ? xrCamera.getFrontPosition(distance)
+      : cam.position.add(cam.getDirection(Vector3.Forward()).normalize().scale(distance));
+
+    target.y = cam.position.y + this.arPlacementYOffset;
+
+    // eslint-disable-next-line no-console
+    console.log('[AR] contentRoot positioned at', target.x, target.y, target.z);
+
+    // Set absolute transform directly (legacy behavior)
+    const prev = this.contentRoot.position.clone();
+
+    this.contentRoot.parent = null;
+    this.contentRoot.position.copyFrom(target);
+    this.contentRoot.rotationQuaternion = Quaternion.Identity();
+    this.arContentOffset = Vector3.Zero();
+
+    const delta = this.contentRoot.position.subtract(prev);
+    this.cullingManager.translateCullingCenters(delta);
+
+    this.arPlacementDone = true;
+    this.arSliderBaseY = this.contentRoot.position.y;
+
+    try {
+      if (this.arCurrentScale === null) {
+        this.arCurrentScale = this.arInitialScale;
+      }
+      this.contentRoot.scaling.setAll(this.arCurrentScale);
+      this.updateARPanningBounds();
+    } catch (_) {}
+
+    // eslint-disable-next-line no-console
+    console.log('[AR] placeContentInFrontOfCamera DONE');
+  }
+
+  private updateARPanningBounds(): void {
+    if (!this.contentRoot) return;
+
+    const { min, max } = this.contentRoot.getHierarchyBoundingVectors(true);
+    const sizeX = Math.max(1e-3, max.x - min.x);
+    const sizeZ = Math.max(1e-3, max.z - min.z);
+
+    const limitX = Math.max(1, Math.min(200, sizeX * 0.25));
+    const limitZ = Math.max(1, Math.min(200, sizeZ * 0.25));
+
+    this.arPanLimitX = limitX;
+    this.arPanLimitZ = limitZ;
+  }
+
+  private moveContentByScreenDelta(dx: number, dy: number): void {
+    // Pan the model on XZ plane within limits (simulate camera panning)
+    // Following pattern from hit test example: use camera vectors to determine pan direction
+    if (!this.contentRoot) return;
+
+    const xrCamera = this.xrHelper?.baseExperience?.camera;
+    const cam = xrCamera ?? this.scene.activeCamera;
+    if (!cam) return;
+
+    const panSpeed = 0.15;
+
+    // Get camera basis vectors (right and forward)
+    const right = cam.getDirection(Vector3.Right());
+    const forward = cam.getDirection(Vector3.Forward());
+
+    // Keep pan on XZ plane (horizontal only)
+    right.y = 0;
+    forward.y = 0;
+
+    // Normalize vectors for consistent panning
+    if (right.lengthSquared() > 1e-6) right.normalize();
+    if (forward.lengthSquared() > 1e-6) forward.normalize();
+
+    // Calculate pan movement
+    const panDelta = right.scale(-dx * panSpeed).add(forward.scale(-dy * panSpeed));
+    const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
+    const nextOffset = this.arContentOffset.add(panDelta);
+
+    // Apply panning limits
+    nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
+    nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
+
+    this.arContentOffset = nextOffset;
+    this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+  }
+
+  private enableARDomOverlay(): void {
+    if (!this.xrHelper) return;
+
+    const canvas = this.scene.getEngine().getRenderingCanvas();
+    const element = this.arDomOverlayElement ?? canvas;
+    if (!element) return;
+
+    try {
+      const featuresManager = this.xrHelper.baseExperience.featuresManager;
+      featuresManager.enableFeature(WebXRFeatureName.DOM_OVERLAY, 'latest', {
+        element,
+        // NO suprimir eventos XR select de forma agresiva; queremos input estable
+        supressXRSelectEvents: false,
+      } as any);
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  private setARDomOverlayPointerEvents(enabled: boolean): void {
+    const el = this.arDomOverlayElement as HTMLElement | null;
+    if (!el) return;
+    el.style.pointerEvents = enabled ? 'auto' : 'none';
+  }
+
+  private attachARPointerHandlers(): void {
+    const canvas = this.scene.getEngine().getRenderingCanvas();
+    if (!canvas) return;
+
+    const targetEl = (this.arDomOverlayElement ?? canvas) as HTMLElement;
+    if (!targetEl) return;
+
+    const extraSurfaces: HTMLElement[] = [];
+    if (targetEl !== canvas) {
+      extraSurfaces.push(canvas);
+    }
+
+    this.interactionManager.attachARScreenGestures({
+      surface: targetEl,
+      extraSurfaces,
+      coordinateSpaceEl: canvas,
+      includeWindow: true,
+
+      isARActive: () =>
+        this.xrMode === 'ar' && !!this.xrHelper?.baseExperience?.sessionManager?.session,
+
+      isPlacementDone: () => this.arPlacementDone,
+
+      ensurePlacement: () => {
+        if (!this.arPlacementDone) this.placeContentInFrontOfCamera();
+      },
+
+      onTap: (localX, localY) => {
+        this.performARRaycast(localX, localY);
+      },
+
+      onPanDelta: (dx, dy) => {
+        this.moveContentByScreenDelta(dx, dy);
+      },
+
+      onPinchDelta: (delta) => {
+        this.applyARPinchZoomScale(delta);
+      },
+
+      tapMaxMovePx: this.arTapThreshold,
+      panStartThresholdPx: 6,
+      pinchMinDeltaPx: 0.5,
+    });
+  }
+
+  private detachARPointerHandlers(): void {
+    this.interactionManager.detachARScreenGestures();
+  }
+
+  private applyARPinchZoomScale(pinchDeltaPx: number): void {
+    if (!this.contentRoot) return;
+    if (!Number.isFinite(pinchDeltaPx)) return;
+
+    // Ignore tiny jitter
+    if (Math.abs(pinchDeltaPx) < 0.5) return;
+
+    // Convert pixels to scale delta (tunable)
+    const zoomSensitivity = 0.003;
+    const factor = 1 + pinchDeltaPx * zoomSensitivity;
+
+    if (this.arCurrentScale === null) {
+      this.arCurrentScale = this.arInitialScale;
+    }
+
+    let next = this.arCurrentScale * factor;
+    next = Math.max(this.arMinScale, Math.min(this.arMaxScale, next));
+
+    this.arCurrentScale = next;
+
+    try {
+      this.contentRoot.scaling.setAll(this.arCurrentScale);
+      this.updateARPanningBounds();
+    } catch (_) {}
+  }
+
+  private performARRaycast(screenX: number, screenY: number): void {
+    const engine = this.scene.getEngine();
+    const canvas = engine.getRenderingCanvas();
+
+    if (!canvas) {
+      // eslint-disable-next-line no-console
+      console.warn('[AR] performARRaycast: no canvas found');
+      return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const clientX = rect.left + screenX;
+    const clientY = rect.top + screenY;
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : rect.width;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : rect.height;
+    const scaleX = viewportWidth > 0 ? engine.getRenderWidth() / viewportWidth : 1;
+    const scaleY = viewportHeight > 0 ? engine.getRenderHeight() / viewportHeight : 1;
+    const renderX = clientX * scaleX;
+    const renderY = clientY * scaleY;
+
+    // eslint-disable-next-line no-console
+    console.log('[AR] performARRaycast coords', {
+      canvasX: screenX,
+      canvasY: screenY,
+      clientX,
+      clientY,
+      renderX,
+      renderY,
+      rect,
+      viewportWidth,
+      viewportHeight,
+      renderWidth: engine.getRenderWidth(),
+      renderHeight: engine.getRenderHeight(),
+    });
+
+    // Raycast from screen point like in non-XR mode
+    const mesh = this.pickInteractiveMeshFromScreenPoint(clientX, clientY, { useViewport: true });
+
+    if (mesh) {
+      // eslint-disable-next-line no-console
+      console.log('[AR] raycast hit mesh:', mesh.name);
+      this.selectMesh(mesh);
+    } else {
+      // eslint-disable-next-line no-console
+      console.log('[AR] raycast found NO mesh at', screenX, screenY);
+      // eslint-disable-next-line no-console
+      console.log('[AR] raycast missed (no interactive mesh at tap point)');
+    }
+  }
+
+  private ensureAROverlayControls(): void {
+    if (typeof document === 'undefined') return;
+    if (this.arControlOverlayEl) return;
+
+    const container =
+      (this.arDomOverlayElement as HTMLElement | null) ?? document.body ?? document.documentElement;
+    if (!container) return;
+
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.left = '14px';
+    overlay.style.bottom = '14px';
+    overlay.style.display = 'flex';
+    overlay.style.flexDirection = 'column';
+    overlay.style.gap = '10px';
+    overlay.style.zIndex = '2147483647';
+    overlay.style.pointerEvents = 'auto';
+    overlay.style.userSelect = 'none';
+    overlay.style.touchAction = 'none';
+
+    const pad = document.createElement('div');
+    pad.style.width = '120px';
+    pad.style.height = '120px';
+    pad.style.borderRadius = '16px';
+    pad.style.background = 'rgba(15, 23, 42, 0.65)';
+    pad.style.border = '1px solid rgba(255,255,255,0.15)';
+    pad.style.boxShadow = '0 8px 20px rgba(0,0,0,0.35)';
+    pad.style.display = 'flex';
+    pad.style.alignItems = 'center';
+    pad.style.justifyContent = 'center';
+    pad.style.pointerEvents = 'auto';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 96;
+    canvas.height = 96;
+    canvas.style.width = '96px';
+    canvas.style.height = '96px';
+    canvas.style.cursor = 'grab';
+    canvas.style.pointerEvents = 'auto';
+    pad.appendChild(canvas);
+
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = '100';
+    slider.step = '1';
+    slider.value = '50';
+    slider.style.width = '32px';
+    slider.style.height = '160px';
+    (slider.style as any).writingMode = 'bt-lr';
+    (slider.style as any).webkitAppearance = 'slider-vertical';
+    slider.style.accentColor = '#38bdf8';
+    slider.style.background = 'rgba(15, 23, 42, 0.6)';
+    slider.style.borderRadius = '8px';
+    slider.style.border = '1px solid rgba(255,255,255,0.15)';
+    slider.style.pointerEvents = 'auto';
+
+    overlay.appendChild(pad);
+    overlay.appendChild(slider);
+    container.appendChild(overlay);
+
+    this.arControlOverlayEl = overlay;
+    this.arControlCanvas = canvas;
+    this.arControlSlider = slider;
+    this.arControlCtx = canvas.getContext('2d');
+
+    this.drawARControlPad();
+
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        this.arPanPointerId = e.pointerId;
+        canvas.style.cursor = 'grabbing';
+        this.updateARPanVectorFromPointer(e);
+        this.startARPanLoop();
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        try {
+          e.stopPropagation();
+        } catch (_) {}
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+
+    canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        if (this.arPanPointerId !== e.pointerId) return;
+        this.updateARPanVectorFromPointer(e);
+        try {
+          e.stopPropagation();
+        } catch (_) {}
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+
+    const endPan = (e: PointerEvent): void => {
+      if (this.arPanPointerId !== e.pointerId) return;
+      this.arPanPointerId = null;
+      this.arPanVector = null;
+      this.drawARControlPad();
+      canvas.style.cursor = 'grab';
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+      try {
+        e.stopPropagation();
+      } catch (_) {}
+      e.preventDefault();
+    };
+
+    canvas.addEventListener('pointerup', endPan, { passive: false });
+    canvas.addEventListener('pointercancel', endPan, { passive: false });
+
+    slider.addEventListener('input', () => {
+      const value = Number(slider.value);
+      if (!Number.isFinite(value)) return;
+      this.applyARZoomFromSlider(value / 100);
+    });
+    slider.addEventListener('pointerdown', (e) => {
+      try {
+        e.stopPropagation();
+      } catch (_) {}
+    });
+
+    this.applyARZoomFromSlider(0.5);
+  }
+
+  private teardownAROverlayControls(): void {
+    if (this.arControlOverlayEl?.parentElement) {
+      this.arControlOverlayEl.parentElement.removeChild(this.arControlOverlayEl);
+    }
+    this.arControlOverlayEl = null;
+    this.arControlCanvas = null;
+    this.arControlCtx = null;
+    this.arControlSlider = null;
+    this.arPanPointerId = null;
+    this.arPanVector = null;
+    this.arSliderBaseY = null;
+    if (this.arPanRafId !== null) {
+      try {
+        cancelAnimationFrame(this.arPanRafId);
+      } catch (_) {}
+    }
+    this.arPanRafId = null;
+    this.arPanLastTs = null;
+  }
+
+  private drawARControlPad(): void {
+    const ctx = this.arControlCtx;
+    const canvas = this.arControlCanvas;
+    if (!ctx || !canvas) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 10);
+    ctx.lineTo(w / 2, h - 10);
+    ctx.moveTo(10, h / 2);
+    ctx.lineTo(w - 10, h / 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+    const centerX = w / 2;
+    const centerY = h / 2;
+    let knobX = centerX;
+    let knobY = centerY;
+    if (this.arPanVector) {
+      knobX = centerX + this.arPanVector.x * this.arPanMaxRadius;
+      knobY = centerY + this.arPanVector.y * this.arPanMaxRadius;
+    }
+
+    ctx.beginPath();
+    ctx.arc(knobX, knobY, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private applyARZoomFromSlider(t: number): void {
+    if (!this.contentRoot) return;
+    if (!Number.isFinite(t)) return;
+
+    const clamped = Math.max(0, Math.min(1, t));
+    if (this.arSliderBaseY === null) {
+      this.arSliderBaseY = this.contentRoot.position.y;
+    }
+
+    const offset =
+      this.arSliderYOffsetMin + clamped * (this.arSliderYOffsetMax - this.arSliderYOffsetMin);
+    this.contentRoot.position.y = this.arSliderBaseY + offset;
+  }
+
+  private enableARPhysicalMovementAmplifier(): void {
+    if (this.arPhysicalMovementObserver) return;
+
+    this.arLastXRCameraPos = null;
+
+    this.arPhysicalMovementObserver = this.scene.onBeforeRenderObservable.add(() => {
+      if (this.xrMode !== 'ar') return;
+      if (!this.xrHelper?.baseExperience?.sessionManager?.session) return;
+      if (!this.arPlacementDone) return;
+
+      const xrCam = this.xrHelper?.input?.xrCamera ?? this.xrHelper?.baseExperience?.camera;
+      const pos = (xrCam as any)?.globalPosition ?? (xrCam as any)?.position;
+      if (!pos) return;
+
+      if (!this.arLastXRCameraPos) {
+        this.arLastXRCameraPos = pos.clone();
+        return;
+      }
+
+      const delta = pos.subtract(this.arLastXRCameraPos);
+      this.arLastXRCameraPos.copyFrom(pos);
+      delta.y = 0;
+
+      if (delta.length() < this.arPhysicalMovementMinMeters) return;
+
+      const multiplier = Math.max(1, this.arPhysicalMovementMultiplier);
+      if (multiplier === 1) return;
+
+      const move = delta.scale(1 - multiplier);
+      this.contentRoot.position.addInPlace(move);
+      this.cullingManager.translateCullingCenters(move);
+    });
+  }
+
+  private disableARPhysicalMovementAmplifier(): void {
+    if (this.arPhysicalMovementObserver) {
+      this.scene.onBeforeRenderObservable.remove(this.arPhysicalMovementObserver);
+      this.arPhysicalMovementObserver = null;
+    }
+    this.arLastXRCameraPos = null;
+  }
+
+  private updateARPanVectorFromPointer(e: PointerEvent): void {
+    const canvas = this.arControlCanvas;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = e.clientX - centerX;
+    const dy = e.clientY - centerY;
+
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const maxR = Math.max(1, this.arPanMaxRadius);
+    const norm = dist > 0 ? Math.min(1, dist / maxR) : 0;
+    const scale = dist > 0 ? (norm * maxR) / dist : 0;
+
+    this.arPanVector = { x: (dx * scale) / maxR, y: (dy * scale) / maxR };
+    this.drawARControlPad();
+  }
+
+  private startARPanLoop(): void {
+    if (this.arPanRafId !== null) return;
+
+    const step = (ts: number): void => {
+      if (!this.arPanVector) {
+        this.arPanRafId = null;
+        this.arPanLastTs = null;
+        return;
+      }
+
+      if (this.arPanLastTs === null) {
+        this.arPanLastTs = ts;
+      }
+
+      const dt = Math.min(0.05, Math.max(0.001, (ts - this.arPanLastTs) / 1000));
+      this.arPanLastTs = ts;
+
+      const speedPx = 160;
+      const dx = this.arPanVector.x * speedPx * dt;
+      const dy = -this.arPanVector.y * speedPx * dt;
+      this.moveContentByScreenDelta(dx, dy);
+
+      this.arPanRafId = requestAnimationFrame(step);
+    };
+
+    this.arPanRafId = requestAnimationFrame(step);
+  }
+
+  private static computeLonLatBounds(
+    data: unknown,
+    paddingFactor: number = 0.1,
+  ): LonLatBounds | null {
+    try {
+      const json = data as any;
+      const features: any[] = Array.isArray(json?.features)
+        ? json.features
+        : Array.isArray(json?.data?.features)
+          ? json.data.features
+          : [];
+
+      let minLon = Infinity;
+      let maxLon = -Infinity;
+      let minLat = Infinity;
+      let maxLat = -Infinity;
+
+      const pushCoord = (lon: number, lat: number) => {
+        if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+        minLon = Math.min(minLon, lon);
+        maxLon = Math.max(maxLon, lon);
+        minLat = Math.min(minLat, lat);
+        maxLat = Math.max(maxLat, lat);
+      };
+
+      const walk = (coords: any) => {
+        if (!coords) return;
+        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+          pushCoord(coords[0], coords[1]);
+          return;
+        }
+        if (Array.isArray(coords)) {
+          coords.forEach((c) => walk(c));
+        }
+      };
+
+      features.forEach((f) => {
+        const g = f?.geometry;
+        if (!g?.coordinates) return;
+        walk(g.coordinates);
+      });
+
+      if (!isFinite(minLon) || !isFinite(minLat)) return null;
+
+      const p = Math.max(0, paddingFactor);
+      const lonPadding = (maxLon - minLon) * p;
+      const latPadding = (maxLat - minLat) * p;
+
+      return {
+        minLon: minLon - lonPadding,
+        maxLon: maxLon + lonPadding,
+        minLat: minLat - latPadding,
+        maxLat: maxLat + latPadding,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  private static computeWorldXZBoundsFromGeoBounds(
+    bounds: LonLatBounds,
+    lon0: number,
+    lat0: number,
+    worldOffset: Vector3 | null,
+    mode: 'basic' | 'bbox' | 'tiles' = 'basic',
+  ): BBox {
+    const corners: Array<[number, number]> = [
+      [bounds.minLon, bounds.minLat],
+      [bounds.minLon, bounds.maxLat],
+      [bounds.maxLon, bounds.minLat],
+      [bounds.maxLon, bounds.maxLat],
+    ];
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+
+    corners.forEach(([lon, lat]) => {
+      const p =
+        mode === 'tiles'
+          ? XRManager.convertWebMercator(lon, lat, lon0, lat0)
+          : XRManager.convert(lon, lat, lon0, lat0);
+      if (worldOffset) p.addInPlace(worldOffset);
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      minZ = Math.min(minZ, p.z);
+      maxZ = Math.max(maxZ, p.z);
+    });
+
+    // For tiles mode we must not pad: the raster canvas is cropped to the exact lon/lat bounds.
+    // Any padding here would stretch the map and cause misalignment.
+    const pad = mode === 'tiles' ? 0 : 10;
+    return { minX: minX - pad, maxX: maxX + pad, minZ: minZ - pad, maxZ: maxZ + pad };
+  }
+}

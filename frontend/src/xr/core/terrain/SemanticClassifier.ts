@@ -44,23 +44,17 @@ const SEMANTIC_COLORS: Record<SemanticType, SemanticColor> = {
   },
 };
 
-/**
- * Spatial grid para indexar polígonos por región
- * Reduce búsqueda de O(n*m) a O(1) promedio
- */
+
 interface SpatialGridCell {
   polys: Array<{ coords: Array<[number, number]>; type?: string }>;
 }
 
 export class SemanticClassifier {
   private static spatialGrid: Map<string, SpatialGridCell> | null = null;
-  private static gridSize = 100; // metros por celda
+  private static gridSize = 100; 
   private static minDist = Infinity;
 
-  /**
-   * Clasifica un punto según su proximidad a características GeoJSON
-   * Usa spatial grid para evitar iterar todos los polígonos
-   */
+  
   static classifyPoint(
     x: number,
     z: number,
@@ -71,15 +65,15 @@ export class SemanticClassifier {
       return 'DEFAULT';
     }
 
-    // Resetear estado para esta búsqueda
+    
     this.minDist = Infinity;
     let typeAtClosest: SemanticType = 'DEFAULT';
     let buildingFound = false;
 
-    // Calcular celdas que pueden contener polígonos relevantes
+    
     const searchCells = this.getNearbyGridCells(x, z, searchRadius);
 
-    // Iterar solo polígonos en celdas relevantes
+    
     const checkedSet = new Set<number>();
     for (const cellKey of searchCells) {
       const cell = this.spatialGrid?.get(cellKey);
@@ -95,7 +89,7 @@ export class SemanticClassifier {
         if (distance < this.minDist) {
           this.minDist = distance;
 
-          // Dentro de polígono o muy cerca
+          
           if (distance < 1) {
             buildingFound = true;
             typeAtClosest = 'URBAN';
@@ -106,14 +100,14 @@ export class SemanticClassifier {
           }
         }
 
-        // Early exit: si encontramos dentro, no hay nada más cerca
+        
         if (buildingFound && this.minDist < 1) break;
       }
 
       if (buildingFound && this.minDist < 1) break;
     }
 
-    // Si no hay edificios cerca, es verde
+    
     if (!buildingFound && this.minDist > searchRadius) {
       return 'GREEN';
     }
@@ -121,9 +115,7 @@ export class SemanticClassifier {
     return typeAtClosest;
   }
 
-  /**
-   * Construye spatial grid para acelerar búsquedas
-   */
+  
   static buildSpatialGrid(
     buildingPolygons: Array<{ coords: Array<[number, number]>; type?: string }>,
   ): void {
@@ -135,7 +127,7 @@ export class SemanticClassifier {
         minZ = Infinity,
         maxZ = -Infinity;
 
-      // Calcular bounding box del polígono
+      
       for (const [x, z] of poly.coords) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
@@ -143,7 +135,7 @@ export class SemanticClassifier {
         maxZ = Math.max(maxZ, z);
       }
 
-      // Insertar en todas las celdas que intersecten
+      
       const cellMinX = Math.floor(minX / this.gridSize);
       const cellMaxX = Math.floor(maxX / this.gridSize);
       const cellMinZ = Math.floor(minZ / this.gridSize);
@@ -161,9 +153,7 @@ export class SemanticClassifier {
     }
   }
 
-  /**
-   * Obtiene claves de celdas en un radio de búsqueda
-   */
+  
   private static getNearbyGridCells(x: number, z: number, radius: number): string[] {
     const cells: string[] = [];
     const gridRadius = Math.ceil(radius / this.gridSize);
@@ -179,10 +169,7 @@ export class SemanticClassifier {
     return cells;
   }
 
-  /**
-   * Simplifica un polígono usando algoritmo Ramer-Douglas-Peucker
-   * Reduce vértices innecesarios manteniendo forma
-   */
+  
   private static simplifyPolygon(
     polygon: Array<[number, number]>,
     tolerance: number = 2,
@@ -216,10 +203,7 @@ export class SemanticClassifier {
     return [polygon[0], polygon[end]];
   }
 
-  /**
-   * Calcula la distancia mínima de un punto (x, z) a un polígono
-   * Usa geometría plana 2D
-   */
+  
   private static pointToPolygonDistance(
     x: number,
     z: number,
@@ -229,12 +213,12 @@ export class SemanticClassifier {
       return Infinity;
     }
 
-    // Punto dentro del polígono: distancia = 0
+    
     if (this.pointInPolygon(x, z, polygon)) {
       return 0;
     }
 
-    // Distancia al edge más cercano
+    
     let minDist = Infinity;
     for (let i = 0; i < polygon.length; i += 1) {
       const p1 = polygon[i];
@@ -243,16 +227,14 @@ export class SemanticClassifier {
       if (dist < minDist) {
         minDist = dist;
       }
-      // Early exit: si hay una distancia muy pequeña, no buscar más
+      
       if (minDist < 0.5) break;
     }
 
     return minDist;
   }
 
-  /**
-   * Test point-in-polygon usando ray casting
-   */
+  
   private static pointInPolygon(x: number, z: number, polygon: Array<[number, number]>): boolean {
     let inside = false;
 
@@ -269,9 +251,7 @@ export class SemanticClassifier {
     return inside;
   }
 
-  /**
-   * Distancia de un punto a un segmento de línea
-   */
+  
   private static pointToLineSegmentDistance(
     px: number,
     pz: number,
@@ -297,18 +277,15 @@ export class SemanticClassifier {
     return Math.hypot(px - projX, pz - projZ);
   }
 
-  /**
-   * Obtiene color semántico con modulación por altura
-   * heightNormalized: 0 (baja) a 1 (alta)
-   */
+  
   static getSemanticColor(
     type: SemanticType,
     heightNormalized: number,
   ): { r: number; g: number; b: number } {
     const semantic = SEMANTIC_COLORS[type] || SEMANTIC_COLORS.DEFAULT;
 
-    // Interpolar entre low/high basado en altura
-    const lerpFactor = Math.max(0, Math.min(1, heightNormalized * 0.5)); // Sutileza: 0-0.5 range
+    
+    const lerpFactor = Math.max(0, Math.min(1, heightNormalized * 0.5)); 
 
     return {
       r: semantic.lowHeight.r + (semantic.highHeight.r - semantic.lowHeight.r) * lerpFactor,
@@ -317,9 +294,7 @@ export class SemanticClassifier {
     };
   }
 
-  /**
-   * Normaliza coordenadas de polígonos GeoJSON a espacios 3D del mundo
-   */
+  
   static convertGeoJSONPolygonsToWorldSpace(
     features: Array<{ geometry?: { type?: string; coordinates?: any } }>,
     lon0: number,
@@ -335,11 +310,11 @@ export class SemanticClassifier {
       const type: string | undefined = geometry.type;
       const coordinates = geometry.coordinates;
 
-      // Normalize to an array of outer rings (each ring is an array of [lon, lat])
+      
       const outerRings: any[] = [];
       if (type === 'Polygon') {
         if (Array.isArray(coordinates) && Array.isArray(coordinates[0])) {
-          // coordinates[0] is outer ring in GeoJSON
+          
           outerRings.push(coordinates[0]);
         }
       } else if (type === 'MultiPolygon') {
@@ -351,7 +326,7 @@ export class SemanticClassifier {
           }
         }
       } else {
-        // Unknown geometry type – skip
+        
         continue;
       }
 
@@ -368,7 +343,7 @@ export class SemanticClassifier {
         }
 
         if (convertedRing.length >= 3) {
-          // Simplificar polígono para reducir vértices (tolerance=5m)
+          
           const simplified = this.simplifyPolygon(convertedRing, 5);
           if (simplified.length >= 3) {
             polygons.push({ coords: simplified, type });
@@ -380,9 +355,7 @@ export class SemanticClassifier {
     return polygons;
   }
 
-  /**
-   * Convierte lon/lat a coordenadas 3D del mundo (Mercator simple)
-   */
+  
   private static convertLonLatToWorld(
     lon: number,
     lat: number,

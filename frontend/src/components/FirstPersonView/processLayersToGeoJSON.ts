@@ -73,7 +73,7 @@ const filterFeatureCollectionByBoundary = (
 
 const isLayerVisible = (layer: LayerConfig): boolean => {
   const visibility = layer.configuration.visibility;
-  // Treat both string and boolean falsy states as hidden; default is visible.
+  
   if (typeof visibility === 'boolean') return visibility;
   if (visibility === undefined) return true;
   const vis = visibility.toLowerCase?.() ?? '';
@@ -239,16 +239,7 @@ const processSource = (layer: LayerConfig, source: MapSource): GeoJSON.Feature[]
       });
 
       // eslint-disable-next-line no-console
-      console.info('[XR][Text][GeoJSON] bounds', {
-        layerId: layer.id,
-        count: processed.length,
-        minLon,
-        maxLon,
-        minLat,
-        maxLat,
-        sample,
-      });
-    }
+          }
 
     return processed;
   }
@@ -286,11 +277,7 @@ export function processLayersToGeoJSON(
   };
 
   // eslint-disable-next-line no-console
-  console.info('[XR][Bounds] layer counts within boundary', {
-    boundary,
-    layerCounts,
-  });
-
+  
   return collection;
 }
 

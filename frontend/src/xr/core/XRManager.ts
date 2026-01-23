@@ -79,7 +79,7 @@ export default class XRManager {
   private static readonly TEXT_SIZE_SCALE = 750;
   private static readonly MAX_TEXT_MATERIALS = 200;
 
-  // Default to tiles: FirstPersonView wants map-backed ground, and terrain is optional.
+  
   private floorMode: 'basic' | 'bbox' | 'tiles' = 'tiles';
   private bbox: BBox | null = null;
   private geoBounds: LonLatBounds | null = null;
@@ -116,33 +116,33 @@ export default class XRManager {
   private hasBuiltOnce = false;
   private terrainOffsetRaw: number | null = null;
 
-  // Callback to notify when scene resources are fully loaded (tiles, buildings, skybox, etc.)
+  
   private onSceneReadyCallback: (() => void) | null = null;
-  private pendingTileLoad = 0; // Count of pending async tile operations
+  private pendingTileLoad = 0; 
   private pendingSceneAssets = 0;
   private skyboxReadyHandled = false;
 
-  // AR (minimal / legacy-style)
+  
   private arPlacementDone = false;
 
-  // Content transform in AR
+  
   private arContentOffset: Vector3 = Vector3.Zero();
   private arCurrentScale: number | null = null;
   private arInitialScale = 0.15;
   private arPlacementYOffset = -0.8;
 
-  // Pan limits (meters in content local space)
+  
   private arPanLimitX = 10;
   private arPanLimitZ = 10;
 
-  // Zoom clamps (scale-based)
+  
   private arMinScale = 0.001;
   private arMaxScale = 1;
 
-  // Tap detection threshold for AR raycast selection
-  private arTapThreshold = 10; // pixels
+  
+  private arTapThreshold = 10; 
 
-  // AR overlay controls (pan crosshair + zoom slider)
+  
   private arControlOverlayEl: HTMLDivElement | null = null;
   private arControlCanvas: HTMLCanvasElement | null = null;
   private arControlCtx: CanvasRenderingContext2D | null = null;
@@ -199,10 +199,7 @@ export default class XRManager {
     return this.scene;
   }
 
-  /**
-   * Non-XR helper used by FirstPersonView click handler.
-   * Picks a registered interactive mesh from canvas coordinates.
-   */
+  
   public pickInteractiveMeshFromScreenPoint(
     x: number,
     y: number,
@@ -211,21 +208,19 @@ export default class XRManager {
     return this.interactionManager.raycastFromScreenPoint(x, y, options);
   }
 
-  /**
-   * Invoke selection handler if configured, and apply highlight for non-XR.
-   */
+  
   public selectMesh(mesh: Mesh): void {
-    // Apply the same highlight + label effect as XR
+    
     this.interactionManager.selectAndHighlightMesh(mesh);
 
-    // Invoke optional callback if configured
+    
     if (this.interactionManager.onSelect) {
       this.interactionManager.onSelect(mesh);
     }
   }
 
   public selectMeshNoHighlight(mesh: Mesh): void {
-    // Clear any previous selection and only fire callbacks (no highlight/label)
+    
     this.interactionManager.clearSelection();
 
     if (this.interactionManager.onSelect) {
@@ -236,7 +231,7 @@ export default class XRManager {
   public setVRMeshSelectionCallback(
     callback: (properties: GeoJSON.GeoJsonProperties | null) => void,
   ): void {
-    // Also set as the interaction manager's callback for XR trigger selection
+    
     this.interactionManager.onSelect = (mesh: Mesh) => {
       const metadata = mesh.metadata as any;
       const featureProperties = metadata?.featureProperties;
@@ -244,26 +239,19 @@ export default class XRManager {
     };
   }
 
-  /**
-   * Set the DOM overlay root element for AR sessions.
-   */
+  
   public setARDomOverlayElement(element: HTMLElement | null): void {
     this.arDomOverlayElement = element;
   }
 
-  /**
-   * Register a callback to be invoked when all scene resources are fully loaded.
-   * This includes: buildings, tiles, skybox, terrain, and any async overlays.
-   */
+  
   public setOnSceneReady(callback: (() => void) | null): void {
     this.onSceneReadyCallback = callback;
   }
 
-  /**
-   * Internal helper to check if all pending resources are ready and invoke callback.
-   */
+  
   private checkAndNotifySceneReady(): void {
-    // Only notify when there are no pending async tile loads
+    
     if (this.pendingTileLoad === 0 && this.pendingSceneAssets === 0 && this.onSceneReadyCallback) {
       this.onSceneReadyCallback();
     }
@@ -359,7 +347,7 @@ export default class XRManager {
       return;
     }
     this.cameraManager.current.update(delta);
-    // Enforce limits every frame (non-XR and XR alike)
+    
     this.clampCameraToSceneLimits(0.5);
   }
 
@@ -392,7 +380,7 @@ export default class XRManager {
     const cam = this.cameraManager.current.camera;
     if (!cam) return;
 
-    // --- Clamp height (Y) to terrain or floor ---
+    
     let minY: number | null = null;
     if (this.heightmapResult && this.originLon0 !== null && this.originLat0 !== null) {
       const offX = this.worldOffset?.x ?? 0;
@@ -417,7 +405,7 @@ export default class XRManager {
       cam.position.y = minY;
     }
 
-    // --- Clamp X/Z to dataset/world bounds ---
+    
     let bounds: BBox | null = null;
     if (this.bbox) {
       bounds = this.bbox;
@@ -440,7 +428,7 @@ export default class XRManager {
   public rotateYaw(deltaRadians: number): void {
     if (this.xrMode !== 'vr') return;
 
-    // If in XR, rotate the WebXR camera (uses quaternion)
+    
     const xrCam = this.xrHelper?.baseExperience?.camera as any;
     if (xrCam?.rotationQuaternion) {
       const yaw = Quaternion.FromEulerAngles(0, deltaRadians, 0);
@@ -448,7 +436,7 @@ export default class XRManager {
       return;
     }
 
-    // Fallback to non-XR camera
+    
     const cam = this.cameraManager.current.camera;
     if (cam?.rotation) {
       cam.rotation.y += deltaRadians;
@@ -507,23 +495,15 @@ export default class XRManager {
 
   public handleXRSessionEnded(): void {
     // eslint-disable-next-line no-console
-    console.log('[XR] handleXRSessionEnded: start', {
-      xrMode: this.xrMode,
-      hasXR: !!this.xrHelper,
-      hasSession: !!this.xrHelper?.baseExperience?.sessionManager?.session,
-      activeCameraName: this.scene.activeCamera?.name,
-    });
-
+    
     if (this.xrMode === 'ar') {
       // eslint-disable-next-line no-console
-      console.log('[XR] handleXRSessionEnded: teardown AR session');
-      this.teardownARSession();
+            this.teardownARSession();
     }
 
     if (this.xrMode === 'vr') {
       // eslint-disable-next-line no-console
-      console.log('[XR] handleXRSessionEnded: stop voice recognition');
-      this.stopVoiceRecognition();
+            this.stopVoiceRecognition();
     }
 
     const cam = this.cameraManager.current.camera as any;
@@ -531,21 +511,15 @@ export default class XRManager {
       this.scene.activeCamera = cam;
       this.cameraManager.current.attach();
       // eslint-disable-next-line no-console
-      console.log('[XR] handleXRSessionEnded: restored camera', {
-        cameraName: cam?.name,
-        activeCameraName: this.scene.activeCamera?.name,
-      });
-    } else {
+          } else {
       // eslint-disable-next-line no-console
-      console.warn('[XR] handleXRSessionEnded: no camera to restore');
-    }
+          }
 
     // eslint-disable-next-line no-console
-    console.log('[XR] handleXRSessionEnded: done');
-  }
+      }
 
   public setVoiceStatus(): void {
-    // Badge is now visual only; kept for compatibility
+    
   }
 
   public updateUIPanel(): void {
@@ -558,10 +532,10 @@ export default class XRManager {
 
     const forward = cam.getDirection(Vector3.Forward());
 
-    // Update panel position (floats in front of camera)
+    
     this.xrUIPanel.updateFromCamera(cam.position, forward);
 
-    // Update badge position (anchored to wrist)
+    
     const wristPos = this.getWristPosition();
     if (wristPos) {
       this.xrUIPanel.setBadgeAnchorPosition(wristPos);
@@ -583,17 +557,17 @@ export default class XRManager {
       return null;
     }
 
-    // Find the controller for the active hand
+    
     for (let i = 0; i < controllers.length; i += 1) {
       const controller = controllers[i];
       if (!controller) continue;
 
-      // Check if this controller matches the active hand
+      
       const controllerHand = (controller as any).inputSource?.hand;
       const isMatchingHand =
         this.activeBadgeHand === 'right' ? controllerHand === 'right' : controllerHand === 'left';
 
-      // If no hand info, use controller index (0=left, 1=right is common, but varies)
+      
       const hasNoHandInfo = !controllerHand;
       const isMatchingByIndex =
         (this.activeBadgeHand === 'left' && i === 0) ||
@@ -603,16 +577,16 @@ export default class XRManager {
         continue;
       }
 
-      // Try grip position first (works for both hands and controllers)
+      
       const grip = (controller as any).grip;
       if (grip?.position) {
-        // Offset badge to sit on the wrist, slightly back toward the user
+        
         const offset = new Vector3(0, -0.06, -0.06);
         const gripPos = grip.position.clone().add(offset);
         return gripPos;
       }
 
-      // Fallback: try pointer position
+      
       const pointer = (controller as any).pointer;
       if (pointer?.position) {
         const offset = new Vector3(0, -0.06, -0.06);
@@ -674,12 +648,12 @@ export default class XRManager {
   }
 
   private convertLonLatToWorld(lon: number, lat: number, lon0: number, lat0: number): Vector3 {
-    // Tiles floor uses XYZ WebMercator tiles; match that projection so 2D (MapLibre) and 3D align.
+    
     if (this.floorMode === 'tiles') {
       return XRManager.convertWebMercator(lon, lat, lon0, lat0);
     }
 
-    // Terrain mode is meter-based and already tuned around a local equirectangular approximation.
+    
     return XRManager.convert(lon, lat, lon0, lat0);
   }
 
@@ -712,7 +686,7 @@ export default class XRManager {
       const hasHeights = Number.isFinite(minRaw) && Number.isFinite(maxRaw);
       if (!hasHeights) return;
 
-      // === CLASIFICACIÓN SEMÁNTICA ===
+      
       const buildingPolygons = SemanticClassifier.convertGeoJSONPolygonsToWorldSpace(
         geojson.features as any,
         lon0,
@@ -720,10 +694,10 @@ export default class XRManager {
         this.worldOffset,
       );
 
-      // Build spatial grid ANTES de clasificar (preprocesa una sola vez)
+      
       SemanticClassifier.buildSpatialGrid(buildingPolygons);
 
-      const target = 128; // reduced resolution: 256→128 para carga rápida
+      const target = 128; 
       const step = Math.max(1, Math.ceil(Math.max(width, height) / target));
       const wS = Math.floor(width / step);
       const hS = Math.floor(height / step);
@@ -744,7 +718,7 @@ export default class XRManager {
       const halfW = totalWidthMeters / 2;
       const halfH = totalHeightMeters / 2;
 
-      // Rastrear mín/máx para luego aplanar agua
+      
       let waterYMin = Infinity;
       let waterYMax = -Infinity;
       let hasWater = false;
@@ -769,12 +743,12 @@ export default class XRManager {
           uvs[vi * 2 + 0] = (x / uvRepeatMeters) % 1.0;
           uvs[vi * 2 + 1] = (z / uvRepeatMeters) % 1.0;
 
-          // === CLASIFICACIÓN SEMÁNTICA ===
+          
           const semanticType = SemanticClassifier.classifyPoint(x, z, buildingPolygons, 50);
           const heightNormalized = (raw - minRaw) / (maxRaw - minRaw);
           const semanticColor = SemanticClassifier.getSemanticColor(semanticType, heightNormalized);
 
-          // Rastrear agua para luego crear capa
+          
           if (semanticType === 'WATER') {
             hasWater = true;
             if (y < waterYMin) waterYMin = y;
@@ -820,7 +794,7 @@ export default class XRManager {
       terrainMesh.isPickable = false;
 
       const terrainMat = new StandardMaterial('terrainMat', this.scene);
-      // Use pure vertex colors; avoid multiplying with a diffuse texture
+      
       terrainMat.diffuseColor = Color3.White();
       terrainMat.specularColor = new Color3(0, 0, 0);
       (terrainMat as any).useVertexColors = true;
@@ -833,7 +807,7 @@ export default class XRManager {
         hemi.intensity = 0.9;
       }
 
-      // === CAPA DE AGUA SIMPLE ===
+      
       if (hasWater && waterYMin !== Infinity) {
         const waterY = (waterYMin + waterYMax) / 2;
         if (!this.waterLayer) {
@@ -857,8 +831,8 @@ export default class XRManager {
       this.terrainMesh = terrainMesh;
 
       if (this.xrMode !== 'ar') {
-        // === MAP OVERLAY (MapLibre snapshot in tiles) ===
-        // Best-effort: if MapLibre snapshot fails, keep terrain as-is.
+        
+        
         const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
         try {
           if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
@@ -866,10 +840,10 @@ export default class XRManager {
           }
           this.terrainMapOverlay = null;
 
-          // Track pending tile load
+          
           this.pendingTileLoad += 1;
 
-          // Fire-and-forget: do not block terrain build.
+          
           createTerrainMapOverlay({
             scene: this.scene,
             style: '/data/map_style.json',
@@ -906,17 +880,17 @@ export default class XRManager {
               this.terrainMapOverlay = overlay;
               this.obstacleMeshes.push(overlay);
 
-              // Mark tile load as complete
+              
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
             })
             .catch(() => {
-              // Still mark as complete even if it fails
+              
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
             });
         } catch (_) {
-          // ignore
+          
         }
       }
 
@@ -939,7 +913,7 @@ export default class XRManager {
     if (lon < minLon || lon > maxLon || lat < minLat || lat > maxLat) return null;
 
     const fx = ((lon - minLon) / (maxLon - minLon)) * (width - 1);
-    const fy = ((maxLat - lat) / (maxLat - minLat)) * (height - 1); // top-down
+    const fy = ((maxLat - lat) / (maxLat - minLat)) * (height - 1); 
 
     const x0 = Math.floor(fx);
     const y0 = Math.floor(fy);
@@ -968,8 +942,8 @@ export default class XRManager {
     const { list, lon0, lat0 } = this.parseGeoJSON(data);
     if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
 
-    // Compute lon/lat bounds once for map overlay use (independent of terrain).
-    // Use NO padding for tiles-floor alignment.
+    
+    
     this.geoBounds = XRManager.computeLonLatBounds(data, 0);
 
     this.originLon0 = lon0;
@@ -1047,7 +1021,7 @@ export default class XRManager {
     this.obstacleMeshes.length = 0;
     this.meshByFeatureKey.clear();
 
-    // Limpiar capa de agua si existe
+    
     if (this.waterLayer) {
       this.waterLayer.dispose();
       this.waterLayer = null;
@@ -1140,14 +1114,7 @@ export default class XRManager {
           if (!mesh) return;
           if (isText) {
             // eslint-disable-next-line no-console
-            console.info('[XR][Text] rendered', {
-              label: textValue,
-              featureIndex: idx,
-              pointIndex,
-              coord,
-              textSize,
-            });
-          }
+                      }
 
           const featureKey = XRManager.resolvePointFeatureKey(
             feature.properties,
@@ -1182,25 +1149,25 @@ export default class XRManager {
       ? { minX: globalMinX, maxX: globalMaxX, minZ: globalMinZ, maxZ: globalMaxZ }
       : null;
 
-    // In recentered space, centroid is at origin
+    
     this.centroid = Vector3.Zero();
 
-    // Desktop camera start at centroid (0,0,0 in recentered space)
+    
     const cam = this.cameraManager.current.camera;
     cam.position.set(0, 1.7, 0);
 
     this.setFloorMode(this.floorMode);
 
-    // If terrain is present, hide default floor plane completely to avoid occlusion
+    
     if (this.heightmapResult && (SceneBuilder as any).floor?.mesh) {
       try {
         (SceneBuilder as any).floor.mesh.isVisible = false;
         (SceneBuilder as any).floor.mesh.setEnabled(false);
       } catch (_) {
-        // ignore
+        
       }
     } else if ((SceneBuilder as any).floor?.mesh) {
-      // No terrain: ensure floor is visible/enabled
+      
       try {
         (SceneBuilder as any).floor.mesh.setEnabled(true);
         (SceneBuilder as any).floor.mesh.isVisible = true;
@@ -1209,18 +1176,11 @@ export default class XRManager {
 
     this.hasBuiltOnce = true;
 
-    // Check if scene is immediately ready (no pending tile loads)
+    
     this.checkAndNotifySceneReady();
   }
 
-  /**
-   * Incremental update: reuses existing meshes and materials.
-   * - Does NOT recreate the scene
-   * - Does NOT reset the camera
-   * - Does NOT touch XR lifecycle
-   *
-   * If it has never been built, it falls back to loadGeoJSON().
-   */
+  
   public async updateGeoData(data: unknown): Promise<void> {
     if (!this.hasBuiltOnce || this.meshByFeatureKey.size === 0) {
       await this.loadGeoJSON(data);
@@ -1230,8 +1190,8 @@ export default class XRManager {
     const { list, lon0, lat0 } = this.parseGeoJSON(data);
     if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
 
-    // If we do not have a worldOffset, we cannot safely update heights/colors only.
-    // Fallback to full build.
+    
+    
     if (!this.worldOffset) {
       await this.loadGeoJSON(data);
       return;
@@ -1331,14 +1291,7 @@ export default class XRManager {
 
             if (isText) {
               // eslint-disable-next-line no-console
-              console.info('[XR][Text][Update] rendered', {
-                label: textValue,
-                featureIndex: idx,
-                pointIndex,
-                coord,
-                textSize,
-              });
-            }
+                          }
 
             this.meshByFeatureKey.set(featureKey, mesh);
 
@@ -1563,7 +1516,7 @@ export default class XRManager {
       if (!geom?.coordinates || !geom.type) return;
 
       const textValue = XRManager.resolveTextValue(feature.properties);
-      if (textValue) return; // skip text features
+      if (textValue) return; 
 
       if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
         const coords: GeoJSONMultiPolygon =
@@ -1852,7 +1805,7 @@ export default class XRManager {
 
     const center = new Vector3(cx / pts.length, 0, cz / pts.length);
 
-    // Compute lon/lat centroid to sample terrain base height
+    
     let lonSum = 0;
     let latSum = 0;
     let count = 0;
@@ -1914,10 +1867,10 @@ export default class XRManager {
 
     if (!SceneBuilder.floor) return;
 
-    // If user explicitly wants tiles floor, hide/disable terrain even if it exists.
+    
     if (mode === 'tiles' && this.terrainMesh) {
       try {
-        // Dispose to avoid z-fighting/occlusion and to stop treating it as the active floor.
+        
         this.terrainMesh.dispose();
       } catch (_) {}
       this.terrainMesh = null;
@@ -1952,7 +1905,7 @@ export default class XRManager {
       const { minX, maxX, minZ, maxZ } = this.bbox;
       SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
     } else if (mode === 'tiles') {
-      // Prefer a geo-bounds sized floor so the map overlay matches the same lon/lat extent.
+      
       const geoFloorBounds =
         this.geoBounds && this.originLon0 !== null && this.originLat0 !== null
           ? XRManager.computeWorldXZBoundsFromGeoBounds(
@@ -1979,7 +1932,7 @@ export default class XRManager {
       }
     }
 
-    // If tiles mode: try to build a MapLibre overlay over the (flat) floor using geo bounds.
+    
     if (
       mode === 'tiles' &&
       this.geoBounds &&
@@ -2013,7 +1966,7 @@ export default class XRManager {
       }
       this.terrainMapOverlay = null;
 
-      // Track pending tile load
+      
       this.pendingTileLoad += 1;
 
       createTerrainMapOverlay({
@@ -2042,23 +1995,23 @@ export default class XRManager {
           this.terrainMapOverlay = overlay;
           this.obstacleMeshes.push(overlay);
 
-          // Ensure floor exists for teleport/collisions, but overlay is the visible surface.
+          
           if (floorMesh) {
             try {
               floorMesh.setEnabled(true);
               floorMesh.isPickable = false;
               floorMesh.isVisible = true;
-              // Keep it in the scene graph but don't render it (prevents z-fighting).
+              
               (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
             } catch (_) {}
           }
 
-          // Mark tile load as complete and check if all resources are ready
+          
           this.pendingTileLoad -= 1;
           this.checkAndNotifySceneReady();
         })
         .catch(() => {
-          // Still mark as complete even if it fails
+          
           this.pendingTileLoad -= 1;
           this.checkAndNotifySceneReady();
         });
@@ -2094,9 +2047,9 @@ export default class XRManager {
   private ensureSceneFog(): void {
     if (this.scene.fogEnabled) return;
     this.scene.fogEnabled = true;
-    this.scene.fogMode = 1; // Exponential fog
+    this.scene.fogMode = 1; 
     this.scene.fogColor = new Color3(0.5, 0.6, 0.7);
-    this.scene.fogDensity = 0.0008; // Ajustable según distancia visual
+    this.scene.fogDensity = 0.0008; 
   }
 
   private ensureXRLoadingOverlay(): void {
@@ -2132,9 +2085,8 @@ export default class XRManager {
 
   private setupARSession(): void {
     // eslint-disable-next-line no-console
-    console.log('[AR] setupARSession START');
-
-    // Reset AR state
+    
+    
     this.arPlacementDone = false;
     this.arContentOffset = Vector3.Zero();
 
@@ -2146,31 +2098,28 @@ export default class XRManager {
       this.contentRoot.scaling.setAll(this.arCurrentScale);
     } catch (_) {}
 
-    // Keep DOM overlay enabled (but do NOT depend on touch handlers)
+    
     this.enableARDomOverlay();
     this.setARDomOverlayPointerEvents(true);
     // eslint-disable-next-line no-console
-    console.log('[AR] DOM overlay enabled');
-
-    // Attach pointer handlers for pan/pinch
+    
+    
     this.attachARPointerHandlers();
     // eslint-disable-next-line no-console
-    console.log('[AR] pointer handlers attached');
-
-    // Place content in front of camera on AR entry (legacy behavior)
+    
+    
     this.placeContentInFrontOfCamera();
 
-    // Ensure overlay controls are visible in AR
+    
     this.ensureAROverlayControls();
 
-    // Amplify physical movement in AR (walk faster across large models)
+    
     this.enableARPhysicalMovementAmplifier();
     // eslint-disable-next-line no-console
-    console.log('[AR] setupARSession DONE, arPlacementDone =', this.arPlacementDone);
-  }
+      }
 
   private teardownARSession(): void {
-    // Detach pointer handlers
+    
     this.detachARPointerHandlers();
 
     this.teardownAROverlayControls();
@@ -2188,20 +2137,18 @@ export default class XRManager {
       this.contentRoot.rotationQuaternion = Quaternion.Identity();
     } catch (_) {}
 
-    // Rebuild base environment when exiting AR (keep your existing behavior)
+    
     SceneBuilder.buildBaseEnvironment(this.scene);
   }
 
   private placeContentInFrontOfCamera(distance: number = 1.8): void {
     // eslint-disable-next-line no-console
-    console.log('[AR] placeContentInFrontOfCamera START, distance =', distance);
-
+    
     const xrCamera = this.xrHelper?.baseExperience?.camera;
     const cam = xrCamera ?? this.scene.activeCamera;
     if (!cam || !this.contentRoot) {
       // eslint-disable-next-line no-console
-      console.warn('[AR] placeContentInFrontOfCamera: no camera or contentRoot');
-      return;
+            return;
     }
 
     const target = xrCamera?.getFrontPosition
@@ -2211,9 +2158,8 @@ export default class XRManager {
     target.y = cam.position.y + this.arPlacementYOffset;
 
     // eslint-disable-next-line no-console
-    console.log('[AR] contentRoot positioned at', target.x, target.y, target.z);
-
-    // Set absolute transform directly (legacy behavior)
+    
+    
     const prev = this.contentRoot.position.clone();
 
     this.contentRoot.parent = null;
@@ -2236,8 +2182,7 @@ export default class XRManager {
     } catch (_) {}
 
     // eslint-disable-next-line no-console
-    console.log('[AR] placeContentInFrontOfCamera DONE');
-  }
+      }
 
   private updateARPanningBounds(): void {
     if (!this.contentRoot) return;
@@ -2254,8 +2199,8 @@ export default class XRManager {
   }
 
   private moveContentByScreenDelta(dx: number, dy: number): void {
-    // Pan the model on XZ plane within limits (simulate camera panning)
-    // Following pattern from hit test example: use camera vectors to determine pan direction
+    
+    
     if (!this.contentRoot) return;
 
     const xrCamera = this.xrHelper?.baseExperience?.camera;
@@ -2264,24 +2209,24 @@ export default class XRManager {
 
     const panSpeed = 0.15;
 
-    // Get camera basis vectors (right and forward)
+    
     const right = cam.getDirection(Vector3.Right());
     const forward = cam.getDirection(Vector3.Forward());
 
-    // Keep pan on XZ plane (horizontal only)
+    
     right.y = 0;
     forward.y = 0;
 
-    // Normalize vectors for consistent panning
+    
     if (right.lengthSquared() > 1e-6) right.normalize();
     if (forward.lengthSquared() > 1e-6) forward.normalize();
 
-    // Calculate pan movement
+    
     const panDelta = right.scale(-dx * panSpeed).add(forward.scale(-dy * panSpeed));
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.add(panDelta);
 
-    // Apply panning limits
+    
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
@@ -2300,11 +2245,11 @@ export default class XRManager {
       const featuresManager = this.xrHelper.baseExperience.featuresManager;
       featuresManager.enableFeature(WebXRFeatureName.DOM_OVERLAY, 'latest', {
         element,
-        // NO suprimir eventos XR select de forma agresiva; queremos input estable
+        
         supressXRSelectEvents: false,
       } as any);
     } catch (_) {
-      // ignore
+      
     }
   }
 
@@ -2367,10 +2312,10 @@ export default class XRManager {
     if (!this.contentRoot) return;
     if (!Number.isFinite(pinchDeltaPx)) return;
 
-    // Ignore tiny jitter
+    
     if (Math.abs(pinchDeltaPx) < 0.5) return;
 
-    // Convert pixels to scale delta (tunable)
+    
     const zoomSensitivity = 0.003;
     const factor = 1 + pinchDeltaPx * zoomSensitivity;
 
@@ -2395,8 +2340,7 @@ export default class XRManager {
 
     if (!canvas) {
       // eslint-disable-next-line no-console
-      console.warn('[AR] performARRaycast: no canvas found');
-      return;
+            return;
     }
 
     const rect = canvas.getBoundingClientRect();
@@ -2410,33 +2354,17 @@ export default class XRManager {
     const renderY = clientY * scaleY;
 
     // eslint-disable-next-line no-console
-    console.log('[AR] performARRaycast coords', {
-      canvasX: screenX,
-      canvasY: screenY,
-      clientX,
-      clientY,
-      renderX,
-      renderY,
-      rect,
-      viewportWidth,
-      viewportHeight,
-      renderWidth: engine.getRenderWidth(),
-      renderHeight: engine.getRenderHeight(),
-    });
-
-    // Raycast from screen point like in non-XR mode
+    
+    
     const mesh = this.pickInteractiveMeshFromScreenPoint(clientX, clientY, { useViewport: true });
 
     if (mesh) {
       // eslint-disable-next-line no-console
-      console.log('[AR] raycast hit mesh:', mesh.name);
-      this.selectMesh(mesh);
+            this.selectMesh(mesh);
     } else {
       // eslint-disable-next-line no-console
-      console.log('[AR] raycast found NO mesh at', screenX, screenY);
-      // eslint-disable-next-line no-console
-      console.log('[AR] raycast missed (no interactive mesh at tap point)');
-    }
+            // eslint-disable-next-line no-console
+          }
   }
 
   private ensureAROverlayControls(): void {
@@ -2816,8 +2744,8 @@ export default class XRManager {
       maxZ = Math.max(maxZ, p.z);
     });
 
-    // For tiles mode we must not pad: the raster canvas is cropped to the exact lon/lat bounds.
-    // Any padding here would stretch the map and cause misalignment.
+    
+    
     const pad = mode === 'tiles' ? 0 : 10;
     return { minX: minX - pad, maxX: maxX + pad, minZ: minZ - pad, maxZ: maxZ + pad };
   }

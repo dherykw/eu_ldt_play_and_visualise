@@ -1,4 +1,4 @@
-// src/xr/core/cameras/CameraGISWalkable.ts
+
 
 import { Scene, Vector3, KeyboardEventTypes, UniversalCamera } from '@babylonjs/core';
 import { ICameraGIS } from './ICameraGIS';

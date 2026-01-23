@@ -1,4 +1,4 @@
-// src/xr/core/cameras/ICameraGIS.ts
+
 
 import { UniversalCamera } from '@babylonjs/core';
 

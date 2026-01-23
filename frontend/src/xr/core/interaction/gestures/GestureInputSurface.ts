@@ -15,36 +15,22 @@ export type GesturePointerEvent = {
 };
 
 export type GestureSurfaceOptions = {
-  /**
-   * Apply CSS/runtime flags to prevent browser from stealing touch gestures.
-   */
+  
   applyHardening?: boolean;
 
-  /**
-   * Attach window listeners for up/cancel as a safety net (recommended).
-   * Prevents gesture getting "stuck" if finger leaves the element.
-   */
+  
   windowSafetyNet?: boolean;
 
-  /**
-   * If true, calls preventDefault for all pointer events.
-   * Recommended for AR gestures where scroll/zoom must never happen.
-   */
+  
   consumeEvents?: boolean;
 
-  /**
-   * Additional elements that should feed the same gesture stream (fallbacks).
-   */
+  
   extraElements?: HTMLElement[];
 
-  /**
-   * Element used to compute local coordinates.
-   */
+  
   coordinateSpaceEl?: HTMLElement | null;
 
-  /**
-   * Attach full pointer listeners to window (legacy fallback).
-   */
+  
   includeWindow?: boolean;
 };
 

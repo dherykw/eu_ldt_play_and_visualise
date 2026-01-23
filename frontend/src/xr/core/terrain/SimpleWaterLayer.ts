@@ -14,14 +14,11 @@ export interface WaterLayerConfig {
 export class SimpleWaterLayer {
   private waterMesh: Mesh | null = null;
 
-  /**
-   * Crea una capa de agua plana simple y alineada al terrain
-   * No usa reflejos ni animaciones complejas
-   */
+  
   public create(scene: Scene, config: WaterLayerConfig): Mesh {
     this.dispose();
 
-    // Ground plano para el agua
+    
     this.waterMesh = MeshBuilder.CreateGround(
       'water-layer',
       {

@@ -42,7 +42,7 @@ function lonToMercatorX01(lon: number): number {
 function latToMercatorY01(lat: number): number {
   const rad = (lat * Math.PI) / 180;
   const y = Math.log(Math.tan(Math.PI / 4 + rad / 2));
-  // WebMercator normalized: y = (1 - y/pi) / 2
+  
   return (1 - y / Math.PI) / 2;
 }
 
@@ -89,7 +89,7 @@ function getTileRangeForBounds(
 }
 
 function chooseZoomForBounds(bounds: LonLatBounds, maxTextureSizePx: number): number {
-  // Use normalized WebMercator extents to estimate pixel size at zoom.
+  
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
   const minY = latToMercatorY01(bounds.maxLat);
@@ -98,7 +98,7 @@ function chooseZoomForBounds(bounds: LonLatBounds, maxTextureSizePx: number): nu
   const dy = Math.max(1e-9, Math.abs(maxY - minY));
   const d = Math.max(dx, dy);
 
-  // pixels ≈ 256 * 2^z * d
+  
   const z = Math.floor(Math.log2(maxTextureSizePx / (256 * d)));
   return clamp(z, 0, 20);
 }
@@ -135,7 +135,7 @@ async function buildRasterTilesCanvas(opts: {
   let tilesX = range.xMax - range.xMin + 1;
   let tilesY = range.yMax - range.yMin + 1;
 
-  // If too many tiles, reduce zoom until within limits.
+  
   while ((tilesX > maxTilesPerAxis || tilesY > maxTilesPerAxis) && zoom > 0) {
     zoom -= 1;
     range = getTileRangeForBounds(bounds, zoom);
@@ -144,17 +144,14 @@ async function buildRasterTilesCanvas(opts: {
   }
 
   // eslint-disable-next-line no-console
-  console.info(
-    `[${debugLabel}] raster tiles: z=${zoom} grid=${tilesX}x${tilesY} template=${urlTemplate}`,
-  );
-
+  
   const canvas = document.createElement('canvas');
   canvas.width = tilesX * tileSizePx;
   canvas.height = tilesY * tileSizePx;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Failed to get canvas 2D context');
 
-  // Basic concurrency limit to avoid spiking network.
+  
   const maxConcurrency = 6;
   const tasks: Array<() => Promise<void>> = [];
 
@@ -189,8 +186,8 @@ async function buildRasterTilesCanvas(opts: {
   });
   await Promise.all(workers);
 
-  // Crop the stitched tile grid to the exact bounds (so the image matches the ground extents).
-  // Without this, we include full tile edges which shifts features vs the 3D data.
+  
+  
   const topLeftPx = lonLatToWorldPixelXY(bounds.minLon, bounds.maxLat, zoom);
   const bottomRightPx = lonLatToWorldPixelXY(bounds.maxLon, bounds.minLat, zoom);
   const originX = range.xMin * tileSizePx;
@@ -223,15 +220,14 @@ async function buildRasterTilesCanvas(opts: {
   }
 
   // eslint-disable-next-line no-console
-  console.info(`[${debugLabel}] raster canvas ready: ${outCanvas.width}x${outCanvas.height}`);
-  return outCanvas;
+    return outCanvas;
 }
 
 function splitBoundsMercator(bounds: LonLatBounds, tilesX: number, tilesY: number): LonLatBounds[] {
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
-  const minY = latToMercatorY01(bounds.maxLat); // top
-  const maxY = latToMercatorY01(bounds.minLat); // bottom
+  const minY = latToMercatorY01(bounds.maxLat); 
+  const maxY = latToMercatorY01(bounds.minLat); 
 
   const out: LonLatBounds[] = [];
   for (let y = 0; y < tilesY; y += 1) {
@@ -244,7 +240,7 @@ function splitBoundsMercator(bounds: LonLatBounds, tilesX: number, tilesY: numbe
       out.push({
         minLon: mercatorX01ToLon(x0),
         maxLon: mercatorX01ToLon(x1),
-        // remember: y grows downwards in normalized mercator
+        
         minLat: mercatorY01ToLat(y1),
         maxLat: mercatorY01ToLat(y0),
       });
@@ -258,8 +254,8 @@ function createHiddenMapContainer(width: number, height: number): HTMLDivElement
   const el = document.createElement('div');
   el.style.width = `${width}px`;
   el.style.height = `${height}px`;
-  // Keep it in the layout viewport; some browsers/GPU drivers behave poorly with
-  // huge offscreen positions for WebGL-backed canvases.
+  
+  
   el.style.position = 'fixed';
   el.style.left = '0';
   el.style.top = '0';
@@ -277,7 +273,7 @@ async function waitForMapReadyToSnapshot(
 ): Promise<void> {
   const { timeoutMs, renderFallbackDelayMs } = opts;
 
-  // Stage 1: wait for initial load OR timeout (do not hang forever)
+  
   await new Promise<void>((resolve) => {
     let done = false;
 
@@ -296,7 +292,7 @@ async function waitForMapReadyToSnapshot(
     };
 
     const onError = (_e: any) => {
-      // Some style/source errors may still allow partial renders; don't block forever.
+      
       cleanup();
       setTimeout(() => resolve(), 100);
     };
@@ -312,8 +308,7 @@ async function waitForMapReadyToSnapshot(
 
     setTimeout(() => {
       // eslint-disable-next-line no-console
-      console.warn('[MapLibreSnapshot] load timeout; continuing with partial render');
-      cleanup();
+            cleanup();
       resolve();
     }, timeoutMs);
   });
@@ -332,13 +327,13 @@ async function waitForMapReadyToSnapshot(
 
     const onIdle = () => {
       cleanup();
-      // one extra frame helps avoid partially-drawn WebGL canvases
+      
       requestAnimationFrame(() => resolve());
     };
 
     const onFirstRender = () => {
-      // If 'idle' never comes (very common with continuously loading vector tiles),
-      // snapshot after the first render + small delay.
+      
+      
       setTimeout(() => {
         cleanup();
         resolve();
@@ -346,8 +341,8 @@ async function waitForMapReadyToSnapshot(
     };
 
     const onError = (_e: any) => {
-      // Non-fatal: keep going; some tiles/fonts can fail and MapLibre still renders.
-      // Resolve after a short delay to avoid hanging forever.
+      
+      
       cleanup();
       setTimeout(() => resolve(), 250);
     };
@@ -386,7 +381,7 @@ async function renderMapTileToCanvas(opts: {
   );
   map.resize();
   try {
-    // Help force a render cycle in some browsers
+    
     (map as any).triggerRepaint?.();
   } catch (_) {}
   await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
@@ -396,7 +391,7 @@ async function renderMapTileToCanvas(opts: {
   try {
     ctx.drawImage(src, 0, 0, outCanvas.width, outCanvas.height);
   } catch (e) {
-    // Most common real-world failure: SecurityError due to cross-origin resources without CORS.
+    
     throw new Error(
       `Failed to copy MapLibre WebGL canvas into 2D canvas (likely CORS/tainted canvas). Details: ${
         (e as any)?.message ?? String(e)
@@ -431,33 +426,27 @@ export async function buildMapTilesTextureCanvas(opts: {
     style: style as any,
     interactive: false,
     attributionControl: false,
-    // MapLibre reads this from WebGL context attributes (more reliable than preserveDrawingBuffer flag)
+    
     canvasContextAttributes: {
       preserveDrawingBuffer: true,
       antialias: true,
     } as any,
     pixelRatio: 1,
     fadeDuration: 0,
-    // Avoid wrapping world copies in extreme zooms
+    
     renderWorldCopies: false,
   } as any);
 
-  // Reduce chance of hanging on missing glyphs/sprites by logging but not failing.
+  
   map.on('error', (e: any) => {
     try {
       // eslint-disable-next-line no-console
-      console.warn(`[${debugLabel}] MapLibre error`, e?.error ?? e);
-    } catch (_) {}
+          } catch (_) {}
   });
 
   try {
     // eslint-disable-next-line no-console
-    console.info(
-      `[${debugLabel}] building tiles canvas ${tilesX}x${tilesY} @ ${tileSizePx}px (style=${
-        typeof style === 'string' ? style : 'object'
-      })`,
-    );
-    await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
+        await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
 
     const out = document.createElement('canvas');
     out.width = tilesX * tileSizePx;
@@ -481,8 +470,7 @@ export async function buildMapTilesTextureCanvas(opts: {
     }
 
     // eslint-disable-next-line no-console
-    console.info(`[${debugLabel}] tiles canvas ready: ${out.width}x${out.height}`);
-
+    
     return out;
   } finally {
     try {
@@ -517,16 +505,11 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   const tilesY = clamp(Math.ceil(desiredPxH / tileSizePx), 1, maxTilesPerAxis);
 
   // eslint-disable-next-line no-console
-  console.info(
-    `[XR] map overlay request: meters=${worldSizeMeters.width.toFixed(1)}x${worldSizeMeters.height.toFixed(
-      1,
-    )} desiredPx=${desiredPxW}x${desiredPxH} tiles=${tilesX}x${tilesY}`,
-  );
-
+  
   const label = debugLabel ?? 'xr-map-overlay';
 
-  // 1) Prefer raster stitching: faster, simpler, and avoids MapLibre load/idle hangs.
-  // Carto Voyager raster tiles usually provide CORS and include labels.
+  
+  
   let canvas: HTMLCanvasElement | null = null;
   try {
     canvas = await buildRasterTilesCanvas({
@@ -539,11 +522,10 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
     });
   } catch (e) {
     // eslint-disable-next-line no-console
-    console.warn(`[${label}] raster stitching failed; falling back to MapLibre snapshot`, e);
-    canvas = null;
+        canvas = null;
   }
 
-  // 2) Fallback to MapLibre vector snapshot (may be slow/brittle)
+  
   if (!canvas) {
     try {
       canvas = await buildMapTilesTextureCanvas({
@@ -556,8 +538,7 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
       });
     } catch (e) {
       // eslint-disable-next-line no-console
-      console.warn('[XR] Failed to build map tiles canvas', e);
-      return null;
+            return null;
     }
   }
 
@@ -576,8 +557,8 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
     (texture as any).anisotropicFilteringLevel = 8;
   } catch (_) {}
 
-  // Match world axes: +X east, +Z north. WebMercator pixel Y grows south, while Babylon V grows
-  // with +Z, so we flip V to keep north at the top of the texture.
+  
+  
   try {
     texture.vScale = -1;
     texture.vOffset = 1;
@@ -603,18 +584,18 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   mat.emissiveColor = new Color3(1, 1, 1);
   mat.disableLighting = true;
   mat.backFaceCulling = false;
-  // Avoid z-fighting with any underlying floor/terrain.
+  
   try {
     (mat as any).zOffset = -2;
   } catch (_) {}
   overlay.material = mat;
 
-  // Ensure shader compiles with texture bound
+  
   try {
     void mat.forceCompilationAsync(overlay);
   } catch (_) {}
 
-  // Force material rebind to avoid stale cached effect
+  
   try {
     scene.resetCachedMaterial();
     scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);

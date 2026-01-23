@@ -44,8 +44,7 @@ export default class VoiceRecognitionManager {
 
     this.recognition.onstart = () => {
       this.isListening = true;
-      console.log('[VoiceRecognition] Listening...');
-    };
+          };
 
     this.recognition.onresult = (event: any) => {
       let interimTranscript = '';
@@ -70,41 +69,34 @@ export default class VoiceRecognitionManager {
     };
 
     this.recognition.onerror = (event: any) => {
-      console.warn('[VoiceRecognition] Error:', event.error);
-    };
+          };
 
     this.recognition.onend = () => {
       this.isListening = false;
-      console.log('[VoiceRecognition] Stopped listening');
-
-      // Auto-restart if we should be listening (continuous mode workaround for XR)
+      
+      
       if (this.shouldBeListening) {
-        console.log('[VoiceRecognition] Restarting...');
-        try {
+                try {
           this.recognition.start();
         } catch (e) {
-          console.warn('[VoiceRecognition] Failed to restart:', e);
-        }
+                  }
       }
     };
   }
 
   public start(): void {
     if (!this.recognition) {
-      console.warn('[VoiceRecognition] Recognition not initialized');
-      return;
+            return;
     }
     if (this.isListening) {
-      console.warn('[VoiceRecognition] Already listening');
-      return;
+            return;
     }
 
     this.shouldBeListening = true;
     try {
       this.recognition.start();
     } catch (error) {
-      console.error('[VoiceRecognition] Failed to start:', error);
-      this.shouldBeListening = false;
+            this.shouldBeListening = false;
     }
   }
 
@@ -114,8 +106,7 @@ export default class VoiceRecognitionManager {
     try {
       this.recognition.stop();
     } catch (error) {
-      console.error('[VoiceRecognition] Failed to stop:', error);
-    }
+          }
   }
 
   public isSupported(): boolean {
@@ -123,8 +114,7 @@ export default class VoiceRecognitionManager {
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     const supported = !!SpeechRecognition;
     if (!supported) {
-      console.warn('[VoiceRecognition] SpeechRecognition not available');
-    }
+          }
     return supported;
   }
 
@@ -145,17 +135,14 @@ export default class VoiceRecognitionManager {
       timestamp: Date.now(),
     };
 
-    console.log(
-      `[VoiceRecognition] Command: "${command}" (confidence: ${(confidence * 100).toFixed(0)}%, transcript: "${transcript}")`,
-    );
-
+    
     if (this.onCommandDetected) {
       this.onCommandDetected(command as VoiceCommandType, confidence, transcript);
     }
   }
 
   private parseCommand(transcript: string): VoiceCommandType {
-    // Turn left / right
+    
     if (/(turn|rotate|look)\s+left/.test(transcript)) {
       return 'turn-left';
     }
@@ -163,22 +150,22 @@ export default class VoiceRecognitionManager {
       return 'turn-right';
     }
 
-    // Teleport
+    
     if (/teleport|tp|move|go/.test(transcript)) {
       return 'teleport';
     }
 
-    // Select
+    
     if (/select|click|pick|choose/.test(transcript)) {
       return 'select';
     }
 
-    // Info / Labels
+    
     if (/info|label|show|hide|details/.test(transcript)) {
       return 'info';
     }
 
-    // Help
+    
     if (/help|commands|what can i say/.test(transcript)) {
       return 'help';
     }

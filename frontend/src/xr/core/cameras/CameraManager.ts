@@ -15,7 +15,7 @@ export default class CameraManager {
   constructor(scene: Scene) {
     this.scene = scene;
 
-    // Default to free-fly for faster navigation in large scenes.
+    
     this.currentCamera = new CameraGISFreeFly(scene);
     this.currentCamera.attach();
 

@@ -21,7 +21,7 @@ export interface XRUIThemeConfig {
     thickness: number;
   };
   timing: {
-    clickFeedback: number; // ms
+    clickFeedback: number; 
   };
 }
 

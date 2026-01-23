@@ -17,9 +17,9 @@ interface InteractionMetadata {
 export default class InteractionManager {
   private scene: Scene;
 
-  // --------------------------------------------------
-  // AR Screen Gestures (Tap / Pan / Pinch)
-  // --------------------------------------------------
+  
+  
+  
   private arSurface: GestureInputSurface | null = null;
   private arRecognizer: TapPanPinchRecognizer | null = null;
 
@@ -36,17 +36,11 @@ export default class InteractionManager {
     this.scene = scene;
   }
 
-  // --------------------------------------------------
-  // Public API
-  // --------------------------------------------------
+  
+  
+  
 
-  /**
-   * Non-XR helper: pick an interactive mesh from a screen point.
-   *
-   * Important: Babylon's picking expects coordinates in render-space pixels, while DOM mouse events
-   * provide CSS pixels. We convert using the canvas' bounding rect and engine render size.
-   * Returns the registered interactive mesh (or its interactive parent), otherwise null.
-   */
+  
   public raycastFromScreenPoint(
     x: number,
     y: number,
@@ -55,7 +49,7 @@ export default class InteractionManager {
     const engine = this.scene.getEngine();
     const canvas = engine.getRenderingCanvas();
 
-    // Fallback: if we can't resolve the canvas, treat input as render pixels.
+    
     let px = x;
     let py = y;
 
@@ -76,7 +70,7 @@ export default class InteractionManager {
       py = y * scaleY;
     }
 
-    // Prefer multiPick so the ground/overlay doesn't block interactive meshes behind it.
+    
     const picks = this.scene.multiPick(px, py, (m) => !!m && m.isPickable) ?? [];
     for (let i = 0; i < picks.length; i += 1) {
       const pickedMesh = (picks[i]?.pickedMesh as AbstractMesh | null) ?? null;
@@ -104,10 +98,7 @@ export default class InteractionManager {
     mesh.refreshBoundingInfo();
   }
 
-  /**
-   * Apply the same highlight + label effect as XR hover when selected via mouse click.
-   * This is called from non-XR (desktop) click handling.
-   */
+  
   public selectAndHighlightMesh(mesh: Mesh): void {
     this.clearHover();
 
@@ -116,9 +107,7 @@ export default class InteractionManager {
     this.updateLabel(mesh);
   }
 
-  /**
-   * Clear any active selection/highlight.
-   */
+  
   public clearSelection(): void {
     this.clearHover();
     this.hideLabel();
@@ -128,13 +117,13 @@ export default class InteractionManager {
     const selection = xr.pointerSelection;
     if (!selection) return;
 
-    // XR hover (polling per frame, all pointers)
+    
     this.scene.onBeforeRenderObservable.add(() => {
       const hovered = this.getXRHoverMesh(selection);
       this.processHover(hovered);
     });
 
-    // XR click (trigger)
+    
     xr.input.onControllerAddedObservable.add((controller) => {
       controller.onMotionControllerInitObservable.add((motion) => {
         const trigger = motion.getComponent('xr-standard-trigger');
@@ -152,9 +141,9 @@ export default class InteractionManager {
     });
   }
 
-  // --------------------------------------------------
-  // XR hover resolution
-  // --------------------------------------------------
+  
+  
+  
 
   private getXRHoverMesh(selection: any): Mesh | null {
     const controllers = selection._controllers;
@@ -170,9 +159,9 @@ export default class InteractionManager {
     return null;
   }
 
-  // --------------------------------------------------
-  // Hover processing
-  // --------------------------------------------------
+  
+  
+  
 
   private processHover(mesh: Mesh | null): void {
     const interactive = this.resolveInteractiveMesh(mesh);
@@ -206,9 +195,9 @@ export default class InteractionManager {
     return null;
   }
 
-  // --------------------------------------------------
-  // Highlight (XR-safe)
-  // --------------------------------------------------
+  
+  
+  
 
   private applyHighlight(mesh: Mesh): void {
     mesh.renderOverlay = true;
@@ -223,9 +212,9 @@ export default class InteractionManager {
     this.hoverMesh = null;
   }
 
-  // --------------------------------------------------
-  // 3D Label
-  // --------------------------------------------------
+  
+  
+  
 
   private ensureLabel(): void {
     if (this.labelPlane) return;
@@ -281,9 +270,9 @@ export default class InteractionManager {
     }
   }
 
-  // --------------------------------------------------
-  // AR Screen Gestures API (used by XRManager)
-  // --------------------------------------------------
+  
+  
+  
 
   public attachARScreenGestures(params: {
     surface: HTMLElement;
@@ -291,21 +280,21 @@ export default class InteractionManager {
     coordinateSpaceEl?: HTMLElement | null;
     includeWindow?: boolean;
 
-    // gating
+    
     isARActive: () => boolean;
     isPlacementDone: () => boolean;
     ensurePlacement: () => void;
 
-    // actions
+    
     onTap: (localX: number, localY: number) => void;
     onPanDelta: (dx: number, dy: number, localX: number, localY: number) => void;
     onPinchDelta: (delta: number) => void;
 
-    // optional markers
+    
     onShowPanMarker?: (localX: number, localY: number) => void;
     onHidePanMarker?: () => void;
 
-    // tuning
+    
     tapMaxMovePx?: number;
     tapMaxMs?: number;
     panStartThresholdPx?: number;
@@ -338,7 +327,7 @@ export default class InteractionManager {
         },
 
         onPinchStart: () => {
-          // no-op
+          
         },
 
         onPinchDelta: (delta) => {
@@ -348,7 +337,7 @@ export default class InteractionManager {
         },
 
         onPinchEnd: () => {
-          // no-op
+          
         },
 
         onCancel: () => {

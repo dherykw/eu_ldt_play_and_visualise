@@ -35,6 +35,7 @@ interface MapButtonsProps {
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
+  readonly enableFirstPersonView: boolean;
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
@@ -228,6 +229,7 @@ export default function MapButtons({
   currentMapMode,
   hasLayers,
   enable3D,
+  enableFirstPersonView = true,
   mapId,
   onTrackingChange,
   onSummaryClick,
@@ -248,6 +250,7 @@ export default function MapButtons({
     MAP_MODES.THREE_D_VIEW,
     ...(mapId ? [MAP_MODES.REPORT] : []),
     MAP_MODES.SUMMARY,
+    ...(enableFirstPersonView ? [MAP_MODES.FIRST_PERSON_VIEW] : []),
   ]);
 
   const mainButtonsConfig: Config[] = [

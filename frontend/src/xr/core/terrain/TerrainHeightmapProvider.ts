@@ -80,9 +80,7 @@ function getTilesToCover(bbox: BBox, zoom: number): TileCoord[] {
   return tiles;
 }
 
-/**
- * Assemble multiple tiles into a single heightmap canvas
- */
+
 async function assembleHeightmap(tiles: TileCoord[], bbox: BBox): Promise<HeightmapResult> {
   if (tiles.length === 0) {
     throw new Error('No tiles to assemble');

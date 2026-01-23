@@ -72,18 +72,18 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       xrOverlays.forEach((overlay) => overlay.remove());
     };
 
-    // Keep latest onError without re-creating the Babylon scene
+    
     const onErrorRef = useRef(onError);
     useEffect(() => {
       onErrorRef.current = onError;
     }, [onError]);
 
-    // Debounce refs para evitar múltiples clicks rápidos
+    
     const lastClickTimeRef = useRef<number>(0);
     const lastSelectedMeshRef = useRef<Mesh | null>(null);
     const clickDebounceMs = 150;
 
-    // Keep latest onFeatureClick without re-creating the Babylon scene
+    
     const onFeatureClickRef = useRef(onFeatureClick);
     useEffect(() => {
       onFeatureClickRef.current = onFeatureClick;
@@ -93,10 +93,10 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       xrSessionModeRef.current = props.xrSessionMode ?? 'immersive-vr';
     }, [props.xrSessionMode]);
 
-    // Keep a stable click handler reference
+    
     const handleCanvasClickRef = useRef<((event: MouseEvent) => void) | null>(null);
 
-    // 1) Create Engine/Scene/XRManager ONCE
+    
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -114,7 +114,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         engineRef.current = engine;
         sceneRef.current = scene;
 
-        // XRManager builds environment, cameras, interaction, etc.
+        
         xrManagerRef.current = new XRManager(scene);
         if (overlayRootRef.current) {
           xrManagerRef.current.setARDomOverlayElement(overlayRootRef.current);
@@ -131,7 +131,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           xrManagerRef.current?.updateCulling();
           xrManagerRef.current?.updateUIPanel();
 
-          // Update camera position based on keyboard input
+          
           const deltaTime = engine.getDeltaTime() / 1000;
           xrManagerRef.current?.updateCamera(deltaTime);
         });
@@ -140,12 +140,12 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           engine.resize();
         };
 
-        // Create the click handler ONCE and store in ref
+        
         const clickHandler = (event: MouseEvent): void => {
           const canvas = canvasRef.current;
           if (!canvas) return;
 
-          // Solo si no estamos en XR
+          
           if (xrHelperRef.current?.baseExperience?.sessionManager?.session) {
             return;
           }
@@ -163,8 +163,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const now = Date.now();
             const timeSinceLastClick = now - lastClickTimeRef.current;
 
-            // Debounce solo si es el mismo mesh consecutivamente (evita spamming)
-            // Si es diferente mesh, permitir inmediatamente
+            
+            
             if (isSameMesh && timeSinceLastClick < clickDebounceMs) {
               return;
             }
@@ -173,7 +173,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             lastSelectedMeshRef.current = mesh;
           xrManager.clearSelection();
 
-            // Extract feature properties and call onFeatureClick callback
+            
             const metadata = mesh.metadata as any;
             const featureProperties = metadata?.featureProperties;
 
@@ -192,7 +192,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           window.removeEventListener('resize', handleResize);
           canvas?.removeEventListener('click', handleCanvasClickRef.current!);
 
-          // XR should be disposed when the whole view unmounts
+          
           xrHelperRef.current?.dispose();
           xrHelperRef.current = null;
 
@@ -213,12 +213,12 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         return undefined;
       }
 
-      // IMPORTANT: do not depend on geoData/onError here; otherwise React will recreate the scene.
-      // If antialias changes at runtime and you need it applied, you can choose to recreate intentionally.
+      
+      
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // 2) First load (full build) + subsequent updates (incremental)
+    
     useEffect(() => {
       const xrManager = xrManagerRef.current;
       if (!xrManager) return;
@@ -229,9 +229,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             setIsLoading(true);
             xrManagerRef.current?.setXRLoadingVisible(true);
 
-            // Register callback to hide spinner when all resources are ready
+            
             xrManager.setOnSceneReady(() => {
-              // Schedule two more renders to ensure the scene is fully finalized and visible
+              
               requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                   setIsLoading(false);
@@ -248,9 +248,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           setIsLoading(true);
           xrManagerRef.current?.setXRLoadingVisible(true);
 
-          // Register callback to hide spinner when all resources are ready
+          
           xrManager.setOnSceneReady(() => {
-            // Schedule two more renders to ensure the scene is fully finalized and visible
+            
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
                   setIsLoading(false);
@@ -304,7 +304,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       const sessionMode = xrSessionModeRef.current;
 
       try {
-        // If you re-init XR, dispose previous
+        
         xrHelperRef.current?.dispose();
         xrHelperRef.current = null;
         xrInitializedRef.current = false;
@@ -324,22 +324,19 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           },
         } as any);
         if (!xr) {
-          console.error(`[XR] Failed to create XR experience for ${sessionMode}`);
-          throw new Error(`XR session not created for ${sessionMode}`);
+                    throw new Error(`XR session not created for ${sessionMode}`);
         }
 
-        console.log(`[XR] Session initialized: ${sessionMode}`);
-        xrHelperRef.current = xr;
+                xrHelperRef.current = xr;
         xrManagerRef.current?.onXRReady(xr, sessionMode);
 
         const sessionManager = xr.baseExperience?.sessionManager as any;
         if (sessionManager?.onXRSessionEnded) {
           sessionManager.onXRSessionEnded.add(() => {
             // eslint-disable-next-line no-console
-            console.log('[XR] onXRSessionEnded: firing handler');
-            setIsARSessionActive(false);
+                        setIsARSessionActive(false);
             setArOverlayProperties(null);
-            // Restore non-XR behavior on next tick (session manager clears after callback)
+            
             const xrRef = xrHelperRef.current;
             requestAnimationFrame(() => {
               xrManagerRef.current?.handleXRSessionEnded();
@@ -353,7 +350,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           });
         }
 
-        // Enter the selected XR session immediately
+        
         const baseExperience = xr.baseExperience;
         await baseExperience.enterXRAsync(sessionMode, 'local-floor');
 
@@ -372,7 +369,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         }
 
         if (sessionMode === 'immersive-vr') {
-          // Position camera rig at centroid so terrain is visible
+          
           const xrCamera = xr.baseExperience.camera;
           const centroid = xrManagerRef.current?.getCentroid();
           if (xrCamera && centroid) {
@@ -380,21 +377,17 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const rig = parent instanceof TransformNode ? parent : null;
             if (rig) {
               rig.position.set(centroid.x, 0, centroid.z);
-              console.log(
-                `[XR] Positioned camera rig at centroid: (${centroid.x}, 0, ${centroid.z})`,
-              );
-            }
+                          }
           }
 
-          // Initialize badge button callbacks
+          
           const uiPanel = (xrManagerRef.current as any).xrUIPanel;
           if (uiPanel) {
-            // Badge button reserved for future use (not controlling panel visibility)
+            
             uiPanel.onButton1Pressed = () => {
-              console.log(`[XR Badge] Button pressed - reserved for future functionality`);
-            };
+                          };
 
-            // Add menu item inside panel to start VR session
+            
             if (uiPanel.setMenuItems) {
               uiPanel.setMenuItems([
                 {
@@ -408,19 +401,18 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             }
           }
 
-          // Initialize voice recognition for XR
+          
           if (xrManager) {
-            // Set callback for when a mesh is selected in VR (trigger press)
+            
             xrManager.setVRMeshSelectionCallback((properties) => {
               if (properties && uiPanel) {
                 uiPanel.setFeatureProperties(properties);
                 uiPanel.setPanelVisible(true);
-                console.log('[XR] Mesh selected, showing properties in panel');
-              }
+                              }
             });
 
             xrManager.setVoiceCommandCallback((command, confidence, transcript) => {
-              const turnStep = Math.PI / 6; // 30 degrees
+              const turnStep = Math.PI / 6; 
 
               switch (command) {
                 case 'teleport':
@@ -428,8 +420,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                   break;
                 case 'info': {
                   const active = xrManager.toggleInfoOverlay();
-                  console.log(`[XR Voice] Info overlay ${active ? 'enabled' : 'disabled'}`);
-                  break;
+                                    break;
                 }
                 case 'turn-left':
                   xrManager.rotateYaw(-turnStep);
@@ -441,19 +432,13 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                   break;
               }
 
-              console.log(
-                `[XR Voice] Command: ${command}, Confidence: ${(confidence * 100).toFixed(0)}%, Transcript: "${transcript}"`,
-              );
-            });
+                          });
             xrManager.startVoiceRecognition();
-            console.log(`[XR Voice] Recognition start requested`);
-          } else {
-            console.warn('[XR Voice] XRManager not available for voice');
-          }
+                      } else {
+                      }
         }
       } catch (xrError) {
-        console.error(`[XR] Session init error for ${sessionMode}:`, xrError);
-        onErrorRef.current?.(xrError);
+                onErrorRef.current?.(xrError);
       }
     };
 
@@ -468,15 +453,14 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const isInSession = baseExperience.sessionManager?.session;
 
         if (isInSession) {
-          // Already in XR session; treat as idempotent enter.
+          
           return;
         }
 
         const sessionMode = xrSessionModeRef.current;
-        console.log(`[XR] Entering session: ${sessionMode}`);
-        await baseExperience.enterXRAsync(sessionMode, 'local-floor');
+                await baseExperience.enterXRAsync(sessionMode, 'local-floor');
 
-        // Wait one frame so XR camera/rig is ready
+        
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => resolve());
         });
@@ -486,8 +470,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const xrCamera = xr.baseExperience.camera;
         const centroid = xrManagerRef.current?.getCentroid();
 
-        // In your current XRManager, centroid is usually (0,0,0) because you recenter the dataset.
-        // Still safe to apply, and keeps behavior consistent if centroid becomes non-zero later.
+        
+        
         if (sessionMode !== 'immersive-vr') return;
         if (!xrCamera || !centroid) return;
 

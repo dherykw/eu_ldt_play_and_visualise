@@ -70,10 +70,7 @@ export default class PerformanceMonitor {
       this.onMetricsUpdate(metrics);
     }
 
-    console.log(
-      `[PerformanceMonitor] FPS: ${metrics.fps} | Frame time: ${metrics.frameTime}ms (min: ${metrics.minFrameTime}ms, max: ${metrics.maxFrameTime}ms) | Memory: ${metrics.memoryMB}MB`,
-    );
-  }
+      }
 
   private getMemoryUsageMB(): number {
     if ((performance as any).memory) {

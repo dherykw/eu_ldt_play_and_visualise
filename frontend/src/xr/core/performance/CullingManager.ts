@@ -20,11 +20,11 @@ export default class CullingManager {
       this.meshes.push(mesh);
       this.visibilityMap.set(mesh, true);
 
-      // Use provided culling center or calculate from bounding info
+      
       if (cullingCenter) {
         this.meshCullingCenters.set(mesh, cullingCenter.clone());
       } else {
-        // Fallback: compute from bounding info
+        
         const boundingInfo = mesh.getBoundingInfo();
         this.meshCullingCenters.set(mesh, boundingInfo.boundingSphere.center.clone());
       }
@@ -58,7 +58,7 @@ export default class CullingManager {
     for (const mesh of this.meshes) {
       if (!mesh) continue;
 
-      // Use stored culling center
+      
       const cullingCenter = this.meshCullingCenters.get(mesh);
       if (!cullingCenter) continue;
 

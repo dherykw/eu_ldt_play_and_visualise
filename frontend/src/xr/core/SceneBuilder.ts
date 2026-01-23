@@ -132,9 +132,19 @@ export default class SceneBuilder {
   }
 
   private static createSkybox(scene: Scene): void {
-    const cubeTexture = new CubeTexture('/XR/textures/skybox/skybox', scene, {
-      extensions: ['_px.jpg', '_py.jpg', '_pz.jpg', '_nx.jpg', '_ny.jpg', '_nz.jpg'],
-    });
+    const skyboxImages = {
+      px: new URL('../../assets/skybox/skybox_px.jpg', import.meta.url).href,
+      py: new URL('../../assets/skybox/skybox_py.jpg', import.meta.url).href,
+      pz: new URL('../../assets/skybox/skybox_pz.jpg', import.meta.url).href,
+      nx: new URL('../../assets/skybox/skybox_nx.jpg', import.meta.url).href,
+      ny: new URL('../../assets/skybox/skybox_ny.jpg', import.meta.url).href,
+      nz: new URL('../../assets/skybox/skybox_nz.jpg', import.meta.url).href,
+    };
+
+    const cubeTexture = CubeTexture.CreateFromImages(
+      [skyboxImages.px, skyboxImages.py, skyboxImages.pz, skyboxImages.nx, skyboxImages.ny, skyboxImages.nz],
+      scene,
+    );
 
     cubeTexture.coordinatesMode = Texture.SKYBOX_MODE;
 
@@ -154,7 +164,7 @@ export default class SceneBuilder {
     if (cubeTexture.isReady && cubeTexture.isReady()) {
       SceneBuilder.notifySkyboxReady();
     }
-    // Allow rendering even if the skybox texture is still loading
+    
     try {
       (cubeTexture as any).isBlocking = false;
     } catch (_) {}
@@ -172,12 +182,12 @@ export default class SceneBuilder {
     sky.receiveShadows = false;
     sky.isPickable = false;
 
-    // Ensure shader compiles with texture bound
+    
     try {
       void skyMaterial.forceCompilationAsync(sky);
     } catch (_) {}
 
-    // Force material rebind to avoid stale cached effect
+    
     try {
       scene.resetCachedMaterial();
       scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);

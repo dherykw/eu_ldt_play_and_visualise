@@ -14,6 +14,7 @@ import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
 import { MapPlot } from '../../../src/models/mapPlot.model';
 import { Municipality } from '../../../src/models/municipality.model';
 import { Plot } from '../../../src/models/plot.model';
+import { Report } from '../../../src/models/report.model';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -86,6 +87,13 @@ vi.mock('../../../src/models/mapPlot.model', () => ({
     update: vi.fn(),
     create: vi.fn(),
     destroy: vi.fn(),
+  },
+}));
+
+vi.mock('../../../src/models/report.model', () => ({
+  Report: {
+    findAll: vi.fn(),
+    findByPk: vi.fn(),
   },
 }));
 
@@ -1992,6 +2000,231 @@ describe('map.service', () => {
       await expect(checkMapDependenciesServiceImported(mapId)).rejects.toThrow(
         'Analysis failed'
       );
+    });
+  });
+
+  describe('checkMapLayerDependenciesService', () => {
+    it('should return layer dependencies when found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const layerKey = 'datalayer-123-circle';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        MapDatalayers: [
+          {
+            key: layerKey,
+            datalayer_id: 'datalayer-123',
+            configuration: { name: 'Test Layer' },
+          },
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [layerKey],
+            created_at: '2026-01-22T15:23:24.941Z',
+            updated_at: '2026-01-22T15:26:16.136Z',
+          },
+        ],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          MapDatalayers: [
+            {
+              key: layerKey,
+              datalayer_id: 'datalayer-123',
+              configuration: { name: 'Test Layer' },
+            },
+          ],
+          Reports: [
+            {
+              id: 'report-1',
+              name: 'Report 1',
+              layers: [layerKey],
+              created_at: '2026-01-22T15:23:24.941Z',
+              updated_at: '2026-01-22T15:26:16.136Z',
+            },
+          ],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapLayerDependenciesService:
+          checkMapLayerDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapLayerDependenciesServiceImported(
+        mapId,
+        layerKey
+      );
+
+      // First call without options (validation)
+      expect(Map.findByPk).toHaveBeenNthCalledWith(1, mapId);
+      // Second call with full options
+      expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
+        attributes: ['id', 'name', 'created_at', 'updated_at'],
+        include: [
+          {
+            model: MapDatalayer,
+            as: 'MapDatalayers',
+            where: {
+              key: {
+                [Op.like]: 'datalayer-123-%',
+              },
+            },
+            required: false,
+          },
+          {
+            model: Report,
+            as: 'Reports',
+            attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+            required: false,
+          },
+        ],
+      });
+      expect(result).toBeDefined();
+      expect(result?.Layer).toBeDefined();
+      expect(result?.Layer.key).toBe(layerKey);
+      expect(result?.Layer.Map.Reports).toHaveLength(1);
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const {
+        checkMapLayerDependenciesService:
+          checkMapLayerDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(
+        checkMapLayerDependenciesServiceImported('', 'layer-key')
+      ).rejects.toThrow('mapId is required');
+    });
+
+    it('should throw error if map is not found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const layerKey = 'datalayer-123-circle';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const {
+        checkMapLayerDependenciesService:
+          checkMapLayerDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(
+        checkMapLayerDependenciesServiceImported(mapId, layerKey)
+      ).rejects.toThrow('Map not found');
+
+      // Should have called once for validation
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+    });
+
+    it('should return null when no MapDatalayers are found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const layerKey = 'datalayer-123-circle';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        MapDatalayers: [],
+        Reports: [],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          MapDatalayers: [],
+          Reports: [],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapLayerDependenciesService:
+          checkMapLayerDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapLayerDependenciesServiceImported(
+        mapId,
+        layerKey
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should filter MapDatalayers by correct key pattern', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const layerKey = 'datalayer-456-polygon';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        MapDatalayers: [
+          {
+            key: layerKey,
+            datalayer_id: 'datalayer-456',
+            configuration: { name: 'Test Layer' },
+          },
+        ],
+        Reports: [],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          MapDatalayers: [
+            {
+              key: layerKey,
+              datalayer_id: 'datalayer-456',
+              configuration: { name: 'Test Layer' },
+            },
+          ],
+          Reports: [],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapLayerDependenciesService:
+          checkMapLayerDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await checkMapLayerDependenciesServiceImported(mapId, layerKey);
+
+      // Check second call has correct key pattern in where clause
+      expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
+        attributes: ['id', 'name', 'created_at', 'updated_at'],
+        include: [
+          {
+            model: MapDatalayer,
+            as: 'MapDatalayers',
+            where: {
+              key: {
+                [Op.like]: 'datalayer-456-%',
+              },
+            },
+            required: false,
+          },
+          {
+            model: Report,
+            as: 'Reports',
+            attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+            required: false,
+          },
+        ],
+      });
     });
   });
 });

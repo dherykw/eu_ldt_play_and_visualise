@@ -7,6 +7,7 @@
  */
 import {
   checkMapDependencies,
+  checkMapLayerDependencies,
   createMap,
   deleteMap,
   exportMapData,
@@ -19,6 +20,7 @@ import {
 } from '@controllers/map.controller.js';
 import {
   checkMapDependenciesSchema,
+  checkMapLayerDependenciesSchema,
   createMapSchema,
   deleteMapSchema,
   exportMapDataSchema,
@@ -32,7 +34,7 @@ import {
 import { FastifyInstance } from 'fastify';
 import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { MapRoute } from '../types/map.types.js';
+import { MapParams, MapRoute } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
 
 const bodyLimit = 2 * 1024 * 1024;
@@ -130,5 +132,16 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: checkMapDependenciesSchema,
     },
     checkMapDependencies
+  );
+
+  server.get<{
+    Params: MapParams;
+  }>(
+    '/maps/:mapId/check-layer-dependencies/:layerKey',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapLayerDependenciesSchema,
+    },
+    checkMapLayerDependencies
   );
 }

@@ -21,6 +21,7 @@ import {
   IProcessedMunicipality,
   IProcessedPlot,
   MapDatalayerWithActions,
+  MapLayer,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
 
@@ -370,4 +371,40 @@ export function processPlotDependencies(
   }
 
   return { Plot: processedPlot };
+}
+
+export function processMapLayerDependencies(
+  mapData: IMap
+): { Layer: MapLayer } | null {
+  if (!mapData?.MapDatalayers || mapData.MapDatalayers.length === 0) {
+    return null;
+  }
+
+  const mapDatalayer = mapData.MapDatalayers[0];
+
+  const layerWithActions: MapLayer = {
+    key: mapDatalayer.key,
+    datalayer_id: mapDatalayer.datalayer_id,
+    configuration: mapDatalayer.configuration,
+    actions: DeleteActions.REMOVE,
+    Map: {
+      id: mapData.id,
+      name: mapData.name,
+      style_url: mapData.style_url,
+      created_at: mapData.created_at,
+      updated_at: mapData.updated_at,
+      actions: DeleteActions.REMOVE,
+      Reports: mapData.Reports?.map((report) => ({
+        id: report.id,
+        name: report.name,
+        layers: report.layers,
+        plots: report.plots,
+        created_at: report.created_at,
+        updated_at: report.updated_at,
+        actions: DeleteActions.REMOVE,
+      })),
+    },
+  };
+
+  return { Layer: layerWithActions };
 }

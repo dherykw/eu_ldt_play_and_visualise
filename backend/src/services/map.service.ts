@@ -12,6 +12,7 @@ import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
+import { Report } from '@models/report.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
@@ -31,6 +32,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { processMapLayerDependencies } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
@@ -727,4 +729,51 @@ export async function checkMapDependenciesService(mapId: string) {
   const dependencies = await analyzeMapDependencies(mapId);
 
   return dependencies;
+}
+
+export async function checkMapLayerDependenciesService(
+  mapId: string,
+  layerKey: string
+) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const layerBaseKey = layerKey.substring(0, layerKey.lastIndexOf('-'));
+
+  const mapWithLayer = await Map.findByPk(mapId, {
+    attributes: ['id', 'name', 'created_at', 'updated_at'],
+    include: [
+      {
+        model: MapDatalayer,
+        as: 'MapDatalayers',
+        where: {
+          key: {
+            [Op.like]: `${layerBaseKey}-%`,
+          },
+        },
+        required: false,
+      },
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+        required: false,
+      },
+    ],
+  });
+
+  const plainResult = mapWithLayer?.toJSON() ?? mapWithLayer;
+
+  if (!plainResult) {
+    return null;
+  }
+
+  return processMapLayerDependencies(plainResult);
 }

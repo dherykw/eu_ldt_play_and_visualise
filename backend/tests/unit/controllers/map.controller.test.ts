@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   checkMapDependencies,
+  checkMapLayerDependencies,
   createMap,
   deleteMap,
   exportMapData,
@@ -25,6 +26,7 @@ import { authProvider } from '../../../src/providers/provider-resolver';
 import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
   checkMapDependenciesService,
+  checkMapLayerDependenciesService,
   createMapService,
   deleteMapService,
   getMapByIdService,
@@ -52,6 +54,7 @@ vi.mock('../../../src/services/map.service', () => ({
   listMapsService: vi.fn(),
   updateMapService: vi.fn(),
   checkMapDependenciesService: vi.fn(),
+  checkMapLayerDependenciesService: vi.fn(),
 }));
 
 vi.mock('../../../src/services/instance.service', () => ({
@@ -2013,6 +2016,153 @@ describe('map.controller', () => {
       );
 
       await checkMapDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error checking map dependencies',
+      });
+    });
+  });
+
+  describe('checkMapLayerDependencies', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+    const layerKey = 'datalayer-123-circle';
+
+    it('should return layer dependencies with hasDependencies true', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId, layerKey },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      const mockDependencies = {
+        Layer: {
+          key: layerKey,
+          datalayer_id: 'datalayer-123',
+          configuration: { name: 'Test Layer' },
+          actions: 'remove',
+          Map: {
+            id: mapId,
+            name: 'Mock Map',
+            created_at: '2026-01-19T16:12:11.295Z',
+            updated_at: '2026-01-19T16:12:11.295Z',
+            actions: 'remove',
+            Reports: [
+              {
+                id: 'report-1',
+                name: 'Report 1',
+                layers: [layerKey],
+                created_at: '2026-01-22T15:23:24.941Z',
+                updated_at: '2026-01-22T15:26:16.136Z',
+                actions: 'remove',
+              },
+            ],
+          },
+        },
+      };
+
+      vi.mocked(checkMapLayerDependenciesService).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: true,
+        dependencies: mockDependencies,
+      });
+      expect(checkMapLayerDependenciesService).toHaveBeenCalledWith(
+        mapId,
+        layerKey
+      );
+    });
+
+    it('should return hasDependencies false when no dependencies found', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId, layerKey },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapLayerDependenciesService).mockResolvedValue(null);
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        hasDependencies: false,
+        dependencies: null,
+      });
+    });
+
+    it('should return 400 when mapId is missing', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { layerKey },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'mapId is required',
+      });
+    });
+
+    it('should return 400 when layerKey is missing', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'layerKey is required',
+      });
+    });
+
+    it('should return 404 when map is not found', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId, layerKey },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapLayerDependenciesService).mockRejectedValue(
+        new Error('Map not found')
+      );
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Map not found',
+      });
+    });
+
+    it('should return 500 for unexpected errors', async () => {
+      const mockRequest: FastifyRequest<{ Params: MapParams }> = {
+        params: { mapId, layerKey },
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      vi.mocked(checkMapLayerDependenciesService).mockRejectedValue(
+        new Error('Database error')
+      );
+
+      await checkMapLayerDependencies(mockRequest, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({

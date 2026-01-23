@@ -144,3 +144,8 @@ export interface MapDatalayerWithActions extends MapDatalayerBasic {
   actions: DeleteActions;
   DataLayer?: DataLayerBasic;
 }
+
+export interface MapLayer extends MapDatalayerBasic {
+  actions: DeleteActions;
+  Map: MapWithActions;
+}

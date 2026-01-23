@@ -8,8 +8,8 @@
  *   Víctor Joaquín Ruipérez Oya
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { DataLayerConfiguration } from '../types/dataLayer.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
@@ -18,6 +18,8 @@ export interface MapDatalayerAttributes {
   datalayer_id: string;
   key: string;
   configuration: DataLayerConfiguration;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface MapDatalayerCreationAttributes
@@ -53,11 +55,22 @@ export class MapDatalayer extends BaseModel<
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'map_datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

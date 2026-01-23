@@ -19,6 +19,7 @@ import {
   processDataSourceDependencies,
   processMapDependencies,
   processMapDependenciesInDataLayerContext,
+  processMapLayerDependencies,
   processMunicipalityDependencies,
   processPlotDependencies,
 } from '../../../../src/utils/deleteDependencies/processDependencieshelper';
@@ -1509,6 +1510,197 @@ describe('processDependencieshelper', () => {
       expect(result.Plot.DataLayer!.type).toBe('vector');
       expect(result.Plot.DataLayer!.created_at).toBe(dlCreatedDate);
       expect(result.Plot.DataLayer!.updated_at).toBe(dlUpdatedDate);
+    });
+  });
+
+  describe('processMapLayerDependencies', () => {
+    it('should return null when MapDatalayers is empty', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [],
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when MapDatalayers is undefined', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result).toBeNull();
+    });
+
+    it('should process map layer with no reports', () => {
+      const mapCreatedDate = new Date('2025-01-01');
+      const mapUpdatedDate = new Date('2025-01-02');
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: mapCreatedDate,
+        updated_at: mapUpdatedDate,
+        MapDatalayers: [
+          {
+            key: 'datalayer-123-circle',
+            datalayer_id: 'datalayer-123',
+            configuration: { name: 'Test Layer', type: 'circle' },
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result).toBeDefined();
+      expect(result?.Layer).toBeDefined();
+      expect(result?.Layer.key).toBe('datalayer-123-circle');
+      expect(result?.Layer.datalayer_id).toBe('datalayer-123');
+      expect(result?.Layer.configuration).toEqual({
+        name: 'Test Layer',
+        type: 'circle',
+      });
+      expect(result?.Layer.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.id).toBe('map-1');
+      expect(result?.Layer.Map.name).toBe('Test Map');
+      expect(result?.Layer.Map.style_url).toBe('http://example.com/style.json');
+      expect(result?.Layer.Map.created_at).toBe(mapCreatedDate);
+      expect(result?.Layer.Map.updated_at).toBe(mapUpdatedDate);
+      expect(result?.Layer.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.Reports).toBeUndefined();
+    });
+
+    it('should process map layer with multiple reports', () => {
+      const mapCreatedDate = new Date('2025-01-01');
+      const mapUpdatedDate = new Date('2025-01-02');
+      const reportCreatedDate = new Date('2025-01-10');
+      const reportUpdatedDate = new Date('2025-01-11');
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: mapCreatedDate,
+        updated_at: mapUpdatedDate,
+        MapDatalayers: [
+          {
+            key: 'datalayer-456-polygon',
+            datalayer_id: 'datalayer-456',
+            configuration: { name: 'Layer 2', type: 'polygon' },
+          } as any,
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: ['datalayer-456-polygon'],
+            plots: ['plot-1'],
+            created_at: reportCreatedDate,
+            updated_at: reportUpdatedDate,
+          } as any,
+          {
+            id: 'report-2',
+            name: 'Report 2',
+            layers: ['datalayer-456-polygon', 'other-layer'],
+            plots: [],
+            created_at: reportCreatedDate,
+            updated_at: reportUpdatedDate,
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result).toBeDefined();
+      expect(result?.Layer).toBeDefined();
+      expect(result?.Layer.key).toBe('datalayer-456-polygon');
+      expect(result?.Layer.Map.Reports).toHaveLength(2);
+      expect(result?.Layer.Map.Reports![0].id).toBe('report-1');
+      expect(result?.Layer.Map.Reports![0].name).toBe('Report 1');
+      expect(result?.Layer.Map.Reports![0].layers).toEqual([
+        'datalayer-456-polygon',
+      ]);
+      expect(result?.Layer.Map.Reports![0].plots).toEqual(['plot-1']);
+      expect(result?.Layer.Map.Reports![0].created_at).toBe(reportCreatedDate);
+      expect(result?.Layer.Map.Reports![0].updated_at).toBe(reportUpdatedDate);
+      expect(result?.Layer.Map.Reports![0].actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.Reports![1].id).toBe('report-2');
+      expect(result?.Layer.Map.Reports![1].layers).toEqual([
+        'datalayer-456-polygon',
+        'other-layer',
+      ]);
+    });
+
+    it('should process only the first MapDatalayer when multiple exist', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'datalayer-123-circle',
+            datalayer_id: 'datalayer-123',
+            configuration: { name: 'Layer 1' },
+          } as any,
+          {
+            key: 'datalayer-456-polygon',
+            datalayer_id: 'datalayer-456',
+            configuration: { name: 'Layer 2' },
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result).toBeDefined();
+      expect(result?.Layer.key).toBe('datalayer-123-circle');
+      expect(result?.Layer.datalayer_id).toBe('datalayer-123');
+      expect(result?.Layer.configuration).toEqual({ name: 'Layer 1' });
+    });
+
+    it('should set correct action type for layer and map', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'datalayer-789-line',
+            datalayer_id: 'datalayer-789',
+            configuration: { name: 'Layer 3' },
+          } as any,
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: ['datalayer-789-line'],
+            plots: [],
+            created_at: new Date('2025-01-10'),
+            updated_at: new Date('2025-01-11'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapLayerDependencies(map);
+
+      expect(result?.Layer.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.Reports![0].actions).toBe(DeleteActions.REMOVE);
     });
   });
 });

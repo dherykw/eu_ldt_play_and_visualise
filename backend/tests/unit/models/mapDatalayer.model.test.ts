@@ -5,8 +5,8 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DataTypes } from 'sequelize';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
@@ -64,12 +64,23 @@ describe('MapDatalayer Model', () => {
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       };
 
       const expectedOptions = {
         sequelize: mockSequelize,
         tableName: 'map_datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       };
 
       expect(initSpy).toHaveBeenCalledWith(expectedAttributes, expectedOptions);

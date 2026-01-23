@@ -5009,6 +5009,68 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
+    get:
+      summary: Check map layer dependencies
+      description: >-
+        Checks if a map layer has dependencies and returns the map with filtered
+        MapDatalayers
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          required: true
+          in: path
+          name: layerKey
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID

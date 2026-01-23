@@ -475,3 +475,25 @@ export const checkMapDependenciesSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkMapLayerDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map layer dependencies',
+  description:
+    'Checks if a map layer has dependencies and returns the map with filtered MapDatalayers',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: { type: 'string', format: 'uuid' },
+      layerKey: { type: 'string' },
+    },
+    required: ['mapId', 'layerKey'],
+  },
+  response: {
+    200: { type: 'object', additionalProperties: true },
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

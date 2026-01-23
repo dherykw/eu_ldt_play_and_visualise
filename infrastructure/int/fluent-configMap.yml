@@ -28,7 +28,7 @@ data:
     [OUTPUT]
         Name        loki
         Match       *
-        Host        _%TOOL0-alloy-pip%_
+        Host        '_%TOOL0_ALLOY_PIP%_'
         Port        3100
         URI         /loki/api/v1/push
         Labels      job="app"

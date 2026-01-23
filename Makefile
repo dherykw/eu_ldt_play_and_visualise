@@ -6,7 +6,7 @@ BASE_DIR = $(shell pwd)
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
 BROWSERS:= chromium
-PLAYWRIGHT_IMAGE:=mcr.microsoft.com/playwright:v1.56.0-jammy
+PLAYWRIGHT_IMAGE:=mcr.microsoft.com/playwright:v1.57.0-jammy
 BACKEND_VARS := PORT \
             DB_DIALECT \
             DB_HOST \

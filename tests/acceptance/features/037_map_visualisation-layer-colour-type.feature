@@ -39,7 +39,7 @@ Feature: Adding layer with different colour types
     When I click "Save" button
     Then "A new map has been added" message is displayed
 
-  Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type By Vaule
+  Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type By Value
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click "Create" button

@@ -20,4 +20,4 @@ data:
   FRONTEND_URL: '_%FRONTEND_URL%_'
   COOKIE_DOMAIN: '_%COOKIE_DOMAIN%_'
   TOOLS_LIST_API: '_%TOOLS_LIST_API%_'
-  Tool0_alloy_pip: _%TOOL0-alloy-pip%_
+  TOOL0_ALLOY_PIP: '_%TOOL0_ALLOY_PIP%_'

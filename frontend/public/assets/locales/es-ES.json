@@ -604,7 +604,8 @@
         "plot": "Gráfico",
         "dataSource": "Fuente de Datos",
         "municipalitie": "Municipio",
-        "municipality": "Municipio"
+        "municipality": "Municipio",
+        "layer": "Capa"
       },
       "actions" : {
         "remove": "Eliminar",

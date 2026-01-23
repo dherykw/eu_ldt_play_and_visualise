@@ -15,8 +15,9 @@ import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
-import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
+import PVConfirmDeleteWrapper from '../../../components/Forms/PVConfirmDeleteWrapper';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
   LayerConfig,
   MapError,
@@ -30,7 +31,6 @@ import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
   LayerFormData,
   MapLayer,
@@ -42,6 +42,7 @@ import {
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
 import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
+import { IMapLayerDependencies } from '../../../types/dependencies.types';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/mapBoundaries';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
@@ -49,7 +50,6 @@ import {
   deleteMapLayer,
   editMapLayer,
   handleActualLayerSubmit,
-  prepareLayerForDeletion,
   toBool,
   toggleMapLayerVisibility,
   validateLayerKey,
@@ -443,6 +443,8 @@ function MapsForm({
   const [itemToDelete, setItemToDelete] = useState<{
     type: 'layer' | 'plot';
     item: MapLayer | MapPlot;
+    hasDependencies?: boolean;
+    dependencies?: IMapLayerDependencies | null;
   } | null>(null);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
@@ -469,8 +471,24 @@ function MapsForm({
     deleteMapLayer(layer, { layerFields, setValue, setIs3DEnabled });
   };
 
-  const setDeleteLayer = (layer: MapLayer) => {
-    prepareLayerForDeletion(layer, { setItemToDelete });
+  const mapId = initialData?.id;
+
+  const setDeleteLayer = async (layer: MapLayer) => {
+    try {
+      const response = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IMapLayerDependencies | null;
+      }>(`maps/${mapId}/check-layer-dependencies/${layer.configuration.key}`, 'GET');
+
+      setItemToDelete({
+        type: 'layer',
+        item: layer,
+        hasDependencies: response.hasDependencies,
+        dependencies: response.dependencies,
+      });
+    } catch {
+      setItemToDelete({ type: 'layer', item: layer });
+    }
   };
 
   const handleToggleVisibility = (layer: MapLayer) => {
@@ -696,7 +714,7 @@ function MapsForm({
         />
       </form>
       {itemToDelete && (
-        <PVConfirmDelete
+        <PVConfirmDeleteWrapper
           open={!!itemToDelete}
           title={t(
             itemToDelete.type === 'layer'
@@ -717,6 +735,12 @@ function MapsForm({
             }
             setItemToDelete(null);
           }}
+          dependencies={itemToDelete.dependencies}
+          domain={
+            itemToDelete.type === 'layer'
+              ? t('delete.dependenciesTable.types.layer')
+              : t('delete.dependenciesTable.types.plot')
+          }
         />
       )}
       <PVDialog

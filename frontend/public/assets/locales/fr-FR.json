@@ -603,7 +603,8 @@
         "plot": "Graphique",
         "dataSource": "Source de Données",
         "municipalitie": "Municipalité",
-        "municipality": "Municipalité"
+        "municipality": "Municipalité",
+        "layer": "Couche"
       },
       "actions" : {
         "remove": "Supprimer",

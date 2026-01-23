@@ -8,8 +8,8 @@
 import React from 'react';
 import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
-import { getMapLayerData } from './mapUtils';
 import { withBeforeKeysFromOrder } from './layerOrder';
+import { getMapLayerData } from './mapUtils';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -24,9 +24,9 @@ interface DeleteLayerDependencies {
   setIs3DEnabled: (enabled: boolean) => void;
 }
 
-interface PrepareLayerForDeletionDependencies {
-  setItemToDelete: (item: { type: 'layer' | 'plot'; item: MapLayer } | null) => void;
-}
+// interface PrepareLayerForDeletionDependencies {
+//   setItemToDelete: (item: { type: 'layer' | 'plot'; item: MapLayer } | null) => void;
+// }
 
 interface ToggleVisibilityDependencies {
   layerFields: MapLayer[];
@@ -107,12 +107,13 @@ export const deleteMapLayer = (
   setIs3DEnabled(layer3D);
 };
 
-export const prepareLayerForDeletion = (
-  layer: MapLayer,
-  { setItemToDelete }: PrepareLayerForDeletionDependencies,
-): void => {
-  setItemToDelete({ type: 'layer', item: layer });
-};
+// export const prepareLayerForDeletion = (
+//   layer: MapLayer,
+//   { setItemToDelete }: PrepareLayerForDeletionDependencies,
+// ): void => {
+//   console.log('Preparing layer for deletion:', layer);
+//   setItemToDelete({ type: 'layer', item: layer });
+// };
 
 export const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
 

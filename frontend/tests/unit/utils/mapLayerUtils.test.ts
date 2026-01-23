@@ -7,14 +7,13 @@
  */
 import { LayerFormData, LayerType, MapLayer } from '../../../src/models/maps.model';
 import {
-  editMapLayer,
   deleteMapLayer,
-  prepareLayerForDeletion,
-  toggleMapLayerVisibility,
-  validateLayerName,
-  validateLayerKey,
-  handleActualLayerSubmit,
+  editMapLayer,
   getFormLayersToDB,
+  handleActualLayerSubmit,
+  toggleMapLayerVisibility,
+  validateLayerKey,
+  validateLayerName,
 } from '../../../src/utils/mapLayerUtils';
 
 type MockTFunction = ((key: string) => string) & { $TFunctionBrand: unknown };
@@ -189,15 +188,6 @@ describe('mapLayerUtils', () => {
       deleteMapLayer(layerToDelete, dependencies);
 
       expect(mockSetValue).toHaveBeenCalledWith('layers', mockLayerFields, { shouldDirty: true });
-    });
-  });
-
-  describe('prepareLayerForDeletion', () => {
-    it('should call setItemToDelete with the correct layer', () => {
-      const layerToPrepare: MapLayer = mockLayerFields[2];
-      prepareLayerForDeletion(layerToPrepare, dependencies);
-
-      expect(mockSetItemToDelete).toHaveBeenCalledWith({ type: 'layer', item: layerToPrepare });
     });
   });
 

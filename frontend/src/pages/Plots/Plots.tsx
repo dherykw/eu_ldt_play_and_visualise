@@ -17,6 +17,7 @@ import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import {
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
@@ -24,7 +25,6 @@ import {
   getMutOut,
   getNotifications,
   shouldReload,
-  createPageActionButton,
 } from '../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -416,7 +416,9 @@ const Plots = function PlotsComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditPlots,
-        onRemove: handleRemovePlots,
+        onRemove: (record: PLModel): void => {
+          handleRemovePlots(record);
+        },
       },
     },
     text: {

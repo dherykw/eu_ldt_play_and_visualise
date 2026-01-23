@@ -603,7 +603,8 @@
         "plot": "Diagramm",
         "dataSource": "Datenquelle",
         "municipalitie": "Gemeinde",
-        "municipality": "Gemeinde"
+        "municipality": "Gemeinde",
+        "layer": "Ebene"
       },
       "actions" : {
         "remove": "Entfernen",

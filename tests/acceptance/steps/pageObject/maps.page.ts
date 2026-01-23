@@ -28,6 +28,8 @@ const UI = {
     ZOOM_PREFIX: "Zoom ",
     INTERACTIVE_LABEL: "Interactive",
     TYPE_LABEL: "Type" + UI_REQ_LABEL_SUFFIX,
+    FONT: "Font",
+    COLOR_TYPE_LABEL: "Type",
     DATALAYERS_LABEL: "Data Layers",
     PLOT_LABEL: "Plot"
 } as const;
@@ -47,7 +49,8 @@ export class MapsPage extends CommonPage {
     readonly visibilityButton: (name: string) => Locator;
     readonly mapsFormItems: Locator;
     public initialMapScreenshot: any;
-    readonly layoutColorPickerLocator: Locator;
+    readonly layoutDefaultColorPickerLocator: Locator;
+    readonly layoutMaxColorPickerLocator: Locator;
     readonly mapZoomValue: Locator
     readonly zoomButton: (name: string) => Locator
     readonly mapLocator: Locator
@@ -55,6 +58,7 @@ export class MapsPage extends CommonPage {
     readonly layerPlotButtonLocator: Locator
     readonly mapButtonLocator: Locator
     readonly interactiveSwitchLocator: Locator
+    readonly colorBox: Locator
 
     constructor(page: Page) {
         super(page);
@@ -69,7 +73,8 @@ export class MapsPage extends CommonPage {
         this.addLayerToMapButton = this.mapItemsListLayersLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.addPlotToMapButton = this.mapItemsListPlotsLocator.getByText(UI.ADD_BUTTON_TEXT, {exact: true});
         this.mapsFormItems = this.page.getByTestId('maps-form-item')
-        this.layoutColorPickerLocator = this.page.getByTestId('configuration.color_default-color-selector')
+        this.layoutDefaultColorPickerLocator = this.page.getByTestId('configuration.color_default-color-selector')
+        this.layoutMaxColorPickerLocator = this.page.getByTestId('configuration.color_maxColor-color-selector')
         this.visibilityButton = (name: string) => this.mapsFormItems.filter({hasText: name}).getByTestId('maps-form-list-item-visibility');
         this.mapActionButtons = (name: string) => this.page.getByTestId('map-actions-buttons').getByRole('button', {name})
         this.mapZoomValue = this.page.getByTestId('zoom-level-indicator')
@@ -79,9 +84,10 @@ export class MapsPage extends CommonPage {
         this.layerPlotButtonLocator = this.mapVisualisationForm.getByTestId('layers-plots-button')
         this.mapButtonLocator = this.mapVisualisationForm.getByTestId('map-information-button')
         this.interactiveSwitchLocator = this.page.getByRole('checkbox', {name: UI.INTERACTIVE_LABEL})
+        this.colorBox = this.page.getByTestId('layer-color-configuration')
     }
 
-    async waitForZoomToNotChange(index=0) {
+    async waitForZoomToNotChange(index = 0) {
         let zoomChanged = true
         if (await this.mapZoomValue.nth(index).isVisible()) {
             let initialZoomValue = await this.mapZoomValue.nth(index).textContent();
@@ -242,17 +248,73 @@ export class MapsPage extends CommonPage {
             }
 
         }
+        if (layerData.Font !== undefined) {
+            await this.page.getByRole('combobox', {name: UI.FONT, exact: true}).click();
+            if (layerData.Font === '') {
+                if (await this.clearButton(UI.FONT).isVisible()) {
+                    await this.clearButton(UI.FONT).click();
+                }
+            } else {
+                await this.page.getByRole('combobox', {name: UI.FONT, exact: true}).fill(layerData.Font);
+                await this.page.getByRole('option', {name: layerData.Font, exact: true}).click();
+            }
+
+        }
+        if (layerData['Field Name'] !== undefined) {
+            await this.mapItemsListLayersLocator.getByRole('textbox', {name: 'Field Name'}).fill(layerData['Field Name']);
+        }
 
         if (layerData['Color'] !== undefined && layerData['Color'] !== '') {
             await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
-            if (!await this.layoutColorPickerLocator.getByText('Hex', {exact:true}).isVisible()) {
+            if (!await this.layoutDefaultColorPickerLocator.getByText('Hex', {exact: true}).isVisible()) {
                 await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
             }
-            await expect(this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
-            await this.layoutColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData.Color);
+            await expect(this.layoutDefaultColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
+            await this.layoutDefaultColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData.Color);
             await this.page.getByRole('button', {name: 'Ok'}).click();
         }
+        if (layerData['Color Type'] !== undefined) {
+            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).click();
+            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).fill(layerData['Color Type']);
+            await this.page.getByRole('option', {name: layerData['Color Type'], exact: true}).click()
+
+        }
+        if (layerData['Color Field Name'] !== undefined) {
+            await this.colorBox.getByRole('textbox', {name: 'Field Name'}).fill(layerData['Color Field Name']);
+        }
+
+        if (layerData.Category !== undefined) {
+            await this.page.getByRole('button', {name: '<>'}).click();
+            await this.page.getByRole('textbox', { name: 'Category Colours' }).fill(layerData.Category);
+            await this.page.getByRole('button', { name: 'Save' }).click();
+        }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: UI.OPACITY_LABEL}).fill(layerData.Opacity);
+
+        if (layerData.Min !== undefined) {
+            await this.colorBox.getByRole('spinbutton', {name: 'Min'}).fill(layerData.Min);
+        }
+        if (layerData['Min Color'] !== undefined && layerData['Min Color']  !== '') {
+            await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
+            if (!await this.layoutDefaultColorPickerLocator.getByText('Hex', {exact: true}).isVisible()) {
+                await this.mapItemsListLayersLocator.locator('[name="configuration.color_default"]').locator('..').click();
+            }
+            await expect(this.layoutDefaultColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
+            await this.layoutDefaultColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData['Min Color']);
+            await this.page.getByRole('button', {name: 'Ok'}).click();
+        }
+        if (layerData.Max !== undefined) {
+            await this.colorBox.getByRole('spinbutton', {name: 'Max'}).fill(layerData.Max);
+        }
+
+        if (layerData['Max Color'] !== undefined && layerData['Max Color']  !== '') {
+            await this.mapItemsListLayersLocator.locator('[name="configuration.color_maxColor"]').locator('..').click();
+            if (!await this.layoutMaxColorPickerLocator.getByText('Hex', {exact: true}).isVisible()) {
+                await this.mapItemsListLayersLocator.locator('[name="configuration.color_maxColor"]').locator('..').click();
+            }
+            await expect(this.layoutMaxColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox')).toBeVisible();
+            await this.layoutMaxColorPickerLocator.locator('div').filter({hasText: /^Hex$/}).getByRole('textbox').fill(layerData['Max Color']);
+            await this.page.getByRole('button', {name: 'Ok'}).click();
+        }
         if (layerData.interactive) {
             if (layerData.interactive === 'true') await this.interactiveSwitchLocator.check();
             if (layerData.interactive === 'false') await this.interactiveSwitchLocator.uncheck();
@@ -470,7 +532,7 @@ export class MapsPage extends CommonPage {
     async checkMapDetails(isDisplayed: boolean, isMapElementVisible: boolean = false) {
         if (isDisplayed) {
             await expect(this.page.getByTestId('map-details')).toBeVisible();
-            if(isMapElementVisible) {
+            if (isMapElementVisible) {
                 await expect(this.page.getByRole('button', {name: 'Map elements'})).toBeVisible();
                 await expect(this.page.getByRole('columnheader', {name: 'Value'})).toBeVisible();
                 await expect(this.page.getByRole('columnheader', {name: 'Property'})).toBeVisible();
@@ -483,11 +545,11 @@ export class MapsPage extends CommonPage {
     async verifyMapSummaryDetails(data: any) {
         await expect(this.page.getByRole('heading', {name: 'Map Summary'})).toBeVisible();
         for (const value of Object.values(data)) {
-            await expect.soft(this.page.getByRole('paragraph').filter({ hasText:value as string})).toBeVisible();
+            await expect.soft(this.page.getByRole('paragraph').filter({hasText: value as string})).toBeVisible();
         }
     }
 
-    async verifyMapSummaryDetailsFor(data: any, dataType:string) {
+    async verifyMapSummaryDetailsFor(data: any, dataType: string) {
         await expect(this.page.getByRole('heading', {name: 'Map Summary'})).toBeVisible();
         const validationTestId = `map-summary-${dataType.toLowerCase()}`
         await expect(this.page.getByTestId(validationTestId)).toBeVisible();

@@ -14,7 +14,7 @@ data:
     [INPUT]
         Name        tail
         Path        /app/dist/plugins/logging/logs/*.log
-        Path_Key          filename
+        Path_Key    filename
         Tag         app.log
         DB         /app/dist/plugins/logging/logs/flb_kube.db
         Refresh_Interval 5
@@ -28,7 +28,7 @@ data:
     [OUTPUT]
         Name        loki
         Match       *
-        Host        50.85.88.150
+        Host        '_%TOOL0_ALLOY_PIP%_'
         Port        3100
         URI         /loki/api/v1/push
         Labels      job="app"

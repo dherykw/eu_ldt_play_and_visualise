@@ -145,7 +145,25 @@ export interface MapDatalayerWithActions extends MapDatalayerBasic {
   DataLayer?: DataLayerBasic;
 }
 
-export interface MapLayer extends MapDatalayerBasic {
+export interface MapLayer {
+  key: string;
+  name: string;
+  created_at: string;
+  updated_at: string;
   actions: DeleteActions;
   Map: MapWithActions;
+}
+
+export interface MapWithLayerDependencies extends MapBasic {
+  MapDatalayers?: Array<
+    MapDatalayerBasic & {
+      created_at: string;
+      updated_at: string;
+    }
+  >;
+  Reports?: ReportBasic[];
+}
+
+export interface IMapLayerDependenciesResponse {
+  Layer: MapLayer;
 }

@@ -19,6 +19,7 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { IMapLayerDependenciesResponse } from '../types/deleteDependencies.types.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
   MapBody,
@@ -734,7 +735,7 @@ export async function checkMapDependenciesService(mapId: string) {
 export async function checkMapLayerDependenciesService(
   mapId: string,
   layerKey: string
-) {
+): Promise<IMapLayerDependenciesResponse | null> {
   if (!mapId) {
     throw new Error('mapId is required');
   }
@@ -769,11 +770,20 @@ export async function checkMapLayerDependenciesService(
     ],
   });
 
-  const plainResult = mapWithLayer?.toJSON() ?? mapWithLayer;
-
-  if (!plainResult) {
+  if (!mapWithLayer) {
     return null;
   }
 
-  return processMapLayerDependencies(plainResult);
+  if (mapWithLayer.Reports && Array.isArray(mapWithLayer.Reports)) {
+    const reportsWithMatches = mapWithLayer.Reports.filter((report: Report) => {
+      const layers = report.layers as string[] | undefined;
+      if (!layers || !Array.isArray(layers)) {
+        return false;
+      }
+      return layers.some((layer: string) => layer.startsWith(layerBaseKey));
+    });
+    mapWithLayer.Reports = reportsWithMatches;
+  }
+
+  return processMapLayerDependencies(mapWithLayer);
 }

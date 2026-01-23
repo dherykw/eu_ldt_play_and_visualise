@@ -1566,18 +1566,14 @@ describe('processDependencieshelper', () => {
       expect(result).toBeDefined();
       expect(result?.Layer).toBeDefined();
       expect(result?.Layer.key).toBe('datalayer-123-circle');
-      expect(result?.Layer.datalayer_id).toBe('datalayer-123');
-      expect(result?.Layer.configuration).toEqual({
-        name: 'Test Layer',
-        type: 'circle',
-      });
+      expect(result?.Layer.name).toBe('Test Layer');
       expect(result?.Layer.actions).toBe(DeleteActions.REMOVE);
       expect(result?.Layer.Map.id).toBe('map-1');
       expect(result?.Layer.Map.name).toBe('Test Map');
       expect(result?.Layer.Map.style_url).toBe('http://example.com/style.json');
       expect(result?.Layer.Map.created_at).toBe(mapCreatedDate);
       expect(result?.Layer.Map.updated_at).toBe(mapUpdatedDate);
-      expect(result?.Layer.Map.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.actions).toBe(DeleteActions.DISASSOCIATE);
       expect(result?.Layer.Map.Reports).toBeUndefined();
     });
 
@@ -1633,7 +1629,9 @@ describe('processDependencieshelper', () => {
       expect(result?.Layer.Map.Reports![0].plots).toEqual(['plot-1']);
       expect(result?.Layer.Map.Reports![0].created_at).toBe(reportCreatedDate);
       expect(result?.Layer.Map.Reports![0].updated_at).toBe(reportUpdatedDate);
-      expect(result?.Layer.Map.Reports![0].actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.Reports![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
       expect(result?.Layer.Map.Reports![1].id).toBe('report-2');
       expect(result?.Layer.Map.Reports![1].layers).toEqual([
         'datalayer-456-polygon',
@@ -1666,8 +1664,7 @@ describe('processDependencieshelper', () => {
 
       expect(result).toBeDefined();
       expect(result?.Layer.key).toBe('datalayer-123-circle');
-      expect(result?.Layer.datalayer_id).toBe('datalayer-123');
-      expect(result?.Layer.configuration).toEqual({ name: 'Layer 1' });
+      expect(result?.Layer.name).toBe('Layer 1');
     });
 
     it('should set correct action type for layer and map', () => {
@@ -1699,8 +1696,10 @@ describe('processDependencieshelper', () => {
       const result = processMapLayerDependencies(map);
 
       expect(result?.Layer.actions).toBe(DeleteActions.REMOVE);
-      expect(result?.Layer.Map.actions).toBe(DeleteActions.REMOVE);
-      expect(result?.Layer.Map.Reports![0].actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Layer.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result?.Layer.Map.Reports![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
     });
   });
 });

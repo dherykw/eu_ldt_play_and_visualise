@@ -47,23 +47,28 @@ export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
 export async function refreshTokens(apiService: IApiService): Promise<{ message: string }> {
   const requestOptions = buildAuthRequestOptions(sessionStorage);
 
-  const response = await apiService.request<{
-    message: string;
-    refresh_token?: string;
-    id_token?: string;
-  }>('/auth/refresh-token', 'POST', requestOptions);
+  try {
+    const response = await apiService.request<{
+      message: string;
+      refresh_token?: string;
+      id_token?: string;
+    }>('/auth/refresh-token', 'POST', requestOptions);
 
-  if (response.refresh_token) {
-    sessionStorage.setItem(
-      'token',
-      JSON.stringify({
-        refresh_token: response.refresh_token,
-        id_token: response.id_token,
-      }),
-    );
+    if (response.refresh_token) {
+      sessionStorage.setItem(
+        'token',
+        JSON.stringify({
+          refresh_token: response.refresh_token,
+          id_token: response.id_token,
+        }),
+      );
+    }
+
+    return { message: response.message };
+  } catch (error) {
+    sessionStorage.removeItem('token');
+    throw error;
   }
-
-  return { message: response.message };
 }
 
 export async function logout(apiService: IApiService): Promise<string> {

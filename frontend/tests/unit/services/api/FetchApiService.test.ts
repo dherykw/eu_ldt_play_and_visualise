@@ -554,7 +554,7 @@ describe('FetchApiService', () => {
         'Unauthorized',
       );
       await expect(apiService.handleResponse(mockResponse)).rejects.toThrow(
-        new CustomError('An error occurred: Unauthorized', '401'),
+        new CustomError('Unauthorized', '401'),
       );
     });
 

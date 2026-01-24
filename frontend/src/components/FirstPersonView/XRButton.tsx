@@ -11,12 +11,19 @@ export interface XRButtonProps {
   readonly sessionMode: 'immersive-vr' | 'immersive-ar';
 }
 
-const XR_MODE_ICON: Record<XRButtonProps['sessionMode'], string> = {
-  'immersive-vr': '👓',
-  'immersive-ar': '📱',
+const XR_MODE_ICON: Record<XRButtonProps['sessionMode'], { src: string; alt: string }> = {
+  'immersive-vr': {
+    src: `${import.meta.env.BASE_URL}xr/icons/vr-icon.svg`,
+    alt: 'VR',
+  },
+  'immersive-ar': {
+    src: `${import.meta.env.BASE_URL}xr/icons/ar-icon.svg`,
+    alt: 'AR',
+  },
 };
 
 export function XRButton({ onClick, sessionMode }: XRButtonProps): React.ReactElement {
+  const icon = XR_MODE_ICON[sessionMode];
   return (
     <Button
       type="button"
@@ -28,8 +35,7 @@ export function XRButton({ onClick, sessionMode }: XRButtonProps): React.ReactEl
         right: 20,
         zIndex: 1000,
         minWidth: 'auto',
-        padding: '12px 16px',
-        fontSize: '56px',
+        padding: '10px',
         backgroundColor: 'transparent',
         '&:hover': {
           backgroundColor: 'transparent',
@@ -43,7 +49,7 @@ export function XRButton({ onClick, sessionMode }: XRButtonProps): React.ReactEl
         },
       }}
     >
-      {XR_MODE_ICON[sessionMode]}
+      <img src={icon.src} alt={icon.alt} width={56} height={56} />
     </Button>
   );
 }

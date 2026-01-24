@@ -322,6 +322,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             sessionMode,
             launchSimulator: false,
           },
+          pointerSelectionOptions: {
+            useUtilityLayer: true,
+          },
         } as any);
         if (!xr) {
                     throw new Error(`XR session not created for ${sessionMode}`);

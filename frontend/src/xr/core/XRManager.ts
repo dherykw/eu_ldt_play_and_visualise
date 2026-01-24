@@ -78,8 +78,8 @@ export default class XRManager {
   private static readonly TEXT_ELEVATION_BOOST = 1000;
   private static readonly TEXT_SIZE_SCALE = 750;
   private static readonly MAX_TEXT_MATERIALS = 200;
+  private static readonly VR_WORLD_SCALE = 0.15;
 
-  
   private floorMode: 'basic' | 'bbox' | 'tiles' = 'tiles';
   private bbox: BBox | null = null;
   private geoBounds: LonLatBounds | null = null;
@@ -116,33 +116,26 @@ export default class XRManager {
   private hasBuiltOnce = false;
   private terrainOffsetRaw: number | null = null;
 
-  
   private onSceneReadyCallback: (() => void) | null = null;
-  private pendingTileLoad = 0; 
+  private pendingTileLoad = 0;
   private pendingSceneAssets = 0;
   private skyboxReadyHandled = false;
 
-  
   private arPlacementDone = false;
 
-  
   private arContentOffset: Vector3 = Vector3.Zero();
   private arCurrentScale: number | null = null;
   private arInitialScale = 0.15;
   private arPlacementYOffset = -0.8;
 
-  
   private arPanLimitX = 10;
   private arPanLimitZ = 10;
 
-  
   private arMinScale = 0.001;
   private arMaxScale = 1;
 
-  
-  private arTapThreshold = 10; 
+  private arTapThreshold = 10;
 
-  
   private arControlOverlayEl: HTMLDivElement | null = null;
   private arControlCanvas: HTMLCanvasElement | null = null;
   private arControlCtx: CanvasRenderingContext2D | null = null;
@@ -159,6 +152,24 @@ export default class XRManager {
   private arPhysicalMovementMinMeters = 0.01;
   private arPhysicalMovementObserver: Observer<Scene> | null = null;
   private arLastXRCameraPos: Vector3 | null = null;
+
+  private applyWorldScale(): void {
+    if (!this.contentRoot) return;
+
+    if (this.xrMode === 'ar') {
+      return;
+    }
+
+    const targetScale = this.xrMode === 'vr' ? XRManager.VR_WORLD_SCALE : 1;
+    if (!Number.isFinite(targetScale) || targetScale <= 0) return;
+
+    this.contentRoot.scaling.setAll(targetScale);
+
+    const floorMesh = (SceneBuilder as any)?.floor?.mesh as Mesh | undefined;
+    if (floorMesh && floorMesh.parent !== this.contentRoot) {
+      floorMesh.scaling.setAll(targetScale);
+    }
+  }
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -199,7 +210,6 @@ export default class XRManager {
     return this.scene;
   }
 
-  
   public pickInteractiveMeshFromScreenPoint(
     x: number,
     y: number,
@@ -208,19 +218,15 @@ export default class XRManager {
     return this.interactionManager.raycastFromScreenPoint(x, y, options);
   }
 
-  
   public selectMesh(mesh: Mesh): void {
-    
     this.interactionManager.selectAndHighlightMesh(mesh);
 
-    
     if (this.interactionManager.onSelect) {
       this.interactionManager.onSelect(mesh);
     }
   }
 
   public selectMeshNoHighlight(mesh: Mesh): void {
-    
     this.interactionManager.clearSelection();
 
     if (this.interactionManager.onSelect) {
@@ -231,7 +237,6 @@ export default class XRManager {
   public setVRMeshSelectionCallback(
     callback: (properties: GeoJSON.GeoJsonProperties | null) => void,
   ): void {
-    
     this.interactionManager.onSelect = (mesh: Mesh) => {
       const metadata = mesh.metadata as any;
       const featureProperties = metadata?.featureProperties;
@@ -239,19 +244,15 @@ export default class XRManager {
     };
   }
 
-  
   public setARDomOverlayElement(element: HTMLElement | null): void {
     this.arDomOverlayElement = element;
   }
 
-  
   public setOnSceneReady(callback: (() => void) | null): void {
     this.onSceneReadyCallback = callback;
   }
 
-  
   private checkAndNotifySceneReady(): void {
-    
     if (this.pendingTileLoad === 0 && this.pendingSceneAssets === 0 && this.onSceneReadyCallback) {
       this.onSceneReadyCallback();
     }
@@ -347,7 +348,7 @@ export default class XRManager {
       return;
     }
     this.cameraManager.current.update(delta);
-    
+
     this.clampCameraToSceneLimits(0.5);
   }
 
@@ -380,7 +381,6 @@ export default class XRManager {
     const cam = this.cameraManager.current.camera;
     if (!cam) return;
 
-    
     let minY: number | null = null;
     if (this.heightmapResult && this.originLon0 !== null && this.originLat0 !== null) {
       const offX = this.worldOffset?.x ?? 0;
@@ -405,7 +405,6 @@ export default class XRManager {
       cam.position.y = minY;
     }
 
-    
     let bounds: BBox | null = null;
     if (this.bbox) {
       bounds = this.bbox;
@@ -428,7 +427,6 @@ export default class XRManager {
   public rotateYaw(deltaRadians: number): void {
     if (this.xrMode !== 'vr') return;
 
-    
     const xrCam = this.xrHelper?.baseExperience?.camera as any;
     if (xrCam?.rotationQuaternion) {
       const yaw = Quaternion.FromEulerAngles(0, deltaRadians, 0);
@@ -436,7 +434,6 @@ export default class XRManager {
       return;
     }
 
-    
     const cam = this.cameraManager.current.camera;
     if (cam?.rotation) {
       cam.rotation.y += deltaRadians;
@@ -481,7 +478,9 @@ export default class XRManager {
     }
 
     const xrCam =
-      this.xrHelper?.input?.xrCamera ?? this.xrHelper?.baseExperience?.camera ?? this.scene.activeCamera;
+      this.xrHelper?.input?.xrCamera ??
+      this.xrHelper?.baseExperience?.camera ??
+      this.scene.activeCamera;
     if (!xrCam) return;
 
     this.ensureXRLoadingOverlay();
@@ -495,15 +494,15 @@ export default class XRManager {
 
   public handleXRSessionEnded(): void {
     // eslint-disable-next-line no-console
-    
+
     if (this.xrMode === 'ar') {
       // eslint-disable-next-line no-console
-            this.teardownARSession();
+      this.teardownARSession();
     }
 
     if (this.xrMode === 'vr') {
       // eslint-disable-next-line no-console
-            this.stopVoiceRecognition();
+      this.stopVoiceRecognition();
     }
 
     const cam = this.cameraManager.current.camera as any;
@@ -511,16 +510,14 @@ export default class XRManager {
       this.scene.activeCamera = cam;
       this.cameraManager.current.attach();
       // eslint-disable-next-line no-console
-          } else {
+    } else {
       // eslint-disable-next-line no-console
-          }
+    }
 
     // eslint-disable-next-line no-console
-      }
-
-  public setVoiceStatus(): void {
-    
   }
+
+  public setVoiceStatus(): void {}
 
   public updateUIPanel(): void {
     if (this.xrMode !== 'vr') return;
@@ -532,10 +529,8 @@ export default class XRManager {
 
     const forward = cam.getDirection(Vector3.Forward());
 
-    
     this.xrUIPanel.updateFromCamera(cam.position, forward);
 
-    
     const wristPos = this.getWristPosition();
     if (wristPos) {
       this.xrUIPanel.setBadgeAnchorPosition(wristPos);
@@ -557,17 +552,14 @@ export default class XRManager {
       return null;
     }
 
-    
     for (let i = 0; i < controllers.length; i += 1) {
       const controller = controllers[i];
       if (!controller) continue;
 
-      
       const controllerHand = (controller as any).inputSource?.hand;
       const isMatchingHand =
         this.activeBadgeHand === 'right' ? controllerHand === 'right' : controllerHand === 'left';
 
-      
       const hasNoHandInfo = !controllerHand;
       const isMatchingByIndex =
         (this.activeBadgeHand === 'left' && i === 0) ||
@@ -577,16 +569,13 @@ export default class XRManager {
         continue;
       }
 
-      
       const grip = (controller as any).grip;
       if (grip?.position) {
-        
         const offset = new Vector3(0, -0.06, -0.06);
         const gripPos = grip.position.clone().add(offset);
         return gripPos;
       }
 
-      
       const pointer = (controller as any).pointer;
       if (pointer?.position) {
         const offset = new Vector3(0, -0.06, -0.06);
@@ -648,12 +637,10 @@ export default class XRManager {
   }
 
   private convertLonLatToWorld(lon: number, lat: number, lon0: number, lat0: number): Vector3 {
-    
     if (this.floorMode === 'tiles') {
       return XRManager.convertWebMercator(lon, lat, lon0, lat0);
     }
 
-    
     return XRManager.convert(lon, lat, lon0, lat0);
   }
 
@@ -686,7 +673,6 @@ export default class XRManager {
       const hasHeights = Number.isFinite(minRaw) && Number.isFinite(maxRaw);
       if (!hasHeights) return;
 
-      
       const buildingPolygons = SemanticClassifier.convertGeoJSONPolygonsToWorldSpace(
         geojson.features as any,
         lon0,
@@ -694,10 +680,9 @@ export default class XRManager {
         this.worldOffset,
       );
 
-      
       SemanticClassifier.buildSpatialGrid(buildingPolygons);
 
-      const target = 128; 
+      const target = 128;
       const step = Math.max(1, Math.ceil(Math.max(width, height) / target));
       const wS = Math.floor(width / step);
       const hS = Math.floor(height / step);
@@ -718,7 +703,6 @@ export default class XRManager {
       const halfW = totalWidthMeters / 2;
       const halfH = totalHeightMeters / 2;
 
-      
       let waterYMin = Infinity;
       let waterYMax = -Infinity;
       let hasWater = false;
@@ -743,12 +727,10 @@ export default class XRManager {
           uvs[vi * 2 + 0] = (x / uvRepeatMeters) % 1.0;
           uvs[vi * 2 + 1] = (z / uvRepeatMeters) % 1.0;
 
-          
           const semanticType = SemanticClassifier.classifyPoint(x, z, buildingPolygons, 50);
           const heightNormalized = (raw - minRaw) / (maxRaw - minRaw);
           const semanticColor = SemanticClassifier.getSemanticColor(semanticType, heightNormalized);
 
-          
           if (semanticType === 'WATER') {
             hasWater = true;
             if (y < waterYMin) waterYMin = y;
@@ -794,7 +776,7 @@ export default class XRManager {
       terrainMesh.isPickable = false;
 
       const terrainMat = new StandardMaterial('terrainMat', this.scene);
-      
+
       terrainMat.diffuseColor = Color3.White();
       terrainMat.specularColor = new Color3(0, 0, 0);
       (terrainMat as any).useVertexColors = true;
@@ -807,7 +789,6 @@ export default class XRManager {
         hemi.intensity = 0.9;
       }
 
-      
       if (hasWater && waterYMin !== Infinity) {
         const waterY = (waterYMin + waterYMax) / 2;
         if (!this.waterLayer) {
@@ -831,8 +812,6 @@ export default class XRManager {
       this.terrainMesh = terrainMesh;
 
       if (this.xrMode !== 'ar') {
-        
-        
         const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
         try {
           if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
@@ -840,10 +819,8 @@ export default class XRManager {
           }
           this.terrainMapOverlay = null;
 
-          
           this.pendingTileLoad += 1;
 
-          
           createTerrainMapOverlay({
             scene: this.scene,
             style: '/data/map_style.json',
@@ -880,18 +857,14 @@ export default class XRManager {
               this.terrainMapOverlay = overlay;
               this.obstacleMeshes.push(overlay);
 
-              
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
             })
             .catch(() => {
-              
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
             });
-        } catch (_) {
-          
-        }
+        } catch (_) {}
       }
 
       if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
@@ -913,7 +886,7 @@ export default class XRManager {
     if (lon < minLon || lon > maxLon || lat < minLat || lat > maxLat) return null;
 
     const fx = ((lon - minLon) / (maxLon - minLon)) * (width - 1);
-    const fy = ((maxLat - lat) / (maxLat - minLat)) * (height - 1); 
+    const fy = ((maxLat - lat) / (maxLat - minLat)) * (height - 1);
 
     const x0 = Math.floor(fx);
     const y0 = Math.floor(fy);
@@ -942,8 +915,6 @@ export default class XRManager {
     const { list, lon0, lat0 } = this.parseGeoJSON(data);
     if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
 
-    
-    
     this.geoBounds = XRManager.computeLonLatBounds(data, 0);
 
     this.originLon0 = lon0;
@@ -1021,7 +992,6 @@ export default class XRManager {
     this.obstacleMeshes.length = 0;
     this.meshByFeatureKey.clear();
 
-    
     if (this.waterLayer) {
       this.waterLayer.dispose();
       this.waterLayer = null;
@@ -1114,7 +1084,7 @@ export default class XRManager {
           if (!mesh) return;
           if (isText) {
             // eslint-disable-next-line no-console
-                      }
+          }
 
           const featureKey = XRManager.resolvePointFeatureKey(
             feature.properties,
@@ -1149,25 +1119,19 @@ export default class XRManager {
       ? { minX: globalMinX, maxX: globalMaxX, minZ: globalMinZ, maxZ: globalMaxZ }
       : null;
 
-    
     this.centroid = Vector3.Zero();
 
-    
     const cam = this.cameraManager.current.camera;
     cam.position.set(0, 1.7, 0);
 
     this.setFloorMode(this.floorMode);
 
-    
     if (this.heightmapResult && (SceneBuilder as any).floor?.mesh) {
       try {
         (SceneBuilder as any).floor.mesh.isVisible = false;
         (SceneBuilder as any).floor.mesh.setEnabled(false);
-      } catch (_) {
-        
-      }
+      } catch (_) {}
     } else if ((SceneBuilder as any).floor?.mesh) {
-      
       try {
         (SceneBuilder as any).floor.mesh.setEnabled(true);
         (SceneBuilder as any).floor.mesh.isVisible = true;
@@ -1176,11 +1140,9 @@ export default class XRManager {
 
     this.hasBuiltOnce = true;
 
-    
     this.checkAndNotifySceneReady();
   }
 
-  
   public async updateGeoData(data: unknown): Promise<void> {
     if (!this.hasBuiltOnce || this.meshByFeatureKey.size === 0) {
       await this.loadGeoJSON(data);
@@ -1190,8 +1152,6 @@ export default class XRManager {
     const { list, lon0, lat0 } = this.parseGeoJSON(data);
     if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
 
-    
-    
     if (!this.worldOffset) {
       await this.loadGeoJSON(data);
       return;
@@ -1291,7 +1251,7 @@ export default class XRManager {
 
             if (isText) {
               // eslint-disable-next-line no-console
-                          }
+            }
 
             this.meshByFeatureKey.set(featureKey, mesh);
 
@@ -1516,7 +1476,7 @@ export default class XRManager {
       if (!geom?.coordinates || !geom.type) return;
 
       const textValue = XRManager.resolveTextValue(feature.properties);
-      if (textValue) return; 
+      if (textValue) return;
 
       if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
         const coords: GeoJSONMultiPolygon =
@@ -1805,7 +1765,6 @@ export default class XRManager {
 
     const center = new Vector3(cx / pts.length, 0, cz / pts.length);
 
-    
     let lonSum = 0;
     let latSum = 0;
     let count = 0;
@@ -1867,10 +1826,8 @@ export default class XRManager {
 
     if (!SceneBuilder.floor) return;
 
-    
     if (mode === 'tiles' && this.terrainMesh) {
       try {
-        
         this.terrainMesh.dispose();
       } catch (_) {}
       this.terrainMesh = null;
@@ -1905,7 +1862,6 @@ export default class XRManager {
       const { minX, maxX, minZ, maxZ } = this.bbox;
       SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
     } else if (mode === 'tiles') {
-      
       const geoFloorBounds =
         this.geoBounds && this.originLon0 !== null && this.originLat0 !== null
           ? XRManager.computeWorldXZBoundsFromGeoBounds(
@@ -1932,7 +1888,6 @@ export default class XRManager {
       }
     }
 
-    
     if (
       mode === 'tiles' &&
       this.geoBounds &&
@@ -1966,7 +1921,6 @@ export default class XRManager {
       }
       this.terrainMapOverlay = null;
 
-      
       this.pendingTileLoad += 1;
 
       createTerrainMapOverlay({
@@ -1995,23 +1949,20 @@ export default class XRManager {
           this.terrainMapOverlay = overlay;
           this.obstacleMeshes.push(overlay);
 
-          
           if (floorMesh) {
             try {
               floorMesh.setEnabled(true);
               floorMesh.isPickable = false;
               floorMesh.isVisible = true;
-              
+
               (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
             } catch (_) {}
           }
 
-          
           this.pendingTileLoad -= 1;
           this.checkAndNotifySceneReady();
         })
         .catch(() => {
-          
           this.pendingTileLoad -= 1;
           this.checkAndNotifySceneReady();
         });
@@ -2038,6 +1989,8 @@ export default class XRManager {
     if (this.xrUIPanel) {
       this.xrUIPanel.setEnabled(mode === 'vr');
     }
+
+    this.applyWorldScale();
   }
 
   public clearSelection(): void {
@@ -2047,9 +2000,9 @@ export default class XRManager {
   private ensureSceneFog(): void {
     if (this.scene.fogEnabled) return;
     this.scene.fogEnabled = true;
-    this.scene.fogMode = 1; 
+    this.scene.fogMode = 1;
     this.scene.fogColor = new Color3(0.5, 0.6, 0.7);
-    this.scene.fogDensity = 0.0008; 
+    this.scene.fogDensity = 0.0008;
   }
 
   private ensureXRLoadingOverlay(): void {
@@ -2076,7 +2029,7 @@ export default class XRManager {
     if (this.xrLoadingPlane && !this.xrLoadingPlane.isDisposed()) {
       this.xrLoadingPlane.dispose();
     }
-    if (this.xrLoadingMaterial && !this.xrLoadingMaterial.isDisposed()) {
+    if (this.xrLoadingMaterial) {
       this.xrLoadingMaterial.dispose();
     }
     this.xrLoadingPlane = null;
@@ -2085,8 +2038,7 @@ export default class XRManager {
 
   private setupARSession(): void {
     // eslint-disable-next-line no-console
-    
-    
+
     this.arPlacementDone = false;
     this.arContentOffset = Vector3.Zero();
 
@@ -2098,28 +2050,22 @@ export default class XRManager {
       this.contentRoot.scaling.setAll(this.arCurrentScale);
     } catch (_) {}
 
-    
     this.enableARDomOverlay();
     this.setARDomOverlayPointerEvents(true);
     // eslint-disable-next-line no-console
-    
-    
+
     this.attachARPointerHandlers();
     // eslint-disable-next-line no-console
-    
-    
+
     this.placeContentInFrontOfCamera();
 
-    
     this.ensureAROverlayControls();
 
-    
     this.enableARPhysicalMovementAmplifier();
     // eslint-disable-next-line no-console
-      }
+  }
 
   private teardownARSession(): void {
-    
     this.detachARPointerHandlers();
 
     this.teardownAROverlayControls();
@@ -2137,18 +2083,17 @@ export default class XRManager {
       this.contentRoot.rotationQuaternion = Quaternion.Identity();
     } catch (_) {}
 
-    
     SceneBuilder.buildBaseEnvironment(this.scene);
   }
 
   private placeContentInFrontOfCamera(distance: number = 1.8): void {
     // eslint-disable-next-line no-console
-    
+
     const xrCamera = this.xrHelper?.baseExperience?.camera;
     const cam = xrCamera ?? this.scene.activeCamera;
     if (!cam || !this.contentRoot) {
       // eslint-disable-next-line no-console
-            return;
+      return;
     }
 
     const target = xrCamera?.getFrontPosition
@@ -2158,8 +2103,7 @@ export default class XRManager {
     target.y = cam.position.y + this.arPlacementYOffset;
 
     // eslint-disable-next-line no-console
-    
-    
+
     const prev = this.contentRoot.position.clone();
 
     this.contentRoot.parent = null;
@@ -2182,7 +2126,7 @@ export default class XRManager {
     } catch (_) {}
 
     // eslint-disable-next-line no-console
-      }
+  }
 
   private updateARPanningBounds(): void {
     if (!this.contentRoot) return;
@@ -2199,8 +2143,6 @@ export default class XRManager {
   }
 
   private moveContentByScreenDelta(dx: number, dy: number): void {
-    
-    
     if (!this.contentRoot) return;
 
     const xrCamera = this.xrHelper?.baseExperience?.camera;
@@ -2209,24 +2151,19 @@ export default class XRManager {
 
     const panSpeed = 0.15;
 
-    
     const right = cam.getDirection(Vector3.Right());
     const forward = cam.getDirection(Vector3.Forward());
 
-    
     right.y = 0;
     forward.y = 0;
 
-    
     if (right.lengthSquared() > 1e-6) right.normalize();
     if (forward.lengthSquared() > 1e-6) forward.normalize();
 
-    
     const panDelta = right.scale(-dx * panSpeed).add(forward.scale(-dy * panSpeed));
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.add(panDelta);
 
-    
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
@@ -2245,12 +2182,10 @@ export default class XRManager {
       const featuresManager = this.xrHelper.baseExperience.featuresManager;
       featuresManager.enableFeature(WebXRFeatureName.DOM_OVERLAY, 'latest', {
         element,
-        
+
         supressXRSelectEvents: false,
       } as any);
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
   private setARDomOverlayPointerEvents(enabled: boolean): void {
@@ -2312,10 +2247,8 @@ export default class XRManager {
     if (!this.contentRoot) return;
     if (!Number.isFinite(pinchDeltaPx)) return;
 
-    
     if (Math.abs(pinchDeltaPx) < 0.5) return;
 
-    
     const zoomSensitivity = 0.003;
     const factor = 1 + pinchDeltaPx * zoomSensitivity;
 
@@ -2340,7 +2273,7 @@ export default class XRManager {
 
     if (!canvas) {
       // eslint-disable-next-line no-console
-            return;
+      return;
     }
 
     const rect = canvas.getBoundingClientRect();
@@ -2354,17 +2287,16 @@ export default class XRManager {
     const renderY = clientY * scaleY;
 
     // eslint-disable-next-line no-console
-    
-    
+
     const mesh = this.pickInteractiveMeshFromScreenPoint(clientX, clientY, { useViewport: true });
 
     if (mesh) {
       // eslint-disable-next-line no-console
-            this.selectMesh(mesh);
+      this.selectMesh(mesh);
     } else {
       // eslint-disable-next-line no-console
-            // eslint-disable-next-line no-console
-          }
+      // eslint-disable-next-line no-console
+    }
   }
 
   private ensureAROverlayControls(): void {
@@ -2744,8 +2676,6 @@ export default class XRManager {
       maxZ = Math.max(maxZ, p.z);
     });
 
-    
-    
     const pad = mode === 'tiles' ? 0 : 10;
     return { minX: minX - pad, maxX: maxX + pad, minZ: minZ - pad, maxZ: maxZ + pad };
   }

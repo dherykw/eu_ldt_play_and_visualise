@@ -11,6 +11,7 @@ import {
 } from '@babylonjs/core';
 import { XRUITheme } from './XRUITheme';
 import { ButtonFactory, type ButtonResult } from './ButtonFactory';
+import { i18n } from '../../../i18n';
 
 
 export default class XRUIPanel {
@@ -19,6 +20,8 @@ export default class XRUIPanel {
   private badgeButton: ButtonResult | null = null;
   private panelContainer: Mesh | null = null;
   private panelBackgroundMesh: Mesh | null = null;
+  private panelTextMesh: Mesh | null = null;
+  private panelHitMesh: Mesh | null = null;
   private propertiesTexture: DynamicTexture | null = null;
   private closeButtonResult: ButtonResult | null = null;
   private scrollUpButtonResult: ButtonResult | null = null;
@@ -28,12 +31,17 @@ export default class XRUIPanel {
   public onClose: (() => void) | null = null;
   private currentProperties: GeoJSON.GeoJsonProperties | null = null;
   private scrollIndex = 0;
-  private itemsPerPage = 5;
+  private itemsPerPage = 10;
 
-  
-  private targetPosition: Vector3 | null = null;
-  private targetRotation: Quaternion | null = null;
   private smoothingFactor = 0.15; 
+
+  private readonly handleLanguageChange = () => {
+    if (this.currentProperties) {
+      this.renderPropertiesPanel();
+    } else {
+      this.renderEmptyPanel();
+    }
+  };
 
   
   public onButton1Pressed: (() => void) | null = null;
@@ -42,6 +50,80 @@ export default class XRUIPanel {
     this.scene = scene;
     this.createBadge();
     this.createPanel();
+    i18n.on('languageChanged', this.handleLanguageChange);
+  }
+
+  private getPanelLayout(): {
+    textureWidth: number;
+    textureHeight: number;
+    cardX: number;
+    cardY: number;
+    cardW: number;
+    cardH: number;
+    sectionY: number;
+    tableX: number;
+    tableY: number;
+    tableW: number;
+    headerHeight: number;
+    rowHeight: number;
+    tableH: number;
+    paginationTextY: number;
+    paginationArrowLeftX: number;
+    paginationArrowRightX: number;
+    closeCenterX: number;
+    closeCenterY: number;
+  } {
+    const textureWidth = 1024;
+    const textureHeight = 1536;
+    const cardX = 40;
+    const cardY = 40;
+    const cardW = textureWidth - 80;
+    const cardH = textureHeight - 80;
+    const sectionY = cardY + 120;
+    const tableX = cardX + 24;
+    const tableY = sectionY + 60;
+    const tableW = cardW - 48;
+    const headerHeight = 70;
+    const rowHeight = 90;
+    const tableH = headerHeight + rowHeight * this.itemsPerPage;
+    const paginationTextY = tableY + tableH + 110;
+    const paginationArrowLeftX = textureWidth / 2 - 120;
+    const paginationArrowRightX = textureWidth / 2 + 120;
+    const closeCenterX = cardX + cardW - 22;
+    const closeCenterY = cardY + 46;
+
+    return {
+      textureWidth,
+      textureHeight,
+      cardX,
+      cardY,
+      cardW,
+      cardH,
+      sectionY,
+      tableX,
+      tableY,
+      tableW,
+      headerHeight,
+      rowHeight,
+      tableH,
+      paginationTextY,
+      paginationArrowLeftX,
+      paginationArrowRightX,
+      closeCenterX,
+      closeCenterY,
+    };
+  }
+
+  private setPanelPickable(isPickable: boolean): void {
+    if (this.panelBackgroundMesh) {
+      this.panelBackgroundMesh.isPickable = false;
+    }
+    if (this.panelTextMesh) {
+      this.panelTextMesh.isPickable = false;
+    }
+    if (this.panelHitMesh) {
+      this.panelHitMesh.isPickable = isPickable;
+    }
   }
 
   
@@ -68,10 +150,13 @@ export default class XRUIPanel {
 
   
   private createPanel(): void {
-    const panelWidth = 0.9;
-    const panelHeight = 1.0;
-    const buttonSize = 0.08;
+    const layout = this.getPanelLayout();
+    const panelWidth = 0.75;
+    const panelHeight = 1.05;
     const borderWidth = 0.02; 
+
+    const toWorldX = (x: number): number => (x / layout.textureWidth - 0.5) * panelWidth;
+    const toWorldY = (y: number): number => panelHeight / 2 - (y / layout.textureHeight) * panelHeight;
 
     this.panelContainer = new Mesh('xrPanelContainer', this.scene);
     
@@ -80,56 +165,94 @@ export default class XRUIPanel {
     
     this.panelBackgroundMesh = MeshBuilder.CreatePlane(
       'panelBg',
-      { width: panelWidth + borderWidth, height: panelHeight + borderWidth },
+      {
+        width: panelWidth + borderWidth,
+        height: panelHeight + borderWidth,
+        sideOrientation: Mesh.FRONTSIDE,
+      },
       this.scene,
     );
 
     const bgMat = new StandardMaterial('panelBgMat', this.scene);
-    bgMat.diffuseColor.set(0.08, 0.08, 0.08);
-    bgMat.emissiveColor.set(0.08, 0.08, 0.08);
+    bgMat.diffuseColor.set(0.95, 0.96, 0.98);
+    bgMat.emissiveColor.set(0.95, 0.96, 0.98);
     bgMat.disableDepthWrite = true;
+    bgMat.disableLighting = true;
+    bgMat.backFaceCulling = true;
     this.panelBackgroundMesh.material = bgMat;
     this.panelBackgroundMesh.isPickable = false;
-    this.panelBackgroundMesh.position.set(0, 0, 0); 
+    this.panelBackgroundMesh.position.set(0, 0, 0.002);
     this.panelBackgroundMesh.renderingGroupId = 1;
     this.panelBackgroundMesh.parent = this.panelContainer;
 
     
     
-    const textureWidth = 1024;
-    const textureHeight = 1536;
-    this.propertiesTexture = new DynamicTexture('propertiesTexture', textureWidth);
+    this.propertiesTexture = new DynamicTexture(
+      'propertiesTexture',
+      { width: layout.textureWidth, height: layout.textureHeight },
+      this.scene,
+      true,
+    );
+    this.propertiesTexture.hasAlpha = true;
 
     const textMat = new StandardMaterial('textMat', this.scene);
+    textMat.diffuseTexture = this.propertiesTexture;
     textMat.emissiveTexture = this.propertiesTexture;
+    textMat.opacityTexture = this.propertiesTexture;
+    textMat.useAlphaFromDiffuseTexture = true;
     textMat.disableDepthWrite = true;
+    textMat.disableLighting = true;
+    textMat.emissiveColor.set(1, 1, 1);
+    textMat.diffuseColor.set(1, 1, 1);
+    textMat.specularColor.set(0, 0, 0);
+    textMat.backFaceCulling = true;
 
     
     const textMesh = MeshBuilder.CreatePlane(
       'propertiesPanel',
-      { width: panelWidth, height: panelHeight },
+      { width: panelWidth, height: panelHeight, sideOrientation: Mesh.FRONTSIDE },
       this.scene,
     );
     textMesh.material = textMat;
     textMesh.isPickable = false;
-    textMesh.position.set(0, 0, 0); 
+    textMesh.position.set(0, 0, -0.001);
     textMesh.renderingGroupId = 2;
     textMesh.parent = this.panelContainer;
+    this.panelTextMesh = textMesh;
+
+    const hitMesh = MeshBuilder.CreatePlane(
+      'propertiesPanelHit',
+      { width: panelWidth, height: panelHeight, sideOrientation: Mesh.DOUBLESIDE },
+      this.scene,
+    );
+    const hitMat = new StandardMaterial('panelHitMat', this.scene);
+    hitMat.disableLighting = true;
+    hitMat.disableDepthWrite = true;
+    hitMat.alpha = 0;
+    hitMesh.material = hitMat;
+    hitMesh.isPickable = true;
+    hitMesh.position.set(0, 0, -0.002);
+    hitMesh.renderingGroupId = 2;
+    hitMesh.parent = this.panelContainer;
+    this.panelHitMesh = hitMesh;
 
     
     this.closeButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'closeButton',
       position: {
-        x: panelWidth / 2 - buttonSize / 2 - 0.015,
-        y: panelHeight / 2 - buttonSize / 2 - 0.015,
-        z: 0.02,
+        x: toWorldX(layout.closeCenterX),
+        y: toWorldY(layout.closeCenterY),
+        z: -0.02,
       },
       onClick: () => {
                 this.togglePanel();
       },
     });
     if (this.closeButtonResult) {
-      this.closeButtonResult.mesh.scaling.set(0.5, 0.5, 1);
+      this.closeButtonResult.mesh.scaling.set(1.4, 1.4, 1);
+      this.closeButtonResult.material.alpha = 0;
+      this.closeButtonResult.material.disableDepthWrite = true;
+      this.closeButtonResult.material.backFaceCulling = false;
       this.closeButtonResult.mesh.renderingGroupId = 2;
       this.closeButtonResult.mesh.parent = this.panelContainer;
     }
@@ -138,16 +261,19 @@ export default class XRUIPanel {
     this.scrollUpButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'scrollUpButton',
       position: {
-        x: -panelWidth / 2 + 0.06,
-        y: -panelHeight / 2 + 0.05,
-        z: 0.02,
+        x: toWorldX(layout.paginationArrowLeftX),
+        y: toWorldY(layout.paginationTextY),
+        z: -0.02,
       },
       onClick: () => {
         this.scrollUp();
       },
     });
     if (this.scrollUpButtonResult) {
-      this.scrollUpButtonResult.mesh.scaling.set(0.35, 0.35, 1);
+      this.scrollUpButtonResult.mesh.scaling.set(1.4, 1.4, 1);
+      this.scrollUpButtonResult.material.alpha = 0;
+      this.scrollUpButtonResult.material.disableDepthWrite = true;
+      this.scrollUpButtonResult.material.backFaceCulling = false;
       this.scrollUpButtonResult.mesh.renderingGroupId = 2;
       this.scrollUpButtonResult.mesh.parent = this.panelContainer;
     }
@@ -156,16 +282,19 @@ export default class XRUIPanel {
     this.scrollDownButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'scrollDownButton',
       position: {
-        x: panelWidth / 2 - 0.06,
-        y: -panelHeight / 2 + 0.05,
-        z: 0.02,
+        x: toWorldX(layout.paginationArrowRightX),
+        y: toWorldY(layout.paginationTextY),
+        z: -0.02,
       },
       onClick: () => {
         this.scrollDown();
       },
     });
     if (this.scrollDownButtonResult) {
-      this.scrollDownButtonResult.mesh.scaling.set(0.35, 0.35, 1);
+      this.scrollDownButtonResult.mesh.scaling.set(1.4, 1.4, 1);
+      this.scrollDownButtonResult.material.alpha = 0;
+      this.scrollDownButtonResult.material.disableDepthWrite = true;
+      this.scrollDownButtonResult.material.backFaceCulling = false;
       this.scrollDownButtonResult.mesh.renderingGroupId = 2;
       this.scrollDownButtonResult.mesh.parent = this.panelContainer;
     }
@@ -188,68 +317,118 @@ export default class XRUIPanel {
   private renderPropertiesPanel(): void {
     if (!this.propertiesTexture || !this.currentProperties) return;
 
-    const ctx = this.propertiesTexture.getContext();
-    const textureWidth = 1024;
-    const textureHeight = 1536;
+    const layout = this.getPanelLayout();
+    const ctx = this.propertiesTexture.getContext() as CanvasRenderingContext2D;
+    const textureWidth = layout.textureWidth;
+    const textureHeight = layout.textureHeight;
 
     
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
     
-    const gradient = ctx.createLinearGradient(0, 0, 0, textureHeight);
-    gradient.addColorStop(0, '#fafafa');
-    gradient.addColorStop(1, '#f0f0f0');
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, textureWidth, textureHeight);
 
     
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(0, 0, textureWidth, 8);
+    const roundRect = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      r: number,
+      fill: string,
+      stroke?: string,
+    ) => {
+      ctx.beginPath();
+      if ((ctx as any).roundRect) {
+        (ctx as any).roundRect(x, y, w, h, r);
+      } else {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    };
+
+    roundRect(layout.cardX, layout.cardY, layout.cardW, layout.cardH, 28, '#ffffff');
 
     
-    ctx.fillStyle = '#1f2937';
-    ctx.font = 'bold 90px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 64px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('Details', 50, 30);
+    ctx.fillText(
+      i18n.t('domains.plots.sections.details', 'Details'),
+      layout.cardX + 28,
+      layout.cardY + 18,
+    );
 
     
-    ctx.strokeStyle = '#e5e7eb';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(50, 130);
-    ctx.lineTo(textureWidth - 50, 130);
-    ctx.stroke();
-
-    
-    ctx.fillStyle = '#6b7280';
-    ctx.font = '60px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.font = '700 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('X', layout.closeCenterX, layout.cardY + 18);
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText('Map elements', 55, 160);
-
-    
-    ctx.fillStyle = '#f9fafb';
-    ctx.fillRect(40, 240, textureWidth - 80, 90);
 
     
     ctx.fillStyle = '#111827';
-    ctx.font = 'bold 62px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.font = '600 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('Property', 60, 260);
+    ctx.fillText(
+      i18n.t('domains.maps.mapDetails.title', 'Map elements'),
+      layout.cardX + 28,
+      layout.sectionY,
+    );
+
+    
+    ctx.textAlign = 'left';
+
+    
+    roundRect(layout.tableX, layout.tableY, layout.tableW, layout.tableH, 18, '#ffffff', '#e5e7eb');
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(layout.tableX, layout.tableY, layout.tableW, layout.headerHeight);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '600 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      i18n.t('domains.maps.mapDetails.key', 'Property'),
+      layout.tableX + 24,
+      layout.tableY + layout.headerHeight / 2,
+    );
 
     ctx.textAlign = 'right';
-    ctx.fillText('Value', textureWidth - 60, 260);
+    ctx.fillText(
+      i18n.t('domains.maps.mapDetails.value', 'Value'),
+      layout.tableX + layout.tableW - 24,
+      layout.tableY + layout.headerHeight / 2,
+    );
     ctx.textAlign = 'left';
 
     
     ctx.strokeStyle = '#d1d5db';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(50, 340);
-    ctx.lineTo(textureWidth - 50, 340);
+    ctx.moveTo(layout.tableX, layout.tableY + layout.headerHeight);
+    ctx.lineTo(layout.tableX + layout.tableW, layout.tableY + layout.headerHeight);
     ctx.stroke();
 
     
@@ -266,89 +445,86 @@ export default class XRUIPanel {
     );
 
     
-    let yOffset = 380;
-    const rowHeight = 105;
+    const rowHeight = layout.rowHeight;
     const maxKeyLength = 18;
     const maxValueLength = 22;
-    const rowPaddingY = 15;
 
     visibleEntries.forEach((entry, index) => {
-      const rowY = yOffset - 30;
+      const rowY = layout.tableY + layout.headerHeight + index * rowHeight;
       const rowEndY = rowY + rowHeight;
 
       
       if (index % 2 === 0) {
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(40, rowY, textureWidth - 80, rowHeight);
+        ctx.fillRect(layout.tableX, rowY, layout.tableW, rowHeight);
       } else {
         ctx.fillStyle = '#f9fafb';
-        ctx.fillRect(40, rowY, textureWidth - 80, rowHeight);
+        ctx.fillRect(layout.tableX, rowY, layout.tableW, rowHeight);
       }
 
       
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(50, rowEndY);
-      ctx.lineTo(textureWidth - 50, rowEndY);
+      ctx.moveTo(layout.tableX, rowEndY);
+      ctx.lineTo(layout.tableX + layout.tableW, rowEndY);
       ctx.stroke();
 
       
-      ctx.fillStyle = '#374151';
-      ctx.font = 'bold 58px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const displayKey =
         entry.key.length > maxKeyLength ? entry.key.substring(0, maxKeyLength) + '...' : entry.key;
-      ctx.fillText(displayKey, 60, rowY + rowHeight / 2);
+      ctx.fillText(displayKey, layout.tableX + 24, rowY + rowHeight / 2);
 
       
-      ctx.fillStyle = '#1f2937';
-      ctx.font = '58px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       const displayValue =
         entry.value.length > maxValueLength
           ? entry.value.substring(0, maxValueLength) + '...'
           : entry.value;
-      ctx.fillText(displayValue, textureWidth - 60, rowY + rowHeight / 2);
-
-      yOffset += rowHeight;
+      ctx.fillText(displayValue, layout.tableX + layout.tableW - 24, rowY + rowHeight / 2);
     });
 
     
-    ctx.strokeStyle = '#e5e7eb';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(50, yOffset - 30);
-    ctx.lineTo(textureWidth - 50, yOffset - 30);
-    ctx.stroke();
-
-    
-    const paginationY = yOffset + 30;
-
-    
-    ctx.fillStyle = '#f9fafb';
-    ctx.fillRect(40, paginationY - 20, textureWidth - 80, 120);
-
-    
     const totalCount = entries.length;
-    const startIdx = this.scrollIndex * this.itemsPerPage + 1;
-    const endIdx = Math.min((this.scrollIndex + 1) * this.itemsPerPage, totalCount);
+    const startIdx = totalCount === 0 ? 0 : this.scrollIndex * this.itemsPerPage + 1;
+    const endIdx =
+      totalCount === 0 ? 0 : Math.min((this.scrollIndex + 1) * this.itemsPerPage, totalCount);
     ctx.fillStyle = '#6b7280';
-    ctx.font = '54px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.font = '600 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${startIdx}-${endIdx} of ${totalCount}`, textureWidth / 2, paginationY + 30);
+    const ofLabel = i18n.t('common.of', 'of');
+    ctx.fillText(
+      `${startIdx}-${endIdx} ${ofLabel} ${totalCount}`,
+      textureWidth / 2,
+      layout.paginationTextY,
+    );
 
     
+    const hasPrev = this.scrollIndex > 0;
+    const hasNext = this.scrollIndex < Math.ceil(totalCount / this.itemsPerPage) - 1;
+
+    if (this.scrollUpButtonResult) {
+      this.scrollUpButtonResult.mesh.isPickable = hasPrev;
+    }
+    if (this.scrollDownButtonResult) {
+      this.scrollDownButtonResult.mesh.isPickable = hasNext;
+    }
+
     if (totalCount > this.itemsPerPage) {
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '42px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-      const hasNext = this.scrollIndex < Math.ceil(totalCount / this.itemsPerPage) - 1;
-      const hasPrev = this.scrollIndex > 0;
-      const navText = [hasPrev && '◀', '‖', hasNext && '▶'].filter(Boolean).join(' ');
-      ctx.fillText(navText, textureWidth / 2, paginationY + 85);
+      ctx.font = '700 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = hasPrev ? '#111827' : '#cbd5f5';
+      ctx.fillText('<', layout.paginationArrowLeftX, layout.paginationTextY);
+      ctx.fillStyle = hasNext ? '#111827' : '#cbd5f5';
+      ctx.fillText('>', layout.paginationArrowRightX, layout.paginationTextY);
     }
 
     this.propertiesTexture.update();
@@ -358,15 +534,20 @@ export default class XRUIPanel {
   private renderEmptyPanel(): void {
     if (!this.propertiesTexture) return;
 
-    const ctx = this.propertiesTexture.getContext();
-    ctx.fillStyle = '#0a0a0a';
-    ctx.fillRect(0, 0, 1024, 1536);
+    const layout = this.getPanelLayout();
+    const ctx = this.propertiesTexture.getContext() as CanvasRenderingContext2D;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, layout.textureWidth, layout.textureHeight);
 
-    ctx.fillStyle = '#888888';
-    ctx.font = '48px Arial';
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 40px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('No properties selected', 512, 768);
+    ctx.fillText(
+      i18n.t('common.noRows', 'No details available'),
+      layout.textureWidth / 2,
+      layout.textureHeight / 2,
+    );
 
     this.propertiesTexture.update();
   }
@@ -401,6 +582,7 @@ export default class XRUIPanel {
     if (this.panelContainer) {
       this.panelContainer.setEnabled(this.panelExpanded);
     }
+    this.setPanelPickable(this.panelExpanded);
     if (wasExpanded && !this.panelExpanded) {
       this.onClose?.();
     }
@@ -414,6 +596,7 @@ export default class XRUIPanel {
     if (this.panelContainer) {
       this.panelContainer.setEnabled(visible);
     }
+    this.setPanelPickable(visible);
     if (wasExpanded && !visible) {
       this.onClose?.();
     }
@@ -455,9 +638,9 @@ export default class XRUIPanel {
     const right = Vector3.Cross(Vector3.Up(), forward).normalize();
 
     
-    const panelOffset = new Vector3(0, -0.15, 0);
-    const lateralOffset = right.scale(-0.8);
-    const depthOffset = forward.scale(1.3);
+    const panelOffset = new Vector3(0, -0.12, 0);
+    const lateralOffset = right.scale(-0.55);
+    const depthOffset = forward.scale(2.0);
     const panelPos = cameraPos.clone().add(depthOffset).add(lateralOffset).add(panelOffset);
 
     
@@ -467,8 +650,15 @@ export default class XRUIPanel {
 
     
     
-    const yawAngle = Math.atan2(forward.x, forward.z);
-    const targetRotation = Quaternion.RotationAxis(Vector3.Up(), yawAngle);
+    const toCamera = cameraPos.subtract(this.panelContainer.position);
+    toCamera.y = 0;
+    if (toCamera.lengthSquared() < 1e-4) {
+      toCamera.copyFrom(forward).scaleInPlace(-1);
+    }
+    toCamera.normalize();
+    const targetRotation = this.scene.useRightHandedSystem
+      ? Quaternion.FromLookDirectionRH(toCamera, Vector3.Up())
+      : Quaternion.FromLookDirectionLH(toCamera, Vector3.Up());
 
     
     if (this.panelContainer.rotationQuaternion) {
@@ -485,6 +675,7 @@ export default class XRUIPanel {
 
   
   public dispose(): void {
+    i18n.off('languageChanged', this.handleLanguageChange);
     if (this.propertiesTexture) {
       this.propertiesTexture.dispose();
       this.propertiesTexture = null;

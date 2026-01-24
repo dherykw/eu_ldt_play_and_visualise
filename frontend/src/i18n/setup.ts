@@ -10,6 +10,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import i18nConfig from './config';
 
-const setupI18n = i18n.use(HttpApi).use(LanguageDetector).use(initReactI18next).init(i18nConfig);
+const i18nInstance = i18n.use(HttpApi).use(LanguageDetector).use(initReactI18next);
+void i18nInstance.init(i18nConfig);
 
-export default setupI18n;
+export default i18nInstance;

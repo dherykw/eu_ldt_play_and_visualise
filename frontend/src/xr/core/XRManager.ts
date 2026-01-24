@@ -139,12 +139,18 @@ export default class XRManager {
   private arControlOverlayEl: HTMLDivElement | null = null;
   private arControlCanvas: HTMLCanvasElement | null = null;
   private arControlCtx: CanvasRenderingContext2D | null = null;
-  private arControlSlider: HTMLInputElement | null = null;
+  private arControlSlider: HTMLDivElement | null = null;
   private arPanPointerId: number | null = null;
   private arPanVector: { x: number; y: number } | null = null;
   private arPanRafId: number | null = null;
   private arPanLastTs: number | null = null;
-  private arPanMaxRadius = 34;
+  private arSliderPointerId: number | null = null;
+  private arSliderValue = 0.5;
+  private arSliderIndicatorTimer: number | null = null;
+  private arOrientationHintEl: HTMLDivElement | null = null;
+  private arOrientationHandler: (() => void) | null = null;
+  private arInteractionsBlocked = false;
+  private arPanMaxRadius = 30;
   private arSliderBaseY: number | null = null;
   private arSliderYOffsetMin = -15;
   private arSliderYOffsetMax = 0;
@@ -2213,7 +2219,9 @@ export default class XRManager {
       includeWindow: true,
 
       isARActive: () =>
-        this.xrMode === 'ar' && !!this.xrHelper?.baseExperience?.sessionManager?.session,
+        this.xrMode === 'ar' &&
+        !!this.xrHelper?.baseExperience?.sessionManager?.session &&
+        !this.arInteractionsBlocked,
 
       isPlacementDone: () => this.arPlacementDone,
 
@@ -2309,23 +2317,27 @@ export default class XRManager {
 
     const overlay = document.createElement('div');
     overlay.style.position = 'fixed';
-    overlay.style.left = '14px';
-    overlay.style.bottom = '14px';
+    overlay.style.left = '0';
+    overlay.style.right = '0';
+    overlay.style.bottom = '0';
+    overlay.style.padding = '16px 18px 18px';
     overlay.style.display = 'flex';
-    overlay.style.flexDirection = 'column';
-    overlay.style.gap = '10px';
-    overlay.style.zIndex = '2147483647';
-    overlay.style.pointerEvents = 'auto';
+    overlay.style.flexDirection = 'row';
+    overlay.style.alignItems = 'flex-end';
+    overlay.style.justifyContent = 'space-between';
+    overlay.style.gap = '16px';
+    overlay.style.zIndex = '2147483645';
+    overlay.style.pointerEvents = 'none';
     overlay.style.userSelect = 'none';
     overlay.style.touchAction = 'none';
 
     const pad = document.createElement('div');
-    pad.style.width = '120px';
-    pad.style.height = '120px';
-    pad.style.borderRadius = '16px';
-    pad.style.background = 'rgba(15, 23, 42, 0.65)';
-    pad.style.border = '1px solid rgba(255,255,255,0.15)';
-    pad.style.boxShadow = '0 8px 20px rgba(0,0,0,0.35)';
+    pad.style.width = '112px';
+    pad.style.height = '112px';
+    pad.style.borderRadius = '50%';
+    pad.style.background = 'rgba(15, 23, 42, 0.72)';
+    pad.style.border = '1px solid rgba(251, 225, 134, 0.18)';
+    pad.style.boxShadow = '0 10px 22px rgba(0,0,0,0.35)';
     pad.style.display = 'flex';
     pad.style.alignItems = 'center';
     pad.style.justifyContent = 'center';
@@ -2340,21 +2352,117 @@ export default class XRManager {
     canvas.style.pointerEvents = 'auto';
     pad.appendChild(canvas);
 
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.min = '0';
-    slider.max = '100';
-    slider.step = '1';
-    slider.value = '50';
-    slider.style.width = '32px';
-    slider.style.height = '160px';
-    (slider.style as any).writingMode = 'bt-lr';
-    (slider.style as any).webkitAppearance = 'slider-vertical';
-    slider.style.accentColor = '#38bdf8';
-    slider.style.background = 'rgba(15, 23, 42, 0.6)';
-    slider.style.borderRadius = '8px';
-    slider.style.border = '1px solid rgba(255,255,255,0.15)';
+    const slider = document.createElement('div');
+    const sliderHeight = 260;
+    const sliderWidth = 64;
+    const indicatorWidth = 48;
+    const indicatorHeight = 44;
+    const trackWidth = 18;
+    const baseUrl = import.meta.env.BASE_URL ?? '/';
+    const uiBase = `${baseUrl}xr/UI/`;
+
+    slider.style.width = `${sliderWidth}px`;
+    slider.style.height = `${sliderHeight}px`;
+    slider.style.position = 'relative';
+    slider.style.display = 'flex';
+    slider.style.alignItems = 'stretch';
+    slider.style.justifyContent = 'center';
     slider.style.pointerEvents = 'auto';
+    slider.style.touchAction = 'none';
+    slider.style.userSelect = 'none';
+    slider.style.marginLeft = 'auto';
+
+    const trackTopContainer = document.createElement('div');
+    trackTopContainer.style.position = 'absolute';
+    trackTopContainer.style.left = '50%';
+    trackTopContainer.style.top = '0';
+    trackTopContainer.style.transform = 'translateX(-50%)';
+    trackTopContainer.style.width = `${trackWidth}px`;
+    trackTopContainer.style.height = '100%';
+    trackTopContainer.style.overflow = 'hidden';
+    trackTopContainer.style.pointerEvents = 'none';
+
+    const trackTop = document.createElement('img');
+    trackTop.src = `${uiBase}yellow-slider.svg`;
+    trackTop.alt = '';
+    trackTop.style.position = 'absolute';
+    trackTop.style.left = '0';
+    trackTop.style.top = '0';
+    trackTop.style.width = `${trackWidth}px`;
+    trackTop.style.height = `${sliderHeight}px`;
+    trackTop.style.pointerEvents = 'none';
+    trackTopContainer.appendChild(trackTop);
+
+    const fillContainer = document.createElement('div');
+    fillContainer.style.position = 'absolute';
+    fillContainer.style.left = '50%';
+    fillContainer.style.bottom = '0';
+    fillContainer.style.transform = 'translateX(-50%)';
+    fillContainer.style.width = `${trackWidth}px`;
+    fillContainer.style.height = '0px';
+    fillContainer.style.overflow = 'hidden';
+    fillContainer.style.pointerEvents = 'none';
+
+    const fill = document.createElement('img');
+    fill.src = `${uiBase}blue-slider.svg`;
+    fill.alt = '';
+    fill.style.position = 'absolute';
+    fill.style.left = '0';
+    fill.style.bottom = '0';
+    fill.style.width = `${trackWidth}px`;
+    fill.style.height = `${sliderHeight}px`;
+    fill.style.display = 'block';
+    fill.style.pointerEvents = 'none';
+    fillContainer.appendChild(fill);
+
+    const handle = document.createElement('img');
+    handle.src = `${uiBase}handle.svg`;
+    handle.alt = '';
+    handle.style.position = 'absolute';
+    handle.style.left = '50%';
+    handle.style.width = '48px';
+    handle.style.height = '8px';
+    handle.style.transform = 'translateX(-50%)';
+    handle.style.pointerEvents = 'none';
+
+    const indicator = document.createElement('div');
+    indicator.style.position = 'absolute';
+    indicator.style.left = `${-(indicatorWidth + 10)}px`;
+    indicator.style.width = `${indicatorWidth}px`;
+    indicator.style.height = `${indicatorHeight}px`;
+    indicator.style.display = 'flex';
+    indicator.style.alignItems = 'center';
+    indicator.style.justifyContent = 'center';
+    indicator.style.pointerEvents = 'none';
+    indicator.style.opacity = '0';
+    indicator.style.transition = 'opacity 180ms ease';
+
+    const indicatorBg = document.createElement('img');
+    indicatorBg.src = `${uiBase}value-indicator.svg`;
+    indicatorBg.alt = '';
+    indicatorBg.style.position = 'absolute';
+    indicatorBg.style.left = '0';
+    indicatorBg.style.top = '0';
+    indicatorBg.style.width = '100%';
+    indicatorBg.style.height = '100%';
+    indicatorBg.style.pointerEvents = 'none';
+
+    const indicatorText = document.createElement('div');
+    indicatorText.style.position = 'relative';
+    indicatorText.style.fontFamily = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
+    indicatorText.style.fontWeight = '700';
+    indicatorText.style.fontSize = '12px';
+    indicatorText.style.lineHeight = '1';
+    indicatorText.style.color = '#ECF2F3';
+    indicatorText.style.pointerEvents = 'none';
+
+    indicator.appendChild(indicatorBg);
+    indicator.appendChild(indicatorText);
+
+    slider.appendChild(trackTopContainer);
+    slider.appendChild(fillContainer);
+    slider.appendChild(handle);
+    slider.appendChild(indicator);
 
     overlay.appendChild(pad);
     overlay.appendChild(slider);
@@ -2366,6 +2474,79 @@ export default class XRManager {
     this.arControlCtx = canvas.getContext('2d');
 
     this.drawARControlPad();
+
+    const orientationHint = document.createElement('div');
+    orientationHint.style.position = 'fixed';
+    orientationHint.style.inset = '0';
+    orientationHint.style.display = 'none';
+    orientationHint.style.alignItems = 'center';
+    orientationHint.style.justifyContent = 'center';
+    orientationHint.style.background = 'rgba(0, 0, 0, 0.5)';
+    orientationHint.style.zIndex = '2147483647';
+    orientationHint.style.pointerEvents = 'none';
+    orientationHint.style.touchAction = 'none';
+    orientationHint.innerHTML = `
+      <div class="xr-rotate-card">
+        <div class="xr-rotate-icon">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="6" width="24" height="44" rx="6" stroke="#ECF2F3" stroke-width="3"/>
+            <rect x="18" y="10" width="20" height="34" rx="3" fill="#ECF2F3" opacity="0.12"/>
+            <circle cx="28" cy="46" r="2" fill="#ECF2F3"/>
+          </svg>
+        </div>
+        <div class="xr-rotate-text">Rotate device</div>
+      </div>
+    `;
+    container.appendChild(orientationHint);
+    this.arOrientationHintEl = orientationHint;
+
+    if (!document.getElementById('xr-rotate-style')) {
+      const styleEl = document.createElement('style');
+      styleEl.id = 'xr-rotate-style';
+      styleEl.textContent = `
+        .xr-rotate-card {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+          padding: 16px 18px;
+          border-radius: 14px;
+          background: rgba(15, 23, 42, 0.8);
+          border: 1px solid rgba(255,255,255,0.12);
+          box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+          color: #ECF2F3;
+          font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+          font-weight: 600;
+          font-size: 14px;
+        }
+        .xr-rotate-icon {
+          width: 56px;
+          height: 56px;
+          display: grid;
+          place-items: center;
+          animation: xr-rotate-pulse 1.6s ease-in-out infinite;
+        }
+        @keyframes xr-rotate-pulse {
+          0% { transform: rotate(0deg); opacity: 0.7; }
+          50% { transform: rotate(90deg); opacity: 1; }
+          100% { transform: rotate(0deg); opacity: 0.7; }
+        }
+      `;
+      document.head.appendChild(styleEl);
+    }
+
+    const updateOrientationHint = (): void => {
+      if (!this.arOrientationHintEl) return;
+      const isPortrait =
+        typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      this.arInteractionsBlocked = isPortrait;
+      this.arOrientationHintEl.style.display = isPortrait ? 'flex' : 'none';
+      this.arOrientationHintEl.style.pointerEvents = isPortrait ? 'auto' : 'none';
+    };
+    this.arOrientationHandler = updateOrientationHint;
+    window.addEventListener('resize', updateOrientationHint);
+    window.addEventListener('orientationchange', updateOrientationHint as EventListener);
+    updateOrientationHint();
 
     canvas.addEventListener(
       'pointerdown',
@@ -2416,21 +2597,112 @@ export default class XRManager {
     canvas.addEventListener('pointerup', endPan, { passive: false });
     canvas.addEventListener('pointercancel', endPan, { passive: false });
 
-    slider.addEventListener('input', () => {
-      const value = Number(slider.value);
-      if (!Number.isFinite(value)) return;
-      this.applyARZoomFromSlider(value / 100);
-    });
-    slider.addEventListener('pointerdown', (e) => {
+    const showIndicator = (): void => {
+      indicator.style.opacity = '1';
+      if (this.arSliderIndicatorTimer !== null) {
+        window.clearTimeout(this.arSliderIndicatorTimer);
+      }
+      this.arSliderIndicatorTimer = window.setTimeout(() => {
+        indicator.style.opacity = '0';
+        this.arSliderIndicatorTimer = null;
+      }, 1200);
+    };
+
+    const splitGap = 8;
+    const updateSliderVisuals = (t: number): void => {
+      const clamped = Math.max(0, Math.min(1, t));
+      const heightPx = slider.getBoundingClientRect().height;
+      const handleY = heightPx - heightPx * clamped;
+      const topHeight = Math.max(0, handleY - splitGap / 2);
+      const bottomHeight = Math.max(0, heightPx - handleY - splitGap / 2);
+      trackTopContainer.style.height = `${topHeight}px`;
+      fillContainer.style.height = `${bottomHeight}px`;
+      handle.style.top = `${handleY - handle.offsetHeight / 2}px`;
+      indicator.style.top = `${handleY - indicatorHeight / 2}px`;
+      indicatorText.textContent = String(Math.round(clamped * 100));
+    };
+
+    const setSliderFromPointer = (e: PointerEvent): void => {
+      const rect = slider.getBoundingClientRect();
+      const localY = Math.min(rect.bottom, Math.max(rect.top, e.clientY));
+      const t = (rect.bottom - localY) / Math.max(1, rect.height);
+      this.arSliderValue = Math.max(0, Math.min(1, t));
+      updateSliderVisuals(this.arSliderValue);
+      this.applyARZoomFromSlider(this.arSliderValue);
+      showIndicator();
+    };
+
+    slider.addEventListener(
+      'pointerdown',
+      (e) => {
+        this.arSliderPointerId = e.pointerId;
+        try {
+          slider.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        setSliderFromPointer(e);
+        try {
+          e.stopPropagation();
+        } catch (_) {}
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+
+    slider.addEventListener(
+      'pointermove',
+      (e) => {
+        if (this.arSliderPointerId !== e.pointerId) return;
+        setSliderFromPointer(e);
+        try {
+          e.stopPropagation();
+        } catch (_) {}
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+
+    const endSlider = (e: PointerEvent): void => {
+      if (this.arSliderPointerId !== e.pointerId) return;
+      this.arSliderPointerId = null;
+      try {
+        slider.releasePointerCapture(e.pointerId);
+      } catch (_) {}
       try {
         e.stopPropagation();
       } catch (_) {}
-    });
+      e.preventDefault();
+    };
 
-    this.applyARZoomFromSlider(0.5);
+    slider.addEventListener('pointerup', endSlider, { passive: false });
+    slider.addEventListener('pointercancel', endSlider, { passive: false });
+
+    updateSliderVisuals(this.arSliderValue);
+    this.applyARZoomFromSlider(this.arSliderValue);
+    indicator.style.opacity = '0';
   }
 
   private teardownAROverlayControls(): void {
+    if (this.arSliderIndicatorTimer !== null) {
+      try {
+        window.clearTimeout(this.arSliderIndicatorTimer);
+      } catch (_) {}
+    }
+    this.arSliderIndicatorTimer = null;
+
+    if (this.arOrientationHintEl?.parentElement) {
+      this.arOrientationHintEl.parentElement.removeChild(this.arOrientationHintEl);
+    }
+    this.arOrientationHintEl = null;
+    if (this.arOrientationHandler && typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.arOrientationHandler);
+      window.removeEventListener(
+        'orientationchange',
+        this.arOrientationHandler as EventListener,
+      );
+    }
+    this.arOrientationHandler = null;
+    this.arInteractionsBlocked = false;
+
     if (this.arControlOverlayEl?.parentElement) {
       this.arControlOverlayEl.parentElement.removeChild(this.arControlOverlayEl);
     }
@@ -2438,6 +2710,7 @@ export default class XRManager {
     this.arControlCanvas = null;
     this.arControlCtx = null;
     this.arControlSlider = null;
+    this.arSliderPointerId = null;
     this.arPanPointerId = null;
     this.arPanVector = null;
     this.arSliderBaseY = null;
@@ -2459,7 +2732,7 @@ export default class XRManager {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeStyle = '#FBE186';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(w / 2, 10);
@@ -2468,7 +2741,13 @@ export default class XRManager {
     ctx.lineTo(w - 10, h / 2);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+    ctx.strokeStyle = 'rgba(251, 225, 134, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, this.arPanMaxRadius + 8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#004494';
     const centerX = w / 2;
     const centerY = h / 2;
     let knobX = centerX;
@@ -2479,8 +2758,11 @@ export default class XRManager {
     }
 
     ctx.beginPath();
-    ctx.arc(knobX, knobY, 7, 0, Math.PI * 2);
+    ctx.arc(knobX, knobY, 8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#FBE186';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   private applyARZoomFromSlider(t: number): void {

@@ -4,10 +4,19 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useEffect, useRef, forwardRef, useImperativeHandle, Ref, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+  Ref,
+  useState,
+  useMemo,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Engine, Scene, Logger, Mesh, TransformNode } from '@babylonjs/core';
 import { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
+import { useTranslation } from 'react-i18next';
 import XRManager from '../../xr/core/XRManager';
 import PerformanceMonitor from '../../xr/core/performance/PerformanceMonitor';
 import LoadingSpinner from '../../xr/components/LoadingSpinner';
@@ -56,6 +65,101 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     const [isARSessionActive, setIsARSessionActive] = useState(false);
     const [arOverlayProperties, setArOverlayProperties] =
       useState<GeoJSON.GeoJsonProperties | null>(null);
+    const [arOverlayPage, setArOverlayPage] = useState(0);
+    const [arOverlayCollapsed, setArOverlayCollapsed] = useState(false);
+    const [arOverlayItemsPerPage, setArOverlayItemsPerPage] = useState(10);
+    const [arOverlayMaxHeight, setArOverlayMaxHeight] = useState<number | null>(null);
+    const { t } = useTranslation();
+    const arOverlayPanelRef = useRef<HTMLDivElement | null>(null);
+    const isARSessionActiveRef = useRef(isARSessionActive);
+    const prevItemsPerPageRef = useRef(arOverlayItemsPerPage);
+
+    useEffect(() => {
+      isARSessionActiveRef.current = isARSessionActive;
+    }, [isARSessionActive]);
+
+    useEffect(() => {
+      setArOverlayPage(0);
+      setArOverlayCollapsed(false);
+    }, [arOverlayProperties]);
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return undefined;
+      const calculateLayout = (): { maxHeight: number; itemsPerPage: number } => {
+        const viewportHeight = window.innerHeight || 0;
+        if (viewportHeight <= 0) {
+          return { maxHeight: 320, itemsPerPage: 6 };
+        }
+
+        const bottomSafe = Math.max(150, Math.round(viewportHeight * 0.2));
+        const maxHeight = Math.max(
+          240,
+          Math.min(Math.round(viewportHeight * 0.62), viewportHeight - bottomSafe),
+        );
+
+        const reservedHeight = 160;
+        const rowHeight = 28;
+        const available = Math.max(0, maxHeight - reservedHeight);
+        const rows = Math.floor(available / rowHeight);
+        const itemsPerPage = Math.max(4, Math.min(7, rows || 4));
+
+        return { maxHeight, itemsPerPage };
+      };
+
+      const updateLayout = (): void => {
+        const { maxHeight, itemsPerPage } = calculateLayout();
+        setArOverlayMaxHeight(maxHeight);
+        setArOverlayItemsPerPage(itemsPerPage);
+      };
+
+      updateLayout();
+      window.addEventListener('resize', updateLayout);
+      window.addEventListener('orientationchange', updateLayout);
+      return () => {
+        window.removeEventListener('resize', updateLayout);
+        window.removeEventListener('orientationchange', updateLayout);
+      };
+    }, []);
+
+    const arOverlayEntries = useMemo(() => {
+      if (!arOverlayProperties) return [];
+      return Object.entries(arOverlayProperties).filter(
+        ([, value]) => value !== null && value !== undefined,
+      );
+    }, [arOverlayProperties]);
+
+    useEffect(() => {
+      const prev = prevItemsPerPageRef.current;
+      if (prev === arOverlayItemsPerPage) return;
+      prevItemsPerPageRef.current = arOverlayItemsPerPage;
+
+      setArOverlayPage((current) => {
+        if (prev <= 0) return 0;
+        const total = arOverlayEntries.length;
+        const prevPageCount = Math.max(1, Math.ceil(total / prev));
+        const prevPageSafe = Math.min(current, prevPageCount - 1);
+        const startIndex = prevPageSafe * prev;
+        return Math.floor(startIndex / arOverlayItemsPerPage);
+      });
+    }, [arOverlayItemsPerPage, arOverlayEntries.length]);
+    const arOverlayPageCount = Math.max(
+      1,
+      Math.ceil(arOverlayEntries.length / arOverlayItemsPerPage),
+    );
+    const arOverlayPageSafe = Math.min(arOverlayPage, Math.max(0, arOverlayPageCount - 1));
+    const arOverlayPageEntries = arOverlayEntries.slice(
+      arOverlayPageSafe * arOverlayItemsPerPage,
+      (arOverlayPageSafe + 1) * arOverlayItemsPerPage,
+    );
+    const arOverlayTotal = arOverlayEntries.length;
+    const arOverlayStart =
+      arOverlayTotal === 0 ? 0 : arOverlayPageSafe * arOverlayItemsPerPage + 1;
+    const arOverlayEnd =
+      arOverlayTotal === 0
+        ? 0
+        : Math.min((arOverlayPageSafe + 1) * arOverlayItemsPerPage, arOverlayTotal);
+    const arOverlayHasPrev = arOverlayPageSafe > 0;
+    const arOverlayHasNext = arOverlayPageSafe < arOverlayPageCount - 1;
 
     const removeDefaultXRButtons = (): void => {
       if (typeof document === 'undefined') return;
@@ -177,7 +281,12 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const metadata = mesh.metadata as any;
             const featureProperties = metadata?.featureProperties;
 
-            if (onFeatureClickRef.current && featureProperties) {
+            if (
+              onFeatureClickRef.current &&
+              featureProperties &&
+              !isARSessionActiveRef.current &&
+              xrSessionModeRef.current !== 'immersive-ar'
+            ) {
               onFeatureClickRef.current(featureProperties);
             }
           }
@@ -365,9 +474,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             if (properties) {
               setArOverlayProperties(properties);
             }
-            if (properties && onFeatureClickRef.current) {
-              onFeatureClickRef.current(properties);
-            }
           });
         }
 
@@ -506,73 +612,220 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           arOverlayProperties &&
           createPortal(
             <div
+              ref={arOverlayPanelRef}
               style={{
                 position: 'fixed',
                 top: '16px',
-                right: '16px',
+                left: '16px',
                 zIndex: 5,
-                maxWidth: '320px',
-                maxHeight: '70%',
-                overflow: 'auto',
-                background: 'rgba(17, 24, 39, 0.92)',
-                color: '#f9fafb',
-                padding: '14px 14px 10px',
+                width: '280px',
+                maxWidth: '300px',
+                maxHeight: arOverlayMaxHeight ? `${arOverlayMaxHeight}px` : '60vh',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                background: '#ffffff',
+                color: '#111827',
+                padding: '12px 12px 10px',
                 borderRadius: '10px',
-                boxShadow: '0 12px 28px rgba(0,0,0,0.35)',
+                border: '1px solid #e5e7eb',
+                boxShadow: '0 12px 28px rgba(15, 23, 42, 0.18)',
                 pointerEvents: 'auto',
                 fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, sans-serif',
               }}
             >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '8px',
+                  }}
+                >
+                <div style={{ fontSize: '13px', fontWeight: 700 }}>
+                  {t('domains.plots.sections.details', 'Details')}
+                </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setArOverlayProperties(null);
+                      xrManagerRef.current?.clearSelection();
+                    }}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#111827',
+                      fontSize: '15px',
+                      cursor: 'pointer',
+                    }}
+                    aria-label="Cerrar"
+                  >
+                    ✕
+                </button>
+              </div>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: '10px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  marginBottom: '6px',
                 }}
               >
-                <div style={{ fontSize: '14px', fontWeight: 700 }}>
-                  {String((arOverlayProperties as any)?.name ?? 'Detalles')}
-                </div>
+                <span>{t('domains.maps.mapDetails.title', 'Map elements')}</span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setArOverlayProperties(null);
-                    xrManagerRef.current?.clearSelection();
-                  }}
+                  onClick={() => setArOverlayCollapsed((prev) => !prev)}
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#f9fafb',
-                    fontSize: '16px',
+                    color: '#111827',
+                    fontSize: '14px',
                     cursor: 'pointer',
                   }}
-                  aria-label="Cerrar"
+                  aria-label={arOverlayCollapsed ? 'Expandir' : 'Colapsar'}
                 >
-                  ✕
+                  {arOverlayCollapsed ? '▸' : '▾'}
                 </button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '6px' }}>
-                {Object.entries(arOverlayProperties)
-                  .filter(([, value]) => value !== null && value !== undefined)
-                  .slice(0, 20)
-                  .map(([key, value]) => (
+              {!arOverlayCollapsed && (
+                <div
+                  style={{
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    background: '#ffffff',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                  }}
+                >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '10px',
+                    color: '#6b7280',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    padding: '6px 8px',
+                    background: '#f1f5f9',
+                    borderBottom: '1px solid #e5e7eb',
+                    flexShrink: 0,
+                  }}
+                >
+                  <span>{t('domains.maps.mapDetails.key', 'Property')}</span>
+                  <span>{t('domains.maps.mapDetails.value', 'Value')}</span>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr',
+                    flex: 1,
+                    minHeight: 0,
+                  }}
+                >
+                  {arOverlayPageEntries.length === 0 && (
+                    <div style={{ fontSize: '11px', color: '#6b7280', padding: '8px' }}>
+                      {t('common.noRows', 'No details available')}
+                    </div>
+                  )}
+                  {arOverlayPageEntries.map(([key, value], index) => (
                     <div
                       key={key}
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
                         gap: '12px',
-                        fontSize: '12px',
-                        borderBottom: '1px solid rgba(255,255,255,0.08)',
-                        paddingBottom: '4px',
+                        fontSize: '11px',
+                        padding: '6px 8px',
+                        background: index % 2 === 0 ? '#ffffff' : '#f9fafb',
+                        borderBottom: '1px solid #e5e7eb',
                       }}
                     >
-                      <span style={{ color: '#9ca3af' }}>{key}</span>
-                      <span style={{ textAlign: 'right', color: '#f9fafb' }}>{String(value)}</span>
-                    </div>
+                    <span
+                      style={{
+                        color: '#6b7280',
+                        maxWidth: '120px',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {key}
+                    </span>
+                    <span
+                      style={{
+                        textAlign: 'right',
+                        color: '#111827',
+                        wordBreak: 'break-word',
+                        maxWidth: '150px',
+                      }}
+                    >
+                      {String(value)}
+                    </span>
+                  </div>
                   ))}
+                </div>
               </div>
+              )}
+              {!arOverlayCollapsed && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginTop: '8px',
+                    gap: '10px',
+                    color: '#6b7280',
+                    fontSize: '11px',
+                    flexShrink: 0,
+                  }}
+                >
+                  {arOverlayEntries.length > arOverlayItemsPerPage && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setArOverlayPage((prev) => Math.max(0, prev - 1))}
+                        disabled={!arOverlayHasPrev}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: arOverlayHasPrev ? '#111827' : '#cbd5f5',
+                        fontSize: '13px',
+                        cursor: arOverlayHasPrev ? 'pointer' : 'default',
+                      }}
+                      aria-label="Anterior"
+                    >
+                      {'<'}
+                    </button>
+                  </>
+                )}
+                  <span>
+                    {arOverlayStart}-{arOverlayEnd} {t('common.of', 'of')} {arOverlayTotal}
+                  </span>
+                  {arOverlayEntries.length > arOverlayItemsPerPage && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setArOverlayPage((prev) => Math.min(arOverlayPageCount - 1, prev + 1))
+                      }
+                      disabled={!arOverlayHasNext}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: arOverlayHasNext ? '#111827' : '#cbd5f5',
+                      fontSize: '13px',
+                      cursor: arOverlayHasNext ? 'pointer' : 'default',
+                    }}
+                    aria-label="Siguiente"
+                  >
+                      {'>'}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>,
             overlayRootRef.current,
           )}

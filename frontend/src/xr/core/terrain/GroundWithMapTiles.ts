@@ -28,6 +28,9 @@ export interface MapTilesOverlayOptions {
   maxTextureSizePx?: number;
   tileSizePx?: number;
   maxTilesPerAxis?: number;
+  zOffset?: number;
+  anisotropyLevel?: number;
+  alpha?: number;
   debugLabel?: string;
 }
 
@@ -88,7 +91,11 @@ function getTileRangeForBounds(
   return { xMin, xMax, yMin, yMax };
 }
 
-function chooseZoomForBounds(bounds: LonLatBounds, maxTextureSizePx: number): number {
+function chooseZoomForBounds(
+  bounds: LonLatBounds,
+  maxTextureSizePx: number,
+  tileSizePx: number,
+): number {
   
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
@@ -99,7 +106,8 @@ function chooseZoomForBounds(bounds: LonLatBounds, maxTextureSizePx: number): nu
   const d = Math.max(dx, dy);
 
   
-  const z = Math.floor(Math.log2(maxTextureSizePx / (256 * d)));
+  const baseTileSize = Math.max(64, tileSizePx);
+  const z = Math.floor(Math.log2(maxTextureSizePx / (baseTileSize * d)));
   return clamp(z, 0, 20);
 }
 
@@ -130,7 +138,7 @@ async function buildRasterTilesCanvas(opts: {
 }): Promise<HTMLCanvasElement> {
   const { bounds, maxTextureSizePx, maxTilesPerAxis, tileSizePx, urlTemplate, debugLabel } = opts;
 
-  let zoom = chooseZoomForBounds(bounds, maxTextureSizePx);
+  let zoom = chooseZoomForBounds(bounds, maxTextureSizePx, tileSizePx);
   let range = getTileRangeForBounds(bounds, zoom);
   let tilesX = range.xMax - range.xMin + 1;
   let tilesY = range.yMax - range.yMin + 1;
@@ -493,6 +501,9 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
     maxTextureSizePx = 4096,
     tileSizePx = 1024,
     maxTilesPerAxis = 6,
+    zOffset,
+    anisotropyLevel,
+    alpha,
     debugLabel,
   } = opts;
 
@@ -512,12 +523,22 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   
   let canvas: HTMLCanvasElement | null = null;
   try {
+    const rasterScale =
+      typeof window !== 'undefined'
+        ? Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))
+        : 1;
+    const rasterTileSize = 256 * rasterScale;
+    const rasterUrl =
+      rasterScale > 1
+        ? 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+        : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+
     canvas = await buildRasterTilesCanvas({
       bounds,
       maxTextureSizePx,
       maxTilesPerAxis,
-      tileSizePx: 256,
-      urlTemplate: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+      tileSizePx: rasterTileSize,
+      urlTemplate: rasterUrl,
       debugLabel: label,
     });
   } catch (e) {
@@ -554,7 +575,7 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   texture.update(false);
   try {
     texture.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
-    (texture as any).anisotropicFilteringLevel = 8;
+    (texture as any).anisotropicFilteringLevel = anisotropyLevel ?? 8;
   } catch (_) {}
 
   
@@ -584,9 +605,13 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   mat.emissiveColor = new Color3(1, 1, 1);
   mat.disableLighting = true;
   mat.backFaceCulling = false;
+  if (typeof alpha === 'number') {
+    mat.alpha = alpha;
+    mat.transparencyMode = Material.MATERIAL_ALPHABLEND;
+  }
   
   try {
-    (mat as any).zOffset = -2;
+    (mat as any).zOffset = typeof zOffset === 'number' ? zOffset : -2;
   } catch (_) {}
   overlay.material = mat;
 

@@ -88,7 +88,11 @@ export default class XRManager {
   private heightmapResult: HeightmapResult | null = null;
   private waterLayer: SimpleWaterLayer | null = null;
   private terrainMapOverlay: Mesh | null = null;
+  private terrainMapOverlayDetail: Mesh | null = null;
   private terrainMapOverlayRequestId = 0;
+  private terrainMapOverlayDetailObserver: Observer<Scene> | null = null;
+  private terrainMapOverlayDetailCenter: Vector3 | null = null;
+  private terrainMapOverlayDetailSize: { width: number; height: number } | null = null;
 
   private xrHelper: WebXRDefaultExperience | null = null;
   private xrMode: XRMode = 'none';
@@ -158,6 +162,100 @@ export default class XRManager {
   private arPhysicalMovementMinMeters = 0.01;
   private arPhysicalMovementObserver: Observer<Scene> | null = null;
   private arLastXRCameraPos: Vector3 | null = null;
+
+  private getARCurrentScale(): number {
+    if (this.arCurrentScale === null || !Number.isFinite(this.arCurrentScale)) {
+      return this.arInitialScale;
+    }
+    return this.arCurrentScale;
+  }
+
+  private getARScaleRatio(): number {
+    const base = Number.isFinite(this.arInitialScale) && this.arInitialScale > 0
+      ? this.arInitialScale
+      : 1;
+    const current = this.getARCurrentScale();
+    const ratio = current / base;
+    return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+  }
+
+  private getARPanSpeed(): number {
+    const baseSpeed = 0.15;
+    const speed = baseSpeed * this.getARScaleRatio();
+    return Math.min(0.6, Math.max(0.04, speed));
+  }
+
+  private getARPhysicalMovementMultiplier(): number {
+    const base = Math.max(1, this.arPhysicalMovementMultiplier);
+    const current = this.getARCurrentScale();
+    const ratio =
+      Number.isFinite(this.arInitialScale) && this.arInitialScale > 0
+        ? this.arInitialScale / Math.max(1e-3, current)
+        : 1;
+    const multiplier = base * ratio;
+    return Math.min(200, Math.max(1, multiplier));
+  }
+
+  private clampARContentOffset(): void {
+    if (!this.contentRoot) return;
+    if (!this.arContentOffset) return;
+
+    const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
+    const nextOffset = this.arContentOffset.clone();
+    nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
+    nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
+
+    this.arContentOffset.copyFrom(nextOffset);
+    this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+  }
+
+  private disposeTerrainMapOverlays(): void {
+    if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
+      try {
+        this.terrainMapOverlay.dispose();
+      } catch (_) {}
+    }
+    if (this.terrainMapOverlayDetail && !this.terrainMapOverlayDetail.isDisposed()) {
+      try {
+        this.terrainMapOverlayDetail.dispose();
+      } catch (_) {}
+    }
+    this.terrainMapOverlay = null;
+    this.terrainMapOverlayDetail = null;
+    this.terrainMapOverlayDetailCenter = null;
+    this.terrainMapOverlayDetailSize = null;
+    if (this.terrainMapOverlayDetailObserver) {
+      this.scene.onBeforeRenderObservable.remove(this.terrainMapOverlayDetailObserver);
+      this.terrainMapOverlayDetailObserver = null;
+    }
+  }
+
+  private updateTerrainMapOverlayDetailVisibility(): void {
+    if (!this.terrainMapOverlayDetail || !this.terrainMapOverlayDetailCenter) return;
+    const cam = this.xrHelper?.baseExperience?.camera ?? this.scene.activeCamera;
+    if (!cam) return;
+
+    const pos = (cam as any).globalPosition ?? cam.position;
+    const dx = pos.x - this.terrainMapOverlayDetailCenter.x;
+    const dz = pos.z - this.terrainMapOverlayDetailCenter.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+
+    const scale = this.contentRoot?.scaling?.x ?? 1;
+    const size = this.terrainMapOverlayDetailSize;
+    const base = size ? Math.max(size.width, size.height) : 1;
+    const maxDistance = base * scale * 0.7;
+
+    const shouldShow = dist <= maxDistance;
+    this.terrainMapOverlayDetail.setEnabled(shouldShow);
+    this.terrainMapOverlayDetail.isVisible = shouldShow;
+  }
+
+  private attachTerrainMapOverlayDetailObserver(): void {
+    if (this.terrainMapOverlayDetailObserver) return;
+    this.terrainMapOverlayDetailObserver = this.scene.onBeforeRenderObservable.add(() => {
+      this.updateTerrainMapOverlayDetailVisibility();
+    });
+  }
 
   private applyWorldScale(): void {
     if (!this.contentRoot) return;
@@ -282,10 +380,7 @@ export default class XRManager {
     });
     this.materialCache.clear();
 
-    if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
-      this.terrainMapOverlay.dispose();
-    }
-    this.terrainMapOverlay = null;
+    this.disposeTerrainMapOverlays();
     this.terrainMapOverlayRequestId += 1;
 
     if (this.terrainMesh && !this.terrainMesh.isDisposed()) {
@@ -820,12 +915,25 @@ export default class XRManager {
       if (this.xrMode !== 'ar') {
         const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
         try {
-          if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
-            this.terrainMapOverlay.dispose();
-          }
-          this.terrainMapOverlay = null;
+          this.disposeTerrainMapOverlays();
 
-          this.pendingTileLoad += 1;
+          const detailScale = 0.45;
+          const centerLon = (bounds.minLon + bounds.maxLon) / 2;
+          const centerLat = (bounds.minLat + bounds.maxLat) / 2;
+          const spanLon = (bounds.maxLon - bounds.minLon) * detailScale;
+          const spanLat = (bounds.maxLat - bounds.minLat) * detailScale;
+          const detailBounds = {
+            minLon: centerLon - spanLon / 2,
+            maxLon: centerLon + spanLon / 2,
+            minLat: centerLat - spanLat / 2,
+            maxLat: centerLat + spanLat / 2,
+          };
+          const detailWorldSize = {
+            width: totalWidthMeters * detailScale,
+            height: totalHeightMeters * detailScale,
+          };
+
+          this.pendingTileLoad += 2;
 
           createTerrainMapOverlay({
             scene: this.scene,
@@ -839,9 +947,11 @@ export default class XRManager {
             worldCenterXZ: { x: centerWorld.x, z: centerWorld.z },
             worldSizeMeters: { width: totalWidthMeters, height: totalHeightMeters },
             y: -0.095,
-            maxTextureSizePx: 4096,
+            maxTextureSizePx: 3072,
             tileSizePx: 256,
-            maxTilesPerAxis: 20,
+            maxTilesPerAxis: 12,
+            anisotropyLevel: 8,
+            zOffset: -2,
             debugLabel: 'xr-terrain-map-overlay',
           })
             .then((overlay) => {
@@ -862,6 +972,54 @@ export default class XRManager {
               overlay.parent = this.contentRoot;
               this.terrainMapOverlay = overlay;
               this.obstacleMeshes.push(overlay);
+
+              this.pendingTileLoad -= 1;
+              this.checkAndNotifySceneReady();
+            })
+            .catch(() => {
+              this.pendingTileLoad -= 1;
+              this.checkAndNotifySceneReady();
+            });
+
+          createTerrainMapOverlay({
+            scene: this.scene,
+            style: '/data/map_style.json',
+            bounds: detailBounds,
+            worldCenterXZ: { x: centerWorld.x, z: centerWorld.z },
+            worldSizeMeters: detailWorldSize,
+            y: -0.094,
+            maxTextureSizePx: 4096,
+            tileSizePx: 256,
+            maxTilesPerAxis: 8,
+            anisotropyLevel: 16,
+            zOffset: -3,
+            debugLabel: 'xr-terrain-map-overlay-detail',
+          })
+            .then((overlay) => {
+              if (!overlay) {
+                this.pendingTileLoad -= 1;
+                this.checkAndNotifySceneReady();
+                return;
+              }
+              if (overlayRequestId !== this.terrainMapOverlayRequestId) {
+                try {
+                  overlay.dispose();
+                } catch (_) {}
+                this.pendingTileLoad -= 1;
+                this.checkAndNotifySceneReady();
+                return;
+              }
+
+              overlay.parent = this.contentRoot;
+              this.terrainMapOverlayDetail = overlay;
+              this.terrainMapOverlayDetailCenter = new Vector3(centerWorld.x, -0.094, centerWorld.z);
+              this.terrainMapOverlayDetailSize = {
+                width: detailWorldSize.width,
+                height: detailWorldSize.height,
+              };
+              this.obstacleMeshes.push(overlay);
+              this.attachTerrainMapOverlayDetailObserver();
+              this.updateTerrainMapOverlayDetailVisibility();
 
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
@@ -1920,14 +2078,25 @@ export default class XRManager {
       const centerZ = (minZ + maxZ) / 2;
 
       const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
-      if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
-        try {
-          this.terrainMapOverlay.dispose();
-        } catch (_) {}
-      }
-      this.terrainMapOverlay = null;
+      this.disposeTerrainMapOverlays();
 
-      this.pendingTileLoad += 1;
+      const detailScale = 0.45;
+      const centerLon = (this.geoBounds.minLon + this.geoBounds.maxLon) / 2;
+      const centerLat = (this.geoBounds.minLat + this.geoBounds.maxLat) / 2;
+      const spanLon = (this.geoBounds.maxLon - this.geoBounds.minLon) * detailScale;
+      const spanLat = (this.geoBounds.maxLat - this.geoBounds.minLat) * detailScale;
+      const detailBounds = {
+        minLon: centerLon - spanLon / 2,
+        maxLon: centerLon + spanLon / 2,
+        minLat: centerLat - spanLat / 2,
+        maxLat: centerLat + spanLat / 2,
+      };
+      const detailWorldSize = {
+        width: widthMeters * detailScale,
+        height: heightMeters * detailScale,
+      };
+
+      this.pendingTileLoad += 2;
 
       createTerrainMapOverlay({
         scene: this.scene,
@@ -1936,13 +2105,19 @@ export default class XRManager {
         worldCenterXZ: { x: centerX, z: centerZ },
         worldSizeMeters: { width: widthMeters, height: heightMeters },
         y: -0.095,
-        maxTextureSizePx: 4096,
+        maxTextureSizePx: 3072,
         tileSizePx: 256,
-        maxTilesPerAxis: 20,
+        maxTilesPerAxis: 12,
+        anisotropyLevel: 8,
+        zOffset: -2,
         debugLabel: 'xr-tiles-floor-overlay',
       })
         .then((overlay) => {
-          if (!overlay) return;
+          if (!overlay) {
+            this.pendingTileLoad -= 1;
+            this.checkAndNotifySceneReady();
+            return;
+          }
           if (overlayRequestId !== this.terrainMapOverlayRequestId) {
             try {
               overlay.dispose();
@@ -1964,6 +2139,54 @@ export default class XRManager {
               (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
             } catch (_) {}
           }
+
+          this.pendingTileLoad -= 1;
+          this.checkAndNotifySceneReady();
+        })
+        .catch(() => {
+          this.pendingTileLoad -= 1;
+          this.checkAndNotifySceneReady();
+        });
+
+      createTerrainMapOverlay({
+        scene: this.scene,
+        style: '/data/map_style.json',
+        bounds: detailBounds,
+        worldCenterXZ: { x: centerX, z: centerZ },
+        worldSizeMeters: detailWorldSize,
+        y: -0.094,
+        maxTextureSizePx: 4096,
+        tileSizePx: 256,
+        maxTilesPerAxis: 8,
+        anisotropyLevel: 16,
+        zOffset: -3,
+        debugLabel: 'xr-tiles-floor-overlay-detail',
+      })
+        .then((overlay) => {
+          if (!overlay) {
+            this.pendingTileLoad -= 1;
+            this.checkAndNotifySceneReady();
+            return;
+          }
+          if (overlayRequestId !== this.terrainMapOverlayRequestId) {
+            try {
+              overlay.dispose();
+            } catch (_) {}
+            this.pendingTileLoad -= 1;
+            this.checkAndNotifySceneReady();
+            return;
+          }
+
+          overlay.parent = this.contentRoot;
+          this.terrainMapOverlayDetail = overlay;
+          this.terrainMapOverlayDetailCenter = new Vector3(centerX, -0.094, centerZ);
+          this.terrainMapOverlayDetailSize = {
+            width: detailWorldSize.width,
+            height: detailWorldSize.height,
+          };
+          this.obstacleMeshes.push(overlay);
+          this.attachTerrainMapOverlayDetailObserver();
+          this.updateTerrainMapOverlayDetailVisibility();
 
           this.pendingTileLoad -= 1;
           this.checkAndNotifySceneReady();
@@ -2146,6 +2369,7 @@ export default class XRManager {
 
     this.arPanLimitX = limitX;
     this.arPanLimitZ = limitZ;
+    this.clampARContentOffset();
   }
 
   private moveContentByScreenDelta(dx: number, dy: number): void {
@@ -2155,7 +2379,7 @@ export default class XRManager {
     const cam = xrCamera ?? this.scene.activeCamera;
     if (!cam) return;
 
-    const panSpeed = 0.15;
+    const panSpeed = this.getARPanSpeed();
 
     const right = cam.getDirection(Vector3.Right());
     const forward = cam.getDirection(Vector3.Forward());
@@ -2259,17 +2483,21 @@ export default class XRManager {
 
     const zoomSensitivity = 0.003;
     const factor = 1 + pinchDeltaPx * zoomSensitivity;
+    const prevScale = this.getARCurrentScale();
 
-    if (this.arCurrentScale === null) {
-      this.arCurrentScale = this.arInitialScale;
-    }
-
-    let next = this.arCurrentScale * factor;
+    let next = prevScale * factor;
     next = Math.max(this.arMinScale, Math.min(this.arMaxScale, next));
 
     this.arCurrentScale = next;
 
     try {
+      const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
+      const scaleRatio =
+        Number.isFinite(prevScale) && prevScale > 0 ? next / prevScale : 1;
+      if (Number.isFinite(scaleRatio) && scaleRatio > 0) {
+        this.arContentOffset.scaleInPlace(scaleRatio);
+        this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+      }
       this.contentRoot.scaling.setAll(this.arCurrentScale);
       this.updateARPanningBounds();
     } catch (_) {}
@@ -2357,6 +2585,8 @@ export default class XRManager {
     const sliderWidth = 64;
     const indicatorWidth = 48;
     const indicatorHeight = 44;
+    const dotSize = 4;
+    const dotInset = 6;
     const trackWidth = 18;
     const baseUrl = import.meta.env.BASE_URL ?? '/';
     const uiBase = `${baseUrl}xr/UI/`;
@@ -2415,6 +2645,30 @@ export default class XRManager {
     fill.style.pointerEvents = 'none';
     fillContainer.appendChild(fill);
 
+    const yellowDot = document.createElement('div');
+    yellowDot.style.position = 'absolute';
+    yellowDot.style.left = '50%';
+    yellowDot.style.top = `${dotInset}px`;
+    yellowDot.style.width = `${dotSize}px`;
+    yellowDot.style.height = `${dotSize}px`;
+    yellowDot.style.transform = 'translateX(-50%)';
+    yellowDot.style.borderRadius = '50%';
+    yellowDot.style.background = '#004494';
+    yellowDot.style.pointerEvents = 'none';
+    yellowDot.style.opacity = '1';
+
+    const blueDot = document.createElement('div');
+    blueDot.style.position = 'absolute';
+    blueDot.style.left = '50%';
+    blueDot.style.bottom = `${dotInset}px`;
+    blueDot.style.width = `${dotSize}px`;
+    blueDot.style.height = `${dotSize}px`;
+    blueDot.style.transform = 'translateX(-50%)';
+    blueDot.style.borderRadius = '50%';
+    blueDot.style.background = '#FBE186';
+    blueDot.style.pointerEvents = 'none';
+    blueDot.style.opacity = '1';
+
     const handle = document.createElement('img');
     handle.src = `${uiBase}handle.svg`;
     handle.alt = '';
@@ -2461,6 +2715,8 @@ export default class XRManager {
 
     slider.appendChild(trackTopContainer);
     slider.appendChild(fillContainer);
+    slider.appendChild(yellowDot);
+    slider.appendChild(blueDot);
     slider.appendChild(handle);
     slider.appendChild(indicator);
 
@@ -2608,7 +2864,7 @@ export default class XRManager {
       }, 1200);
     };
 
-    const splitGap = 8;
+    const splitGap = 12;
     const updateSliderVisuals = (t: number): void => {
       const clamped = Math.max(0, Math.min(1, t));
       const heightPx = slider.getBoundingClientRect().height;
@@ -2617,6 +2873,8 @@ export default class XRManager {
       const bottomHeight = Math.max(0, heightPx - handleY - splitGap / 2);
       trackTopContainer.style.height = `${topHeight}px`;
       fillContainer.style.height = `${bottomHeight}px`;
+      yellowDot.style.opacity = topHeight > dotInset + dotSize ? '1' : '0';
+      blueDot.style.opacity = bottomHeight > dotInset + dotSize ? '1' : '0';
       handle.style.top = `${handleY - handle.offsetHeight / 2}px`;
       indicator.style.top = `${handleY - indicatorHeight / 2}px`;
       indicatorText.textContent = String(Math.round(clamped * 100));
@@ -2804,7 +3062,7 @@ export default class XRManager {
 
       if (delta.length() < this.arPhysicalMovementMinMeters) return;
 
-      const multiplier = Math.max(1, this.arPhysicalMovementMultiplier);
+      const multiplier = this.getARPhysicalMovementMultiplier();
       if (multiplier === 1) return;
 
       const move = delta.scale(1 - multiplier);

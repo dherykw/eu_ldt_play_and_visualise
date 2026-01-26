@@ -277,21 +277,24 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveDataSource = useCallback(
-    async (record: DSModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IDatasource | null;
-      }>(`dataSources/${record.id}/check-dependencies`, 'GET');
+    (record: DSModel): void => {
+      const checkDependencies = async (): Promise<void> => {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IDatasource | null;
+        }>(`dataSources/${record.id}/check-dependencies`, 'GET');
 
-      const action: DSAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
+        const action: DSAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
       };
-      dispatch(action);
+      checkDependencies();
     },
     [apiService, dispatch],
   );

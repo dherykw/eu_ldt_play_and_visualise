@@ -46,7 +46,6 @@ export default class VoiceRecognitionManager {
     };
 
     this.recognition.onresult = (event: any) => {
-      let interimTranscript = '';
       let finalTranscript = '';
       let confidence = 0;
 
@@ -56,8 +55,6 @@ export default class VoiceRecognitionManager {
 
         if (event.results[i].isFinal) {
           finalTranscript += transcript + ' ';
-        } else {
-          interimTranscript += transcript;
         }
       }
 
@@ -68,6 +65,7 @@ export default class VoiceRecognitionManager {
     };
 
     this.recognition.onerror = (event: any) => {
+      // eslint-disable-next-line no-console
       console.error('Voice recognition error:', event.error);
     };
 

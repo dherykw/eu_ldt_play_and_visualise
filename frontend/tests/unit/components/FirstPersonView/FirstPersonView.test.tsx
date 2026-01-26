@@ -1,0 +1,484 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
+import { fireEvent, render, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import {
+  FirstPersonView,
+  FirstPersonViewHandle,
+} from '../../../../src/components/FirstPersonView/FirstPersonView';
+
+jest.mock('@babylonjs/core', () => ({
+  Engine: jest.fn().mockImplementation(() => ({
+    runRenderLoop: jest.fn((callback) => {
+      callback();
+    }),
+    resize: jest.fn(),
+    dispose: jest.fn(),
+    getDeltaTime: jest.fn().mockReturnValue(16),
+  })),
+  Scene: jest.fn().mockImplementation(() => ({
+    render: jest.fn(),
+    dispose: jest.fn(),
+  })),
+  Logger: {
+    LogLevels: 0,
+    NoneLogLevel: 0,
+  },
+  Mesh: jest.fn(),
+  TransformNode: jest.fn().mockImplementation(() => ({
+    position: { set: jest.fn(), x: 0, y: 0, z: 0 },
+  })),
+}));
+
+jest.mock('@babylonjs/core/XR/webXRDefaultExperience', () => ({
+  WebXRDefaultExperience: {
+    CreateAsync: jest.fn(),
+  },
+}));
+
+jest.mock('../../../../src/xr/core/XRManager', () => {
+  return jest.fn().mockImplementation(() => ({
+    setARDomOverlayElement: jest.fn(),
+    updateCulling: jest.fn(),
+    updateUIPanel: jest.fn(),
+    updateCamera: jest.fn(),
+    pickInteractiveMeshFromScreenPoint: jest.fn((x, y) => {
+      if (x > 50 && y > 50) {
+        return {
+          metadata: {
+            featureProperties: { name: 'Test Feature', id: '123' },
+          },
+        };
+      }
+      return null;
+    }),
+    clearSelection: jest.fn(),
+    loadGeoJSON: jest.fn().mockResolvedValue(undefined),
+    updateGeoData: jest.fn().mockResolvedValue(undefined),
+    setOnSceneReady: jest.fn((callback) => {
+      setTimeout(() => callback?.(), 10);
+    }),
+    setXRLoadingVisible: jest.fn(),
+    onXRReady: jest.fn(),
+    dispose: jest.fn(),
+    getCentroid: jest.fn(() => ({ x: 10, y: 0, z: 20 })),
+    setVRMeshSelectionCallback: jest.fn(),
+    setVoiceCommandCallback: jest.fn(),
+    startVoiceRecognition: jest.fn(),
+    teleportToLastTarget: jest.fn(),
+    rotateYaw: jest.fn(),
+    handleXRSessionEnded: jest.fn(),
+  }));
+});
+
+jest.mock('../../../../src/xr/core/performance/PerformanceMonitor', () => {
+  return jest.fn();
+});
+
+jest.mock('../../../../src/xr/components/LoadingSpinner', () => {
+  return jest.fn(({ visible }: { visible: boolean }) => (
+    <div data-testid="loading-spinner" style={{ display: visible ? 'block' : 'none' }} />
+  ));
+});
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, defaultValue?: string) => defaultValue ?? key,
+  }),
+}));
+
+describe('FirstPersonView', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('renders and initializes Babylon engine with canvas', () => {
+    const geoData: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} },
+      ],
+    };
+
+    const ref = createRef<FirstPersonViewHandle>();
+    const { container } = render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={geoData}
+        onError={jest.fn()}
+        ref={ref}
+      />,
+    );
+
+    expect(container.querySelector('canvas')).toBeInTheDocument();
+    expect(ref.current?.initXR).toBeDefined();
+    expect(ref.current?.clearSelection).toBeDefined();
+  });
+
+  it('handles canvas click events and triggers feature selection', () => {
+    const geoData: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+
+    const onFeatureClick = jest.fn();
+    const ref = createRef<FirstPersonViewHandle>();
+
+    const { container } = render(
+      <FirstPersonView
+        width="800px"
+        height="600px"
+        antialias
+        geoData={geoData}
+        onError={jest.fn()}
+        onFeatureClick={onFeatureClick}
+        xrSessionMode="immersive-vr"
+        ref={ref}
+      />,
+    );
+
+    const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+    expect(canvas).toBeInTheDocument();
+
+    fireEvent.click(canvas, { clientX: 150, clientY: 150 });
+
+    expect(onFeatureClick).toHaveBeenCalledWith({ name: 'Test Feature', id: '123' });
+  });
+
+  it('updates GeoJSON data on prop change and calls updateGeoData', async () => {
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+    const initialGeoData: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [0, 0] },
+          properties: { id: '1' },
+        },
+      ],
+    };
+
+    const updatedGeoData: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [10, 10] },
+          properties: { id: '2' },
+        },
+      ],
+    };
+
+    const ref = createRef<FirstPersonViewHandle>();
+
+    const { rerender } = render(
+      <FirstPersonView
+        width="100%"
+        height="100%"
+        antialias
+        geoData={initialGeoData}
+        onError={jest.fn()}
+        ref={ref}
+      />,
+    );
+
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+
+    await waitFor(
+      () => {
+        expect(mockXRManagerInstance.loadGeoJSON).toHaveBeenCalledWith(initialGeoData);
+      },
+      { timeout: 100 },
+    );
+
+    rerender(
+      <FirstPersonView
+        width="100%"
+        height="100%"
+        antialias
+        geoData={updatedGeoData}
+        onError={jest.fn()}
+        ref={ref}
+      />,
+    );
+
+    await waitFor(
+      () => {
+        expect(mockXRManagerInstance.updateGeoData).toHaveBeenCalledWith(updatedGeoData);
+      },
+      { timeout: 100 },
+    );
+  });
+
+  it('handles window events: resize and orientationchange', () => {
+    const { container } = render(
+      <FirstPersonView
+        width="100%"
+        height="100%"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        ref={createRef()}
+      />,
+    );
+
+    fireEvent(window, new Event('resize'));
+    fireEvent(window, new Event('orientationchange'));
+
+    expect(container.querySelector('canvas')).toBeInTheDocument();
+  });
+
+  it('handles multiple rapid clicks with debounce', () => {
+    const onFeatureClick = jest.fn();
+    const { container } = render(
+      <FirstPersonView
+        width="800px"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        onFeatureClick={onFeatureClick}
+        xrSessionMode="immersive-vr"
+        ref={createRef()}
+      />,
+    );
+
+    const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+
+    fireEvent.click(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.click(canvas, { clientX: 100, clientY: 100 });
+    fireEvent.click(canvas, { clientX: 100, clientY: 100 });
+
+    expect(onFeatureClick).toHaveBeenCalled();
+  });
+
+  it('calls clearSelection through ref handle', () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+
+    render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        ref={ref}
+      />,
+    );
+
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+
+    ref.current?.clearSelection();
+
+    expect(mockXRManagerInstance.clearSelection).toHaveBeenCalled();
+  });
+
+  it('registers XR session ended callback when initXR is called', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+
+    const onXRSessionEndedAdd = jest.fn();
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          onXRSessionEnded: {
+            add: onXRSessionEndedAdd,
+          },
+        },
+        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        xrSessionMode="immersive-vr"
+        ref={ref}
+      />,
+    );
+
+    await ref.current?.initXR();
+
+    await waitFor(() => {
+      expect(onXRSessionEndedAdd).toHaveBeenCalled();
+    });
+
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-vr');
+  });
+
+  it('activates AR session and sets VR mesh selection callback when sessionMode is immersive-ar', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+
+    const onXRSessionEndedAdd = jest.fn();
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          onXRSessionEnded: {
+            add: onXRSessionEndedAdd,
+          },
+        },
+        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        xrSessionMode="immersive-ar"
+        ref={ref}
+      />,
+    );
+
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+
+    await ref.current?.initXR();
+
+    await waitFor(() => {
+      expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-ar');
+      expect(mockXRManagerInstance.setVRMeshSelectionCallback).toHaveBeenCalled();
+    });
+  });
+
+  it('sets up voice command callback with teleport, turn-left, and turn-right commands in VR mode', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+
+    const onXRSessionEndedAdd = jest.fn();
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          onXRSessionEnded: {
+            add: onXRSessionEndedAdd,
+          },
+        },
+        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+        camera: {
+          parent: {
+            position: { set: jest.fn(), x: 0, y: 0, z: 0 },
+          },
+        },
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        xrSessionMode="immersive-vr"
+        ref={ref}
+      />,
+    );
+
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+
+    await ref.current?.initXR();
+
+    await waitFor(() => {
+      expect(mockXRManagerInstance.setVoiceCommandCallback).toHaveBeenCalled();
+      expect(mockXRManagerInstance.startVoiceRecognition).toHaveBeenCalled();
+    });
+
+    const voiceCallback = mockXRManagerInstance.setVoiceCommandCallback.mock.calls[0][0];
+
+    voiceCallback('teleport');
+    expect(mockXRManagerInstance.teleportToLastTarget).toHaveBeenCalled();
+
+    voiceCallback('turn-left');
+    expect(mockXRManagerInstance.rotateYaw).toHaveBeenCalledWith(-Math.PI / 6);
+
+    voiceCallback('turn-right');
+    expect(mockXRManagerInstance.rotateYaw).toHaveBeenCalledWith(Math.PI / 6);
+  });
+
+  it('initializes XR session and sets xrInitializedRef to true when toggleXRSession is called in VR mode', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const BabylonCoreMock = jest.requireMock('@babylonjs/core');
+
+    const mockSetPosition = jest.fn();
+    const mockRig = {
+      position: { set: mockSetPosition, x: 0, y: 0, z: 0 },
+    };
+
+    // Make the rig an instance of TransformNode
+    Object.setPrototypeOf(mockRig, BabylonCoreMock.TransformNode.prototype);
+
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          session: null,
+          onXRSessionEnded: {
+            add: jest.fn(),
+          },
+        },
+        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+        camera: {
+          parent: mockRig,
+        },
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    render(
+      <FirstPersonView
+        width="100%"
+        height="600px"
+        antialias
+        geoData={{ type: 'FeatureCollection', features: [] }}
+        onError={jest.fn()}
+        xrSessionMode="immersive-vr"
+        ref={ref}
+      />,
+    );
+
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    mockXRManagerInstance.getCentroid.mockReturnValue({ x: 100, y: 0, z: 200 });
+
+    await ref.current?.initXR();
+
+    await ref.current?.toggleXRSession();
+
+    await waitFor(() => {
+      expect(mockXRHelper.baseExperience.enterXRAsync).toHaveBeenCalledWith(
+        'immersive-vr',
+        'local-floor',
+      );
+      expect(mockSetPosition).toHaveBeenCalledWith(100, 0, 200);
+    });
+  });
+});

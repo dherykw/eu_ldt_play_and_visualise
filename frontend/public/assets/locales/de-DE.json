@@ -228,7 +228,7 @@
         "name": "Name",
         "description": "Beschreibung",
         "data": "Kartenbild",
-        "scope": "Gültigkeitstyp",
+        "scope": "Geltungsbereich",
         "style": "Stil",
         "layers": "Ebenen",
         "plots": "Parzelle",
@@ -621,8 +621,7 @@
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "common": {
-    "search": "Suche",
-    "cancel": "Abbrechen",
+    "search": "Suche",    "select": "Auswählen",    "cancel": "Abbrechen",
     "save": "Speichern",
     "close": "Schlieben",
     "saving": "Speichern...",

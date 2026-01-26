@@ -228,7 +228,7 @@
         "name": "Nombre",
         "description": "Descripción",
         "data": "Imagen del mapa",
-        "scope": "Tipo de Alcance",
+        "scope": "Ámbito",
         "style": "Estilo",
         "layers": "Capas",
         "plots": "Parcela",
@@ -623,6 +623,7 @@
   },
   "common": {
     "search": "Buscar",
+    "select": "Seleccionar",
     "cancel": "Cancelar",
     "save": "Guardar",
     "close": "Cerrar",

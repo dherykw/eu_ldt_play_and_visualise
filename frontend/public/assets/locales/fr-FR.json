@@ -228,7 +228,7 @@
         "name": "Nom",
         "description": "Description",
         "data": "Image de la carte",
-        "scope": "Type de Portée",
+        "scope": "Portée",
         "style": "Style",
         "layers": "Couches",
         "plots": "Parcelle",
@@ -622,6 +622,7 @@
   },
   "common": {
     "search": "Recherche",
+    "select": "Sélectionner",
     "cancel": "Annuler",
     "save": "Sauvegarder",
     "close": "Fermer",

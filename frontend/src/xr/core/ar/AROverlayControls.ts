@@ -7,6 +7,7 @@ type AROverlayControlsOptions = {
   onSliderChange?: (value: number) => void;
   onPanVectorChange?: (vector: PanVector | null) => void;
   onInteractionsBlockedChange?: (blocked: boolean) => void;
+  onReset?: () => void;
 };
 
 export default class AROverlayControls {
@@ -14,6 +15,7 @@ export default class AROverlayControls {
   private readonly onSliderChange?: (value: number) => void;
   private readonly onPanVectorChange?: (vector: PanVector | null) => void;
   private readonly onInteractionsBlockedChange?: (blocked: boolean) => void;
+  private readonly onReset?: () => void;
   private readonly panMaxRadius: number;
 
   private overlayEl: HTMLDivElement | null = null;
@@ -36,6 +38,7 @@ export default class AROverlayControls {
   private orientationHandler: (() => void) | null = null;
   private visualViewport: VisualViewport | null = null;
   private screenOrientation: ScreenOrientation | null = null;
+  private panLimitActive = false;
 
   private readonly dotSize = 4;
   private readonly dotInset = 6;
@@ -47,6 +50,7 @@ export default class AROverlayControls {
     this.onSliderChange = options.onSliderChange;
     this.onPanVectorChange = options.onPanVectorChange;
     this.onInteractionsBlockedChange = options.onInteractionsBlockedChange;
+    this.onReset = options.onReset;
     this.panMaxRadius = options.panMaxRadius ?? 30;
     this.sliderValue = options.sliderValue;
   }
@@ -57,9 +61,11 @@ export default class AROverlayControls {
 
     const overlay = this.createOverlayContainer();
     const { pad, canvas } = this.createPad();
+    const resetButton = this.createResetButton();
     const sliderParts = this.createSlider();
 
     overlay.appendChild(pad);
+    overlay.appendChild(resetButton);
     overlay.appendChild(sliderParts.slider);
     this.container.appendChild(overlay);
 
@@ -78,6 +84,7 @@ export default class AROverlayControls {
     this.drawPad();
     this.ensureOrientationHint();
     this.attachPadHandlers(canvas);
+    this.attachResetHandlers(resetButton);
     this.attachSliderHandlers(sliderParts.slider);
 
     this.updateSliderVisuals(this.sliderValue);
@@ -99,7 +106,7 @@ export default class AROverlayControls {
     overlay.style.justifyContent = 'space-between';
     overlay.style.gap = '16px';
     overlay.style.zIndex = '2147483645';
-    overlay.style.pointerEvents = 'none';
+    overlay.style.pointerEvents = 'auto';
     overlay.style.userSelect = 'none';
     overlay.style.touchAction = 'none';
     return overlay;
@@ -128,6 +135,40 @@ export default class AROverlayControls {
     pad.appendChild(canvas);
 
     return { pad, canvas };
+  }
+
+  private createResetButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Center model');
+    button.title = 'Center';
+    button.innerHTML = `
+      <span>Center</span>
+    `;
+    button.style.width = '110px';
+    button.style.height = '58px';
+    button.style.borderRadius = '18px';
+    button.style.border = '1px solid rgba(251, 225, 134, 0.3)';
+    button.style.background =
+      'radial-gradient(circle at 30% 30%, rgba(25, 36, 55, 0.9), rgba(15, 23, 42, 0.78))';
+    button.style.boxShadow = '0 10px 22px rgba(0,0,0,0.35)';
+    button.style.position = 'fixed';
+    button.style.top = '16px';
+    button.style.right = '16px';
+    button.style.zIndex = '2147483646';
+    button.style.pointerEvents = 'auto';
+    button.style.userSelect = 'none';
+    button.style.touchAction = 'none';
+    button.style.cursor = 'pointer';
+    button.style.display = 'grid';
+    button.style.placeItems = 'center';
+    button.style.color = '#ECF2F3';
+    button.style.fontFamily = 'Inter, system-ui, -apple-system, Segoe UI, sans-serif';
+    button.style.fontWeight = '700';
+    button.style.fontSize = '14px';
+    button.style.letterSpacing = '0.04em';
+    button.style.outline = '1px solid rgba(0, 68, 148, 0.2)';
+    return button;
   }
 
   private createSlider(): {
@@ -354,6 +395,13 @@ export default class AROverlayControls {
     }
   }
 
+  public setPanLimitActive(active: boolean): void {
+    const next = Boolean(active);
+    if (next === this.panLimitActive) return;
+    this.panLimitActive = next;
+    this.drawPad();
+  }
+
   private attachPadHandlers(canvas: HTMLCanvasElement): void {
     canvas.addEventListener(
       'pointerdown',
@@ -411,6 +459,35 @@ export default class AROverlayControls {
 
     canvas.addEventListener('pointerup', endPan, { passive: false });
     canvas.addEventListener('pointercancel', endPan, { passive: false });
+  }
+
+  private attachResetHandlers(button: HTMLButtonElement): void {
+    button.addEventListener(
+      'pointerdown',
+      (e) => {
+        try {
+          e.stopPropagation();
+        } catch {
+          // ignore
+        }
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+
+    button.addEventListener(
+      'click',
+      (e) => {
+        this.onReset?.();
+        try {
+          e.stopPropagation();
+        } catch {
+          // ignore
+        }
+        e.preventDefault();
+      },
+      { passive: false },
+    );
   }
 
   private attachSliderHandlers(slider: HTMLDivElement): void {
@@ -547,7 +624,7 @@ export default class AROverlayControls {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#FBE186';
+    ctx.strokeStyle = this.panLimitActive ? '#FBBF24' : '#FBE186';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(w / 2, 10);
@@ -556,7 +633,9 @@ export default class AROverlayControls {
     ctx.lineTo(w - 10, h / 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(251, 225, 134, 0.35)';
+    ctx.strokeStyle = this.panLimitActive
+      ? 'rgba(251, 191, 36, 0.65)'
+      : 'rgba(251, 225, 134, 0.35)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(w / 2, h / 2, this.panMaxRadius + 8, 0, Math.PI * 2);
@@ -575,7 +654,7 @@ export default class AROverlayControls {
     ctx.beginPath();
     ctx.arc(knobX, knobY, 8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#FBE186';
+    ctx.strokeStyle = this.panLimitActive ? '#FBBF24' : '#FBE186';
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }

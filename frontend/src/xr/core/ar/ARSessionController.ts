@@ -85,7 +85,7 @@ export default class ARSessionController {
 
     try {
       this.contentRoot.setEnabled(true);
-      this.arCurrentScale ??= this.arInitialScale;
+      this.arCurrentScale = this.arCurrentScale ?? this.arInitialScale;
       this.contentRoot.scaling.setAll(this.arCurrentScale);
     } catch {
       // ignore
@@ -154,20 +154,29 @@ export default class ARSessionController {
     return Math.min(200, Math.max(1, multiplier));
   }
 
-  private clampARContentOffset(): void {
-    if (!this.contentRoot) return;
-    if (!this.arContentOffset) return;
+  private getARPhysicalMovementMinMeters(): number {
+    const base = Math.max(0.002, this.arPhysicalMovementMinMeters);
+    const ratio = this.getARScaleRatio();
+    return Math.max(0.002, base * ratio);
+  }
+
+  private clampARContentOffset(): { clampedX: boolean; clampedZ: boolean } | null {
+    if (!this.contentRoot) return null;
+    if (!this.arContentOffset) return null;
 
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.clone();
+    const clampedX = nextOffset.x < -this.arPanLimitX || nextOffset.x > this.arPanLimitX;
+    const clampedZ = nextOffset.z < -this.arPanLimitZ || nextOffset.z > this.arPanLimitZ;
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
     this.arContentOffset.copyFrom(nextOffset);
     this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+    return { clampedX, clampedZ };
   }
 
-  private placeContentInFrontOfCamera(distance: number = 1.8): void {
+  private placeContentInFrontOfCamera(distance?: number): void {
     const xrHelper = this.getXRHelper();
     const xrCamera = xrHelper?.baseExperience?.camera;
     const cam = xrCamera ?? this.scene.activeCamera;
@@ -175,9 +184,25 @@ export default class ARSessionController {
       return;
     }
 
+    let resolvedDistance = distance;
+    if (!Number.isFinite(resolvedDistance)) {
+      try {
+        const { min, max } = this.contentRoot.getHierarchyBoundingVectors(true);
+        const sizeX = Math.max(0, max.x - min.x);
+        const sizeZ = Math.max(0, max.z - min.z);
+        const diag = Math.sqrt(sizeX * sizeX + sizeZ * sizeZ);
+        resolvedDistance = Math.max(1.4, diag * 0.35);
+      } catch {
+        resolvedDistance = 1.8;
+      }
+    }
+
+    resolvedDistance =
+      typeof resolvedDistance === 'number' && !isNaN(resolvedDistance) ? resolvedDistance : 1.8;
+
     const target = xrCamera?.getFrontPosition
-      ? xrCamera.getFrontPosition(distance)
-      : cam.position.add(cam.getDirection(Vector3.Forward()).normalize().scale(distance));
+      ? xrCamera.getFrontPosition(resolvedDistance)
+      : cam.position.add(cam.getDirection(Vector3.Forward()).normalize().scale(resolvedDistance));
 
     target.y = cam.position.y + this.arPlacementYOffset;
 
@@ -203,6 +228,20 @@ export default class ARSessionController {
     }
   }
 
+  private resetARPlacement(): void {
+    if (!this.contentRoot) return;
+
+    this.arCurrentScale = this.arInitialScale;
+    this.arContentOffset = Vector3.Zero();
+    this.arSliderValue = 0.5;
+    this.arSliderBaseY = null;
+    this.arPanVector = null;
+
+    this.placeContentInFrontOfCamera();
+    this.applyARZoomFromSlider(this.arSliderValue);
+    this.arOverlayControls?.setSliderValue(this.arSliderValue);
+  }
+
   private updateARPanningBounds(): void {
     if (!this.contentRoot) return;
 
@@ -210,12 +249,13 @@ export default class ARSessionController {
     const sizeX = Math.max(1e-3, max.x - min.x);
     const sizeZ = Math.max(1e-3, max.z - min.z);
 
-    const limitX = Math.max(1, Math.min(200, sizeX * 0.25));
-    const limitZ = Math.max(1, Math.min(200, sizeZ * 0.25));
+    const limitX = Math.max(1, sizeX * 0.35);
+    const limitZ = Math.max(1, sizeZ * 0.35);
 
     this.arPanLimitX = limitX;
     this.arPanLimitZ = limitZ;
-    this.clampARContentOffset();
+    const clamped = this.clampARContentOffset();
+    this.arOverlayControls?.setPanLimitActive(Boolean(clamped?.clampedX ?? clamped?.clampedZ));
   }
 
   private moveContentByScreenDelta(dx: number, dy: number): void {
@@ -241,11 +281,14 @@ export default class ARSessionController {
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.add(panDelta);
 
+    const clampedX = nextOffset.x < -this.arPanLimitX || nextOffset.x > this.arPanLimitX;
+    const clampedZ = nextOffset.z < -this.arPanLimitZ || nextOffset.z > this.arPanLimitZ;
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
     this.arContentOffset = nextOffset;
     this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+    this.arOverlayControls?.setPanLimitActive(Boolean(clampedX || clampedZ));
   }
 
   private enableARDomOverlay(): void {
@@ -387,6 +430,9 @@ export default class ARSessionController {
         this.arSliderValue = value;
         this.applyARZoomFromSlider(value);
       },
+      onReset: () => {
+        this.resetARPlacement();
+      },
       onPanVectorChange: (vector) => {
         this.arPanVector = vector;
         if (vector) {
@@ -426,8 +472,9 @@ export default class ARSessionController {
     const clamped = Math.max(0, Math.min(1, t));
     this.arSliderBaseY ??= this.contentRoot.position.y;
 
-    const offset =
-      this.arSliderYOffsetMin + clamped * (this.arSliderYOffsetMax - this.arSliderYOffsetMin);
+    const baseRange = this.arSliderYOffsetMax - this.arSliderYOffsetMin;
+    const range = baseRange * this.getARScaleRatio();
+    const offset = -range + clamped * range;
     this.contentRoot.position.y = this.arSliderBaseY + offset;
   }
 
@@ -440,7 +487,7 @@ export default class ARSessionController {
       getXRMode: this.getXRMode,
       isPlacementDone: () => this.arPlacementDone,
       getMultiplier: () => this.getARPhysicalMovementMultiplier(),
-      minMeters: this.arPhysicalMovementMinMeters,
+      getMinMeters: () => this.getARPhysicalMovementMinMeters(),
     });
 
     this.arPhysicalMovementAmplifier.enable();

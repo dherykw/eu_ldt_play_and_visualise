@@ -30,6 +30,9 @@ export interface MapTilesOverlayOptions {
   zOffset?: number;
   anisotropyLevel?: number;
   alpha?: number;
+  rasterScale?: number;
+  skipMaxTilesLimit?: boolean;
+  fixedZoom?: number;
   debugLabel?: string;
 }
 
@@ -70,7 +73,7 @@ function lonLatToTileXYZ(lon: number, lat: number, zoom: number): TileXYZ {
   return { x, y, z: zoom };
 }
 
-function getTileRangeForBounds(
+export function getTileRangeForBounds(
   bounds: LonLatBounds,
   zoom: number,
 ): {
@@ -90,7 +93,7 @@ function getTileRangeForBounds(
   return { xMin, xMax, yMin, yMax };
 }
 
-function chooseZoomForBounds(
+export function chooseZoomForBounds(
   bounds: LonLatBounds,
   maxTextureSizePx: number,
   tileSizePx: number,
@@ -131,20 +134,35 @@ async function buildRasterTilesCanvas(opts: {
   maxTilesPerAxis: number;
   tileSizePx: number;
   urlTemplate: string;
+  skipMaxTilesLimit?: boolean;
+  fixedZoom?: number;
   debugLabel: string;
 }): Promise<HTMLCanvasElement> {
-  const { bounds, maxTextureSizePx, maxTilesPerAxis, tileSizePx, urlTemplate } = opts;
+  const {
+    bounds,
+    maxTextureSizePx,
+    maxTilesPerAxis,
+    tileSizePx,
+    urlTemplate,
+    skipMaxTilesLimit,
+    fixedZoom,
+  } = opts;
 
-  let zoom = chooseZoomForBounds(bounds, maxTextureSizePx, tileSizePx);
+  const zoomLocked = Number.isFinite(fixedZoom);
+  let zoom = zoomLocked
+    ? clamp(Math.round(fixedZoom as number), 0, 20)
+    : chooseZoomForBounds(bounds, maxTextureSizePx, tileSizePx);
   let range = getTileRangeForBounds(bounds, zoom);
   let tilesX = range.xMax - range.xMin + 1;
   let tilesY = range.yMax - range.yMin + 1;
 
-  while ((tilesX > maxTilesPerAxis || tilesY > maxTilesPerAxis) && zoom > 0) {
-    zoom -= 1;
-    range = getTileRangeForBounds(bounds, zoom);
-    tilesX = range.xMax - range.xMin + 1;
-    tilesY = range.yMax - range.yMin + 1;
+  if (!skipMaxTilesLimit && !zoomLocked) {
+    while ((tilesX > maxTilesPerAxis || tilesY > maxTilesPerAxis) && zoom > 0) {
+      zoom -= 1;
+      range = getTileRangeForBounds(bounds, zoom);
+      tilesX = range.xMax - range.xMin + 1;
+      tilesY = range.yMax - range.yMin + 1;
+    }
   }
 
   const canvas = document.createElement('canvas');
@@ -221,7 +239,11 @@ async function buildRasterTilesCanvas(opts: {
   return outCanvas;
 }
 
-function splitBoundsMercator(bounds: LonLatBounds, tilesX: number, tilesY: number): LonLatBounds[] {
+export function splitBoundsMercator(
+  bounds: LonLatBounds,
+  tilesX: number,
+  tilesY: number,
+): LonLatBounds[] {
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
   const minY = latToMercatorY01(bounds.maxLat);
@@ -471,6 +493,9 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
     zOffset,
     anisotropyLevel,
     alpha,
+    rasterScale,
+    skipMaxTilesLimit,
+    fixedZoom,
     debugLabel,
   } = opts;
 
@@ -486,13 +511,15 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
 
   let canvas: HTMLCanvasElement | null = null;
   try {
-    const rasterScale =
-      typeof window !== 'undefined'
-        ? Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))
-        : 1;
-    const rasterTileSize = 256 * rasterScale;
+    const resolvedRasterScale =
+      typeof rasterScale === 'number'
+        ? Math.max(1, Math.round(rasterScale))
+        : typeof window !== 'undefined'
+          ? Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))
+          : 1;
+    const rasterTileSize = 256 * resolvedRasterScale;
     const rasterUrl =
-      rasterScale > 1
+      resolvedRasterScale > 1
         ? 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
         : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
 
@@ -502,6 +529,8 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
       maxTilesPerAxis,
       tileSizePx: rasterTileSize,
       urlTemplate: rasterUrl,
+      skipMaxTilesLimit,
+      fixedZoom,
       debugLabel: label,
     });
   } catch {

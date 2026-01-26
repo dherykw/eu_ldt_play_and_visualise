@@ -1,4 +1,11 @@
-import { Color3, HemisphericLight, Mesh, StandardMaterial, Vector3, VertexData } from '@babylonjs/core';
+import {
+  Color3,
+  HemisphericLight,
+  Mesh,
+  StandardMaterial,
+  Vector3,
+  VertexData,
+} from '@babylonjs/core';
 import type { Scene, TransformNode } from '@babylonjs/core';
 import { convertLonLatToWorld as convertLonLatToWorldBasic } from '../geo/GeoMath';
 import { createTerrainMapOverlay } from './GroundWithMapTiles';
@@ -10,6 +17,8 @@ import type { LonLatBounds } from '../geo/GeoTypes';
 type XRMode = 'vr' | 'ar' | 'none';
 
 export default class TerrainSystem {
+  // Temporary: bypass tile limits in AR to debug mismatched tiles.
+  private static readonly AR_SKIP_TILE_FILTERS = true;
   private readonly scene: Scene;
   private readonly contentRoot: TransformNode;
   private readonly obstacleMeshes: Mesh[];
@@ -247,7 +256,7 @@ export default class TerrainSystem {
 
       terrainMat.diffuseColor = Color3.White();
       terrainMat.specularColor = new Color3(0, 0, 0);
-      (terrainMat as any).useVertexColors = true;
+      (terrainMat as StandardMaterial & { useVertexColors?: boolean }).useVertexColors = true;
       terrainMat.alpha = 1.0;
       terrainMat.backFaceCulling = false;
       terrainMesh.material = terrainMat;
@@ -333,10 +342,14 @@ export default class TerrainSystem {
     worldCenterXZ: { x: number; z: number };
     worldSizeMeters: { width: number; height: number };
   }): void {
+    const skipTileFilters = this.getXRMode() === 'ar' && TerrainSystem.AR_SKIP_TILE_FILTERS;
+
     this.createMapOverlays({
       ...options,
       debugLabelBase: 'xr-tiles-floor-overlay',
       debugLabelDetail: 'xr-tiles-floor-overlay-detail',
+      rasterScale: skipTileFilters ? 1 : undefined,
+      skipMaxTilesLimit: skipTileFilters,
     });
   }
 
@@ -346,6 +359,8 @@ export default class TerrainSystem {
     worldSizeMeters: { width: number; height: number };
     debugLabelBase?: string;
     debugLabelDetail?: string;
+    rasterScale?: number;
+    skipMaxTilesLimit?: boolean;
   }): void {
     const { bounds, worldCenterXZ, worldSizeMeters } = options;
     const debugLabelDetail = options.debugLabelDetail ?? 'xr-terrain-map-overlay-detail';
@@ -373,6 +388,8 @@ export default class TerrainSystem {
         anisotropyLevel: 16,
         zOffset: -3,
         debugLabel: debugLabelDetail,
+        rasterScale: options.rasterScale,
+        skipMaxTilesLimit: options.skipMaxTilesLimit,
       })
         .then((overlay) => {
           if (!overlay) {

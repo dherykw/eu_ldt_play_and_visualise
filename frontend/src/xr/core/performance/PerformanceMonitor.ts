@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 interface PerformanceMetrics {
   fps: number;
   frameTime: number;
@@ -69,12 +67,13 @@ export default class PerformanceMonitor {
     if (this.onMetricsUpdate) {
       this.onMetricsUpdate(metrics);
     }
-
-      }
+  }
 
   private getMemoryUsageMB(): number {
-    if ((performance as any).memory) {
-      return Math.round((performance as any).memory.usedJSHeapSize / 1048576);
+    type PerfWithMemory = Performance & { memory?: { usedJSHeapSize: number } };
+    const perfMemory = (performance as PerfWithMemory).memory;
+    if (perfMemory) {
+      return Math.round(perfMemory.usedJSHeapSize / 1048576);
     }
     return 0;
   }

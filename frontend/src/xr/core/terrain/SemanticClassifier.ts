@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Vector3 } from '@babylonjs/core';
 
 export type SemanticType = 'WATER' | 'GREEN' | 'URBAN' | 'INDUSTRIAL' | 'DEFAULT';
@@ -44,17 +43,15 @@ const SEMANTIC_COLORS: Record<SemanticType, SemanticColor> = {
   },
 };
 
-
 interface SpatialGridCell {
   polys: Array<{ coords: Array<[number, number]>; type?: string }>;
 }
 
 export class SemanticClassifier {
   private static spatialGrid: Map<string, SpatialGridCell> | null = null;
-  private static gridSize = 100; 
+  private static gridSize = 100;
   private static minDist = Infinity;
 
-  
   static classifyPoint(
     x: number,
     z: number,
@@ -65,15 +62,12 @@ export class SemanticClassifier {
       return 'DEFAULT';
     }
 
-    
     this.minDist = Infinity;
     let typeAtClosest: SemanticType = 'DEFAULT';
     let buildingFound = false;
 
-    
     const searchCells = this.getNearbyGridCells(x, z, searchRadius);
 
-    
     const checkedSet = new Set<number>();
     for (const cellKey of searchCells) {
       const cell = this.spatialGrid?.get(cellKey);
@@ -89,7 +83,6 @@ export class SemanticClassifier {
         if (distance < this.minDist) {
           this.minDist = distance;
 
-          
           if (distance < 1) {
             buildingFound = true;
             typeAtClosest = 'URBAN';
@@ -100,14 +93,12 @@ export class SemanticClassifier {
           }
         }
 
-        
         if (buildingFound && this.minDist < 1) break;
       }
 
       if (buildingFound && this.minDist < 1) break;
     }
 
-    
     if (!buildingFound && this.minDist > searchRadius) {
       return 'GREEN';
     }
@@ -115,7 +106,6 @@ export class SemanticClassifier {
     return typeAtClosest;
   }
 
-  
   static buildSpatialGrid(
     buildingPolygons: Array<{ coords: Array<[number, number]>; type?: string }>,
   ): void {
@@ -127,7 +117,6 @@ export class SemanticClassifier {
         minZ = Infinity,
         maxZ = -Infinity;
 
-      
       for (const [x, z] of poly.coords) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
@@ -135,7 +124,6 @@ export class SemanticClassifier {
         maxZ = Math.max(maxZ, z);
       }
 
-      
       const cellMinX = Math.floor(minX / this.gridSize);
       const cellMaxX = Math.floor(maxX / this.gridSize);
       const cellMinZ = Math.floor(minZ / this.gridSize);
@@ -153,7 +141,6 @@ export class SemanticClassifier {
     }
   }
 
-  
   private static getNearbyGridCells(x: number, z: number, radius: number): string[] {
     const cells: string[] = [];
     const gridRadius = Math.ceil(radius / this.gridSize);
@@ -169,7 +156,6 @@ export class SemanticClassifier {
     return cells;
   }
 
-  
   private static simplifyPolygon(
     polygon: Array<[number, number]>,
     tolerance: number = 2,
@@ -203,7 +189,6 @@ export class SemanticClassifier {
     return [polygon[0], polygon[end]];
   }
 
-  
   private static pointToPolygonDistance(
     x: number,
     z: number,
@@ -213,12 +198,10 @@ export class SemanticClassifier {
       return Infinity;
     }
 
-    
     if (this.pointInPolygon(x, z, polygon)) {
       return 0;
     }
 
-    
     let minDist = Infinity;
     for (let i = 0; i < polygon.length; i += 1) {
       const p1 = polygon[i];
@@ -227,14 +210,13 @@ export class SemanticClassifier {
       if (dist < minDist) {
         minDist = dist;
       }
-      
+
       if (minDist < 0.5) break;
     }
 
     return minDist;
   }
 
-  
   private static pointInPolygon(x: number, z: number, polygon: Array<[number, number]>): boolean {
     let inside = false;
 
@@ -251,7 +233,6 @@ export class SemanticClassifier {
     return inside;
   }
 
-  
   private static pointToLineSegmentDistance(
     px: number,
     pz: number,
@@ -277,15 +258,13 @@ export class SemanticClassifier {
     return Math.hypot(px - projX, pz - projZ);
   }
 
-  
   static getSemanticColor(
     type: SemanticType,
     heightNormalized: number,
   ): { r: number; g: number; b: number } {
     const semantic = SEMANTIC_COLORS[type] || SEMANTIC_COLORS.DEFAULT;
 
-    
-    const lerpFactor = Math.max(0, Math.min(1, heightNormalized * 0.5)); 
+    const lerpFactor = Math.max(0, Math.min(1, heightNormalized * 0.5));
 
     return {
       r: semantic.lowHeight.r + (semantic.highHeight.r - semantic.lowHeight.r) * lerpFactor,
@@ -294,7 +273,6 @@ export class SemanticClassifier {
     };
   }
 
-  
   static convertGeoJSONPolygonsToWorldSpace(
     features: Array<{ geometry?: { type?: string; coordinates?: any } }>,
     lon0: number,
@@ -310,11 +288,9 @@ export class SemanticClassifier {
       const type: string | undefined = geometry.type;
       const coordinates = geometry.coordinates;
 
-      
       const outerRings: any[] = [];
       if (type === 'Polygon') {
         if (Array.isArray(coordinates) && Array.isArray(coordinates[0])) {
-          
           outerRings.push(coordinates[0]);
         }
       } else if (type === 'MultiPolygon') {
@@ -326,7 +302,6 @@ export class SemanticClassifier {
           }
         }
       } else {
-        
         continue;
       }
 
@@ -343,7 +318,6 @@ export class SemanticClassifier {
         }
 
         if (convertedRing.length >= 3) {
-          
           const simplified = this.simplifyPolygon(convertedRing, 5);
           if (simplified.length >= 3) {
             polygons.push({ coords: simplified, type });
@@ -355,7 +329,6 @@ export class SemanticClassifier {
     return polygons;
   }
 
-  
   private static convertLonLatToWorld(
     lon: number,
     lat: number,
@@ -368,7 +341,7 @@ export class SemanticClassifier {
     const x = (lon - lon0) * metersPerDegree * cosLat;
     const z = (lat - lat0) * metersPerDegree;
 
-    let result = new Vector3(x, 0, z);
+    const result = new Vector3(x, 0, z);
     if (worldOffset) {
       result.addInPlace(worldOffset);
     }

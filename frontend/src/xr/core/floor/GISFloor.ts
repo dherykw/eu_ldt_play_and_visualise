@@ -7,8 +7,6 @@ import {
   FresnelParameters,
 } from '@babylonjs/core';
 
-/* eslint-disable */
-
 export type FloorMode = 'basic' | 'bbox' | 'tiles';
 
 export class GISFloor {

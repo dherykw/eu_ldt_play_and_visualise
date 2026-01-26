@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { Scene, Mesh, AbstractMesh, MeshBuilder } from '@babylonjs/core';
 
 import { AdvancedDynamicTexture, TextBlock } from '@babylonjs/gui';
@@ -17,9 +15,6 @@ interface InteractionMetadata {
 export default class InteractionManager {
   private scene: Scene;
 
-  
-  
-  
   private arSurface: GestureInputSurface | null = null;
   private arRecognizer: TapPanPinchRecognizer | null = null;
 
@@ -36,11 +31,6 @@ export default class InteractionManager {
     this.scene = scene;
   }
 
-  
-  
-  
-
-  
   public raycastFromScreenPoint(
     x: number,
     y: number,
@@ -49,7 +39,6 @@ export default class InteractionManager {
     const engine = this.scene.getEngine();
     const canvas = engine.getRenderingCanvas();
 
-    
     let px = x;
     let py = y;
 
@@ -70,7 +59,6 @@ export default class InteractionManager {
       py = y * scaleY;
     }
 
-    
     const picks = this.scene.multiPick(px, py, (m) => !!m && m.isPickable) ?? [];
     for (let i = 0; i < picks.length; i += 1) {
       const pickedMesh = (picks[i]?.pickedMesh as AbstractMesh | null) ?? null;
@@ -98,7 +86,6 @@ export default class InteractionManager {
     mesh.refreshBoundingInfo();
   }
 
-  
   public selectAndHighlightMesh(mesh: Mesh): void {
     this.clearHover();
 
@@ -107,7 +94,6 @@ export default class InteractionManager {
     this.updateLabel(mesh);
   }
 
-  
   public clearSelection(): void {
     this.clearHover();
     this.hideLabel();
@@ -117,13 +103,11 @@ export default class InteractionManager {
     const selection = xr.pointerSelection;
     if (!selection) return;
 
-    
     this.scene.onBeforeRenderObservable.add(() => {
       const hovered = this.getXRHoverMesh(selection);
       this.processHover(hovered);
     });
 
-    
     xr.input.onControllerAddedObservable.add((controller) => {
       controller.onMotionControllerInitObservable.add((motion) => {
         const trigger = motion.getComponent('xr-standard-trigger');
@@ -141,11 +125,10 @@ export default class InteractionManager {
     });
   }
 
-  
-  
-  
-
-  private getXRHoverMesh(selection: any): Mesh | null {
+  private getXRHoverMesh(
+    selection: Exclude<WebXRDefaultExperience['pointerSelection'], null>,
+  ): Mesh | null {
+    // @ts-expect-error - accessing private property for internal XR implementation
     const controllers = selection._controllers;
     if (!controllers) return null;
 
@@ -158,10 +141,6 @@ export default class InteractionManager {
 
     return null;
   }
-
-  
-  
-  
 
   private processHover(mesh: Mesh | null): void {
     const interactive = this.resolveInteractiveMesh(mesh);
@@ -195,10 +174,6 @@ export default class InteractionManager {
     return null;
   }
 
-  
-  
-  
-
   private applyHighlight(mesh: Mesh): void {
     mesh.renderOverlay = true;
     mesh.overlayAlpha = 0.6;
@@ -211,10 +186,6 @@ export default class InteractionManager {
     this.hoverMesh.renderOverlay = false;
     this.hoverMesh = null;
   }
-
-  
-  
-  
 
   private ensureLabel(): void {
     if (this.labelPlane) return;
@@ -270,31 +241,23 @@ export default class InteractionManager {
     }
   }
 
-  
-  
-  
-
   public attachARScreenGestures(params: {
     surface: HTMLElement;
     extraSurfaces?: HTMLElement[];
     coordinateSpaceEl?: HTMLElement | null;
     includeWindow?: boolean;
 
-    
     isARActive: () => boolean;
     isPlacementDone: () => boolean;
     ensurePlacement: () => void;
 
-    
     onTap: (localX: number, localY: number) => void;
     onPanDelta: (dx: number, dy: number, localX: number, localY: number) => void;
     onPinchDelta: (delta: number) => void;
 
-    
     onShowPanMarker?: (localX: number, localY: number) => void;
     onHidePanMarker?: () => void;
 
-    
     tapMaxMovePx?: number;
     tapMaxMs?: number;
     panStartThresholdPx?: number;
@@ -326,9 +289,7 @@ export default class InteractionManager {
           params.onHidePanMarker?.();
         },
 
-        onPinchStart: () => {
-          
-        },
+        onPinchStart: () => {},
 
         onPinchDelta: (delta) => {
           if (!params.isARActive()) return;
@@ -336,9 +297,7 @@ export default class InteractionManager {
           params.onPinchDelta(delta);
         },
 
-        onPinchEnd: () => {
-          
-        },
+        onPinchEnd: () => {},
 
         onCancel: () => {
           params.onHidePanMarker?.();

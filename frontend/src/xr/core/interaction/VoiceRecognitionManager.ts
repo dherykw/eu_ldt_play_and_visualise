@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface VoiceCommand {
   command: string;
   confidence: number;
@@ -34,7 +33,7 @@ export default class VoiceRecognitionManager {
     if (!this.isSupported()) return;
 
     const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) return;
 
     this.recognition = new SpeechRecognition();
@@ -44,7 +43,7 @@ export default class VoiceRecognitionManager {
 
     this.recognition.onstart = () => {
       this.isListening = true;
-          };
+    };
 
     this.recognition.onresult = (event: any) => {
       let interimTranscript = '';
@@ -69,34 +68,35 @@ export default class VoiceRecognitionManager {
     };
 
     this.recognition.onerror = (event: any) => {
-          };
+      console.error('Voice recognition error:', event.error);
+    };
 
     this.recognition.onend = () => {
       this.isListening = false;
-      
-      
+
       if (this.shouldBeListening) {
-                try {
+        try {
           this.recognition.start();
-        } catch (e) {
-                  }
+        } catch {
+          // ignore
+        }
       }
     };
   }
 
   public start(): void {
     if (!this.recognition) {
-            return;
+      return;
     }
     if (this.isListening) {
-            return;
+      return;
     }
 
     this.shouldBeListening = true;
     try {
       this.recognition.start();
-    } catch (error) {
-            this.shouldBeListening = false;
+    } catch {
+      this.shouldBeListening = false;
     }
   }
 
@@ -105,17 +105,15 @@ export default class VoiceRecognitionManager {
     this.shouldBeListening = false;
     try {
       this.recognition.stop();
-    } catch (error) {
-          }
+    } catch {
+      // ignore
+    }
   }
 
   public isSupported(): boolean {
     const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    const supported = !!SpeechRecognition;
-    if (!supported) {
-          }
-    return supported;
+      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+    return !!SpeechRecognition;
   }
 
   public getLastCommand(): VoiceCommand | null {
@@ -135,14 +133,12 @@ export default class VoiceRecognitionManager {
       timestamp: Date.now(),
     };
 
-    
     if (this.onCommandDetected) {
-      this.onCommandDetected(command as VoiceCommandType, confidence, transcript);
+      this.onCommandDetected(command, confidence, transcript);
     }
   }
 
   private parseCommand(transcript: string): VoiceCommandType {
-    
     if (/(turn|rotate|look)\s+left/.test(transcript)) {
       return 'turn-left';
     }
@@ -150,22 +146,18 @@ export default class VoiceRecognitionManager {
       return 'turn-right';
     }
 
-    
     if (/teleport|tp|move|go/.test(transcript)) {
       return 'teleport';
     }
 
-    
     if (/select|click|pick|choose/.test(transcript)) {
       return 'select';
     }
 
-    
     if (/info|label|show|hide|details/.test(transcript)) {
       return 'info';
     }
 
-    
     if (/help|commands|what can i say/.test(transcript)) {
       return 'help';
     }

@@ -4,15 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import {
-  useEffect,
-  useRef,
-  forwardRef,
-  useImperativeHandle,
-  Ref,
-  useState,
-  useMemo,
-} from 'react';
+import { useEffect, useRef, forwardRef, useImperativeHandle, Ref, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Engine, Scene, Logger, Mesh, TransformNode } from '@babylonjs/core';
 import { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
@@ -152,8 +144,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       (arOverlayPageSafe + 1) * arOverlayItemsPerPage,
     );
     const arOverlayTotal = arOverlayEntries.length;
-    const arOverlayStart =
-      arOverlayTotal === 0 ? 0 : arOverlayPageSafe * arOverlayItemsPerPage + 1;
+    const arOverlayStart = arOverlayTotal === 0 ? 0 : arOverlayPageSafe * arOverlayItemsPerPage + 1;
     const arOverlayEnd =
       arOverlayTotal === 0
         ? 0
@@ -176,18 +167,15 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       xrOverlays.forEach((overlay) => overlay.remove());
     };
 
-    
     const onErrorRef = useRef(onError);
     useEffect(() => {
       onErrorRef.current = onError;
     }, [onError]);
 
-    
     const lastClickTimeRef = useRef<number>(0);
     const lastSelectedMeshRef = useRef<Mesh | null>(null);
     const clickDebounceMs = 150;
 
-    
     const onFeatureClickRef = useRef(onFeatureClick);
     useEffect(() => {
       onFeatureClickRef.current = onFeatureClick;
@@ -197,10 +185,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       xrSessionModeRef.current = props.xrSessionMode ?? 'immersive-vr';
     }, [props.xrSessionMode]);
 
-    
     const handleCanvasClickRef = useRef<((event: MouseEvent) => void) | null>(null);
 
-    
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -218,7 +204,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         engineRef.current = engine;
         sceneRef.current = scene;
 
-        
         xrManagerRef.current = new XRManager(scene);
         if (overlayRootRef.current) {
           xrManagerRef.current.setARDomOverlayElement(overlayRootRef.current);
@@ -235,7 +220,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           xrManagerRef.current?.updateCulling();
           xrManagerRef.current?.updateUIPanel();
 
-          
           const deltaTime = engine.getDeltaTime() / 1000;
           xrManagerRef.current?.updateCamera(deltaTime);
         });
@@ -244,12 +228,10 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           engine.resize();
         };
 
-        
         const clickHandler = (event: MouseEvent): void => {
           const canvas = canvasRef.current;
           if (!canvas) return;
 
-          
           if (xrHelperRef.current?.baseExperience?.sessionManager?.session) {
             return;
           }
@@ -267,17 +249,14 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const now = Date.now();
             const timeSinceLastClick = now - lastClickTimeRef.current;
 
-            
-            
             if (isSameMesh && timeSinceLastClick < clickDebounceMs) {
               return;
             }
 
             lastClickTimeRef.current = now;
             lastSelectedMeshRef.current = mesh;
-          xrManager.clearSelection();
+            xrManager.clearSelection();
 
-            
             const metadata = mesh.metadata as any;
             const featureProperties = metadata?.featureProperties;
 
@@ -301,7 +280,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           window.removeEventListener('resize', handleResize);
           canvas?.removeEventListener('click', handleCanvasClickRef.current!);
 
-          
           xrHelperRef.current?.dispose();
           xrHelperRef.current = null;
 
@@ -322,12 +300,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         return undefined;
       }
 
-      
-      
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    
     useEffect(() => {
       const xrManager = xrManagerRef.current;
       if (!xrManager) return;
@@ -338,9 +313,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             setIsLoading(true);
             xrManagerRef.current?.setXRLoadingVisible(true);
 
-            
             xrManager.setOnSceneReady(() => {
-              
               requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                   setIsLoading(false);
@@ -357,16 +330,14 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           setIsLoading(true);
           xrManagerRef.current?.setXRLoadingVisible(true);
 
-          
           xrManager.setOnSceneReady(() => {
-            
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
-                  setIsLoading(false);
-                  xrManagerRef.current?.setXRLoadingVisible(false);
-                });
+                setIsLoading(false);
+                xrManagerRef.current?.setXRLoadingVisible(false);
               });
             });
+          });
 
           await xrManager.updateGeoData(geoData);
         } catch (error) {
@@ -413,7 +384,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       const sessionMode = xrSessionModeRef.current;
 
       try {
-        
         xrHelperRef.current?.dispose();
         xrHelperRef.current = null;
         xrInitializedRef.current = false;
@@ -436,19 +406,18 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           },
         } as any);
         if (!xr) {
-                    throw new Error(`XR session not created for ${sessionMode}`);
+          throw new Error(`XR session not created for ${sessionMode}`);
         }
 
-                xrHelperRef.current = xr;
+        xrHelperRef.current = xr;
         xrManagerRef.current?.onXRReady(xr, sessionMode);
 
         const sessionManager = xr.baseExperience?.sessionManager as any;
         if (sessionManager?.onXRSessionEnded) {
           sessionManager.onXRSessionEnded.add(() => {
-            // eslint-disable-next-line no-console
-                        setIsARSessionActive(false);
+            setIsARSessionActive(false);
             setArOverlayProperties(null);
-            
+
             const xrRef = xrHelperRef.current;
             requestAnimationFrame(() => {
               xrManagerRef.current?.handleXRSessionEnded();
@@ -462,7 +431,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           });
         }
 
-        
         const baseExperience = xr.baseExperience;
         await baseExperience.enterXRAsync(sessionMode, 'local-floor');
 
@@ -478,7 +446,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         }
 
         if (sessionMode === 'immersive-vr') {
-          
           const xrCamera = xr.baseExperience.camera;
           const centroid = xrManagerRef.current?.getCentroid();
           if (xrCamera && centroid) {
@@ -486,17 +453,13 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const rig = parent instanceof TransformNode ? parent : null;
             if (rig) {
               rig.position.set(centroid.x, 0, centroid.z);
-                          }
+            }
           }
 
-          
           const uiPanel = (xrManagerRef.current as any).xrUIPanel;
           if (uiPanel) {
-            
-            uiPanel.onButton1Pressed = () => {
-                          };
+            uiPanel.onButton1Pressed = () => {};
 
-            
             if (uiPanel.setMenuItems) {
               uiPanel.setMenuItems([
                 {
@@ -510,27 +473,21 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             }
           }
 
-          
           if (xrManager) {
-            
             xrManager.setVRMeshSelectionCallback((properties) => {
               if (properties && uiPanel) {
                 uiPanel.setFeatureProperties(properties);
                 uiPanel.setPanelVisible(true);
-                              }
+              }
             });
 
-            xrManager.setVoiceCommandCallback((command, confidence, transcript) => {
-              const turnStep = Math.PI / 6; 
+            xrManager.setVoiceCommandCallback((command) => {
+              const turnStep = Math.PI / 6;
 
               switch (command) {
                 case 'teleport':
                   xrManager.teleportToLastTarget();
                   break;
-                case 'info': {
-                  const active = xrManager.toggleInfoOverlay();
-                                    break;
-                }
                 case 'turn-left':
                   xrManager.rotateYaw(-turnStep);
                   break;
@@ -540,14 +497,13 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                 default:
                   break;
               }
-
-                          });
+            });
             xrManager.startVoiceRecognition();
-                      } else {
-                      }
+          } else {
+          }
         }
       } catch (xrError) {
-                onErrorRef.current?.(xrError);
+        onErrorRef.current?.(xrError);
       }
     };
 
@@ -562,14 +518,12 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const isInSession = baseExperience.sessionManager?.session;
 
         if (isInSession) {
-          
           return;
         }
 
         const sessionMode = xrSessionModeRef.current;
-                await baseExperience.enterXRAsync(sessionMode, 'local-floor');
+        await baseExperience.enterXRAsync(sessionMode, 'local-floor');
 
-        
         await new Promise<void>((resolve) => {
           requestAnimationFrame(() => resolve());
         });
@@ -579,8 +533,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const xrCamera = xr.baseExperience.camera;
         const centroid = xrManagerRef.current?.getCentroid();
 
-        
-        
         if (sessionMode !== 'immersive-vr') return;
         if (!xrCamera || !centroid) return;
 
@@ -634,33 +586,33 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                 fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, sans-serif',
               }}
             >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '8px',
-                  }}
-                >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginBottom: '8px',
+                }}
+              >
                 <div style={{ fontSize: '13px', fontWeight: 700 }}>
                   {t('domains.plots.sections.details', 'Details')}
                 </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setArOverlayProperties(null);
-                      xrManagerRef.current?.clearSelection();
-                    }}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: '#111827',
-                      fontSize: '15px',
-                      cursor: 'pointer',
-                    }}
-                    aria-label="Cerrar"
-                  >
-                    ✕
+                <button
+                  type="button"
+                  onClick={() => {
+                    setArOverlayProperties(null);
+                    xrManagerRef.current?.clearSelection();
+                  }}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#111827',
+                    fontSize: '15px',
+                    cursor: 'pointer',
+                  }}
+                  aria-label="Cerrar"
+                >
+                  ✕
                 </button>
               </div>
               <div
@@ -702,73 +654,73 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                     overflow: 'hidden',
                   }}
                 >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '10px',
-                    color: '#6b7280',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    padding: '6px 8px',
-                    background: '#f1f5f9',
-                    borderBottom: '1px solid #e5e7eb',
-                    flexShrink: 0,
-                  }}
-                >
-                  <span>{t('domains.maps.mapDetails.key', 'Property')}</span>
-                  <span>{t('domains.maps.mapDetails.value', 'Value')}</span>
-                </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr',
-                    flex: 1,
-                    minHeight: 0,
-                  }}
-                >
-                  {arOverlayPageEntries.length === 0 && (
-                    <div style={{ fontSize: '11px', color: '#6b7280', padding: '8px' }}>
-                      {t('common.noRows', 'No details available')}
-                    </div>
-                  )}
-                  {arOverlayPageEntries.map(([key, value], index) => (
-                    <div
-                      key={key}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: '12px',
-                        fontSize: '11px',
-                        padding: '6px 8px',
-                        background: index % 2 === 0 ? '#ffffff' : '#f9fafb',
-                        borderBottom: '1px solid #e5e7eb',
-                      }}
-                    >
-                    <span
-                      style={{
-                        color: '#6b7280',
-                        maxWidth: '120px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {key}
-                    </span>
-                    <span
-                      style={{
-                        textAlign: 'right',
-                        color: '#111827',
-                        wordBreak: 'break-word',
-                        maxWidth: '150px',
-                      }}
-                    >
-                      {String(value)}
-                    </span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '10px',
+                      color: '#6b7280',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      padding: '6px 8px',
+                      background: '#f1f5f9',
+                      borderBottom: '1px solid #e5e7eb',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <span>{t('domains.maps.mapDetails.key', 'Property')}</span>
+                    <span>{t('domains.maps.mapDetails.value', 'Value')}</span>
                   </div>
-                  ))}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr',
+                      flex: 1,
+                      minHeight: 0,
+                    }}
+                  >
+                    {arOverlayPageEntries.length === 0 && (
+                      <div style={{ fontSize: '11px', color: '#6b7280', padding: '8px' }}>
+                        {t('common.noRows', 'No details available')}
+                      </div>
+                    )}
+                    {arOverlayPageEntries.map(([key, value], index) => (
+                      <div
+                        key={key}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                          fontSize: '11px',
+                          padding: '6px 8px',
+                          background: index % 2 === 0 ? '#ffffff' : '#f9fafb',
+                          borderBottom: '1px solid #e5e7eb',
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#6b7280',
+                            maxWidth: '120px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {key}
+                        </span>
+                        <span
+                          style={{
+                            textAlign: 'right',
+                            color: '#111827',
+                            wordBreak: 'break-word',
+                            maxWidth: '150px',
+                          }}
+                        >
+                          {String(value)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
               )}
               {!arOverlayCollapsed && (
                 <div
@@ -789,19 +741,19 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                         type="button"
                         onClick={() => setArOverlayPage((prev) => Math.max(0, prev - 1))}
                         disabled={!arOverlayHasPrev}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: arOverlayHasPrev ? '#111827' : '#cbd5f5',
-                        fontSize: '13px',
-                        cursor: arOverlayHasPrev ? 'pointer' : 'default',
-                      }}
-                      aria-label="Anterior"
-                    >
-                      {'<'}
-                    </button>
-                  </>
-                )}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: arOverlayHasPrev ? '#111827' : '#cbd5f5',
+                          fontSize: '13px',
+                          cursor: arOverlayHasPrev ? 'pointer' : 'default',
+                        }}
+                        aria-label="Anterior"
+                      >
+                        {'<'}
+                      </button>
+                    </>
+                  )}
                   <span>
                     {arOverlayStart}-{arOverlayEnd} {t('common.of', 'of')} {arOverlayTotal}
                   </span>
@@ -812,15 +764,15 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                         setArOverlayPage((prev) => Math.min(arOverlayPageCount - 1, prev + 1))
                       }
                       disabled={!arOverlayHasNext}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: arOverlayHasNext ? '#111827' : '#cbd5f5',
-                      fontSize: '13px',
-                      cursor: arOverlayHasNext ? 'pointer' : 'default',
-                    }}
-                    aria-label="Siguiente"
-                  >
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: arOverlayHasNext ? '#111827' : '#cbd5f5',
+                        fontSize: '13px',
+                        cursor: arOverlayHasNext ? 'pointer' : 'default',
+                      }}
+                      aria-label="Siguiente"
+                    >
                       {'>'}
                     </button>
                   )}

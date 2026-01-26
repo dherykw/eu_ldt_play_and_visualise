@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Scene,
   StandardMaterial,
@@ -12,7 +11,6 @@ import {
 import { XRUITheme } from './XRUITheme';
 import { ButtonFactory, type ButtonResult } from './ButtonFactory';
 import { i18n } from '../../../i18n';
-
 
 export default class XRUIPanel {
   private scene: Scene;
@@ -33,7 +31,7 @@ export default class XRUIPanel {
   private scrollIndex = 0;
   private itemsPerPage = 10;
 
-  private smoothingFactor = 0.15; 
+  private smoothingFactor = 0.15;
 
   private readonly handleLanguageChange = () => {
     if (this.currentProperties) {
@@ -43,7 +41,6 @@ export default class XRUIPanel {
     }
   };
 
-  
   public onButton1Pressed: (() => void) | null = null;
 
   constructor(scene: Scene) {
@@ -126,7 +123,6 @@ export default class XRUIPanel {
     }
   }
 
-  
   private createBadge(): void {
     this.badgeContainer = new Mesh('badgeContainer', this.scene);
     this.badgeContainer.billboardMode = Mesh.BILLBOARDMODE_NONE;
@@ -136,7 +132,7 @@ export default class XRUIPanel {
       id: 'badgeButton',
       position: { x: 0, y: 0, z: 0 },
       onClick: () => {
-                this.onButton1Pressed?.();
+        this.onButton1Pressed?.();
         this.togglePanel();
       },
     });
@@ -148,21 +144,20 @@ export default class XRUIPanel {
     }
   }
 
-  
   private createPanel(): void {
     const layout = this.getPanelLayout();
     const panelWidth = 0.75;
     const panelHeight = 1.05;
-    const borderWidth = 0.02; 
+    const borderWidth = 0.02;
 
     const toWorldX = (x: number): number => (x / layout.textureWidth - 0.5) * panelWidth;
-    const toWorldY = (y: number): number => panelHeight / 2 - (y / layout.textureHeight) * panelHeight;
+    const toWorldY = (y: number): number =>
+      panelHeight / 2 - (y / layout.textureHeight) * panelHeight;
 
     this.panelContainer = new Mesh('xrPanelContainer', this.scene);
-    
+
     this.panelContainer.setEnabled(false);
 
-    
     this.panelBackgroundMesh = MeshBuilder.CreatePlane(
       'panelBg',
       {
@@ -185,8 +180,6 @@ export default class XRUIPanel {
     this.panelBackgroundMesh.renderingGroupId = 1;
     this.panelBackgroundMesh.parent = this.panelContainer;
 
-    
-    
     this.propertiesTexture = new DynamicTexture(
       'propertiesTexture',
       { width: layout.textureWidth, height: layout.textureHeight },
@@ -207,7 +200,6 @@ export default class XRUIPanel {
     textMat.specularColor.set(0, 0, 0);
     textMat.backFaceCulling = true;
 
-    
     const textMesh = MeshBuilder.CreatePlane(
       'propertiesPanel',
       { width: panelWidth, height: panelHeight, sideOrientation: Mesh.FRONTSIDE },
@@ -236,7 +228,6 @@ export default class XRUIPanel {
     hitMesh.parent = this.panelContainer;
     this.panelHitMesh = hitMesh;
 
-    
     this.closeButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'closeButton',
       position: {
@@ -245,7 +236,7 @@ export default class XRUIPanel {
         z: -0.02,
       },
       onClick: () => {
-                this.togglePanel();
+        this.togglePanel();
       },
     });
     if (this.closeButtonResult) {
@@ -257,7 +248,6 @@ export default class XRUIPanel {
       this.closeButtonResult.mesh.parent = this.panelContainer;
     }
 
-    
     this.scrollUpButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'scrollUpButton',
       position: {
@@ -278,7 +268,6 @@ export default class XRUIPanel {
       this.scrollUpButtonResult.mesh.parent = this.panelContainer;
     }
 
-    
     this.scrollDownButtonResult = ButtonFactory.createButton(this.scene, {
       id: 'scrollDownButton',
       position: {
@@ -300,7 +289,6 @@ export default class XRUIPanel {
     }
   }
 
-  
   public setFeatureProperties(properties: GeoJSON.GeoJsonProperties | null): void {
     this.currentProperties = properties;
     this.scrollIndex = 0;
@@ -313,7 +301,6 @@ export default class XRUIPanel {
     this.renderPropertiesPanel();
   }
 
-  
   private renderPropertiesPanel(): void {
     if (!this.propertiesTexture || !this.currentProperties) return;
 
@@ -322,15 +309,12 @@ export default class XRUIPanel {
     const textureWidth = layout.textureWidth;
     const textureHeight = layout.textureHeight;
 
-    
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, textureWidth, textureHeight);
 
-    
     const roundRect = (
       x: number,
       y: number,
@@ -367,7 +351,6 @@ export default class XRUIPanel {
 
     roundRect(layout.cardX, layout.cardY, layout.cardW, layout.cardH, 28, '#ffffff');
 
-    
     ctx.fillStyle = '#0f172a';
     ctx.font = '700 64px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'left';
@@ -378,14 +361,12 @@ export default class XRUIPanel {
       layout.cardY + 18,
     );
 
-    
     ctx.textAlign = 'right';
     ctx.font = '700 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#0f172a';
     ctx.fillText('X', layout.closeCenterX, layout.cardY + 18);
     ctx.textAlign = 'left';
 
-    
     ctx.fillStyle = '#111827';
     ctx.font = '600 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'left';
@@ -396,10 +377,8 @@ export default class XRUIPanel {
       layout.sectionY,
     );
 
-    
     ctx.textAlign = 'left';
 
-    
     roundRect(layout.tableX, layout.tableY, layout.tableW, layout.tableH, 18, '#ffffff', '#e5e7eb');
 
     ctx.fillStyle = '#f1f5f9';
@@ -423,7 +402,6 @@ export default class XRUIPanel {
     );
     ctx.textAlign = 'left';
 
-    
     ctx.strokeStyle = '#d1d5db';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -431,7 +409,6 @@ export default class XRUIPanel {
     ctx.lineTo(layout.tableX + layout.tableW, layout.tableY + layout.headerHeight);
     ctx.stroke();
 
-    
     const entries = Object.entries(this.currentProperties)
       .filter(([, value]) => value !== null && value !== undefined)
       .map(([key, value]) => ({
@@ -444,7 +421,6 @@ export default class XRUIPanel {
       (this.scrollIndex + 1) * this.itemsPerPage,
     );
 
-    
     const rowHeight = layout.rowHeight;
     const maxKeyLength = 18;
     const maxValueLength = 22;
@@ -453,7 +429,6 @@ export default class XRUIPanel {
       const rowY = layout.tableY + layout.headerHeight + index * rowHeight;
       const rowEndY = rowY + rowHeight;
 
-      
       if (index % 2 === 0) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(layout.tableX, rowY, layout.tableW, rowHeight);
@@ -462,7 +437,6 @@ export default class XRUIPanel {
         ctx.fillRect(layout.tableX, rowY, layout.tableW, rowHeight);
       }
 
-      
       ctx.strokeStyle = '#e5e7eb';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -470,7 +444,6 @@ export default class XRUIPanel {
       ctx.lineTo(layout.tableX + layout.tableW, rowEndY);
       ctx.stroke();
 
-      
       ctx.fillStyle = '#334155';
       ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'left';
@@ -479,7 +452,6 @@ export default class XRUIPanel {
         entry.key.length > maxKeyLength ? entry.key.substring(0, maxKeyLength) + '...' : entry.key;
       ctx.fillText(displayKey, layout.tableX + 24, rowY + rowHeight / 2);
 
-      
       ctx.fillStyle = '#0f172a';
       ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'right';
@@ -491,7 +463,6 @@ export default class XRUIPanel {
       ctx.fillText(displayValue, layout.tableX + layout.tableW - 24, rowY + rowHeight / 2);
     });
 
-    
     const totalCount = entries.length;
     const startIdx = totalCount === 0 ? 0 : this.scrollIndex * this.itemsPerPage + 1;
     const endIdx =
@@ -507,7 +478,6 @@ export default class XRUIPanel {
       layout.paginationTextY,
     );
 
-    
     const hasPrev = this.scrollIndex > 0;
     const hasNext = this.scrollIndex < Math.ceil(totalCount / this.itemsPerPage) - 1;
 
@@ -530,7 +500,6 @@ export default class XRUIPanel {
     this.propertiesTexture.update();
   }
 
-  
   private renderEmptyPanel(): void {
     if (!this.propertiesTexture) return;
 
@@ -552,7 +521,6 @@ export default class XRUIPanel {
     this.propertiesTexture.update();
   }
 
-  
   private scrollUp(): void {
     if (this.scrollIndex > 0) {
       this.scrollIndex--;
@@ -560,7 +528,6 @@ export default class XRUIPanel {
     }
   }
 
-  
   private scrollDown(): void {
     if (!this.currentProperties) return;
 
@@ -575,7 +542,6 @@ export default class XRUIPanel {
     }
   }
 
-  
   public togglePanel(): boolean {
     const wasExpanded = this.panelExpanded;
     this.panelExpanded = !this.panelExpanded;
@@ -589,7 +555,6 @@ export default class XRUIPanel {
     return this.panelExpanded;
   }
 
-  
   public setPanelVisible(visible: boolean): void {
     const wasExpanded = this.panelExpanded;
     this.panelExpanded = visible;
@@ -611,19 +576,16 @@ export default class XRUIPanel {
     }
   }
 
-  
   public setBadgeAnchorPosition(position: Vector3): void {
     if (this.badgeContainer) {
       this.badgeContainer.position.copyFrom(position);
     }
   }
 
-  
   public getBadgeMesh(): Mesh | null {
     return this.badgeContainer;
   }
 
-  
   public updateFromCamera(cameraPos: Vector3, cameraForward: Vector3): void {
     if (!this.panelContainer) return;
 
@@ -634,22 +596,17 @@ export default class XRUIPanel {
     }
     forward.normalize();
 
-    
     const right = Vector3.Cross(Vector3.Up(), forward).normalize();
 
-    
     const panelOffset = new Vector3(0, -0.12, 0);
     const lateralOffset = right.scale(-0.55);
     const depthOffset = forward.scale(2.0);
     const panelPos = cameraPos.clone().add(depthOffset).add(lateralOffset).add(panelOffset);
 
-    
     const currentPos = this.panelContainer.position.clone();
     const smoothPos = Vector3.Lerp(currentPos, panelPos, this.smoothingFactor);
     this.panelContainer.position.copyFrom(smoothPos);
 
-    
-    
     const toCamera = cameraPos.subtract(this.panelContainer.position);
     toCamera.y = 0;
     if (toCamera.lengthSquared() < 1e-4) {
@@ -660,7 +617,6 @@ export default class XRUIPanel {
       ? Quaternion.FromLookDirectionRH(toCamera, Vector3.Up())
       : Quaternion.FromLookDirectionLH(toCamera, Vector3.Up());
 
-    
     if (this.panelContainer.rotationQuaternion) {
       const smoothRotation = Quaternion.Slerp(
         this.panelContainer.rotationQuaternion,
@@ -673,7 +629,6 @@ export default class XRUIPanel {
     }
   }
 
-  
   public dispose(): void {
     i18n.off('languageChanged', this.handleLanguageChange);
     if (this.propertiesTexture) {

@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { col, fn, Op, where } from 'sequelize';
 import { DataLayer } from '../models/dataLayer.model.js';
@@ -175,10 +176,66 @@ export async function createDataSourceService(
 }
 
 export async function listDataSourcesService(params: any, token: any) {
-  const filter = buildQuery(params, DataSource);
+  const mainFilters = params.filter(
+    (f: any) =>
+      !f.field.includes('sourceConfiguration.') &&
+      !f.field.includes('securityConfiguration.')
+  );
+  const sourceConfigFilters = params
+    .filter((f: any) => f.field.startsWith('sourceConfiguration.'))
+    .map((f: any) => ({
+      ...f,
+      field: f.field.replace('sourceConfiguration.', ''),
+    }));
+  const securityConfigFilters = params
+    .filter((f: any) => f.field.startsWith('securityConfiguration.'))
+    .map((f: any) => ({
+      ...f,
+      field: f.field.replace('securityConfiguration.', ''),
+    }));
+
+  const mainWhere = buildQuery(mainFilters, DataSource);
+  const sourceConfigWhere = buildQuery(sourceConfigFilters, SourceConfigModel);
+  const securityConfigWhere = buildQuery(
+    securityConfigFilters,
+    SecurityConfigModel
+  );
+
+  const includes: any[] = [{ model: DataLayer, as: 'DataLayers' }];
+
+  if (Object.keys(sourceConfigWhere).length > 0) {
+    includes.push({
+      model: SourceConfigModel,
+      as: 'SourceConfiguration',
+      where: sourceConfigWhere,
+      required: true,
+    });
+  } else {
+    includes.push({
+      model: SourceConfigModel,
+      as: 'SourceConfiguration',
+      required: false,
+    });
+  }
+
+  if (Object.keys(securityConfigWhere).length > 0) {
+    includes.push({
+      model: SecurityConfigModel,
+      as: 'SecurityConfiguration',
+      where: securityConfigWhere,
+      required: true,
+    });
+  } else {
+    includes.push({
+      model: SecurityConfigModel,
+      as: 'SecurityConfiguration',
+      required: false,
+    });
+  }
+
   const dataSources = await DataSource.findAll({
-    where: filter,
-    include: { model: DataLayer, as: 'DataLayers' },
+    where: mainWhere,
+    include: includes,
   });
 
   const { roles } = await authProvider.getUserInfo(token);
@@ -193,13 +250,12 @@ export async function listDataSourcesService(params: any, token: any) {
 
   return Promise.all(
     dataSources.map(async (ds) => {
-      const { id } = ds.dataValues;
-      const sourceConfig = await SourceConfigModel.findOne({
-        where: { datasource_id: id },
-      });
-      const securityConfig = await SecurityConfigModel.findOne({
-        where: { datasource_id: id },
-      });
+      const sourceConfig = ds.get('SourceConfiguration') as
+        | SourceConfigModel
+        | undefined;
+      const securityConfig = ds.get('SecurityConfiguration') as
+        | SecurityConfigModel
+        | undefined;
 
       return toDataSourceResponse(ds, sourceConfig, securityConfig);
     })

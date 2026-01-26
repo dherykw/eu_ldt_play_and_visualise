@@ -252,7 +252,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       }
 
       try {
-        await window.screen?.orientation?.lock?.('landscape');
+        const orientation = (window.screen?.orientation as any) ?? null;
+        await orientation?.lock?.('landscape');
       } catch {
         // ignore
       }

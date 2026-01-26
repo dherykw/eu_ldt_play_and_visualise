@@ -55,7 +55,16 @@ const featureIntersectsBoundary = (
     return false;
   };
 
-  return walk(geom.coordinates);
+  type GeometryWithCoordinates = Exclude<GeoJSON.Geometry, GeoJSON.GeometryCollection>;
+
+  const walkGeometry = (geometry: GeoJSON.Geometry): boolean => {
+    if (geometry.type === 'GeometryCollection') {
+      return geometry.geometries?.some((g) => walkGeometry(g)) ?? false;
+    }
+    return walk((geometry as GeometryWithCoordinates).coordinates);
+  };
+
+  return walkGeometry(geom);
 };
 
 const filterFeatureCollectionByBoundary = (

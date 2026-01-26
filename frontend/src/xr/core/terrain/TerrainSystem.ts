@@ -247,7 +247,7 @@ export default class TerrainSystem {
 
       terrainMat.diffuseColor = Color3.White();
       terrainMat.specularColor = new Color3(0, 0, 0);
-      terrainMat.useVertexColors = true;
+      (terrainMat as any).useVertexColors = true;
       terrainMat.alpha = 1.0;
       terrainMat.backFaceCulling = false;
       terrainMesh.material = terrainMat;

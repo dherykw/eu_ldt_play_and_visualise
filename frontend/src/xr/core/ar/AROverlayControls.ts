@@ -314,7 +314,10 @@ export default class AROverlayControls {
       this.visualViewport.removeEventListener('resize', this.orientationHandler);
     }
     if (this.screenOrientation && this.orientationHandler) {
-      this.screenOrientation.removeEventListener('change', this.orientationHandler as EventListener);
+      this.screenOrientation.removeEventListener(
+        'change',
+        this.orientationHandler as EventListener,
+      );
     }
     this.orientationHandler = null;
     this.visualViewport = null;
@@ -644,12 +647,11 @@ export default class AROverlayControls {
       if (!this.orientationHintEl) return;
       const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
       const orientation = typeof window !== 'undefined' ? window.screen?.orientation : null;
-      const isPortrait =
-        viewport
-          ? viewport.height > viewport.width
-          : orientation?.type
-            ? orientation.type.startsWith('portrait')
-            : typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      const isPortrait = viewport
+        ? viewport.height > viewport.width
+        : orientation?.type
+          ? orientation.type.startsWith('portrait')
+          : typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
       this.orientationHintEl.style.display = isPortrait ? 'flex' : 'none';
       this.orientationHintEl.style.pointerEvents = isPortrait ? 'auto' : 'none';
       this.onInteractionsBlockedChange?.(isPortrait);

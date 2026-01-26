@@ -1,12 +1,4 @@
-import {
-  Color3,
-  HemisphericLight,
-  Mesh,
-  Observer,
-  StandardMaterial,
-  Vector3,
-  VertexData,
-} from '@babylonjs/core';
+import { Color3, HemisphericLight, Mesh, StandardMaterial, Vector3, VertexData } from '@babylonjs/core';
 import type { Scene, TransformNode } from '@babylonjs/core';
 import { convertLonLatToWorld as convertLonLatToWorldBasic } from '../geo/GeoMath';
 import { createTerrainMapOverlay } from './GroundWithMapTiles';
@@ -26,8 +18,6 @@ export default class TerrainSystem {
   private readonly ensureSceneFog: () => void;
   private readonly onPendingTileLoadDelta: (delta: number) => void;
   private readonly onPendingTileLoadCheck: () => void;
-  private readonly getOverlayCameraPosition: () => Vector3 | null;
-  private readonly getContentScale: () => number;
   private readonly onFallbackToBasicFloor: () => void;
   private readonly terrainHeightScale: number;
 
@@ -37,11 +27,7 @@ export default class TerrainSystem {
   private terrainOffsetRaw: number | null = null;
 
   private terrainMapOverlay: Mesh | null = null;
-  private terrainMapOverlayDetail: Mesh | null = null;
   private terrainMapOverlayRequestId = 0;
-  private terrainMapOverlayDetailObserver: Observer<Scene> | null = null;
-  private terrainMapOverlayDetailCenter: Vector3 | null = null;
-  private terrainMapOverlayDetailSize: { width: number; height: number } | null = null;
 
   constructor(options: {
     scene: Scene;
@@ -52,8 +38,6 @@ export default class TerrainSystem {
     ensureSceneFog: () => void;
     onPendingTileLoadDelta: (delta: number) => void;
     onPendingTileLoadCheck: () => void;
-    getOverlayCameraPosition: () => Vector3 | null;
-    getContentScale: () => number;
     onFallbackToBasicFloor: () => void;
     terrainHeightScale: number;
   }) {
@@ -65,8 +49,6 @@ export default class TerrainSystem {
     this.ensureSceneFog = options.ensureSceneFog;
     this.onPendingTileLoadDelta = options.onPendingTileLoadDelta;
     this.onPendingTileLoadCheck = options.onPendingTileLoadCheck;
-    this.getOverlayCameraPosition = options.getOverlayCameraPosition;
-    this.getContentScale = options.getContentScale;
     this.onFallbackToBasicFloor = options.onFallbackToBasicFloor;
     this.terrainHeightScale = options.terrainHeightScale;
   }
@@ -366,29 +348,12 @@ export default class TerrainSystem {
     debugLabelDetail?: string;
   }): void {
     const { bounds, worldCenterXZ, worldSizeMeters } = options;
-    const debugLabelBase = options.debugLabelBase ?? 'xr-terrain-map-overlay';
     const debugLabelDetail = options.debugLabelDetail ?? 'xr-terrain-map-overlay-detail';
     const overlayRequestId = (this.terrainMapOverlayRequestId += 1);
     try {
       this.disposeTerrainMapOverlays();
 
-      const detailScale = 0.45;
-      const centerLon = (bounds.minLon + bounds.maxLon) / 2;
-      const centerLat = (bounds.minLat + bounds.maxLat) / 2;
-      const spanLon = (bounds.maxLon - bounds.minLon) * detailScale;
-      const spanLat = (bounds.maxLat - bounds.minLat) * detailScale;
-      const detailBounds = {
-        minLon: centerLon - spanLon / 2,
-        maxLon: centerLon + spanLon / 2,
-        minLat: centerLat - spanLat / 2,
-        maxLat: centerLat + spanLat / 2,
-      };
-      const detailWorldSize = {
-        width: worldSizeMeters.width * detailScale,
-        height: worldSizeMeters.height * detailScale,
-      };
-
-      this.onPendingTileLoadDelta(2);
+      this.onPendingTileLoadDelta(1);
 
       createTerrainMapOverlay({
         scene: this.scene,
@@ -401,13 +366,13 @@ export default class TerrainSystem {
         },
         worldCenterXZ,
         worldSizeMeters,
-        y: -0.095,
-        maxTextureSizePx: 3072,
+        y: -0.094,
+        maxTextureSizePx: 4096,
         tileSizePx: 256,
-        maxTilesPerAxis: 12,
-        anisotropyLevel: 8,
-        zOffset: -2,
-        debugLabel: debugLabelBase,
+        maxTilesPerAxis: 8,
+        anisotropyLevel: 16,
+        zOffset: -3,
+        debugLabel: debugLabelDetail,
       })
         .then((overlay) => {
           if (!overlay) {
@@ -437,60 +402,6 @@ export default class TerrainSystem {
           this.onPendingTileLoadDelta(-1);
           this.onPendingTileLoadCheck();
         });
-
-      createTerrainMapOverlay({
-        scene: this.scene,
-        style: '/data/map_style.json',
-        bounds: detailBounds,
-        worldCenterXZ,
-        worldSizeMeters: detailWorldSize,
-        y: -0.094,
-        maxTextureSizePx: 4096,
-        tileSizePx: 256,
-        maxTilesPerAxis: 8,
-        anisotropyLevel: 16,
-        zOffset: -3,
-        debugLabel: debugLabelDetail,
-      })
-        .then((overlay) => {
-          if (!overlay) {
-            this.onPendingTileLoadDelta(-1);
-            this.onPendingTileLoadCheck();
-            return;
-          }
-          if (overlayRequestId !== this.terrainMapOverlayRequestId) {
-            try {
-              overlay.dispose();
-            } catch {
-              // ignore
-            }
-            this.onPendingTileLoadDelta(-1);
-            this.onPendingTileLoadCheck();
-            return;
-          }
-
-          overlay.parent = this.contentRoot;
-          this.terrainMapOverlayDetail = overlay;
-          this.terrainMapOverlayDetailCenter = new Vector3(
-            worldCenterXZ.x,
-            -0.094,
-            worldCenterXZ.z,
-          );
-          this.terrainMapOverlayDetailSize = {
-            width: detailWorldSize.width,
-            height: detailWorldSize.height,
-          };
-          this.obstacleMeshes.push(overlay);
-          this.attachTerrainMapOverlayDetailObserver();
-          this.updateTerrainMapOverlayDetailVisibility();
-
-          this.onPendingTileLoadDelta(-1);
-          this.onPendingTileLoadCheck();
-        })
-        .catch(() => {
-          this.onPendingTileLoadDelta(-1);
-          this.onPendingTileLoadCheck();
-        });
     } catch {
       // ignore
     }
@@ -504,46 +415,6 @@ export default class TerrainSystem {
         // ignore
       }
     }
-    if (this.terrainMapOverlayDetail && !this.terrainMapOverlayDetail.isDisposed()) {
-      try {
-        this.terrainMapOverlayDetail.dispose();
-      } catch {
-        // ignore
-      }
-    }
     this.terrainMapOverlay = null;
-    this.terrainMapOverlayDetail = null;
-    this.terrainMapOverlayDetailCenter = null;
-    this.terrainMapOverlayDetailSize = null;
-    if (this.terrainMapOverlayDetailObserver) {
-      this.scene.onBeforeRenderObservable.remove(this.terrainMapOverlayDetailObserver);
-      this.terrainMapOverlayDetailObserver = null;
-    }
-  }
-
-  private updateTerrainMapOverlayDetailVisibility(): void {
-    if (!this.terrainMapOverlayDetail || !this.terrainMapOverlayDetailCenter) return;
-    const pos = this.getOverlayCameraPosition();
-    if (!pos) return;
-
-    const dx = pos.x - this.terrainMapOverlayDetailCenter.x;
-    const dz = pos.z - this.terrainMapOverlayDetailCenter.z;
-    const dist = Math.sqrt(dx * dx + dz * dz);
-
-    const scale = this.getContentScale();
-    const size = this.terrainMapOverlayDetailSize;
-    const base = size ? Math.max(size.width, size.height) : 1;
-    const maxDistance = base * scale * 0.7;
-
-    const shouldShow = dist <= maxDistance;
-    this.terrainMapOverlayDetail.setEnabled(shouldShow);
-    this.terrainMapOverlayDetail.isVisible = shouldShow;
-  }
-
-  private attachTerrainMapOverlayDetailObserver(): void {
-    if (this.terrainMapOverlayDetailObserver) return;
-    this.terrainMapOverlayDetailObserver = this.scene.onBeforeRenderObservable.add(() => {
-      this.updateTerrainMapOverlayDetailVisibility();
-    });
   }
 }

@@ -140,12 +140,6 @@ export default class XRManager {
         this.pendingTileLoad += delta;
       },
       onPendingTileLoadCheck: this.checkAndNotifySceneReady.bind(this),
-      getOverlayCameraPosition: () => {
-        const cam = this.xrHelper?.baseExperience?.camera ?? this.scene.activeCamera;
-        if (!cam) return null;
-        return (cam as any).globalPosition ?? cam.position;
-      },
-      getContentScale: () => this.contentRoot?.scaling?.x ?? 1,
       onFallbackToBasicFloor: () => this.setFloorMode('basic'),
       terrainHeightScale: XRManager.TERRAIN_HEIGHT_SCALE,
     });

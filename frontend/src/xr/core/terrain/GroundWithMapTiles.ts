@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   DynamicTexture,
   MeshBuilder,
@@ -45,7 +44,7 @@ function lonToMercatorX01(lon: number): number {
 function latToMercatorY01(lat: number): number {
   const rad = (lat * Math.PI) / 180;
   const y = Math.log(Math.tan(Math.PI / 4 + rad / 2));
-  
+
   return (1 - y / Math.PI) / 2;
 }
 
@@ -96,7 +95,6 @@ function chooseZoomForBounds(
   maxTextureSizePx: number,
   tileSizePx: number,
 ): number {
-  
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
   const minY = latToMercatorY01(bounds.maxLat);
@@ -105,7 +103,6 @@ function chooseZoomForBounds(
   const dy = Math.max(1e-9, Math.abs(maxY - minY));
   const d = Math.max(dx, dy);
 
-  
   const baseTileSize = Math.max(64, tileSizePx);
   const z = Math.floor(Math.log2(maxTextureSizePx / (baseTileSize * d)));
   return clamp(z, 0, 20);
@@ -136,14 +133,13 @@ async function buildRasterTilesCanvas(opts: {
   urlTemplate: string;
   debugLabel: string;
 }): Promise<HTMLCanvasElement> {
-  const { bounds, maxTextureSizePx, maxTilesPerAxis, tileSizePx, urlTemplate, debugLabel } = opts;
+  const { bounds, maxTextureSizePx, maxTilesPerAxis, tileSizePx, urlTemplate } = opts;
 
   let zoom = chooseZoomForBounds(bounds, maxTextureSizePx, tileSizePx);
   let range = getTileRangeForBounds(bounds, zoom);
   let tilesX = range.xMax - range.xMin + 1;
   let tilesY = range.yMax - range.yMin + 1;
 
-  
   while ((tilesX > maxTilesPerAxis || tilesY > maxTilesPerAxis) && zoom > 0) {
     zoom -= 1;
     range = getTileRangeForBounds(bounds, zoom);
@@ -151,15 +147,12 @@ async function buildRasterTilesCanvas(opts: {
     tilesY = range.yMax - range.yMin + 1;
   }
 
-  // eslint-disable-next-line no-console
-  
   const canvas = document.createElement('canvas');
   canvas.width = tilesX * tileSizePx;
   canvas.height = tilesY * tileSizePx;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Failed to get canvas 2D context');
 
-  
   const maxConcurrency = 6;
   const tasks: Array<() => Promise<void>> = [];
 
@@ -178,7 +171,9 @@ async function buildRasterTilesCanvas(opts: {
         ctx.drawImage(bmp, tx * tileSizePx, ty * tileSizePx, tileSizePx, tileSizePx);
         try {
           bmp.close?.();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       });
     }
   }
@@ -188,14 +183,11 @@ async function buildRasterTilesCanvas(opts: {
     while (index < tasks.length) {
       const i = index;
       index += 1;
-      // eslint-disable-next-line no-await-in-loop
       await tasks[i]();
     }
   });
   await Promise.all(workers);
 
-  
-  
   const topLeftPx = lonLatToWorldPixelXY(bounds.minLon, bounds.maxLat, zoom);
   const bottomRightPx = lonLatToWorldPixelXY(bounds.maxLon, bounds.minLat, zoom);
   const originX = range.xMin * tileSizePx;
@@ -226,16 +218,14 @@ async function buildRasterTilesCanvas(opts: {
     scaledCtx.drawImage(outCanvas, 0, 0, scaled.width, scaled.height);
     outCanvas = scaled;
   }
-
-  // eslint-disable-next-line no-console
-    return outCanvas;
+  return outCanvas;
 }
 
 function splitBoundsMercator(bounds: LonLatBounds, tilesX: number, tilesY: number): LonLatBounds[] {
   const minX = lonToMercatorX01(bounds.minLon);
   const maxX = lonToMercatorX01(bounds.maxLon);
-  const minY = latToMercatorY01(bounds.maxLat); 
-  const maxY = latToMercatorY01(bounds.minLat); 
+  const minY = latToMercatorY01(bounds.maxLat);
+  const maxY = latToMercatorY01(bounds.minLat);
 
   const out: LonLatBounds[] = [];
   for (let y = 0; y < tilesY; y += 1) {
@@ -248,7 +238,7 @@ function splitBoundsMercator(bounds: LonLatBounds, tilesX: number, tilesY: numbe
       out.push({
         minLon: mercatorX01ToLon(x0),
         maxLon: mercatorX01ToLon(x1),
-        
+
         minLat: mercatorY01ToLat(y1),
         maxLat: mercatorY01ToLat(y0),
       });
@@ -262,8 +252,7 @@ function createHiddenMapContainer(width: number, height: number): HTMLDivElement
   const el = document.createElement('div');
   el.style.width = `${width}px`;
   el.style.height = `${height}px`;
-  
-  
+
   el.style.position = 'fixed';
   el.style.left = '0';
   el.style.top = '0';
@@ -281,7 +270,6 @@ async function waitForMapReadyToSnapshot(
 ): Promise<void> {
   const { timeoutMs, renderFallbackDelayMs } = opts;
 
-  
   await new Promise<void>((resolve) => {
     let done = false;
 
@@ -291,7 +279,9 @@ async function waitForMapReadyToSnapshot(
       try {
         map.off('load', onLoad);
         map.off('error', onError);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     };
 
     const onLoad = () => {
@@ -300,7 +290,6 @@ async function waitForMapReadyToSnapshot(
     };
 
     const onError = (_e: any) => {
-      
       cleanup();
       setTimeout(() => resolve(), 100);
     };
@@ -315,8 +304,7 @@ async function waitForMapReadyToSnapshot(
     map.on('error', onError);
 
     setTimeout(() => {
-      // eslint-disable-next-line no-console
-            cleanup();
+      cleanup();
       resolve();
     }, timeoutMs);
   });
@@ -330,18 +318,18 @@ async function waitForMapReadyToSnapshot(
       try {
         map.off('idle', onIdle);
         map.off('error', onError);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     };
 
     const onIdle = () => {
       cleanup();
-      
+
       requestAnimationFrame(() => resolve());
     };
 
     const onFirstRender = () => {
-      
-      
       setTimeout(() => {
         cleanup();
         resolve();
@@ -349,8 +337,6 @@ async function waitForMapReadyToSnapshot(
     };
 
     const onError = (_e: any) => {
-      
-      
       cleanup();
       setTimeout(() => resolve(), 250);
     };
@@ -389,9 +375,10 @@ async function renderMapTileToCanvas(opts: {
   );
   map.resize();
   try {
-    
     (map as any).triggerRepaint?.();
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
   await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
 
   const src = map.getCanvas();
@@ -399,7 +386,6 @@ async function renderMapTileToCanvas(opts: {
   try {
     ctx.drawImage(src, 0, 0, outCanvas.width, outCanvas.height);
   } catch (e) {
-    
     throw new Error(
       `Failed to copy MapLibre WebGL canvas into 2D canvas (likely CORS/tainted canvas). Details: ${
         (e as any)?.message ?? String(e)
@@ -417,15 +403,7 @@ export async function buildMapTilesTextureCanvas(opts: {
   debugLabel?: string;
   timeoutMs?: number;
 }): Promise<HTMLCanvasElement> {
-  const {
-    style,
-    bounds,
-    tilesX,
-    tilesY,
-    tileSizePx,
-    timeoutMs = 6000,
-    debugLabel = 'xr-map-tiles',
-  } = opts;
+  const { style, bounds, tilesX, tilesY, tileSizePx, timeoutMs = 6000 } = opts;
 
   const container = createHiddenMapContainer(tileSizePx, tileSizePx);
 
@@ -434,27 +412,19 @@ export async function buildMapTilesTextureCanvas(opts: {
     style: style as any,
     interactive: false,
     attributionControl: false,
-    
+
     canvasContextAttributes: {
       preserveDrawingBuffer: true,
       antialias: true,
     } as any,
     pixelRatio: 1,
     fadeDuration: 0,
-    
+
     renderWorldCopies: false,
   } as any);
 
-  
-  map.on('error', (e: any) => {
-    try {
-      // eslint-disable-next-line no-console
-          } catch (_) {}
-  });
-
   try {
-    // eslint-disable-next-line no-console
-        await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
+    await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
 
     const out = document.createElement('canvas');
     out.width = tilesX * tileSizePx;
@@ -471,22 +441,19 @@ export async function buildMapTilesTextureCanvas(opts: {
     for (let ty = 0; ty < tilesY; ty += 1) {
       for (let tx = 0; tx < tilesX; tx += 1) {
         const b = tileBounds[ty * tilesX + tx];
-        // eslint-disable-next-line no-await-in-loop
         await renderMapTileToCanvas({ map, bounds: b, outCanvas: tileCanvas, timeoutMs });
         outCtx.drawImage(tileCanvas, tx * tileSizePx, ty * tileSizePx);
       }
     }
 
-    // eslint-disable-next-line no-console
-    
     return out;
   } finally {
     try {
       map.remove();
-    } catch (_) {}
-    try {
       document.body.removeChild(container);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
   }
 }
 
@@ -515,12 +482,8 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   const tilesX = clamp(Math.ceil(desiredPxW / tileSizePx), 1, maxTilesPerAxis);
   const tilesY = clamp(Math.ceil(desiredPxH / tileSizePx), 1, maxTilesPerAxis);
 
-  // eslint-disable-next-line no-console
-  
   const label = debugLabel ?? 'xr-map-overlay';
 
-  
-  
   let canvas: HTMLCanvasElement | null = null;
   try {
     const rasterScale =
@@ -541,12 +504,10 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
       urlTemplate: rasterUrl,
       debugLabel: label,
     });
-  } catch (e) {
-    // eslint-disable-next-line no-console
-        canvas = null;
+  } catch {
+    canvas = null;
   }
 
-  
   if (!canvas) {
     try {
       canvas = await buildMapTilesTextureCanvas({
@@ -557,9 +518,8 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
         tileSizePx,
         debugLabel: label,
       });
-    } catch (e) {
-      // eslint-disable-next-line no-console
-            return null;
+    } catch {
+      return null;
     }
   }
 
@@ -576,14 +536,16 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   try {
     texture.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
     (texture as any).anisotropicFilteringLevel = anisotropyLevel ?? 8;
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
 
-  
-  
   try {
     texture.vScale = -1;
     texture.vOffset = 1;
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
 
   const overlay = MeshBuilder.CreateGround(
     'xr-map-overlay-ground',
@@ -609,23 +571,27 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
     mat.alpha = alpha;
     mat.transparencyMode = Material.MATERIAL_ALPHABLEND;
   }
-  
+
   try {
     (mat as any).zOffset = typeof zOffset === 'number' ? zOffset : -2;
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
   overlay.material = mat;
 
-  
   try {
     void mat.forceCompilationAsync(overlay);
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
 
-  
   try {
     scene.resetCachedMaterial();
     scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);
     scene.getEngine().wipeCaches(true);
-  } catch (_) {}
+  } catch {
+    // ignore
+  }
 
   return overlay;
 }

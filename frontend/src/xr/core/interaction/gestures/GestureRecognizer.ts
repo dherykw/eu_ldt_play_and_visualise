@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import type { GesturePointerEvent } from './GestureInputSurface';
 
 export type TapPanPinchConfig = {

@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Scene,
   Vector3,
@@ -171,9 +170,8 @@ export default class XRManager {
   }
 
   private getARScaleRatio(): number {
-    const base = Number.isFinite(this.arInitialScale) && this.arInitialScale > 0
-      ? this.arInitialScale
-      : 1;
+    const base =
+      Number.isFinite(this.arInitialScale) && this.arInitialScale > 0 ? this.arInitialScale : 1;
     const current = this.getARCurrentScale();
     const ratio = current / base;
     return Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
@@ -213,12 +211,16 @@ export default class XRManager {
     if (this.terrainMapOverlay && !this.terrainMapOverlay.isDisposed()) {
       try {
         this.terrainMapOverlay.dispose();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
     if (this.terrainMapOverlayDetail && !this.terrainMapOverlayDetail.isDisposed()) {
       try {
         this.terrainMapOverlayDetail.dispose();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
     this.terrainMapOverlay = null;
     this.terrainMapOverlayDetail = null;
@@ -342,7 +344,7 @@ export default class XRManager {
     callback: (properties: GeoJSON.GeoJsonProperties | null) => void,
   ): void {
     this.interactionManager.onSelect = (mesh: Mesh) => {
-      const metadata = mesh.metadata as any;
+      const metadata = mesh.metadata;
       const featureProperties = metadata?.featureProperties;
       callback(featureProperties ?? null);
     };
@@ -428,12 +430,16 @@ export default class XRManager {
     ) {
       try {
         this.xrHelper.teleportation.addFloorMesh(this.terrainMesh);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       if ((SceneBuilder as any).floor?.mesh) {
         try {
           (SceneBuilder as any).floor.mesh.isVisible = false;
           (SceneBuilder as any).floor.mesh.setEnabled(false);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
     }
 
@@ -594,15 +600,11 @@ export default class XRManager {
   }
 
   public handleXRSessionEnded(): void {
-    // eslint-disable-next-line no-console
-
     if (this.xrMode === 'ar') {
-      // eslint-disable-next-line no-console
       this.teardownARSession();
     }
 
     if (this.xrMode === 'vr') {
-      // eslint-disable-next-line no-console
       this.stopVoiceRecognition();
     }
 
@@ -610,12 +612,7 @@ export default class XRManager {
     if (cam) {
       this.scene.activeCamera = cam;
       this.cameraManager.current.attach();
-      // eslint-disable-next-line no-console
-    } else {
-      // eslint-disable-next-line no-console
     }
-
-    // eslint-disable-next-line no-console
   }
 
   public setVoiceStatus(): void {}
@@ -892,9 +889,7 @@ export default class XRManager {
 
       if (hasWater && waterYMin !== Infinity) {
         const waterY = (waterYMin + waterYMax) / 2;
-        if (!this.waterLayer) {
-          this.waterLayer = new SimpleWaterLayer();
-        }
+        this.waterLayer ??= new SimpleWaterLayer();
         const waterMesh = this.waterLayer.create(this.scene, {
           height: totalHeightMeters,
           width: totalWidthMeters,
@@ -963,7 +958,9 @@ export default class XRManager {
               if (overlayRequestId !== this.terrainMapOverlayRequestId) {
                 try {
                   overlay.dispose();
-                } catch (_) {}
+                } catch {
+                  // ignore
+                }
                 this.pendingTileLoad -= 1;
                 this.checkAndNotifySceneReady();
                 return;
@@ -1004,7 +1001,9 @@ export default class XRManager {
               if (overlayRequestId !== this.terrainMapOverlayRequestId) {
                 try {
                   overlay.dispose();
-                } catch (_) {}
+                } catch {
+                  // ignore
+                }
                 this.pendingTileLoad -= 1;
                 this.checkAndNotifySceneReady();
                 return;
@@ -1012,7 +1011,11 @@ export default class XRManager {
 
               overlay.parent = this.contentRoot;
               this.terrainMapOverlayDetail = overlay;
-              this.terrainMapOverlayDetailCenter = new Vector3(centerWorld.x, -0.094, centerWorld.z);
+              this.terrainMapOverlayDetailCenter = new Vector3(
+                centerWorld.x,
+                -0.094,
+                centerWorld.z,
+              );
               this.terrainMapOverlayDetailSize = {
                 width: detailWorldSize.width,
                 height: detailWorldSize.height,
@@ -1028,15 +1031,19 @@ export default class XRManager {
               this.pendingTileLoad -= 1;
               this.checkAndNotifySceneReady();
             });
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
 
       if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
         try {
           this.xrHelper.teleportation.addFloorMesh(terrainMesh);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
-    } catch (error) {
+    } catch {
       this.setFloorMode('basic');
     }
   }
@@ -1084,7 +1091,7 @@ export default class XRManager {
     this.originLon0 = lon0;
     this.originLat0 = lat0;
 
-    let sum = new Vector3(0, 0, 0);
+    const sum = new Vector3(0, 0, 0);
     let count = 0;
 
     list.forEach((feature) => {
@@ -1172,7 +1179,9 @@ export default class XRManager {
       if (this.terrainMesh && !this.terrainMesh.isDisposed()) {
         try {
           this.terrainMesh.dispose();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
       this.terrainMesh = null;
     }
@@ -1246,10 +1255,6 @@ export default class XRManager {
               )
             : this.drawPointSphere(coord, lon0, lat0, radiusMeters, elevationMeters, colorHex);
           if (!mesh) return;
-          if (isText) {
-            // eslint-disable-next-line no-console
-          }
-
           const featureKey = XRManager.resolvePointFeatureKey(
             feature.properties,
             idx,
@@ -1294,12 +1299,16 @@ export default class XRManager {
       try {
         (SceneBuilder as any).floor.mesh.isVisible = false;
         (SceneBuilder as any).floor.mesh.setEnabled(false);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     } else if ((SceneBuilder as any).floor?.mesh) {
       try {
         (SceneBuilder as any).floor.mesh.setEnabled(true);
         (SceneBuilder as any).floor.mesh.isVisible = true;
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
 
     this.hasBuiltOnce = true;
@@ -1412,11 +1421,6 @@ export default class XRManager {
                 )
               : this.drawPointSphere(coord, lon0, lat0, radiusMeters, elevationMeters, colorHex);
             if (!mesh) return;
-
-            if (isText) {
-              // eslint-disable-next-line no-console
-            }
-
             this.meshByFeatureKey.set(featureKey, mesh);
 
             const label =
@@ -1572,7 +1576,7 @@ export default class XRManager {
             }
           }
         }
-      } catch (_) {
+      } catch {
         return null;
       }
     }
@@ -1792,7 +1796,7 @@ export default class XRManager {
   private applyRadius(mesh: Mesh, radiusMeters: number): void {
     if (!Number.isFinite(radiusMeters) || radiusMeters <= 0) return;
 
-    const metadata = (mesh.metadata ?? {}) as any;
+    const metadata = mesh.metadata ?? {};
     const baseRadius = Number(metadata.xrSphereBaseRadius);
 
     if (!Number.isFinite(baseRadius) || baseRadius <= 0) {
@@ -1833,7 +1837,7 @@ export default class XRManager {
     sphere.position.set(point.x, y, point.z);
     sphere.material = this.getOrCreateMaterial(colorHex);
 
-    const metadata = (sphere.metadata ?? {}) as any;
+    const metadata = sphere.metadata ?? {};
     metadata.xrSphereBaseRadius = radiusMeters;
     metadata.xrSphereRadius = radiusMeters;
     sphere.metadata = metadata;
@@ -1993,14 +1997,18 @@ export default class XRManager {
     if (mode === 'tiles' && this.terrainMesh) {
       try {
         this.terrainMesh.dispose();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       this.terrainMesh = null;
       this.heightmapResult = null;
 
       if (this.waterLayer) {
         try {
           this.waterLayer.dispose();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         this.waterLayer = null;
       }
     }
@@ -2010,12 +2018,16 @@ export default class XRManager {
         try {
           (SceneBuilder as any).floor.mesh.isVisible = false;
           (SceneBuilder as any).floor.mesh.setEnabled(false);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
       if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
         try {
           this.xrHelper.teleportation.addFloorMesh(this.terrainMesh);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
       }
       return;
     }
@@ -2121,7 +2133,9 @@ export default class XRManager {
           if (overlayRequestId !== this.terrainMapOverlayRequestId) {
             try {
               overlay.dispose();
-            } catch (_) {}
+            } catch {
+              // ignore
+            }
             this.pendingTileLoad -= 1;
             this.checkAndNotifySceneReady();
             return;
@@ -2137,7 +2151,9 @@ export default class XRManager {
               floorMesh.isVisible = true;
 
               (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
-            } catch (_) {}
+            } catch {
+              // ignore
+            }
           }
 
           this.pendingTileLoad -= 1;
@@ -2171,7 +2187,9 @@ export default class XRManager {
           if (overlayRequestId !== this.terrainMapOverlayRequestId) {
             try {
               overlay.dispose();
-            } catch (_) {}
+            } catch {
+              // ignore
+            }
             this.pendingTileLoad -= 1;
             this.checkAndNotifySceneReady();
             return;
@@ -2207,7 +2225,9 @@ export default class XRManager {
         SceneBuilder.floor.mesh.parent = this.contentRoot;
         SceneBuilder.floor.mesh.setEnabled(true);
         SceneBuilder.floor.mesh.isVisible = true;
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
   }
 
@@ -2266,32 +2286,23 @@ export default class XRManager {
   }
 
   private setupARSession(): void {
-    // eslint-disable-next-line no-console
-
     this.arPlacementDone = false;
     this.arContentOffset = Vector3.Zero();
 
     try {
       this.contentRoot.setEnabled(true);
-      if (this.arCurrentScale === null) {
-        this.arCurrentScale = this.arInitialScale;
-      }
+      this.arCurrentScale ??= this.arInitialScale;
       this.contentRoot.scaling.setAll(this.arCurrentScale);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
 
     this.enableARDomOverlay();
     this.setARDomOverlayPointerEvents(true);
-    // eslint-disable-next-line no-console
-
     this.attachARPointerHandlers();
-    // eslint-disable-next-line no-console
-
     this.placeContentInFrontOfCamera();
-
     this.ensureAROverlayControls();
-
     this.enableARPhysicalMovementAmplifier();
-    // eslint-disable-next-line no-console
   }
 
   private teardownARSession(): void {
@@ -2310,18 +2321,17 @@ export default class XRManager {
       this.contentRoot.parent = null;
       this.contentRoot.position.set(0, 0, 0);
       this.contentRoot.rotationQuaternion = Quaternion.Identity();
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
 
     SceneBuilder.buildBaseEnvironment(this.scene);
   }
 
   private placeContentInFrontOfCamera(distance: number = 1.8): void {
-    // eslint-disable-next-line no-console
-
     const xrCamera = this.xrHelper?.baseExperience?.camera;
     const cam = xrCamera ?? this.scene.activeCamera;
     if (!cam || !this.contentRoot) {
-      // eslint-disable-next-line no-console
       return;
     }
 
@@ -2330,8 +2340,6 @@ export default class XRManager {
       : cam.position.add(cam.getDirection(Vector3.Forward()).normalize().scale(distance));
 
     target.y = cam.position.y + this.arPlacementYOffset;
-
-    // eslint-disable-next-line no-console
 
     const prev = this.contentRoot.position.clone();
 
@@ -2347,14 +2355,12 @@ export default class XRManager {
     this.arSliderBaseY = this.contentRoot.position.y;
 
     try {
-      if (this.arCurrentScale === null) {
-        this.arCurrentScale = this.arInitialScale;
-      }
+      this.arCurrentScale ??= this.arInitialScale;
       this.contentRoot.scaling.setAll(this.arCurrentScale);
       this.updateARPanningBounds();
-    } catch (_) {}
-
-    // eslint-disable-next-line no-console
+    } catch {
+      // ignore
+    }
   }
 
   private updateARPanningBounds(): void {
@@ -2415,11 +2421,13 @@ export default class XRManager {
 
         supressXRSelectEvents: false,
       } as any);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
   }
 
   private setARDomOverlayPointerEvents(enabled: boolean): void {
-    const el = this.arDomOverlayElement as HTMLElement | null;
+    const el = this.arDomOverlayElement;
     if (!el) return;
     el.style.pointerEvents = enabled ? 'auto' : 'none';
   }
@@ -2428,7 +2436,7 @@ export default class XRManager {
     const canvas = this.scene.getEngine().getRenderingCanvas();
     if (!canvas) return;
 
-    const targetEl = (this.arDomOverlayElement ?? canvas) as HTMLElement;
+    const targetEl = this.arDomOverlayElement ?? canvas;
     if (!targetEl) return;
 
     const extraSurfaces: HTMLElement[] = [];
@@ -2492,15 +2500,16 @@ export default class XRManager {
 
     try {
       const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
-      const scaleRatio =
-        Number.isFinite(prevScale) && prevScale > 0 ? next / prevScale : 1;
+      const scaleRatio = Number.isFinite(prevScale) && prevScale > 0 ? next / prevScale : 1;
       if (Number.isFinite(scaleRatio) && scaleRatio > 0) {
         this.arContentOffset.scaleInPlace(scaleRatio);
         this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
       }
       this.contentRoot.scaling.setAll(this.arCurrentScale);
       this.updateARPanningBounds();
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
   }
 
   private performARRaycast(screenX: number, screenY: number): void {
@@ -2508,7 +2517,6 @@ export default class XRManager {
     const canvas = engine.getRenderingCanvas();
 
     if (!canvas) {
-      // eslint-disable-next-line no-console
       return;
     }
 
@@ -2522,16 +2530,10 @@ export default class XRManager {
     const renderX = clientX * scaleX;
     const renderY = clientY * scaleY;
 
-    // eslint-disable-next-line no-console
-
     const mesh = this.pickInteractiveMeshFromScreenPoint(clientX, clientY, { useViewport: true });
 
     if (mesh) {
-      // eslint-disable-next-line no-console
       this.selectMesh(mesh);
-    } else {
-      // eslint-disable-next-line no-console
-      // eslint-disable-next-line no-console
     }
   }
 
@@ -2539,8 +2541,7 @@ export default class XRManager {
     if (typeof document === 'undefined') return;
     if (this.arControlOverlayEl) return;
 
-    const container =
-      (this.arDomOverlayElement as HTMLElement | null) ?? document.body ?? document.documentElement;
+    const container = this.arDomOverlayElement ?? document.body ?? document.documentElement;
     if (!container) return;
 
     const overlay = document.createElement('div');
@@ -2793,8 +2794,7 @@ export default class XRManager {
 
     const updateOrientationHint = (): void => {
       if (!this.arOrientationHintEl) return;
-      const isPortrait =
-        typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      const isPortrait = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
       this.arInteractionsBlocked = isPortrait;
       this.arOrientationHintEl.style.display = isPortrait ? 'flex' : 'none';
       this.arOrientationHintEl.style.pointerEvents = isPortrait ? 'auto' : 'none';
@@ -2813,10 +2813,14 @@ export default class XRManager {
         this.startARPanLoop();
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         try {
           e.stopPropagation();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         e.preventDefault();
       },
       { passive: false },
@@ -2829,7 +2833,9 @@ export default class XRManager {
         this.updateARPanVectorFromPointer(e);
         try {
           e.stopPropagation();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         e.preventDefault();
       },
       { passive: false },
@@ -2843,10 +2849,14 @@ export default class XRManager {
       canvas.style.cursor = 'grab';
       try {
         canvas.releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       try {
         e.stopPropagation();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       e.preventDefault();
     };
 
@@ -2896,11 +2906,15 @@ export default class XRManager {
         this.arSliderPointerId = e.pointerId;
         try {
           slider.setPointerCapture(e.pointerId);
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         setSliderFromPointer(e);
         try {
           e.stopPropagation();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         e.preventDefault();
       },
       { passive: false },
@@ -2913,7 +2927,9 @@ export default class XRManager {
         setSliderFromPointer(e);
         try {
           e.stopPropagation();
-        } catch (_) {}
+        } catch {
+          // ignore
+        }
         e.preventDefault();
       },
       { passive: false },
@@ -2924,10 +2940,14 @@ export default class XRManager {
       this.arSliderPointerId = null;
       try {
         slider.releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       try {
         e.stopPropagation();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
       e.preventDefault();
     };
 
@@ -2943,7 +2963,9 @@ export default class XRManager {
     if (this.arSliderIndicatorTimer !== null) {
       try {
         window.clearTimeout(this.arSliderIndicatorTimer);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
     this.arSliderIndicatorTimer = null;
 
@@ -2953,10 +2975,7 @@ export default class XRManager {
     this.arOrientationHintEl = null;
     if (this.arOrientationHandler && typeof window !== 'undefined') {
       window.removeEventListener('resize', this.arOrientationHandler);
-      window.removeEventListener(
-        'orientationchange',
-        this.arOrientationHandler as EventListener,
-      );
+      window.removeEventListener('orientationchange', this.arOrientationHandler as EventListener);
     }
     this.arOrientationHandler = null;
     this.arInteractionsBlocked = false;
@@ -2975,7 +2994,9 @@ export default class XRManager {
     if (this.arPanRafId !== null) {
       try {
         cancelAnimationFrame(this.arPanRafId);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
     this.arPanRafId = null;
     this.arPanLastTs = null;
@@ -3028,9 +3049,7 @@ export default class XRManager {
     if (!Number.isFinite(t)) return;
 
     const clamped = Math.max(0, Math.min(1, t));
-    if (this.arSliderBaseY === null) {
-      this.arSliderBaseY = this.contentRoot.position.y;
-    }
+    this.arSliderBaseY ??= this.contentRoot.position.y;
 
     const offset =
       this.arSliderYOffsetMin + clamped * (this.arSliderYOffsetMax - this.arSliderYOffsetMin);
@@ -3108,9 +3127,7 @@ export default class XRManager {
         return;
       }
 
-      if (this.arPanLastTs === null) {
-        this.arPanLastTs = ts;
-      }
+      this.arPanLastTs ??= ts;
 
       const dt = Math.min(0.05, Math.max(0.001, (ts - this.arPanLastTs) / 1000));
       this.arPanLastTs = ts;
@@ -3180,7 +3197,7 @@ export default class XRManager {
         minLat: minLat - latPadding,
         maxLat: maxLat + latPadding,
       };
-    } catch (_) {
+    } catch {
       return null;
     }
   }

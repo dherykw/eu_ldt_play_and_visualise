@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { Scene, Camera } from '@babylonjs/core';
 import type { ICameraGIS } from './ICameraGIS';
 import CameraGISWalkable from './CameraGISWalkable';
@@ -15,7 +13,6 @@ export default class CameraManager {
   constructor(scene: Scene) {
     this.scene = scene;
 
-    
     this.currentCamera = new CameraGISFreeFly(scene);
     this.currentCamera.attach();
 

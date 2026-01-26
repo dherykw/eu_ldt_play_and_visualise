@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { Scene, Mesh, MeshBuilder, StandardMaterial, Color3 } from '@babylonjs/core';
 
 export interface WaterLayerConfig {
@@ -14,11 +12,9 @@ export interface WaterLayerConfig {
 export class SimpleWaterLayer {
   private waterMesh: Mesh | null = null;
 
-  
   public create(scene: Scene, config: WaterLayerConfig): Mesh {
     this.dispose();
 
-    
     this.waterMesh = MeshBuilder.CreateGround(
       'water-layer',
       {

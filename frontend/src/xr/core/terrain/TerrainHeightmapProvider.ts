@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 interface BBox {
   minLon: number;
   maxLon: number;
@@ -79,7 +79,6 @@ function getTilesToCover(bbox: BBox, zoom: number): TileCoord[] {
 
   return tiles;
 }
-
 
 async function assembleHeightmap(tiles: TileCoord[], bbox: BBox): Promise<HeightmapResult> {
   if (tiles.length === 0) {

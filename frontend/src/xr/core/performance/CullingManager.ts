@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import { Vector3, Mesh, Camera } from '@babylonjs/core';
 
 export default class CullingManager {
@@ -20,11 +18,9 @@ export default class CullingManager {
       this.meshes.push(mesh);
       this.visibilityMap.set(mesh, true);
 
-      
       if (cullingCenter) {
         this.meshCullingCenters.set(mesh, cullingCenter.clone());
       } else {
-        
         const boundingInfo = mesh.getBoundingInfo();
         this.meshCullingCenters.set(mesh, boundingInfo.boundingSphere.center.clone());
       }
@@ -58,7 +54,6 @@ export default class CullingManager {
     for (const mesh of this.meshes) {
       if (!mesh) continue;
 
-      
       const cullingCenter = this.meshCullingCenters.get(mesh);
       if (!cullingCenter) continue;
 

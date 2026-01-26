@@ -1,5 +1,4 @@
-/* eslint-disable */
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export type GesturePointerPhase = 'down' | 'move' | 'up' | 'cancel' | 'lostcapture';
 
 export type GesturePointerEvent = {
@@ -15,22 +14,16 @@ export type GesturePointerEvent = {
 };
 
 export type GestureSurfaceOptions = {
-  
   applyHardening?: boolean;
 
-  
   windowSafetyNet?: boolean;
 
-  
   consumeEvents?: boolean;
 
-  
   extraElements?: HTMLElement[];
 
-  
   coordinateSpaceEl?: HTMLElement | null;
 
-  
   includeWindow?: boolean;
 };
 
@@ -136,13 +129,17 @@ export default class GestureInputSurface {
     if (phase === 'down') {
       try {
         this.primaryEl.setPointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
 
     if (phase === 'up' || phase === 'cancel' || phase === 'lostcapture') {
       try {
         this.primaryEl.releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
 
     const rect = this.coordinateEl?.getBoundingClientRect();
@@ -164,7 +161,9 @@ export default class GestureInputSurface {
     if (this.options.consumeEvents) {
       try {
         e.preventDefault();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     }
   }
 

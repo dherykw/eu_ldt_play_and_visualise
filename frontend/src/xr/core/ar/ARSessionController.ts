@@ -160,11 +160,17 @@ export default class ARSessionController {
 
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.clone();
+
+    const clampedX = nextOffset.x < -this.arPanLimitX || nextOffset.x > this.arPanLimitX;
+    const clampedZ = nextOffset.z < -this.arPanLimitZ || nextOffset.z > this.arPanLimitZ;
+
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
     this.arContentOffset.copyFrom(nextOffset);
     this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+
+    this.arOverlayControls?.setPanLimitActive(Boolean(clampedX || clampedZ));
   }
 
   private placeContentInFrontOfCamera(distance: number = 1.8): void {
@@ -241,11 +247,15 @@ export default class ARSessionController {
     const basePosition = this.contentRoot.position.subtract(this.arContentOffset);
     const nextOffset = this.arContentOffset.add(panDelta);
 
+    const clampedX = nextOffset.x < -this.arPanLimitX || nextOffset.x > this.arPanLimitX;
+    const clampedZ = nextOffset.z < -this.arPanLimitZ || nextOffset.z > this.arPanLimitZ;
+
     nextOffset.x = Math.max(-this.arPanLimitX, Math.min(this.arPanLimitX, nextOffset.x));
     nextOffset.z = Math.max(-this.arPanLimitZ, Math.min(this.arPanLimitZ, nextOffset.z));
 
     this.arContentOffset = nextOffset;
     this.contentRoot.position.copyFrom(basePosition.add(this.arContentOffset));
+    this.arOverlayControls?.setPanLimitActive(Boolean(clampedX || clampedZ));
   }
 
   private enableARDomOverlay(): void {

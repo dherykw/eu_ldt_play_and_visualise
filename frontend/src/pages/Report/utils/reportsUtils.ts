@@ -139,7 +139,7 @@ const applyFrequencyParams = (
   }
   if (params.BYDAY) {
     result.daysOfWeek = params.BYDAY.split(',');
-    if (result.daysOfWeek.length > 1 && result.freqType === 'WEEKLY') {
+    if (result.freqType === 'WEEKLY' && (params.WKST === 'MO' || result.daysOfWeek.length > 1)) {
       result.freqType = 'CUSTOM';
     }
   }
@@ -212,8 +212,11 @@ function buildStandardRule(
 ): string {
   let rule = `DTSTART:${dtStart}\nRRULE:FREQ=${freq}`;
 
-  if (freq === 'WEEKLY' && frecuency.daysOfWeek.length > 0) {
-    rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
+  if (freq === 'WEEKLY') {
+    rule += `;WKST=SU`;
+    if (frecuency.daysOfWeek.length > 0) {
+      rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
+    }
   }
 
   if (freq === 'MONTHLY' && frecuency.monthDay) {
@@ -234,7 +237,7 @@ function buildStandardRule(
 }
 
 function buildCustomRule(dtStart: string, frecuency: ReportsFormData['frecuency']): string {
-  let rule = `DTSTART:${dtStart}\nRRULE:FREQ=WEEKLY`;
+  let rule = `DTSTART:${dtStart}\nRRULE:FREQ=WEEKLY;WKST=MO`;
   if (frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0) {
     rule += `;BYDAY=${frecuency.daysOfWeek.join(',')}`;
   }
@@ -274,24 +277,19 @@ const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): 
   }
 };
 
-const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): string => {
-  switch (frecuency.freqType) {
-    case 'ONE_TIME': {
-      const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? buildOneTimeRule(dtStart) : '';
-    }
-    case 'WEEKLY':
-    case 'MONTHLY': {
-      const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? buildStandardRule(frecuency.freqType, dtStart, frecuency) : '';
-    }
-    case 'CUSTOM': {
-      const dtStart = getDtStartUTC(frecuency);
-      return dtStart ? buildCustomRule(dtStart, frecuency) : '';
-    }
-    default:
-      return '';
-  }
+export const generateRRULEByFrequency = (frecuency: ReportsFormData['frecuency']): string => {
+  const dtStart = getDtStartUTC(frecuency);
+  if (!dtStart) return '';
+
+  const generators: Record<string, (dtStart: string) => string> = {
+    ONE_TIME: (dtStart: string) => buildOneTimeRule(dtStart),
+    WEEKLY: (dtStart: string) => buildStandardRule('WEEKLY', dtStart, frecuency),
+    MONTHLY: (dtStart: string) => buildStandardRule('MONTHLY', dtStart, frecuency),
+    CUSTOM: (dtStart: string) => buildCustomRule(dtStart, frecuency),
+  };
+
+  const generator = generators[frecuency.freqType];
+  return generator ? generator(dtStart) : '';
 };
 
 export const generateRRULE = (frecuency: ReportsFormData['frecuency']): string => {

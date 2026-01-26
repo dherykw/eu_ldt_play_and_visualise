@@ -88,7 +88,7 @@ function getFieldsClearingStrategy(
       };
     case 'CUSTOM':
       return {
-        shouldClearDays: currentDaysOfWeek.length === 1,
+        shouldClearDays: false,
         shouldClearMonth: !!currentMonthDay,
       };
     default:

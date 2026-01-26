@@ -5,6 +5,7 @@
  *   Pablo Bruixola
  */
 import FilterListIcon from '@mui/icons-material/FilterList';
+import ClearIcon from '@mui/icons-material/Clear';
 import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
 import React from 'react';
@@ -26,6 +27,10 @@ function InstancesSearchField(props: InstancesSearchFieldProps) {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
+  };
+
+  const handleClear = () => {
+    onChange('');
   };
 
   return (
@@ -55,6 +60,16 @@ function InstancesSearchField(props: InstancesSearchFieldProps) {
             }),
             endAdornment: (
               <InputAdornment position="end">
+                {value && (
+                  <IconButton
+                    aria-label="clear search"
+                    onClick={handleClear}
+                    size="small"
+                    sx={{ padding: '4px' }}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                )}
                 <IconButton
                   aria-label="filter icon"
                   onClick={onFilterIconClick}

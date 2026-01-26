@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
-import rrule from 'rrule';
 import { ReportWithMapResponse } from '../types/report.types.js';
 import {
   PDF_CONFIG_DEFAULT,
@@ -113,65 +112,6 @@ export async function generatePlotImages(
 
   return plotImages;
 }
-
-export const calculateNextRun = (
-  rruleString: string,
-  currentDateUtc: Date,
-  nextRunDateUtc: Date | null
-): Date | null => {
-  if (rruleString.trim() === '') {
-    return null;
-  }
-
-  let options: Record<string, unknown>;
-  let dtstart: Date | null;
-
-  try {
-    options = rrule.RRule.parseString(rruleString);
-    dtstart = (options.dtstart as Date) ?? null;
-  } catch {
-    return null;
-  }
-
-  // One time
-  if (rruleString.toUpperCase().includes('COUNT=1')) {
-    if (nextRunDateUtc !== null) {
-      if (nextRunDateUtc.getTime() > currentDateUtc.getTime()) {
-        return nextRunDateUtc;
-      }
-      return null;
-    }
-    return dtstart;
-  }
-
-  const baseUtc = new Date(
-    Date.UTC(
-      currentDateUtc.getUTCFullYear(),
-      currentDateUtc.getUTCMonth(),
-      currentDateUtc.getUTCDate(),
-      currentDateUtc.getUTCHours(),
-      currentDateUtc.getUTCMinutes(),
-      currentDateUtc.getUTCSeconds()
-    )
-  );
-  const dates = [baseUtc, nextRunDateUtc];
-  if (dtstart) {
-    dates.push(dtstart);
-  }
-  const searchFromDate = new Date(
-    Math.max(...dates.map((d) => d?.getTime() ?? 0))
-  );
-  const rule = new rrule.RRule(options);
-
-  const shouldIncludeExact =
-    searchFromDate.getTime() > baseUtc.getTime() &&
-    searchFromDate.getUTCDate() === baseUtc.getUTCDate() &&
-    searchFromDate.getUTCMonth() === baseUtc.getUTCMonth() &&
-    searchFromDate.getUTCFullYear() === baseUtc.getUTCFullYear();
-
-  const nextOccurrence = rule.after(searchFromDate, shouldIncludeExact);
-  return nextOccurrence;
-};
 
 export async function generatePdf(
   report: ReportWithMapResponse,

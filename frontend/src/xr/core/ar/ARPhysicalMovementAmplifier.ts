@@ -12,7 +12,7 @@ type ARPhysicalMovementAmplifierOptions = {
   getXRMode: () => XRMode;
   isPlacementDone: () => boolean;
   getMultiplier: () => number;
-  getMinMeters: () => number;
+  minMeters: number;
 };
 
 export default class ARPhysicalMovementAmplifier {
@@ -23,7 +23,7 @@ export default class ARPhysicalMovementAmplifier {
   private readonly getXRMode: () => XRMode;
   private readonly isPlacementDone: () => boolean;
   private readonly getMultiplier: () => number;
-  private readonly getMinMeters: () => number;
+  private readonly minMeters: number;
 
   private observer: Observer<Scene> | null = null;
   private lastXRCameraPos: Vector3 | null = null;
@@ -36,7 +36,7 @@ export default class ARPhysicalMovementAmplifier {
     this.getXRMode = options.getXRMode;
     this.isPlacementDone = options.isPlacementDone;
     this.getMultiplier = options.getMultiplier;
-    this.getMinMeters = options.getMinMeters;
+    this.minMeters = options.minMeters;
   }
 
   public enable(): void {
@@ -63,8 +63,7 @@ export default class ARPhysicalMovementAmplifier {
       this.lastXRCameraPos.copyFrom(pos);
       delta.y = 0;
 
-      const minMeters = Math.max(0, this.getMinMeters());
-      if (delta.length() < minMeters) return;
+      if (delta.length() < this.minMeters) return;
 
       const multiplier = this.getMultiplier();
       if (multiplier === 1) return;

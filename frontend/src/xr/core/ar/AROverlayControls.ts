@@ -106,7 +106,7 @@ export default class AROverlayControls {
     overlay.style.justifyContent = 'space-between';
     overlay.style.gap = '16px';
     overlay.style.zIndex = '2147483645';
-    overlay.style.pointerEvents = 'auto';
+    overlay.style.pointerEvents = 'none';
     overlay.style.userSelect = 'none';
     overlay.style.touchAction = 'none';
     return overlay;

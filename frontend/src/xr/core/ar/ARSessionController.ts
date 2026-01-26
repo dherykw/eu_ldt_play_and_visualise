@@ -28,7 +28,7 @@ export default class ARSessionController {
   private arPlacementDone = false;
   private arContentOffset: Vector3 = Vector3.Zero();
   private arCurrentScale: number | null = null;
-  private arInitialScale = 0.15;
+  private arInitialScale = 0.25;
   private arPlacementYOffset = -0.8;
   private arPanLimitX = 10;
   private arPanLimitZ = 10;
@@ -119,7 +119,7 @@ export default class ARSessionController {
       // ignore
     }
 
-    SceneBuilder.buildBaseEnvironment(this.scene);
+    SceneBuilder.applyRenderMode(this.scene, 'vr');
   }
 
   private getARCurrentScale(): number {

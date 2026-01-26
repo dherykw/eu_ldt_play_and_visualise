@@ -4,7 +4,16 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useEffect, useRef, forwardRef, useImperativeHandle, Ref, useState, useMemo } from 'react';
+import {
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+  Ref,
+  useState,
+  useMemo,
+  useCallback,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Engine, Scene, Logger, Mesh, TransformNode } from '@babylonjs/core';
 import { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
@@ -47,7 +56,10 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
     const xrHelperRef = useRef<XRExperienceWithSession | null>(null);
     const xrManagerRef = useRef<XRManager | null>(null);
-    const xrSessionModeRef = useRef<XRSessionMode>(props.xrSessionMode ?? 'immersive-vr');
+    const xrSessionModeRef = useRef<XRSessionMode>('immersive-vr');
+    const [resolvedSessionMode, setResolvedSessionMode] = useState<XRSessionMode | null>(
+      props.xrSessionMode ?? null,
+    );
     const perfMonitorRef = useRef<PerformanceMonitor | null>(null);
 
     const hasLoadedOnceRef = useRef(false);
@@ -55,6 +67,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
     const [isLoading, setIsLoading] = useState(false);
     const [isARSessionActive, setIsARSessionActive] = useState(false);
+    const [arOrientationBlocked, setArOrientationBlocked] = useState(false);
     const [arOverlayProperties, setArOverlayProperties] =
       useState<GeoJSON.GeoJsonProperties | null>(null);
     const [arOverlayPage, setArOverlayPage] = useState(0);
@@ -181,9 +194,119 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       onFeatureClickRef.current = onFeatureClick;
     }, [onFeatureClick]);
 
-    useEffect(() => {
-      xrSessionModeRef.current = props.xrSessionMode ?? 'immersive-vr';
+    const resolveXRSessionMode = useCallback(async (): Promise<XRSessionMode | null> => {
+      const xr = typeof navigator !== 'undefined' ? navigator.xr : null;
+      if (!xr?.isSessionSupported) {
+        console.info('[XR] WebXR is not available in this browser.');
+        return null;
+      }
+
+      if (props.xrSessionMode) {
+        try {
+          const supported = await xr.isSessionSupported(props.xrSessionMode);
+          console.info('[XR] Explicit mode support', {
+            mode: props.xrSessionMode,
+            supported,
+          });
+          return supported ? props.xrSessionMode : null;
+        } catch (error) {
+          console.warn('[XR] Failed to check explicit mode support', error);
+          return null;
+        }
+      }
+
+      try {
+        const [supportsAR, supportsVR] = await Promise.all([
+          xr.isSessionSupported('immersive-ar'),
+          xr.isSessionSupported('immersive-vr'),
+        ]);
+        console.info('[XR] Support', { immersiveAR: supportsAR, immersiveVR: supportsVR });
+        if (supportsAR) return 'immersive-ar';
+        if (supportsVR) return 'immersive-vr';
+        console.warn('[XR] No immersive XR support detected.');
+        return null;
+      } catch (error) {
+        console.warn('[XR] Failed to check XR support', error);
+        return null;
+      }
     }, [props.xrSessionMode]);
+
+    const isPortraitViewport = useCallback((): boolean => {
+      if (typeof window === 'undefined') return false;
+      const viewport = window.visualViewport;
+      if (viewport) {
+        return viewport.height > viewport.width;
+      }
+      const orientationType = window.screen?.orientation?.type;
+      if (orientationType) {
+        return orientationType.startsWith('portrait');
+      }
+      return window.innerHeight > window.innerWidth;
+    }, []);
+
+    const ensureLandscapeForAR = useCallback(async (): Promise<boolean> => {
+      if (typeof window === 'undefined') return true;
+      if (!isPortraitViewport()) {
+        setArOrientationBlocked(false);
+        return true;
+      }
+
+      try {
+        await window.screen?.orientation?.lock?.('landscape');
+      } catch {
+        // ignore
+      }
+
+      if (isPortraitViewport()) {
+        console.warn('[XR] AR session requires landscape orientation.');
+        setArOrientationBlocked(true);
+        return false;
+      }
+
+      setArOrientationBlocked(false);
+      return true;
+    }, [isPortraitViewport]);
+
+    useEffect(() => {
+      if (typeof window === 'undefined') return undefined;
+      const updateBlocked = (): void => {
+        if (!isPortraitViewport()) {
+          setArOrientationBlocked(false);
+        }
+      };
+      updateBlocked();
+      window.addEventListener('resize', updateBlocked);
+      window.addEventListener('orientationchange', updateBlocked);
+      const viewport = window.visualViewport;
+      viewport?.addEventListener('resize', updateBlocked);
+      const orientation = window.screen?.orientation;
+      orientation?.addEventListener('change', updateBlocked as EventListener);
+      return () => {
+        window.removeEventListener('resize', updateBlocked);
+        window.removeEventListener('orientationchange', updateBlocked);
+        viewport?.removeEventListener('resize', updateBlocked);
+        orientation?.removeEventListener('change', updateBlocked as EventListener);
+      };
+    }, [isPortraitViewport]);
+
+    useEffect(() => {
+      let cancelled = false;
+
+      const resolveMode = async (): Promise<void> => {
+        const mode = await resolveXRSessionMode();
+        if (cancelled) return;
+        if (mode) {
+          xrSessionModeRef.current = mode;
+        }
+        setResolvedSessionMode(mode);
+      };
+
+      void resolveMode();
+
+      return () => {
+        cancelled = true;
+      };
+    }, [resolveXRSessionMode]);
 
     const handleCanvasClickRef = useRef<((event: MouseEvent) => void) | null>(null);
 
@@ -263,8 +386,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             if (
               onFeatureClickRef.current &&
               featureProperties &&
-              !isARSessionActiveRef.current &&
-              xrSessionModeRef.current !== 'immersive-ar'
+              !isARSessionActiveRef.current
             ) {
               onFeatureClickRef.current(featureProperties);
             }
@@ -381,7 +503,20 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       const scene = sceneRef.current;
       if (!scene) return;
 
-      const sessionMode = xrSessionModeRef.current;
+      const sessionMode = await resolveXRSessionMode();
+      if (!sessionMode) {
+        console.warn('[XR] No supported session mode found; skipping XR init.');
+        return;
+      }
+      if (sessionMode !== 'immersive-ar') {
+        setArOrientationBlocked(false);
+      }
+      if (sessionMode === 'immersive-ar') {
+        const ok = await ensureLandscapeForAR();
+        if (!ok) return;
+      }
+      xrSessionModeRef.current = sessionMode;
+      setResolvedSessionMode(sessionMode);
 
       try {
         xrHelperRef.current?.dispose();
@@ -438,6 +573,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
         if (sessionMode === 'immersive-ar') {
           setIsARSessionActive(true);
+          xrManager?.onXRReady(xr, sessionMode);
           xrManager?.setVRMeshSelectionCallback((properties) => {
             if (properties) {
               setArOverlayProperties(properties);
@@ -446,6 +582,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         }
 
         if (sessionMode === 'immersive-vr') {
+          xrManager?.onXRReady(xr, sessionMode);
           const xrCamera = xr.baseExperience.camera;
           const centroid = xrManagerRef.current?.getCentroid();
           if (xrCamera && centroid) {
@@ -464,7 +601,10 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
               uiPanel.setMenuItems([
                 {
                   id: 'enter-vr',
-                  label: 'Enter VR Session',
+                  label:
+                    resolvedSessionMode === 'immersive-ar'
+                      ? 'Enter AR Session'
+                      : 'Enter VR Session',
                   onSelect: () => {
                     void toggleXRSession();
                   },
@@ -521,7 +661,20 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           return;
         }
 
-        const sessionMode = xrSessionModeRef.current;
+        const sessionMode = await resolveXRSessionMode();
+        if (!sessionMode) {
+          console.warn('[XR] No supported session mode found; skipping XR session start.');
+          return;
+        }
+        if (sessionMode !== 'immersive-ar') {
+          setArOrientationBlocked(false);
+        }
+        if (sessionMode === 'immersive-ar') {
+          const ok = await ensureLandscapeForAR();
+          if (!ok) return;
+        }
+        xrSessionModeRef.current = sessionMode;
+        setResolvedSessionMode(sessionMode);
         await baseExperience.enterXRAsync(sessionMode, 'local-floor');
 
         await new Promise<void>((resolve) => {
@@ -533,6 +686,13 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const xrCamera = xr.baseExperience.camera;
         const centroid = xrManagerRef.current?.getCentroid();
 
+        if (sessionMode === 'immersive-ar') {
+          setIsARSessionActive(true);
+          xrManagerRef.current?.onXRReady(xr, sessionMode);
+          return;
+        }
+
+        xrManagerRef.current?.onXRReady(xr, sessionMode);
         if (sessionMode !== 'immersive-vr') return;
         if (!xrCamera || !centroid) return;
 
@@ -559,6 +719,27 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     return (
       <div ref={containerRef} style={{ position: 'relative', width, height, zIndex: 1 }}>
         <LoadingSpinner visible={isLoading} message="Cargando escena..." />
+        {arOrientationBlocked && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '12px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              background: 'rgba(15, 23, 42, 0.88)',
+              color: '#ECF2F3',
+              fontSize: '12px',
+              fontWeight: 600,
+              zIndex: 8,
+              pointerEvents: 'none',
+              boxShadow: '0 10px 24px rgba(0,0,0,0.35)',
+            }}
+          >
+            {t('xr.rotateLandscape', 'Rotate device to landscape to start AR')}
+          </div>
+        )}
         {overlayRootRef.current &&
           isARSessionActive &&
           arOverlayProperties &&

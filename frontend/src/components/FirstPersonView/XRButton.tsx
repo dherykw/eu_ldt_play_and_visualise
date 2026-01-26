@@ -31,7 +31,7 @@ export function XRButton({ onClick, sessionMode }: XRButtonProps): React.ReactEl
       disableRipple
       sx={{
         position: 'absolute',
-        bottom: 20,
+        top: 20,
         right: 20,
         zIndex: 1000,
         minWidth: 'auto',

@@ -34,6 +34,8 @@ export default class AROverlayControls {
   private sliderPointerId: number | null = null;
   private orientationHintEl: HTMLDivElement | null = null;
   private orientationHandler: (() => void) | null = null;
+  private visualViewport: VisualViewport | null = null;
+  private screenOrientation: ScreenOrientation | null = null;
 
   private readonly dotSize = 4;
   private readonly dotInset = 6;
@@ -308,7 +310,15 @@ export default class AROverlayControls {
       window.removeEventListener('resize', this.orientationHandler);
       window.removeEventListener('orientationchange', this.orientationHandler as EventListener);
     }
+    if (this.visualViewport && this.orientationHandler) {
+      this.visualViewport.removeEventListener('resize', this.orientationHandler);
+    }
+    if (this.screenOrientation && this.orientationHandler) {
+      this.screenOrientation.removeEventListener('change', this.orientationHandler as EventListener);
+    }
     this.orientationHandler = null;
+    this.visualViewport = null;
+    this.screenOrientation = null;
     this.onInteractionsBlockedChange?.(false);
 
     if (this.overlayEl?.parentElement) {
@@ -632,14 +642,25 @@ export default class AROverlayControls {
 
     const updateOrientationHint = (): void => {
       if (!this.orientationHintEl) return;
-      const isPortrait = typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
+      const viewport = typeof window !== 'undefined' ? window.visualViewport : null;
+      const orientation = typeof window !== 'undefined' ? window.screen?.orientation : null;
+      const isPortrait =
+        viewport
+          ? viewport.height > viewport.width
+          : orientation?.type
+            ? orientation.type.startsWith('portrait')
+            : typeof window !== 'undefined' && window.innerHeight > window.innerWidth;
       this.orientationHintEl.style.display = isPortrait ? 'flex' : 'none';
       this.orientationHintEl.style.pointerEvents = isPortrait ? 'auto' : 'none';
       this.onInteractionsBlockedChange?.(isPortrait);
     };
     this.orientationHandler = updateOrientationHint;
+    this.visualViewport = typeof window !== 'undefined' ? window.visualViewport : null;
+    this.screenOrientation = typeof window !== 'undefined' ? window.screen?.orientation : null;
     window.addEventListener('resize', updateOrientationHint);
     window.addEventListener('orientationchange', updateOrientationHint as EventListener);
+    this.visualViewport?.addEventListener('resize', updateOrientationHint);
+    this.screenOrientation?.addEventListener('change', updateOrientationHint as EventListener);
     updateOrientationHint();
   }
 }

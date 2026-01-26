@@ -122,12 +122,12 @@ export function FirstPersonController({
           const arSupported = await navigator.xr.isSessionSupported('immersive-ar');
           const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
 
-          const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+          const isHeadset = /Oculus|Quest|Vive|Pico|HoloLens|Windows Mixed Reality/i.test(
+            navigator.userAgent,
+          );
 
           let chosenMode: 'immersive-vr' | 'immersive-ar' = 'immersive-vr';
-          if (arSupported && vrSupported) {
-            chosenMode = isMobile ? 'immersive-ar' : 'immersive-vr';
-          } else if (arSupported) {
+          if (arSupported && (!vrSupported || !isHeadset)) {
             chosenMode = 'immersive-ar';
           } else if (vrSupported) {
             chosenMode = 'immersive-vr';

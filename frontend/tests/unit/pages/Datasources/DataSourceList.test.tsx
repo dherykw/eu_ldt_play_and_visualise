@@ -9,7 +9,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { DataSourceModel } from '../../../../src/models/dataSources.model';
+import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSourceList from '../../../../src/pages/DataSources/DataSourceList';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
 

@@ -38,7 +38,7 @@ import { getShowUI } from '../../crud/getShowUI';
 import DataSourcesFilter from './DataSourcesFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { DataSourceModel as DSModel } from '../../models/dataSources.model';
+import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import { IDatasource } from '../../types/dependencies.types';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
 import DataList from './DataSourceList';
@@ -390,7 +390,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       listActions: {
         onEdit: handleEditDataSource,
         onRemove: (record: DSModel) => {
-          void handleRemoveDataSource(record);
+          handleRemoveDataSource(record);
         },
       },
     },

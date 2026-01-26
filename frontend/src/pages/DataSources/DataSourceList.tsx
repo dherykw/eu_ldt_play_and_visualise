@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
-import { DataSourceModel } from '../../models/dataSources.model';
+import { DataSourceModel } from '../../models/datasources.model';
 
 interface DataSourceListProps {
   readonly data: DataSourceModel[];

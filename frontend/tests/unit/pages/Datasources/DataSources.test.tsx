@@ -12,7 +12,7 @@ import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
-import { DataSourceModel } from '../../../../src/models/dataSources.model';
+import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSources from '../../../../src/pages/DataSources/DataSources';
 import { IApiService } from '../../../../src/services/api/IApiService';
 

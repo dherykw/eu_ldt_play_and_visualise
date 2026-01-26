@@ -35,10 +35,10 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
+import DataSourcesFilter from './DataSourcesFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { DataSourceModel as DSModel } from '../../models/datasources.model';
+import { DataSourceModel as DSModel } from '../../models/dataSources.model';
 import { IDatasource } from '../../types/dependencies.types';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
 import DataList from './DataSourceList';
@@ -360,7 +360,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: DataSourcesFilter,
       List: DataList,
       FormComponent: DataSourceFormAdapter,
     },
@@ -386,7 +386,9 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditDataSource,
-        onRemove: handleRemoveDataSource,
+        onRemove: (record: DSModel) => {
+          void handleRemoveDataSource(record);
+        },
       },
     },
     text: {

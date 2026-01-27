@@ -6,6 +6,7 @@
  */
 import { LayerConfig, MapSource } from '../Maps/maps.interfaces';
 import { GeographicalBoundary } from '../../models/municipalities.model';
+import { getFeatureColor } from '../../utils/getFeatureColor';
 
 const UNIT_MULTIPLIERS: Record<string, number> = {
   M: 1,
@@ -14,7 +15,6 @@ const UNIT_MULTIPLIERS: Record<string, number> = {
   MM: 0.001,
 };
 
-const DEFAULT_COLOR = '#808080';
 const DEFAULT_CIRCLE_RADIUS = 5;
 const DEFAULT_TEXT_SIZE = 32;
 /*eslint-disable*/
@@ -141,7 +141,7 @@ const processExtrusionFeature = (
     properties: {
       ...(feature.properties ?? {}),
       vr_height: convertedHeight,
-      vr_color: color || DEFAULT_COLOR,
+      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
     },
   };
 };
@@ -166,7 +166,7 @@ const processCircleFeature = (
     properties: {
       ...(feature.properties ?? {}),
       vr_radius: resolvedRadius,
-      vr_color: color || DEFAULT_COLOR,
+      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
     },
   };
 };
@@ -193,7 +193,7 @@ const processTextFeature = (
       ...(feature.properties ?? {}),
       vr_text: String(textValue),
       vr_text_size: DEFAULT_TEXT_SIZE,
-      vr_color: color || DEFAULT_COLOR,
+      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
     },
   };
 };

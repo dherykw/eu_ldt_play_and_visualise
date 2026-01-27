@@ -196,7 +196,7 @@ export async function createMapService(body: MapBody, userId: string) {
           model: DataLayer,
           as: 'DataLayers',
           through: {
-            attributes: ['configuration'],
+            attributes: ['id', 'configuration'],
           },
         },
         {
@@ -245,7 +245,7 @@ export async function getMapByIdService(mapId: string) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: { attributes: ['configuration'] },
+        through: { attributes: ['id', 'configuration'] },
         required: false,
       },
     ],
@@ -310,7 +310,7 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: { attributes: ['configuration'] },
+        through: { attributes: ['id', 'configuration'] },
         required: false,
       },
     ],
@@ -392,81 +392,130 @@ async function syncDataLayers(
 
   const current = await MapDatalayer.findAll({
     where: { map_id: mapId },
-    attributes: ['datalayer_id', 'key'],
+    attributes: ['id', 'datalayer_id', 'key'],
     raw: true,
     transaction,
   });
 
   const desiredList = layers.map((l) => {
-    const datalayerid = l.id.trim();
+    const datalayerId = l.id.trim();
     const key = l.configuration?.key;
+    const intermediateId = l.layerId ?? null;
+
     if (!key) {
       throw new Error(
-        `Missing configuration.key for datalayer_id=${datalayerid}`
+        `Missing configuration.key for datalayer_id=${datalayerId}`
       );
     }
-    return { datalayerid, key, configuration: l.configuration };
+
+    return {
+      datalayerId,
+      key,
+      intermediateId,
+      configuration: l.configuration,
+    };
   });
 
   const seen: Record<string, true> = {};
   desiredList.forEach((d) => {
-    const k = makeKey(d.datalayerid, d.key);
+    const k = makeKey(d.datalayerId, d.key);
     if (seen[k]) {
       throw new Error(
-        `Duplicate (datalayer_id, key) in payload: (${d.datalayerid}, ${d.key})`
+        `Duplicate (datalayer_id, key) in payload: (${d.datalayerId}, ${d.key})`
       );
     }
     seen[k] = true;
   });
 
-  const desiredKeys = new Set(
-    desiredList.map((d) => makeKey(d.datalayerid, d.key))
+  const desiredIntermediateIds = new Set(
+    desiredList.filter((d) => d.intermediateId).map((d) => d.intermediateId)
   );
 
-  const toDelete = current
-    .filter((c) => !desiredKeys.has(makeKey(c.datalayer_id, c.key)))
-    .map((c) => ({
-      datalayer_id: c.datalayer_id,
-      key: c.key,
-    }));
+  const toDelete = current.filter((c) => {
+    return (
+      !desiredIntermediateIds.has(c.id) &&
+      !desiredList.some(
+        (d) =>
+          d.datalayerId === c.datalayer_id &&
+          d.key === c.key &&
+          !d.intermediateId
+      )
+    );
+  });
 
   if (toDelete.length > 0) {
     await MapDatalayer.destroy({
       where: {
-        map_id: mapId,
-        // eslint-disable-next-line camelcase
-        [Op.or]: toDelete.map(({ datalayer_id, key }) => ({
-          // eslint-disable-next-line camelcase
-          datalayer_id,
-          key,
-        })),
+        id: {
+          [Op.in]: toDelete.map((t) => t.id),
+        },
       },
       transaction,
     });
   }
 
-  desiredList.forEach(async (d) => {
-    const [affected] = await MapDatalayer.update(
-      { configuration: d.configuration },
-      {
-        where: { map_id: mapId, datalayer_id: d.datalayerid, key: d.key },
-        transaction,
-      }
-    );
+  await Promise.all(
+    desiredList.map(async (d) => {
+      if (d.intermediateId) {
+        const [affected] = await MapDatalayer.update(
+          {
+            configuration: d.configuration,
+            datalayer_id: d.datalayerId,
+            key: d.key,
+          },
+          {
+            where: {
+              id: d.intermediateId,
+              map_id: mapId,
+            },
+            transaction,
+          }
+        );
 
-    if (affected === 0) {
-      await MapDatalayer.create(
-        {
-          map_id: mapId,
-          datalayer_id: d.datalayerid,
-          key: d.key,
-          configuration: d.configuration,
-        },
-        { transaction }
-      );
-    }
-  });
-  return desiredList;
+        if (affected === 0) {
+          await MapDatalayer.create(
+            {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+              configuration: d.configuration,
+            },
+            { transaction }
+          );
+        }
+      } else {
+        const [affected] = await MapDatalayer.update(
+          { configuration: d.configuration },
+          {
+            where: {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+            },
+            transaction,
+          }
+        );
+
+        if (affected === 0) {
+          await MapDatalayer.create(
+            {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+              configuration: d.configuration,
+            },
+            { transaction }
+          );
+        }
+      }
+    })
+  );
+
+  return desiredList.map((d) => ({
+    datalayerid: d.datalayerId,
+    key: d.key,
+    configuration: d.configuration,
+  }));
 }
 
 async function syncPlots(

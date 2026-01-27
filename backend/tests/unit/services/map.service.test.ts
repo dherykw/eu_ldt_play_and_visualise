@@ -734,7 +734,7 @@ describe('map.service', () => {
             expect.objectContaining({
               as: 'DataLayers',
               required: false,
-              through: { attributes: ['configuration'] },
+              through: { attributes: ['id', 'configuration'] },
             }),
           ],
         })
@@ -1062,6 +1062,16 @@ describe('map.service', () => {
     describe('updateMapService error handling', () => {
       const mapId = 'test-id';
       const userId = 'user-id-123';
+
+      const transformLayerForMock = (
+        layer: { id: string; configuration: { key: string } },
+        index: number
+      ) => ({
+        id: `mdl-${index}`,
+        datalayer_id: layer.id,
+        key: layer.configuration.key,
+      });
+
       const mockMap = {
         id: mapId,
         name: 'OriginalMapName',
@@ -1293,14 +1303,6 @@ describe('map.service', () => {
           layers: [{ id: 'lay1', configuration: { key: 'key1' } }],
         } as any;
 
-        const transformLayerForMock = (layer: {
-          id: string;
-          configuration: { key: string };
-        }) => ({
-          datalayer_id: layer.id,
-          key: layer.configuration.key,
-        });
-
         const mockLayers = initialLayers.map(transformLayerForMock);
 
         vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce(
@@ -1320,8 +1322,9 @@ describe('map.service', () => {
 
         expect(MapDatalayer.destroy).toHaveBeenCalledWith({
           where: {
-            map_id: mapId,
-            [Op.or]: [{ datalayer_id: 'lay2', key: 'key2' }],
+            id: {
+              [Op.in]: ['mdl-1'],
+            },
           },
           transaction: mockTransaction,
         });

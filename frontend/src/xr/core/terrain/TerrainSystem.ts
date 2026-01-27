@@ -303,8 +303,7 @@ export default class TerrainSystem {
   ): { minRaw: number; maxRaw: number } | null {
     let minRaw = Infinity;
     let maxRaw = -Infinity;
-    for (let i = 0; i < heightData.length; i += 1) {
-      const v = heightData[i];
+    for (const v of heightData) {
       if (v < minRaw) minRaw = v;
       if (v > maxRaw) maxRaw = v;
     }

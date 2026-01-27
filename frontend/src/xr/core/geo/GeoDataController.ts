@@ -117,127 +117,31 @@ export default class GeoDataController {
       if (!geom?.coordinates || !geom.type) return;
 
       if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
-        const featureKey = resolveFeatureKey(feature.properties, idx);
-        seen.add(featureKey);
-
-        const existingMesh = this.ctx.meshByFeatureKey.get(featureKey);
-
-        const heightMeters = resolveHeightMeters(feature.properties);
-        const colorHex = resolveColorHex(feature.properties);
-
-        if (!existingMesh) {
-          const coords: GeoJSONMultiPolygon =
-            geom.type === 'Polygon'
-              ? [geom.coordinates as GeoJSONPolygon]
-              : (geom.coordinates as GeoJSONMultiPolygon);
-
-          const result = this.ctx.featureRenderer.drawExtruded(
-            coords,
-            lon0,
-            lat0,
-            heightMeters,
-            colorHex,
-          );
-          if (!result) return;
-
-          this.ctx.meshByFeatureKey.set(featureKey, result.mesh);
-
-          const label =
-            feature.properties?.name ??
-            String(feature.properties?.vr_height ?? feature.properties?.height ?? 'Building');
-
-          this.ctx.interactionManager.registerMesh(
-            result.mesh,
-            label,
-            feature.properties ?? undefined,
-          );
-
-          return;
-        }
-
-        this.ctx.materialFactory.applyColor(existingMesh, colorHex);
-        this.ctx.materialFactory.applyHeight(existingMesh, heightMeters);
-
-        existingMesh.setEnabled(true);
+        this.updatePolygonFeature({
+          feature,
+          geom: {
+            type: geom.type,
+            coordinates: geom.coordinates as GeoJSONPolygon | GeoJSONMultiPolygon,
+          },
+          idx,
+          lon0,
+          lat0,
+          seen,
+        });
       }
 
       if (geom.type === 'Point' || geom.type === 'MultiPoint') {
-        const colorHex = resolveColorHex(feature.properties);
-        const radiusMeters = resolveRadiusMeters(feature.properties);
-        const elevationMeters = resolvePointElevationMeters(feature.properties);
-        const textValue = resolveTextValue(feature.properties);
-        const textSize = resolveTextSize(feature.properties);
-        const coords: GeoJSONMultiPoint =
-          geom.type === 'Point'
-            ? ([geom.coordinates as GeoJSONPosition] as GeoJSONMultiPoint)
-            : (geom.coordinates as GeoJSONMultiPoint);
-
-        coords.forEach((coord, pointIndex) => {
-          const isText = Boolean(textValue);
-          const featureKey = resolvePointFeatureKey(
-            feature.properties,
-            idx,
-            geom.type === 'MultiPoint' ? pointIndex : undefined,
-            isText ? 'text' : 'circle',
-          );
-          seen.add(featureKey);
-
-          const existingMesh = this.ctx.meshByFeatureKey.get(featureKey);
-
-          if (isText) {
-            if (textFocusPoint) {
-              const point = this.ctx.geoDataParser.getWorldPoint(coord, lon0, lat0);
-              if (!point) {
-                if (existingMesh && !existingMesh.isDisposed()) {
-                  existingMesh.setEnabled(false);
-                }
-                return;
-              }
-            }
-          }
-
-          if (!existingMesh) {
-            const mesh = isText
-              ? this.ctx.featureRenderer.drawTextBillboard(
-                  coord,
-                  lon0,
-                  lat0,
-                  textValue ?? '',
-                  textSize,
-                  elevationMeters,
-                  colorHex,
-                )
-              : this.ctx.featureRenderer.drawPointSphere(
-                  coord,
-                  lon0,
-                  lat0,
-                  radiusMeters,
-                  elevationMeters,
-                  colorHex,
-                );
-            if (!mesh) return;
-            this.ctx.meshByFeatureKey.set(featureKey, mesh);
-
-            const label =
-              feature.properties?.name ??
-              (isText
-                ? (textValue ?? 'Label')
-                : String(feature.properties?.radius ?? feature.properties?.vr_radius ?? 'Point'));
-
-            this.ctx.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
-            return;
-          }
-
-          if (!isText) {
-            this.ctx.materialFactory.applyColor(existingMesh, colorHex);
-            this.ctx.materialFactory.applyRadius(existingMesh, radiusMeters);
-          }
-          if (Array.isArray(coord) && coord.length >= 2) {
-            const baseY = this.ctx.sampleTerrainScaled(coord[0], coord[1]);
-            const y = baseY + Math.max(0.01, radiusMeters) + Math.max(0, elevationMeters);
-            existingMesh.position.y = y;
-          }
-          existingMesh.setEnabled(true);
+        this.updatePointFeature({
+          feature,
+          geom: {
+            type: geom.type,
+            coordinates: geom.coordinates as GeoJSONPosition | GeoJSONMultiPoint,
+          },
+          idx,
+          lon0,
+          lat0,
+          textFocusPoint,
+          seen,
         });
       }
     });
@@ -251,6 +155,141 @@ export default class GeoDataController {
     });
 
     this.ctx.setFloorMode(this.ctx.getFloorMode());
+  }
+
+  private updatePolygonFeature(options: {
+    feature: GeoJSONFeature;
+    geom: { type: 'Polygon' | 'MultiPolygon'; coordinates: GeoJSONPolygon | GeoJSONMultiPolygon };
+    idx: number;
+    lon0: number;
+    lat0: number;
+    seen: Set<string>;
+  }): void {
+    const { feature, geom, idx, lon0, lat0, seen } = options;
+    const featureKey = resolveFeatureKey(feature.properties, idx);
+    seen.add(featureKey);
+
+    const existingMesh = this.ctx.meshByFeatureKey.get(featureKey);
+
+    const heightMeters = resolveHeightMeters(feature.properties);
+    const colorHex = resolveColorHex(feature.properties);
+
+    if (!existingMesh) {
+      const coords: GeoJSONMultiPolygon =
+        geom.type === 'Polygon'
+          ? [geom.coordinates as GeoJSONPolygon]
+          : (geom.coordinates as GeoJSONMultiPolygon);
+
+      const result = this.ctx.featureRenderer.drawExtruded(
+        coords,
+        lon0,
+        lat0,
+        heightMeters,
+        colorHex,
+      );
+      if (!result) return;
+
+      this.ctx.meshByFeatureKey.set(featureKey, result.mesh);
+
+      const label =
+        feature.properties?.name ??
+        String(feature.properties?.vr_height ?? feature.properties?.height ?? 'Building');
+
+      this.ctx.interactionManager.registerMesh(result.mesh, label, feature.properties ?? undefined);
+      return;
+    }
+
+    this.ctx.materialFactory.applyColor(existingMesh, colorHex);
+    this.ctx.materialFactory.applyHeight(existingMesh, heightMeters);
+
+    existingMesh.setEnabled(true);
+  }
+
+  private updatePointFeature(options: {
+    feature: GeoJSONFeature;
+    geom: { type: 'Point' | 'MultiPoint'; coordinates: GeoJSONPosition | GeoJSONMultiPoint };
+    idx: number;
+    lon0: number;
+    lat0: number;
+    textFocusPoint: ReturnType<GeoDataParser['findSceneFocusPoint']>;
+    seen: Set<string>;
+  }): void {
+    const { feature, geom, idx, lon0, lat0, textFocusPoint, seen } = options;
+    const colorHex = resolveColorHex(feature.properties);
+    const radiusMeters = resolveRadiusMeters(feature.properties);
+    const elevationMeters = resolvePointElevationMeters(feature.properties);
+    const textValue = resolveTextValue(feature.properties);
+    const textSize = resolveTextSize(feature.properties);
+    const coords: GeoJSONMultiPoint =
+      geom.type === 'Point'
+        ? ([geom.coordinates as GeoJSONPosition] as GeoJSONMultiPoint)
+        : (geom.coordinates as GeoJSONMultiPoint);
+
+    coords.forEach((coord, pointIndex) => {
+      const isText = Boolean(textValue);
+      const featureKey = resolvePointFeatureKey(
+        feature.properties,
+        idx,
+        geom.type === 'MultiPoint' ? pointIndex : undefined,
+        isText ? 'text' : 'circle',
+      );
+      seen.add(featureKey);
+
+      const existingMesh = this.ctx.meshByFeatureKey.get(featureKey);
+
+      if (isText && textFocusPoint) {
+        const point = this.ctx.geoDataParser.getWorldPoint(coord, lon0, lat0);
+        if (!point) {
+          if (existingMesh && !existingMesh.isDisposed()) {
+            existingMesh.setEnabled(false);
+          }
+          return;
+        }
+      }
+
+      if (!existingMesh) {
+        const mesh = isText
+          ? this.ctx.featureRenderer.drawTextBillboard(
+              coord,
+              lon0,
+              lat0,
+              textValue ?? '',
+              textSize,
+              elevationMeters,
+              colorHex,
+            )
+          : this.ctx.featureRenderer.drawPointSphere(
+              coord,
+              lon0,
+              lat0,
+              radiusMeters,
+              elevationMeters,
+              colorHex,
+            );
+        if (!mesh) return;
+        this.ctx.meshByFeatureKey.set(featureKey, mesh);
+
+        const label =
+          feature.properties?.name ??
+          (isText
+            ? (textValue ?? 'Label')
+            : String(feature.properties?.radius ?? feature.properties?.vr_radius ?? 'Point'));
+
+        this.ctx.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
+        return;
+      }
+
+      if (!isText) {
+        this.ctx.materialFactory.applyColor(existingMesh, colorHex);
+        this.ctx.materialFactory.applyRadius(existingMesh, radiusMeters);
+      }
+      if (Array.isArray(coord) && coord.length >= 2) {
+        const baseY = this.ctx.sampleTerrainScaled(coord[0], coord[1]);
+        const y = baseY + Math.max(0.01, radiusMeters) + Math.max(0, elevationMeters);
+        existingMesh.position.y = y;
+      }
+      existingMesh.setEnabled(true);
+    });
   }
 
   private parseGeoJSONInput(

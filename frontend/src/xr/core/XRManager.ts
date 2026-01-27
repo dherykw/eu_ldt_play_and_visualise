@@ -13,6 +13,7 @@ import type { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExpe
 import SceneBuilder from './SceneBuilder';
 import CameraManager from './cameras/CameraManager';
 import type { CameraMode } from './cameras/CameraManager';
+import type { GISFloor } from './floor/GISFloor';
 import InteractionManager from './interaction/InteractionManager';
 import TerrainSystem from './terrain/TerrainSystem';
 import CullingManager from './performance/CullingManager';
@@ -96,7 +97,7 @@ export default class XRManager {
 
     this.contentRoot.scaling.setAll(targetScale);
 
-    const floorMesh = (SceneBuilder as any)?.floor?.mesh as Mesh | undefined;
+    const floorMesh = SceneBuilder.floor?.mesh;
     if (floorMesh && floorMesh.parent !== this.contentRoot) {
       floorMesh.scaling.setAll(targetScale);
     }
@@ -338,10 +339,11 @@ export default class XRManager {
       } catch {
         // ignore
       }
-      if ((SceneBuilder as any).floor?.mesh) {
+      const floor = SceneBuilder.floor;
+      if (floor?.mesh) {
         try {
-          (SceneBuilder as any).floor.mesh.isVisible = false;
-          (SceneBuilder as any).floor.mesh.setEnabled(false);
+          floor.mesh.isVisible = false;
+          floor.mesh.setEnabled(false);
         } catch {
           // ignore
         }
@@ -410,7 +412,7 @@ export default class XRManager {
       const baseOffsetY = this.terrainSystem.getTerrainMesh()?.position.y ?? 0;
       minY = terrainY + baseOffsetY + marginY;
     } else {
-      const floorY = (SceneBuilder as any)?.floor?.mesh?.position?.y ?? 0;
+      const floorY = SceneBuilder.floor?.mesh?.position?.y ?? 0;
       minY = floorY + marginY;
     }
 
@@ -563,16 +565,17 @@ export default class XRManager {
 
   public setFloorMode(mode: FloorMode): void {
     this.floorMode = mode;
-    if (!SceneBuilder.floor) return;
+    const floor = SceneBuilder.floor;
+    if (!floor) return;
 
     const terrainMesh = this.terrainSystem.getTerrainMesh();
     if (this.handleTilesWithTerrain(mode, terrainMesh)) return;
     if (this.handleHasTerrain()) return;
 
-    this.createFloor(mode);
-    this.handleTilesFloorOverlays(mode);
-    this.handleTeleportationFloorMesh();
-    this.handleARFloorMesh();
+    this.createFloor(mode, floor);
+    this.handleTilesFloorOverlays(mode, floor);
+    this.handleTeleportationFloorMesh(floor);
+    this.handleARFloorMesh(floor);
   }
 
   private handleTilesWithTerrain(mode: FloorMode, terrainMesh: Mesh | null): boolean {
@@ -585,7 +588,7 @@ export default class XRManager {
 
   private handleHasTerrain(): boolean {
     if (!this.terrainSystem.hasTerrain()) return false;
-    const floorMesh = (SceneBuilder as any).floor?.mesh;
+    const floorMesh = SceneBuilder.floor?.mesh;
     if (floorMesh) {
       try {
         floorMesh.isVisible = false;
@@ -607,12 +610,12 @@ export default class XRManager {
     return true;
   }
 
-  private createFloor(mode: FloorMode): void {
+  private createFloor(mode: FloorMode, floor: GISFloor): void {
     if (mode === 'basic') {
-      SceneBuilder.floor.createBasicFloor();
+      floor.createBasicFloor();
     } else if (mode === 'bbox' && this.bbox) {
       const { minX, maxX, minZ, maxZ } = this.bbox;
-      SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
+      floor.createBBoxFloor(minX, maxX, minZ, maxZ);
     } else if (mode === 'tiles') {
       const geoFloorBounds =
         this.geoBounds && this.originLon0 !== null && this.originLat0 !== null
@@ -626,7 +629,7 @@ export default class XRManager {
           : null;
 
       if (geoFloorBounds) {
-        SceneBuilder.floor.createBBoxFloor(
+        floor.createBBoxFloor(
           geoFloorBounds.minX,
           geoFloorBounds.maxX,
           geoFloorBounds.minZ,
@@ -634,14 +637,14 @@ export default class XRManager {
         );
       } else if (this.bbox) {
         const { minX, maxX, minZ, maxZ } = this.bbox;
-        SceneBuilder.floor.createBBoxFloor(minX, maxX, minZ, maxZ);
+        floor.createBBoxFloor(minX, maxX, minZ, maxZ);
       } else {
-        SceneBuilder.floor.createTilesFloor();
+        floor.createTilesFloor();
       }
     }
   }
 
-  private handleTilesFloorOverlays(mode: FloorMode): void {
+  private handleTilesFloorOverlays(mode: FloorMode, floor: GISFloor): void {
     if (
       mode !== 'tiles' ||
       !this.geoBounds ||
@@ -674,7 +677,7 @@ export default class XRManager {
       worldSizeMeters: { width: widthMeters, height: heightMeters },
     });
 
-    const floorMesh = SceneBuilder.floor.mesh;
+    const floorMesh = floor.mesh;
     if (floorMesh) {
       try {
         floorMesh.setEnabled(true);
@@ -687,19 +690,19 @@ export default class XRManager {
     }
   }
 
-  private handleTeleportationFloorMesh(): void {
-    if (this.xrMode !== 'ar' && this.xrHelper?.teleportation && SceneBuilder.floor.mesh) {
-      SceneBuilder.floor.mesh.isPickable = false;
-      this.xrHelper.teleportation.addFloorMesh(SceneBuilder.floor.mesh);
+  private handleTeleportationFloorMesh(floor: GISFloor): void {
+    if (this.xrMode !== 'ar' && this.xrHelper?.teleportation && floor.mesh) {
+      floor.mesh.isPickable = false;
+      this.xrHelper.teleportation.addFloorMesh(floor.mesh);
     }
   }
 
-  private handleARFloorMesh(): void {
-    if (this.xrMode === 'ar' && SceneBuilder.floor.mesh) {
+  private handleARFloorMesh(floor: GISFloor): void {
+    if (this.xrMode === 'ar' && floor.mesh) {
       try {
-        SceneBuilder.floor.mesh.parent = this.contentRoot;
-        SceneBuilder.floor.mesh.setEnabled(true);
-        SceneBuilder.floor.mesh.isVisible = true;
+        floor.mesh.parent = this.contentRoot;
+        floor.mesh.setEnabled(true);
+        floor.mesh.isVisible = true;
       } catch {
         // ignore
       }

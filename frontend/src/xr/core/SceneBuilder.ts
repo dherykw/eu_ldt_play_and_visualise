@@ -21,7 +21,11 @@ import skyboxNy from '../../assets/skybox/skybox_ny.jpg';
 import skyboxNz from '../../assets/skybox/skybox_nz.jpg';
 
 export default class SceneBuilder {
-  public static floor: GISFloor;
+  private static floorInstance: GISFloor | null = null;
+
+  public static get floor(): GISFloor | null {
+    return SceneBuilder.floorInstance;
+  }
 
   public static readonly shadowGen: null | undefined = null;
 
@@ -42,7 +46,7 @@ export default class SceneBuilder {
     SceneBuilder.createSkybox(scene);
     SceneBuilder.applyFog(scene);
 
-    SceneBuilder.floor = new GISFloor(scene);
+    SceneBuilder.floorInstance = new GISFloor(scene);
   }
 
   public static onSkyboxReady(callback: () => void): void {

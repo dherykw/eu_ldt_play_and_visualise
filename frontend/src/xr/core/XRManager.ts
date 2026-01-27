@@ -33,6 +33,7 @@ import type { BBox, LonLatBounds } from './geo/GeoTypes';
 
 type XRSessionMode = 'immersive-vr' | 'immersive-ar';
 type XRMode = 'vr' | 'ar' | 'none';
+type FloorMode = 'basic' | 'bbox' | 'tiles';
 
 export default class XRManager {
   private readonly scene: Scene;
@@ -47,7 +48,7 @@ export default class XRManager {
   private static readonly MAX_TEXT_MATERIALS = 200;
   private static readonly VR_WORLD_SCALE = 0.15;
 
-  private floorMode: 'basic' | 'bbox' | 'tiles' = 'tiles';
+  private floorMode: FloorMode = 'tiles';
   private bbox: BBox | null = null;
   private geoBounds: LonLatBounds | null = null;
 
@@ -560,7 +561,7 @@ export default class XRManager {
     this.cameraManager.switch(mode);
   }
 
-  public setFloorMode(mode: 'basic' | 'bbox' | 'tiles'): void {
+  public setFloorMode(mode: FloorMode): void {
     this.floorMode = mode;
     if (!SceneBuilder.floor) return;
 
@@ -574,10 +575,7 @@ export default class XRManager {
     this.handleARFloorMesh();
   }
 
-  private handleTilesWithTerrain(
-    mode: 'basic' | 'bbox' | 'tiles',
-    terrainMesh: Mesh | null,
-  ): boolean {
+  private handleTilesWithTerrain(mode: FloorMode, terrainMesh: Mesh | null): boolean {
     if (mode === 'tiles' && terrainMesh) {
       this.terrainSystem.disposeTerrain();
       return true;
@@ -609,7 +607,7 @@ export default class XRManager {
     return true;
   }
 
-  private createFloor(mode: 'basic' | 'bbox' | 'tiles'): void {
+  private createFloor(mode: FloorMode): void {
     if (mode === 'basic') {
       SceneBuilder.floor.createBasicFloor();
     } else if (mode === 'bbox' && this.bbox) {
@@ -643,7 +641,7 @@ export default class XRManager {
     }
   }
 
-  private handleTilesFloorOverlays(mode: 'basic' | 'bbox' | 'tiles'): void {
+  private handleTilesFloorOverlays(mode: FloorMode): void {
     if (
       mode !== 'tiles' ||
       !this.geoBounds ||

@@ -2,10 +2,10 @@ import { Vector3, Mesh, Camera } from '@babylonjs/core';
 
 export default class CullingManager {
   private meshes: Mesh[] = [];
-  private meshCullingCenters: Map<Mesh, Vector3> = new Map();
-  private visibilityMap: Map<Mesh, boolean> = new Map();
+  private readonly meshCullingCenters: Map<Mesh, Vector3> = new Map();
+  private readonly visibilityMap: Map<Mesh, boolean> = new Map();
   private cullingDistance: number = 2000;
-  private updateInterval: number = 10;
+  private readonly updateInterval: number = 10;
   private frameCount: number = 0;
   private lastCameraPos: Vector3 = Vector3.Zero();
 

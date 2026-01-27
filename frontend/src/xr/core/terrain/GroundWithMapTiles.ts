@@ -40,6 +40,16 @@ function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
+function resolveRasterScale(rasterScale?: number): number {
+  if (typeof rasterScale === 'number') {
+    return Math.max(1, Math.round(rasterScale));
+  }
+  if (typeof window !== 'undefined') {
+    return Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  }
+  return 1;
+}
+
 function lonToMercatorX01(lon: number): number {
   return (lon + 180) / 360;
 }
@@ -511,12 +521,7 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
 
   let canvas: HTMLCanvasElement | null = null;
   try {
-    const resolvedRasterScale =
-      typeof rasterScale === 'number'
-        ? Math.max(1, Math.round(rasterScale))
-        : typeof window !== 'undefined'
-          ? Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))
-          : 1;
+    const resolvedRasterScale = resolveRasterScale(rasterScale);
     const rasterTileSize = 256 * resolvedRasterScale;
     const rasterUrl =
       resolvedRasterScale > 1

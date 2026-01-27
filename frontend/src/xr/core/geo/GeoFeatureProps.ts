@@ -27,45 +27,48 @@ const normalizeColorToHex = (raw: unknown): string | null => {
     return value.length === 9 ? value.substring(0, 7) : value;
   }
 
-  const rgbMatch = value.match(/^rgba?\(([^)]+)\)$/i);
-  if (rgbMatch) {
-    const parts = rgbMatch[1].split(',').map((p) => Number.parseFloat(p.trim()));
-    if (parts.length >= 3 && parts.slice(0, 3).every((v) => Number.isFinite(v))) {
-      const r = Math.max(0, Math.min(255, Math.round(parts[0])));
-      const g = Math.max(0, Math.min(255, Math.round(parts[1])));
-      const b = Math.max(0, Math.min(255, Math.round(parts[2])));
-      return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
-        .toString(16)
-        .padStart(2, '0')}`;
-    }
-  }
+  const rgbHex = parseRgbToHex(value);
+  if (rgbHex) return rgbHex;
 
   if (typeof window !== 'undefined') {
-    try {
-      const ctx = document.createElement('canvas').getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = '#000000';
-        ctx.fillStyle = value;
-        const normalized = ctx.fillStyle;
-        const normalizedMatch = normalized.match(/^rgba?\(([^)]+)\)$/i);
-        if (normalizedMatch) {
-          const parts = normalizedMatch[1].split(',').map((p) => Number.parseFloat(p.trim()));
-          if (parts.length >= 3 && parts.slice(0, 3).every((v) => Number.isFinite(v))) {
-            const r = Math.max(0, Math.min(255, Math.round(parts[0])));
-            const g = Math.max(0, Math.min(255, Math.round(parts[1])));
-            const b = Math.max(0, Math.min(255, Math.round(parts[2])));
-            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
-              .toString(16)
-              .padStart(2, '0')}`;
-          }
-        }
-      }
-    } catch {
-      return null;
-    }
+    const normalizedHex = normalizeCssColorToHex(value);
+    if (normalizedHex) return normalizedHex;
   }
 
   return null;
+};
+
+const parseRgbToHex = (value: string): string | null => {
+  const rgbRegex = /^rgba?\(([^)]+)\)$/i;
+  const rgbMatch = rgbRegex.exec(value);
+  if (!rgbMatch) return null;
+  const parts = rgbMatch[1].split(',').map((p) => Number.parseFloat(p.trim()));
+  if (parts.length < 3 || !parts.slice(0, 3).every((v) => Number.isFinite(v))) {
+    return null;
+  }
+  return toHexColor(parts[0], parts[1], parts[2]);
+};
+
+const normalizeCssColorToHex = (value: string): string | null => {
+  try {
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) return null;
+    ctx.fillStyle = '#000000';
+    ctx.fillStyle = value;
+    const normalized = ctx.fillStyle;
+    return parseRgbToHex(normalized);
+  } catch {
+    return null;
+  }
+};
+
+const toHexColor = (r: number, g: number, b: number): string => {
+  const rr = Math.max(0, Math.min(255, Math.round(r)));
+  const gg = Math.max(0, Math.min(255, Math.round(g)));
+  const bb = Math.max(0, Math.min(255, Math.round(b)));
+  return `#${rr.toString(16).padStart(2, '0')}${gg.toString(16).padStart(2, '0')}${bb
+    .toString(16)
+    .padStart(2, '0')}`;
 };
 
 export const resolveRadiusMeters = (properties?: FeatureProperties): number => {

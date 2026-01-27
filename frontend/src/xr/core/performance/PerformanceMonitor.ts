@@ -10,10 +10,10 @@ export default class PerformanceMonitor {
   private frameCount: number = 0;
   private lastTime: number = performance.now();
   private frameTimes: number[] = [];
-  private maxSamples: number = 60;
+  private readonly maxSamples: number = 60;
   private enabled: boolean = true;
 
-  constructor(private onMetricsUpdate?: (metrics: PerformanceMetrics) => void) {}
+  constructor(private readonly onMetricsUpdate?: (metrics: PerformanceMetrics) => void) {}
 
   public enable(): void {
     this.enabled = true;

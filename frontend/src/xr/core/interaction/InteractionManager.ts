@@ -13,7 +13,7 @@ interface InteractionMetadata {
 }
 
 export default class InteractionManager {
-  private scene: Scene;
+  private readonly scene: Scene;
 
   private arSurface: GestureInputSurface | null = null;
   private arRecognizer: TapPanPinchRecognizer | null = null;
@@ -23,7 +23,7 @@ export default class InteractionManager {
   private labelPlane: Mesh | null = null;
   private labelTexture: AdvancedDynamicTexture | null = null;
   private labelText: TextBlock | null = null;
-  private labelsEnabled = false;
+  private readonly labelsEnabled = false;
 
   public onSelect: ((mesh: Mesh) => void) | null = null;
 
@@ -60,8 +60,8 @@ export default class InteractionManager {
     }
 
     const picks = this.scene.multiPick(px, py, (m) => !!m && m.isPickable) ?? [];
-    for (let i = 0; i < picks.length; i += 1) {
-      const pickedMesh = (picks[i]?.pickedMesh as AbstractMesh | null) ?? null;
+    for (const pick of picks) {
+      const pickedMesh = (pick?.pickedMesh as AbstractMesh | null) ?? null;
       const interactive = this.resolveInteractiveMesh(pickedMesh);
       if (interactive) return interactive;
     }

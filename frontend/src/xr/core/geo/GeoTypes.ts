@@ -1,5 +1,4 @@
 export type GeoJSONPosition = [number, number];
-export type GeoJSONPoint = GeoJSONPosition;
 export type GeoJSONMultiPoint = GeoJSONPosition[];
 export type GeoJSONPolygon = GeoJSONPosition[][];
 export type GeoJSONMultiPolygon = GeoJSONPolygon[];
@@ -8,7 +7,7 @@ export type BBox = { minX: number; maxX: number; minZ: number; maxZ: number };
 
 export interface FeatureGeometry {
   type?: 'Polygon' | 'MultiPolygon' | 'Point' | 'MultiPoint';
-  coordinates?: GeoJSONPolygon | GeoJSONMultiPolygon | GeoJSONPoint | GeoJSONMultiPoint;
+  coordinates?: GeoJSONPolygon | GeoJSONMultiPolygon | GeoJSONPosition | GeoJSONMultiPoint;
 }
 
 export interface FeatureProperties {

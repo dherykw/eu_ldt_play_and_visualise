@@ -135,6 +135,31 @@ export default class FeatureRenderer {
     const ring = coords[0]?.[0];
     if (!Array.isArray(ring) || ring.length < 3) return null;
 
+    const worldPoints = this.collectWorldPoints(ring, lon0, lat0);
+    if (!worldPoints) return null;
+
+    const { pts, bbox } = worldPoints;
+    const center = this.computeCenter(pts);
+    const baseY = this.computeBaseY(ring, lon0, lat0);
+
+    const { positions, indices } = this.buildExtrudedGeometry(pts, baseY, height);
+    const mesh = this.buildExtrudedMesh(positions, indices, colorHex);
+
+    if (this.contentRoot) {
+      mesh.parent = this.contentRoot;
+    }
+
+    this.obstacleMeshes.push(mesh);
+    this.cullingManager.registerMesh(mesh, center);
+
+    return { mesh, center, bbox };
+  }
+
+  private collectWorldPoints(
+    ring: GeoJSONPosition[],
+    lon0: number,
+    lat0: number,
+  ): { pts: Vector3[]; bbox: BBox } | null {
     let minX = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
     let minZ = Number.POSITIVE_INFINITY;
@@ -143,45 +168,52 @@ export default class FeatureRenderer {
     const pts: Vector3[] = [];
 
     for (const coord of ring) {
-      if (Array.isArray(coord) && coord.length >= 2) {
-        const point = this.getWorldPoint(coord[0], coord[1], lon0, lat0, false);
-        if (!point) continue;
+      if (!Array.isArray(coord) || coord.length < 2) continue;
+      const point = this.getWorldPoint(coord[0], coord[1], lon0, lat0, false);
+      if (!point) continue;
 
-        pts.push(point);
-
-        minX = Math.min(minX, point.x);
-        maxX = Math.max(maxX, point.x);
-        minZ = Math.min(minZ, point.z);
-        maxZ = Math.max(maxZ, point.z);
-      }
+      pts.push(point);
+      minX = Math.min(minX, point.x);
+      maxX = Math.max(maxX, point.x);
+      minZ = Math.min(minZ, point.z);
+      maxZ = Math.max(maxZ, point.z);
     }
 
     if (pts.length < 3) return null;
 
+    return { pts, bbox: { minX, maxX, minZ, maxZ } };
+  }
+
+  private computeCenter(pts: Vector3[]): Vector3 {
     let cx = 0;
     let cz = 0;
-
     for (const pt of pts) {
       cx += pt.x;
       cz += pt.z;
     }
+    return new Vector3(cx / pts.length, 0, cz / pts.length);
+  }
 
-    const center = new Vector3(cx / pts.length, 0, cz / pts.length);
-
+  private computeBaseY(ring: GeoJSONPosition[], lon0: number, lat0: number): number {
     let lonSum = 0;
     let latSum = 0;
     let count = 0;
     for (const coord of ring) {
-      if (Array.isArray(coord) && coord.length >= 2) {
-        lonSum += coord[0];
-        latSum += coord[1];
-        count += 1;
-      }
+      if (!Array.isArray(coord) || coord.length < 2) continue;
+      lonSum += coord[0];
+      latSum += coord[1];
+      count += 1;
     }
     const lonC = count > 0 ? lonSum / count : lon0;
     const latC = count > 0 ? latSum / count : lat0;
-    const baseY = this.sampleTerrainScaled(lonC, latC);
+    return this.sampleTerrainScaled(lonC, latC);
+  }
 
+  private buildExtrudedGeometry(
+    pts: Vector3[],
+    baseY: number,
+    height: number,
+  ): { positions: number[]; indices: number[] } {
     const positions: number[] = [];
     const indices: number[] = [];
 
@@ -190,36 +222,26 @@ export default class FeatureRenderer {
     }
 
     const n = pts.length;
-
-    for (let i = 0; i < n; i += 1) {
+    for (const i of pts.keys()) {
       const nextIndex = (i + 1) % n;
       const i0 = i * 2;
       const i1 = nextIndex * 2;
-
       indices.push(i0, i1, i1 + 1, i0, i1 + 1, i0 + 1);
     }
 
-    const mesh = new Mesh('building', this.scene);
-    if (this.contentRoot) {
-      mesh.parent = this.contentRoot;
-    }
-    const vertexData = new VertexData();
+    return { positions, indices };
+  }
 
+  private buildExtrudedMesh(positions: number[], indices: number[], colorHex: string): Mesh {
+    const mesh = new Mesh('building', this.scene);
+    const vertexData = new VertexData();
     vertexData.positions = positions;
     vertexData.indices = indices;
     vertexData.normals = [];
-
     VertexData.ComputeNormals(positions, indices, vertexData.normals);
     vertexData.applyToMesh(mesh, true);
-
     mesh.material = this.materialFactory.getOrCreateMaterial(colorHex);
-
-    this.obstacleMeshes.push(mesh);
-    this.cullingManager.registerMesh(mesh, center);
-
-    const bbox: BBox = { minX, maxX, minZ, maxZ };
-
-    return { mesh, center, bbox };
+    return mesh;
   }
 
   private getWorldPoint(
@@ -234,8 +256,8 @@ export default class FeatureRenderer {
     const point = offset ? raw.add(offset) : raw;
     if (checkFinite) {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) return null;
-    } else {
-      if (Number.isNaN(point.x) || Number.isNaN(point.z)) return null;
+    } else if (Number.isNaN(point.x) || Number.isNaN(point.z)) {
+      return null;
     }
     return point;
   }

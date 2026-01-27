@@ -16,8 +16,9 @@ import type {
   BBox,
   GeoJSONMultiPoint,
   GeoJSONMultiPolygon,
-  GeoJSONPoint,
+  GeoJSONPosition,
   GeoJSONPolygon,
+  GeoJSONFeature,
   LonLatBounds,
 } from './GeoTypes';
 import type CameraManager from '../cameras/CameraManager';
@@ -68,254 +69,28 @@ export default class GeoDataController {
   }
 
   public async loadGeoJSON(data: unknown): Promise<void> {
-    const { list, lon0, lat0 } = this.ctx.geoDataParser.parseGeoJSON(data);
-    if (!list || list.length === 0 || lon0 === null || lat0 === null) return;
+    const parsed = this.parseGeoJSONInput(data);
+    if (!parsed) return;
 
+    const { list, lon0, lat0 } = parsed;
     this.ctx.setGeoBounds(computeLonLatBounds(data, 0));
     this.ctx.setOrigin(lon0, lat0);
 
-    const sum = new Vector3(0, 0, 0);
-    let count = 0;
+    const worldOffset = this.computeWorldOffset(list, lon0, lat0);
+    if (!worldOffset) return;
+    this.ctx.setWorldOffset(worldOffset);
 
-    list.forEach((feature) => {
-      const geom = feature.geometry;
-      if (!geom?.coordinates || !geom.type) return;
+    this.resetSceneMeshes();
+    await this.applyTerrain(data, lon0, lat0);
 
-      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
-        const coords: GeoJSONMultiPolygon =
-          geom.type === 'Polygon'
-            ? [geom.coordinates as GeoJSONPolygon]
-            : (geom.coordinates as GeoJSONMultiPolygon);
-
-        const ring0 = coords[0]?.[0];
-        if (!Array.isArray(ring0) || ring0.length < 3) return;
-
-        let cx = 0;
-        let cz = 0;
-        let ptsCount = 0;
-
-        for (const coord of ring0) {
-          if (Array.isArray(coord) && coord.length >= 2) {
-            const point = this.ctx.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
-            if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
-              cx += point.x;
-              cz += point.z;
-              ptsCount += 1;
-            }
-          }
-        }
-
-        if (ptsCount > 0) {
-          sum.addInPlace(new Vector3(cx / ptsCount, 0, cz / ptsCount));
-          count += 1;
-        }
-      }
-
-      if (geom.type === 'Point') {
-        const coord = geom.coordinates as GeoJSONPoint;
-        if (!Array.isArray(coord) || coord.length < 2) return;
-        const point = this.ctx.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
-        if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
-          sum.addInPlace(new Vector3(point.x, 0, point.z));
-          count += 1;
-        }
-      }
-
-      if (geom.type === 'MultiPoint') {
-        const coords = geom.coordinates as GeoJSONMultiPoint;
-        if (!Array.isArray(coords) || coords.length === 0) return;
-        coords.forEach((coord) => {
-          if (!Array.isArray(coord) || coord.length < 2) return;
-          const point = this.ctx.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
-          if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
-            sum.addInPlace(new Vector3(point.x, 0, point.z));
-            count += 1;
-          }
-        });
-      }
-    });
-
-    if (count === 0) return;
-
-    const centroidWorld = sum.scale(1 / count);
-    this.ctx.setWorldOffset(centroidWorld.clone().negate());
-
-    this.ctx.obstacleMeshes.forEach((m) => {
-      if (!m.isDisposed()) m.dispose();
-    });
-    this.ctx.obstacleMeshes.length = 0;
-    this.ctx.meshByFeatureKey.clear();
-
-    const shouldUseTerrain =
-      this.ctx.enableTerrain &&
-      this.ctx.getFloorMode() !== 'tiles' &&
-      this.ctx.getXRMode() !== 'ar';
-    if (shouldUseTerrain) {
-      const geojsonData = data as GeoJSON.FeatureCollection;
-      await this.ctx.buildTerrain(geojsonData, lon0, lat0);
-    } else {
-      this.ctx.setHeightmapResult(null);
-
-      const terrainMesh = this.ctx.getTerrainMesh();
-      if (terrainMesh && !terrainMesh.isDisposed()) {
-        try {
-          terrainMesh.dispose();
-        } catch {
-          // ignore
-        }
-      }
-      this.ctx.setTerrainMesh(null);
-    }
-
-    let globalMinX = Number.POSITIVE_INFINITY;
-    let globalMaxX = Number.NEGATIVE_INFINITY;
-    let globalMinZ = Number.POSITIVE_INFINITY;
-    let globalMaxZ = Number.NEGATIVE_INFINITY;
-
-    const textFocusPoint = this.ctx.geoDataParser.findSceneFocusPoint(list, lon0, lat0);
-
-    list.forEach((feature, idx) => {
-      const geom = feature.geometry;
-      if (!geom?.coordinates || !geom.type) return;
-
-      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
-        const coords: GeoJSONMultiPolygon =
-          geom.type === 'Polygon'
-            ? [geom.coordinates as GeoJSONPolygon]
-            : (geom.coordinates as GeoJSONMultiPolygon);
-
-        const heightMeters = resolveHeightMeters(feature.properties);
-        const colorHex = resolveColorHex(feature.properties);
-
-        const result = this.ctx.featureRenderer.drawExtruded(
-          coords,
-          lon0,
-          lat0,
-          heightMeters,
-          colorHex,
-        );
-        if (!result) return;
-
-        const featureKey = resolveFeatureKey(feature.properties, idx);
-        this.ctx.meshByFeatureKey.set(featureKey, result.mesh);
-
-        const label =
-          feature.properties?.name ??
-          String(feature.properties?.height ?? feature.properties?.vr_height ?? 'Building');
-
-        this.ctx.interactionManager.registerMesh(
-          result.mesh,
-          label,
-          feature.properties ?? undefined,
-        );
-
-        globalMinX = Math.min(globalMinX, result.bbox.minX);
-        globalMaxX = Math.max(globalMaxX, result.bbox.maxX);
-        globalMinZ = Math.min(globalMinZ, result.bbox.minZ);
-        globalMaxZ = Math.max(globalMaxZ, result.bbox.maxZ);
-      }
-
-      if (geom.type === 'Point' || geom.type === 'MultiPoint') {
-        const colorHex = resolveColorHex(feature.properties);
-        const radiusMeters = resolveRadiusMeters(feature.properties);
-        const elevationMeters = resolvePointElevationMeters(feature.properties);
-        const textValue = resolveTextValue(feature.properties);
-        const textSize = resolveTextSize(feature.properties);
-        const coords: GeoJSONMultiPoint =
-          geom.type === 'Point'
-            ? ([geom.coordinates as GeoJSONPoint] as GeoJSONMultiPoint)
-            : (geom.coordinates as GeoJSONMultiPoint);
-
-        coords.forEach((coord, pointIndex) => {
-          const isText = Boolean(textValue);
-          if (isText) {
-            if (textFocusPoint) {
-              const point = this.ctx.geoDataParser.getWorldPoint(coord, lon0, lat0);
-              if (!point) return;
-            }
-          }
-          const mesh = isText
-            ? this.ctx.featureRenderer.drawTextBillboard(
-                coord,
-                lon0,
-                lat0,
-                textValue ?? '',
-                textSize,
-                elevationMeters,
-                colorHex,
-              )
-            : this.ctx.featureRenderer.drawPointSphere(
-                coord,
-                lon0,
-                lat0,
-                radiusMeters,
-                elevationMeters,
-                colorHex,
-              );
-          if (!mesh) return;
-          const featureKey = resolvePointFeatureKey(
-            feature.properties,
-            idx,
-            geom.type === 'MultiPoint' ? pointIndex : undefined,
-            isText ? 'text' : 'circle',
-          );
-          this.ctx.meshByFeatureKey.set(featureKey, mesh);
-
-          const label =
-            feature.properties?.name ??
-            (isText
-              ? (textValue ?? 'Label')
-              : String(feature.properties?.radius ?? feature.properties?.vr_radius ?? 'Point'));
-
-          this.ctx.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
-
-          const radius = isText ? Math.max(0.1, textSize * 0.01) : Math.max(0.01, radiusMeters);
-          globalMinX = Math.min(globalMinX, mesh.position.x - radius);
-          globalMaxX = Math.max(globalMaxX, mesh.position.x + radius);
-          globalMinZ = Math.min(globalMinZ, mesh.position.z - radius);
-          globalMaxZ = Math.max(globalMaxZ, mesh.position.z + radius);
-        });
-      }
-    });
-
-    const hasValidBounds =
-      globalMinX !== Number.POSITIVE_INFINITY &&
-      globalMaxX !== Number.NEGATIVE_INFINITY &&
-      globalMinZ !== Number.POSITIVE_INFINITY &&
-      globalMaxZ !== Number.NEGATIVE_INFINITY;
-
-    this.ctx.setBBox(
-      hasValidBounds
-        ? { minX: globalMinX, maxX: globalMaxX, minZ: globalMinZ, maxZ: globalMaxZ }
-        : null,
-    );
+    const bbox = this.buildMeshesAndBounds(list, lon0, lat0);
+    this.ctx.setBBox(bbox);
 
     this.ctx.setCentroid(Vector3.Zero());
-
-    const cam = this.ctx.cameraManager.current.camera;
-    cam.position.set(0, 1.7, 0);
-
+    this.resetCameraPosition();
     this.ctx.setFloorMode(this.ctx.getFloorMode());
-
-    const floorMesh = SceneBuilder.floor?.mesh ?? null;
-    if (this.ctx.getHeightmapResult() && floorMesh) {
-      try {
-        floorMesh.isVisible = false;
-        floorMesh.setEnabled(false);
-      } catch {
-        // ignore
-      }
-    } else if (floorMesh) {
-      try {
-        floorMesh.setEnabled(true);
-        floorMesh.isVisible = true;
-      } catch {
-        // ignore
-      }
-    }
-
+    this.updateFloorVisibility();
     this.ctx.setHasBuiltOnce(true);
-
     this.ctx.checkAndNotifySceneReady();
   }
 
@@ -394,7 +169,7 @@ export default class GeoDataController {
         const textSize = resolveTextSize(feature.properties);
         const coords: GeoJSONMultiPoint =
           geom.type === 'Point'
-            ? ([geom.coordinates as GeoJSONPoint] as GeoJSONMultiPoint)
+            ? ([geom.coordinates as GeoJSONPosition] as GeoJSONMultiPoint)
             : (geom.coordinates as GeoJSONMultiPoint);
 
         coords.forEach((coord, pointIndex) => {
@@ -476,5 +251,374 @@ export default class GeoDataController {
     });
 
     this.ctx.setFloorMode(this.ctx.getFloorMode());
+  }
+
+  private parseGeoJSONInput(
+    data: unknown,
+  ): { list: GeoJSONFeature[]; lon0: number; lat0: number } | null {
+    const { list, lon0, lat0 } = this.ctx.geoDataParser.parseGeoJSON(data);
+    if (!list || list.length === 0 || lon0 === null || lat0 === null) return null;
+    return { list: list, lon0, lat0 };
+  }
+
+  private computeWorldOffset(list: GeoJSONFeature[], lon0: number, lat0: number): Vector3 | null {
+    const sum = new Vector3(0, 0, 0);
+    let count = 0;
+
+    list.forEach((feature) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const coords: GeoJSONMultiPolygon =
+          geom.type === 'Polygon'
+            ? [geom.coordinates as GeoJSONPolygon]
+            : (geom.coordinates as GeoJSONMultiPolygon);
+        const ring0 = coords[0]?.[0];
+        if (!Array.isArray(ring0) || ring0.length < 3) return;
+        const centroid = this.computeRingCentroid(ring0, lon0, lat0);
+        if (centroid) {
+          sum.addInPlace(centroid);
+          count += 1;
+        }
+        return;
+      }
+
+      if (geom.type === 'Point') {
+        const coord = geom.coordinates as GeoJSONPosition;
+        const point = this.getWorldPointFromCoord(coord, lon0, lat0);
+        if (!point) return;
+        sum.addInPlace(point);
+        count += 1;
+        return;
+      }
+
+      if (geom.type === 'MultiPoint') {
+        const coords = geom.coordinates as GeoJSONMultiPoint;
+        if (!Array.isArray(coords) || coords.length === 0) return;
+        coords.forEach((coord) => {
+          const point = this.getWorldPointFromCoord(coord, lon0, lat0);
+          if (!point) return;
+          sum.addInPlace(point);
+          count += 1;
+        });
+      }
+    });
+
+    if (count === 0) return null;
+
+    const centroidWorld = sum.scale(1 / count);
+    return centroidWorld.clone().negate();
+  }
+
+  private getWorldPointFromCoord(
+    coord: GeoJSONPosition,
+    lon0: number,
+    lat0: number,
+  ): Vector3 | null {
+    if (!Array.isArray(coord) || coord.length < 2) return null;
+    const point = this.ctx.convertLonLatToWorld(coord[0], coord[1], lon0, lat0);
+    if (!Number.isNaN(point.x) && !Number.isNaN(point.z)) {
+      return new Vector3(point.x, 0, point.z);
+    }
+    return null;
+  }
+
+  private computeRingCentroid(ring: GeoJSONPosition[], lon0: number, lat0: number): Vector3 | null {
+    let cx = 0;
+    let cz = 0;
+    let ptsCount = 0;
+    for (const coord of ring) {
+      const point = this.getWorldPointFromCoord(coord, lon0, lat0);
+      if (!point) continue;
+      cx += point.x;
+      cz += point.z;
+      ptsCount += 1;
+    }
+    if (ptsCount === 0) return null;
+    return new Vector3(cx / ptsCount, 0, cz / ptsCount);
+  }
+
+  private resetSceneMeshes(): void {
+    this.ctx.obstacleMeshes.forEach((m) => {
+      if (!m.isDisposed()) m.dispose();
+    });
+    this.ctx.obstacleMeshes.length = 0;
+    this.ctx.meshByFeatureKey.clear();
+  }
+
+  private async applyTerrain(data: unknown, lon0: number, lat0: number): Promise<void> {
+    const shouldUseTerrain =
+      this.ctx.enableTerrain &&
+      this.ctx.getFloorMode() !== 'tiles' &&
+      this.ctx.getXRMode() !== 'ar';
+
+    if (shouldUseTerrain) {
+      const geojsonData = data as GeoJSON.FeatureCollection;
+      await this.ctx.buildTerrain(geojsonData, lon0, lat0);
+      return;
+    }
+
+    this.ctx.setHeightmapResult(null);
+
+    const terrainMesh = this.ctx.getTerrainMesh();
+    if (terrainMesh && !terrainMesh.isDisposed()) {
+      try {
+        terrainMesh.dispose();
+      } catch {
+        // ignore
+      }
+    }
+    this.ctx.setTerrainMesh(null);
+  }
+
+  private buildMeshesAndBounds(list: GeoJSONFeature[], lon0: number, lat0: number): BBox | null {
+    let globalMinX = Number.POSITIVE_INFINITY;
+    let globalMaxX = Number.NEGATIVE_INFINITY;
+    let globalMinZ = Number.POSITIVE_INFINITY;
+    let globalMaxZ = Number.NEGATIVE_INFINITY;
+
+    const textFocusPoint = this.ctx.geoDataParser.findSceneFocusPoint(list, lon0, lat0);
+
+    list.forEach((feature, idx) => {
+      const geom = feature.geometry;
+      if (!geom?.coordinates || !geom.type) return;
+
+      if (geom.type === 'Polygon' || geom.type === 'MultiPolygon') {
+        const bbox = this.addPolygonMeshAndBounds(
+          feature,
+          {
+            type: geom.type,
+            coordinates: geom.coordinates as GeoJSONPolygon | GeoJSONMultiPolygon,
+          },
+          idx,
+          lon0,
+          lat0,
+        );
+        if (!bbox) return;
+        globalMinX = Math.min(globalMinX, bbox.minX);
+        globalMaxX = Math.max(globalMaxX, bbox.maxX);
+        globalMinZ = Math.min(globalMinZ, bbox.minZ);
+        globalMaxZ = Math.max(globalMaxZ, bbox.maxZ);
+        return;
+      }
+
+      if (geom.type === 'Point' || geom.type === 'MultiPoint') {
+        this.addPointMeshesAndBounds({
+          feature,
+          geom: {
+            type: geom.type,
+            coordinates: geom.coordinates as GeoJSONPosition | GeoJSONMultiPoint,
+          },
+          idx,
+          lon0,
+          lat0,
+          textFocusPoint,
+          onBounds: (bounds) => {
+            globalMinX = Math.min(globalMinX, bounds.minX);
+            globalMaxX = Math.max(globalMaxX, bounds.maxX);
+            globalMinZ = Math.min(globalMinZ, bounds.minZ);
+            globalMaxZ = Math.max(globalMaxZ, bounds.maxZ);
+          },
+        });
+      }
+    });
+
+    const hasValidBounds =
+      globalMinX !== Number.POSITIVE_INFINITY &&
+      globalMaxX !== Number.NEGATIVE_INFINITY &&
+      globalMinZ !== Number.POSITIVE_INFINITY &&
+      globalMaxZ !== Number.NEGATIVE_INFINITY;
+
+    return hasValidBounds
+      ? { minX: globalMinX, maxX: globalMaxX, minZ: globalMinZ, maxZ: globalMaxZ }
+      : null;
+  }
+
+  private resetCameraPosition(): void {
+    const cam = this.ctx.cameraManager.current.camera;
+    cam.position.set(0, 1.7, 0);
+  }
+
+  private addPolygonMeshAndBounds(
+    feature: GeoJSONFeature,
+    geom: { type: 'Polygon' | 'MultiPolygon'; coordinates: GeoJSONPolygon | GeoJSONMultiPolygon },
+    idx: number,
+    lon0: number,
+    lat0: number,
+  ): BBox | null {
+    const coords: GeoJSONMultiPolygon =
+      geom.type === 'Polygon'
+        ? [geom.coordinates as GeoJSONPolygon]
+        : (geom.coordinates as GeoJSONMultiPolygon);
+
+    const heightMeters = resolveHeightMeters(feature.properties);
+    const colorHex = resolveColorHex(feature.properties);
+
+    const result = this.ctx.featureRenderer.drawExtruded(
+      coords,
+      lon0,
+      lat0,
+      heightMeters,
+      colorHex,
+    );
+    if (!result) return null;
+
+    const featureKey = resolveFeatureKey(feature.properties, idx);
+    this.ctx.meshByFeatureKey.set(featureKey, result.mesh);
+
+    const label =
+      feature.properties?.name ??
+      String(feature.properties?.height ?? feature.properties?.vr_height ?? 'Building');
+
+    this.ctx.interactionManager.registerMesh(result.mesh, label, feature.properties ?? undefined);
+
+    return result.bbox;
+  }
+
+  private addPointMeshesAndBounds(options: {
+    feature: GeoJSONFeature;
+    geom: { type: 'Point' | 'MultiPoint'; coordinates: GeoJSONPosition | GeoJSONMultiPoint };
+    idx: number;
+    lon0: number;
+    lat0: number;
+    textFocusPoint: ReturnType<GeoDataParser['findSceneFocusPoint']>;
+    onBounds: (bounds: { minX: number; maxX: number; minZ: number; maxZ: number }) => void;
+  }): void {
+    const { feature, geom, idx, lon0, lat0, textFocusPoint, onBounds } = options;
+    const colorHex = resolveColorHex(feature.properties);
+    const radiusMeters = resolveRadiusMeters(feature.properties);
+    const elevationMeters = resolvePointElevationMeters(feature.properties);
+    const textValue = resolveTextValue(feature.properties);
+    const textSize = resolveTextSize(feature.properties);
+    const coords: GeoJSONMultiPoint =
+      geom.type === 'Point'
+        ? ([geom.coordinates as GeoJSONPosition] as GeoJSONMultiPoint)
+        : (geom.coordinates as GeoJSONMultiPoint);
+
+    coords.forEach((coord, pointIndex) => {
+      const bounds = this.addPointMeshAndBounds({
+        feature,
+        coord,
+        pointIndex,
+        idx,
+        geomType: geom.type,
+        lon0,
+        lat0,
+        textFocusPoint,
+        colorHex,
+        radiusMeters,
+        elevationMeters,
+        textValue,
+        textSize,
+      });
+      if (bounds) {
+        onBounds(bounds);
+      }
+    });
+  }
+
+  private addPointMeshAndBounds(options: {
+    feature: GeoJSONFeature;
+    coord: GeoJSONPosition;
+    pointIndex: number;
+    idx: number;
+    geomType: 'Point' | 'MultiPoint';
+    lon0: number;
+    lat0: number;
+    textFocusPoint: ReturnType<GeoDataParser['findSceneFocusPoint']>;
+    colorHex: string;
+    radiusMeters: number;
+    elevationMeters: number;
+    textValue: string | null;
+    textSize: number;
+  }): { minX: number; maxX: number; minZ: number; maxZ: number } | null {
+    const {
+      feature,
+      coord,
+      pointIndex,
+      idx,
+      geomType,
+      lon0,
+      lat0,
+      textFocusPoint,
+      colorHex,
+      radiusMeters,
+      elevationMeters,
+      textValue,
+      textSize,
+    } = options;
+
+    const isText = Boolean(textValue);
+    if (isText && textFocusPoint) {
+      const point = this.ctx.geoDataParser.getWorldPoint(coord, lon0, lat0);
+      if (!point) return null;
+    }
+
+    const mesh = isText
+      ? this.ctx.featureRenderer.drawTextBillboard(
+          coord,
+          lon0,
+          lat0,
+          textValue ?? '',
+          textSize,
+          elevationMeters,
+          colorHex,
+        )
+      : this.ctx.featureRenderer.drawPointSphere(
+          coord,
+          lon0,
+          lat0,
+          radiusMeters,
+          elevationMeters,
+          colorHex,
+        );
+    if (!mesh) return null;
+
+    const featureKey = resolvePointFeatureKey(
+      feature.properties,
+      idx,
+      geomType === 'MultiPoint' ? pointIndex : undefined,
+      isText ? 'text' : 'circle',
+    );
+    this.ctx.meshByFeatureKey.set(featureKey, mesh);
+
+    const label =
+      feature.properties?.name ??
+      (isText
+        ? (textValue ?? 'Label')
+        : String(feature.properties?.radius ?? feature.properties?.vr_radius ?? 'Point'));
+
+    this.ctx.interactionManager.registerMesh(mesh, label, feature.properties ?? undefined);
+
+    const radius = isText ? Math.max(0.1, textSize * 0.01) : Math.max(0.01, radiusMeters);
+    return {
+      minX: mesh.position.x - radius,
+      maxX: mesh.position.x + radius,
+      minZ: mesh.position.z - radius,
+      maxZ: mesh.position.z + radius,
+    };
+  }
+
+  private updateFloorVisibility(): void {
+    const floorMesh = SceneBuilder.floor?.mesh ?? null;
+    if (this.ctx.getHeightmapResult() && floorMesh) {
+      try {
+        floorMesh.isVisible = false;
+        floorMesh.setEnabled(false);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    if (floorMesh) {
+      try {
+        floorMesh.setEnabled(true);
+        floorMesh.isVisible = true;
+      } catch {
+        // ignore
+      }
+    }
   }
 }

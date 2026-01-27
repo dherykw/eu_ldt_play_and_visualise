@@ -12,7 +12,7 @@ import { ButtonFactory, type ButtonResult } from './ButtonFactory';
 import { i18n } from '../../../i18n';
 
 export default class XRUIPanel {
-  private scene: Scene;
+  private readonly scene: Scene;
   private panelContainer: Mesh | null = null;
   private panelBackgroundMesh: Mesh | null = null;
   private panelTextMesh: Mesh | null = null;
@@ -26,9 +26,9 @@ export default class XRUIPanel {
   public onClose: (() => void) | null = null;
   private currentProperties: GeoJSON.GeoJsonProperties | null = null;
   private scrollIndex = 0;
-  private itemsPerPage = 10;
+  private readonly itemsPerPage = 10;
 
-  private smoothingFactor = 0.15;
+  private readonly smoothingFactor = 0.15;
 
   private readonly handleLanguageChange = () => {
     if (this.currentProperties) {

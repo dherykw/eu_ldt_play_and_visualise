@@ -53,13 +53,6 @@ jest.mock('../../../../src/pages/Report/ReportsList', () => ({
   },
 }));
 
-jest.mock('../../../../src/crud/SearchFilter', () => ({
-  __esModule: true,
-  default: function MockSearchFilter() {
-    return <div data-testid="mock-search-filter">Search Filter</div>;
-  },
-}));
-
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 jest.mock('../../../../src/hooks/useMapNameResolver');
@@ -342,7 +335,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-search-filter')).toBeInTheDocument();
+      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
     });
   });
 

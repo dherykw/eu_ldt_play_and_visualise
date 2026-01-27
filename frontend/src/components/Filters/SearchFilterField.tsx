@@ -4,8 +4,10 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import FilterListIcon from '@mui/icons-material/FilterList';
+import ClearIcon from '@mui/icons-material/Clear';
 import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
 import React from 'react';
@@ -16,16 +18,21 @@ interface SearchFilterFieldProps {
   readonly onChange: (value: string) => void;
   readonly placeholder?: string;
   readonly width?: SxProps<Theme>;
+  readonly onFilterIconClick?: () => void;
 }
 
 const defaultWidthValue: SxProps<Theme> = { xs: '100%', sm: '300px', md: '350px' };
 
 function SearchFilterField(props: SearchFilterFieldProps) {
   const { t } = useTranslation();
-  const { value, onChange, placeholder, width = defaultWidthValue } = props;
+  const { value, onChange, placeholder, width = defaultWidthValue, onFilterIconClick } = props;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(e.target.value);
+  };
+
+  const handleClear = () => {
+    onChange('');
   };
 
   return (
@@ -55,7 +62,21 @@ function SearchFilterField(props: SearchFilterFieldProps) {
             }),
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton aria-label="filter icon">
+                {value && (
+                  <IconButton
+                    aria-label="clear search"
+                    onClick={handleClear}
+                    size="small"
+                    sx={{ padding: '4px' }}
+                  >
+                    <ClearIcon fontSize="small" />
+                  </IconButton>
+                )}
+                <IconButton
+                  aria-label="filter icon"
+                  onClick={onFilterIconClick}
+                  disabled={!onFilterIconClick}
+                >
                   <FilterListIcon color="action" />
                 </IconButton>
               </InputAdornment>
@@ -66,10 +87,5 @@ function SearchFilterField(props: SearchFilterFieldProps) {
     </Box>
   );
 }
-
-SearchFilterField.defaultProps = {
-  placeholder: '',
-  width: defaultWidthValue,
-};
 
 export default SearchFilterField;

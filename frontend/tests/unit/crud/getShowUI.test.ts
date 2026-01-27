@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { getShowUI, ShowUiFlags } from '../../../src/crud/getShowUI';
 import { CRUD_STATE as CS } from '../../../src/crud/crudReducer';
@@ -239,6 +240,7 @@ describe('getShowUI', () => {
       viewMode: 'kanban',
       hasKanbanView: true,
       userWantsFilters: true,
+      showFiltersInKanban: true,
     });
     expect(flags).toEqual({
       ...allFlagsFalse,
@@ -255,6 +257,7 @@ describe('getShowUI', () => {
       viewMode: 'kanban',
       hasKanbanView: true,
       userWantsFilters: true,
+      showFiltersInKanban: true,
     });
     expect(flags).toEqual({
       ...allFlagsFalse,

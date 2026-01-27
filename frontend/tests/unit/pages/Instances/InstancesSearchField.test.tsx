@@ -152,4 +152,13 @@ describe('InstancesSearchField Component', () => {
 
     expect(mockOnChange).toHaveBeenCalledWith('');
   });
+
+  it('should clear input when clear button is clicked', () => {
+    render(<InstancesSearchField value="test value" onChange={mockOnChange} />);
+
+    const clearButton = screen.getByLabelText('clear search');
+    fireEvent.click(clearButton);
+
+    expect(mockOnChange).toHaveBeenCalledWith('');
+  });
 });

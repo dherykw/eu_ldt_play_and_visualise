@@ -228,7 +228,7 @@
         "name": "Name",
         "description": "Beschreibung",
         "data": "Kartenbild",
-        "scope": "Gültigkeitstyp",
+        "scope": "Geltungsbereich",
         "style": "Stil",
         "layers": "Ebenen",
         "plots": "Parzelle",

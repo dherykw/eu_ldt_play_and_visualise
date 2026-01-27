@@ -80,7 +80,7 @@ describe('InstancesFilter Component', () => {
         onToggleDateFilters={mockOnToggleDateFilters}
       />,
     );
-    expect(screen.queryByTestId('date-filters-panel')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('filters-panel')).not.toBeInTheDocument();
   });
 
   it('should show date filters panel when showDateFilters is true', () => {
@@ -94,7 +94,7 @@ describe('InstancesFilter Component', () => {
         onToggleDateFilters={mockOnToggleDateFilters}
       />,
     );
-    expect(screen.getByTestId('date-filters-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
   });
 
   it('should call onToggleDateFilters when filter icon is clicked', () => {
@@ -298,7 +298,7 @@ describe('InstancesFilter Component', () => {
           onToggleDateFilters={mockOnToggleDateFilters}
         />,
       );
-      const closeButton = screen.getByTestId('close-date-filters-button');
+      const closeButton = screen.getByTestId('close-filters-button');
       fireEvent.click(closeButton);
       expect(mockOnCloseDateFilters).toHaveBeenCalledTimes(1);
     });
@@ -345,6 +345,28 @@ describe('InstancesFilter Component', () => {
       const toDateInput = getDateInput(/common.to_date/i);
       expect(toDateInput).toBeInTheDocument();
     });
+
+    it('should show error only for "From" field when only "To" date is filled', () => {
+      render(
+        <InstancesFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={[]}
+          showDateFilters={true}
+          onDateRangeChange={mockOnDateRangeChange}
+          onCloseDateFilters={mockOnCloseDateFilters}
+          onToggleDateFilters={mockOnToggleDateFilters}
+        />,
+      );
+
+      const toInput = getDateInput(/common.to_date/i);
+      fireEvent.change(toInput, { target: { value: '02/01/2025' } });
+
+      const applyButton = screen.getByText('common.apply');
+      fireEvent.click(applyButton);
+
+      expect(screen.getByText('common.required_field')).toBeInTheDocument();
+      expect(mockOnDateRangeChange).not.toHaveBeenCalled();
+    });
   });
 
   describe('Validation & Error Handling coverage', () => {
@@ -368,7 +390,7 @@ describe('InstancesFilter Component', () => {
 
       expect(screen.getByText('common.required_field')).toBeInTheDocument();
 
-      const closeButton = screen.getByTestId('close-date-filters-button');
+      const closeButton = screen.getByTestId('close-filters-button');
       fireEvent.click(closeButton);
 
       await waitFor(() => {
@@ -529,7 +551,7 @@ describe('InstancesFilter Component', () => {
 
       await fillAndApplyDates();
 
-      const removeBtn = screen.getByTestId('remove-date-filter-button');
+      const removeBtn = screen.getByTestId('remove-applied-date-filter-box-button');
       fireEvent.click(removeBtn);
 
       expect(screen.queryByTestId('applied-date-filter-box')).not.toBeInTheDocument();
@@ -563,9 +585,9 @@ describe('InstancesFilter Component', () => {
         jest.advanceTimersByTime(300);
       });
 
-      expect(screen.queryByTestId('applied-date-filter-box')).not.toBeInTheDocument();
-      expect(mockOnDateRangeChange).toHaveBeenCalledWith(null, null);
-      expect(mockOnCloseDateFilters).toHaveBeenCalled();
+      // El date filter chip debe permanecer (son independientes)
+      expect(screen.getByTestId('applied-date-filter-box')).toBeInTheDocument();
+      expect(mockOnFiltersChange).toHaveBeenCalled();
     });
 
     it('should clear date validation errors when user types in search after having errors', async () => {
@@ -598,12 +620,12 @@ describe('InstancesFilter Component', () => {
         jest.advanceTimersByTime(300);
       });
 
-      expect(screen.queryByText('common.date_range_invalid')).not.toBeInTheDocument();
-      expect(mockOnDateRangeChange).toHaveBeenCalledWith(null, null);
-      expect(mockOnCloseDateFilters).toHaveBeenCalled();
+      // Los errores de validación permanecen porque el panel sigue abierto
+      expect(screen.getByText('common.date_range_invalid')).toBeInTheDocument();
+      expect(mockOnFiltersChange).toHaveBeenCalled();
     });
 
-    it('should clear existing search text and filters when applying new date filters', async () => {
+    it('should keep existing search text when applying new date filters (they are independent)', async () => {
       render(
         <InstancesFilter
           onFiltersChange={mockOnFiltersChange}
@@ -624,8 +646,8 @@ describe('InstancesFilter Component', () => {
 
       await fillAndApplyDates();
 
-      expect(searchInput).toHaveValue('');
-      expect(mockOnFiltersChange).toHaveBeenCalledWith([]);
+      // El texto de búsqueda debe permanecer (son independientes)
+      expect(searchInput).toHaveValue('Initial text');
       expect(mockOnDateRangeChange).toHaveBeenCalled();
     });
 
@@ -653,6 +675,41 @@ describe('InstancesFilter Component', () => {
 
       expect(mockOnDateRangeChange).toHaveBeenCalledWith(null, null);
       expect(fromInput).toHaveValue('');
+    });
+
+    it('should clear date filters when remove all filters button is clicked', async () => {
+      render(
+        <InstancesFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={[]}
+          showDateFilters={true}
+          onDateRangeChange={mockOnDateRangeChange}
+          onCloseDateFilters={mockOnCloseDateFilters}
+          onToggleDateFilters={mockOnToggleDateFilters}
+        />,
+      );
+
+      const fromInput = getDateInput(/common.from_date/i);
+      const toInput = getDateInput(/common.to_date/i);
+
+      fireEvent.change(fromInput, { target: { value: '01/01/2023' } });
+      fireEvent.change(toInput, { target: { value: '31/12/2023' } });
+
+      const applyButton = screen.getByText('common.apply');
+      fireEvent.click(applyButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('applied-date-filter-box')).toBeInTheDocument();
+      });
+
+      const removeAllButton = screen.getByTestId('filter-container-remove-button');
+      fireEvent.click(removeAllButton);
+
+      expect(mockOnDateRangeChange).toHaveBeenCalledWith(null, null);
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('applied-date-filter-box')).not.toBeInTheDocument();
+      });
     });
   });
 

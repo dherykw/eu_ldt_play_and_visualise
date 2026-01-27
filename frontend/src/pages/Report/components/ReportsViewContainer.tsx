@@ -5,17 +5,40 @@
  *   Pablo Bruixola
  */
 import { Box } from '@mui/material';
-import { ReactElement } from 'react';
+import { ReactElement, useMemo } from 'react';
 import { TFunction } from 'i18next';
 import CrudView from '../../../crud/CrudView';
 import type { CrudViewProps } from '../../../crud/CrudView';
 import { CRUD_STATE as CS } from '../../../crud/crudReducer';
 import type { CrudState } from '../../../crud/crudReducer';
-import SearchFilter from '../../../crud/SearchFilter';
+import ReportsFilter from '../ReportsFilter';
 import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
 import { ReportsFormAdapter } from '../ReportsForm/ReportsForm';
 import ReportsPageHeader from './ReportsPageHeader';
 import { getReportsCrudViewText } from '../utils/reportsCrudView.utils';
+import { IFilter } from '../../../config/interfaces';
+
+const ReportsFilterWithMap = (props: {
+  readonly onFiltersChange: (filters: IFilter[]) => void;
+  readonly currentFilters: IFilter[];
+}) => (
+  <ReportsFilter
+    onFiltersChange={props.onFiltersChange}
+    currentFilters={props.currentFilters}
+    showMapFilter={true}
+  />
+);
+
+const ReportsFilterWithoutMap = (props: {
+  readonly onFiltersChange: (filters: IFilter[]) => void;
+  readonly currentFilters: IFilter[];
+}) => (
+  <ReportsFilter
+    onFiltersChange={props.onFiltersChange}
+    currentFilters={props.currentFilters}
+    showMapFilter={false}
+  />
+);
 
 interface ReportsViewContainerProps {
   readonly state: CrudState<ReportsModel, ReportsFormData>;
@@ -34,6 +57,7 @@ interface ReportsViewContainerProps {
   };
   readonly t: TFunction;
   readonly ListComponent: CrudViewProps<ReportsModel, ReportsFormData>['components']['List'];
+  readonly showMapFilter?: boolean;
 }
 
 const ReportsViewContainer = function ReportsViewContainerComponent({
@@ -48,7 +72,17 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
   handlers,
   t,
   ListComponent,
+  showMapFilter = true,
 }: ReportsViewContainerProps): ReactElement {
+  const components = useMemo(
+    () => ({
+      Filters: showMapFilter ? ReportsFilterWithMap : ReportsFilterWithoutMap,
+      List: ListComponent,
+      FormComponent: ReportsFormAdapter,
+    }),
+    [showMapFilter, ListComponent],
+  );
+
   return (
     <Box>
       {state.status === CS.FORM_VIEW && state.current && (
@@ -65,11 +99,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
         />
       )}
       <CrudView
-        components={{
-          Filters: SearchFilter,
-          List: ListComponent,
-          FormComponent: ReportsFormAdapter,
-        }}
+        components={components}
         uiFlags={uiFlags}
         pageTitle={state.status === CS.FORM_VIEW ? '' : pageTitle}
         pageActions={pageActions}

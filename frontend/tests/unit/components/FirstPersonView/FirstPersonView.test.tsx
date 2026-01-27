@@ -4,41 +4,13 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import '../../xr/setup-babylon-mocks';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import {
   FirstPersonView,
   FirstPersonViewHandle,
 } from '../../../../src/components/FirstPersonView/FirstPersonView';
-
-jest.mock('@babylonjs/core', () => ({
-  Engine: jest.fn().mockImplementation(() => ({
-    runRenderLoop: jest.fn((callback) => {
-      callback();
-    }),
-    resize: jest.fn(),
-    dispose: jest.fn(),
-    getDeltaTime: jest.fn().mockReturnValue(16),
-  })),
-  Scene: jest.fn().mockImplementation(() => ({
-    render: jest.fn(),
-    dispose: jest.fn(),
-  })),
-  Logger: {
-    LogLevels: 0,
-    NoneLogLevel: 0,
-  },
-  Mesh: jest.fn(),
-  TransformNode: jest.fn().mockImplementation(() => ({
-    position: { set: jest.fn(), x: 0, y: 0, z: 0 },
-  })),
-}));
-
-jest.mock('@babylonjs/core/XR/webXRDefaultExperience', () => ({
-  WebXRDefaultExperience: {
-    CreateAsync: jest.fn(),
-  },
-}));
 
 jest.mock('../../../../src/xr/core/XRManager', () => {
   return jest.fn().mockImplementation(() => ({
@@ -85,18 +57,21 @@ jest.mock('../../../../src/xr/components/LoadingSpinner', () => {
   ));
 });
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, defaultValue?: string) => defaultValue ?? key,
-  }),
-}));
+const mockIsSessionSupported = jest.fn(() => Promise.resolve(true));
+Object.defineProperty(navigator, 'xr', {
+  value: {
+    isSessionSupported: mockIsSessionSupported,
+  },
+  configurable: true,
+  writable: true,
+});
 
 describe('FirstPersonView', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('renders and initializes Babylon engine with canvas', () => {
+  it('renders and initializes Babylon engine with canvas', async () => {
     const geoData: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
       features: [
@@ -105,23 +80,27 @@ describe('FirstPersonView', () => {
     };
 
     const ref = createRef<FirstPersonViewHandle>();
-    const { container } = render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={geoData}
-        onError={jest.fn()}
-        ref={ref}
-      />,
-    );
+    let container: HTMLElement = document.createElement('div');
+    await act(async () => {
+      const result = render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={geoData}
+          onError={jest.fn()}
+          ref={ref}
+        />,
+      );
+      container = result.container;
+    });
 
     expect(container.querySelector('canvas')).toBeInTheDocument();
     expect(ref.current?.initXR).toBeDefined();
     expect(ref.current?.clearSelection).toBeDefined();
   });
 
-  it('handles canvas click events and triggers feature selection', () => {
+  it('handles canvas click events and triggers feature selection', async () => {
     const geoData: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
       features: [],
@@ -130,18 +109,22 @@ describe('FirstPersonView', () => {
     const onFeatureClick = jest.fn();
     const ref = createRef<FirstPersonViewHandle>();
 
-    const { container } = render(
-      <FirstPersonView
-        width="800px"
-        height="600px"
-        antialias
-        geoData={geoData}
-        onError={jest.fn()}
-        onFeatureClick={onFeatureClick}
-        xrSessionMode="immersive-vr"
-        ref={ref}
-      />,
-    );
+    let container: HTMLElement = document.createElement('div');
+    await act(async () => {
+      const result = render(
+        <FirstPersonView
+          width="800px"
+          height="600px"
+          antialias
+          geoData={geoData}
+          onError={jest.fn()}
+          onFeatureClick={onFeatureClick}
+          xrSessionMode="immersive-vr"
+          ref={ref}
+        />,
+      );
+      container = result.container;
+    });
 
     const canvas = container.querySelector('canvas') as HTMLCanvasElement;
     expect(canvas).toBeInTheDocument();
@@ -177,7 +160,7 @@ describe('FirstPersonView', () => {
 
     const ref = createRef<FirstPersonViewHandle>();
 
-    const { rerender } = render(
+    const renderResult = render(
       <FirstPersonView
         width="100%"
         height="100%"
@@ -187,7 +170,6 @@ describe('FirstPersonView', () => {
         ref={ref}
       />,
     );
-
     const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
 
     await waitFor(
@@ -197,16 +179,18 @@ describe('FirstPersonView', () => {
       { timeout: 100 },
     );
 
-    rerender(
-      <FirstPersonView
-        width="100%"
-        height="100%"
-        antialias
-        geoData={updatedGeoData}
-        onError={jest.fn()}
-        ref={ref}
-      />,
-    );
+    act(() => {
+      renderResult.rerender(
+        <FirstPersonView
+          width="100%"
+          height="100%"
+          antialias
+          geoData={updatedGeoData}
+          onError={jest.fn()}
+          ref={ref}
+        />,
+      );
+    });
 
     await waitFor(
       () => {
@@ -216,17 +200,21 @@ describe('FirstPersonView', () => {
     );
   });
 
-  it('handles window events: resize and orientationchange', () => {
-    const { container } = render(
-      <FirstPersonView
-        width="100%"
-        height="100%"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        ref={createRef()}
-      />,
-    );
+  it('handles window events: resize and orientationchange', async () => {
+    let container: HTMLElement = document.createElement('div');
+    await act(async () => {
+      const result = render(
+        <FirstPersonView
+          width="100%"
+          height="100%"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          ref={createRef()}
+        />,
+      );
+      container = result.container;
+    });
 
     fireEvent(window, new Event('resize'));
     fireEvent(window, new Event('orientationchange'));
@@ -234,20 +222,24 @@ describe('FirstPersonView', () => {
     expect(container.querySelector('canvas')).toBeInTheDocument();
   });
 
-  it('handles multiple rapid clicks with debounce', () => {
+  it('handles multiple rapid clicks with debounce', async () => {
     const onFeatureClick = jest.fn();
-    const { container } = render(
-      <FirstPersonView
-        width="800px"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        onFeatureClick={onFeatureClick}
-        xrSessionMode="immersive-vr"
-        ref={createRef()}
-      />,
-    );
+    let container: HTMLElement = document.createElement('div');
+    await act(async () => {
+      const result = render(
+        <FirstPersonView
+          width="800px"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          onFeatureClick={onFeatureClick}
+          xrSessionMode="immersive-vr"
+          ref={createRef()}
+        />,
+      );
+      container = result.container;
+    });
 
     const canvas = container.querySelector('canvas') as HTMLCanvasElement;
 
@@ -258,20 +250,22 @@ describe('FirstPersonView', () => {
     expect(onFeatureClick).toHaveBeenCalled();
   });
 
-  it('calls clearSelection through ref handle', () => {
+  it('calls clearSelection through ref handle', async () => {
     const ref = createRef<FirstPersonViewHandle>();
     const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
 
-    render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        ref={ref}
-      />,
-    );
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          ref={ref}
+        />,
+      );
+    });
 
     const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
 
@@ -300,19 +294,23 @@ describe('FirstPersonView', () => {
 
     WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
 
-    render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        xrSessionMode="immersive-vr"
-        ref={ref}
-      />,
-    );
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-vr"
+          ref={ref}
+        />,
+      );
+    });
 
-    await ref.current?.initXR();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
 
     await waitFor(() => {
       expect(onXRSessionEndedAdd).toHaveBeenCalled();
@@ -342,21 +340,25 @@ describe('FirstPersonView', () => {
 
     WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
 
-    render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        xrSessionMode="immersive-ar"
-        ref={ref}
-      />,
-    );
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-ar"
+          ref={ref}
+        />,
+      );
+    });
 
     const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
 
-    await ref.current?.initXR();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
 
     await waitFor(() => {
       expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-ar');
@@ -389,21 +391,25 @@ describe('FirstPersonView', () => {
 
     WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
 
-    render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        xrSessionMode="immersive-vr"
-        ref={ref}
-      />,
-    );
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-vr"
+          ref={ref}
+        />,
+      );
+    });
 
     const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
 
-    await ref.current?.initXR();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
 
     await waitFor(() => {
       expect(mockXRManagerInstance.setVoiceCommandCallback).toHaveBeenCalled();
@@ -453,25 +459,31 @@ describe('FirstPersonView', () => {
 
     WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
 
-    render(
-      <FirstPersonView
-        width="100%"
-        height="600px"
-        antialias
-        geoData={{ type: 'FeatureCollection', features: [] }}
-        onError={jest.fn()}
-        xrSessionMode="immersive-vr"
-        ref={ref}
-      />,
-    );
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-vr"
+          ref={ref}
+        />,
+      );
+    });
 
     const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
     const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
     mockXRManagerInstance.getCentroid.mockReturnValue({ x: 100, y: 0, z: 200 });
 
-    await ref.current?.initXR();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
 
-    await ref.current?.toggleXRSession();
+    await act(async () => {
+      await ref.current?.toggleXRSession();
+    });
 
     await waitFor(() => {
       expect(mockXRHelper.baseExperience.enterXRAsync).toHaveBeenCalledWith(

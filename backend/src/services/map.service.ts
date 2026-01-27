@@ -19,7 +19,10 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import { IMapLayerDependenciesResponse } from '../types/deleteDependencies.types.js';
+import {
+  IMapLayerDependenciesResponse,
+  IMapPlotDependenciesResponse,
+} from '../types/deleteDependencies.types.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
   MapBody,
@@ -33,7 +36,10 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
-import { processMapLayerDependencies } from '../utils/deleteDependencies/processDependencieshelper.js';
+import {
+  processMapLayerDependencies,
+  processMapPlotDependencies,
+} from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
@@ -613,6 +619,7 @@ export async function updateMapService(
 
     if (body.layers) {
       dlRows = await syncDataLayers(mapId, body.layers, transaction);
+      await syncMapReportLayers(mapId, transaction);
     }
 
     if (body.plots) {
@@ -852,4 +859,129 @@ export async function checkMapLayerDependenciesService(
   }
 
   return processMapLayerDependencies(mapWithLayer);
+}
+
+export async function checkMapPlotDependenciesService(
+  mapId: string,
+  plotId: string
+): Promise<IMapPlotDependenciesResponse | null> {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const mapWithPlots = await Map.findByPk(mapId, {
+    attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
+    include: [
+      {
+        model: Plot,
+        as: 'Plots',
+        attributes: [
+          'id',
+          'name',
+          'plot_type',
+          'data_layer_id',
+          'created_at',
+          'updated_at',
+        ],
+        through: { attributes: [] },
+        where: {
+          id: plotId,
+        },
+        required: false,
+      },
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: [
+          'id',
+          'name',
+          'layers',
+          'plots',
+          'created_at',
+          'updated_at',
+        ],
+        required: false,
+      },
+    ],
+  });
+
+  if (!mapWithPlots?.Plots?.length) {
+    return null;
+  }
+
+  if (mapWithPlots.Reports && Array.isArray(mapWithPlots.Reports)) {
+    const reportsWithMatches = mapWithPlots.Reports.filter((report: Report) => {
+      const plots = report.plots as string[] | undefined;
+      if (!plots || !Array.isArray(plots)) {
+        return false;
+      }
+      return plots.includes(plotId);
+    });
+    mapWithPlots.Reports = reportsWithMatches;
+  }
+
+  return processMapPlotDependencies(mapWithPlots as any);
+}
+
+export async function syncMapReportLayers(
+  mapId: string,
+  transaction: any
+): Promise<void> {
+  const mapDatalayers = await MapDatalayer.findAll({
+    where: { map_id: mapId },
+    attributes: ['id'],
+    raw: true,
+    transaction,
+  });
+
+  const validDatalayerIds = new Set(mapDatalayers.map((dl) => dl.id));
+
+  const map = await Map.findByPk(mapId, {
+    include: [
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'layers'],
+        required: false,
+      },
+    ],
+    transaction,
+  });
+
+  if (!map?.Reports) {
+    return;
+  }
+
+  await Promise.all(
+    map.Reports.map(async (report: Report) => {
+      const reportLayers = report.layers as string[] | undefined;
+      if (!reportLayers || !Array.isArray(reportLayers)) {
+        return;
+      }
+
+      const updatedLayers = reportLayers.filter((layerId: string) =>
+        validDatalayerIds.has(layerId)
+      );
+
+      if (updatedLayers.length !== reportLayers.length) {
+        const updateData: Record<string, any> = { layers: updatedLayers };
+
+        if (updatedLayers.length === 0) {
+          updateData.next_run = null;
+        }
+
+        await report.update(updateData, { transaction });
+      }
+    })
+  );
 }

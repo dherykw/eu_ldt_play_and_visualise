@@ -12,6 +12,7 @@ import {
   IMap,
   IMapDependenciesResponse,
   IMapLayerDependenciesResponse,
+  IMapPlotDependenciesResponse,
   IMunicipality,
   IMunicipalityDependenciesResponse,
   IPlot,
@@ -23,8 +24,10 @@ import {
   IProcessedPlot,
   MapDatalayerWithActions,
   MapLayer,
+  MapPlot,
   MapWithActions,
   MapWithLayerDependencies,
+  MapWithPlotDependencies,
 } from '../../types/deleteDependencies.types.js';
 
 export function processDataSourceDependencies(
@@ -410,4 +413,43 @@ export function processMapLayerDependencies(
   };
 
   return { Layer: layerWithActions };
+}
+
+export function processMapPlotDependencies(
+  mapData: MapWithPlotDependencies
+): IMapPlotDependenciesResponse | null {
+  if (!mapData?.Plots || mapData.Plots.length === 0) {
+    return null;
+  }
+
+  const plot = mapData.Plots[0];
+
+  const plotWithActions: MapPlot = {
+    id: plot.id,
+    name: plot.name,
+    plot_type: plot.plot_type,
+    data_layer_id: plot.data_layer_id,
+    created_at: plot.created_at,
+    updated_at: plot.updated_at,
+    actions: DeleteActions.REMOVE,
+    Map: {
+      id: mapData.id,
+      name: mapData.name,
+      style_url: mapData.style_url,
+      created_at: mapData.created_at,
+      updated_at: mapData.updated_at,
+      actions: DeleteActions.DISASSOCIATE,
+      Reports: mapData.Reports?.map((report) => ({
+        id: report.id,
+        name: report.name,
+        layers: report.layers,
+        plots: report.plots,
+        created_at: report.created_at,
+        updated_at: report.updated_at,
+        actions: DeleteActions.DISASSOCIATE,
+      })),
+    },
+  };
+
+  return { Plot: plotWithActions };
 }

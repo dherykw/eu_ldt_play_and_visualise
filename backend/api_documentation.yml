@@ -5103,6 +5103,67 @@ paths:
                 type: string
             required:
               - error
+  /api/maps/{mapId}/check-plot-dependencies/{plotId}:
+    get:
+      summary: Check map plot dependencies
+      description: Checks if a map plot has dependencies and returns reports that use it
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID

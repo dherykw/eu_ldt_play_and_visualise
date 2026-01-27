@@ -20,6 +20,7 @@ import {
   processMapDependencies,
   processMapDependenciesInDataLayerContext,
   processMapLayerDependencies,
+  processMapPlotDependencies,
   processMunicipalityDependencies,
   processPlotDependencies,
 } from '../../../../src/utils/deleteDependencies/processDependencieshelper';
@@ -1524,7 +1525,7 @@ describe('processDependencieshelper', () => {
         MapDatalayers: [],
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result).toBeNull();
     });
@@ -1538,7 +1539,7 @@ describe('processDependencieshelper', () => {
         updated_at: new Date('2025-01-02'),
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result).toBeNull();
     });
@@ -1561,7 +1562,7 @@ describe('processDependencieshelper', () => {
         ],
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result).toBeDefined();
       expect(result?.Layer).toBeDefined();
@@ -1615,7 +1616,7 @@ describe('processDependencieshelper', () => {
         ],
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result).toBeDefined();
       expect(result?.Layer).toBeDefined();
@@ -1660,7 +1661,7 @@ describe('processDependencieshelper', () => {
         ],
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result).toBeDefined();
       expect(result?.Layer.key).toBe('datalayer-123-circle');
@@ -1693,11 +1694,215 @@ describe('processDependencieshelper', () => {
         ],
       } as any;
 
-      const result = processMapLayerDependencies(map);
+      const result = processMapLayerDependencies(map as any);
 
       expect(result?.Layer.actions).toBe(DeleteActions.REMOVE);
       expect(result?.Layer.Map.actions).toBe(DeleteActions.DISASSOCIATE);
       expect(result?.Layer.Map.Reports![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+  });
+
+  describe('processMapPlotDependencies', () => {
+    it('should return null when Plots is empty', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [],
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when Plots is undefined', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result).toBeNull();
+    });
+
+    it('should process map plot with no reports', () => {
+      const mapCreatedDate = new Date('2025-01-01');
+      const mapUpdatedDate = new Date('2025-01-02');
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: mapCreatedDate,
+        updated_at: mapUpdatedDate,
+        Plots: [
+          {
+            id: 'plot-123',
+            name: 'Test Plot',
+            plot_type: 'chart',
+            data_layer_id: 'datalayer-123',
+            created_at: new Date('2025-01-05'),
+            updated_at: new Date('2025-01-06'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result).toBeDefined();
+      expect(result?.Plot).toBeDefined();
+      expect(result?.Plot.id).toBe('plot-123');
+      expect(result?.Plot.name).toBe('Test Plot');
+      expect(result?.Plot.plot_type).toBe('chart');
+      expect(result?.Plot.data_layer_id).toBe('datalayer-123');
+      expect(result?.Plot.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Plot.Map.id).toBe('map-1');
+      expect(result?.Plot.Map.name).toBe('Test Map');
+      expect(result?.Plot.Map.style_url).toBe('http://example.com/style.json');
+      expect(result?.Plot.Map.created_at).toBe(mapCreatedDate);
+      expect(result?.Plot.Map.updated_at).toBe(mapUpdatedDate);
+      expect(result?.Plot.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result?.Plot.Map.Reports).toBeUndefined();
+    });
+
+    it('should process map plot with multiple reports', () => {
+      const mapCreatedDate = new Date('2025-01-01');
+      const mapUpdatedDate = new Date('2025-01-02');
+      const reportCreatedDate = new Date('2025-01-10');
+      const reportUpdatedDate = new Date('2025-01-11');
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: mapCreatedDate,
+        updated_at: mapUpdatedDate,
+        Plots: [
+          {
+            id: 'plot-456',
+            name: 'Test Plot 2',
+            plot_type: 'table',
+            data_layer_id: 'datalayer-456',
+            created_at: new Date('2025-01-05'),
+            updated_at: new Date('2025-01-06'),
+          } as any,
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: ['layer-1'],
+            plots: ['plot-456'],
+            created_at: reportCreatedDate,
+            updated_at: reportUpdatedDate,
+          } as any,
+          {
+            id: 'report-2',
+            name: 'Report 2',
+            layers: [],
+            plots: ['plot-456', 'plot-789'],
+            created_at: reportCreatedDate,
+            updated_at: reportUpdatedDate,
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result).toBeDefined();
+      expect(result?.Plot).toBeDefined();
+      expect(result?.Plot.id).toBe('plot-456');
+      expect(result?.Plot.Map.Reports).toHaveLength(2);
+      expect(result?.Plot.Map.Reports![0].id).toBe('report-1');
+      expect(result?.Plot.Map.Reports![0].name).toBe('Report 1');
+      expect(result?.Plot.Map.Reports![0].plots).toEqual(['plot-456']);
+      expect(result?.Plot.Map.Reports![0].created_at).toBe(reportCreatedDate);
+      expect(result?.Plot.Map.Reports![0].updated_at).toBe(reportUpdatedDate);
+      expect(result?.Plot.Map.Reports![0].actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+      expect(result?.Plot.Map.Reports![1].id).toBe('report-2');
+      expect(result?.Plot.Map.Reports![1].plots).toEqual([
+        'plot-456',
+        'plot-789',
+      ]);
+    });
+
+    it('should process only the first Plot when multiple exist', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot-1',
+            name: 'Plot 1',
+            plot_type: 'chart',
+            data_layer_id: 'datalayer-1',
+            created_at: new Date('2025-01-05'),
+            updated_at: new Date('2025-01-06'),
+          } as any,
+          {
+            id: 'plot-2',
+            name: 'Plot 2',
+            plot_type: 'table',
+            data_layer_id: 'datalayer-2',
+            created_at: new Date('2025-01-05'),
+            updated_at: new Date('2025-01-06'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result).toBeDefined();
+      expect(result?.Plot.id).toBe('plot-1');
+      expect(result?.Plot.name).toBe('Plot 1');
+    });
+
+    it('should set correct action type for plot and map', () => {
+      const map: IMap = {
+        id: 'map-1',
+        name: 'Test Map',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        Plots: [
+          {
+            id: 'plot-789',
+            name: 'Plot 3',
+            plot_type: 'gauge',
+            data_layer_id: 'datalayer-789',
+            created_at: new Date('2025-01-05'),
+            updated_at: new Date('2025-01-06'),
+          } as any,
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [],
+            plots: ['plot-789'],
+            created_at: new Date('2025-01-10'),
+            updated_at: new Date('2025-01-11'),
+          } as any,
+        ],
+      } as any;
+
+      const result = processMapPlotDependencies(map as any);
+
+      expect(result?.Plot.actions).toBe(DeleteActions.REMOVE);
+      expect(result?.Plot.Map.actions).toBe(DeleteActions.DISASSOCIATE);
+      expect(result?.Plot.Map.Reports![0].actions).toBe(
         DeleteActions.DISASSOCIATE
       );
     });

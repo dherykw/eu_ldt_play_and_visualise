@@ -164,6 +164,33 @@ export interface MapWithLayerDependencies extends MapBasic {
   Reports?: ReportBasic[];
 }
 
+export interface MapWithPlotDependencies extends MapBasic {
+  Plots?: Array<
+    PlotBasic & {
+      data_layer_id: string;
+    }
+  >;
+  Reports?: ReportBasic[];
+}
+
 export interface IMapLayerDependenciesResponse {
   Layer: MapLayer;
+}
+
+export interface MapPlot extends PlotBasic {
+  data_layer_id: string;
+  actions: DeleteActions;
+  Map: {
+    id: string;
+    name: string;
+    style_url: string;
+    created_at: Date;
+    updated_at: Date;
+    actions: DeleteActions;
+    Reports?: ReportWithActions[];
+  };
+}
+
+export interface IMapPlotDependenciesResponse {
+  Plot: MapPlot;
 }

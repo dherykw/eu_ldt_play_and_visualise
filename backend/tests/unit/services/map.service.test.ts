@@ -2256,4 +2256,525 @@ describe('map.service', () => {
       });
     });
   });
+
+  describe('checkMapPlotDependenciesService', () => {
+    it('should return plot dependencies when found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-123-id';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        style_url: 'style-url-123',
+        Plots: [
+          {
+            id: plotId,
+            name: 'Test Plot',
+            plot_type: 'chart',
+            data_layer_id: 'datalayer-123',
+            created_at: '2026-01-19T16:12:11.295Z',
+            updated_at: '2026-01-19T16:12:11.295Z',
+          },
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report 1',
+            layers: [],
+            plots: [plotId],
+            created_at: '2026-01-22T15:23:24.941Z',
+            updated_at: '2026-01-22T15:26:16.136Z',
+          },
+        ],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          style_url: 'style-url-123',
+          Plots: [
+            {
+              id: plotId,
+              name: 'Test Plot',
+              plot_type: 'chart',
+              data_layer_id: 'datalayer-123',
+              created_at: '2026-01-19T16:12:11.295Z',
+              updated_at: '2026-01-19T16:12:11.295Z',
+            },
+          ],
+          Reports: [
+            {
+              id: 'report-1',
+              name: 'Report 1',
+              layers: [],
+              plots: [plotId],
+              created_at: '2026-01-22T15:23:24.941Z',
+              updated_at: '2026-01-22T15:26:16.136Z',
+            },
+          ],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapPlotDependenciesServiceImported(
+        mapId,
+        plotId
+      );
+
+      expect(Map.findByPk).toHaveBeenNthCalledWith(1, mapId);
+      expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
+        attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
+        include: [
+          {
+            model: Plot,
+            as: 'Plots',
+            attributes: [
+              'id',
+              'name',
+              'plot_type',
+              'data_layer_id',
+              'created_at',
+              'updated_at',
+            ],
+            through: { attributes: [] },
+            where: {
+              id: plotId,
+            },
+            required: false,
+          },
+          {
+            model: Report,
+            as: 'Reports',
+            attributes: [
+              'id',
+              'name',
+              'layers',
+              'plots',
+              'created_at',
+              'updated_at',
+            ],
+            required: false,
+          },
+        ],
+      });
+      expect(result).toBeDefined();
+      expect(result?.Plot).toBeDefined();
+      expect(result?.Plot.id).toBe(plotId);
+      expect(result?.Plot.Map.Reports).toHaveLength(1);
+    });
+
+    it('should throw error if mapId is missing', async () => {
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(
+        checkMapPlotDependenciesServiceImported('', 'plot-id')
+      ).rejects.toThrow('mapId is required');
+    });
+
+    it('should throw error if plotId is missing', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(
+        checkMapPlotDependenciesServiceImported(mapId, '')
+      ).rejects.toThrow('plotId is required');
+    });
+
+    it('should throw error if map is not found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-123-id';
+
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      await expect(
+        checkMapPlotDependenciesServiceImported(mapId, plotId)
+      ).rejects.toThrow('Map not found');
+
+      // Should have called once for validation
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+    });
+
+    it('should return null when no Plots are found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-123-id';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        style_url: 'style-url-123',
+        Plots: [],
+        Reports: [],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          style_url: 'style-url-123',
+          Plots: [],
+          Reports: [],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapPlotDependenciesServiceImported(
+        mapId,
+        plotId
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should filter reports by plot ID', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const plotId = 'plot-123-id';
+      const otherPlotId = 'plot-456-id';
+
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        created_at: '2026-01-19T16:12:11.295Z',
+        updated_at: '2026-01-19T16:12:11.295Z',
+        style_url: 'style-url-123',
+        Plots: [
+          {
+            id: plotId,
+            name: 'Test Plot',
+            plot_type: 'chart',
+            data_layer_id: 'datalayer-123',
+            created_at: '2026-01-19T16:12:11.295Z',
+            updated_at: '2026-01-19T16:12:11.295Z',
+          },
+        ],
+        Reports: [
+          {
+            id: 'report-1',
+            name: 'Report Using Target Plot',
+            layers: [],
+            plots: [plotId],
+            created_at: '2026-01-22T15:23:24.941Z',
+            updated_at: '2026-01-22T15:26:16.136Z',
+          },
+          {
+            id: 'report-2',
+            name: 'Report Using Other Plot',
+            layers: [],
+            plots: [otherPlotId],
+            created_at: '2026-01-22T15:23:24.941Z',
+            updated_at: '2026-01-22T15:26:16.136Z',
+          },
+          {
+            id: 'report-3',
+            name: 'Report Using Both Plots',
+            layers: [],
+            plots: [plotId, otherPlotId],
+            created_at: '2026-01-22T15:23:24.941Z',
+            updated_at: '2026-01-22T15:26:16.136Z',
+          },
+        ],
+        toJSON: vi.fn().mockReturnValue({
+          id: mapId,
+          name: 'Test Map',
+          created_at: '2026-01-19T16:12:11.295Z',
+          updated_at: '2026-01-19T16:12:11.295Z',
+          style_url: 'style-url-123',
+          Plots: [
+            {
+              id: plotId,
+              name: 'Test Plot',
+              plot_type: 'chart',
+              data_layer_id: 'datalayer-123',
+              created_at: '2026-01-19T16:12:11.295Z',
+              updated_at: '2026-01-19T16:12:11.295Z',
+            },
+          ],
+          Reports: [
+            {
+              id: 'report-1',
+              name: 'Report Using Target Plot',
+              layers: [],
+              plots: [plotId],
+              created_at: '2026-01-22T15:23:24.941Z',
+              updated_at: '2026-01-22T15:26:16.136Z',
+            },
+            {
+              id: 'report-3',
+              name: 'Report Using Both Plots',
+              layers: [],
+              plots: [plotId, otherPlotId],
+              created_at: '2026-01-22T15:23:24.941Z',
+              updated_at: '2026-01-22T15:26:16.136Z',
+            },
+          ],
+        }),
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+
+      const {
+        checkMapPlotDependenciesService:
+          checkMapPlotDependenciesServiceImported,
+      } = await import('../../../src/services/map.service');
+
+      const result = await checkMapPlotDependenciesServiceImported(
+        mapId,
+        plotId
+      );
+
+      expect(result?.Plot.Map.Reports).toHaveLength(2);
+      expect(result?.Plot.Map.Reports?.[0].id).toBe('report-1');
+      expect(result?.Plot.Map.Reports?.[1].id).toBe('report-3');
+    });
+  });
+
+  describe('syncMapReportLayers', () => {
+    it('should remove invalid layer references from reports', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validLayerId = 'layer-1';
+      const invalidLayerId = 'layer-2';
+      const transaction = {};
+
+      const mockMapDatalayers = [
+        {
+          id: validLayerId,
+          map_id: mapId,
+          datalayer_id: 'datalayer-1',
+          key: 'datalayer-1-circle',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        layers: [validLayerId, invalidLayerId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportLayersImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { layers: [validLayerId] },
+        { transaction }
+      );
+    });
+
+    it('should not update report if all layers are valid', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validLayerId = 'layer-1';
+      const transaction = {};
+
+      const mockMapDatalayers = [
+        {
+          id: validLayerId,
+          map_id: mapId,
+          datalayer_id: 'datalayer-1',
+          key: 'datalayer-1-circle',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        layers: [validLayerId],
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportLayersImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle reports with no layers', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapDatalayers = [
+        {
+          id: 'layer-1',
+          map_id: mapId,
+          datalayer_id: 'datalayer-1',
+          key: 'datalayer-1-circle',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        layers: undefined,
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportLayersImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle map with no reports', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapDatalayers = [
+        {
+          id: 'layer-1',
+          map_id: mapId,
+          datalayer_id: 'datalayer-1',
+          key: 'datalayer-1-circle',
+        },
+      ];
+
+      const mockMap = {
+        Reports: undefined,
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        syncMapReportLayersImported(mapId, transaction)
+      ).resolves.not.toThrow();
+    });
+
+    it('should clear all layers from report if no datalayers remain', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const invalidLayerId = 'layer-1';
+      const transaction = {};
+
+      const mockMapDatalayers: any[] = [];
+
+      const mockReport = {
+        id: 'report-1',
+        layers: [invalidLayerId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(mockMapDatalayers);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportLayersImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { layers: [], next_run: null },
+        { transaction }
+      );
+    });
+
+    it('should set next_run to null when layers become empty', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validLayerId = 'layer-1';
+      const invalidLayerId = 'layer-2';
+      const transaction = {};
+
+      const mockMapDatalayers = [
+        {
+          id: validLayerId,
+          map_id: mapId,
+          datalayer_id: 'datalayer-1',
+          key: 'datalayer-1-circle',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        layers: [invalidLayerId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDatalayers as any
+      );
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportLayers: syncMapReportLayersImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportLayersImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { layers: [], next_run: null },
+        { transaction }
+      );
+    });
+  });
 });

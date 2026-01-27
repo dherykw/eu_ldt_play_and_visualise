@@ -502,3 +502,25 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkMapPlotDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map plot dependencies',
+  description:
+    'Checks if a map plot has dependencies and returns reports that use it',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: { type: 'string', format: 'uuid' },
+      plotId: { type: 'string', format: 'uuid' },
+    },
+    required: ['mapId', 'plotId'],
+  },
+  response: {
+    200: { type: 'object', additionalProperties: true },
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

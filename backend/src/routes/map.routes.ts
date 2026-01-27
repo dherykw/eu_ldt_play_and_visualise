@@ -8,6 +8,7 @@
 import {
   checkMapDependencies,
   checkMapLayerDependencies,
+  checkMapPlotDependencies,
   createMap,
   deleteMap,
   exportMapData,
@@ -21,6 +22,7 @@ import {
 import {
   checkMapDependenciesSchema,
   checkMapLayerDependenciesSchema,
+  checkMapPlotDependenciesSchema,
   createMapSchema,
   deleteMapSchema,
   exportMapDataSchema,
@@ -143,5 +145,16 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: checkMapLayerDependenciesSchema,
     },
     checkMapLayerDependencies
+  );
+
+  server.get<{
+    Params: { mapId: string; plotId: string };
+  }>(
+    '/maps/:mapId/check-plot-dependencies/:plotId',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapPlotDependenciesSchema,
+    },
+    checkMapPlotDependencies
   );
 }

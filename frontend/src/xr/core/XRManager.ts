@@ -480,6 +480,10 @@ export default class XRManager {
     this.voiceRecognitionManager.onCommandDetected = callback;
   }
 
+  public getUIPanel(): XRUIPanel | null {
+    return this.xrUIPanel;
+  }
+
   public setXRLoadingVisible(visible: boolean): void {
     if (!visible) {
       if (this.xrLoadingPlane) {

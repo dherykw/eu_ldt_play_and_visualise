@@ -2,6 +2,7 @@ import blueSliderUrl from '../../../assets/xr/ui/blue-slider.svg';
 import handleUrl from '../../../assets/xr/ui/handle.svg';
 import valueIndicatorUrl from '../../../assets/xr/ui/value-indicator.svg';
 import yellowSliderUrl from '../../../assets/xr/ui/yellow-slider.svg';
+import resetButtonUrl from '../../../assets/xr/ui/reset-button.svg';
 import { i18n } from '../../../i18n';
 
 type PanVector = { x: number; y: number };
@@ -156,15 +157,35 @@ export default class AROverlayControls {
     button.type = 'button';
     button.setAttribute('aria-label', label);
     button.title = label;
-    button.innerHTML = `
-      <span>${label}</span>
-    `;
+    const bg = document.createElement('img');
+    bg.src = resetButtonUrl;
+    bg.alt = '';
+    bg.style.position = 'absolute';
+    bg.style.inset = '0';
+    bg.style.width = '100%';
+    bg.style.height = '100%';
+    bg.style.objectFit = 'contain';
+    bg.style.pointerEvents = 'none';
+    bg.style.userSelect = 'none';
+
+    const text = document.createElement('span');
+    text.textContent = label;
+    text.style.position = 'relative';
+    text.style.zIndex = '1';
+    text.style.pointerEvents = 'none';
+    text.style.userSelect = 'none';
+
+    button.appendChild(bg);
+    button.appendChild(text);
     button.style.width = '96px';
     button.style.height = '40px';
-    button.style.borderRadius = '18px';
+    button.style.borderRadius = '12px';
     button.style.border = 'none';
-    button.style.background = '#004494';
-    button.style.boxShadow = '0 8px 16px rgba(0,0,0,0.25)';
+    button.style.background = 'transparent';
+    button.style.boxShadow = 'none';
+    button.style.padding = '0';
+    button.style.overflow = 'hidden';
+    button.style.position = 'fixed';
     button.style.position = 'fixed';
     button.style.top = '16px';
     button.style.right = '16px';

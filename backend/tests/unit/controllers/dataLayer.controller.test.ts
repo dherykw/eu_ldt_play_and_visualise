@@ -656,7 +656,6 @@ describe('checkDataLayerDependencies', () => {
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking data layer dependencies',
-      details: 'Database error',
     });
   });
 
@@ -680,7 +679,6 @@ describe('checkDataLayerDependencies', () => {
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking data layer dependencies',
-      details: 'Unknown error',
     });
   });
 });

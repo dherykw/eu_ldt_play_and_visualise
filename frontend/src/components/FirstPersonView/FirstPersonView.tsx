@@ -598,8 +598,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
           const uiPanel = (xrManagerRef.current as any).xrUIPanel;
           if (uiPanel) {
-            uiPanel.onButton1Pressed = () => {};
-
             if (uiPanel.setMenuItems) {
               uiPanel.setMenuItems([
                 {

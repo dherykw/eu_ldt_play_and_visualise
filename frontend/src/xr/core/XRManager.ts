@@ -521,10 +521,6 @@ export default class XRManager {
     this.vrSessionController.updateUIPanel();
   }
 
-  public toggleBadgeHand(): 'left' | 'right' {
-    return this.vrSessionController.toggleBadgeHand();
-  }
-
   public teleportToLastTarget(): boolean {
     return this.vrSessionController.teleportToLastTarget();
   }

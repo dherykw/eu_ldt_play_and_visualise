@@ -8,14 +8,11 @@ import {
   DynamicTexture,
   Quaternion,
 } from '@babylonjs/core';
-import { XRUITheme } from './XRUITheme';
 import { ButtonFactory, type ButtonResult } from './ButtonFactory';
 import { i18n } from '../../../i18n';
 
 export default class XRUIPanel {
   private scene: Scene;
-  private badgeContainer: Mesh | null = null;
-  private badgeButton: ButtonResult | null = null;
   private panelContainer: Mesh | null = null;
   private panelBackgroundMesh: Mesh | null = null;
   private panelTextMesh: Mesh | null = null;
@@ -41,11 +38,8 @@ export default class XRUIPanel {
     }
   };
 
-  public onButton1Pressed: (() => void) | null = null;
-
   constructor(scene: Scene) {
     this.scene = scene;
-    this.createBadge();
     this.createPanel();
     i18n.on('languageChanged', this.handleLanguageChange);
   }
@@ -120,27 +114,6 @@ export default class XRUIPanel {
     }
     if (this.panelHitMesh) {
       this.panelHitMesh.isPickable = isPickable;
-    }
-  }
-
-  private createBadge(): void {
-    this.badgeContainer = new Mesh('badgeContainer', this.scene);
-    this.badgeContainer.billboardMode = Mesh.BILLBOARDMODE_NONE;
-    this.badgeContainer.rotation.x = -Math.PI / 2;
-
-    this.badgeButton = ButtonFactory.createButton(this.scene, {
-      id: 'badgeButton',
-      position: { x: 0, y: 0, z: 0 },
-      onClick: () => {
-        this.onButton1Pressed?.();
-        this.togglePanel();
-      },
-    });
-
-    if (this.badgeButton) {
-      this.badgeButton.mesh.parent = this.badgeContainer;
-      this.badgeButton.mesh.scaling.x = 0.08 / XRUITheme.sizes.button;
-      this.badgeButton.mesh.scaling.y = 0.08 / XRUITheme.sizes.button;
     }
   }
 
@@ -568,22 +541,9 @@ export default class XRUIPanel {
   }
 
   public setEnabled(enabled: boolean): void {
-    if (this.badgeContainer) {
-      this.badgeContainer.setEnabled(enabled);
-    }
     if (!enabled) {
       this.setPanelVisible(false);
     }
-  }
-
-  public setBadgeAnchorPosition(position: Vector3): void {
-    if (this.badgeContainer) {
-      this.badgeContainer.position.copyFrom(position);
-    }
-  }
-
-  public getBadgeMesh(): Mesh | null {
-    return this.badgeContainer;
   }
 
   public updateFromCamera(cameraPos: Vector3, cameraForward: Vector3): void {
@@ -638,10 +598,6 @@ export default class XRUIPanel {
     if (this.panelContainer) {
       this.panelContainer.dispose();
       this.panelContainer = null;
-    }
-    if (this.badgeContainer) {
-      this.badgeContainer.dispose();
-      this.badgeContainer = null;
     }
   }
 }

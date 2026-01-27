@@ -1,7 +1,6 @@
 import { Vector3 } from '@babylonjs/core';
 import type { Scene } from '@babylonjs/core';
 import type { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
-import type { WebXRInputSource } from '@babylonjs/core/XR/webXRInputSource';
 import type InteractionManager from '../interaction/InteractionManager';
 import type XRUIPanel from '../ui/XRUIPanel';
 
@@ -16,7 +15,6 @@ export default class VRSessionController {
 
   private lastTeleportTarget: Vector3 | null = null;
   private infoOverlayActive = false;
-  private activeBadgeHand: 'left' | 'right' = 'right';
 
   constructor(options: {
     scene: Scene;
@@ -58,16 +56,6 @@ export default class VRSessionController {
     const forward = cam.getDirection(Vector3.Forward());
 
     panel.updateFromCamera(cam.position, forward);
-
-    const wristPos = this.getWristPosition();
-    if (wristPos) {
-      panel.setBadgeAnchorPosition(wristPos);
-    }
-  }
-
-  public toggleBadgeHand(): 'left' | 'right' {
-    this.activeBadgeHand = this.activeBadgeHand === 'right' ? 'left' : 'right';
-    return this.activeBadgeHand;
   }
 
   public teleportToLastTarget(): boolean {
@@ -94,51 +82,5 @@ export default class VRSessionController {
 
   public isInfoOverlayActive(): boolean {
     return this.infoOverlayActive;
-  }
-
-  private getWristPosition(): Vector3 | null {
-    const xrHelper = this.getXRHelper();
-    if (!xrHelper?.input?.controllers) {
-      return null;
-    }
-
-    const controllers: WebXRInputSource[] = xrHelper.input.controllers;
-    if (controllers.length === 0) {
-      return null;
-    }
-
-    for (let i = 0; i < controllers.length; i += 1) {
-      const controller = controllers[i];
-      if (!controller) continue;
-
-      const controllerHand = controller.inputSource?.handedness;
-      const isMatchingHand =
-        this.activeBadgeHand === 'right' ? controllerHand === 'right' : controllerHand === 'left';
-
-      const hasNoHandInfo = !controllerHand || controllerHand === 'none';
-      const isMatchingByIndex =
-        (this.activeBadgeHand === 'left' && i === 0) ||
-        (this.activeBadgeHand === 'right' && i === controllers.length - 1);
-
-      if (!isMatchingHand && !hasNoHandInfo && !isMatchingByIndex) {
-        continue;
-      }
-
-      const grip = controller.grip;
-      if (grip?.position) {
-        const offset = new Vector3(0, -0.06, -0.06);
-        const gripPos = grip.position.clone().add(offset);
-        return gripPos;
-      }
-
-      const pointer = controller.pointer;
-      if (pointer?.position) {
-        const offset = new Vector3(0, -0.06, -0.06);
-        const pointerPos = pointer.position.clone().add(offset);
-        return pointerPos;
-      }
-    }
-
-    return null;
   }
 }

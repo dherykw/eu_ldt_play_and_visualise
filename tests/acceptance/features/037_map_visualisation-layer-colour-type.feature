@@ -90,7 +90,7 @@ Feature: Adding layer with different colour types
       | scalerank        |     | 2   |
       | scalerank        | 1   |     |
 
-  @only
+
   Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type By Value - invalid fields
     Given I am logged in as technician
     And I navigate to "Maps"

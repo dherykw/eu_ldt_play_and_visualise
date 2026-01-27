@@ -158,11 +158,17 @@ jest.mock('@babylonjs/core', () => {
     FromLookDirectionLH: jest.Mock;
     FromLookDirectionRH: jest.Mock;
     Slerp: jest.Mock;
+    Identity: jest.Mock;
+    FromEulerAngles: jest.Mock;
   };
   QuaternionCtor.FromLookDirectionLH = jest.fn(() => new QuaternionCtor(0, 0, 0, 1));
   QuaternionCtor.FromLookDirectionRH = jest.fn(() => new QuaternionCtor(0, 0, 0, 1));
   QuaternionCtor.Slerp = jest.fn((_a: QuaternionInstance, b: QuaternionInstance) => {
     return new QuaternionCtor(b.x, b.y, b.z, b.w);
+  });
+  QuaternionCtor.Identity = jest.fn(() => new QuaternionCtor(0, 0, 0, 1));
+  QuaternionCtor.FromEulerAngles = jest.fn((x: number, y: number, z: number) => {
+    return new QuaternionCtor(x, y, z, 1);
   });
   return {
     Engine: jest.fn().mockImplementation(() => ({
@@ -225,6 +231,19 @@ jest.mock('@babylonjs/core', () => {
     ),
     TransformNode: jest.fn().mockImplementation(() => ({
       position: { set: jest.fn(), x: 0, y: 0, z: 0 },
+      scaling: {
+        x: 1,
+        y: 1,
+        z: 1,
+        setAll: jest.fn(function (this: { x: number; y: number; z: number }, value: number) {
+          this.x = value;
+          this.y = value;
+          this.z = value;
+        }),
+      },
+      rotationQuaternion: null,
+      isDisposed: jest.fn(() => false),
+      dispose: jest.fn(),
     })),
 
     UniversalCamera: jest.fn().mockImplementation(function (
@@ -278,6 +297,14 @@ jest.mock('@babylonjs/core', () => {
         material: null,
         receiveShadows: false,
         isPickable: true,
+      })),
+      CreateBox: jest.fn(() => ({
+        material: null,
+        infiniteDistance: false,
+        receiveShadows: false,
+        isPickable: true,
+        setEnabled: jest.fn(),
+        dispose: jest.fn(),
       })),
       CreatePlane: jest.fn((name: string) => ({
         name,
@@ -432,6 +459,36 @@ jest.mock('@babylonjs/core', () => {
         }),
       },
     ),
+    Color4: jest.fn(function (this: unknown, r: number, g: number, b: number, a: number) {
+      const self = this as {
+        r: number;
+        g: number;
+        b: number;
+        a: number;
+        clone: jest.Mock;
+      };
+      self.r = r;
+      self.g = g;
+      self.b = b;
+      self.a = a;
+      self.clone = jest.fn(() => {
+        const Color4Ctor = jest.fn(function (
+          this: unknown,
+          r2: number,
+          g2: number,
+          b2: number,
+          a2: number,
+        ) {
+          const s = this as { r: number; g: number; b: number; a: number; clone: jest.Mock };
+          s.r = r2;
+          s.g = g2;
+          s.b = b2;
+          s.a = a2;
+          s.clone = jest.fn(() => new Color4Ctor(r2, g2, b2, a2));
+        });
+        return new Color4Ctor(r, g, b, a);
+      });
+    }),
     DynamicTexture: jest.fn(function (
       this: unknown,
       name: string,
@@ -533,6 +590,7 @@ jest.mock('@babylonjs/core', () => {
       {
         NEAREST_SAMPLINGMODE: 1,
         TRILINEAR_SAMPLINGMODE: 3,
+        SKYBOX_MODE: 5,
       },
     ),
     FresnelParameters: jest.fn(function (
@@ -578,6 +636,51 @@ jest.mock('@babylonjs/core', () => {
       self.trigger = trigger;
       self._executeFn = executeFn;
       return self;
+    }),
+    HemisphericLight: jest.fn().mockImplementation(function (
+      this: unknown,
+      _name: string,
+      _direction: unknown,
+      _scene: unknown,
+    ) {
+      const self = this as {
+        intensity: number;
+        setEnabled: jest.Mock;
+      };
+      self.intensity = 1;
+      self.setEnabled = jest.fn();
+      return self;
+    }),
+    DirectionalLight: jest.fn().mockImplementation(function (
+      this: unknown,
+      _name: string,
+      _direction: unknown,
+      _scene: unknown,
+    ) {
+      const self = this as {
+        intensity: number;
+        position: { x: number; y: number; z: number };
+        setEnabled: jest.Mock;
+      };
+      self.intensity = 1;
+      self.position = { x: 0, y: 0, z: 0 };
+      self.setEnabled = jest.fn();
+      return self;
+    }),
+    CubeTexture: Object.assign(jest.fn(), {
+      CreateFromImages: jest.fn().mockImplementation((_images: unknown, _scene: unknown) => {
+        return {
+          coordinatesMode: 0,
+          onLoadObservable: {
+            add: jest.fn(),
+          },
+          onErrorObservable: {
+            add: jest.fn(),
+          },
+          isReady: jest.fn(() => false),
+          isBlocking: false,
+        };
+      }),
     }),
   };
 });

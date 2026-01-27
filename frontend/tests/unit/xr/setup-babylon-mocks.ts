@@ -36,6 +36,8 @@ jest.mock('@babylonjs/core', () => {
     subtractInPlace: jest.Mock;
     negate: jest.Mock;
     lengthSquared: jest.Mock;
+    add: jest.Mock;
+    set: jest.Mock;
   }
   const Vector3Ctor = jest.fn().mockImplementation(function (
     this: Vector3Instance,
@@ -85,6 +87,17 @@ jest.mock('@babylonjs/core', () => {
 
     this.lengthSquared = jest.fn(function (this: Vector3Instance) {
       return this.x * this.x + this.y * this.y + this.z * this.z;
+    });
+
+    this.add = jest.fn(function (this: Vector3Instance, other: Vector3Instance) {
+      return new Vector3Ctor(this.x + other.x, this.y + other.y, this.z + other.z);
+    });
+
+    this.set = jest.fn(function (this: Vector3Instance, x: number, y: number, z: number) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      return this;
     });
   }) as jest.Mock & {
     Forward: jest.Mock;
@@ -139,7 +152,28 @@ jest.mock('@babylonjs/core', () => {
       LogLevels: 0,
       NoneLogLevel: 0,
     },
-    Mesh: jest.fn(),
+    Mesh: Object.assign(
+      jest.fn().mockImplementation(function (this: unknown, name: string) {
+        const self = this as {
+          name: string;
+          parent: unknown;
+          material: unknown;
+          position: Vector3Instance;
+          metadata: unknown;
+          dispose: jest.Mock;
+        };
+        self.name = name;
+        self.parent = null;
+        self.material = null;
+        self.position = new Vector3Ctor(0, 0, 0);
+        self.metadata = null;
+        self.dispose = jest.fn();
+        return self;
+      }),
+      {
+        BILLBOARDMODE_Y: 2,
+      },
+    ),
     TransformNode: jest.fn().mockImplementation(() => ({
       position: { set: jest.fn(), x: 0, y: 0, z: 0 },
     })),
@@ -198,34 +232,164 @@ jest.mock('@babylonjs/core', () => {
       CreatePlane: jest.fn(() => ({
         billboardMode: 0,
         isPickable: true,
-        position: { set: jest.fn(), x: 0, y: 0, z: 0 },
+        position: {
+          set: jest.fn(),
+          clone: jest.fn(function (this: Vector3Instance) {
+            return new Vector3Ctor(this.x, this.y, this.z);
+          }),
+          x: 0,
+          y: 0,
+          z: 0,
+        },
+        parent: null,
+        renderingGroupId: 0,
+        alwaysSelectAsActiveMesh: false,
+        material: null,
         setEnabled: jest.fn(),
+        dispose: jest.fn(),
+      })),
+      CreateSphere: jest.fn(() => ({
+        position: {
+          set: jest.fn(),
+          clone: jest.fn(function (this: Vector3Instance) {
+            return new Vector3Ctor(this.x, this.y, this.z);
+          }),
+          x: 0,
+          y: 0,
+          z: 0,
+        },
+        parent: null,
+        material: null,
+        metadata: null,
         dispose: jest.fn(),
       })),
     },
     StandardMaterial: jest.fn(function (this: unknown, name: string) {
       const self = this as {
         name: string;
-        specularColor: { r: number; g: number; b: number };
+        specularColor: { r: number; g: number; b: number; set: jest.Mock };
         diffuseColor: { r: number; g: number; b: number };
         emissiveColor: { r: number; g: number; b: number };
         emissiveFresnelParameters: null;
+        backFaceCulling: boolean;
+        disableLighting: boolean;
+        useAlphaFromDiffuseTexture: boolean;
+        fogEnabled: boolean;
+        disableDepthWrite: boolean;
+        diffuseTexture: unknown;
+        emissiveTexture: unknown;
+        opacityTexture: unknown;
+        dispose: jest.Mock;
       };
       self.name = name;
-      self.specularColor = { r: 0, g: 0, b: 0 };
+      self.specularColor = {
+        r: 0,
+        g: 0,
+        b: 0,
+        set: jest.fn((r, g, b) => {
+          self.specularColor.r = r;
+          self.specularColor.g = g;
+          self.specularColor.b = b;
+        }),
+      };
       self.diffuseColor = { r: 1, g: 1, b: 1 };
       self.emissiveColor = { r: 0, g: 0, b: 0 };
       self.emissiveFresnelParameters = null;
+      self.backFaceCulling = true;
+      self.disableLighting = false;
+      self.useAlphaFromDiffuseTexture = false;
+      self.fogEnabled = true;
+      self.disableDepthWrite = false;
+      self.diffuseTexture = null;
+      self.emissiveTexture = null;
+      self.opacityTexture = null;
+      self.dispose = jest.fn();
     }),
     Color3: Object.assign(
       jest.fn(function (this: unknown, r: number, g: number, b: number) {
-        const self = this as { r: number; g: number; b: number };
+        const self = this as {
+          r: number;
+          g: number;
+          b: number;
+          clone: jest.Mock;
+          scale: jest.Mock;
+        };
         self.r = r;
         self.g = g;
         self.b = b;
+        const Color3Ctor = jest.fn(function (this: unknown, r2: number, g2: number, b2: number) {
+          const s = this as { r: number; g: number; b: number; clone: jest.Mock; scale: jest.Mock };
+          s.r = r2;
+          s.g = g2;
+          s.b = b2;
+          s.clone = jest.fn(() => new Color3Ctor(r2, g2, b2));
+          s.scale = jest.fn((sc: number) => new Color3Ctor(r2 * sc, g2 * sc, b2 * sc));
+        });
+        self.clone = jest.fn(() => new Color3Ctor(r, g, b));
+        self.scale = jest.fn(
+          (scalar: number) => new Color3Ctor(r * scalar, g * scalar, b * scalar),
+        );
       }),
       {
         Black: jest.fn(() => ({ r: 0, g: 0, b: 0 })),
+        FromHexString: jest.fn((_hex: string) => {
+          const Color3Ctor = jest.fn(function (this: unknown, r2: number, g2: number, b2: number) {
+            const s = this as {
+              r: number;
+              g: number;
+              b: number;
+              clone: jest.Mock;
+              scale: jest.Mock;
+            };
+            s.r = r2;
+            s.g = g2;
+            s.b = b2;
+            s.clone = jest.fn(() => new Color3Ctor(r2, g2, b2));
+            s.scale = jest.fn((sc: number) => new Color3Ctor(r2 * sc, g2 * sc, b2 * sc));
+          });
+          return new Color3Ctor(0.5, 0.5, 0.5);
+        }),
+      },
+    ),
+    DynamicTexture: jest.fn(function (
+      this: unknown,
+      name: string,
+      _options: unknown,
+      _scene: unknown,
+    ) {
+      const self = this as {
+        name: string;
+        hasAlpha: boolean;
+        drawText: jest.Mock;
+      };
+      self.name = name;
+      self.hasAlpha = false;
+      self.drawText = jest.fn();
+    }),
+    VertexBuffer: {
+      PositionKind: 'position',
+      NormalKind: 'normal',
+    },
+    VertexData: Object.assign(
+      jest.fn().mockImplementation(function (this: unknown) {
+        const self = this as {
+          positions: number[] | null;
+          indices: number[] | null;
+          normals: number[];
+          applyToMesh: jest.Mock;
+        };
+        self.positions = null;
+        self.indices = null;
+        self.normals = [];
+        self.applyToMesh = jest.fn();
+        return self;
+      }),
+      {
+        ComputeNormals: jest.fn((positions: number[], _indices: number[], normals: number[]) => {
+          for (let i = 0; i < positions.length / 3; i++) {
+            normals.push(0, 1, 0);
+          }
+        }),
       },
     ),
     Texture: Object.assign(

@@ -434,6 +434,19 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const finishLoading = (): void => {
+      setIsLoading(false);
+      xrManagerRef.current?.setXRLoadingVisible(false);
+    };
+
+    const scheduleSecondFrame = (): void => {
+      requestAnimationFrame(finishLoading);
+    };
+
+    const scheduleLoadingComplete = (): void => {
+      requestAnimationFrame(scheduleSecondFrame);
+    };
+
     useEffect(() => {
       const xrManager = xrManagerRef.current;
       if (!xrManager) return;
@@ -445,12 +458,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             xrManagerRef.current?.setXRLoadingVisible(true);
 
             xrManager.setOnSceneReady(() => {
-              requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                  setIsLoading(false);
-                  xrManagerRef.current?.setXRLoadingVisible(false);
-                });
-              });
+              scheduleLoadingComplete();
             });
 
             await xrManager.loadGeoJSON(geoData);
@@ -462,12 +470,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           xrManagerRef.current?.setXRLoadingVisible(true);
 
           xrManager.setOnSceneReady(() => {
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                setIsLoading(false);
-                xrManagerRef.current?.setXRLoadingVisible(false);
-              });
-            });
+            scheduleLoadingComplete();
           });
 
           await xrManager.updateGeoData(geoData);
@@ -508,129 +511,147 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       };
     }, []);
 
+    const prepareSessionMode = async (sessionMode: XRSessionMode): Promise<boolean> => {
+      if (sessionMode !== 'immersive-ar') {
+        setArOrientationBlocked(false);
+        return true;
+      }
+      const ok = await ensureLandscapeForAR();
+      return ok;
+    };
+
+    const createXRExperience = async (
+      scene: Scene,
+      sessionMode: XRSessionMode,
+    ): Promise<WebXRDefaultExperience | null> => {
+      xrHelperRef.current?.dispose();
+      xrHelperRef.current = null;
+      xrInitializedRef.current = false;
+
+      const optionalFeatures = sessionMode === 'immersive-ar' ? ['dom-overlay'] : ['hand-tracking'];
+
+      removeDefaultXRButtons();
+
+      const xrOptions: WebXRDefaultExperienceOptions = {
+        optionalFeatures,
+        disableDefaultUI: true,
+        uiOptions: {
+          sessionMode,
+        },
+        pointerSelectionOptions: {
+          useUtilityLayer: true,
+        },
+      };
+
+      return WebXRDefaultExperience.CreateAsync(scene, xrOptions);
+    };
+
+    const registerXREndHandlers = (xr: WebXRDefaultExperience): void => {
+      const sessionManager = xr.baseExperience?.sessionManager;
+      if (!sessionManager?.onXRSessionEnded) return;
+      sessionManager.onXRSessionEnded.add(() => {
+        setIsARSessionActive(false);
+        setArOverlayProperties(null);
+
+        const xrRef = xrHelperRef.current;
+        requestAnimationFrame(() => {
+          xrManagerRef.current?.handleXRSessionEnded();
+          xrManagerRef.current?.onXRReady(null, null);
+          try {
+            xrRef?.dispose();
+          } catch {
+            // ignore
+          }
+          xrHelperRef.current = null;
+          xrInitializedRef.current = false;
+        });
+      });
+    };
+
+    const applySessionModeSetup = (
+      xr: WebXRDefaultExperience,
+      sessionMode: XRSessionMode,
+    ): void => {
+      const xrManager = xrManagerRef.current;
+
+      if (sessionMode === 'immersive-ar') {
+        setIsARSessionActive(true);
+        xrManager?.onXRReady(xr, sessionMode);
+        xrManager?.setVRMeshSelectionCallback((properties) => {
+          if (properties) {
+            setArOverlayProperties(properties);
+          }
+        });
+        return;
+      }
+
+      xrManager?.onXRReady(xr, sessionMode);
+      if (sessionMode !== 'immersive-vr') return;
+
+      const xrCamera = xr.baseExperience.camera;
+      const centroid = xrManagerRef.current?.getCentroid();
+      if (xrCamera && centroid) {
+        const parent = xrCamera.parent;
+        const rig = parent instanceof TransformNode ? parent : null;
+        if (rig) {
+          rig.position.set(centroid.x, 0, centroid.z);
+        }
+      }
+
+      const uiPanel = xrManagerRef.current?.getUIPanel();
+      if (!xrManager) return;
+
+      xrManager.setVRMeshSelectionCallback((properties) => {
+        if (properties && uiPanel) {
+          uiPanel.setFeatureProperties(properties);
+          uiPanel.setPanelVisible(true);
+        }
+      });
+
+      xrManager.setVoiceCommandCallback((command) => {
+        const turnStep = Math.PI / 6;
+
+        switch (command) {
+          case 'teleport':
+            xrManager.teleportToLastTarget();
+            break;
+          case 'turn-left':
+            xrManager.rotateYaw(-turnStep);
+            break;
+          case 'turn-right':
+            xrManager.rotateYaw(turnStep);
+            break;
+          default:
+            break;
+        }
+      });
+      xrManager.startVoiceRecognition();
+    };
+
     const initXR = async (): Promise<void> => {
       const scene = sceneRef.current;
       if (!scene) return;
 
       const sessionMode = await resolveXRSessionMode();
-      if (!sessionMode) {
-        return;
-      }
-      if (sessionMode !== 'immersive-ar') {
-        setArOrientationBlocked(false);
-      }
-      if (sessionMode === 'immersive-ar') {
-        const ok = await ensureLandscapeForAR();
-        if (!ok) return;
-      }
+      if (!sessionMode) return;
+
+      const ok = await prepareSessionMode(sessionMode);
+      if (!ok) return;
+
       xrSessionModeRef.current = sessionMode;
 
       try {
-        xrHelperRef.current?.dispose();
-        xrHelperRef.current = null;
-        xrInitializedRef.current = false;
-
-        const optionalFeatures =
-          sessionMode === 'immersive-ar' ? ['dom-overlay'] : ['hand-tracking'];
-
-        removeDefaultXRButtons();
-
-        const xrOptions: WebXRDefaultExperienceOptions = {
-          optionalFeatures,
-          disableDefaultUI: true,
-          uiOptions: {
-            sessionMode,
-          },
-          pointerSelectionOptions: {
-            useUtilityLayer: true,
-          },
-        };
-        const xr = await WebXRDefaultExperience.CreateAsync(scene, xrOptions);
+        const xr = await createXRExperience(scene, sessionMode);
         if (!xr) {
           throw new Error(`XR session not created for ${sessionMode}`);
         }
 
         xrHelperRef.current = xr;
         xrManagerRef.current?.onXRReady(xr, sessionMode);
+        registerXREndHandlers(xr);
 
-        const sessionManager = xr.baseExperience?.sessionManager;
-        if (sessionManager?.onXRSessionEnded) {
-          sessionManager.onXRSessionEnded.add(() => {
-            setIsARSessionActive(false);
-            setArOverlayProperties(null);
-
-            const xrRef = xrHelperRef.current;
-            requestAnimationFrame(() => {
-              xrManagerRef.current?.handleXRSessionEnded();
-              xrManagerRef.current?.onXRReady(null, null);
-              try {
-                xrRef?.dispose();
-              } catch {
-                // ignore
-              }
-              xrHelperRef.current = null;
-              xrInitializedRef.current = false;
-            });
-          });
-        }
-
-        const baseExperience = xr.baseExperience;
-        await baseExperience.enterXRAsync(sessionMode, 'local-floor');
-
-        const xrManager = xrManagerRef.current;
-
-        if (sessionMode === 'immersive-ar') {
-          setIsARSessionActive(true);
-          xrManager?.onXRReady(xr, sessionMode);
-          xrManager?.setVRMeshSelectionCallback((properties) => {
-            if (properties) {
-              setArOverlayProperties(properties);
-            }
-          });
-        }
-
-        if (sessionMode === 'immersive-vr') {
-          xrManager?.onXRReady(xr, sessionMode);
-          const xrCamera = xr.baseExperience.camera;
-          const centroid = xrManagerRef.current?.getCentroid();
-          if (xrCamera && centroid) {
-            const parent = xrCamera.parent;
-            const rig = parent instanceof TransformNode ? parent : null;
-            if (rig) {
-              rig.position.set(centroid.x, 0, centroid.z);
-            }
-          }
-
-          const uiPanel = xrManagerRef.current?.getUIPanel();
-
-          if (xrManager) {
-            xrManager.setVRMeshSelectionCallback((properties) => {
-              if (properties && uiPanel) {
-                uiPanel.setFeatureProperties(properties);
-                uiPanel.setPanelVisible(true);
-              }
-            });
-
-            xrManager.setVoiceCommandCallback((command) => {
-              const turnStep = Math.PI / 6;
-
-              switch (command) {
-                case 'teleport':
-                  xrManager.teleportToLastTarget();
-                  break;
-                case 'turn-left':
-                  xrManager.rotateYaw(-turnStep);
-                  break;
-                case 'turn-right':
-                  xrManager.rotateYaw(turnStep);
-                  break;
-                default:
-                  break;
-              }
-            });
-            xrManager.startVoiceRecognition();
-          }
-        }
+        await xr.baseExperience.enterXRAsync(sessionMode, 'local-floor');
+        applySessionModeSetup(xr, sessionMode);
       } catch (xrError) {
         onErrorRef.current?.(xrError);
       }
@@ -904,23 +925,21 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
                   }}
                 >
                   {arOverlayEntries.length > arOverlayItemsPerPage && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setArOverlayPage((prev) => Math.max(0, prev - 1))}
-                        disabled={!arOverlayHasPrev}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: arOverlayHasPrev ? '#111827' : '#cbd5f5',
-                          fontSize: '13px',
-                          cursor: arOverlayHasPrev ? 'pointer' : 'default',
-                        }}
-                        aria-label="Anterior"
-                      >
-                        {'<'}
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => setArOverlayPage((prev) => Math.max(0, prev - 1))}
+                      disabled={!arOverlayHasPrev}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: arOverlayHasPrev ? '#111827' : '#cbd5f5',
+                        fontSize: '13px',
+                        cursor: arOverlayHasPrev ? 'pointer' : 'default',
+                      }}
+                      aria-label="Anterior"
+                    >
+                      {'<'}
+                    </button>
                   )}
                   <span>
                     {arOverlayStart}-{arOverlayEnd} {t('common.of', 'of')} {arOverlayTotal}

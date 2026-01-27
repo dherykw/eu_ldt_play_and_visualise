@@ -100,7 +100,7 @@ function AllReportsList({
     createInstancesColumn(t),
     createFrequencyColumn(t, getFrequencyLabelCallback),
     createNextRunColumn(t),
-    createActionsColumn(getActions),
+    createActionsColumn(getActions, true),
   ];
 
   return (

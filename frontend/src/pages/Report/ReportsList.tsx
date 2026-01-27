@@ -99,7 +99,7 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
     createInstancesColumn(t),
     createFrequencyColumn(t, getFrequencyLabelCallback),
     createNextRunColumn(t),
-    createActionsColumn(getActions),
+    createActionsColumn(getActions, true),
   ];
 
   return (

@@ -27,9 +27,14 @@ export interface PVActionsMenuItem<T extends BaseModel> {
 interface PVActionsMenuProps<T extends BaseModel> {
   readonly record: T;
   readonly actions: PVActionsMenuItem<T>[];
+  readonly flexWidth?: boolean;
 }
 
-function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuProps<T>) {
+function PVActionsMenu<T extends BaseModel>({
+  record,
+  actions,
+  flexWidth = false,
+}: PVActionsMenuProps<T>) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
@@ -66,7 +71,7 @@ function PVActionsMenu<T extends BaseModel>({ record, actions }: PVActionsMenuPr
           paper: {
             style: {
               maxHeight: 48 * 4.5,
-              width: '20ch',
+              width: flexWidth ? '28ch' : '20ch',
             },
           },
         }}

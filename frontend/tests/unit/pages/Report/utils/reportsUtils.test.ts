@@ -6,14 +6,14 @@
  */
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import { MapsModel } from '../../../../../src/models/maps.model';
 import {
   extractMapLayers,
   extractMapPlots,
-  transformDataSources,
-  parseRRULE,
   generateRRULE,
+  parseRRULE,
+  transformDataSources,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
-import { MapsModel } from '../../../../../src/models/maps.model';
 
 dayjs.extend(utc);
 
@@ -40,8 +40,8 @@ describe('reportsUtils', () => {
       const result = extractMapLayers(map);
 
       expect(result).toEqual([
-        { id: 'layer-1-fill', name: 'Config Layer 1' },
-        { id: 'layer-2-circle', name: 'Config Layer 2' },
+        { id: '1', name: 'Config Layer 1' },
+        { id: '2', name: 'Config Layer 2' },
       ]);
     });
 

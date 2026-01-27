@@ -1088,7 +1088,7 @@ describe('Report Service', () => {
         },
       };
 
-      const mockMapDataLayers = [{ key: validLayerKey }];
+      const mockMapDataLayers = [{ id: validLayerKey }];
       const mockAssetBody = { name: 'Test Asset', type: 'REPORT' };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
@@ -1105,7 +1105,7 @@ describe('Report Service', () => {
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
-          key: { [Op.in]: [validLayerKey] },
+          id: { [Op.in]: [validLayerKey] },
         },
       });
       expect(result).toBeDefined();
@@ -1140,7 +1140,7 @@ describe('Report Service', () => {
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
-          key: { [Op.in]: [invalidKey] },
+          id: { [Op.in]: [invalidKey] },
         },
       });
     });

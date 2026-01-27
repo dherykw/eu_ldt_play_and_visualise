@@ -36,7 +36,7 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
+import DataLayersFilter from './DataLayersFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
@@ -369,7 +369,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<DLModel, DataLayersFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: DataLayersFilter,
       List: DataList,
       FormComponent: DataLayersFormAdapter,
     },

@@ -228,7 +228,7 @@
         "name": "Nombre",
         "description": "Descripción",
         "data": "Imagen del mapa",
-        "scope": "Tipo de Alcance",
+        "scope": "Ámbito",
         "style": "Estilo",
         "layers": "Capas",
         "plots": "Parcela",

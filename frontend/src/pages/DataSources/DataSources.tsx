@@ -35,7 +35,7 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
+import DataSourcesFilter from './DataSourcesFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
@@ -277,21 +277,24 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveDataSource = useCallback(
-    async (record: DSModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IDatasource | null;
-      }>(`dataSources/${record.id}/check-dependencies`, 'GET');
+    (record: DSModel): void => {
+      const checkDependencies = async (): Promise<void> => {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IDatasource | null;
+        }>(`dataSources/${record.id}/check-dependencies`, 'GET');
 
-      const action: DSAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
+        const action: DSAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
       };
-      dispatch(action);
+      checkDependencies();
     },
     [apiService, dispatch],
   );
@@ -360,7 +363,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<DSModel, DSFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: DataSourcesFilter,
       List: DataList,
       FormComponent: DataSourceFormAdapter,
     },
@@ -386,7 +389,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditDataSource,
-        onRemove: (record: DSModel): void => {
+        onRemove: (record: DSModel) => {
           handleRemoveDataSource(record);
         },
       },

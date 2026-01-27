@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import FilterContainer from '../../../src/components/Filters/FilterContainer';
@@ -12,11 +13,7 @@ import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
 describe('FilterContainer Component', () => {
   it('renders children correctly', () => {
     render(
-      <FilterContainer
-        onRemoveAllFilters={() => {}}
-        currentFilterValues={[]}
-        onFiltersChange={() => {}}
-      >
+      <FilterContainer onRemoveAllFilters={() => {}} currentFilterValues={[]}>
         <div>Child 1</div>
         <div>Child 2</div>
       </FilterContainer>,
@@ -28,11 +25,13 @@ describe('FilterContainer Component', () => {
 
   it('calls onRemoveAllFilters when the remove button is clicked', () => {
     const onRemoveAllFilters = jest.fn();
+    const currentFilterValues: IFilter[] = [
+      { field: 'filter1', op: IFilterOperator.LK, value: 'value1' },
+    ];
     render(
       <FilterContainer
         onRemoveAllFilters={onRemoveAllFilters}
-        currentFilterValues={[]}
-        onFiltersChange={() => {}}
+        currentFilterValues={currentFilterValues}
       >
         <div>Child</div>
       </FilterContainer>,
@@ -43,48 +42,49 @@ describe('FilterContainer Component', () => {
     expect(onRemoveAllFilters).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onFiltersChange with currentFilterValues on mount and update', () => {
-    const onFiltersChange = jest.fn();
+  it('shows clear button when filters exist', () => {
     const currentFilterValues: IFilter[] = [
       { field: 'filter1', op: IFilterOperator.LK, value: 'value1' },
     ];
-    const { rerender } = render(
-      <FilterContainer
-        onRemoveAllFilters={() => {}}
-        currentFilterValues={currentFilterValues}
-        onFiltersChange={onFiltersChange}
-      >
+    render(
+      <FilterContainer onRemoveAllFilters={() => {}} currentFilterValues={currentFilterValues}>
         <div>Child</div>
       </FilterContainer>,
     );
 
-    expect(onFiltersChange).toHaveBeenCalledTimes(1);
-    expect(onFiltersChange).toHaveBeenCalledWith(currentFilterValues);
-
-    const newFilterValues: IFilter[] = [
-      { field: 'filter1', op: IFilterOperator.LK, value: 'value2' },
-    ];
-    rerender(
-      <FilterContainer
-        onRemoveAllFilters={() => {}}
-        currentFilterValues={newFilterValues}
-        onFiltersChange={onFiltersChange}
-      >
-        <div>Child</div>
-      </FilterContainer>,
-    );
-
-    expect(onFiltersChange).toHaveBeenCalledTimes(2);
-    expect(onFiltersChange).toHaveBeenCalledWith(newFilterValues);
+    expect(screen.getByTestId('filter-container-remove-button')).toBeInTheDocument();
   });
 
-  it('renders all data-testid attributes', () => {
+  it('hides clear button when no filters exist', () => {
+    render(
+      <FilterContainer onRemoveAllFilters={() => {}} currentFilterValues={[]}>
+        <div>Child</div>
+      </FilterContainer>,
+    );
+
+    expect(screen.queryByTestId('filter-container-remove-button')).not.toBeInTheDocument();
+  });
+
+  it('shows clear button when showClearButton prop is true', () => {
     render(
       <FilterContainer
         onRemoveAllFilters={() => {}}
         currentFilterValues={[]}
-        onFiltersChange={() => {}}
+        showClearButton={true}
       >
+        <div>Child</div>
+      </FilterContainer>,
+    );
+
+    expect(screen.getByTestId('filter-container-remove-button')).toBeInTheDocument();
+  });
+
+  it('renders all data-testid attributes when filters exist', () => {
+    const currentFilterValues: IFilter[] = [
+      { field: 'filter1', op: IFilterOperator.LK, value: 'value1' },
+    ];
+    render(
+      <FilterContainer onRemoveAllFilters={() => {}} currentFilterValues={currentFilterValues}>
         <div>Child</div>
       </FilterContainer>,
     );

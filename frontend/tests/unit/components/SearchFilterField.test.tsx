@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { render, screen, fireEvent } from '@testing-library/react';
 import SearchFilterField from '../../../src/components/Filters/SearchFilterField';
@@ -37,5 +38,41 @@ describe('SearchFilterField', () => {
 
     expect(searchFilterField).toBeInTheDocument();
     expect(searchFilterInput).toBeInTheDocument();
+  });
+
+  it('shows clear button when value is not empty', () => {
+    render(<SearchFilterField value="test value" onChange={jest.fn()} />);
+    const clearButton = screen.getByLabelText('clear search');
+    expect(clearButton).toBeInTheDocument();
+  });
+
+  it('does not show clear button when value is empty', () => {
+    render(<SearchFilterField value="" onChange={jest.fn()} />);
+    const clearButton = screen.queryByLabelText('clear search');
+    expect(clearButton).not.toBeInTheDocument();
+  });
+
+  it('calls onChange with empty string when clear button is clicked', () => {
+    const onChange = jest.fn();
+    render(<SearchFilterField value="test value" onChange={onChange} />);
+    const clearButton = screen.getByLabelText('clear search');
+    fireEvent.click(clearButton);
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  it('calls onFilterIconClick when filter icon is clicked', () => {
+    const onFilterIconClick = jest.fn();
+    render(
+      <SearchFilterField value="" onChange={jest.fn()} onFilterIconClick={onFilterIconClick} />,
+    );
+    const filterIcon = screen.getByLabelText('filter icon');
+    fireEvent.click(filterIcon);
+    expect(onFilterIconClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables filter icon when onFilterIconClick is not provided', () => {
+    render(<SearchFilterField value="" onChange={jest.fn()} />);
+    const filterIcon = screen.getByLabelText('filter icon');
+    expect(filterIcon).toBeDisabled();
   });
 });

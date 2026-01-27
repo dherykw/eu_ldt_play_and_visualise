@@ -8,42 +8,42 @@
 import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
-import { IFilter } from '../../config/interfaces';
-import { BREADCRUMBS } from '../../config/routes.const';
-import { useApiService } from '../../context/ApiServiceContext';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
-  createPageActionButton,
   getCrumbCfg,
-  getErrSnack,
   getListAct,
   getMutCmd,
   getMutOut,
-  getNotifications,
   shouldReload,
+  getNotifications,
+  getErrSnack,
+  createPageActionButton,
 } from '../../crud/crud.utils';
-import {
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  crudReducer,
-  CrudState,
-  CRUD_STATE as CS,
-  getInitialState,
-} from '../../crud/crudReducer';
-import type { CrudViewProps } from '../../crud/CrudView';
-import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
 import { IMunicipalityDependency } from '../../types/dependencies.types';
-import {
-  MunicipalitiesFormData as MUFormData,
-  MunicipalitiesFormAdapter,
-} from './MunicipalitiesForm';
 import DataList from './MunicipalitiesList';
+import {
+  MunicipalitiesFormAdapter,
+  MunicipalitiesFormData as MUFormData,
+} from './MunicipalitiesForm';
+import {
+  crudReducer,
+  getInitialState,
+  CRUD_STATE as CS,
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  CrudState,
+} from '../../crud/crudReducer';
+import { IFilter } from '../../config/interfaces';
+import { useApiService } from '../../context/ApiServiceContext';
+import CrudView from '../../crud/CrudView';
+import type { CrudViewProps } from '../../crud/CrudView';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import MunicipalitiesFilter from './MunicipalitiesFilter';
 
 type MUState = CrudState<MUModel, MUFormData>;
 type MUAction = CrudAction<MUModel, MUFormData>;
@@ -362,7 +362,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<MUModel, MUFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: MunicipalitiesFilter,
       List: DataList,
       FormComponent: MunicipalitiesFormAdapter,
     },

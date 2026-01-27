@@ -39,7 +39,7 @@ import {
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
+import MapsFilter from './MapsFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { MapLayer, MapPlot, MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
@@ -358,6 +358,7 @@ const Maps = function MapsComponent(): ReactElement {
       hasFormComponent: true,
       viewMode: state.viewMode,
       hasKanbanView: state.hasKanbanView,
+      showFiltersInKanban: true,
     };
     return getShowUI(params);
   }, [
@@ -419,7 +420,7 @@ const Maps = function MapsComponent(): ReactElement {
 
   const crudViewProps: CrudViewProps<MPModel, MapsFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: MapsFilter,
       List: DataList,
       FormComponent: MapsFormAdapter,
       kanbanViewComponent: MapGrid as React.ComponentType<ListProps<MPModel>>,

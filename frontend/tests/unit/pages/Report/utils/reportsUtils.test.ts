@@ -6,14 +6,15 @@
  */
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
-import { MapsModel } from '../../../../../src/models/maps.model';
 import {
   extractMapLayers,
   extractMapPlots,
-  generateRRULE,
-  parseRRULE,
   transformDataSources,
+  parseRRULE,
+  generateRRULE,
+  generateRRULEByFrequency,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
+import { MapsModel } from '../../../../../src/models/maps.model';
 
 dayjs.extend(utc);
 
@@ -169,6 +170,42 @@ describe('reportsUtils', () => {
 
       expect(result).toEqual([{ id: '1', name: 'Unnamed Layer' }]);
     });
+
+    it('should handle layer with name property undefined', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [{ id: '1', name: undefined, configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([{ id: '1', name: 'Unnamed Layer' }]);
+    });
+
+    it('should handle layer with name property as empty string', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [{ id: '1', name: '', configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([{ id: '1', name: '' }]);
+    });
+
+    it('should handle layer with valid name when configuration name is undefined', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        layers: [{ id: '1', name: 'ValidName', configuration: {} }],
+      } as unknown as MapsModel;
+
+      const result = extractMapLayers(map);
+
+      expect(result).toEqual([{ id: '1', name: 'ValidName' }]);
+    });
   });
 
   describe('extractMapPlots', () => {
@@ -290,6 +327,18 @@ describe('reportsUtils', () => {
         { id: '2', name: 'Unnamed Plot' },
       ]);
     });
+
+    it('should handle item without name property in configuration (undefined case)', () => {
+      const map: MapsModel = {
+        id: 'map1',
+        name: 'Test Map',
+        plots: [{ id: '1', configuration: { key: 'plot-key' } }],
+      } as unknown as MapsModel;
+
+      const result = extractMapPlots(map);
+
+      expect(result).toEqual([{ id: '1', name: 'Unnamed Plot' }]);
+    });
   });
 
   describe('transformDataSources', () => {
@@ -374,6 +423,16 @@ describe('reportsUtils', () => {
   describe('parseRRULE', () => {
     it('should parse ONE_TIME event with DTSTART', () => {
       const rrule = 'DTSTART:20250115T103000Z';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('ONE_TIME');
+      expect(result.startDate).toBe('2025-01-15T10:30:00Z');
+      expect(result.time).toBe('2025-01-15T10:30:00Z');
+    });
+
+    it('should parse DAILY with COUNT=1 as ONE_TIME event', () => {
+      const rrule = 'DTSTART:20250115T103000Z\nRRULE:FREQ=DAILY;COUNT=1';
 
       const result = parseRRULE(rrule);
 
@@ -504,6 +563,54 @@ describe('reportsUtils', () => {
       expect(result.freqType).toBe('MONTHLY');
       expect(result.startDate).toBe('2025-01-15T10:00:00Z');
       expect(result.monthDay).toBe('15');
+    });
+
+    it('should parse WEEKLY with WKST=MO and convert to CUSTOM', () => {
+      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;WKST=MO;BYDAY=MO';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('CUSTOM');
+      expect(result.daysOfWeek).toEqual(['MO']);
+    });
+
+    it('should parse WEEKLY without COUNT (normal WEEKLY case)', () => {
+      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('WEEKLY');
+      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
+      expect(result.daysOfWeek).toEqual(['MO']);
+    });
+
+    it('should handle rrule string with empty lines', () => {
+      const rrule = 'DTSTART:20250115T100000Z\n\n\nRRULE:FREQ=WEEKLY;BYDAY=MO\n\n';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('WEEKLY');
+      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
+      expect(result.daysOfWeek).toEqual(['MO']);
+    });
+
+    it('should parse rrule with parameters without RRULE prefix', () => {
+      const rrule = 'DTSTART:20250115T100000Z\nFREQ=WEEKLY;BYDAY=TU';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('WEEKLY');
+      expect(result.daysOfWeek).toEqual(['TU']);
+    });
+
+    it('should parse legacy format with mixed RRULE prefix in parts', () => {
+      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20251231T000000Z';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('WEEKLY');
+      expect(result.daysOfWeek).toEqual(['WE']);
+      expect(result.endDate).toBe('2025-12-31T00:00:00Z');
     });
   });
 
@@ -972,6 +1079,91 @@ describe('reportsUtils', () => {
       const result = generateRRULE(frecuency);
 
       expect(result).toBe('');
+    });
+
+    it('should generate WEEKLY rrule with WKST=SU parameter', () => {
+      const frecuency = {
+        freqType: 'WEEKLY' as const,
+        startDate: '2025-01-20T14:30:00',
+        endDate: '2025-12-31T00:00:00',
+        time: '2025-01-20T10:00:00',
+        daysOfWeek: ['TU'],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      };
+
+      const result = generateRRULE(frecuency);
+
+      expect(result).toContain('WKST=SU');
+      expect(result).toContain('RRULE:FREQ=WEEKLY');
+    });
+
+    it('should generate CUSTOM rrule with WKST=MO parameter', () => {
+      const frecuency = {
+        freqType: 'CUSTOM' as const,
+        startDate: '2025-01-20T14:30:00',
+        endDate: '2025-12-31T00:00:00',
+        time: '2025-01-20T10:00:00',
+        daysOfWeek: ['MO', 'TU'],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      };
+
+      const result = generateRRULE(frecuency);
+
+      expect(result).toContain('WKST=MO');
+      expect(result).toContain('RRULE:FREQ=WEEKLY');
+    });
+  });
+
+  describe('generateRRULEByFrequency', () => {
+    it('should return empty string for unknown frequency type (default case)', () => {
+      const frecuency = {
+        freqType: 'UNKNOWN' as 'ONE_TIME',
+        startDate: '2025-01-20T14:30:00',
+        endDate: '2025-12-31T00:00:00',
+        time: '2025-01-20T10:00:00',
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      };
+
+      const result = generateRRULEByFrequency(frecuency);
+
+      expect(result).toBe('');
+    });
+
+    it('should return empty string when startDate is invalid', () => {
+      const frecuency = {
+        freqType: 'ONE_TIME' as const,
+        startDate: null,
+        endDate: null,
+        time: null,
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      };
+
+      const result = generateRRULEByFrequency(frecuency);
+
+      expect(result).toBe('');
+    });
+
+    it('should generate valid rrule when time is null but startDate is valid', () => {
+      const frecuency = {
+        freqType: 'ONE_TIME' as const,
+        startDate: '2025-01-20T14:30:00',
+        endDate: null,
+        time: null,
+        daysOfWeek: [],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      };
+
+      const result = generateRRULEByFrequency(frecuency);
+
+      expect(result).toContain('DTSTART:');
+      expect(result).toContain('RRULE:FREQ=DAILY;COUNT=1');
     });
   });
 });

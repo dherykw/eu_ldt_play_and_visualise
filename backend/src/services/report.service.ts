@@ -39,11 +39,11 @@ import {
   toReportWithMapResponse,
 } from '../utils/report.mapper.js';
 import {
-  calculateNextRun,
   generatePdf,
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
+import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';

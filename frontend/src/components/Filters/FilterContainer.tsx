@@ -4,9 +4,10 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Stack } from '@mui/material';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { IFilter } from '../../config/interfaces';
 import PVButton from '../PVButton/PVButton';
@@ -15,17 +16,16 @@ interface FilterContainerProps {
   readonly children: React.ReactNode;
   readonly onRemoveAllFilters: () => void;
   readonly currentFilterValues: IFilter[];
-  readonly onFiltersChange: (filters: IFilter[]) => void;
+  readonly showClearButton?: boolean;
 }
 
 function FilterContainer(props: FilterContainerProps) {
-  const { children, onRemoveAllFilters, currentFilterValues, onFiltersChange } = props;
+  const { children, onRemoveAllFilters, currentFilterValues, showClearButton } = props;
 
   const { t } = useTranslation();
 
-  useEffect(() => {
-    onFiltersChange(currentFilterValues);
-  }, [currentFilterValues]);
+  const hasPanelFilters =
+    showClearButton ?? currentFilterValues.some((filter) => filter.field !== 'name');
 
   return (
     <Stack
@@ -44,7 +44,7 @@ function FilterContainer(props: FilterContainerProps) {
         {children}
       </Stack>
 
-      {onRemoveAllFilters && (
+      {onRemoveAllFilters && hasPanelFilters && (
         <PVButton
           onClick={onRemoveAllFilters}
           variants={{ type: 'primary', scope: 'filter' }}

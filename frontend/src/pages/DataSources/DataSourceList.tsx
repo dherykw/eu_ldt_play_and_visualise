@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
@@ -38,6 +39,28 @@ function DataSourceList({ data, actions }: DataSourceListProps) {
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+    },
+    {
+      field: 'sourceConfiguration',
+      headerName: t('domains.dataSources.fields.sourceConfiguration.type'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const type = params.row?.sourceConfiguration?.type;
+        return type ? t(`domains.dataSources.sourceType.${type}`) : '-';
+      },
+    },
+    {
+      field: 'securityConfiguration',
+      headerName: t('domains.dataSources.fields.securityConfiguration.type'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const type = params.row?.securityConfiguration?.type;
+        return type ? t(`domains.dataSources.securityType.${type}`) : '-';
+      },
     },
     {
       field: 'actions',

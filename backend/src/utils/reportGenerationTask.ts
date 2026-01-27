@@ -12,7 +12,7 @@ import { getMapByIdService } from '../services/map.service.js';
 import { createInstanceService } from '../services/instance.service.js';
 import { createDocumentService } from '../services/document.service.js';
 import { generateReportFileService } from '../services/report.service.js';
-import { calculateNextRun } from './report.utils.js';
+import { calculateNextRun } from './calculateNextRun.js';
 import { MapResponse } from './maps.mapper.js';
 
 export const MAX_TASK_INTERVAL_SECONDS = 30;

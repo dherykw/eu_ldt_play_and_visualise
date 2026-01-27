@@ -2656,7 +2656,9 @@ describe('ReportsFormFrequency', () => {
       />,
     );
 
-    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+    expect(mockSetValue).not.toHaveBeenCalledWith('frecuency.daysOfWeek', [], {
+      shouldDirty: true,
+    });
   });
 
   it('should clear days when switching to MONTHLY', () => {

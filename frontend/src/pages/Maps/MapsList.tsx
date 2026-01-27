@@ -10,7 +10,7 @@
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVActionsMenu, {
   createDefaultPVActions,
@@ -19,6 +19,8 @@ import PVActionsMenu, {
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { MapsModel } from '../../models/maps.model';
+import { DataLayerModel } from '../../models/dataLayers.model';
+import { useApiService } from '../../context/ApiServiceContext';
 
 interface MapsListProps {
   readonly data: MapsModel[];
@@ -28,6 +30,25 @@ interface MapsListProps {
 
 function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
   const { t } = useTranslation();
+  const apiService = useApiService();
+  const [dataLayersMap, setDataLayersMap] = useState<Record<string, string>>({});
+  const [isLoadingDataLayers, setIsLoadingDataLayers] = useState(true);
+
+  useEffect(() => {
+    const fetchDataLayers = async () => {
+      try {
+        const dataLayers = await apiService.getAll<DataLayerModel>('dataLayers');
+        const map: Record<string, string> = {};
+        dataLayers?.forEach((dl) => {
+          map[dl.id] = dl.name;
+        });
+        setDataLayersMap(map);
+      } finally {
+        setIsLoadingDataLayers(false);
+      }
+    };
+    void fetchDataLayers();
+  }, [apiService]);
 
   const getActions = useCallback(
     (record: MapsModel) => {
@@ -57,6 +78,29 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
       disableColumnMenu: true,
     },
     {
+      field: 'scope',
+      headerName: t('domains.maps.fields.scope'),
+      flex: 0.7,
+      sortable: true,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const scope = params.value as string;
+        return scope ? t(`domains.maps.scopeTypes.${scope.toUpperCase()}`) : '-';
+      },
+    },
+    {
+      field: 'style_url',
+      headerName: t('domains.maps.fields.style'),
+      flex: 1,
+      sortable: true,
+      disableColumnMenu: true,
+      renderCell: (params) => {
+        const styleUrl = params.value as string | undefined;
+        if (!styleUrl) return '-';
+        return dataLayersMap[styleUrl] || styleUrl;
+      },
+    },
+    {
       field: 'actions',
       renderHeader: () => null,
       sortable: false,
@@ -69,6 +113,10 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
       ),
     },
   ];
+
+  if (isLoadingDataLayers) {
+    return null;
+  }
 
   return (
     <GenericDataGrid

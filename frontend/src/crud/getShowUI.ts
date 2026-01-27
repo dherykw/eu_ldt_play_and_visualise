@@ -26,6 +26,7 @@ interface ShowUiInputs {
   hasFormComponent: boolean;
   viewMode: 'list' | 'kanban';
   hasKanbanView: boolean;
+  showFiltersInKanban?: boolean;
 }
 
 function updateListViewFlags(
@@ -58,6 +59,7 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
     hasFormComponent,
     viewMode,
     hasKanbanView,
+    showFiltersInKanban = false,
   } = inputs;
 
   let flags: ShowUiFlags = {
@@ -114,7 +116,7 @@ export function getShowUI(inputs: ShowUiInputs): ShowUiFlags {
       break;
   }
 
-  if (hasFilterComponent && userWantsFilters) {
+  if (hasFilterComponent && userWantsFilters && (viewMode === 'list' || showFiltersInKanban)) {
     flags.showFilters = true;
   }
 

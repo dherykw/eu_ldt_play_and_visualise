@@ -128,10 +128,10 @@ describe('updateReportNextRun', () => {
     );
   });
 
-  it('should calculate next run in future when base date is in the past', async () => {
+  it('should calculate next run', async () => {
     const reportId = 'report-1';
     const frequency =
-      'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
+      'DTSTART:20250121T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
     const pastCurrentDate = new Date('2022-01-31T10:00:00Z');
     const pastNextRun = new Date('2022-02-28T10:00:00Z');
 
@@ -147,7 +147,7 @@ describe('updateReportNextRun', () => {
     const actualNextRun = vi.mocked(Report.update).mock.calls[0][0]
       .next_run as Date;
 
-    expect(actualNextRun.toISOString()).toBe('2025-02-28T10:00:00.000Z');
+    expect(actualNextRun.toISOString()).toBe('2025-01-31T10:00:00.000Z');
   });
 });
 

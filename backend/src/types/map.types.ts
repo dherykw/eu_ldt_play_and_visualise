@@ -22,6 +22,7 @@ export interface Configuration {
 
 export interface MapLayersPlots {
   id: string;
+  layerId?: string;
   configuration: Configuration;
 }
 

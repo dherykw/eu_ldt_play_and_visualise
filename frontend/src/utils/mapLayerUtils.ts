@@ -165,7 +165,7 @@ export const handleActualLayerSubmit = async (
   if (editLayerIndex === null) {
     next = [newLayer, ...current];
   } else {
-    next[editLayerIndex] = { ...newLayer };
+    next[editLayerIndex] = { ...newLayer, layerId: current[editLayerIndex]?.layerId };
   }
 
   const normalized = withBeforeKeysFromOrder(next);

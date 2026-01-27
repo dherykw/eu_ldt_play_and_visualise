@@ -54,6 +54,11 @@ export const dataLayerSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+    layerId: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the map data layer',
+    },
     configuration: configurationSchema,
   },
 };

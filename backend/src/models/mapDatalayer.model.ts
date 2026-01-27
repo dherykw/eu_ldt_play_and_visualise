@@ -14,6 +14,7 @@ import { BaseModel } from './base.model.js';
 const { DataTypes } = SequelizePkg;
 
 export interface MapDatalayerAttributes {
+  id: string;
   map_id: string;
   datalayer_id: string;
   key: string;
@@ -23,12 +24,14 @@ export interface MapDatalayerAttributes {
 }
 
 interface MapDatalayerCreationAttributes
-  extends Optional<MapDatalayerAttributes, 'map_id'> {}
+  extends Optional<MapDatalayerAttributes, 'id' | 'map_id'> {}
 
 export class MapDatalayer extends BaseModel<
   MapDatalayerAttributes,
   MapDatalayerCreationAttributes
 > {
+  declare id: string;
+
   declare datalayer_id: string;
 
   declare key: string;
@@ -36,6 +39,12 @@ export class MapDatalayer extends BaseModel<
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapDatalayer.init(
       {
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          unique: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
         map_id: {
           type: DataTypes.UUID,
           primaryKey: true,

@@ -24,10 +24,6 @@ interface DeleteLayerDependencies {
   setIs3DEnabled: (enabled: boolean) => void;
 }
 
-// interface PrepareLayerForDeletionDependencies {
-//   setItemToDelete: (item: { type: 'layer' | 'plot'; item: MapLayer } | null) => void;
-// }
-
 interface ToggleVisibilityDependencies {
   layerFields: MapLayer[];
   updateLayer: (index: number, layer: MapLayer) => void;
@@ -106,14 +102,6 @@ export const deleteMapLayer = (
   const layer3D = next.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
   setIs3DEnabled(layer3D);
 };
-
-// export const prepareLayerForDeletion = (
-//   layer: MapLayer,
-//   { setItemToDelete }: PrepareLayerForDeletionDependencies,
-// ): void => {
-//   console.log('Preparing layer for deletion:', layer);
-//   setItemToDelete({ type: 'layer', item: layer });
-// };
 
 export const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
 

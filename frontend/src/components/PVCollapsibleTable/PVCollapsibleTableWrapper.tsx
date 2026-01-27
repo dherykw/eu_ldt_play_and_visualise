@@ -24,7 +24,7 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
     Maps: ['Reports'],
     Map: ['Reports', 'Municipalities', 'Plots', 'DataLayers'],
     Municipality: ['Maps'],
-    Plot: ['DataLayer', 'Maps'],
+    Plot: ['DataLayer', 'Maps', 'Reports', 'Map'],
     Layer: ['Map'],
   };
 

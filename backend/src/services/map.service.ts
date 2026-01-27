@@ -624,6 +624,7 @@ export async function updateMapService(
 
     if (body.plots) {
       await syncPlots(mapId, body.plots, transaction, map.Plots);
+      await syncMapReportPlots(mapId, transaction);
     }
 
     const fullMap = await map.reload({
@@ -977,6 +978,63 @@ export async function syncMapReportLayers(
         const updateData: Record<string, any> = { layers: updatedLayers };
 
         if (updatedLayers.length === 0) {
+          updateData.next_run = null;
+        }
+
+        await report.update(updateData, { transaction });
+      }
+    })
+  );
+}
+
+export async function syncMapReportPlots(
+  mapId: string,
+  transaction: any
+): Promise<void> {
+  const mapPlots = await MapPlot.findAll({
+    where: { map_id: mapId },
+    attributes: ['plot_id'],
+    raw: true,
+    transaction,
+  });
+
+  const validPlotIds = new Set(mapPlots.map((mp: any) => mp.plot_id));
+
+  const map = await Map.findByPk(mapId, {
+    include: [
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'plots'],
+        required: false,
+      },
+    ],
+    transaction,
+  });
+
+  if (!map) {
+    throw new Error(`Map with id ${mapId} not found`);
+  }
+
+  if (!map.Reports || map.Reports.length === 0) {
+    return;
+  }
+
+  await Promise.all(
+    map.Reports.map(async (report: Report) => {
+      const reportPlots = report.plots as string[] | undefined;
+      if (!reportPlots || !Array.isArray(reportPlots)) {
+        return;
+      }
+
+      const updatedPlots = reportPlots.filter((plotId: string) =>
+        validPlotIds.has(plotId)
+      );
+
+      if (updatedPlots.length !== reportPlots.length) {
+        const updateData: Record<string, any> = { plots: updatedPlots };
+
+        if (updatedPlots.length === 0) {
           updateData.next_run = null;
         }
 

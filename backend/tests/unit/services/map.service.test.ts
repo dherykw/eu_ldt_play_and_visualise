@@ -87,6 +87,7 @@ vi.mock('../../../src/models/mapPlot.model', () => ({
     update: vi.fn(),
     create: vi.fn(),
     destroy: vi.fn(),
+    findAll: vi.fn(),
   },
 }));
 
@@ -147,6 +148,7 @@ describe('map.service', () => {
     vi.mocked(compressDataUrl).mockResolvedValue(mockB64Image);
     vi.mocked(DataLayer.findAll).mockResolvedValue([]);
     vi.mocked(Plot.findAll).mockResolvedValue([]);
+    vi.mocked(MapPlot.findAll).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -2775,6 +2777,349 @@ describe('map.service', () => {
         { layers: [], next_run: null },
         { transaction }
       );
+    });
+  });
+
+  describe('syncMapReportPlots', () => {
+    it('should remove invalid plot references from reports', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validPlotId = 'plot-1';
+      const invalidPlotId = 'plot-2';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: validPlotId,
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: [validPlotId, invalidPlotId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { plots: [validPlotId] },
+        { transaction }
+      );
+    });
+
+    it('should not update report if all plots are valid', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validPlotId = 'plot-1';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: validPlotId,
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: [validPlotId],
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle reports with no plots', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: 'plot-1',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: undefined,
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle map with no reports', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: 'plot-1',
+        },
+      ];
+
+      const mockMap = {
+        Reports: undefined,
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        syncMapReportPlotsImported(mapId, transaction)
+      ).resolves.not.toThrow();
+    });
+
+    it('should clear all plots from report if no plots remain in map', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const invalidPlotId = 'plot-1';
+      const transaction = {};
+
+      const mockMapPlots: any[] = [];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: [invalidPlotId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { plots: [], next_run: null },
+        { transaction }
+      );
+    });
+
+    it('should set next_run to null when plots become empty', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validPlotId = 'plot-1';
+      const invalidPlotId = 'plot-2';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: validPlotId,
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: [invalidPlotId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).toHaveBeenCalledWith(
+        { plots: [], next_run: null },
+        { transaction }
+      );
+    });
+
+    it('should throw error when map is not found', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: 'plot-1',
+        },
+      ];
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(null);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await expect(
+        syncMapReportPlotsImported(mapId, transaction)
+      ).rejects.toThrow(`Map with id ${mapId} not found`);
+    });
+
+    it('should handle multiple reports with plots', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const validPlotId1 = 'plot-1';
+      const validPlotId2 = 'plot-2';
+      const invalidPlotId = 'plot-3';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: validPlotId1,
+        },
+        {
+          map_id: mapId,
+          plot_id: validPlotId2,
+        },
+      ];
+
+      const mockReport1 = {
+        id: 'report-1',
+        plots: [validPlotId1, invalidPlotId],
+        update: vi.fn().mockResolvedValue(true),
+      };
+
+      const mockReport2 = {
+        id: 'report-2',
+        plots: [validPlotId2],
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport1, mockReport2],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport1.update).toHaveBeenCalledWith(
+        { plots: [validPlotId1] },
+        { transaction }
+      );
+      expect(mockReport2.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle reports with empty plots array', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: 'plot-1',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: [],
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
+    });
+
+    it('should handle reports with non-array plots', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const transaction = {};
+
+      const mockMapPlots = [
+        {
+          map_id: mapId,
+          plot_id: 'plot-1',
+        },
+      ];
+
+      const mockReport = {
+        id: 'report-1',
+        plots: 'not-an-array' as any,
+        update: vi.fn(),
+      };
+
+      const mockMap = {
+        Reports: [mockReport],
+      };
+
+      vi.mocked(MapPlot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+
+      const { syncMapReportPlots: syncMapReportPlotsImported } = await import(
+        '../../../src/services/map.service'
+      );
+
+      await syncMapReportPlotsImported(mapId, transaction);
+
+      expect(mockReport.update).not.toHaveBeenCalled();
     });
   });
 });

@@ -29,6 +29,22 @@ export interface IMapLayerDependencies {
   };
 }
 
+export interface IMapPlotDependencies {
+  hasDependencies: boolean;
+  dependencies: {
+    Plot: {
+      id: string;
+      name: string;
+      plotType?: string;
+      dataLayerId?: string;
+      created_at: string;
+      updated_at: string;
+      actions: string;
+      Map: IMap;
+    };
+  };
+}
+
 export interface IPlotDependency {
   Plot: IPlot;
 }
@@ -49,7 +65,8 @@ export type DependencyResponse =
   | IPlotDependencies
   | IReportDependency
   | IMunicipalityDependency
-  | IMapLayerDependencies;
+  | IMapLayerDependencies
+  | IMapPlotDependencies;
 
 export interface IProcessedDataSource {
   id: string;

@@ -42,7 +42,7 @@ import {
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
 import { PlotsModel } from '../../../models/plots.model';
 import { CustomError, IApiService } from '../../../services/api/IApiService';
-import { IMapLayerDependencies } from '../../../types/dependencies.types';
+import { IMapLayerDependencies, IMapPlotDependencies } from '../../../types/dependencies.types';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/mapBoundaries';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
@@ -59,7 +59,6 @@ import {
   deleteMapPlot,
   editMapPlot,
   handleActualPlotSubmit,
-  prepareMapPlotForDeletion,
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
 import {
@@ -444,7 +443,7 @@ function MapsForm({
     type: 'layer' | 'plot';
     item: MapLayer | MapPlot;
     hasDependencies?: boolean;
-    dependencies?: IMapLayerDependencies | null;
+    dependencies?: IMapLayerDependencies | IMapPlotDependencies | null;
   } | null>(null);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
@@ -508,8 +507,22 @@ function MapsForm({
     deleteMapPlot(plot, { plotFields, setValue });
   };
 
-  const setDeletePlot = (plot: MapPlot) => {
-    prepareMapPlotForDeletion(plot, { setItemToDelete });
+  const setDeletePlot = async (plot: MapPlot) => {
+    try {
+      const response = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IMapPlotDependencies | null;
+      }>(`maps/${mapId}/check-plot-dependencies/${plot.id}`, 'GET');
+
+      setItemToDelete({
+        type: 'plot',
+        item: plot,
+        hasDependencies: response.hasDependencies,
+        dependencies: response.dependencies,
+      });
+    } catch {
+      setItemToDelete({ type: 'plot', item: plot });
+    }
   };
 
   const handleTogglePlotVisibility = (plot: MapPlot) => {

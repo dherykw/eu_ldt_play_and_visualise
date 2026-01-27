@@ -4,12 +4,10 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Box } from '@mui/material';
 import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FilterContainer from '../../components/Filters/FilterContainer';
-import SearchFilterField from '../../components/Filters/SearchFilterField';
+import FilterSection from '../../components/Filters/FilterSection';
 import FilterPanel from '../../components/Filters/FilterPanel';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
@@ -163,21 +161,13 @@ function ReportsFilter({
   };
 
   return (
-    <Box
-      sx={{ padding: '20px 20px 20px 0px', position: 'relative' }}
-      data-testid="filters-container"
+    <FilterSection
+      onRemoveAllFilters={handleRemoveAllFilters}
+      currentFilters={currentFilters}
+      nameFilterValue={nameFilter?.value as string | undefined}
+      onSearchChange={handleSearchChange}
+      onFilterIconClick={handleToggleFiltersPanel}
     >
-      <FilterContainer
-        onRemoveAllFilters={handleRemoveAllFilters}
-        currentFilterValues={currentFilters}
-      >
-        <SearchFilterField
-          value={nameFilter?.value as string | undefined}
-          onChange={handleSearchChange}
-          onFilterIconClick={handleToggleFiltersPanel}
-        />
-      </FilterContainer>
-
       {mapFilter && showMapFilter && (
         <AppliedFilterChip
           label={t('domains.reports.fields.map')}
@@ -250,7 +240,7 @@ function ReportsFilter({
           }
         />
       </FilterPanel>
-    </Box>
+    </FilterSection>
   );
 }
 

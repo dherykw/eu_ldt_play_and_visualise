@@ -4,12 +4,10 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Box } from '@mui/material';
 import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FilterContainer from '../../components/Filters/FilterContainer';
-import SearchFilterField from '../../components/Filters/SearchFilterField';
+import FilterSection from '../../components/Filters/FilterSection';
 import FilterPanel from '../../components/Filters/FilterPanel';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
@@ -96,21 +94,13 @@ function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterP
     option.id === value?.id;
 
   return (
-    <Box
-      sx={{ padding: '20px 20px 20px 0px', position: 'relative' }}
-      data-testid="filters-container"
+    <FilterSection
+      onRemoveAllFilters={handleRemoveAllFilters}
+      currentFilters={currentFilters}
+      nameFilterValue={nameFilter?.value as string | undefined}
+      onSearchChange={handleSearchChange}
+      onFilterIconClick={handleToggleFiltersPanel}
     >
-      <FilterContainer
-        onRemoveAllFilters={handleRemoveAllFilters}
-        currentFilterValues={currentFilters}
-      >
-        <SearchFilterField
-          value={nameFilter?.value as string | undefined}
-          onChange={handleSearchChange}
-          onFilterIconClick={handleToggleFiltersPanel}
-        />
-      </FilterContainer>
-
       {typeFilter && (
         <AppliedFilterChip
           label={t('domains.dataLayers.fields.type')}
@@ -159,7 +149,7 @@ function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterP
           disabled={!tempType && !tempDataSource}
         />
       </FilterPanel>
-    </Box>
+    </FilterSection>
   );
 }
 

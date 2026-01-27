@@ -30,18 +30,17 @@ export type GestureSurfaceOptions = {
 type Listener = (e: GesturePointerEvent) => void;
 
 export default class GestureInputSurface {
-  private primaryEl: HTMLElement;
-  private elements: HTMLElement[];
-  private coordinateEl: HTMLElement | null;
-  private options: Required<GestureSurfaceOptions>;
-  private listener: Listener;
+  private readonly primaryEl: HTMLElement;
+  private readonly elements: HTMLElement[];
+  private readonly coordinateEl: HTMLElement | null;
+  private readonly options: Required<GestureSurfaceOptions>;
+  private readonly listener: Listener;
 
-  private boundDown: (e: PointerEvent) => void;
-  private boundMove: (e: PointerEvent) => void;
-  private boundUp: (e: PointerEvent) => void;
-  private boundCancel: (e: PointerEvent) => void;
-  private boundLost: (e: PointerEvent) => void;
-
+  private readonly boundDown: (e: PointerEvent) => void;
+  private readonly boundMove: (e: PointerEvent) => void;
+  private readonly boundUp: (e: PointerEvent) => void;
+  private readonly boundCancel: (e: PointerEvent) => void;
+  private readonly boundLost: (e: PointerEvent) => void;
   private isAttached = false;
 
   constructor(el: HTMLElement, listener: Listener, options?: GestureSurfaceOptions) {

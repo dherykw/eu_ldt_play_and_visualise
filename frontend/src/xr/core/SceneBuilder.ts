@@ -23,7 +23,7 @@ import skyboxNz from '../../assets/skybox/skybox_nz.jpg';
 export default class SceneBuilder {
   public static floor: GISFloor;
 
-  public static shadowGen: null | undefined = null;
+  public static readonly shadowGen: null | undefined = null;
 
   private static hemiLight: HemisphericLight | null = null;
   private static dirLight: DirectionalLight | null = null;
@@ -35,7 +35,7 @@ export default class SceneBuilder {
   private static baseHemiIntensity: number | null = null;
   private static baseDirIntensity: number | null = null;
   private static skyboxTextureReady = false;
-  private static skyboxReadyCallbacks: Array<() => void> = [];
+  private static readonly skyboxReadyCallbacks: Array<() => void> = [];
 
   public static buildBaseEnvironment(scene: Scene): void {
     SceneBuilder.setupLighting(scene);
@@ -72,24 +72,31 @@ export default class SceneBuilder {
 
   public static applyRenderMode(scene: Scene, mode: 'vr' | 'ar'): void {
     if (mode === 'ar') {
-      if (SceneBuilder.skyboxMesh) {
-        SceneBuilder.skyboxMesh.setEnabled(false);
-      }
-
-      scene.fogEnabled = false;
-      scene.clearColor = new Color4(0, 0, 0, 0);
-
-      if (SceneBuilder.hemiLight) {
-        SceneBuilder.hemiLight.setEnabled(true);
-        SceneBuilder.hemiLight.intensity = 0.9;
-      }
-      if (SceneBuilder.dirLight) {
-        SceneBuilder.dirLight.setEnabled(false);
-      }
-
+      SceneBuilder.applyARRenderMode(scene);
       return;
     }
 
+    SceneBuilder.applyVRRenderMode(scene);
+  }
+
+  private static applyARRenderMode(scene: Scene): void {
+    if (SceneBuilder.skyboxMesh) {
+      SceneBuilder.skyboxMesh.setEnabled(false);
+    }
+
+    scene.fogEnabled = false;
+    scene.clearColor = new Color4(0, 0, 0, 0);
+
+    if (SceneBuilder.hemiLight) {
+      SceneBuilder.hemiLight.setEnabled(true);
+      SceneBuilder.hemiLight.intensity = 0.9;
+    }
+    if (SceneBuilder.dirLight) {
+      SceneBuilder.dirLight.setEnabled(false);
+    }
+  }
+
+  private static applyVRRenderMode(scene: Scene): void {
     if (SceneBuilder.skyboxMesh) {
       SceneBuilder.skyboxMesh.setEnabled(true);
     }
@@ -176,7 +183,7 @@ export default class SceneBuilder {
       });
     }
 
-    if (cubeTexture.isReady && cubeTexture.isReady()) {
+    if (cubeTexture.isReady?.()) {
       SceneBuilder.notifySkyboxReady();
     }
 
@@ -199,11 +206,9 @@ export default class SceneBuilder {
     sky.receiveShadows = false;
     sky.isPickable = false;
 
-    try {
-      void skyMaterial.forceCompilationAsync(sky);
-    } catch {
+    skyMaterial.forceCompilationAsync(sky).catch(() => {
       // ignore
-    }
+    });
 
     try {
       scene.resetCachedMaterial();

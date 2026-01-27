@@ -35,11 +35,9 @@ export const computeLonLatBounds = (
 ): LonLatBounds | null => {
   try {
     const json = data as GeoJSONFile | null;
-    const features = Array.isArray(json?.features)
-      ? json.features
-      : Array.isArray(json?.data?.features)
-        ? json.data.features
-        : [];
+    const rootFeatures = Array.isArray(json?.features) ? json.features : null;
+    const dataFeatures = Array.isArray(json?.data?.features) ? json.data.features : null;
+    const features = rootFeatures ?? dataFeatures ?? [];
 
     let minLon = Infinity;
     let maxLon = -Infinity;

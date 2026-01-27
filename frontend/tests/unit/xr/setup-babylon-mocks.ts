@@ -35,6 +35,7 @@ jest.mock('@babylonjs/core', () => {
     addInPlace: jest.Mock;
     subtractInPlace: jest.Mock;
     negate: jest.Mock;
+    lengthSquared: jest.Mock;
   }
   const Vector3Ctor = jest.fn().mockImplementation(function (
     this: Vector3Instance,
@@ -81,11 +82,27 @@ jest.mock('@babylonjs/core', () => {
     this.negate = jest.fn(function (this: Vector3Instance) {
       return new Vector3Ctor(-this.x, -this.y, -this.z);
     });
-  }) as jest.Mock & { Forward: jest.Mock; Right: jest.Mock; Up: jest.Mock; Zero: jest.Mock };
+
+    this.lengthSquared = jest.fn(function (this: Vector3Instance) {
+      return this.x * this.x + this.y * this.y + this.z * this.z;
+    });
+  }) as jest.Mock & {
+    Forward: jest.Mock;
+    Right: jest.Mock;
+    Up: jest.Mock;
+    Zero: jest.Mock;
+    Distance: jest.Mock;
+  };
   Vector3Ctor.Forward = jest.fn(() => new Vector3Ctor(0, 0, 1));
   Vector3Ctor.Right = jest.fn(() => new Vector3Ctor(1, 0, 0));
   Vector3Ctor.Up = jest.fn(() => new Vector3Ctor(0, 1, 0));
   Vector3Ctor.Zero = jest.fn(() => new Vector3Ctor(0, 0, 0));
+  Vector3Ctor.Distance = jest.fn((a: Vector3Instance, b: Vector3Instance) => {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    const dz = a.z - b.z;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  });
 
   return {
     Engine: jest.fn().mockImplementation(() => ({
@@ -200,12 +217,43 @@ jest.mock('@babylonjs/core', () => {
       self.emissiveColor = { r: 0, g: 0, b: 0 };
       self.emissiveFresnelParameters = null;
     }),
-    Color3: jest.fn(function (this: unknown, r: number, g: number, b: number) {
-      const self = this as { r: number; g: number; b: number };
-      self.r = r;
-      self.g = g;
-      self.b = b;
-    }),
+    Color3: Object.assign(
+      jest.fn(function (this: unknown, r: number, g: number, b: number) {
+        const self = this as { r: number; g: number; b: number };
+        self.r = r;
+        self.g = g;
+        self.b = b;
+      }),
+      {
+        Black: jest.fn(() => ({ r: 0, g: 0, b: 0 })),
+      },
+    ),
+    Texture: Object.assign(
+      jest.fn(function (
+        this: unknown,
+        url: string,
+        scene: unknown,
+        noMipmap?: boolean,
+        invertY?: boolean,
+        samplingMode?: number,
+      ) {
+        const self = this as {
+          url: string;
+          scene: unknown;
+          noMipmap: boolean;
+          invertY: boolean;
+          samplingMode: number;
+        };
+        self.url = url;
+        self.scene = scene;
+        self.noMipmap = noMipmap ?? true;
+        self.invertY = invertY ?? false;
+        self.samplingMode = samplingMode ?? 1;
+      }),
+      {
+        NEAREST_SAMPLINGMODE: 1,
+      },
+    ),
     FresnelParameters: jest.fn(function (
       this: unknown,
       params: Record<string, unknown> | undefined,

@@ -38,6 +38,8 @@ jest.mock('@babylonjs/core', () => {
     lengthSquared: jest.Mock;
     add: jest.Mock;
     set: jest.Mock;
+    copyFrom: jest.Mock;
+    subtract: jest.Mock;
   }
   const Vector3Ctor = jest.fn().mockImplementation(function (
     this: Vector3Instance,
@@ -99,12 +101,25 @@ jest.mock('@babylonjs/core', () => {
       this.z = z;
       return this;
     });
+
+    this.copyFrom = jest.fn(function (this: Vector3Instance, source: Vector3Instance) {
+      this.x = source.x;
+      this.y = source.y;
+      this.z = source.z;
+      return this;
+    });
+
+    this.subtract = jest.fn(function (this: Vector3Instance, other: Vector3Instance) {
+      return new Vector3Ctor(this.x - other.x, this.y - other.y, this.z - other.z);
+    });
   }) as jest.Mock & {
     Forward: jest.Mock;
     Right: jest.Mock;
     Up: jest.Mock;
     Zero: jest.Mock;
     Distance: jest.Mock;
+    Cross: jest.Mock;
+    Lerp: jest.Mock;
   };
   Vector3Ctor.Forward = jest.fn(() => new Vector3Ctor(0, 0, 1));
   Vector3Ctor.Right = jest.fn(() => new Vector3Ctor(1, 0, 0));
@@ -116,7 +131,39 @@ jest.mock('@babylonjs/core', () => {
     const dz = a.z - b.z;
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   });
-
+  Vector3Ctor.Cross = jest.fn((a: Vector3Instance, b: Vector3Instance) => {
+    return new Vector3Ctor(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+  });
+  Vector3Ctor.Lerp = jest.fn((a: Vector3Instance, b: Vector3Instance, t: number) => {
+    return new Vector3Ctor(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+  });
+  interface QuaternionInstance {
+    x: number;
+    y: number;
+    z: number;
+    w: number;
+  }
+  const QuaternionCtor = jest.fn().mockImplementation(function (
+    this: QuaternionInstance,
+    x = 0,
+    y = 0,
+    z = 0,
+    w = 1,
+  ) {
+    this.x = x;
+    this.y = y;
+    this.z = z;
+    this.w = w;
+  }) as jest.Mock & {
+    FromLookDirectionLH: jest.Mock;
+    FromLookDirectionRH: jest.Mock;
+    Slerp: jest.Mock;
+  };
+  QuaternionCtor.FromLookDirectionLH = jest.fn(() => new QuaternionCtor(0, 0, 0, 1));
+  QuaternionCtor.FromLookDirectionRH = jest.fn(() => new QuaternionCtor(0, 0, 0, 1));
+  QuaternionCtor.Slerp = jest.fn((_a: QuaternionInstance, b: QuaternionInstance) => {
+    return new QuaternionCtor(b.x, b.y, b.z, b.w);
+  });
   return {
     Engine: jest.fn().mockImplementation(() => ({
       runRenderLoop: jest.fn((callback: (deltaTime?: number) => void) => {
@@ -161,6 +208,7 @@ jest.mock('@babylonjs/core', () => {
           position: Vector3Instance;
           metadata: unknown;
           dispose: jest.Mock;
+          setEnabled: jest.Mock;
         };
         self.name = name;
         self.parent = null;
@@ -168,6 +216,7 @@ jest.mock('@babylonjs/core', () => {
         self.position = new Vector3Ctor(0, 0, 0);
         self.metadata = null;
         self.dispose = jest.fn();
+        self.setEnabled = jest.fn();
         return self;
       }),
       {
@@ -216,6 +265,7 @@ jest.mock('@babylonjs/core', () => {
       self.keysRight = [];
     }),
     Vector3: Vector3Ctor,
+    Quaternion: QuaternionCtor,
     KeyboardEventTypes: {
       KEYDOWN: 1,
       KEYUP: 2,
@@ -229,7 +279,8 @@ jest.mock('@babylonjs/core', () => {
         receiveShadows: false,
         isPickable: true,
       })),
-      CreatePlane: jest.fn(() => ({
+      CreatePlane: jest.fn((name: string) => ({
+        name,
         billboardMode: 0,
         isPickable: true,
         position: {
@@ -245,6 +296,7 @@ jest.mock('@babylonjs/core', () => {
         renderingGroupId: 0,
         alwaysSelectAsActiveMesh: false,
         material: null,
+        actionManager: null,
         setEnabled: jest.fn(),
         dispose: jest.fn(),
       })),
@@ -268,8 +320,8 @@ jest.mock('@babylonjs/core', () => {
       const self = this as {
         name: string;
         specularColor: { r: number; g: number; b: number; set: jest.Mock };
-        diffuseColor: { r: number; g: number; b: number };
-        emissiveColor: { r: number; g: number; b: number };
+        diffuseColor: { r: number; g: number; b: number; set: jest.Mock };
+        emissiveColor: { r: number; g: number; b: number; set: jest.Mock };
         emissiveFresnelParameters: null;
         backFaceCulling: boolean;
         disableLighting: boolean;
@@ -279,7 +331,10 @@ jest.mock('@babylonjs/core', () => {
         diffuseTexture: unknown;
         emissiveTexture: unknown;
         opacityTexture: unknown;
+        alpha: number;
+        transparencyMode: number | null;
         dispose: jest.Mock;
+        forceCompilationAsync: jest.Mock;
       };
       self.name = name;
       self.specularColor = {
@@ -292,8 +347,26 @@ jest.mock('@babylonjs/core', () => {
           self.specularColor.b = b;
         }),
       };
-      self.diffuseColor = { r: 1, g: 1, b: 1 };
-      self.emissiveColor = { r: 0, g: 0, b: 0 };
+      self.diffuseColor = {
+        r: 1,
+        g: 1,
+        b: 1,
+        set: jest.fn((r, g, b) => {
+          self.diffuseColor.r = r;
+          self.diffuseColor.g = g;
+          self.diffuseColor.b = b;
+        }),
+      };
+      self.emissiveColor = {
+        r: 0,
+        g: 0,
+        b: 0,
+        set: jest.fn((r, g, b) => {
+          self.emissiveColor.r = r;
+          self.emissiveColor.g = g;
+          self.emissiveColor.b = b;
+        }),
+      };
       self.emissiveFresnelParameters = null;
       self.backFaceCulling = true;
       self.disableLighting = false;
@@ -303,7 +376,15 @@ jest.mock('@babylonjs/core', () => {
       self.diffuseTexture = null;
       self.emissiveTexture = null;
       self.opacityTexture = null;
+      self.alpha = 1;
+      self.transparencyMode = null;
       self.dispose = jest.fn();
+      self.forceCompilationAsync = jest.fn(() => Promise.resolve());
+    }),
+    Material: Object.assign(jest.fn(), {
+      MATERIAL_ALPHABLEND: 2,
+      TextureDirtyFlag: 1,
+      MiscDirtyFlag: 16,
     }),
     Color3: Object.assign(
       jest.fn(function (this: unknown, r: number, g: number, b: number) {
@@ -361,10 +442,45 @@ jest.mock('@babylonjs/core', () => {
         name: string;
         hasAlpha: boolean;
         drawText: jest.Mock;
+        getContext: jest.Mock;
+        update: jest.Mock;
+        updateSamplingMode: jest.Mock;
+        dispose: jest.Mock;
+        vScale: number;
+        vOffset: number;
       };
       self.name = name;
       self.hasAlpha = false;
       self.drawText = jest.fn();
+      self.getContext = jest.fn(() => ({
+        clearRect: jest.fn(),
+        drawImage: jest.fn(),
+        fillRect: jest.fn(),
+        fillStyle: '',
+        fillText: jest.fn(),
+        measureText: jest.fn(() => ({ width: 100 })),
+        font: '',
+        textAlign: 'left',
+        textBaseline: 'top',
+        strokeStyle: '',
+        strokeRect: jest.fn(),
+        lineWidth: 1,
+        beginPath: jest.fn(),
+        moveTo: jest.fn(),
+        lineTo: jest.fn(),
+        arcTo: jest.fn(),
+        closePath: jest.fn(),
+        fill: jest.fn(),
+        stroke: jest.fn(),
+        save: jest.fn(),
+        restore: jest.fn(),
+        quadraticCurveTo: jest.fn(),
+      }));
+      self.update = jest.fn();
+      self.updateSamplingMode = jest.fn();
+      self.dispose = jest.fn();
+      self.vScale = 1;
+      self.vOffset = 0;
     }),
     VertexBuffer: {
       PositionKind: 'position',
@@ -416,6 +532,7 @@ jest.mock('@babylonjs/core', () => {
       }),
       {
         NEAREST_SAMPLINGMODE: 1,
+        TRILINEAR_SAMPLINGMODE: 3,
       },
     ),
     FresnelParameters: jest.fn(function (
@@ -434,6 +551,33 @@ jest.mock('@babylonjs/core', () => {
       self.rightColor = params?.rightColor;
       self.bias = params?.bias;
       self.power = params?.power;
+    }),
+    ActionManager: Object.assign(
+      jest.fn().mockImplementation(function (this: unknown) {
+        const self = this as {
+          registerAction: jest.Mock;
+        };
+        self.registerAction = jest.fn();
+        return self;
+      }),
+      {
+        OnPointerOverTrigger: 8,
+        OnPointerOutTrigger: 9,
+        OnPickTrigger: 1,
+      },
+    ),
+    ExecuteCodeAction: jest.fn().mockImplementation(function (
+      this: unknown,
+      trigger: number,
+      executeFn: () => void,
+    ) {
+      const self = this as {
+        trigger: number;
+        _executeFn: () => void;
+      };
+      self.trigger = trigger;
+      self._executeFn = executeFn;
+      return self;
     }),
   };
 });

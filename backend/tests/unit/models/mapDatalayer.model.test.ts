@@ -45,6 +45,12 @@ describe('MapDatalayer Model', () => {
       expect(initSpy).toHaveBeenCalledOnce();
 
       const expectedAttributes = {
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          unique: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
         map_id: {
           type: DataTypes.UUID,
           primaryKey: true,

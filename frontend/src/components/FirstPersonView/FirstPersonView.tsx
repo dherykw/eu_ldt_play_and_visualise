@@ -384,11 +384,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
             const metadata = mesh.metadata as any;
             const featureProperties = metadata?.featureProperties;
 
-            if (
-              onFeatureClickRef.current &&
-              featureProperties &&
-              !isARSessionActiveRef.current
-            ) {
+            if (onFeatureClickRef.current && featureProperties && !isARSessionActiveRef.current) {
               onFeatureClickRef.current(featureProperties);
             }
           }
@@ -719,7 +715,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
     return (
       <div ref={containerRef} style={{ position: 'relative', width, height, zIndex: 1 }}>
-        <LoadingSpinner visible={isLoading} message="Cargando escena..." />
+        <LoadingSpinner visible={isLoading} />
         {arOrientationBlocked && (
           <div
             style={{

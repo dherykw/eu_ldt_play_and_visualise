@@ -2,9 +2,9 @@ import { Scene, Vector3, KeyboardEventTypes, UniversalCamera } from '@babylonjs/
 import { ICameraGIS } from './ICameraGIS';
 
 export default class CameraGISWalkable implements ICameraGIS {
-  private scene: Scene;
+  private readonly scene: Scene;
 
-  private cameraInstance: UniversalCamera;
+  private readonly cameraInstance: UniversalCamera;
 
   private moveForward = false;
 
@@ -14,9 +14,9 @@ export default class CameraGISWalkable implements ICameraGIS {
 
   private moveRight = false;
 
-  private speed = 12;
+  private readonly speed = 12;
 
-  private height = 1.7;
+  private readonly height = 1.7;
 
   constructor(scene: Scene) {
     this.scene = scene;

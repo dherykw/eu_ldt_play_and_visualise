@@ -6,13 +6,13 @@ interface LoadingSpinnerProps {
   readonly message?: string;
 }
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ visible }) => {
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ visible, message }) => {
   if (!visible) return null;
 
   return (
     <div className={styles.spinnerContainer}>
       <div className={styles.spinner} />
-      <p className={styles.message}></p>
+      <p className={styles.message}>{message}</p>
     </div>
   );
 };

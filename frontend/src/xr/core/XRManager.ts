@@ -60,10 +60,10 @@ export default class XRManager {
   private worldOffset: Vector3 | null = null;
   private originLon0: number | null = null;
   private originLat0: number | null = null;
-  private contentRoot: TransformNode;
+  private readonly contentRoot: TransformNode;
 
   private readonly meshByFeatureKey: Map<string, Mesh> = new Map();
-  private cullingManager: CullingManager;
+  private readonly cullingManager: CullingManager;
   private readonly materialFactory: FeatureMaterialFactory;
   private readonly featureRenderer: FeatureRenderer;
   private readonly geoDataParser: GeoDataParser;
@@ -71,8 +71,8 @@ export default class XRManager {
   private readonly terrainSystem: TerrainSystem;
   private readonly arSessionController: ARSessionController;
   private readonly vrSessionController: VRSessionController;
-  private voiceRecognitionManager: VoiceRecognitionManager;
-  private xrUIPanel: XRUIPanel | null = null;
+  private readonly voiceRecognitionManager: VoiceRecognitionManager;
+  private readonly xrUIPanel: XRUIPanel | null = null;
   private xrLoadingPlane: Mesh | null = null;
   private xrLoadingMaterial: StandardMaterial | null = null;
 
@@ -307,8 +307,13 @@ export default class XRManager {
 
   public onXRReady(xr: WebXRDefaultExperience | null, sessionMode: XRSessionMode | null): void {
     this.xrHelper = xr;
-    this.xrMode =
-      sessionMode === 'immersive-ar' ? 'ar' : sessionMode === 'immersive-vr' ? 'vr' : 'none';
+    let xrMode: XRMode = 'none';
+    if (sessionMode === 'immersive-ar') {
+      xrMode = 'ar';
+    } else if (sessionMode === 'immersive-vr') {
+      xrMode = 'vr';
+    }
+    this.xrMode = xrMode;
 
     this.vrSessionController.onXRReady();
 
@@ -515,8 +520,6 @@ export default class XRManager {
     }
   }
 
-  public setVoiceStatus(): void {}
-
   public updateUIPanel(): void {
     this.vrSessionController.updateUIPanel();
   }
@@ -559,37 +562,54 @@ export default class XRManager {
 
   public setFloorMode(mode: 'basic' | 'bbox' | 'tiles'): void {
     this.floorMode = mode;
-
     if (!SceneBuilder.floor) return;
 
     const terrainMesh = this.terrainSystem.getTerrainMesh();
+    if (this.handleTilesWithTerrain(mode, terrainMesh)) return;
+    if (this.handleHasTerrain()) return;
 
+    this.createFloor(mode);
+    this.handleTilesFloorOverlays(mode);
+    this.handleTeleportationFloorMesh();
+    this.handleARFloorMesh();
+  }
+
+  private handleTilesWithTerrain(
+    mode: 'basic' | 'bbox' | 'tiles',
+    terrainMesh: Mesh | null,
+  ): boolean {
     if (mode === 'tiles' && terrainMesh) {
       this.terrainSystem.disposeTerrain();
+      return true;
     }
+    return false;
+  }
 
-    if (this.terrainSystem.hasTerrain()) {
-      if ((SceneBuilder as any).floor?.mesh) {
-        try {
-          (SceneBuilder as any).floor.mesh.isVisible = false;
-          (SceneBuilder as any).floor.mesh.setEnabled(false);
-        } catch {
-          // ignore
-        }
+  private handleHasTerrain(): boolean {
+    if (!this.terrainSystem.hasTerrain()) return false;
+    const floorMesh = (SceneBuilder as any).floor?.mesh;
+    if (floorMesh) {
+      try {
+        floorMesh.isVisible = false;
+        floorMesh.setEnabled(false);
+      } catch {
+        // ignore
       }
-      if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
-        try {
-          const activeTerrainMesh = this.terrainSystem.getTerrainMesh();
-          if (activeTerrainMesh) {
-            this.xrHelper.teleportation.addFloorMesh(activeTerrainMesh);
-          }
-        } catch {
-          // ignore
-        }
-      }
-      return;
     }
+    if (this.xrHelper?.teleportation && this.xrMode === 'vr') {
+      try {
+        const activeTerrainMesh = this.terrainSystem.getTerrainMesh();
+        if (activeTerrainMesh) {
+          this.xrHelper.teleportation.addFloorMesh(activeTerrainMesh);
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return true;
+  }
 
+  private createFloor(mode: 'basic' | 'bbox' | 'tiles'): void {
     if (mode === 'basic') {
       SceneBuilder.floor.createBasicFloor();
     } else if (mode === 'bbox' && this.bbox) {
@@ -621,55 +641,62 @@ export default class XRManager {
         SceneBuilder.floor.createTilesFloor();
       }
     }
+  }
 
+  private handleTilesFloorOverlays(mode: 'basic' | 'bbox' | 'tiles'): void {
     if (
-      mode === 'tiles' &&
-      this.geoBounds &&
-      (this.bbox || (this.originLon0 !== null && this.originLat0 !== null))
+      mode !== 'tiles' ||
+      !this.geoBounds ||
+      !(this.bbox || (this.originLon0 !== null && this.originLat0 !== null))
     ) {
-      const worldBounds =
-        this.originLon0 !== null && this.originLat0 !== null
-          ? computeWorldXZBoundsFromGeoBounds(
-              this.geoBounds,
-              this.originLon0,
-              this.originLat0,
-              this.worldOffset,
-              mode,
-            )
-          : null;
+      return;
+    }
+    const worldBounds =
+      this.originLon0 !== null && this.originLat0 !== null
+        ? computeWorldXZBoundsFromGeoBounds(
+            this.geoBounds,
+            this.originLon0,
+            this.originLat0,
+            this.worldOffset,
+            mode,
+          )
+        : null;
 
-      const sourceBounds = worldBounds ?? this.bbox;
-      if (!sourceBounds) return;
-      const { minX, maxX, minZ, maxZ } = sourceBounds;
-      const widthMeters = Math.abs(maxX - minX);
-      const heightMeters = Math.abs(maxZ - minZ);
-      const centerX = (minX + maxX) / 2;
-      const centerZ = (minZ + maxZ) / 2;
+    const sourceBounds = worldBounds ?? this.bbox;
+    if (!sourceBounds) return;
+    const { minX, maxX, minZ, maxZ } = sourceBounds;
+    const widthMeters = Math.abs(maxX - minX);
+    const heightMeters = Math.abs(maxZ - minZ);
+    const centerX = (minX + maxX) / 2;
+    const centerZ = (minZ + maxZ) / 2;
 
-      this.terrainSystem.createFloorOverlays({
-        bounds: this.geoBounds,
-        worldCenterXZ: { x: centerX, z: centerZ },
-        worldSizeMeters: { width: widthMeters, height: heightMeters },
-      });
+    this.terrainSystem.createFloorOverlays({
+      bounds: this.geoBounds,
+      worldCenterXZ: { x: centerX, z: centerZ },
+      worldSizeMeters: { width: widthMeters, height: heightMeters },
+    });
 
-      const floorMesh = SceneBuilder.floor.mesh;
-      if (floorMesh) {
-        try {
-          floorMesh.setEnabled(true);
-          floorMesh.isPickable = false;
-          floorMesh.isVisible = true;
-          (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
-        } catch {
-          // ignore
-        }
+    const floorMesh = SceneBuilder.floor.mesh;
+    if (floorMesh) {
+      try {
+        floorMesh.setEnabled(true);
+        floorMesh.isPickable = false;
+        floorMesh.isVisible = true;
+        (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
+      } catch {
+        // ignore
       }
     }
+  }
 
+  private handleTeleportationFloorMesh(): void {
     if (this.xrMode !== 'ar' && this.xrHelper?.teleportation && SceneBuilder.floor.mesh) {
       SceneBuilder.floor.mesh.isPickable = false;
       this.xrHelper.teleportation.addFloorMesh(SceneBuilder.floor.mesh);
     }
+  }
 
+  private handleARFloorMesh(): void {
     if (this.xrMode === 'ar' && SceneBuilder.floor.mesh) {
       try {
         SceneBuilder.floor.mesh.parent = this.contentRoot;

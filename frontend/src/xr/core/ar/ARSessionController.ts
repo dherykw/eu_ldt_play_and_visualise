@@ -28,13 +28,13 @@ export default class ARSessionController {
   private arPlacementDone = false;
   private arContentOffset: Vector3 = Vector3.Zero();
   private arCurrentScale: number | null = null;
-  private arInitialScale = 0.25;
-  private arPlacementYOffset = -0.8;
+  private readonly arInitialScale = 0.25;
+  private readonly arPlacementYOffset = -0.8;
   private arPanLimitX = 10;
   private arPanLimitZ = 10;
-  private arMinScale = 0.001;
-  private arMaxScale = 1;
-  private arTapThreshold = 10;
+  private readonly arMinScale = 0.001;
+  private readonly arMaxScale = 1;
+  private readonly arTapThreshold = 10;
 
   private arPanVector: { x: number; y: number } | null = null;
   private arPanRafId: number | null = null;
@@ -42,10 +42,10 @@ export default class ARSessionController {
   private arSliderValue = 0.5;
   private arInteractionsBlocked = false;
   private arSliderBaseY: number | null = null;
-  private arSliderYOffsetMin = -15;
-  private arSliderYOffsetMax = 0;
-  private arPhysicalMovementMultiplier = 50;
-  private arPhysicalMovementMinMeters = 0.01;
+  private readonly arSliderYOffsetMin = -15;
+  private readonly arSliderYOffsetMax = 0;
+  private readonly arPhysicalMovementMultiplier = 50;
+  private readonly arPhysicalMovementMinMeters = 0.01;
   private arPhysicalMovementAmplifier: ARPhysicalMovementAmplifier | null = null;
 
   private arDomOverlayElement: HTMLElement | null = null;

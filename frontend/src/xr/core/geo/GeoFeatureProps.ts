@@ -9,9 +9,6 @@ export const resolveHeightMeters = (props?: FeatureProperties): number => {
   const height = Number(props.height);
   if (Number.isFinite(height)) return height;
 
-  const legacy = Number(props.initial_uv);
-  if (Number.isFinite(legacy) && legacy > 0) return legacy / 10;
-
   return 5;
 };
 

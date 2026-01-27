@@ -10,7 +10,7 @@ import {
 export type FloorMode = 'basic' | 'bbox' | 'tiles';
 
 export class GISFloor {
-  private scene: Scene;
+  private readonly scene: Scene;
   private meshRef: Mesh | null = null;
 
   constructor(scene: Scene) {

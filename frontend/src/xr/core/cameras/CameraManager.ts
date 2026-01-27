@@ -6,7 +6,7 @@ import CameraGISFreeFly from './CameraGISFreeFly';
 export type CameraMode = 'walk' | 'fly';
 
 export default class CameraManager {
-  private scene: Scene;
+  private readonly scene: Scene;
 
   private currentCamera: ICameraGIS;
 

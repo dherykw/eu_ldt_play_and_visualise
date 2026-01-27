@@ -2010,14 +2010,17 @@ describe('map.service', () => {
     it('should return layer dependencies when found', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const layerKey = 'datalayer-123-circle';
+      const datalayerId = 'datalayer-layer-123';
 
       const mockMap = {
         id: mapId,
         name: 'Test Map',
         created_at: '2026-01-19T16:12:11.295Z',
         updated_at: '2026-01-19T16:12:11.295Z',
+        style_url: 'style-url-123',
         MapDatalayers: [
           {
+            id: datalayerId,
             key: layerKey,
             datalayer_id: 'datalayer-123',
             configuration: { name: 'Test Layer' },
@@ -2027,7 +2030,8 @@ describe('map.service', () => {
           {
             id: 'report-1',
             name: 'Report 1',
-            layers: [layerKey],
+            layers: [datalayerId],
+            plots: [],
             created_at: '2026-01-22T15:23:24.941Z',
             updated_at: '2026-01-22T15:26:16.136Z',
           },
@@ -2037,8 +2041,10 @@ describe('map.service', () => {
           name: 'Test Map',
           created_at: '2026-01-19T16:12:11.295Z',
           updated_at: '2026-01-19T16:12:11.295Z',
+          style_url: 'style-url-123',
           MapDatalayers: [
             {
+              id: datalayerId,
               key: layerKey,
               datalayer_id: 'datalayer-123',
               configuration: { name: 'Test Layer' },
@@ -2048,7 +2054,8 @@ describe('map.service', () => {
             {
               id: 'report-1',
               name: 'Report 1',
-              layers: [layerKey],
+              layers: [datalayerId],
+              plots: [],
               created_at: '2026-01-22T15:23:24.941Z',
               updated_at: '2026-01-22T15:26:16.136Z',
             },
@@ -2072,7 +2079,7 @@ describe('map.service', () => {
       expect(Map.findByPk).toHaveBeenNthCalledWith(1, mapId);
       // Second call with full options
       expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
-        attributes: ['id', 'name', 'created_at', 'updated_at'],
+        attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
         include: [
           {
             model: MapDatalayer,
@@ -2087,7 +2094,14 @@ describe('map.service', () => {
           {
             model: Report,
             as: 'Reports',
-            attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+            attributes: [
+              'id',
+              'name',
+              'layers',
+              'plots',
+              'created_at',
+              'updated_at',
+            ],
             required: false,
           },
         ],
@@ -2167,14 +2181,17 @@ describe('map.service', () => {
     it('should filter MapDatalayers by correct key pattern', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const layerKey = 'datalayer-456-polygon';
+      const datalayerId = 'datalayer-layer-456';
 
       const mockMap = {
         id: mapId,
         name: 'Test Map',
         created_at: '2026-01-19T16:12:11.295Z',
         updated_at: '2026-01-19T16:12:11.295Z',
+        style_url: 'style-url-456',
         MapDatalayers: [
           {
+            id: datalayerId,
             key: layerKey,
             datalayer_id: 'datalayer-456',
             configuration: { name: 'Test Layer' },
@@ -2186,8 +2203,10 @@ describe('map.service', () => {
           name: 'Test Map',
           created_at: '2026-01-19T16:12:11.295Z',
           updated_at: '2026-01-19T16:12:11.295Z',
+          style_url: 'style-url-456',
           MapDatalayers: [
             {
+              id: datalayerId,
               key: layerKey,
               datalayer_id: 'datalayer-456',
               configuration: { name: 'Test Layer' },
@@ -2208,7 +2227,7 @@ describe('map.service', () => {
 
       // Check second call has correct key pattern in where clause
       expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
-        attributes: ['id', 'name', 'created_at', 'updated_at'],
+        attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
         include: [
           {
             model: MapDatalayer,
@@ -2223,7 +2242,14 @@ describe('map.service', () => {
           {
             model: Report,
             as: 'Reports',
-            attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+            attributes: [
+              'id',
+              'name',
+              'layers',
+              'plots',
+              'created_at',
+              'updated_at',
+            ],
             required: false,
           },
         ],

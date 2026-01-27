@@ -798,7 +798,7 @@ export async function checkMapLayerDependenciesService(
   const layerBaseKey = layerKey.substring(0, layerKey.lastIndexOf('-'));
 
   const mapWithLayer = await Map.findByPk(mapId, {
-    attributes: ['id', 'name', 'created_at', 'updated_at'],
+    attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
     include: [
       {
         model: MapDatalayer,
@@ -813,15 +813,32 @@ export async function checkMapLayerDependenciesService(
       {
         model: Report,
         as: 'Reports',
-        attributes: ['id', 'name', 'layers', 'created_at', 'updated_at'],
+        attributes: [
+          'id',
+          'name',
+          'layers',
+          'plots',
+          'created_at',
+          'updated_at',
+        ],
         required: false,
       },
     ],
   });
 
-  if (!mapWithLayer) {
+  if (!mapWithLayer?.MapDatalayers?.length) {
     return null;
   }
+
+  const matchingDatalayer = mapWithLayer.MapDatalayers.find(
+    (dl: MapDatalayer) => dl.key === layerKey
+  );
+
+  if (!matchingDatalayer) {
+    return null;
+  }
+
+  const datalayerId = matchingDatalayer.id;
 
   if (mapWithLayer.Reports && Array.isArray(mapWithLayer.Reports)) {
     const reportsWithMatches = mapWithLayer.Reports.filter((report: Report) => {
@@ -829,7 +846,7 @@ export async function checkMapLayerDependenciesService(
       if (!layers || !Array.isArray(layers)) {
         return false;
       }
-      return layers.some((layer: string) => layer.startsWith(layerBaseKey));
+      return layers.includes(datalayerId);
     });
     mapWithLayer.Reports = reportsWithMatches;
   }

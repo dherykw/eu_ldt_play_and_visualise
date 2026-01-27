@@ -36,6 +36,7 @@ jest.mock('@babylonjs/core', () => {
     subtractInPlace: jest.Mock;
     negate: jest.Mock;
     lengthSquared: jest.Mock;
+    length: jest.Mock;
     add: jest.Mock;
     set: jest.Mock;
     copyFrom: jest.Mock;
@@ -89,6 +90,10 @@ jest.mock('@babylonjs/core', () => {
 
     this.lengthSquared = jest.fn(function (this: Vector3Instance) {
       return this.x * this.x + this.y * this.y + this.z * this.z;
+    });
+
+    this.length = jest.fn(function (this: Vector3Instance) {
+      return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     });
 
     this.add = jest.fn(function (this: Vector3Instance, other: Vector3Instance) {
@@ -712,4 +717,34 @@ jest.mock('@babylonjs/gui', () => ({
     self.textWrapping = false;
     return self;
   }),
+}));
+
+jest.mock('@babylonjs/core/XR/webXRFeaturesManager', () => ({
+  WebXRFeatureName: {
+    DOM_OVERLAY: 'xr-dom-overlay',
+    HAND_TRACKING: 'xr-hand-tracking',
+    HIT_TEST: 'xr-hit-test',
+    BACKGROUND_REMOVER: 'xr-background-remover',
+    ANCHOR_SYSTEM: 'xr-anchor-system',
+  },
+}));
+
+jest.mock('@babylonjs/core/XR/features/WebXRDOMOverlay', () => ({}));
+
+jest.mock('../../../src/i18n', () => ({
+  __esModule: true,
+  i18n: {
+    t: jest.fn((key: string) => key),
+    on: jest.fn(),
+    off: jest.fn(),
+    language: 'en',
+    changeLanguage: jest.fn(),
+  },
+  default: {
+    t: jest.fn((key: string) => key),
+    on: jest.fn(),
+    off: jest.fn(),
+    language: 'en',
+    changeLanguage: jest.fn(),
+  },
 }));

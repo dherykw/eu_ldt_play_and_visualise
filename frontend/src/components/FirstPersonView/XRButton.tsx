@@ -5,6 +5,8 @@
  *   Fernando Navarro Páez
  */
 import { Button } from '@mui/material';
+import vrIcon from '../../assets/xr/icons/vr-icon.svg';
+import arIcon from '../../assets/xr/icons/ar-icon.svg';
 
 export interface XRButtonProps {
   readonly onClick: () => void;
@@ -13,11 +15,11 @@ export interface XRButtonProps {
 
 const XR_MODE_ICON: Record<XRButtonProps['sessionMode'], { src: string; alt: string }> = {
   'immersive-vr': {
-    src: `${import.meta.env.BASE_URL}xr/icons/vr-icon.svg`,
+    src: vrIcon,
     alt: 'VR',
   },
   'immersive-ar': {
-    src: `${import.meta.env.BASE_URL}xr/icons/ar-icon.svg`,
+    src: arIcon,
     alt: 'AR',
   },
 };

@@ -1,3 +1,8 @@
+import blueSliderUrl from '../../../assets/xr/ui/blue-slider.svg';
+import handleUrl from '../../../assets/xr/ui/handle.svg';
+import valueIndicatorUrl from '../../../assets/xr/ui/value-indicator.svg';
+import yellowSliderUrl from '../../../assets/xr/ui/yellow-slider.svg';
+
 type PanVector = { x: number; y: number };
 
 type AROverlayControlsOptions = {
@@ -188,9 +193,6 @@ export default class AROverlayControls {
     const dotSize = this.dotSize;
     const dotInset = this.dotInset;
     const trackWidth = 18;
-    const baseUrl = import.meta.env.BASE_URL ?? '/';
-    const uiBase = `${baseUrl}xr/UI/`;
-
     slider.style.width = `${sliderWidth}px`;
     slider.style.height = `${sliderHeight}px`;
     slider.style.position = 'relative';
@@ -213,7 +215,7 @@ export default class AROverlayControls {
     trackTopContainer.style.pointerEvents = 'none';
 
     const trackTop = document.createElement('img');
-    trackTop.src = `${uiBase}yellow-slider.svg`;
+    trackTop.src = yellowSliderUrl;
     trackTop.alt = '';
     trackTop.style.position = 'absolute';
     trackTop.style.left = '0';
@@ -235,7 +237,7 @@ export default class AROverlayControls {
     fillContainer.style.pointerEvents = 'none';
 
     const fill = document.createElement('img');
-    fill.src = `${uiBase}blue-slider.svg`;
+    fill.src = blueSliderUrl;
     fill.alt = '';
     fill.style.position = 'absolute';
     fill.style.left = '0';
@@ -271,7 +273,7 @@ export default class AROverlayControls {
     blueDot.style.opacity = '1';
 
     const handle = document.createElement('img');
-    handle.src = `${uiBase}handle.svg`;
+    handle.src = handleUrl;
     handle.alt = '';
     handle.style.position = 'absolute';
     handle.style.left = '50%';
@@ -293,7 +295,7 @@ export default class AROverlayControls {
     indicator.style.transition = 'opacity 180ms ease';
 
     const indicatorBg = document.createElement('img');
-    indicatorBg.src = `${uiBase}value-indicator.svg`;
+    indicatorBg.src = valueIndicatorUrl;
     indicatorBg.alt = '';
     indicatorBg.style.position = 'absolute';
     indicatorBg.style.left = '0';

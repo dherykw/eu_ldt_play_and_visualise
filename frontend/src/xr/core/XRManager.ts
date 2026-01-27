@@ -209,10 +209,6 @@ export default class XRManager {
       setTerrainMesh: (mesh) => {
         this.terrainSystem.setTerrainMesh(mesh);
       },
-      getWaterLayer: () => this.terrainSystem.getWaterLayer(),
-      setWaterLayer: (layer) => {
-        this.terrainSystem.setWaterLayer(layer);
-      },
       getHasBuiltOnce: () => this.hasBuiltOnce,
       setHasBuiltOnce: (value) => {
         this.hasBuiltOnce = value;

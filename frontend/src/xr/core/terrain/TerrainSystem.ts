@@ -10,8 +10,6 @@ import type { Scene, TransformNode } from '@babylonjs/core';
 import { convertLonLatToWorld as convertLonLatToWorldBasic } from '../geo/GeoMath';
 import { createTerrainMapOverlay } from './GroundWithMapTiles';
 import { getTerrainHeightmap, type HeightmapResult } from './TerrainHeightmapProvider';
-import { SemanticClassifier } from './SemanticClassifier';
-import { SimpleWaterLayer } from './SimpleWaterLayer';
 import type { LonLatBounds } from '../geo/GeoTypes';
 
 type XRMode = 'vr' | 'ar' | 'none';
@@ -31,7 +29,6 @@ export default class TerrainSystem {
   private readonly terrainHeightScale: number;
 
   private heightmapResult: HeightmapResult | null = null;
-  private waterLayer: SimpleWaterLayer | null = null;
   private terrainMesh: Mesh | null = null;
   private terrainOffsetRaw: number | null = null;
 
@@ -70,14 +67,6 @@ export default class TerrainSystem {
     this.heightmapResult = result;
   }
 
-  public getWaterLayer(): SimpleWaterLayer | null {
-    return this.waterLayer;
-  }
-
-  public setWaterLayer(layer: SimpleWaterLayer | null): void {
-    this.waterLayer = layer;
-  }
-
   public getTerrainMesh(): Mesh | null {
     return this.terrainMesh;
   }
@@ -107,14 +96,6 @@ export default class TerrainSystem {
     this.heightmapResult = null;
     this.terrainOffsetRaw = null;
 
-    if (this.waterLayer) {
-      try {
-        this.waterLayer.dispose();
-      } catch {
-        // ignore
-      }
-      this.waterLayer = null;
-    }
   }
 
   public disposeAll(): void {
@@ -149,15 +130,6 @@ export default class TerrainSystem {
       const hasHeights = Number.isFinite(minRaw) && Number.isFinite(maxRaw);
       if (!hasHeights) return;
 
-      const buildingPolygons = SemanticClassifier.convertGeoJSONPolygonsToWorldSpace(
-        geojson.features ?? [],
-        lon0,
-        lat0,
-        this.getWorldOffset(),
-      );
-
-      SemanticClassifier.buildSpatialGrid(buildingPolygons);
-
       const target = 128;
       const step = Math.max(1, Math.ceil(Math.max(width, height) / target));
       const wS = Math.floor(width / step);
@@ -179,10 +151,6 @@ export default class TerrainSystem {
       const halfW = totalWidthMeters / 2;
       const halfH = totalHeightMeters / 2;
 
-      let waterYMin = Infinity;
-      let waterYMax = -Infinity;
-      let hasWater = false;
-
       for (let j = 0; j < hS; j += 1) {
         for (let i = 0; i < wS; i += 1) {
           const srcX = i * step;
@@ -203,19 +171,12 @@ export default class TerrainSystem {
           uvs[vi * 2 + 0] = (x / uvRepeatMeters) % 1.0;
           uvs[vi * 2 + 1] = (z / uvRepeatMeters) % 1.0;
 
-          const semanticType = SemanticClassifier.classifyPoint(x, z, buildingPolygons, 50);
-          const heightNormalized = (raw - minRaw) / (maxRaw - minRaw);
-          const semanticColor = SemanticClassifier.getSemanticColor(semanticType, heightNormalized);
+          const heightNormalized = maxRaw === minRaw ? 0 : (raw - minRaw) / (maxRaw - minRaw);
+          const shade = Math.max(0, Math.min(1, 0.25 + heightNormalized * 0.5));
 
-          if (semanticType === 'WATER') {
-            hasWater = true;
-            if (y < waterYMin) waterYMin = y;
-            if (y > waterYMax) waterYMax = y;
-          }
-
-          colors[vi * 4 + 0] = semanticColor.r;
-          colors[vi * 4 + 1] = semanticColor.g;
-          colors[vi * 4 + 2] = semanticColor.b;
+          colors[vi * 4 + 0] = shade;
+          colors[vi * 4 + 1] = shade;
+          colors[vi * 4 + 2] = shade;
           colors[vi * 4 + 3] = 1.0;
         }
       }
@@ -264,21 +225,6 @@ export default class TerrainSystem {
       if (this.scene.lights.length === 0) {
         const hemi = new HemisphericLight('terrainHemiLight', new Vector3(0, 1, 0), this.scene);
         hemi.intensity = 0.9;
-      }
-
-      if (hasWater && waterYMin !== Infinity) {
-        const waterY = (waterYMin + waterYMax) / 2;
-        this.waterLayer ??= new SimpleWaterLayer();
-        const waterMesh = this.waterLayer.create(this.scene, {
-          height: totalHeightMeters,
-          width: totalWidthMeters,
-          depth: totalHeightMeters,
-          posX: centerWorld.x,
-          posY: waterY - 0.05,
-          posZ: centerWorld.z,
-        });
-        waterMesh.parent = this.contentRoot;
-        this.obstacleMeshes.push(waterMesh);
       }
 
       this.ensureSceneFog();

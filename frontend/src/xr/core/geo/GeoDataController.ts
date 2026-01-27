@@ -25,7 +25,6 @@ import type InteractionManager from '../interaction/InteractionManager';
 import type FeatureMaterialFactory from '../render/FeatureMaterialFactory';
 import type FeatureRenderer from '../render/FeatureRenderer';
 import type { HeightmapResult } from '../terrain/TerrainHeightmapProvider';
-import type { SimpleWaterLayer } from '../terrain/SimpleWaterLayer';
 import type { Mesh } from '@babylonjs/core';
 
 type FloorMode = 'basic' | 'bbox' | 'tiles';
@@ -56,8 +55,6 @@ interface GeoDataControllerContext {
   setHeightmapResult: (result: HeightmapResult | null) => void;
   getTerrainMesh: () => Mesh | null;
   setTerrainMesh: (mesh: Mesh | null) => void;
-  getWaterLayer: () => SimpleWaterLayer | null;
-  setWaterLayer: (layer: SimpleWaterLayer | null) => void;
   getHasBuiltOnce: () => boolean;
   setHasBuiltOnce: (value: boolean) => void;
   convertLonLatToWorld: (lon: number, lat: number, lon0: number, lat0: number) => Vector3;
@@ -148,12 +145,6 @@ export default class GeoDataController {
     });
     this.ctx.obstacleMeshes.length = 0;
     this.ctx.meshByFeatureKey.clear();
-
-    const waterLayer = this.ctx.getWaterLayer();
-    if (waterLayer) {
-      waterLayer.dispose();
-      this.ctx.setWaterLayer(null);
-    }
 
     const shouldUseTerrain =
       this.ctx.enableTerrain &&

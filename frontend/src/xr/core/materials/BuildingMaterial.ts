@@ -1,7 +1,5 @@
 import { Color3, StandardMaterial, Texture, Scene } from '@babylonjs/core';
 
-/*eslint-disable*/
-
 export class BuildingAOMaterial {
   public static create(scene: Scene): StandardMaterial {
     const material = new StandardMaterial('buildingAO', scene);

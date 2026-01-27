@@ -30,7 +30,6 @@ const fetchLocalGeoData = async (): Promise<GeoJSON.FeatureCollection | null> =>
     }
     const data = await response.json();
 
-    
     if (data.data && data.data.type === 'FeatureCollection') {
       return data.data as GeoJSON.FeatureCollection;
     }
@@ -38,9 +37,9 @@ const fetchLocalGeoData = async (): Promise<GeoJSON.FeatureCollection | null> =>
       return data as GeoJSON.FeatureCollection;
     }
 
-        return null;
+    return null;
   } catch (error) {
-        return null;
+    return null;
   }
 };
 
@@ -69,16 +68,13 @@ export function FirstPersonController({
   const xrOverrideRef = useRef<'immersive-vr' | 'immersive-ar' | null>(null);
   const geoDataSignatureRef = useRef<string>('');
 
-  
   const processedGeoData = useMemo(
     () => processLayersToGeoJSON(layers, sources, combineBoundary),
     [layers, sources, combineBoundary],
   );
 
-  
   useEffect(() => {
     const loadGeoData = async (): Promise<void> => {
-      
       if (processedGeoData) {
         const signature = computeGeoDataSignature(processedGeoData);
         if (signature !== geoDataSignatureRef.current) {
@@ -88,7 +84,6 @@ export function FirstPersonController({
         return;
       }
 
-      
       const localData = await fetchLocalGeoData();
       const filteredLocalData = localData
         ? filterGeoJSONByBoundary(localData, combineBoundary)
@@ -106,7 +101,7 @@ export function FirstPersonController({
   }, [processedGeoData]);
 
   const hasData = Boolean(geoData);
-    useEffect(() => {
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const urlMode = new URLSearchParams(window.location.search).get('xr');
       const storageMode = window.localStorage.getItem('xrSessionMode');
@@ -144,7 +139,7 @@ export function FirstPersonController({
 
           setXrSessionMode(chosenMode);
           setXrSupported(vrSupported || arSupported);
-                  } catch {
+        } catch {
           setXrSupported(false);
         }
       }
@@ -162,7 +157,6 @@ export function FirstPersonController({
 
   const handleXRButtonClick = async (): Promise<void> => {
     try {
-      
       if (!firstPersonRef.current) return;
       await firstPersonRef.current.initXR?.();
       await firstPersonRef.current.toggleXRSession?.();

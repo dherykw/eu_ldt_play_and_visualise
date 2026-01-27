@@ -14,8 +14,6 @@ import {
 } from '@babylonjs/core';
 import { GISFloor } from './floor/GISFloor';
 
-/*eslint-disable*/
-
 export default class SceneBuilder {
   public static floor: GISFloor;
 
@@ -60,7 +58,9 @@ export default class SceneBuilder {
     callbacks.forEach((cb) => {
       try {
         cb();
-      } catch (_) {}
+      } catch {
+        // ignore
+      }
     });
   }
 
@@ -142,7 +142,14 @@ export default class SceneBuilder {
     };
 
     const cubeTexture = CubeTexture.CreateFromImages(
-      [skyboxImages.px, skyboxImages.py, skyboxImages.pz, skyboxImages.nx, skyboxImages.ny, skyboxImages.nz],
+      [
+        skyboxImages.px,
+        skyboxImages.py,
+        skyboxImages.pz,
+        skyboxImages.nx,
+        skyboxImages.ny,
+        skyboxImages.nz,
+      ],
       scene,
     );
 
@@ -154,7 +161,9 @@ export default class SceneBuilder {
       });
     }
 
-    const errorObservable = (cubeTexture as any).onErrorObservable;
+    const errorObservable = (
+      cubeTexture as unknown as { onErrorObservable?: { add: (cb: () => void) => void } }
+    ).onErrorObservable;
     if (errorObservable?.add) {
       errorObservable.add(() => {
         SceneBuilder.notifySkyboxReady();
@@ -164,10 +173,12 @@ export default class SceneBuilder {
     if (cubeTexture.isReady && cubeTexture.isReady()) {
       SceneBuilder.notifySkyboxReady();
     }
-    
+
     try {
-      (cubeTexture as any).isBlocking = false;
-    } catch (_) {}
+      (cubeTexture as { isBlocking?: boolean }).isBlocking = false;
+    } catch {
+      // ignore
+    }
 
     const sky = MeshBuilder.CreateBox('skyBox', { size: 10000 }, scene);
 
@@ -182,25 +193,25 @@ export default class SceneBuilder {
     sky.receiveShadows = false;
     sky.isPickable = false;
 
-    
     try {
       void skyMaterial.forceCompilationAsync(sky);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
 
-    
     try {
       scene.resetCachedMaterial();
       scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);
       scene.getEngine().wipeCaches(true);
-    } catch (_) {}
+    } catch {
+      // ignore
+    }
 
     SceneBuilder.skyboxMesh = sky;
   }
 
   private static applyFog(scene: Scene): void {
-    if (!SceneBuilder.baseClearColor) {
-      SceneBuilder.baseClearColor = scene.clearColor?.clone?.() ?? new Color4(0, 0, 0, 1);
-    }
+    SceneBuilder.baseClearColor ??= scene.clearColor?.clone?.() ?? new Color4(0, 0, 0, 1);
 
     scene.fogMode = Scene.FOGMODE_EXP2;
     scene.fogDensity = 0.00025;

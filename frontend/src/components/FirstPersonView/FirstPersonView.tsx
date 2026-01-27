@@ -560,7 +560,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
               xrManagerRef.current?.onXRReady(null, null);
               try {
                 xrRef?.dispose();
-              } catch (_) {}
+              } catch {
+                // ignore
+              }
               xrHelperRef.current = null;
               xrInitializedRef.current = false;
             });

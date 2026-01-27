@@ -279,7 +279,10 @@ jest.mock('@babylonjs/core', () => {
         diffuseTexture: unknown;
         emissiveTexture: unknown;
         opacityTexture: unknown;
+        alpha: number;
+        transparencyMode: number | null;
         dispose: jest.Mock;
+        forceCompilationAsync: jest.Mock;
       };
       self.name = name;
       self.specularColor = {
@@ -303,7 +306,15 @@ jest.mock('@babylonjs/core', () => {
       self.diffuseTexture = null;
       self.emissiveTexture = null;
       self.opacityTexture = null;
+      self.alpha = 1;
+      self.transparencyMode = null;
       self.dispose = jest.fn();
+      self.forceCompilationAsync = jest.fn(() => Promise.resolve());
+    }),
+    Material: Object.assign(jest.fn(), {
+      MATERIAL_ALPHABLEND: 2,
+      TextureDirtyFlag: 1,
+      MiscDirtyFlag: 16,
     }),
     Color3: Object.assign(
       jest.fn(function (this: unknown, r: number, g: number, b: number) {
@@ -361,10 +372,23 @@ jest.mock('@babylonjs/core', () => {
         name: string;
         hasAlpha: boolean;
         drawText: jest.Mock;
+        getContext: jest.Mock;
+        update: jest.Mock;
+        updateSamplingMode: jest.Mock;
+        vScale: number;
+        vOffset: number;
       };
       self.name = name;
       self.hasAlpha = false;
       self.drawText = jest.fn();
+      self.getContext = jest.fn(() => ({
+        clearRect: jest.fn(),
+        drawImage: jest.fn(),
+      }));
+      self.update = jest.fn();
+      self.updateSamplingMode = jest.fn();
+      self.vScale = 1;
+      self.vOffset = 0;
     }),
     VertexBuffer: {
       PositionKind: 'position',
@@ -416,6 +440,7 @@ jest.mock('@babylonjs/core', () => {
       }),
       {
         NEAREST_SAMPLINGMODE: 1,
+        TRILINEAR_SAMPLINGMODE: 3,
       },
     ),
     FresnelParameters: jest.fn(function (

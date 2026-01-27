@@ -38,6 +38,10 @@ jest.mock('../../../../src/xr/core/XRManager', () => {
     onXRReady: jest.fn(),
     dispose: jest.fn(),
     getCentroid: jest.fn(() => ({ x: 10, y: 0, z: 20 })),
+    getUIPanel: jest.fn(() => ({
+      setFeatureProperties: jest.fn(),
+      setPanelVisible: jest.fn(),
+    })),
     setVRMeshSelectionCallback: jest.fn(),
     setVoiceCommandCallback: jest.fn(),
     startVoiceRecognition: jest.fn(),

@@ -4,41 +4,13 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import '../../xr/setup-babylon-mocks';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import {
   FirstPersonView,
   FirstPersonViewHandle,
 } from '../../../../src/components/FirstPersonView/FirstPersonView';
-
-jest.mock('@babylonjs/core', () => ({
-  Engine: jest.fn().mockImplementation(() => ({
-    runRenderLoop: jest.fn((callback) => {
-      callback();
-    }),
-    resize: jest.fn(),
-    dispose: jest.fn(),
-    getDeltaTime: jest.fn().mockReturnValue(16),
-  })),
-  Scene: jest.fn().mockImplementation(() => ({
-    render: jest.fn(),
-    dispose: jest.fn(),
-  })),
-  Logger: {
-    LogLevels: 0,
-    NoneLogLevel: 0,
-  },
-  Mesh: jest.fn(),
-  TransformNode: jest.fn().mockImplementation(() => ({
-    position: { set: jest.fn(), x: 0, y: 0, z: 0 },
-  })),
-}));
-
-jest.mock('@babylonjs/core/XR/webXRDefaultExperience', () => ({
-  WebXRDefaultExperience: {
-    CreateAsync: jest.fn(),
-  },
-}));
 
 jest.mock('../../../../src/xr/core/XRManager', () => {
   return jest.fn().mockImplementation(() => ({

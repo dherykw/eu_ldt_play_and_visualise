@@ -95,6 +95,8 @@ jest.mock('@babylonjs/core', () => {
       resize: jest.fn(),
       dispose: jest.fn(),
       getDeltaTime: jest.fn().mockReturnValue(16),
+      getRenderWidth: jest.fn().mockReturnValue(800),
+      getRenderHeight: jest.fn().mockReturnValue(600),
     })),
 
     Scene: jest.fn().mockImplementation(function (this: {
@@ -176,6 +178,13 @@ jest.mock('@babylonjs/core', () => {
         receiveShadows: false,
         isPickable: true,
       })),
+      CreatePlane: jest.fn(() => ({
+        billboardMode: 0,
+        isPickable: true,
+        position: { set: jest.fn(), x: 0, y: 0, z: 0 },
+        setEnabled: jest.fn(),
+        dispose: jest.fn(),
+      })),
     },
     StandardMaterial: jest.fn(function (this: unknown, name: string) {
       const self = this as {
@@ -221,4 +230,27 @@ jest.mock('@babylonjs/core/XR/webXRDefaultExperience', () => ({
   WebXRDefaultExperience: {
     CreateAsync: jest.fn(),
   },
+}));
+
+jest.mock('@babylonjs/gui', () => ({
+  AdvancedDynamicTexture: {
+    CreateFullscreenUI: jest.fn(),
+    CreateForMesh: jest.fn(() => ({
+      addControl: jest.fn(),
+      dispose: jest.fn(),
+    })),
+  },
+  TextBlock: jest.fn().mockImplementation(function (this: unknown) {
+    const self = this as {
+      text: string;
+      color: string;
+      fontSize: number;
+      textWrapping: boolean;
+    };
+    self.text = '';
+    self.color = '#ffffff';
+    self.fontSize = 64;
+    self.textWrapping = false;
+    return self;
+  }),
 }));

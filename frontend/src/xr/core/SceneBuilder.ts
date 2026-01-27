@@ -13,6 +13,12 @@ import {
   Material,
 } from '@babylonjs/core';
 import { GISFloor } from './floor/GISFloor';
+import skyboxPx from '../../assets/skybox/skybox_px.jpg';
+import skyboxPy from '../../assets/skybox/skybox_py.jpg';
+import skyboxPz from '../../assets/skybox/skybox_pz.jpg';
+import skyboxNx from '../../assets/skybox/skybox_nx.jpg';
+import skyboxNy from '../../assets/skybox/skybox_ny.jpg';
+import skyboxNz from '../../assets/skybox/skybox_nz.jpg';
 
 export default class SceneBuilder {
   public static floor: GISFloor;
@@ -133,12 +139,12 @@ export default class SceneBuilder {
 
   private static createSkybox(scene: Scene): void {
     const skyboxImages = {
-      px: new URL('../../assets/skybox/skybox_px.jpg', import.meta.url).href,
-      py: new URL('../../assets/skybox/skybox_py.jpg', import.meta.url).href,
-      pz: new URL('../../assets/skybox/skybox_pz.jpg', import.meta.url).href,
-      nx: new URL('../../assets/skybox/skybox_nx.jpg', import.meta.url).href,
-      ny: new URL('../../assets/skybox/skybox_ny.jpg', import.meta.url).href,
-      nz: new URL('../../assets/skybox/skybox_nz.jpg', import.meta.url).href,
+      px: skyboxPx,
+      py: skyboxPy,
+      pz: skyboxPz,
+      nx: skyboxNx,
+      ny: skyboxNy,
+      nz: skyboxNz,
     };
 
     const cubeTexture = CubeTexture.CreateFromImages(

@@ -95,7 +95,6 @@ export default class TerrainSystem {
     this.terrainMesh = null;
     this.heightmapResult = null;
     this.terrainOffsetRaw = null;
-
   }
 
   public disposeAll(): void {

@@ -608,11 +608,9 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   }
   overlay.material = mat;
 
-  try {
-    void mat.forceCompilationAsync(overlay);
-  } catch {
+  mat.forceCompilationAsync(overlay).catch(() => {
     // ignore
-  }
+  });
 
   try {
     scene.resetCachedMaterial();

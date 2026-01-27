@@ -4,15 +4,22 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import '../../setup-babylon-mocks';
 import { MeshBuilder, StandardMaterial, Scene, FresnelParameters } from '@babylonjs/core';
 import { GISFloor } from '../../../../../src/xr/core/floor/GISFloor';
 
+interface MockMesh {
+  dispose: jest.Mock;
+  position: { x: number; y: number; z: number };
+  material: StandardMaterial | null;
+  receiveShadows: boolean;
+  isPickable: boolean;
+}
+
 describe('GISFloor', () => {
   let mockScene: Scene;
   let gisFloor: GISFloor;
-  let mockMesh: any;
+  let mockMesh: MockMesh;
 
   beforeEach(() => {
     jest.clearAllMocks();

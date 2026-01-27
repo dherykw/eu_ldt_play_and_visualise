@@ -5,31 +5,52 @@
  *   Fernando Navarro Páez
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 jest.mock('@babylonjs/core', () => {
-  const Observable = jest.fn().mockImplementation(function (this: any) {
-    const observers: Array<{ callback: (data: any) => void }> = [];
+  interface ObservableInstance {
+    add: jest.Mock;
+    notifyObservers: jest.Mock;
+    hasObservers: jest.Mock;
+  }
+  const Observable = jest.fn().mockImplementation(function (this: ObservableInstance) {
+    const observers: Array<{ callback: (data: unknown) => void }> = [];
 
-    this.add = jest.fn((callback: any) => {
+    this.add = jest.fn((callback: (data: unknown) => void) => {
       observers.push({ callback });
     });
 
-    this.notifyObservers = jest.fn((data: any) => {
+    this.notifyObservers = jest.fn((data: unknown) => {
       observers.forEach((observer) => observer.callback(data));
     });
     this.hasObservers = jest.fn(() => observers.length > 0);
   });
 
-  const Vector3Ctor = jest.fn().mockImplementation(function (this: any, x = 0, y = 0, z = 0) {
+  interface Vector3Instance {
+    x: number;
+    y: number;
+    z: number;
+    clone: jest.Mock;
+    equals: jest.Mock;
+    normalize: jest.Mock;
+    scale: jest.Mock;
+    addInPlace: jest.Mock;
+    subtractInPlace: jest.Mock;
+    negate: jest.Mock;
+  }
+  const Vector3Ctor = jest.fn().mockImplementation(function (
+    this: Vector3Instance,
+    x = 0,
+    y = 0,
+    z = 0,
+  ) {
     this.x = x;
     this.y = y;
     this.z = z;
     this.clone = jest.fn(() => new Vector3Ctor(this.x, this.y, this.z));
     this.equals = jest.fn(
-      (other: any) => this.x === other.x && this.y === other.y && this.z === other.z,
+      (other: Vector3Instance) => this.x === other.x && this.y === other.y && this.z === other.z,
     );
 
-    this.normalize = jest.fn(function (this: any) {
+    this.normalize = jest.fn(function (this: Vector3Instance) {
       const length = Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
       if (length > 0) {
         this.x /= length;
@@ -39,27 +60,32 @@ jest.mock('@babylonjs/core', () => {
       return this;
     });
 
-    this.scale = jest.fn(function (this: any, scalar: number) {
+    this.scale = jest.fn(function (this: Vector3Instance, scalar: number) {
       return new Vector3Ctor(this.x * scalar, this.y * scalar, this.z * scalar);
     });
 
-    this.addInPlace = jest.fn(function (this: any, other: any) {
+    this.addInPlace = jest.fn(function (this: Vector3Instance, other: Vector3Instance) {
       this.x += other.x;
       this.y += other.y;
       this.z += other.z;
       return this;
     });
 
-    this.subtractInPlace = jest.fn(function (this: any, other: any) {
+    this.subtractInPlace = jest.fn(function (this: Vector3Instance, other: Vector3Instance) {
       this.x -= other.x;
       this.y -= other.y;
       this.z -= other.z;
       return this;
     });
-  }) as any;
+
+    this.negate = jest.fn(function (this: Vector3Instance) {
+      return new Vector3Ctor(-this.x, -this.y, -this.z);
+    });
+  }) as jest.Mock & { Forward: jest.Mock; Right: jest.Mock; Up: jest.Mock; Zero: jest.Mock };
   Vector3Ctor.Forward = jest.fn(() => new Vector3Ctor(0, 0, 1));
   Vector3Ctor.Right = jest.fn(() => new Vector3Ctor(1, 0, 0));
   Vector3Ctor.Up = jest.fn(() => new Vector3Ctor(0, 1, 0));
+  Vector3Ctor.Zero = jest.fn(() => new Vector3Ctor(0, 0, 0));
 
   return {
     Engine: jest.fn().mockImplementation(() => ({
@@ -71,13 +97,24 @@ jest.mock('@babylonjs/core', () => {
       getDeltaTime: jest.fn().mockReturnValue(16),
     })),
 
-    Scene: jest.fn().mockImplementation(function (this: any) {
-      this.onKeyboardObservable = new Observable();
-      this.getEngine = jest.fn(() => ({
+    Scene: jest.fn().mockImplementation(function (this: {
+      onKeyboardObservable: unknown;
+      getEngine: jest.Mock;
+      render: jest.Mock;
+      dispose: jest.Mock;
+    }) {
+      const self = this as {
+        onKeyboardObservable: unknown;
+        getEngine: jest.Mock;
+        render: jest.Mock;
+        dispose: jest.Mock;
+      };
+      self.onKeyboardObservable = new Observable();
+      self.getEngine = jest.fn(() => ({
         getRenderingCanvas: jest.fn(() => document.createElement('canvas')),
       }));
-      this.render = jest.fn();
-      this.dispose = jest.fn();
+      self.render = jest.fn();
+      self.dispose = jest.fn();
     }),
     Logger: {
       LogLevels: 0,
@@ -89,27 +126,41 @@ jest.mock('@babylonjs/core', () => {
     })),
 
     UniversalCamera: jest.fn().mockImplementation(function (
-      this: any,
+      this: unknown,
       name: string,
 
-      position: any,
+      position: Vector3Instance | undefined,
     ) {
-      this.name = name;
-      this.position = position ?? new Vector3Ctor(0, 0, 0);
-      this.position.clone = jest.fn(
-        () => new Vector3Ctor(this.position.x, this.position.y, this.position.z),
+      const self = this as {
+        name: string;
+        position: Vector3Instance;
+        angularSensibility: number;
+        minZ: number;
+        maxZ: number;
+        attachControl: jest.Mock;
+        detachControl: jest.Mock;
+        getDirection: jest.Mock;
+        keysUp: unknown[];
+        keysDown: unknown[];
+        keysLeft: unknown[];
+        keysRight: unknown[];
+      };
+      self.name = name;
+      self.position = position ?? new Vector3Ctor(0, 0, 0);
+      self.position.clone = jest.fn(
+        () => new Vector3Ctor(self.position.x, self.position.y, self.position.z),
       );
-      this.angularSensibility = 1000;
-      this.minZ = 0.1;
-      this.maxZ = 10000;
-      this.attachControl = jest.fn();
-      this.detachControl = jest.fn();
+      self.angularSensibility = 1000;
+      self.minZ = 0.1;
+      self.maxZ = 10000;
+      self.attachControl = jest.fn();
+      self.detachControl = jest.fn();
 
-      this.getDirection = jest.fn((direction: any) => direction);
-      this.keysUp = [];
-      this.keysDown = [];
-      this.keysLeft = [];
-      this.keysRight = [];
+      self.getDirection = jest.fn((direction: Vector3Instance) => direction);
+      self.keysUp = [];
+      self.keysDown = [];
+      self.keysLeft = [];
+      self.keysRight = [];
     }),
     Vector3: Vector3Ctor,
     KeyboardEventTypes: {
@@ -126,24 +177,42 @@ jest.mock('@babylonjs/core', () => {
         isPickable: true,
       })),
     },
-    StandardMaterial: jest.fn(function (this: any, name: string) {
-      this.name = name;
-      this.specularColor = { r: 0, g: 0, b: 0 };
-      this.diffuseColor = { r: 1, g: 1, b: 1 };
-      this.emissiveColor = { r: 0, g: 0, b: 0 };
-      this.emissiveFresnelParameters = null;
+    StandardMaterial: jest.fn(function (this: unknown, name: string) {
+      const self = this as {
+        name: string;
+        specularColor: { r: number; g: number; b: number };
+        diffuseColor: { r: number; g: number; b: number };
+        emissiveColor: { r: number; g: number; b: number };
+        emissiveFresnelParameters: null;
+      };
+      self.name = name;
+      self.specularColor = { r: 0, g: 0, b: 0 };
+      self.diffuseColor = { r: 1, g: 1, b: 1 };
+      self.emissiveColor = { r: 0, g: 0, b: 0 };
+      self.emissiveFresnelParameters = null;
     }),
-    Color3: jest.fn(function (this: any, r: number, g: number, b: number) {
-      this.r = r;
-      this.g = g;
-      this.b = b;
+    Color3: jest.fn(function (this: unknown, r: number, g: number, b: number) {
+      const self = this as { r: number; g: number; b: number };
+      self.r = r;
+      self.g = g;
+      self.b = b;
     }),
-    FresnelParameters: jest.fn(function (this: any, params: any) {
-      this.isEnabled = params?.isEnabled ?? false;
-      this.leftColor = params?.leftColor;
-      this.rightColor = params?.rightColor;
-      this.bias = params?.bias;
-      this.power = params?.power;
+    FresnelParameters: jest.fn(function (
+      this: unknown,
+      params: Record<string, unknown> | undefined,
+    ) {
+      const self = this as {
+        isEnabled: boolean;
+        leftColor: unknown;
+        rightColor: unknown;
+        bias: unknown;
+        power: unknown;
+      };
+      self.isEnabled = (params?.isEnabled as boolean) ?? false;
+      self.leftColor = params?.leftColor;
+      self.rightColor = params?.rightColor;
+      self.bias = params?.bias;
+      self.power = params?.power;
     }),
   };
 });

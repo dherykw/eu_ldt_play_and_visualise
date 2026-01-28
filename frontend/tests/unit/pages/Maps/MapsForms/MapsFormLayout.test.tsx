@@ -60,6 +60,7 @@ describe('MapsFormLayout', () => {
         maxLatitude: 0,
       },
       on3DStatusChange: jest.fn(),
+      onFirstPersonViewStatusChange: jest.fn(),
     },
     onVisualizationErrors: jest.fn(),
     properties: {},

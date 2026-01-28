@@ -236,3 +236,16 @@ api-tests:
 		--env-file tests/acceptance/.env \
 		$(PLAYWRIGHT_IMAGE) \
 		sh -c "npm install && npm run api:tests";
+
+# HTTPS Setup
+https-setup:
+	@command -v mkcert >/dev/null 2>&1 || { echo "[ERROR] mkcert is not installed. Please install it first (see Prerequisites)."; exit 1; }
+	@mkdir -p development/haproxy/certs || { echo "[ERROR] Failed to create certs directory."; exit 1; }
+	@if [ -z "$(IP)" ]; then \
+		mkcert -cert-file development/haproxy/certs/localhost.crt -key-file development/haproxy/certs/localhost.key localhost 127.0.0.1 2>/dev/null || { echo "[ERROR] Failed to generate certificates."; exit 1; }; \
+		echo "[SUCCESS] HTTPS certificates setup completed for localhost and 127.0.0.1."; \
+	else \
+		mkcert -cert-file development/haproxy/certs/localhost.crt -key-file development/haproxy/certs/localhost.key localhost 127.0.0.1 $(IP) 2>/dev/null || { echo "[ERROR] Failed to generate certificates."; exit 1; }; \
+		echo "[SUCCESS] HTTPS certificates setup completed for localhost, 127.0.0.1, and $(IP)."; \
+	fi
+	@cat development/haproxy/certs/localhost.crt development/haproxy/certs/localhost.key > development/haproxy/certs/localhost.pem || { echo "[ERROR] Failed to combine certificates."; exit 1; }

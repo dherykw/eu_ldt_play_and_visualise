@@ -27,6 +27,7 @@ describe('MapsFormToolbar', () => {
     enable3D: false,
     mapId: undefined,
     onTrackingChange: jest.fn(),
+    enableFirstPersonView: false,
   };
 
   beforeEach(() => {
@@ -51,6 +52,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(
@@ -76,6 +78,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(
@@ -101,6 +104,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(
@@ -126,6 +130,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -150,6 +155,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
 
@@ -184,6 +190,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -208,6 +215,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -229,6 +237,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -252,6 +261,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -273,6 +283,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -296,6 +307,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(
@@ -321,6 +333,7 @@ describe('MapsFormToolbar', () => {
         enable3D={false}
         mapId={defaultProps.mapId}
         onTrackingChange={defaultProps.onTrackingChange}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);

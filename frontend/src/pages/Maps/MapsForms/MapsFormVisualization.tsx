@@ -32,6 +32,7 @@ export interface MapsFormVisualizationProps {
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
   readonly combineBoundary: MapPosition;
   readonly on3DStatusChange: (enabled: boolean) => void;
+  readonly onFirstPersonViewStatusChange: (enabled: boolean) => void;
 }
 
 function MapsFormVisualization({
@@ -46,6 +47,7 @@ function MapsFormVisualization({
   onApplyCompareResult,
   combineBoundary,
   on3DStatusChange,
+  onFirstPersonViewStatusChange,
 }: MapsFormVisualizationProps) {
   const apiService = useApiService();
   const initialViewState: MapInitialViewState = {
@@ -83,6 +85,7 @@ function MapsFormVisualization({
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}
         on3DStatusChange={on3DStatusChange}
+        onFirstPersonViewStatusChange={onFirstPersonViewStatusChange}
         combineBoundary={combineBoundary}
       />
     </Box>

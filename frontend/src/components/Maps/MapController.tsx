@@ -43,6 +43,7 @@ interface MapControllerProps {
   readonly currentMapMode: string;
   readonly onApplyCompareResult?: (layers: LayerConfig[]) => void;
   readonly on3DStatusChange: (enabled: boolean) => void;
+  readonly onFirstPersonViewStatusChange: (enabled: boolean) => void;
   readonly combineBoundary: GeographicalBoundary;
 }
 
@@ -89,6 +90,7 @@ function MapController({
   currentMapMode,
   onApplyCompareResult,
   on3DStatusChange,
+  onFirstPersonViewStatusChange,
   combineBoundary,
 }: MapControllerProps): React.ReactElement {
   const { mapSources, isLoadingMapData, mapErrors } = useMapData(apiService, id ?? '');
@@ -125,6 +127,7 @@ function MapController({
       const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
       setIs3DEnabled(style3D || layer3D);
       on3DStatusChange(style3D || layer3D);
+      onFirstPersonViewStatusChange(layer3D);
     }
   }, [layers]);
 

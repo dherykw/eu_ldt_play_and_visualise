@@ -170,6 +170,7 @@ function MapsFormLayout({
                 onApplyCompareResult={visualizationProps.onApplyCompareResult}
                 combineBoundary={visualizationProps.combineBoundary}
                 on3DStatusChange={visualizationProps.on3DStatusChange}
+                onFirstPersonViewStatusChange={visualizationProps.onFirstPersonViewStatusChange}
               />
               {plots.length > 0 && (
                 <Box

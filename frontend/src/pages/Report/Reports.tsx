@@ -178,6 +178,7 @@ const Reports = function ReportsComponent(): ReactElement {
       }}
       t={t}
       ListComponent={DataList}
+      showMapFilter={false}
     />
   );
 };

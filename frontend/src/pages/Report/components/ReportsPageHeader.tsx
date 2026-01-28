@@ -189,8 +189,10 @@ function ReportsPageHeader({
         title={t('domains.reports.delete_title')}
         content={
           <>
-            <div>{t('domains.reports.delete_body')}</div>
-            <div>{t('domains.reports.delete_body_warning_instances')}</div>
+            {t('domains.reports.delete_body')}
+            <br />
+            <br />
+            {t('domains.reports.delete_body_warning_instances')}
           </>
         }
         onCancel={handleCloseDeleteConfirm}

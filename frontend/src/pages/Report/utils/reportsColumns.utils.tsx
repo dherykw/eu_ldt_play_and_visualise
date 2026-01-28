@@ -53,6 +53,7 @@ export const createNextRunColumn = (t: TFunction): GridColDef<ReportsModel> => (
 
 export const createActionsColumn = (
   getActions: (record: ReportsModel) => PVActionsMenuItem<ReportsModel>[],
+  flexWidth = false,
 ): GridColDef<ReportsModel> => ({
   field: 'actions',
   renderHeader: () => null,
@@ -61,7 +62,11 @@ export const createActionsColumn = (
   disableColumnMenu: true,
   renderCell: (params) => (
     <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-      <PVActionsMenu<ReportsModel> record={params.row} actions={getActions(params.row)} />
+      <PVActionsMenu<ReportsModel>
+        record={params.row}
+        actions={getActions(params.row)}
+        flexWidth={flexWidth}
+      />
     </Box>
   ),
 });

@@ -228,7 +228,7 @@
         "name": "Name",
         "description": "Description",
         "data": "Map Image",
-        "scope": "Scope Type",
+        "scope": "Scope",
         "style": "Style",
         "layers": "Layers",
         "plots": "Plot",

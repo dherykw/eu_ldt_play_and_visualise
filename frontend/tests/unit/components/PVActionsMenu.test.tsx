@@ -105,6 +105,48 @@ describe('PVActionsMenu', () => {
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
+
+  it('applies default width of 20ch when flexWidth is not provided', () => {
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Test Action',
+      icon: EditOutlinedIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
+
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menuPaper = document.querySelector('[role="menu"]')?.parentElement;
+    expect(menuPaper).toHaveStyle({ width: '20ch' });
+  });
+
+  it('applies width of 28ch when flexWidth is true', () => {
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Test Action',
+      icon: EditOutlinedIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} flexWidth={true} />);
+
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menuPaper = document.querySelector('[role="menu"]')?.parentElement;
+    expect(menuPaper).toHaveStyle({ width: '28ch' });
+  });
+
+  it('applies default width of 20ch when flexWidth is explicitly false', () => {
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Test Action',
+      icon: EditOutlinedIcon,
+      onClick: jest.fn(),
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} flexWidth={false} />);
+
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menuPaper = document.querySelector('[role="menu"]')?.parentElement;
+    expect(menuPaper).toHaveStyle({ width: '20ch' });
+  });
 });
 
 describe('createDefaultPVActions', () => {

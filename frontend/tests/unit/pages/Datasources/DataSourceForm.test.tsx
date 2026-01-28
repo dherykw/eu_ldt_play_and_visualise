@@ -456,4 +456,128 @@ describe('DataSourceForm Component', () => {
       expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
     });
   });
+
+  describe('Form Submission', () => {
+    it('should submit form successfully with SecurityType.OTHER', async () => {
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Test Form Title"
+        />,
+      );
+
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
+
+      const sourceTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`,
+      );
+      await user.click(sourceTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.sourceType.EXTERNAL'));
+
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
+        'https://test.url',
+      );
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
+      );
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
+
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await user.click(saveButton);
+
+      const saveDialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+      const confirmButton = within(saveDialog).getByRole('button', { name: 'common.save' });
+      fireEvent.click(confirmButton);
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+        expect(mockOnSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'Test Name',
+            sourceConfiguration: expect.objectContaining({
+              type: 'EXTERNAL',
+              url: 'https://test.url',
+            }),
+            securityConfiguration: expect.objectContaining({
+              type: 'OTHER',
+            }),
+          }),
+        );
+      });
+    });
+
+    it('should submit form successfully with SecurityType.EXTERNAL_OAUTH2 including OAuth fields', async () => {
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Test Form Title"
+        />,
+      );
+
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'OAuth Test');
+
+      const sourceTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`,
+      );
+      await user.click(sourceTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.sourceType.EU_LDT_DATA_PLATFORM'));
+
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
+        'https://oauth.test.url',
+      );
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
+      );
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
+
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer *`),
+        'https://auth.server',
+      );
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId *`),
+        'test-client-id',
+      );
+      await user.type(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`),
+        'test-client-secret',
+      );
+
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await user.click(saveButton);
+
+      const saveDialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+      const confirmButton = within(saveDialog).getByRole('button', { name: 'common.save' });
+      fireEvent.click(confirmButton);
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+        expect(mockOnSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: 'OAuth Test',
+            sourceConfiguration: expect.objectContaining({
+              type: 'EU_LDT_DATA_PLATFORM',
+              url: 'https://oauth.test.url',
+            }),
+            securityConfiguration: expect.objectContaining({
+              type: 'EXTERNAL_OAUTH2',
+              authServer: 'https://auth.server',
+              clientId: 'test-client-id',
+              clientSecret: 'test-client-secret',
+            }),
+          }),
+        );
+      });
+    });
+  });
 });

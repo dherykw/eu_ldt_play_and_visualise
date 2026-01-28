@@ -44,12 +44,12 @@ describe('KeyValueArrayField Component', () => {
   it('should render the component with the given label', () => {
     render(<TestComponent />);
     expect(screen.getByText('Test Key Value Array')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'common.add' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.addHeader' })).toBeInTheDocument();
   });
 
   it('should add a new key-value pair when "Add Pair" button is clicked', async () => {
     render(<TestComponent />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
     fireEvent.click(addButton);
 
     await waitFor(() => {
@@ -62,7 +62,7 @@ describe('KeyValueArrayField Component', () => {
 
   it('should add multiple key-value pairs', async () => {
     render(<TestComponent />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
 
     fireEvent.click(addButton);
     fireEvent.click(addButton);
@@ -77,7 +77,7 @@ describe('KeyValueArrayField Component', () => {
 
   it('should remove a key-value pair when delete button is clicked', async () => {
     render(<TestComponent />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
     fireEvent.click(addButton); // Add first pair
     fireEvent.click(addButton); // Add second pair
 
@@ -111,7 +111,7 @@ describe('KeyValueArrayField Component', () => {
 
   it('should update key and value fields', async () => {
     render(<TestComponent />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
     fireEvent.click(addButton);
 
     const keyInput = screen.getByLabelText('common.key *');
@@ -151,7 +151,7 @@ describe('KeyValueArrayField Component', () => {
     }
 
     render(<TestComponentWithSubmit />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
     fireEvent.click(addButton);
 
     const keyInput = screen.getByLabelText('common.key *');
@@ -240,7 +240,7 @@ describe('KeyValueArrayField Component', () => {
 
   it('should have correct data-testid attributes and handle re-indexing', async () => {
     render(<TestComponent />);
-    const addButton = screen.getByRole('button', { name: 'common.add' });
+    const addButton = screen.getByRole('button', { name: 'common.addHeader' });
 
     // Add two pairs
     fireEvent.click(addButton);
@@ -249,7 +249,7 @@ describe('KeyValueArrayField Component', () => {
     await waitFor(() => {
       // Check static data-testids
       expect(screen.getByTestId('testArray-field')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'common.add' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'common.addHeader' })).toBeInTheDocument();
 
       // Check data-testids for the first pair (index 0)
       expect(screen.getByTestId('testArray-key-0')).toBeInTheDocument();

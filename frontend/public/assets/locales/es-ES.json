@@ -41,16 +41,13 @@
         "securityConfiguration": "Configuración de seguridad"
       },
       "placeholders": {
-        "name": "Ingrese el nombre de la fuente de datos",
+        "name": "Nombre del origen de datos",
         "sourceConfiguration": {
-          "type": "Seleccione el tipo de fuente",
-          "url": "Ingrese la URL de la fuente"
+          "type": "Seleccionar origen",
+          "url": "URL del origen"
         },
         "securityConfiguration": {
-          "type": "Seleccione el tipo de seguridad",
-          "authServer": "Ingrese la URL del servidor de autenticación",
-          "clientId": "Ingrese el ID de cliente",
-          "clientSecret": "Ingrese el secreto de cliente"
+          "type": "Seleccionar tipo de seguridad"
         }
       },
       "fields": {
@@ -653,8 +650,10 @@
     "kanban_view": "Vista Kanban",
     "list_view": "Vista de lista",
     "key": "Clave",
+    "keyName": "Nombre de la clave",
     "value": "Valor",
     "add": "Añadir",
+    "addHeader": "Añadir encabezado",
     "delete": "Eliminar",
     "ok": "Ok",
     "discard": "Descartar",

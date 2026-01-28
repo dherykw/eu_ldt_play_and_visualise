@@ -1,9 +1,49 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 interface VoiceCommand {
   command: string;
   confidence: number;
   timestamp: number;
 }
+
+type SpeechRecognitionResultItem = {
+  transcript: string;
+  confidence: number;
+};
+
+type SpeechRecognitionResult = {
+  0: SpeechRecognitionResultItem;
+  isFinal: boolean;
+  length: number;
+};
+
+type SpeechRecognitionResultList = ArrayLike<SpeechRecognitionResult>;
+
+type SpeechRecognitionEvent = {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+};
+
+type SpeechRecognitionErrorEvent = {
+  error: string;
+};
+
+type SpeechRecognitionLike = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+type SpeechRecognitionWindow = {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
 
 export type VoiceCommandType =
   | 'teleport'
@@ -15,7 +55,7 @@ export type VoiceCommandType =
   | 'unknown';
 
 export default class VoiceRecognitionManager {
-  private recognition: any = null;
+  private recognition: SpeechRecognitionLike | null = null;
   private isListening: boolean = false;
   private transcript: string = '';
   private lastCommand: VoiceCommand | null = null;
@@ -32,8 +72,9 @@ export default class VoiceRecognitionManager {
   private initializeRecognition(): void {
     if (!this.isSupported()) return;
 
+    const recognitionWindow = window as unknown as SpeechRecognitionWindow;
     const SpeechRecognition =
-      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+      recognitionWindow.SpeechRecognition ?? recognitionWindow.webkitSpeechRecognition;
     if (!SpeechRecognition) return;
 
     this.recognition = new SpeechRecognition();
@@ -45,7 +86,7 @@ export default class VoiceRecognitionManager {
       this.isListening = true;
     };
 
-    this.recognition.onresult = (event: any) => {
+    this.recognition.onresult = (event: SpeechRecognitionEvent) => {
       let finalTranscript = '';
       let confidence = 0;
 
@@ -64,9 +105,8 @@ export default class VoiceRecognitionManager {
       }
     };
 
-    this.recognition.onerror = (event: any) => {
-      // eslint-disable-next-line no-console
-      console.error('Voice recognition error:', event.error);
+    this.recognition.onerror = () => {
+      this.isListening = false;
     };
 
     this.recognition.onend = () => {
@@ -74,7 +114,10 @@ export default class VoiceRecognitionManager {
 
       if (this.shouldBeListening) {
         try {
-          this.recognition.start();
+          const recognition = this.recognition;
+          if (recognition) {
+            recognition.start();
+          }
         } catch {
           // ignore
         }
@@ -109,8 +152,9 @@ export default class VoiceRecognitionManager {
   }
 
   public isSupported(): boolean {
+    const recognitionWindow = window as unknown as SpeechRecognitionWindow;
     const SpeechRecognition =
-      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+      recognitionWindow.SpeechRecognition ?? recognitionWindow.webkitSpeechRecognition;
     return !!SpeechRecognition;
   }
 

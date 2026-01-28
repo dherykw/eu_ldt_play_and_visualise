@@ -7,17 +7,15 @@
 import '../../setup-babylon-mocks';
 import { Scene, Vector3, Mesh, DynamicTexture, StandardMaterial } from '@babylonjs/core';
 
-jest.mock('../../../../../src/i18n', () => ({
-  i18n: {
-    t: jest.fn((key: string) => key),
-    on: jest.fn(),
-    off: jest.fn(),
-    language: 'en',
+jest.mock('i18next', () => ({
+  __esModule: true,
+  default: {
+    t: jest.fn((key: string, defaultValue?: string) => defaultValue ?? key),
   },
 }));
 
 import XRUIPanel from '../../../../../src/xr/core/ui/XRUIPanel';
-import { i18n } from '../../../../../src/i18n';
+import i18n from 'i18next';
 
 jest.mock('../../../../../src/xr/core/ui/ButtonFactory', () => ({
   ButtonFactory: {
@@ -41,8 +39,6 @@ jest.mock('../../../../../src/xr/core/ui/ButtonFactory', () => ({
 describe('XRUIPanel', () => {
   let panel: XRUIPanel;
   let mockScene: Scene;
-  let mockI18nOn: jest.SpyInstance;
-  let mockI18nOff: jest.SpyInstance;
   let mockI18nT: jest.SpyInstance;
 
   beforeEach(() => {
@@ -50,8 +46,6 @@ describe('XRUIPanel', () => {
 
     mockScene = {} as Scene;
 
-    mockI18nOn = jest.spyOn(i18n, 'on').mockImplementation(() => {});
-    mockI18nOff = jest.spyOn(i18n, 'off').mockImplementation(() => {});
     mockI18nT = jest.spyOn(i18n, 't').mockImplementation((...args: unknown[]) => {
       return (args[1] as string) || 'fallback';
     });
@@ -61,8 +55,6 @@ describe('XRUIPanel', () => {
 
   afterEach(() => {
     panel.dispose();
-    mockI18nOn.mockRestore();
-    mockI18nOff.mockRestore();
     mockI18nT.mockRestore();
   });
 
@@ -70,10 +62,6 @@ describe('XRUIPanel', () => {
     it('should create a panel instance', () => {
       expect(panel).toBeDefined();
       expect(panel).toBeInstanceOf(XRUIPanel);
-    });
-
-    it('should register language change listener', () => {
-      expect(mockI18nOn).toHaveBeenCalledWith('languageChanged', expect.any(Function));
     });
 
     it('should create panel with default state', () => {
@@ -424,12 +412,6 @@ describe('XRUIPanel', () => {
   });
 
   describe('dispose', () => {
-    it('should unregister language change listener', () => {
-      panel.dispose();
-
-      expect(mockI18nOff).toHaveBeenCalledWith('languageChanged', expect.any(Function));
-    });
-
     it('should dispose texture', () => {
       const mockTexture = {
         dispose: jest.fn(),
@@ -459,32 +441,6 @@ describe('XRUIPanel', () => {
         panel.dispose();
         panel.dispose();
       }).not.toThrow();
-    });
-  });
-
-  describe('language change handling', () => {
-    it('should re-render properties panel on language change', () => {
-      const renderSpy = jest.spyOn(
-        panel as unknown as { renderPropertiesPanel: () => void },
-        'renderPropertiesPanel',
-      );
-      panel['currentProperties'] = { key: 'value' };
-
-      panel['handleLanguageChange']();
-
-      expect(renderSpy).toHaveBeenCalled();
-    });
-
-    it('should render empty panel on language change when no properties', () => {
-      const renderSpy = jest.spyOn(
-        panel as unknown as { renderEmptyPanel: () => void },
-        'renderEmptyPanel',
-      );
-      panel['currentProperties'] = null;
-
-      panel['handleLanguageChange']();
-
-      expect(renderSpy).toHaveBeenCalled();
     });
   });
 

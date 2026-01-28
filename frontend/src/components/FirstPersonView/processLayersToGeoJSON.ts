@@ -17,7 +17,6 @@ const UNIT_MULTIPLIERS: Record<string, number> = {
 
 const DEFAULT_CIRCLE_RADIUS = 5;
 const DEFAULT_TEXT_SIZE = 32;
-/*eslint-disable*/
 
 const isCoordWithinBoundary = (
   coord: GeoJSON.Position,
@@ -42,10 +41,16 @@ const featureIntersectsBoundary = (
   const geom = feature.geometry;
   if (!geom) return false;
 
-  const walk = (coords: any): boolean => {
+  const isPosition = (value: unknown): value is GeoJSON.Position =>
+    Array.isArray(value) &&
+    value.length >= 2 &&
+    typeof value[0] === 'number' &&
+    typeof value[1] === 'number';
+
+  const walk = (coords: unknown): boolean => {
     if (!coords) return false;
-    if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
-      return isCoordWithinBoundary(coords as GeoJSON.Position, boundary);
+    if (isPosition(coords)) {
+      return isCoordWithinBoundary(coords, boundary);
     }
     if (Array.isArray(coords)) {
       for (const c of coords) {
@@ -55,13 +60,12 @@ const featureIntersectsBoundary = (
     return false;
   };
 
-  type GeometryWithCoordinates = Exclude<GeoJSON.Geometry, GeoJSON.GeometryCollection>;
-
   const walkGeometry = (geometry: GeoJSON.Geometry): boolean => {
     if (geometry.type === 'GeometryCollection') {
       return geometry.geometries?.some((g) => walkGeometry(g)) ?? false;
     }
-    return walk((geometry as GeometryWithCoordinates).coordinates);
+    if (!('coordinates' in geometry)) return false;
+    return walk(geometry.coordinates);
   };
 
   return walkGeometry(geom);
@@ -141,7 +145,7 @@ const processExtrusionFeature = (
     properties: {
       ...(feature.properties ?? {}),
       vr_height: convertedHeight,
-      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
+      vr_color: getFeatureColor(color, feature.properties ?? {}),
     },
   };
 };
@@ -166,7 +170,7 @@ const processCircleFeature = (
     properties: {
       ...(feature.properties ?? {}),
       vr_radius: resolvedRadius,
-      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
+      vr_color: getFeatureColor(color, feature.properties ?? {}),
     },
   };
 };
@@ -193,7 +197,7 @@ const processTextFeature = (
       ...(feature.properties ?? {}),
       vr_text: String(textValue),
       vr_text_size: DEFAULT_TEXT_SIZE,
-      vr_color: getFeatureColor(color as any, feature.properties ?? {}),
+      vr_color: getFeatureColor(color, feature.properties ?? {}),
     },
   };
 };
@@ -217,38 +221,6 @@ const processSource = (layer: LayerConfig, source: MapSource): GeoJSON.Feature[]
     const processed = sourceData.features
       .map((feature) => processTextFeature(feature, layer))
       .filter((feature): feature is GeoJSON.Feature => feature !== null);
-
-    if (processed.length > 0) {
-      let minLon = Number.POSITIVE_INFINITY;
-      let maxLon = Number.NEGATIVE_INFINITY;
-      let minLat = Number.POSITIVE_INFINITY;
-      let maxLat = Number.NEGATIVE_INFINITY;
-      let sample: GeoJSON.Position | null = null;
-
-      processed.forEach((feature) => {
-        const geom = feature.geometry;
-        if (!geom) return;
-        const coords: GeoJSON.Position[] =
-          geom.type === 'Point'
-            ? [geom.coordinates as GeoJSON.Position]
-            : geom.type === 'MultiPoint'
-              ? (geom.coordinates as GeoJSON.Position[])
-              : [];
-        coords.forEach((coord) => {
-          if (!Array.isArray(coord) || coord.length < 2) return;
-          const lon = Number(coord[0]);
-          const lat = Number(coord[1]);
-          if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
-          minLon = Math.min(minLon, lon);
-          maxLon = Math.max(maxLon, lon);
-          minLat = Math.min(minLat, lat);
-          maxLat = Math.max(maxLat, lat);
-          if (!sample) sample = coord;
-        });
-      });
-
-      // eslint-disable-next-line no-console
-    }
 
     return processed;
   }
@@ -284,8 +256,6 @@ export function processLayersToGeoJSON(
     type: 'FeatureCollection',
     features,
   };
-
-  // eslint-disable-next-line no-console
 
   return collection;
 }

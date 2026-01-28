@@ -9,7 +9,7 @@ import { Box, Typography } from '@mui/material';
 import type { LayerConfig, MapLibreErrorMessage, MapSource } from '../Maps/maps.interfaces';
 import type { GeographicalBoundary } from '../../models/municipalities.model';
 import { FirstPersonView, type FirstPersonViewHandle } from './FirstPersonView';
-import { processLayersToGeoJSON, filterGeoJSONByBoundary } from './processLayersToGeoJSON';
+import { processLayersToGeoJSON } from './processLayersToGeoJSON';
 import { XRButton } from './XRButton.tsx';
 
 export interface FirstPersonControllerProps {
@@ -19,29 +19,6 @@ export interface FirstPersonControllerProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly combineBoundary: GeographicalBoundary;
 }
-
-/*eslint-disable*/
-
-const fetchLocalGeoData = async (): Promise<GeoJSON.FeatureCollection | null> => {
-  try {
-    const response = await fetch('/XR/data/geojson/geoLayer.geojson');
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-
-    if (data.data && data.data.type === 'FeatureCollection') {
-      return data.data as GeoJSON.FeatureCollection;
-    }
-    if (data.type === 'FeatureCollection') {
-      return data as GeoJSON.FeatureCollection;
-    }
-
-    return null;
-  } catch (error) {
-    return null;
-  }
-};
 
 const computeGeoDataSignature = (data: GeoJSON.FeatureCollection | null): string => {
   if (!data) return 'null';
@@ -75,25 +52,10 @@ export function FirstPersonController({
 
   useEffect(() => {
     const loadGeoData = async (): Promise<void> => {
-      if (processedGeoData) {
-        const signature = computeGeoDataSignature(processedGeoData);
-        if (signature !== geoDataSignatureRef.current) {
-          geoDataSignatureRef.current = signature;
-          setGeoData(processedGeoData);
-        }
-        return;
-      }
-
-      const localData = await fetchLocalGeoData();
-      const filteredLocalData = localData
-        ? filterGeoJSONByBoundary(localData, combineBoundary)
-        : localData;
-      const signature = computeGeoDataSignature(
-        filteredLocalData as GeoJSON.FeatureCollection | null,
-      );
+      const signature = computeGeoDataSignature(processedGeoData);
       if (signature !== geoDataSignatureRef.current) {
         geoDataSignatureRef.current = signature;
-        setGeoData(filteredLocalData as GeoJSON.FeatureCollection | null);
+        setGeoData(processedGeoData);
       }
     };
 

@@ -92,9 +92,7 @@ describe('FirstPersonController', () => {
     });
     window.localStorage.clear();
 
-    global.fetch = jest.fn(() =>
-      Promise.reject(new Error('Fetch not mocked for this test')),
-    ) as jest.Mock;
+    global.fetch = jest.fn();
   });
 
   afterEach(() => {
@@ -203,37 +201,9 @@ describe('FirstPersonController', () => {
     expect(screen.queryByText(/No data to render in First Person View/i)).not.toBeInTheDocument();
   });
 
-  it('should handle GeoJSON data with nested data.data structure from fetchLocalGeoData', async () => {
-    // Mock fetch to return data with nested data.data structure
-    const mockNestedResponse = {
-      data: {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            geometry: {
-              type: 'Point',
-              coordinates: [5.5, 5.5],
-            },
-            properties: {
-              name: 'Local Point',
-              height: 15,
-            },
-          },
-        ],
-      },
-    };
-
-    global.fetch = jest.fn(() =>
-      Promise.resolve({
-        ok: true,
-        json: async () => mockNestedResponse,
-      } as Response),
-    );
-
+  it('should show no-data message when layers and sources are empty', async () => {
     const onError = jest.fn();
 
-    // Use empty layers/sources to force fetchLocalGeoData to be called
     render(
       <FirstPersonController
         layers={[]}
@@ -245,18 +215,12 @@ describe('FirstPersonController', () => {
 
     await waitFor(
       () => {
-        expect(global.fetch).toHaveBeenCalledWith('/XR/data/geojson/geoLayer.geojson');
+        expect(screen.getByTestId('first-person-no-data')).toBeInTheDocument();
       },
       { timeout: 1000 },
     );
 
-    await waitFor(
-      () => {
-        expect(screen.getByTestId('first-person-view')).toBeInTheDocument();
-      },
-      { timeout: 1000 },
-    );
-
+    expect(global.fetch).not.toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
   });
 

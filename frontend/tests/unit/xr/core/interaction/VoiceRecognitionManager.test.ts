@@ -461,34 +461,25 @@ describe('VoiceRecognitionManager', () => {
   });
 
   describe('error handling', () => {
-    it('should log errors to console', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-
+    it('should stop listening on error', () => {
       manager.start();
       recognitionInstance.onstart!();
 
       const mockError = { error: 'no-speech' };
       recognitionInstance.onerror!(mockError);
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Voice recognition error:', 'no-speech');
-
-      consoleErrorSpy.mockRestore();
+      expect(manager.getIsListening()).toBe(false);
     });
 
-    it('should handle various error types', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-
+    it('should handle various error types without throwing', () => {
       manager.start();
-
       const errorTypes = ['no-speech', 'audio-capture', 'network', 'not-allowed', 'aborted'];
 
-      errorTypes.forEach((errorType) => {
-        recognitionInstance.onerror!({ error: errorType });
-      });
-
-      expect(consoleErrorSpy).toHaveBeenCalledTimes(errorTypes.length);
-
-      consoleErrorSpy.mockRestore();
+      expect(() => {
+        errorTypes.forEach((errorType) => {
+          recognitionInstance.onerror!({ error: errorType });
+        });
+      }).not.toThrow();
     });
   });
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 interface BBox {
   minLon: number;
   maxLon: number;
@@ -138,28 +137,72 @@ export async function getTerrainHeightmap(
   let minLat = Infinity;
   let maxLat = -Infinity;
 
-  geojson.features?.forEach((feature) => {
-    const geometry = feature.geometry as any;
-    if (!geometry?.coordinates) return;
+  const isPosition = (value: unknown): value is GeoJSON.Position =>
+    Array.isArray(value) &&
+    value.length >= 2 &&
+    typeof value[0] === 'number' &&
+    typeof value[1] === 'number';
 
-    const coords = geometry.coordinates;
+  const collectPositions = (geometry: GeoJSON.Geometry): GeoJSON.Position[] => {
+    const positions: GeoJSON.Position[] = [];
 
-    const flatCoords: number[][] = [];
-    if (geometry.type === 'Point') {
-      flatCoords.push(coords);
-    } else if (geometry.type === 'LineString' || geometry.type === 'MultiPoint') {
-      flatCoords.push(...coords);
-    } else if (geometry.type === 'Polygon' || geometry.type === 'MultiLineString') {
-      coords.forEach((ring: number[][]) => {
-        flatCoords.push(...ring);
-      });
-    } else if (geometry.type === 'MultiPolygon') {
-      coords.forEach((polygon: number[][][]) => {
-        polygon.forEach((ring: number[][]) => {
-          flatCoords.push(...ring);
+    switch (geometry.type) {
+      case 'Point':
+        if (isPosition(geometry.coordinates)) {
+          positions.push(geometry.coordinates);
+        }
+        break;
+      case 'MultiPoint':
+      case 'LineString':
+        if (Array.isArray(geometry.coordinates)) {
+          geometry.coordinates.forEach((coord) => {
+            if (isPosition(coord)) positions.push(coord);
+          });
+        }
+        break;
+      case 'MultiLineString':
+      case 'Polygon':
+        if (Array.isArray(geometry.coordinates)) {
+          geometry.coordinates.forEach((line) => {
+            if (!Array.isArray(line)) return;
+            line.forEach((coord) => {
+              if (isPosition(coord)) positions.push(coord);
+            });
+          });
+        }
+        break;
+      case 'MultiPolygon':
+        if (Array.isArray(geometry.coordinates)) {
+          geometry.coordinates.forEach((polygon) => {
+            if (!Array.isArray(polygon)) return;
+            polygon.forEach((ring) => {
+              if (!Array.isArray(ring)) return;
+              ring.forEach((coord) => {
+                if (isPosition(coord)) positions.push(coord);
+              });
+            });
+          });
+        }
+        break;
+      case 'GeometryCollection':
+        geometry.geometries?.forEach((geom) => {
+          positions.push(...collectPositions(geom));
         });
-      });
+        break;
+      default:
+        break;
     }
+
+    return positions;
+  };
+
+  geojson.features?.forEach((feature) => {
+    if (feature.properties?.vr_ignore_bounds) return;
+    const geometry = feature.geometry;
+    if (!geometry) return;
+
+    const flatCoords = collectPositions(geometry);
+    if (flatCoords.length === 0) return;
 
     flatCoords.forEach(([lon, lat]) => {
       minLon = Math.min(minLon, lon);

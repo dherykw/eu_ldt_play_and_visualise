@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Scene,
   Vector3,
@@ -36,6 +35,11 @@ type XRSessionMode = 'immersive-vr' | 'immersive-ar';
 type XRMode = 'vr' | 'ar' | 'none';
 type FloorMode = 'basic' | 'bbox' | 'tiles';
 
+const hasRotationQuaternion = (
+  value: unknown,
+): value is { rotationQuaternion: Quaternion | null } =>
+  typeof value === 'object' && value !== null && 'rotationQuaternion' in value;
+
 export default class XRManager {
   private readonly scene: Scene;
   private readonly cameraManager: CameraManager;
@@ -43,7 +47,7 @@ export default class XRManager {
 
   private static readonly ENABLE_TERRAIN = true;
   private static readonly TERRAIN_HEIGHT_SCALE = 1;
-  private static readonly MAX_RENDER_DISTANCE = 10000000;
+  private static readonly MAX_RENDER_DISTANCE = 5000;
   private static readonly TEXT_ELEVATION_BOOST = 1000;
   private static readonly TEXT_SIZE_SCALE = 750;
   private static readonly MAX_TEXT_MATERIALS = 200;
@@ -354,7 +358,10 @@ export default class XRManager {
   }
 
   public updateCulling(): void {
-    this.cullingManager.update(this.cameraManager.current.camera);
+    const xrCamera = this.xrHelper?.baseExperience?.camera ?? null;
+    const camera = xrCamera ?? this.cameraManager.current.camera;
+    if (!camera) return;
+    this.cullingManager.update(camera);
   }
 
   public updateCamera(delta: number): void {
@@ -442,8 +449,8 @@ export default class XRManager {
   public rotateYaw(deltaRadians: number): void {
     if (this.xrMode !== 'vr') return;
 
-    const xrCam = this.xrHelper?.baseExperience?.camera as any;
-    if (xrCam?.rotationQuaternion) {
+    const xrCam = this.xrHelper?.baseExperience?.camera;
+    if (xrCam && hasRotationQuaternion(xrCam) && xrCam.rotationQuaternion) {
       const yaw = Quaternion.FromEulerAngles(0, deltaRadians, 0);
       xrCam.rotationQuaternion = yaw.multiply(xrCam.rotationQuaternion);
       return;
@@ -505,7 +512,7 @@ export default class XRManager {
     this.ensureXRLoadingOverlay();
 
     if (this.xrLoadingPlane) {
-      this.xrLoadingPlane.parent = xrCam as any;
+      this.xrLoadingPlane.parent = xrCam;
       this.xrLoadingPlane.position.set(0, 0, 1.2);
       this.xrLoadingPlane.setEnabled(true);
     }
@@ -520,7 +527,7 @@ export default class XRManager {
       this.stopVoiceRecognition();
     }
 
-    const cam = this.cameraManager.current.camera as any;
+    const cam = this.cameraManager.current.camera;
     if (cam) {
       this.scene.activeCamera = cam;
       this.cameraManager.current.attach();
@@ -687,7 +694,7 @@ export default class XRManager {
         floorMesh.setEnabled(true);
         floorMesh.isPickable = false;
         floorMesh.isVisible = true;
-        (floorMesh as any).visibility = this.xrMode === 'ar' ? 1 : 0;
+        floorMesh.visibility = this.xrMode === 'ar' ? 1 : 0;
       } catch {
         // ignore
       }

@@ -54,6 +54,21 @@ type OrientationWithLock = ScreenOrientation & {
   lock?: (orientation: OrientationLock) => Promise<void>;
 };
 
+const removeDefaultXRButtons = (): void => {
+  if (typeof document === 'undefined') return;
+
+  const xrButtons = document.querySelectorAll('[id*="VRButton"], [class*="VRButton"]');
+  xrButtons.forEach((button) => button.remove());
+
+  const xrButton = document.querySelector('.babylonVRicon, .webxr-button');
+  if (xrButton) {
+    xrButton.remove();
+  }
+
+  const xrOverlays = document.querySelectorAll('[id*="XR"], [class*="xr-ui"]');
+  xrOverlays.forEach((overlay) => overlay.remove());
+};
+
 const getFeatureProperties = (metadata: unknown): GeoJSON.GeoJsonProperties | null => {
   if (!metadata || typeof metadata !== 'object') return null;
   if (!('featureProperties' in metadata)) return null;
@@ -79,6 +94,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
     const hasLoadedOnceRef = useRef(false);
     const xrInitializedRef = useRef(false);
+    const antialiasRef = useRef(antialias);
 
     const [isLoading, setIsLoading] = useState(false);
     const [isARSessionActive, setIsARSessionActive] = useState(false);
@@ -180,29 +196,17 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     const arOverlayHasPrev = arOverlayPageSafe > 0;
     const arOverlayHasNext = arOverlayPageSafe < arOverlayPageCount - 1;
 
-    const removeDefaultXRButtons = (): void => {
-      if (typeof document === 'undefined') return;
-
-      const xrButtons = document.querySelectorAll('[id*="VRButton"], [class*="VRButton"]');
-      xrButtons.forEach((button) => button.remove());
-
-      const xrButton = document.querySelector('.babylonVRicon, .webxr-button');
-      if (xrButton) {
-        xrButton.remove();
-      }
-
-      const xrOverlays = document.querySelectorAll('[id*="XR"], [class*="xr-ui"]');
-      xrOverlays.forEach((overlay) => overlay.remove());
-    };
-
     const onErrorRef = useRef(onError);
     useEffect(() => {
       onErrorRef.current = onError;
     }, [onError]);
 
+    useEffect(() => {
+      antialiasRef.current = antialias;
+    }, [antialias]);
+
     const lastClickTimeRef = useRef<number>(0);
     const lastSelectedMeshRef = useRef<Mesh | null>(null);
-    const clickDebounceMs = 150;
 
     const onFeatureClickRef = useRef(onFeatureClick);
     useEffect(() => {
@@ -326,7 +330,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       try {
         Logger.LogLevels = Logger.NoneLogLevel;
 
-        const engine = new Engine(canvas, antialias, {
+        const antialiasValue = antialiasRef.current;
+        const engine = new Engine(canvas, antialiasValue, {
           preserveDrawingBuffer: true,
           stencil: true,
           alpha: true,
@@ -359,6 +364,8 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         const handleResize = (): void => {
           engine.resize();
         };
+
+        const clickDebounceMs = 150;
 
         const clickHandler = (event: MouseEvent): void => {
           const canvas = canvasRef.current;
@@ -430,8 +437,6 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         onErrorRef.current?.(error);
         return undefined;
       }
-
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const finishLoading = (): void => {
@@ -754,6 +759,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
           createPortal(
             <div
               ref={arOverlayPanelRef}
+              data-xr-gesture-skip="true"
               style={{
                 position: 'fixed',
                 top: '16px',

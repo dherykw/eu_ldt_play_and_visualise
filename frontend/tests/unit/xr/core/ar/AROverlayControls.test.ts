@@ -5,16 +5,12 @@
  *   Fernando Navarro Páez
  */
 
-jest.mock('../../../../../src/i18n', () => ({
-  i18n: {
-    t: jest.fn((_key: string, defaultValue: string) => defaultValue),
-    on: jest.fn(),
-    off: jest.fn(),
-  },
+jest.mock('i18next', () => ({
+  __esModule: true,
+  t: jest.fn((_key: string, defaultValue: string) => defaultValue),
 }));
 
 import AROverlayControls from '../../../../../src/xr/core/ar/AROverlayControls';
-import { i18n } from '../../../../../src/i18n';
 
 describe('AROverlayControls', () => {
   let container: HTMLElement;
@@ -351,23 +347,6 @@ describe('AROverlayControls', () => {
       const button = container.querySelector('button');
 
       expect(button?.title).toBe('Center');
-    });
-
-    it('should update reset button label when language changes', () => {
-      const button = container.querySelector('button');
-      const span = button?.querySelector('span');
-
-      const onCall = (i18n.on as jest.Mock).mock.calls.find(
-        (call) => call[0] === 'languageChanged',
-      );
-      expect(onCall).toBeDefined();
-      const languageChangeCallback = onCall![1];
-
-      const mockT = i18n.t as unknown as jest.Mock;
-      mockT.mockReturnValueOnce('Centro');
-      languageChangeCallback();
-
-      expect(span?.textContent).toBe('Centro');
     });
   });
 

@@ -3,7 +3,7 @@ import handleUrl from '../../../assets/xr/ui/handle.svg';
 import valueIndicatorUrl from '../../../assets/xr/ui/value-indicator.svg';
 import yellowSliderUrl from '../../../assets/xr/ui/yellow-slider.svg';
 import resetButtonUrl from '../../../assets/xr/ui/reset-button.svg';
-import { i18n } from '../../../i18n';
+import { t } from 'i18next';
 
 type PanVector = { x: number; y: number };
 
@@ -28,7 +28,6 @@ export default class AROverlayControls {
   private overlayEl: HTMLDivElement | null = null;
   private canvasEl: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
-  private resetButton: HTMLButtonElement | null = null;
   private sliderEl: HTMLDivElement | null = null;
   private trackTopContainer: HTMLDivElement | null = null;
   private fillContainer: HTMLDivElement | null = null;
@@ -52,10 +51,6 @@ export default class AROverlayControls {
   private readonly dotInset = 6;
   private readonly indicatorHeight = 44;
   private readonly splitGap = 12;
-
-  private readonly handleLanguageChange = () => {
-    this.updateResetButtonLabel();
-  };
 
   constructor(options: AROverlayControlsOptions) {
     this.container = options.container;
@@ -84,7 +79,6 @@ export default class AROverlayControls {
     this.overlayEl = overlay;
     this.canvasEl = canvas;
     this.ctx = canvas.getContext('2d');
-    this.resetButton = resetButton;
     this.sliderEl = sliderParts.slider;
     this.trackTopContainer = sliderParts.trackTopContainer;
     this.fillContainer = sliderParts.fillContainer;
@@ -99,7 +93,6 @@ export default class AROverlayControls {
     this.attachPadHandlers(canvas);
     this.attachResetHandlers(resetButton);
     this.attachSliderHandlers(sliderParts.slider);
-    i18n.on('languageChanged', this.handleLanguageChange);
 
     this.updateSliderVisuals(this.sliderValue);
     if (this.indicator) {
@@ -372,7 +365,6 @@ export default class AROverlayControls {
       }
     }
     this.indicatorTimer = null;
-    i18n.off('languageChanged', this.handleLanguageChange);
 
     if (this.orientationHintEl?.parentElement) {
       this.orientationHintEl.parentElement.removeChild(this.orientationHintEl);
@@ -403,7 +395,6 @@ export default class AROverlayControls {
     this.overlayEl = null;
     this.canvasEl = null;
     this.ctx = null;
-    this.resetButton = null;
     this.sliderEl = null;
     this.trackTopContainer = null;
     this.fillContainer = null;
@@ -419,18 +410,7 @@ export default class AROverlayControls {
   }
 
   private getResetLabel(): string {
-    return i18n.t('common.center', 'Center');
-  }
-
-  private updateResetButtonLabel(): void {
-    if (!this.resetButton) return;
-    const label = this.getResetLabel();
-    this.resetButton.setAttribute('aria-label', label);
-    this.resetButton.title = label;
-    const span = this.resetButton.querySelector('span');
-    if (span) {
-      span.textContent = label;
-    }
+    return t('common.center', 'Center');
   }
 
   public setSliderValue(value: number, emit: boolean = false): void {

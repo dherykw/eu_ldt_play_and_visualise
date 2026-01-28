@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   DynamicTexture,
   MeshBuilder,
@@ -321,7 +320,7 @@ async function waitForMapReadyToSnapshot(
       resolve();
     };
 
-    const onError = (_e: any) => {
+    const onError = (_e: unknown) => {
       cleanup();
       setTimeout(() => resolve(), 100);
     };
@@ -368,7 +367,7 @@ async function waitForMapReadyToSnapshot(
       }, renderFallbackDelayMs);
     };
 
-    const onError = (_e: any) => {
+    const onError = (_e: unknown) => {
       cleanup();
       setTimeout(() => resolve(), 250);
     };
@@ -403,11 +402,11 @@ async function renderMapTileToCanvas(opts: {
       padding: 0,
       duration: 0,
       linear: true,
-    } as any,
+    },
   );
   map.resize();
   try {
-    (map as any).triggerRepaint?.();
+    map.triggerRepaint?.();
   } catch {
     // ignore
   }
@@ -418,9 +417,10 @@ async function renderMapTileToCanvas(opts: {
   try {
     ctx.drawImage(src, 0, 0, outCanvas.width, outCanvas.height);
   } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
     throw new Error(
       `Failed to copy MapLibre WebGL canvas into 2D canvas (likely CORS/tainted canvas). Details: ${
-        (e as any)?.message ?? String(e)
+        message
       }`,
     );
   }
@@ -441,19 +441,19 @@ export async function buildMapTilesTextureCanvas(opts: {
 
   const map = new maplibregl.Map({
     container,
-    style: style as any,
+    style,
     interactive: false,
     attributionControl: false,
 
     canvasContextAttributes: {
       preserveDrawingBuffer: true,
       antialias: true,
-    } as any,
+    },
     pixelRatio: 1,
     fadeDuration: 0,
 
     renderWorldCopies: false,
-  } as any);
+  });
 
   try {
     await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
@@ -569,7 +569,7 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   texture.update(false);
   try {
     texture.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
-    (texture as any).anisotropicFilteringLevel = anisotropyLevel ?? 8;
+    texture.anisotropicFilteringLevel = anisotropyLevel ?? 8;
   } catch {
     // ignore
   }
@@ -607,7 +607,10 @@ export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Pro
   }
 
   try {
-    (mat as any).zOffset = typeof zOffset === 'number' ? zOffset : -2;
+    if ('zOffset' in mat) {
+      (mat as StandardMaterial & { zOffset: number }).zOffset =
+        typeof zOffset === 'number' ? zOffset : -2;
+    }
   } catch {
     // ignore
   }

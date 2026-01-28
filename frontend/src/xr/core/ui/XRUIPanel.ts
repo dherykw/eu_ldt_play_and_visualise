@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   Scene,
   StandardMaterial,
@@ -8,8 +7,12 @@ import {
   DynamicTexture,
   Quaternion,
 } from '@babylonjs/core';
+import i18n from 'i18next';
 import { ButtonFactory, type ButtonResult } from './ButtonFactory';
-import { i18n } from '../../../i18n';
+
+type RoundRectContext = CanvasRenderingContext2D & {
+  roundRect?: (x: number, y: number, w: number, h: number, r: number) => void;
+};
 
 export default class XRUIPanel {
   private readonly scene: Scene;
@@ -30,18 +33,9 @@ export default class XRUIPanel {
 
   private readonly smoothingFactor = 0.15;
 
-  private readonly handleLanguageChange = () => {
-    if (this.currentProperties) {
-      this.renderPropertiesPanel();
-    } else {
-      this.renderEmptyPanel();
-    }
-  };
-
   constructor(scene: Scene) {
     this.scene = scene;
     this.createPanel();
-    i18n.on('languageChanged', this.handleLanguageChange);
   }
 
   private getPanelLayout(): {
@@ -278,7 +272,7 @@ export default class XRUIPanel {
     if (!this.propertiesTexture || !this.currentProperties) return;
 
     const layout = this.getPanelLayout();
-    const ctx = this.propertiesTexture.getContext() as CanvasRenderingContext2D;
+    const ctx = this.propertiesTexture.getContext() as RoundRectContext;
     const textureWidth = layout.textureWidth;
     const textureHeight = layout.textureHeight;
 
@@ -298,8 +292,8 @@ export default class XRUIPanel {
       stroke?: string,
     ) => {
       ctx.beginPath();
-      if ((ctx as any).roundRect) {
-        (ctx as any).roundRect(x, y, w, h, r);
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, w, h, r);
       } else {
         const rr = Math.min(r, w / 2, h / 2);
         ctx.moveTo(x + rr, y);
@@ -590,7 +584,6 @@ export default class XRUIPanel {
   }
 
   public dispose(): void {
-    i18n.off('languageChanged', this.handleLanguageChange);
     if (this.propertiesTexture) {
       this.propertiesTexture.dispose();
       this.propertiesTexture = null;

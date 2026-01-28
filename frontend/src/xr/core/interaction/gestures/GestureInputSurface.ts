@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type GesturePointerPhase = 'down' | 'move' | 'up' | 'cancel' | 'lostcapture';
 
 export type GesturePointerEvent = {
@@ -28,6 +27,8 @@ export type GestureSurfaceOptions = {
 };
 
 type Listener = (e: GesturePointerEvent) => void;
+
+type GesturePointerEventWithFlag = PointerEvent & { __xrGestureHandled?: boolean };
 
 export default class GestureInputSurface {
   private readonly primaryEl: HTMLElement;
@@ -80,7 +81,7 @@ export default class GestureInputSurface {
       el.addEventListener('pointermove', this.boundMove, { passive: false });
       el.addEventListener('pointerup', this.boundUp, { passive: false });
       el.addEventListener('pointercancel', this.boundCancel, { passive: false });
-      el.addEventListener('lostpointercapture', this.boundLost as any, { passive: false });
+      el.addEventListener('lostpointercapture', this.boundLost, { passive: false });
     });
 
     if (this.options.includeWindow) {
@@ -99,21 +100,21 @@ export default class GestureInputSurface {
     this.isAttached = false;
 
     this.elements.forEach((el) => {
-      el.removeEventListener('pointerdown', this.boundDown as any);
-      el.removeEventListener('pointermove', this.boundMove as any);
-      el.removeEventListener('pointerup', this.boundUp as any);
-      el.removeEventListener('pointercancel', this.boundCancel as any);
-      el.removeEventListener('lostpointercapture', this.boundLost as any);
+      el.removeEventListener('pointerdown', this.boundDown);
+      el.removeEventListener('pointermove', this.boundMove);
+      el.removeEventListener('pointerup', this.boundUp);
+      el.removeEventListener('pointercancel', this.boundCancel);
+      el.removeEventListener('lostpointercapture', this.boundLost);
     });
 
     if (this.options.includeWindow) {
-      window.removeEventListener('pointerdown', this.boundDown as any);
-      window.removeEventListener('pointermove', this.boundMove as any);
-      window.removeEventListener('pointerup', this.boundUp as any);
-      window.removeEventListener('pointercancel', this.boundCancel as any);
+      window.removeEventListener('pointerdown', this.boundDown);
+      window.removeEventListener('pointermove', this.boundMove);
+      window.removeEventListener('pointerup', this.boundUp);
+      window.removeEventListener('pointercancel', this.boundCancel);
     } else if (this.options.windowSafetyNet) {
-      window.removeEventListener('pointerup', this.boundUp as any);
-      window.removeEventListener('pointercancel', this.boundCancel as any);
+      window.removeEventListener('pointerup', this.boundUp);
+      window.removeEventListener('pointercancel', this.boundCancel);
     }
   }
 
@@ -122,8 +123,14 @@ export default class GestureInputSurface {
   }
 
   private handlePointer(e: PointerEvent, phase: GesturePointerPhase): void {
-    if ((e as any).__xrGestureHandled) return;
-    (e as any).__xrGestureHandled = true;
+    const event = e as GesturePointerEventWithFlag;
+    if (event.__xrGestureHandled) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest?.('[data-xr-gesture-skip]')) {
+      event.__xrGestureHandled = true;
+      return;
+    }
+    event.__xrGestureHandled = true;
 
     if (phase === 'down') {
       try {
@@ -153,8 +160,8 @@ export default class GestureInputSurface {
       localX,
       localY,
       timeStamp: typeof e.timeStamp === 'number' ? e.timeStamp : Date.now(),
-      pointerType: (e as any).pointerType ?? 'unknown',
-      isPrimary: (e as any).isPrimary ?? true,
+      pointerType: e.pointerType ?? 'unknown',
+      isPrimary: e.isPrimary ?? true,
     });
 
     if (this.options.consumeEvents) {
@@ -168,11 +175,16 @@ export default class GestureInputSurface {
 
   private applySurfaceHardening(element: HTMLElement): void {
     element.style.touchAction = 'none';
-    (element.style as any).overscrollBehavior = 'none';
+    element.style.setProperty('overscroll-behavior', 'none');
+    (element.style as unknown as { overscrollBehavior: string }).overscrollBehavior = 'none';
 
     element.style.userSelect = 'none';
-    (element.style as any).webkitUserSelect = 'none';
-    (element.style as any).webkitTouchCallout = 'none';
-    (element.style as any).webkitTapHighlightColor = 'transparent';
+    element.style.setProperty('-webkit-user-select', 'none');
+    element.style.setProperty('-webkit-touch-callout', 'none');
+    element.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+    (element.style as unknown as { webkitUserSelect: string }).webkitUserSelect = 'none';
+    (element.style as unknown as { webkitTouchCallout: string }).webkitTouchCallout = 'none';
+    (element.style as unknown as { webkitTapHighlightColor: string }).webkitTapHighlightColor =
+      'transparent';
   }
 }

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Box, TextField } from '@mui/material';
 import React, { useEffect, useState } from 'react';
@@ -81,11 +82,9 @@ function CatColorsModal<TF extends FieldValues>({
   };
 
   const dialogContent = (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingBottom: '8px' }}>
       <TextField
-        fullWidth
         multiline
-        rows={8}
         value={jsonValue}
         onChange={(e) => {
           setJsonValue(e.target.value);
@@ -96,13 +95,26 @@ function CatColorsModal<TF extends FieldValues>({
         }}
         placeholder={t(`${translationPrefix}.placeholders.catColors`)}
         variant="outlined"
-        label={t(`${translationPrefix}.fields.catColors`)}
         error={!!jsonError}
         helperText={jsonError}
+        slotProps={{
+          inputLabel: {
+            shrink: true,
+          },
+        }}
         sx={{
+          height: '444px',
           fontFamily: 'monospace',
+          '& .MuiInputBase-root': {
+            height: '444px',
+            alignItems: 'flex-start',
+          },
           '& .MuiInputBase-input': {
             fontFamily: 'monospace',
+            height: '100% !important',
+            overflowY: 'auto !important',
+            overflowX: 'hidden !important',
+            wordWrap: 'break-word',
           },
         }}
       />
@@ -120,6 +132,16 @@ function CatColorsModal<TF extends FieldValues>({
           title={t(`${translationPrefix}.fields.catColors`)}
           content={dialogContent}
           onClose={handleClose}
+          sx={{
+            '& .MuiDialog-paper': {
+              width: '560px',
+              height: '588px',
+              borderRadius: '16px',
+            },
+            '& .MuiDialogActions-root': {
+              padding: '8px 24px 16px',
+            },
+          }}
           buttons={[
             {
               text: t('common.cancel'),
@@ -127,7 +149,7 @@ function CatColorsModal<TF extends FieldValues>({
               variants: { type: 'secondary', scope: 'crud' },
             },
             {
-              text: t('common.save'),
+              text: t('common.submit'),
               onClick: () => handleSave(field.onChange),
               variants: { type: 'primary', scope: 'crud' },
             },

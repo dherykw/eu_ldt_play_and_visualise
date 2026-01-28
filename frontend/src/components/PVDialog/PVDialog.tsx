@@ -15,6 +15,8 @@ import {
   DialogContentText,
   DialogTitle,
   IconButton,
+  SxProps,
+  Theme,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { ReactNode } from 'react';
@@ -54,6 +56,7 @@ interface Props {
   readonly variants: PVDialogProps['variants'];
   readonly onClose: () => void;
   readonly 'data-testid'?: string;
+  readonly sx?: SxProps<Theme>;
 }
 
 function PVDialog({
@@ -65,6 +68,7 @@ function PVDialog({
   variants,
   onClose,
   'data-testid': dataTestId,
+  sx,
 }: Props) {
   const allButtons = [...buttons];
 
@@ -77,7 +81,7 @@ function PVDialog({
   return (
     <Dialog
       open={open}
-      sx={dialogStyles}
+      sx={{ ...dialogStyles, ...sx }}
       aria-labelledby="responsive-dialog-title"
       data-testid={dataTestId}
       disableRestoreFocus

@@ -41,16 +41,13 @@
         "securityConfiguration": "Sicherheitskonfiguration"
       },
       "placeholders": {
-        "name": "Datenquellenname eingeben",
+        "name": "Datenquellenname",
         "sourceConfiguration": {
-          "type": "Wählen Sie den Quelltyp",
-          "url": "Geben Sie die Quell-URL ein"
+          "type": "Quelle auswählen",
+          "url": "Quell-URL"
         },
         "securityConfiguration": {
-          "type": "Wählen Sie den Sicherheitstyp",
-          "authServer": "Geben Sie die URL des Auth-Servers ein",
-          "clientId": "Geben Sie die Client-ID ein",
-          "clientSecret": "Geben Sie das Client-Geheimnis ein"
+          "type": "Sicherheitstyp auswählen"
         }
       },
       "fields": {
@@ -58,14 +55,14 @@
         "sourceConfiguration": {
           "type": "Quelltyp",
           "url": "Quell-URL",
-          "headers": "Header"
+          "headers": "Kopfzeilen"
         },
         "securityConfiguration": {
           "type": "Sicherheitstyp",
-          "authServer": "Auth-Server",
-          "clientId": "Client-ID",
+          "authServer": "Authentifizierungsserver",
+          "clientId": "Client-Kennung",
           "clientSecret": "Client-Geheimnis",
-          "headers": "Header"
+          "headers": "Kopfzeilen"
         }
       },
       "sourceType": {
@@ -649,8 +646,10 @@
     "kanban_view": "Kanban-Ansicht",
     "list_view": "Listenansicht",
     "key": "Schlüssel",
+    "keyName": "Schlüsselname",
     "value": "Wert",
     "add": "Hinzufügen",
+    "addHeader": "Kopfzeile hinzufügen",
     "delete": "Löschen",
     "ok": "Ok",
     "discard": "Verwerfen",

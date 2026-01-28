@@ -41,30 +41,27 @@
         "securityConfiguration": "Security Configuration"
       },
       "placeholders": {
-        "name": "Enter data source name",
+        "name": "Data Source name",
         "sourceConfiguration": {
-          "type": "Select source type",
-          "url": "Enter source URL"
+          "type": "Select source",
+          "url": "Source URL"
         },
         "securityConfiguration": {
-          "type": "Select security type",
-          "authServer": "Enter auth server URL",
-          "clientId": "Enter client ID",
-          "clientSecret": "Enter client secret"
+          "type": "Select security type"
         }
       },
       "fields": {
         "name": "Name",
         "sourceConfiguration": {
-          "type": "Source Type",
+          "type": "Source type",
           "url": "Source URL",
           "headers": "Headers"
         },
         "securityConfiguration": {
-          "type": "Security Type",
-          "authServer": "Auth Server",
+          "type": "Security type",
+          "authServer": "Auth server",
           "clientId": "Client ID",
-          "clientSecret": "Client Secret",
+          "clientSecret": "Client secret",
           "headers": "Headers"
         }
       },
@@ -649,8 +646,10 @@
     "kanban_view": "Kanban view",
     "list_view": "List view",
     "add": "Add",
+    "addHeader": "Add header",
     "delete": "Delete",
     "key": "Key",
+    "keyName": "Key name",
     "value": "Value",
     "ok": "Ok",
     "discard": "Discard",

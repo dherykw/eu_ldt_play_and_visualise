@@ -6,9 +6,9 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, IconButton, Stack, TextField, Typography } from '@mui/material';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import { Box, Button, IconButton, Stack, TextField, Typography } from '@mui/material';
 import {
   ArrayPath,
   Control,
@@ -19,7 +19,6 @@ import {
   useFieldArray,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVButton from '../PVButton/PVButton';
 
 interface KeyValueInputFieldProps<TFormValues extends FieldValues> {
   readonly control: Control<TFormValues>;
@@ -104,21 +103,46 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
     append({ key: '', value: '' } as FieldArray<TFormValues, TName>);
   };
 
+  const buttonStyles = {
+    borderRadius: '8px',
+    padding: '10px 16px 10px 12px',
+    gap: '8px',
+    background: 'none',
+    border: 'none',
+    color: '#004494',
+    textTransform: 'none',
+    fontSize: '14px',
+    fontWeight: 700,
+    '&:hover': {
+      background: 'rgba(0, 0, 0, 0.04)',
+    },
+  };
+
   return (
     <Box data-testid={`${name}-field`}>
-      <Typography variant="subtitle1" gutterBottom>
-        {label}
-      </Typography>
-      <Stack spacing={1} sx={{ mt: 1 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+        <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
+          {label}
+        </Typography>
+        <Button
+          onClick={handleAppend}
+          data-testid={`${name}-add-button`}
+          sx={buttonStyles}
+          startIcon={<AddOutlinedIcon fontSize="small" />}
+        >
+          {t('common.addHeader')}
+        </Button>
+      </Box>
+      <Stack spacing={1}>
         {fields.map((item, index) => (
           <Stack direction="row" spacing={1} key={`${item.id}-${index}`} alignItems="flex-start">
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}
               label={t('common.key') + ' *'}
-              placeholder={t('common.key')}
+              placeholder={t('common.keyName')}
               data-testid={`${name}-key-${index}`}
-              sx={{ flex: '1 1 30%' }}
+              sx={{ width: '570px' }}
             />
             <KeyValueInputField
               control={control}
@@ -126,30 +150,26 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               label={t('common.value') + ' *'}
               placeholder={t('common.value')}
               data-testid={`${name}-value-${index}`}
-              sx={{ flex: '1 1 70%' }}
+              sx={{ width: '570px' }}
             />
 
             <IconButton
               aria-label={t('common.delete')}
               onClick={() => remove(index)}
-              color="error"
               data-testid={`${name}-delete-${index}`}
-              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#21272A',
+                mt: '7px !important',
+              }}
             >
-              <DeleteIcon />
+              <DeleteOutlineOutlinedIcon />
             </IconButton>
           </Stack>
         ))}
       </Stack>
-
-      <PVButton
-        onClick={handleAppend}
-        data-testid={`${name}-add-button`}
-        variants={{ type: 'primary', scope: 'add' }}
-      >
-        <AddCircleOutlineIcon fontSize="small" />
-        {t('common.add')}
-      </PVButton>
     </Box>
   );
 }

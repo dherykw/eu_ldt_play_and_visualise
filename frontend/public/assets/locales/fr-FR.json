@@ -41,16 +41,13 @@
         "securityConfiguration": "Configuration de la sécurité"
       },
       "placeholders": {
-        "name": "Entrez le nom de la source de données",
+        "name": "Nom de la source de données",
         "sourceConfiguration": {
-          "type": "Sélectionnez le type de source",
-          "url": "Entrez l'URL de la source"
+          "type": "Sélectionner la source",
+          "url": "URL de la source"
         },
         "securityConfiguration": {
-          "type": "Sélectionnez le type de sécurité",
-          "authServer": "Entrez l'URL du serveur d'authentification",
-          "clientId": "Entrez l'ID client",
-          "clientSecret": "Entrez le secret client"
+          "type": "Sélectionner le type de sécurité"
         }
       },
       "fields": {
@@ -63,8 +60,8 @@
         "securityConfiguration": {
           "type": "Type de sécurité",
           "authServer": "Serveur d'authentification",
-          "clientId": "ID client",
-          "clientSecret": "Secret client",
+          "clientId": "Identifiant client",
+          "clientSecret": "Secret du client",
           "headers": "En-têtes"
         }
       },
@@ -649,8 +646,10 @@
     "kanban_view": "Vue Kanban",
     "list_view": "Vue de liste",
     "key": "Clé",
+    "keyName": "Nom de la clé",
     "value": "Valeur",
     "add": "Ajouter",
+    "addHeader": "Ajouter l'en-tête",
     "delete": "Supprimer",
     "ok": "Ok",
     "discard": "Annuler",

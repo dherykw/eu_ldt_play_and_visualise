@@ -38,8 +38,8 @@ export const generateLogEntry = (
   const requestId = uuidv4();
 
   const userId = extractUserIdFromToken(
-    req.headers.authorization,
-    req.headers.cookie
+    req.headers?.authorization,
+    req.headers?.cookie
   );
 
   const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';

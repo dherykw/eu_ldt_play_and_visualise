@@ -186,10 +186,14 @@ export async function getReportDataWithMapById(
     where: { map_id: mapId },
   });
 
+  const filteredMapDatalayers = mapDatalayers.filter((layer) =>
+    report.dataValues?.layers?.includes(layer.id)
+  );
+
   const result = {
     report: report.dataValues,
     map: map.dataValues,
-    mapDatalayers: mapDatalayers.map((layer) => layer.dataValues),
+    mapDatalayers: filteredMapDatalayers.map((layer) => layer.dataValues),
     mapPlots: mapPlots.map((plot) => plot.dataValues),
   };
 
@@ -236,24 +240,24 @@ async function validateLayersAndPlots(
   body: ReportBody
 ): Promise<void> {
   if (body.layers && body.layers.length > 0) {
-    const layerKeys = body.layers;
+    const layerIds = body.layers;
 
     const mapDataLayers = await MapDatalayer.findAll({
       where: {
         map_id: mapId,
-        key: { [Op.in]: layerKeys },
+        id: { [Op.in]: layerIds },
       },
     });
 
-    const validLayerKeys = new Set(mapDataLayers.map((layer) => layer.key));
+    const validLayerIds = new Set(mapDataLayers.map((layer) => layer.id));
 
-    const invalidLayerKeys = layerKeys.filter(
-      (layerKey) => !validLayerKeys.has(layerKey)
+    const invalidLayerIds = layerIds.filter(
+      (layerId) => !validLayerIds.has(layerId)
     );
 
-    if (invalidLayerKeys.length > 0) {
+    if (invalidLayerIds.length > 0) {
       throw new Error(
-        `Invalid layer IDs (not associated with this map): ${invalidLayerKeys.join(
+        `Invalid layer IDs (not associated with this map): ${invalidLayerIds.join(
           ', '
         )}`
       );
@@ -554,10 +558,9 @@ export async function updateReportService(
   reportId: string,
   body: ReportBody,
   userId: string,
+  transaction: any,
   disableNextRun?: boolean
 ): Promise<Report> {
-  const transaction = await Report.sequelize!.transaction();
-
   try {
     const map = await Map.findByPk(mapId);
     if (!map) throw new Error('Map not found');
@@ -598,11 +601,9 @@ export async function updateReportService(
       existingReport.dataValues,
       transaction
     );
-    await transaction.commit();
 
     return existingReport;
   } catch (error) {
-    await transaction.rollback();
     throw sanitizeDatabaseError(error);
   }
 }
@@ -711,11 +712,11 @@ export async function generateReportFileService(
     legend: true,
   };
 
-  const mapImage = await exportMapAsImage(
-    mapData,
-    exportMapData,
-    report.layers
-  );
+  const layerKeys = report.map.layers
+    .map((layer: any) => layer.configuration?.key)
+    .filter(Boolean);
+
+  const mapImage = await exportMapAsImage(mapData, exportMapData, layerKeys);
 
   const plotConfigurations = preparePlotConfigurations(report);
   const plotImages: ReportImageInput[] = await generatePlotImages(

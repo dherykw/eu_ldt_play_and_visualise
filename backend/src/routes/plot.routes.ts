@@ -5,6 +5,7 @@
  *   Luis Aviles
  */
 import {
+  checkPlotDependencies,
   createPlot,
   deletePlot,
   exportPlotAsDataFile,
@@ -15,6 +16,7 @@ import {
   updatePlot,
 } from '@controllers/plot.controller.js';
 import {
+  checkPlotDependenciesSchema,
   createPlotSchema,
   deletePlotSchema,
   exportPlotDataSchema,
@@ -104,5 +106,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: exportPlotImageSchema,
     },
     exportPlotAsImage
+  );
+
+  server.get<PlotRoute>(
+    '/dataLayers/:dataLayerId/plots/:plotId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkPlotDependenciesSchema,
+    },
+    checkPlotDependencies
   );
 }

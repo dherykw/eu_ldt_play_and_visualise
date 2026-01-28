@@ -99,6 +99,7 @@ describe('Municipality Model', () => {
 
       expect(belongsToManySpy).toHaveBeenCalledTimes(1);
       expect(belongsToManySpy).toHaveBeenCalledWith(mockModels.Map, {
+        as: 'Maps',
         through: 'municipality_map',
         foreignKey: 'municipality_id',
         otherKey: 'map_id',

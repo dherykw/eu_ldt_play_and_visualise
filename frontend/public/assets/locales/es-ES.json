@@ -602,7 +602,10 @@
         "dataLayer": "Capa de Datos",
         "report": "Informe",
         "plot": "Gráfico",
-        "dataSource": "Fuente de Datos"
+        "dataSource": "Fuente de Datos",
+        "municipalitie": "Municipio",
+        "municipality": "Municipio",
+        "layer": "Capa"
       },
       "actions" : {
         "remove": "Eliminar",

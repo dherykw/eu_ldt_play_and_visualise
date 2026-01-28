@@ -5,27 +5,26 @@
  *   Pablo Bruixola
  */
 import dayjs from 'dayjs';
-import { MapsModel, MapLayer, MapPlot } from '../../../models/maps.model';
+import { MapLayer, MapPlot, MapsModel } from '../../../models/maps.model';
 import { LayerItem, ReportsFormData } from '../../../models/reports.model';
 
 const extractMapItems = (
   items: (MapLayer | MapPlot)[] | null | undefined,
-  useDirectId: boolean = false,
   defaultName: string = 'Unnamed Item',
 ): LayerItem[] => {
   if (!items || !Array.isArray(items)) return [];
   return items.map((item) => ({
-    id: useDirectId ? item.id : (item.configuration?.key ?? item.id),
+    id: 'layerId' in item && item.layerId ? item.layerId : item.id,
     name: item.configuration?.name ?? ('name' in item ? item.name : undefined) ?? defaultName,
   }));
 };
 
 export function extractMapLayers(map: MapsModel): LayerItem[] {
-  return extractMapItems(map.layers, false, 'Unnamed Layer');
+  return extractMapItems(map.layers, 'Unnamed Layer');
 }
 
 export function extractMapPlots(map: MapsModel): LayerItem[] {
-  return extractMapItems(map.plots, true, 'Unnamed Plot');
+  return extractMapItems(map.plots, 'Unnamed Plot');
 }
 
 export function transformDataSources(

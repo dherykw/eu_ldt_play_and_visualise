@@ -601,7 +601,10 @@
         "dataLayer": "Data Layer",
         "report": "Report",
         "plot": "Plot",
-        "dataSource": "Data Source"
+        "dataSource": "Data Source",
+        "municipalitie": "Municipality",
+        "municipality": "Municipality",
+        "layer": "Layer"
       },
       "actions" : {
         "remove": "Remove",

@@ -339,12 +339,18 @@ export const updateReport = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  const transaction = await Report.sequelize!.transaction();
+
   try {
     const validation = await validateReportAccessWithAuth(req, res, 'updating');
-    if (!validation.success) return;
+    if (!validation.success) {
+      await transaction.rollback();
+      return;
+    }
 
     const bodyError = validateRequestBody(req.body);
     if (bodyError) {
+      await transaction.rollback();
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating report',
         details: bodyError,
@@ -357,6 +363,7 @@ export const updateReport = async (
       !Array.isArray(req.body.layers) ||
       req.body.layers.length === 0
     ) {
+      await transaction.rollback();
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating report',
         details: 'At least one layer is required',
@@ -371,12 +378,17 @@ export const updateReport = async (
       mapId,
       reportId,
       req.body,
-      userInfo.sub
+      userInfo.sub,
+      transaction
     );
+
+    await transaction.commit();
+
     const response = toReportResponse(updatedReport);
 
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(response));
   } catch (error) {
+    await transaction.rollback();
     handleServiceError(error, res, 'updating');
   }
 };

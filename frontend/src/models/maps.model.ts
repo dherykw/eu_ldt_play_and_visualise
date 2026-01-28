@@ -55,6 +55,7 @@ export interface PlotConfiguration extends LayerPlotsCommon {
 
 export interface MapLayer {
   id: string;
+  layerId?: string;
   configuration: LayerConfiguration;
   rhfId?: string;
 }

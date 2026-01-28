@@ -10,6 +10,7 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkPlotDependencies,
   createPlot,
   deletePlot,
   exportPlotAsDataFile,
@@ -23,6 +24,7 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
+  checkPlotDependenciesService,
   createPlotService,
   deletePlotService,
   findPlotByNameService,
@@ -156,7 +158,7 @@ describe('createPlot controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(createPlotService).mockResolvedValue(createdPlot);
+    vi.mocked(createPlotService).mockResolvedValue(createdPlot as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedPlot);
 
     await createPlot(req, res);
@@ -498,7 +500,7 @@ describe('findDataLayerByName controller', () => {
   it('should return 200 with the sanitized plot if found', async () => {
     const mockPlot = { id: 'plot-id-789', name: 'Test Plot' };
     const sanitizedPlot = { id: 'plot-id-789', name: 'Test Plot' };
-    vi.mocked(findPlotByNameService).mockResolvedValue(mockPlot);
+    vi.mocked(findPlotByNameService).mockResolvedValue(mockPlot as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedPlot);
 
     await findDataLayerByName(req, res);
@@ -606,7 +608,7 @@ describe('listPlotById controller', () => {
 
   it('should return 200 with the plot by ID', async () => {
     const mockPlot = { id: 'plot-id-456', name: 'Specific Plot' };
-    vi.mocked(listPlotByIdService).mockResolvedValue(mockPlot);
+    vi.mocked(listPlotByIdService).mockResolvedValue(mockPlot as any);
     vi.mocked(sanitizeResponse).mockImplementation((data) => data);
 
     await listPlotById(req, res);
@@ -763,7 +765,7 @@ describe('updatePlot controller', () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
-    vi.mocked(updatePlotService).mockResolvedValue(updatedPlot);
+    vi.mocked(updatePlotService).mockResolvedValue(updatedPlot as any);
     vi.mocked(sanitizeResponse).mockReturnValue(sanitizedPlot);
 
     await updatePlot(req, res);
@@ -1685,5 +1687,361 @@ describe('exportPlotAsImage', () => {
       1080
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+  });
+});
+
+describe('checkPlotDependencies controller', () => {
+  let req: MockRequest;
+  let res: FastifyReply;
+  let sendMock: ReturnType<typeof vi.fn>;
+  let statusMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    sendMock = vi.fn();
+    statusMock = vi.fn().mockReturnValue({ send: sendMock });
+    req = {
+      params: {
+        dataLayerId: 'mock-data-layer-id',
+        plotId: 'mock-plot-id',
+      },
+    } as unknown as MockRequest;
+    res = { status: statusMock } as unknown as FastifyReply;
+    vi.clearAllMocks();
+  });
+
+  it('should return 400 if dataLayerId is missing', async () => {
+    req.params = { plotId: 'mock-plot-id' } as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if plotId is missing', async () => {
+    req.params = { dataLayerId: 'mock-data-layer-id' } as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if both dataLayerId and plotId are missing', async () => {
+    req.params = {} as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if dataLayerId is empty string', async () => {
+    req.params = {
+      dataLayerId: '',
+      plotId: 'mock-plot-id',
+    } as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if plotId is empty string', async () => {
+    req.params = {
+      dataLayerId: 'mock-data-layer-id',
+      plotId: '',
+    } as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if both dataLayerId and plotId are empty strings', async () => {
+    req.params = {
+      dataLayerId: '',
+      plotId: '',
+    } as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return hasDependencies true when plot has maps', async () => {
+    const mockDependencies = {
+      Plot: {
+        Maps: [
+          {
+            id: 'map-1',
+            name: 'Map 1',
+          },
+        ],
+      },
+    };
+
+    vi.mocked(checkPlotDependenciesService).mockResolvedValue(
+      mockDependencies as any
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(checkPlotDependenciesService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      hasDependencies: true,
+      dependencies: mockDependencies,
+    });
+  });
+
+  it('should return hasDependencies false when plot has no maps', async () => {
+    const mockDependencies = {
+      Plot: {
+        Maps: [],
+      },
+    };
+
+    vi.mocked(checkPlotDependenciesService).mockResolvedValue(
+      mockDependencies as any
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(checkPlotDependenciesService).toHaveBeenCalledWith(
+      'mock-data-layer-id',
+      'mock-plot-id'
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      hasDependencies: false,
+      dependencies: null,
+    });
+  });
+
+  it('should return hasDependencies false when dependencies are null', async () => {
+    vi.mocked(checkPlotDependenciesService).mockResolvedValue(null);
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      hasDependencies: false,
+      dependencies: null,
+    });
+  });
+
+  it('should return hasDependencies false when Plot.Maps is undefined', async () => {
+    const mockDependencies = {
+      Plot: {},
+    };
+
+    vi.mocked(checkPlotDependenciesService).mockResolvedValue(
+      mockDependencies as any
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      hasDependencies: false,
+      dependencies: null,
+    });
+  });
+
+  it('should handle Plot not found error and return 404', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('Plot not found')
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Plot not found',
+    });
+  });
+
+  it('should handle DataLayer not found error and return 404', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('DataLayer not found')
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'DataLayer not found',
+    });
+  });
+
+  it('should handle validation error and return 400', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('Invalid plotId is required')
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Invalid plotId is required',
+    });
+  });
+
+  it('should handle unknown errors and return 500', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('Unknown database error')
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking plot dependencies',
+    });
+  });
+
+  it('should handle non-Error exceptions and return 500', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      'String error message'
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking plot dependencies',
+    });
+  });
+
+  it('should return hasDependencies true with multiple maps', async () => {
+    const mockDependencies = {
+      Plot: {
+        Maps: [
+          {
+            id: 'map-1',
+            name: 'Map 1',
+          },
+          {
+            id: 'map-2',
+            name: 'Map 2',
+          },
+          {
+            id: 'map-3',
+            name: 'Map 3',
+          },
+        ],
+      },
+    };
+
+    vi.mocked(checkPlotDependenciesService).mockResolvedValue(
+      mockDependencies as any
+    );
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      hasDependencies: true,
+      dependencies: mockDependencies,
+    });
+  });
+
+  it('should handle null dataLayerId and return 400', async () => {
+    req.params = {
+      dataLayerId: null,
+      plotId: 'mock-plot-id',
+    } as unknown as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should handle null plotId and return 400', async () => {
+    req.params = {
+      dataLayerId: 'mock-data-layer-id',
+      plotId: null,
+    } as unknown as PlotParams;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should handle undefined params and return error', async () => {
+    req.params = undefined as any;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking plot dependencies',
+    });
+  });
+
+  it('should handle missing params object gracefully', async () => {
+    req = {} as unknown as MockRequest;
+
+    await checkPlotDependencies(req, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking plot dependencies',
+    });
   });
 });

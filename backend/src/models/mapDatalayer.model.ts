@@ -8,25 +8,30 @@
  *   Víctor Joaquín Ruipérez Oya
  */
 import SequelizePkg, { Optional } from 'sequelize';
-import { BaseModel } from './base.model.js';
 import { DataLayerConfiguration } from '../types/dataLayer.types.js';
+import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
 export interface MapDatalayerAttributes {
+  id: string;
   map_id: string;
   datalayer_id: string;
   key: string;
   configuration: DataLayerConfiguration;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface MapDatalayerCreationAttributes
-  extends Optional<MapDatalayerAttributes, 'map_id'> {}
+  extends Optional<MapDatalayerAttributes, 'id' | 'map_id'> {}
 
 export class MapDatalayer extends BaseModel<
   MapDatalayerAttributes,
   MapDatalayerCreationAttributes
 > {
+  declare id: string;
+
   declare datalayer_id: string;
 
   declare key: string;
@@ -34,6 +39,12 @@ export class MapDatalayer extends BaseModel<
   static initialize(sequelize: SequelizePkg.Sequelize) {
     MapDatalayer.init(
       {
+        id: {
+          type: DataTypes.UUID,
+          allowNull: false,
+          unique: true,
+          defaultValue: DataTypes.UUIDV4,
+        },
         map_id: {
           type: DataTypes.UUID,
           primaryKey: true,
@@ -53,11 +64,22 @@ export class MapDatalayer extends BaseModel<
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'map_datalayer',
-        timestamps: false,
+        timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

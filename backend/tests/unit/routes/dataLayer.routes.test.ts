@@ -8,10 +8,10 @@
 import Fastify from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/dataLayer.controller';
-import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
+import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 
 const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
 
@@ -20,6 +20,8 @@ describe('dataLayerRoutes', () => {
 
   beforeEach(async () => {
     server = Fastify();
+
+    vi.clearAllMocks();
 
     vi.spyOn(controller, 'createDataLayer').mockImplementation(
       async (req, reply) => {
@@ -94,6 +96,27 @@ describe('dataLayerRoutes', () => {
           ]);
         } else {
           reply.send([]);
+        }
+      }
+    );
+
+    vi.spyOn(controller, 'checkDataLayerDependencies').mockImplementation(
+      async (req, reply) => {
+        if (req.params.dataLayerId === 'layer-with-deps') {
+          reply.send({
+            hasDependencies: true,
+            dependencies: {
+              DataLayer: {
+                Maps: [{ id: 'map-1', name: 'Map 1' }],
+                Plots: [{ id: 'plot-1', name: 'Plot 1' }],
+              },
+            },
+          });
+        } else {
+          reply.send({
+            hasDependencies: false,
+            dependencies: null,
+          });
         }
       }
     );
@@ -410,6 +433,97 @@ describe('dataLayerRoutes', () => {
       expect(response.json()).toEqual({
         error: 'Forbidden: insufficient permissions',
       });
+    });
+  });
+
+  describe('GET /dataLayers/:dataLayerId/check-dependencies', () => {
+    test('calls checkDataLayerDependencies controller with correct path', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        hasDependencies: false,
+        dependencies: null,
+      });
+      expect(controller.checkDataLayerDependencies).toHaveBeenCalled();
+    });
+
+    test('returns dependencies when data layer has maps and plots', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/layer-with-deps/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        hasDependencies: true,
+        dependencies: {
+          DataLayer: {
+            Maps: [{ id: 'map-1', name: 'Map 1' }],
+            Plots: [{ id: 'plot-1', name: 'Plot 1' }],
+          },
+        },
+      });
+    });
+
+    test('denies access if user does not have Technician or Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['Viewer'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+    });
+
+    test('allows access for Technician role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['Technician'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+    });
+
+    test('allows access for Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: ['Admin'],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
     });
   });
 });

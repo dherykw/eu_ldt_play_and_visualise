@@ -23,6 +23,10 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  analyzeDataLayerDependencies,
+  cascadeDeleteDataLayer,
+} from './deleteDependencies/deleteDataLayer.service.js';
 import { listPlotsService } from './plot.service.js';
 
 export async function getDataLayerByNameService(name: string) {
@@ -243,6 +247,21 @@ export async function deleteDataLayerService(
       throw new Error('DataLayer not found');
     }
 
+    const dataLayerWithDependencies =
+      await analyzeDataLayerDependencies(dataLayerId);
+
+    if (
+      dataLayerWithDependencies &&
+      ((dataLayerWithDependencies?.DataLayer?.Maps?.length ?? 0) > 0 ||
+        (dataLayerWithDependencies?.DataLayer?.Plots?.length ?? 0) > 0)
+    ) {
+      await cascadeDeleteDataLayer(
+        dataLayerWithDependencies.DataLayer,
+        userId,
+        t
+      );
+    }
+
     await dataLayer.destroy({ transaction: t });
 
     const assetsData = await deleteAssetHandler(dataLayerId, userId);
@@ -259,4 +278,20 @@ export async function deleteDataLayerService(
       `Failed to delete data layer: ${error instanceof Error ? error.message : String(error)}`
     );
   }
+}
+
+export async function checkDataLayerDependenciesService(dataLayerId: string) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+
+  if (!dataLayer) {
+    throw new Error('Data layer not found');
+  }
+
+  const dependencies = await analyzeDataLayerDependencies(dataLayerId);
+
+  return dependencies;
 }

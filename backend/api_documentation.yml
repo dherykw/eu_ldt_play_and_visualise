@@ -814,6 +814,81 @@ paths:
                 type: string
             required:
               - error
+  /api/municipalities/{id}/check-dependencies:
+    get:
+      summary: Check municipality dependencies
+      description: Checks if a municipality has dependencies (maps associated with it)
+      tags:
+        - Municipalities
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: id
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the municipality has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: >-
+                  Municipality dependencies information including maps and
+                  related entities
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
@@ -2774,6 +2849,74 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/check-dependencies:
+    get:
+      summary: Check data layer dependencies
+      description: >-
+        Checks if a data layer has dependencies (maps and plots associated with
+        it)
+      tags:
+        - DataLayers
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: dataLayerId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the data layer has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: Data layer dependencies information including maps and plots
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
@@ -3519,6 +3662,80 @@ paths:
                 type: string
             required:
               - error
+  /api/dataLayers/{dataLayerId}/plots/{plotId}/check-dependencies:
+    get:
+      summary: Check plot dependencies
+      description: Checks if a plot has dependencies (maps associated with it)
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          format: uuid
+          description: ID of the data layer
+          required: true
+          in: path
+          name: dataLayerId
+        - type: string
+          format: uuid
+          description: ID of the plot
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the plot has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: Plot dependencies information including associated maps
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -3660,6 +3877,10 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the data layer
+                    layerId:
+                      type: string
+                      format: uuid
+                      description: ID of the map data layer
                     configuration:
                       type: object
                       additionalProperties:
@@ -3755,6 +3976,10 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the data layer
+                    layerId:
+                      type: string
+                      format: uuid
+                      description: ID of the map data layer
                     configuration:
                       type: object
                       additionalProperties:
@@ -3878,6 +4103,10 @@ paths:
                         type: string
                         format: uuid
                         description: ID of the data layer
+                      layerId:
+                        type: string
+                        format: uuid
+                        description: ID of the map data layer
                       configuration:
                         type: object
                         additionalProperties:
@@ -4002,6 +4231,10 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the data layer
+                    layerId:
+                      type: string
+                      format: uuid
+                      description: ID of the map data layer
                     configuration:
                       type: object
                       additionalProperties:
@@ -4083,6 +4316,10 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the data layer
+                    layerId:
+                      type: string
+                      format: uuid
+                      description: ID of the map data layer
                     configuration:
                       type: object
                       additionalProperties:
@@ -4178,6 +4415,10 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the data layer
+                    layerId:
+                      type: string
+                      format: uuid
+                      description: ID of the map data layer
                     configuration:
                       type: object
                       additionalProperties:
@@ -4355,6 +4596,10 @@ paths:
                         type: string
                         format: uuid
                         description: ID of the data layer
+                      layerId:
+                        type: string
+                        format: uuid
+                        description: ID of the map data layer
                       configuration:
                         type: object
                         additionalProperties:
@@ -4456,6 +4701,10 @@ paths:
                         type: string
                         format: uuid
                         description: ID of the data layer
+                      layerId:
+                        type: string
+                        format: uuid
+                        description: ID of the map data layer
                       configuration:
                         type: object
                         additionalProperties:
@@ -4700,6 +4949,199 @@ paths:
                 type: string
             required:
               - error
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/{mapId}/check-dependencies:
+    get:
+      summary: Check map dependencies
+      description: >-
+        Checks if a map has dependencies (reports, plots, and data layers
+        associated with it)
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              hasDependencies:
+                type: boolean
+                description: Whether the map has dependencies
+              dependencies:
+                type: object
+                nullable: true
+                additionalProperties: true
+                description: >-
+                  Map dependencies information including reports, plots, and
+                  data layers
+            required:
+              - hasDependencies
+              - dependencies
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
+    get:
+      summary: Check map layer dependencies
+      description: >-
+        Checks if a map layer has dependencies and returns the map with filtered
+        MapDatalayers
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          required: true
+          in: path
+          name: layerKey
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '404':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+  /api/maps/{mapId}/check-plot-dependencies/{plotId}:
+    get:
+      summary: Check map plot dependencies
+      description: Checks if a map plot has dependencies and returns reports that use it
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: mapId
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            additionalProperties: true
         '404':
           description: Default Response
           schema:

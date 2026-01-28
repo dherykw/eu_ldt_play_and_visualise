@@ -601,7 +601,10 @@
         "dataLayer": "Couche de Données",
         "report": "Rapport",
         "plot": "Graphique",
-        "dataSource": "Source de Données"
+        "dataSource": "Source de Données",
+        "municipalitie": "Municipalité",
+        "municipality": "Municipalité",
+        "layer": "Couche"
       },
       "actions" : {
         "remove": "Supprimer",

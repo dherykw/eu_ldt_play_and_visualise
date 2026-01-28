@@ -14,6 +14,7 @@ import {
   updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import {
+  checkMunicipalityDependenciesService,
   deleteMunicipality,
   findMunicipalityById,
   findMunicipalityByNameService,
@@ -26,15 +27,16 @@ import {
   AssetsType,
   RelationType,
 } from '../../../src/types/asset.type';
+import { FilterParams } from '../../../src/types/filter.type';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
-import { FilterParams } from '../../../src/types/filter.type';
 
 vi.mock('../../../src/utils/assetHelper');
 vi.mock('../../../src/services/asset.service');
+vi.mock('../../../src/services/deleteDependencies/deleteMunicipality.service');
 
 vi.mock('../../../src/models/municipality.model', () => ({
   Municipality: {
@@ -788,6 +790,56 @@ describe('municipalityService', () => {
         'Name is required'
       );
       expect(Municipality.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('checkMunicipalityDependenciesService', () => {
+    test('should return dependencies when municipality has maps', async () => {
+      const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+      const mockMunicipality = { id: municipalityId, name: 'Test' };
+      const mockDependencies = {
+        Municipality: {
+          id: municipalityId,
+          name: 'Test',
+          Maps: [{ id: 'map1', name: 'Map 1' }],
+        },
+      };
+
+      vi.mocked(Municipality.findByPk).mockResolvedValue(
+        mockMunicipality as any
+      );
+
+      const { analyzeMunicipalitiesDependencies } = await import(
+        '../../../src/services/deleteDependencies/deleteMunicipality.service'
+      );
+      vi.mocked(analyzeMunicipalitiesDependencies).mockResolvedValue(
+        mockDependencies as any
+      );
+
+      const result = await checkMunicipalityDependenciesService(municipalityId);
+
+      expect(Municipality.findByPk).toHaveBeenCalledWith(municipalityId);
+      expect(analyzeMunicipalitiesDependencies).toHaveBeenCalledWith(
+        municipalityId
+      );
+      expect(result).toEqual(mockDependencies);
+    });
+
+    test('should throw error when municipality id is not provided', async () => {
+      await expect(checkMunicipalityDependenciesService('')).rejects.toThrow(
+        'municipalityId is required'
+      );
+      expect(Municipality.findByPk).not.toHaveBeenCalled();
+    });
+
+    test('should throw error when municipality is not found', async () => {
+      const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+
+      vi.mocked(Municipality.findByPk).mockResolvedValue(null);
+
+      await expect(
+        checkMunicipalityDependenciesService(municipalityId)
+      ).rejects.toThrow('Municipality not found');
     });
   });
 });

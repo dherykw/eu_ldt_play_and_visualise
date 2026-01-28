@@ -54,6 +54,11 @@ export const dataLayerSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+    layerId: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the map data layer',
+    },
     configuration: configurationSchema,
   },
 };
@@ -440,6 +445,82 @@ export const getInstanceFileSchema: FastifySchema = {
     },
     404: errorResponseSchema,
     403: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const checkMapDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the map has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description:
+        'Map dependencies information including reports, plots, and data layers',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};
+
+export const checkMapDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map dependencies',
+  description:
+    'Checks if a map has dependencies (reports, plots, and data layers associated with it)',
+  response: {
+    200: checkMapDependenciesResponseSchema,
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const checkMapLayerDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map layer dependencies',
+  description:
+    'Checks if a map layer has dependencies and returns the map with filtered MapDatalayers',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: { type: 'string', format: 'uuid' },
+      layerKey: { type: 'string' },
+    },
+    required: ['mapId', 'layerKey'],
+  },
+  response: {
+    200: { type: 'object', additionalProperties: true },
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};
+
+export const checkMapPlotDependenciesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Check map plot dependencies',
+  description:
+    'Checks if a map plot has dependencies and returns reports that use it',
+  params: {
+    type: 'object',
+    properties: {
+      mapId: { type: 'string', format: 'uuid' },
+      plotId: { type: 'string', format: 'uuid' },
+    },
+    required: ['mapId', 'plotId'],
+  },
+  response: {
+    200: { type: 'object', additionalProperties: true },
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
     500: errorResponseSchema,
   },
 };

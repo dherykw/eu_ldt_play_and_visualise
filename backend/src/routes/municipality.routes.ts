@@ -8,6 +8,7 @@
  *   Fernando Navarro Páez
  */
 import {
+  checkMunicipalityDependencies,
   deleteMunicipalityById,
   getAllMunicipalities,
   getMunicipalityById,
@@ -17,6 +18,7 @@ import {
 } from '@controllers/municipality.controller.js';
 import { FastifyInstance } from 'fastify';
 import {
+  checkMunicipalityDependenciesSchema,
   deleteMunicipalitySchema,
   getAllMunicipalitiesSchema,
   getMunicipalityByNameSchema,
@@ -81,5 +83,14 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
       schema: getMunicipalityByNameSchema,
     },
     getMunicipalityByName
+  );
+
+  server.get<MunicipalityRoute>(
+    '/municipalities/:id/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMunicipalityDependenciesSchema,
+    },
+    checkMunicipalityDependencies
   );
 }

@@ -22,6 +22,7 @@ export interface Configuration {
 
 export interface MapLayersPlots {
   id: string;
+  layerId?: string;
   configuration: Configuration;
 }
 
@@ -37,6 +38,7 @@ export interface MapBody {
 
 export interface MapParams {
   mapId: string;
+  layerKey?: string;
 }
 
 export interface MapRoute extends RouteGenericInterface {

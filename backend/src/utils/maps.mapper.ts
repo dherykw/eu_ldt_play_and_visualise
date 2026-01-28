@@ -40,10 +40,12 @@ export function toMapResponse(
         .filter((r) => r?.DataLayers?.id)
         .map((r) => ({
           id: r.DataLayers.id,
+          layerId: r?.DataLayers?.map_datalayer?.id,
           configuration: r.DataLayers.map_datalayer?.configuration ?? {},
         }))
     : ((map?.dataValues?.DataLayers ?? []) as any[]).map((dl) => ({
         id: dl?.dataValues?.id ?? dl?.id,
+        layerId: dl?.dataValues?.map_datalayer?.id,
         configuration:
           dl?.dataValues?.map_datalayer?.dataValues?.configuration ??
           dl?.dataValues?.map_datalayer?.configuration ??

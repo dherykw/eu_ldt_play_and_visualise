@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import AddIcon from '@mui/icons-material/Add';
-import { useCallback, useEffect, useState, useReducer, ReactElement, useRef, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getCrumbCfg,
@@ -24,6 +24,7 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
+import { IMunicipalityDependency } from '../../types/dependencies.types';
 import DataList from './MunicipalitiesList';
 import {
   MunicipalitiesFormAdapter,
@@ -278,11 +279,23 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveMunicipalities = useCallback(
-    (record: MUModel): void => {
-      const action: MUAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: MUModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IMunicipalityDependency | null;
+      }>(`municipalities/${record.id}/check-dependencies`, 'GET');
+
+      const action: MUAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -362,6 +375,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     currentRecord: state.current as MUModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -374,7 +388,9 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditMunicipalities,
-        onRemove: handleRemoveMunicipalities,
+        onRemove: (record: MUModel): void => {
+          handleRemoveMunicipalities(record);
+        },
       },
     },
     text: {
@@ -397,6 +413,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}

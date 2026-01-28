@@ -42,9 +42,10 @@ import { getShowUI } from '../../crud/getShowUI';
 import MapsFilter from './MapsFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
-import { MapsModel as MPModel, MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
-import DataList from './MapsList';
+import { MapLayer, MapPlot, MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
+import { IMapDependencies } from '../../types/dependencies.types';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
+import DataList from './MapsList';
 
 interface MapGridItem {
   id: string;
@@ -304,11 +305,23 @@ const Maps = function MapsComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveMaps = useCallback(
-    (record: MPModel): void => {
-      const action: MPAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: MPModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IMapDependencies | null;
+      }>(`maps/${record.id}/check-dependencies`, 'GET');
+
+      const action: MPAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -423,6 +436,7 @@ const Maps = function MapsComponent(): ReactElement {
     currentRecord: state.current as MPModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -438,7 +452,9 @@ const Maps = function MapsComponent(): ReactElement {
       },
       listActions: {
         onEdit: handleEditMaps,
-        onRemove: handleRemoveMaps,
+        onRemove: (record: MPModel): void => {
+          handleRemoveMaps(record);
+        },
         onReports: handleReportsMap,
       },
     },
@@ -462,6 +478,7 @@ const Maps = function MapsComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}

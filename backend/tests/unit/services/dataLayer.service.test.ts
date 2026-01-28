@@ -17,6 +17,7 @@ import {
 } from '../../../src/services/asset.service';
 import {
   buildUpdateData,
+  checkDataLayerDependenciesService,
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
@@ -24,6 +25,10 @@ import {
   listDataLayersService,
   updateDataLayerService,
 } from '../../../src/services/dataLayer.service';
+import {
+  analyzeDataLayerDependencies,
+  cascadeDeleteDataLayer,
+} from '../../../src/services/deleteDependencies/deleteDataLayer.service';
 import { listPlotsService } from '../../../src/services/plot.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
 import { DataLayerType } from '../../../src/types/dataLayer.types';
@@ -85,6 +90,14 @@ vi.mock('../../../src/utils/datalayer.mapper', () => ({
 vi.mock('../../../src/utils/buildQueryFilter', () => ({
   buildQuery: vi.fn(),
 }));
+
+vi.mock(
+  '../../../src/services/deleteDependencies/deleteDataLayer.service',
+  () => ({
+    analyzeDataLayerDependencies: vi.fn(),
+    cascadeDeleteDataLayer: vi.fn(),
+  })
+);
 
 describe('createDataLayerService', () => {
   let mockTransaction: any;
@@ -751,6 +764,10 @@ describe('deleteDataLayerService', () => {
     (DataLayer.sequelize!.transaction as any).mockResolvedValue(
       mockTransaction
     );
+
+    // Mock the cascade delete dependencies
+    (analyzeDataLayerDependencies as any).mockResolvedValue(null);
+    (cascadeDeleteDataLayer as any).mockResolvedValue(undefined);
   });
 
   it('should delete data layer successfully', async () => {
@@ -815,10 +832,19 @@ describe('deleteDataLayerService', () => {
   });
 
   it('should handle transaction creation failure', async () => {
-    const transactionError = new Error('Transaction creation failed');
-    (DataLayer.sequelize!.transaction as any).mockRejectedValue(
-      transactionError
-    );
+    const mockDataLayer = {
+      id: 'layer-123',
+      destroy: vi.fn().mockResolvedValue(undefined),
+    };
+    const mockAssetsData = {
+      assetId: 'asset-123',
+      assetChange: { change: 'delete' },
+      assetLineage: { lineage: 'data' },
+    };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
+    (updateAssetWithLineage as any).mockResolvedValue(undefined);
 
     // Service doesn't create transaction anymore, so we pass mockTransaction directly
     const result = await deleteDataLayerService(
@@ -1119,5 +1145,102 @@ describe('updateDataLayerService', () => {
     ).rejects.toThrow('Failed to update data layer: DataSource not found');
 
     expect(DataSource.findByPk).toHaveBeenCalledWith('updated-datasource-id');
+  });
+});
+
+describe('checkDataLayerDependenciesService', () => {
+  let mockDataLayerId: string;
+
+  beforeEach(() => {
+    mockDataLayerId = 'layer-123';
+    vi.clearAllMocks();
+    (analyzeDataLayerDependencies as any).mockResolvedValue(null);
+  });
+
+  it('should throw error if dataLayerId is not provided', async () => {
+    await expect(checkDataLayerDependenciesService('')).rejects.toThrow(
+      'dataLayerId is required'
+    );
+
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if dataLayerId is null', async () => {
+    await expect(
+      checkDataLayerDependenciesService(null as any)
+    ).rejects.toThrow('dataLayerId is required');
+
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if dataLayerId is undefined', async () => {
+    await expect(
+      checkDataLayerDependenciesService(undefined as any)
+    ).rejects.toThrow('dataLayerId is required');
+
+    expect(DataLayer.findByPk).not.toHaveBeenCalled();
+  });
+
+  it('should throw error if data layer is not found', async () => {
+    (DataLayer.findByPk as any).mockResolvedValue(null);
+
+    await expect(
+      checkDataLayerDependenciesService(mockDataLayerId)
+    ).rejects.toThrow('Data layer not found');
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+  });
+
+  it('should return dependencies when data layer exists with no dependencies', async () => {
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test Layer' };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (analyzeDataLayerDependencies as any).mockResolvedValue({
+      DataLayer: { Maps: [], Plots: [] },
+    });
+
+    const result = await checkDataLayerDependenciesService(mockDataLayerId);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(analyzeDataLayerDependencies).toHaveBeenCalledWith(mockDataLayerId);
+    expect(result).toEqual({ DataLayer: { Maps: [], Plots: [] } });
+  });
+
+  it('should return dependencies when data layer exists with maps and plots', async () => {
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test Layer' };
+    const mockDependencies = {
+      DataLayer: {
+        Maps: [
+          {
+            id: 'map-1',
+            name: 'Map 1',
+            style_url: 'http://example.com/style1',
+          },
+        ],
+        Plots: [{ id: 'plot-1', name: 'Plot 1', plot_type: 'TYPE_A' }],
+      },
+    };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (analyzeDataLayerDependencies as any).mockResolvedValue(mockDependencies);
+
+    const result = await checkDataLayerDependenciesService(mockDataLayerId);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(analyzeDataLayerDependencies).toHaveBeenCalledWith(mockDataLayerId);
+    expect(result).toEqual(mockDependencies);
+  });
+
+  it('should return null dependencies when analyzeDataLayerDependencies returns null', async () => {
+    const mockDataLayer = { id: mockDataLayerId, name: 'Test Layer' };
+
+    (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (analyzeDataLayerDependencies as any).mockResolvedValue(null);
+
+    const result = await checkDataLayerDependenciesService(mockDataLayerId);
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(analyzeDataLayerDependencies).toHaveBeenCalledWith(mockDataLayerId);
+    expect(result).toBeNull();
   });
 });

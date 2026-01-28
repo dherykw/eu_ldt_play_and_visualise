@@ -1,20 +1,20 @@
 import {
   DeleteActions,
   IDataLayer,
+  IMap,
   MapWithActions,
 } from '../../types/deleteDependencies.types.js';
-import { deleteDataLayerService } from '../dataLayer.service.js';
-import {
-  deleteMapService,
-  dissasociateMapDataLayerService,
-  dissasociateMapPlotService,
-} from '../map.service.js';
-import { deletePlotService } from '../plot.service.js';
-import {
-  deleteReportService,
-  getReportByIdService,
-  updateReportService,
-} from '../report.service.js';
+
+export async function processDeleteDataSourceDependencies(
+  dataLayer: IDataLayer,
+  userId: string,
+  t: any
+): Promise<void> {
+  await processDataLayerMaps(dataLayer, userId, t);
+  await deleteDataLayerPlots(dataLayer, userId, t);
+  const { deleteDataLayerService } = await import('../dataLayer.service.js');
+  await deleteDataLayerService(dataLayer.id, userId, t);
+}
 
 export async function processDeleteDataLayerDependencies(
   dataLayer: IDataLayer,
@@ -23,7 +23,22 @@ export async function processDeleteDataLayerDependencies(
 ): Promise<void> {
   await processDataLayerMaps(dataLayer, userId, t);
   await deleteDataLayerPlots(dataLayer, userId, t);
-  await deleteDataLayerService(dataLayer.id, userId, t);
+}
+
+export async function processDeleteMapDependencies(
+  map: MapWithActions,
+  userId: string,
+  t: any
+): Promise<void> {
+  const {
+    dissasociateMapDataLayerService,
+    dissasociateMapPlotService,
+    dissasociateMapMunicipalityService,
+  } = await import('../map.service.js');
+  await dissasociateMapDataLayerService(map.id, t);
+  await dissasociateMapPlotService(map.id, t);
+  await deleteAllMapReports(map, userId, t);
+  await dissasociateMapMunicipalityService(map.id, t);
 }
 
 export async function processDataLayerMaps(
@@ -55,6 +70,11 @@ async function handleMapRemoval(
   userId: string,
   t: any
 ): Promise<void> {
+  const {
+    dissasociateMapDataLayerService,
+    dissasociateMapPlotService,
+    deleteMapService,
+  } = await import('../map.service.js');
   await dissasociateMapDataLayerService(map.id, t);
   await dissasociateMapPlotService(map.id, t);
   await deleteAllMapReports(map, userId, t);
@@ -65,6 +85,7 @@ async function disassociateMapDataLayers(
   map: MapWithActions,
   t: any
 ): Promise<void> {
+  const { dissasociateMapDataLayerService } = await import('../map.service.js');
   for (const mapDatalayer of map.MapDatalayers ?? []) {
     if (mapDatalayer.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapDataLayerService(
@@ -80,6 +101,7 @@ async function disassociateMapPlots(
   map: MapWithActions,
   t: any
 ): Promise<void> {
+  const { dissasociateMapPlotService } = await import('../map.service.js');
   for (const mapPlot of map.Plots ?? []) {
     if (mapPlot.actions === DeleteActions.DISASSOCIATE) {
       await dissasociateMapPlotService(map.id, t, mapPlot.id);
@@ -92,6 +114,9 @@ async function updateReportsAfterDisassociation(
   userId: string,
   t: any
 ): Promise<void> {
+  const { getReportByIdService, updateReportService } = await import(
+    '../report.service.js'
+  );
   const disassociatedLayerKeys = new Set(
     (map.MapDatalayers ?? [])
       .filter((mdl) => mdl.actions === DeleteActions.DISASSOCIATE)
@@ -143,6 +168,7 @@ async function deleteAllMapReports(
   userId: string,
   t: any
 ): Promise<void> {
+  const { deleteReportService } = await import('../report.service.js');
   for (const report of map.Reports ?? []) {
     await deleteReportService(map.id, report.id, userId, t);
   }
@@ -153,7 +179,18 @@ async function deleteDataLayerPlots(
   userId: string,
   t: any
 ): Promise<void> {
+  const { deletePlotService } = await import('../plot.service.js');
   for (const plot of dataLayer.Plots ?? []) {
     await deletePlotService(dataLayer.id, plot.id, userId, t);
   }
+}
+
+export async function processDeleteMunicipalityDependencies(
+  map: IMap,
+  t: any
+): Promise<void> {
+  const { dissasociateMapMunicipalityService } = await import(
+    '../map.service.js'
+  );
+  await dissasociateMapMunicipalityService(map.id, t);
 }

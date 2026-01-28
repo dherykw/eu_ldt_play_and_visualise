@@ -49,6 +49,12 @@ describe('municipalityRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'checkMunicipalityDependencies').mockImplementation(
+      async (req, reply) => {
+        reply.send({ hasDependencies: false, dependencies: null });
+      }
+    );
+
     vi.spyOn(controller, 'deleteMunicipalityById').mockImplementation(
       async (req, reply) => {
         reply.status(204).send();
@@ -303,6 +309,106 @@ describe('municipalityRoutes', () => {
     expect(response.statusCode).toBe(403);
     expect(response.json()).toEqual({
       error: 'Forbidden: insufficient permissions',
+    });
+  });
+
+  describe('GET /municipalities/:id/check-dependencies', () => {
+    test('calls checkMunicipalityDependencies controller with correct path', async () => {
+      const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/municipalities/${municipalityId}/check-dependencies`,
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(controller.checkMunicipalityDependencies).toHaveBeenCalled();
+    });
+
+    test('GET /municipalities/:id/check-dependencies returns dependencies when they exist', async () => {
+      const mockDependencies = {
+        Municipality: {
+          Maps: [
+            {
+              id: 'map-1',
+              name: 'Map 1',
+            },
+          ],
+        },
+      };
+
+      vi.mocked(controller.checkMunicipalityDependencies).mockImplementation(
+        async (req, reply) => {
+          reply.send({
+            hasDependencies: true,
+            dependencies: mockDependencies,
+          });
+        }
+      );
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/municipalities/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const responseBody = response.json();
+      expect(responseBody.hasDependencies).toBe(true);
+      expect(responseBody.dependencies).toEqual(mockDependencies);
+      expect(controller.checkMunicipalityDependencies).toHaveBeenCalled();
+    });
+
+    test('GET /municipalities/:id/check-dependencies returns no dependencies when empty', async () => {
+      vi.mocked(controller.checkMunicipalityDependencies).mockImplementation(
+        async (req, reply) => {
+          reply.send({
+            hasDependencies: false,
+            dependencies: null,
+          });
+        }
+      );
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/municipalities/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const responseBody = response.json();
+      expect(responseBody.hasDependencies).toBe(false);
+      expect(responseBody.dependencies).toBeNull();
+      expect(controller.checkMunicipalityDependencies).toHaveBeenCalled();
+    });
+
+    test('GET /municipalities/:id/check-dependencies denies access if user does not have proper role', async () => {
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        roles: ['User'],
+      });
+
+      vi.mocked(controller.checkMunicipalityDependencies).mockClear();
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/municipalities/123e4567-e89b-12d3-a456-426614174000/check-dependencies',
+        headers: {
+          authorization: FAKE_TOKEN,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+      expect(controller.checkMunicipalityDependencies).not.toHaveBeenCalled();
     });
   });
 });

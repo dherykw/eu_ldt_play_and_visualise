@@ -384,4 +384,74 @@ describe('PVCollapsibleTableWrapper', () => {
     expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
     expect(screen.getByText('Layer Without Maps')).toBeInTheDocument();
   });
+
+  it('handles singular object children (e.g., DataLayer in Plot)', () => {
+    const mockDependencies: DependencyResponse = {
+      Plot: {
+        id: 'plot-1',
+        name: 'Test Plot',
+        plot_type: 'SCATTERPLOT',
+        actions: 'remove',
+        created_at: '2024-01-01T00:00:00Z',
+        updated_at: '2024-01-02T00:00:00Z',
+        DataLayer: {
+          id: 'dl-1',
+          name: 'Associated DataLayer',
+          actions: 'disassociate',
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-02T00:00:00Z',
+        },
+      },
+    } as DependencyResponse;
+
+    render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
+
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
+    expect(screen.getByText('Test Plot')).toBeInTheDocument();
+    expect(screen.getByText('Associated DataLayer')).toBeInTheDocument();
+  });
+
+  it('handles mixed singular objects and arrays in same parent', () => {
+    const mockDependencies: DependencyResponse = {
+      Plot: {
+        id: 'plot-1',
+        name: 'Test Plot with Mixed Children',
+        plot_type: 'SCATTERPLOT',
+        actions: 'remove',
+        created_at: '2024-01-01T00:00:00Z',
+        updated_at: '2024-01-02T00:00:00Z',
+        DataLayer: {
+          id: 'dl-1',
+          name: 'Associated DataLayer',
+          actions: 'disassociate',
+          created_at: '2024-01-01T00:00:00Z',
+          updated_at: '2024-01-02T00:00:00Z',
+        },
+        Maps: [
+          {
+            id: 'map-1',
+            name: 'Associated Map 1',
+            actions: 'disassociate',
+            created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-02T00:00:00Z',
+          },
+          {
+            id: 'map-2',
+            name: 'Associated Map 2',
+            actions: 'disassociate',
+            created_at: '2024-01-01T00:00:00Z',
+            updated_at: '2024-01-02T00:00:00Z',
+          },
+        ],
+      },
+    } as DependencyResponse;
+
+    render(<PVCollapsibleTableWrapper dependencies={mockDependencies} />);
+
+    expect(screen.getByTestId('dependencies-table-container')).toBeInTheDocument();
+    expect(screen.getByText('Test Plot with Mixed Children')).toBeInTheDocument();
+    expect(screen.getByText('Associated DataLayer')).toBeInTheDocument();
+    expect(screen.getByText('Associated Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Associated Map 2')).toBeInTheDocument();
+  });
 });

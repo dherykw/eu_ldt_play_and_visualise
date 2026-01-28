@@ -8,8 +8,8 @@
 import React from 'react';
 import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
-import { getMapLayerData } from './mapUtils';
 import { withBeforeKeysFromOrder } from './layerOrder';
+import { getMapLayerData } from './mapUtils';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -22,10 +22,6 @@ interface DeleteLayerDependencies {
   layerFields: MapLayer[];
   setValue: (name: 'layers', value: MapLayer[], options?: { shouldDirty?: boolean }) => void;
   setIs3DEnabled: (enabled: boolean) => void;
-}
-
-interface PrepareLayerForDeletionDependencies {
-  setItemToDelete: (item: { type: 'layer' | 'plot'; item: MapLayer } | null) => void;
 }
 
 interface ToggleVisibilityDependencies {
@@ -107,13 +103,6 @@ export const deleteMapLayer = (
   setIs3DEnabled(layer3D);
 };
 
-export const prepareLayerForDeletion = (
-  layer: MapLayer,
-  { setItemToDelete }: PrepareLayerForDeletionDependencies,
-): void => {
-  setItemToDelete({ type: 'layer', item: layer });
-};
-
 export const toBool = (v: unknown): boolean => v === true || v === 'true' || v === 1 || v === '1';
 
 export const toggleMapLayerVisibility = (
@@ -164,7 +153,7 @@ export const handleActualLayerSubmit = async (
   if (editLayerIndex === null) {
     next = [newLayer, ...current];
   } else {
-    next[editLayerIndex] = { ...newLayer };
+    next[editLayerIndex] = { ...newLayer, layerId: current[editLayerIndex]?.layerId };
   }
 
   const normalized = withBeforeKeysFromOrder(next);

@@ -7,6 +7,8 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Plot, PlotAttributes } from '@models/plot.model.js';
+import { Report } from '@models/report.model.js';
+import { Op } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
@@ -21,6 +23,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toPlotResponse } from '../utils/plots.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { analyzePlotDependencies } from './deleteDependencies/deletePlot.service.js';
 
 export async function findPlotByNameService(
   datalayerId: string,
@@ -251,6 +254,8 @@ export async function deletePlotService(
 
   await plot.destroy({ transaction });
 
+  await cleanUpReportsWithPlot(plotId, transaction);
+
   const assetsData = await deleteAssetHandler(plotId, userId);
 
   await updateAssetWithLineage(
@@ -261,4 +266,48 @@ export async function deletePlotService(
   );
 
   return true;
+}
+
+export async function checkPlotDependenciesService(
+  dataLayerId: string,
+  plotId: string
+) {
+  if (!dataLayerId) {
+    throw new Error('dataLayerId is required');
+  }
+
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const dataLayer = await DataLayer.findByPk(dataLayerId);
+  if (!dataLayer) {
+    throw new Error('DataLayer not found');
+  }
+
+  const plot = await Plot.findByPk(plotId);
+  if (!plot) {
+    throw new Error('Plot not found');
+  }
+
+  const dependencies = await analyzePlotDependencies(dataLayerId, plotId);
+
+  return dependencies;
+}
+
+async function cleanUpReportsWithPlot(
+  plotId: string,
+  transaction: any
+): Promise<void> {
+  const reports = await Report.findAll({
+    where: {
+      plots: { [Op.contains]: [plotId] },
+    },
+    transaction,
+  });
+
+  for (const report of reports) {
+    const updatedPlots = (report.plots ?? []).filter((id) => id !== plotId);
+    await report.update({ plots: updatedPlots }, { transaction });
+  }
 }

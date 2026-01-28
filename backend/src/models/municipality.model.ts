@@ -13,7 +13,7 @@ import { BaseModel } from './base.model.js';
 
 const { DataTypes } = SequelizePkg;
 
-interface MunicipalityAttributes {
+export interface MunicipalityAttributes {
   id: string;
   name: string;
   region: string;
@@ -21,12 +21,15 @@ interface MunicipalityAttributes {
   minLongitude: number;
   maxLatitude: number;
   maxLongitude: number;
-  createdAt?: Date;
-  updatedAt?: Date;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface MunicipalityCreationAttributes
-  extends Optional<MunicipalityAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+  extends Optional<
+    MunicipalityAttributes,
+    'id' | 'created_at' | 'updated_at'
+  > {}
 
 export class Municipality extends BaseModel<
   MunicipalityAttributes,
@@ -85,6 +88,7 @@ export class Municipality extends BaseModel<
       through: 'municipality_map',
       foreignKey: 'municipality_id',
       otherKey: 'map_id',
+      as: 'Maps',
       timestamps: false,
     });
     Municipality.hasMany(models.UserMunicipality, {

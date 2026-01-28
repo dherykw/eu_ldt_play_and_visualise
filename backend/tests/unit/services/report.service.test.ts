@@ -23,10 +23,10 @@ import {
   listReportsService,
   updateReportService,
 } from '../../../src/services/report.service.js';
-
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
+import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import {
   createAssetHandler,
@@ -49,7 +49,6 @@ const TEST_REPORT_FREQUENCY =
 
 describe('Report Service', () => {
   let mockTransaction: any;
-
   beforeEach(() => {
     mockTransaction = {
       commit: vi.fn(),
@@ -116,7 +115,7 @@ describe('Report Service', () => {
         type: 'REPORT',
       };
 
-      const mockMapDataLayers = [{ key: 'layer-1' }];
+      const mockMapDataLayers = [{ id: 'layer-1' }];
 
       const mockMapPlots = [
         { dataValues: { id: 'plot-1' } },
@@ -152,7 +151,7 @@ describe('Report Service', () => {
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
-          key: { [Op.in]: reportData.layers },
+          id: { [Op.in]: reportData.layers },
         },
       });
 
@@ -396,8 +395,8 @@ describe('Report Service', () => {
 
       const mockMap = { id: mapId };
       const mockMapDataLayers = [
-        { key: 'valid-layer-1' },
-        { key: 'valid-layer-2' },
+        { id: 'valid-layer-1' },
+        { id: 'valid-layer-2' },
       ];
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
@@ -955,7 +954,7 @@ describe('Report Service', () => {
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ key: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
@@ -980,7 +979,8 @@ describe('Report Service', () => {
         mapId,
         reportId,
         updateData,
-        userId
+        userId,
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
@@ -995,7 +995,7 @@ describe('Report Service', () => {
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
-          key: { [Op.in]: updateData.layers },
+          id: { [Op.in]: updateData.layers },
         },
       });
       expect(Plot.findAll).toHaveBeenCalledWith({
@@ -1033,7 +1033,6 @@ describe('Report Service', () => {
         {},
         mockTransaction
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(existingReport);
     });
 
@@ -1068,7 +1067,7 @@ describe('Report Service', () => {
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ key: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
@@ -1091,7 +1090,8 @@ describe('Report Service', () => {
         mapId,
         reportId,
         updateData,
-        userId
+        userId,
+        mockTransaction
       );
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
@@ -1099,7 +1099,7 @@ describe('Report Service', () => {
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
-          key: { [Op.in]: updateData.layers },
+          id: { [Op.in]: updateData.layers },
         },
       });
       expect(existingReport.update).toHaveBeenCalledWith(
@@ -1114,7 +1114,6 @@ describe('Report Service', () => {
         },
         { transaction: mockTransaction }
       );
-      expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(existingReport);
     });
 
@@ -1134,7 +1133,13 @@ describe('Report Service', () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Map not found');
     });
 
@@ -1157,7 +1162,13 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Report not found');
     });
 
@@ -1197,7 +1208,13 @@ describe('Report Service', () => {
         .mockResolvedValueOnce(duplicateReport as any);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Report name already exists');
     });
 
@@ -1237,9 +1254,14 @@ describe('Report Service', () => {
         .mockResolvedValueOnce(null);
 
       await expect(
-        updateReportService(mapId, reportId, updateData, userId)
+        updateReportService(
+          mapId,
+          reportId,
+          updateData,
+          userId,
+          mockTransaction
+        )
       ).rejects.toThrow('Database error');
-      expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
     it('should default plots to empty array when updating if plots is undefined', async () => {
@@ -1247,11 +1269,12 @@ describe('Report Service', () => {
       const reportId = 'report-123';
       const userId = 'user-123';
 
-      const updateData = {
+      const updateData: ReportBody = {
         name: 'Updated Report',
         description: 'Updated Description',
         scope: 'PRIVATE' as MapScope,
         layers: ['layer-2'],
+        plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
@@ -1268,7 +1291,7 @@ describe('Report Service', () => {
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ key: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2' }];
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValueOnce(existingReport as any);
@@ -1285,8 +1308,13 @@ describe('Report Service', () => {
       } as any);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
 
-      // @ts-ignore
-      await updateReportService(mapId, reportId, updateData, userId);
+      await updateReportService(
+        mapId,
+        reportId,
+        updateData,
+        userId,
+        mockTransaction
+      );
 
       expect(existingReport.update).toHaveBeenCalledWith(
         expect.objectContaining({

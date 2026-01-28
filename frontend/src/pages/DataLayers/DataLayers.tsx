@@ -40,8 +40,9 @@ import DataLayersFilter from './DataLayersFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
-import DataList from './DataLayersList';
+import { IDataLayer } from '../../types/dependencies.types';
 import { DataLayersFormAdapter } from './DataLayersForm';
+import DataList from './DataLayersList';
 
 type DLState = CrudState<DLModel, DataLayersFormData>;
 type DLAction = CrudAction<DLModel, DataLayersFormData>;
@@ -285,11 +286,23 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   }, [dispatch]);
 
   const handleRemoveDataLayers = useCallback(
-    (record: DLModel): void => {
-      const action: DLAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id } };
+    async (record: DLModel): Promise<void> => {
+      const result = await apiService.request<{
+        hasDependencies: boolean;
+        dependencies: IDataLayer | null;
+      }>(`dataLayers/${record.id}/check-dependencies`, 'GET');
+
+      const action: DLAction = {
+        type: CAT.DELETE_CONFIRM_REQ,
+        payload: {
+          id: record.id,
+          record,
+          dependencies: result.dependencies,
+        },
+      };
       dispatch(action);
     },
-    [dispatch],
+    [apiService, dispatch],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -369,6 +382,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     currentRecord: state.current as DLModel | null,
     currentFilters,
     isMutating: state.isMutating,
+    dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
       onToggleFilters: handleToggleFilters,
@@ -381,7 +395,9 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       onCancelRemove: handleCancelRemove,
       listActions: {
         onEdit: handleEditDataLayers,
-        onRemove: handleRemoveDataLayers,
+        onRemove: (record: DLModel): void => {
+          handleRemoveDataLayers(record);
+        },
         onPlots: handlePlotsDataLayers,
       },
     },
@@ -405,6 +421,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}
       isMutating={crudViewProps.isMutating}
+      dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}

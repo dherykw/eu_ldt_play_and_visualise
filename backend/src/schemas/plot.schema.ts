@@ -374,3 +374,49 @@ export const exportPlotImageSchema: FastifySchema = {
     500: errorResponseSchema,
   },
 };
+
+export const checkPlotDependenciesResponseSchema = {
+  type: 'object',
+  properties: {
+    hasDependencies: {
+      type: 'boolean',
+      description: 'Whether the plot has dependencies',
+    },
+    dependencies: {
+      type: 'object',
+      nullable: true,
+      additionalProperties: true,
+      description: 'Plot dependencies information including associated maps',
+    },
+  },
+  required: ['hasDependencies', 'dependencies'],
+};
+
+export const checkPlotDependenciesSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Check plot dependencies',
+  description: 'Checks if a plot has dependencies (maps associated with it)',
+  params: {
+    type: 'object',
+    properties: {
+      dataLayerId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the data layer',
+      },
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot',
+      },
+    },
+    required: ['dataLayerId', 'plotId'],
+  },
+  response: {
+    200: checkPlotDependenciesResponseSchema,
+    400: errorResponseSchema,
+    401: { type: 'object', additionalProperties: true },
+    404: errorResponseSchema,
+    500: errorResponseSchema,
+  },
+};

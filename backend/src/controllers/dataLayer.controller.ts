@@ -7,6 +7,7 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import {
+  checkDataLayerDependenciesService,
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
@@ -377,5 +378,45 @@ export const getDataLayerData = async (
       details: errorMessage,
     });
     return undefined;
+  }
+};
+
+export const checkDataLayerDependencies = async (
+  req: FastifyRequest<{
+    Params: DataLayerParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { dataLayerId } = req.params;
+
+    if (!dataLayerId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'dataLayerId is required' });
+    }
+
+    const dependencies = await checkDataLayerDependenciesService(dataLayerId);
+    const hasDependencies =
+      (dependencies?.DataLayer?.Maps?.length ?? 0) > 0 ||
+      (dependencies?.DataLayer?.Plots?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check data layer dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Data layer not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: error.message });
+      }
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking data layer dependencies',
+    });
   }
 };

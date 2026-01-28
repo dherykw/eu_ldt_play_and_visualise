@@ -5,33 +5,39 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { FastifyInstance } from 'fastify';
 import {
+  checkMapDependencies,
+  checkMapLayerDependencies,
+  checkMapPlotDependencies,
+  createMap,
+  deleteMap,
+  exportMapData,
+  exportMapImage,
+  getInstanceFile,
+  getMapById,
+  getMapByName,
+  listMaps,
+  updateMap,
+} from '@controllers/map.controller.js';
+import {
+  checkMapDependenciesSchema,
+  checkMapLayerDependenciesSchema,
+  checkMapPlotDependenciesSchema,
   createMapSchema,
   deleteMapSchema,
   exportMapDataSchema,
   exportMapImageSchema,
+  getInstanceFileSchema,
   getMapByIdSchema,
   getMapByNameSchema,
   listMapSchema,
   updateMapSchema,
-  getInstanceFileSchema,
 } from '@schemas/map.schema.js';
-import {
-  createMap,
-  getMapById,
-  updateMap,
-  deleteMap,
-  getMapByName,
-  listMaps,
-  exportMapImage,
-  exportMapData,
-  getInstanceFile,
-} from '@controllers/map.controller.js';
-import { FilterRoute } from '../types/filter.type.js';
-import { MapRoute } from '../types/map.types.js';
-import { Roles } from '../types/roles.enum.js';
+import { FastifyInstance } from 'fastify';
 import { ExportRoute } from '../types/export.type.js';
+import { FilterRoute } from '../types/filter.type.js';
+import { MapParams, MapRoute } from '../types/map.types.js';
+import { Roles } from '../types/roles.enum.js';
 
 const bodyLimit = 2 * 1024 * 1024;
 
@@ -119,5 +125,36 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: getInstanceFileSchema,
     },
     getInstanceFile
+  );
+
+  server.get<MapRoute>(
+    '/maps/:mapId/check-dependencies',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapDependenciesSchema,
+    },
+    checkMapDependencies
+  );
+
+  server.get<{
+    Params: MapParams;
+  }>(
+    '/maps/:mapId/check-layer-dependencies/:layerKey',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapLayerDependenciesSchema,
+    },
+    checkMapLayerDependencies
+  );
+
+  server.get<{
+    Params: { mapId: string; plotId: string };
+  }>(
+    '/maps/:mapId/check-plot-dependencies/:plotId',
+    {
+      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: checkMapPlotDependenciesSchema,
+    },
+    checkMapPlotDependencies
   );
 }

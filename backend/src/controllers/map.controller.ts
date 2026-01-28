@@ -9,6 +9,9 @@
 import { Map } from '@models/map.model.js';
 import { getInstanceByIdService } from '@services/instance.service.js';
 import {
+  checkMapDependenciesService,
+  checkMapLayerDependenciesService,
+  checkMapPlotDependenciesService,
   createMapService,
   deleteMapService,
   getMapByIdService,
@@ -476,6 +479,156 @@ export const getInstanceFile = async (
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: ERROR_FETCHING,
+    });
+  }
+};
+
+export const checkMapDependencies = async (
+  req: FastifyRequest<{
+    Params: MapParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId } = req.params;
+
+    if (!mapId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'mapId is required' });
+    }
+
+    const dependencies = await checkMapDependenciesService(mapId);
+    const hasDependencies =
+      (dependencies?.Map?.Reports?.length ?? 0) > 0 ||
+      (dependencies?.Map?.Plots?.length ?? 0) > 0 ||
+      (dependencies?.Map?.Municipalities?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check map dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Map not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: 'Map not found' });
+      }
+      if (error.message === 'mapId is required') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: 'mapId is required' });
+      }
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking map dependencies',
+    });
+  }
+};
+
+export const checkMapLayerDependencies = async (
+  req: FastifyRequest<{
+    Params: MapParams;
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId, layerKey } = req.params;
+
+    if (!mapId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'mapId is required' });
+    }
+
+    if (!layerKey) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'layerKey is required' });
+    }
+
+    const dependencies = await checkMapLayerDependenciesService(
+      mapId,
+      layerKey
+    );
+    const hasDependencies =
+      (dependencies?.Layer?.Map?.Reports?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check map dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Map not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: 'Map not found' });
+      }
+      if (error.message === 'mapId is required') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: 'mapId is required' });
+      }
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking map dependencies',
+    });
+  }
+};
+
+export const checkMapPlotDependencies = async (
+  req: FastifyRequest<{
+    Params: { mapId: string; plotId: string };
+  }>,
+  res: FastifyReply
+): Promise<void> => {
+  try {
+    const { mapId, plotId } = req.params;
+
+    if (!mapId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'mapId is required' });
+    }
+
+    if (!plotId) {
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'plotId is required' });
+    }
+
+    const dependencies = await checkMapPlotDependenciesService(mapId, plotId);
+    const hasDependencies = (dependencies?.Plot?.Map?.Reports?.length ?? 0) > 0;
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      hasDependencies,
+      dependencies: hasDependencies ? dependencies : null,
+    });
+  } catch (error: unknown) {
+    console.error('Check map plot dependencies error:', error);
+    if (error instanceof Error) {
+      if (error.message === 'Map not found') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .send({ error: 'Map not found' });
+      }
+      if (error.message === 'mapId is required') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: 'mapId is required' });
+      }
+      if (error.message === 'plotId is required') {
+        return res
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: 'plotId is required' });
+      }
+    }
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error checking map plot dependencies',
     });
   }
 };

@@ -19,10 +19,13 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
 
   const allowedChildren: Record<string, string[]> = {
     DataSource: ['DataLayers'],
-    DataLayers: ['Plots', 'Maps'],
+    DataLayer: ['Maps', 'Plots'],
+    DataLayers: ['Maps', 'Plots'],
     Maps: ['Reports'],
-    Plots: [],
-    Reports: [],
+    Map: ['Reports', 'Municipalities', 'Plots', 'DataLayers'],
+    Municipality: ['Maps'],
+    Plot: ['DataLayer', 'Maps', 'Reports', 'Map'],
+    Layer: ['Map'],
   };
 
   const processItem = (key: string, value: unknown, index?: number): TableRow | null => {
@@ -42,15 +45,22 @@ const convertDependenciesToTableRows = (dependencies: DependencyResponse | null)
 
     const allowedForThisKey = allowedChildren[key] || [];
     Object.entries(item).forEach(([nestedKey, nestedValue]) => {
-      if (allowedForThisKey.includes(nestedKey) && Array.isArray(nestedValue)) {
-        nestedValue.forEach((nestedItem, index) => {
-          if (typeof nestedItem === 'object' && nestedItem !== null) {
-            const child = processItem(nestedKey, nestedItem, index);
-            if (child) {
-              children.push(child);
+      if (allowedForThisKey.includes(nestedKey)) {
+        if (Array.isArray(nestedValue)) {
+          nestedValue.forEach((nestedItem, index) => {
+            if (typeof nestedItem === 'object' && nestedItem !== null) {
+              const child = processItem(nestedKey, nestedItem, index);
+              if (child) {
+                children.push(child);
+              }
             }
+          });
+        } else if (typeof nestedValue === 'object' && nestedValue !== null) {
+          const child = processItem(nestedKey, nestedValue, 0);
+          if (child) {
+            children.push(child);
           }
-        });
+        }
       }
     });
 

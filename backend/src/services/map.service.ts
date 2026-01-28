@@ -12,12 +12,17 @@ import { MapDatalayer } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
+import { Report } from '@models/report.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import {
+  IMapLayerDependenciesResponse,
+  IMapPlotDependenciesResponse,
+} from '../types/deleteDependencies.types.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
   MapBody,
@@ -31,9 +36,17 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import {
+  processMapLayerDependencies,
+  processMapPlotDependencies,
+} from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  analyzeMapDependencies,
+  cascadeDeleteMap,
+} from './deleteDependencies/deleteMap.service.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -189,7 +202,7 @@ export async function createMapService(body: MapBody, userId: string) {
           model: DataLayer,
           as: 'DataLayers',
           through: {
-            attributes: ['configuration'],
+            attributes: ['id', 'configuration'],
           },
         },
         {
@@ -238,7 +251,7 @@ export async function getMapByIdService(mapId: string) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: { attributes: ['configuration'] },
+        through: { attributes: ['id', 'configuration'] },
         required: false,
       },
     ],
@@ -303,7 +316,7 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
       {
         model: DataLayer,
         as: 'DataLayers',
-        through: { attributes: ['configuration'] },
+        through: { attributes: ['id', 'configuration'] },
         required: false,
       },
     ],
@@ -385,81 +398,130 @@ async function syncDataLayers(
 
   const current = await MapDatalayer.findAll({
     where: { map_id: mapId },
-    attributes: ['datalayer_id', 'key'],
+    attributes: ['id', 'datalayer_id', 'key'],
     raw: true,
     transaction,
   });
 
   const desiredList = layers.map((l) => {
-    const datalayerid = l.id.trim();
+    const datalayerId = l.id.trim();
     const key = l.configuration?.key;
+    const intermediateId = l.layerId ?? null;
+
     if (!key) {
       throw new Error(
-        `Missing configuration.key for datalayer_id=${datalayerid}`
+        `Missing configuration.key for datalayer_id=${datalayerId}`
       );
     }
-    return { datalayerid, key, configuration: l.configuration };
+
+    return {
+      datalayerId,
+      key,
+      intermediateId,
+      configuration: l.configuration,
+    };
   });
 
   const seen: Record<string, true> = {};
   desiredList.forEach((d) => {
-    const k = makeKey(d.datalayerid, d.key);
+    const k = makeKey(d.datalayerId, d.key);
     if (seen[k]) {
       throw new Error(
-        `Duplicate (datalayer_id, key) in payload: (${d.datalayerid}, ${d.key})`
+        `Duplicate (datalayer_id, key) in payload: (${d.datalayerId}, ${d.key})`
       );
     }
     seen[k] = true;
   });
 
-  const desiredKeys = new Set(
-    desiredList.map((d) => makeKey(d.datalayerid, d.key))
+  const desiredIntermediateIds = new Set(
+    desiredList.filter((d) => d.intermediateId).map((d) => d.intermediateId)
   );
 
-  const toDelete = current
-    .filter((c) => !desiredKeys.has(makeKey(c.datalayer_id, c.key)))
-    .map((c) => ({
-      datalayer_id: c.datalayer_id,
-      key: c.key,
-    }));
+  const toDelete = current.filter((c) => {
+    return (
+      !desiredIntermediateIds.has(c.id) &&
+      !desiredList.some(
+        (d) =>
+          d.datalayerId === c.datalayer_id &&
+          d.key === c.key &&
+          !d.intermediateId
+      )
+    );
+  });
 
   if (toDelete.length > 0) {
     await MapDatalayer.destroy({
       where: {
-        map_id: mapId,
-        // eslint-disable-next-line camelcase
-        [Op.or]: toDelete.map(({ datalayer_id, key }) => ({
-          // eslint-disable-next-line camelcase
-          datalayer_id,
-          key,
-        })),
+        id: {
+          [Op.in]: toDelete.map((t) => t.id),
+        },
       },
       transaction,
     });
   }
 
-  desiredList.forEach(async (d) => {
-    const [affected] = await MapDatalayer.update(
-      { configuration: d.configuration },
-      {
-        where: { map_id: mapId, datalayer_id: d.datalayerid, key: d.key },
-        transaction,
-      }
-    );
+  await Promise.all(
+    desiredList.map(async (d) => {
+      if (d.intermediateId) {
+        const [affected] = await MapDatalayer.update(
+          {
+            configuration: d.configuration,
+            datalayer_id: d.datalayerId,
+            key: d.key,
+          },
+          {
+            where: {
+              id: d.intermediateId,
+              map_id: mapId,
+            },
+            transaction,
+          }
+        );
 
-    if (affected === 0) {
-      await MapDatalayer.create(
-        {
-          map_id: mapId,
-          datalayer_id: d.datalayerid,
-          key: d.key,
-          configuration: d.configuration,
-        },
-        { transaction }
-      );
-    }
-  });
-  return desiredList;
+        if (affected === 0) {
+          await MapDatalayer.create(
+            {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+              configuration: d.configuration,
+            },
+            { transaction }
+          );
+        }
+      } else {
+        const [affected] = await MapDatalayer.update(
+          { configuration: d.configuration },
+          {
+            where: {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+            },
+            transaction,
+          }
+        );
+
+        if (affected === 0) {
+          await MapDatalayer.create(
+            {
+              map_id: mapId,
+              datalayer_id: d.datalayerId,
+              key: d.key,
+              configuration: d.configuration,
+            },
+            { transaction }
+          );
+        }
+      }
+    })
+  );
+
+  return desiredList.map((d) => ({
+    datalayerid: d.datalayerId,
+    key: d.key,
+    configuration: d.configuration,
+  }));
 }
 
 async function syncPlots(
@@ -557,10 +619,12 @@ export async function updateMapService(
 
     if (body.layers) {
       dlRows = await syncDataLayers(mapId, body.layers, transaction);
+      await syncMapReportLayers(mapId, transaction);
     }
 
     if (body.plots) {
       await syncPlots(mapId, body.plots, transaction, map.Plots);
+      await syncMapReportPlots(mapId, transaction);
     }
 
     const fullMap = await map.reload({
@@ -628,6 +692,17 @@ export async function deleteMapService(mapId: string, userId: string, t: any) {
     throw new Error('map not found');
   }
 
+  const mapWithDependencies = await analyzeMapDependencies(mapId);
+
+  if (
+    mapWithDependencies &&
+    ((mapWithDependencies?.Map?.Reports?.length ?? 0) > 0 ||
+      (mapWithDependencies?.Map?.Plots?.length ?? 0) > 0 ||
+      (mapWithDependencies?.Map?.Municipalities?.length ?? 0) > 0)
+  ) {
+    await cascadeDeleteMap(mapWithDependencies, userId, t);
+  }
+
   await map.destroy({ transaction: t });
 
   const assetsData = await deleteAssetHandler(mapId, userId);
@@ -675,4 +750,296 @@ export async function dissasociateMapDataLayerService(
   }
 
   await MapDatalayer.destroy({ where, transaction: t });
+}
+
+export async function dissasociateMapMunicipalityService(
+  mapId: string,
+  t: any,
+  municipalityId?: string
+) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId, { transaction: t });
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  if (municipalityId) {
+    await map.removeMunicipality(municipalityId, { transaction: t });
+  } else {
+    await map.setMunicipalities([], { transaction: t });
+  }
+}
+
+export async function checkMapDependenciesService(mapId: string) {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const dependencies = await analyzeMapDependencies(mapId);
+
+  return dependencies;
+}
+
+export async function checkMapLayerDependenciesService(
+  mapId: string,
+  layerKey: string
+): Promise<IMapLayerDependenciesResponse | null> {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const layerBaseKey = layerKey.substring(0, layerKey.lastIndexOf('-'));
+
+  const mapWithLayer = await Map.findByPk(mapId, {
+    attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
+    include: [
+      {
+        model: MapDatalayer,
+        as: 'MapDatalayers',
+        where: {
+          key: {
+            [Op.like]: `${layerBaseKey}-%`,
+          },
+        },
+        required: false,
+      },
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: [
+          'id',
+          'name',
+          'layers',
+          'plots',
+          'created_at',
+          'updated_at',
+        ],
+        required: false,
+      },
+    ],
+  });
+
+  if (!mapWithLayer?.MapDatalayers?.length) {
+    return null;
+  }
+
+  const matchingDatalayer = mapWithLayer.MapDatalayers.find(
+    (dl: MapDatalayer) => dl.key === layerKey
+  );
+
+  if (!matchingDatalayer) {
+    return null;
+  }
+
+  const datalayerId = matchingDatalayer.id;
+
+  if (mapWithLayer.Reports && Array.isArray(mapWithLayer.Reports)) {
+    const reportsWithMatches = mapWithLayer.Reports.filter((report: Report) => {
+      const layers = report.layers as string[] | undefined;
+      if (!layers || !Array.isArray(layers)) {
+        return false;
+      }
+      return layers.includes(datalayerId);
+    });
+    mapWithLayer.Reports = reportsWithMatches;
+  }
+
+  return processMapLayerDependencies(mapWithLayer);
+}
+
+export async function checkMapPlotDependenciesService(
+  mapId: string,
+  plotId: string
+): Promise<IMapPlotDependenciesResponse | null> {
+  if (!mapId) {
+    throw new Error('mapId is required');
+  }
+
+  if (!plotId) {
+    throw new Error('plotId is required');
+  }
+
+  const map = await Map.findByPk(mapId);
+
+  if (!map) {
+    throw new Error('Map not found');
+  }
+
+  const mapWithPlots = await Map.findByPk(mapId, {
+    attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
+    include: [
+      {
+        model: Plot,
+        as: 'Plots',
+        attributes: [
+          'id',
+          'name',
+          'plot_type',
+          'data_layer_id',
+          'created_at',
+          'updated_at',
+        ],
+        through: { attributes: [] },
+        where: {
+          id: plotId,
+        },
+        required: false,
+      },
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: [
+          'id',
+          'name',
+          'layers',
+          'plots',
+          'created_at',
+          'updated_at',
+        ],
+        required: false,
+      },
+    ],
+  });
+
+  if (!mapWithPlots?.Plots?.length) {
+    return null;
+  }
+
+  if (mapWithPlots.Reports && Array.isArray(mapWithPlots.Reports)) {
+    const reportsWithMatches = mapWithPlots.Reports.filter((report: Report) => {
+      const plots = report.plots as string[] | undefined;
+      if (!plots || !Array.isArray(plots)) {
+        return false;
+      }
+      return plots.includes(plotId);
+    });
+    mapWithPlots.Reports = reportsWithMatches;
+  }
+
+  return processMapPlotDependencies(mapWithPlots as any);
+}
+
+export async function syncMapReportLayers(
+  mapId: string,
+  transaction: any
+): Promise<void> {
+  const mapDatalayers = await MapDatalayer.findAll({
+    where: { map_id: mapId },
+    attributes: ['id'],
+    raw: true,
+    transaction,
+  });
+
+  const validDatalayerIds = new Set(mapDatalayers.map((dl) => dl.id));
+
+  const map = await Map.findByPk(mapId, {
+    include: [
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'layers'],
+        required: false,
+      },
+    ],
+    transaction,
+  });
+
+  if (!map?.Reports) {
+    return;
+  }
+
+  await Promise.all(
+    map.Reports.map(async (report: Report) => {
+      const reportLayers = report.layers as string[] | undefined;
+      if (!reportLayers || !Array.isArray(reportLayers)) {
+        return;
+      }
+
+      const updatedLayers = reportLayers.filter((layerId: string) =>
+        validDatalayerIds.has(layerId)
+      );
+
+      if (updatedLayers.length !== reportLayers.length) {
+        const updateData: Record<string, any> = { layers: updatedLayers };
+
+        if (updatedLayers.length === 0) {
+          updateData.next_run = null;
+        }
+
+        await report.update(updateData, { transaction });
+      }
+    })
+  );
+}
+
+export async function syncMapReportPlots(
+  mapId: string,
+  transaction: any
+): Promise<void> {
+  const mapPlots = await MapPlot.findAll({
+    where: { map_id: mapId },
+    attributes: ['plot_id'],
+    raw: true,
+    transaction,
+  });
+
+  const validPlotIds = new Set(mapPlots.map((mp: any) => mp.plot_id));
+
+  const map = await Map.findByPk(mapId, {
+    include: [
+      {
+        model: Report,
+        as: 'Reports',
+        attributes: ['id', 'plots'],
+        required: false,
+      },
+    ],
+    transaction,
+  });
+
+  if (!map) {
+    throw new Error(`Map with id ${mapId} not found`);
+  }
+
+  if (!map.Reports || map.Reports.length === 0) {
+    return;
+  }
+
+  await Promise.all(
+    map.Reports.map(async (report: Report) => {
+      const reportPlots = report.plots as string[] | undefined;
+      if (!reportPlots || !Array.isArray(reportPlots)) {
+        return;
+      }
+
+      const updatedPlots = reportPlots.filter((plotId: string) =>
+        validPlotIds.has(plotId)
+      );
+
+      if (updatedPlots.length !== reportPlots.length) {
+        const updateData: Record<string, any> = { plots: updatedPlots };
+
+        if (updatedPlots.length === 0) {
+          updateData.next_run = null;
+        }
+
+        await report.update(updateData, { transaction });
+      }
+    })
+  );
 }

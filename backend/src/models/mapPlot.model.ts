@@ -17,6 +17,8 @@ export interface MapPlotAttributes {
   map_id: string;
   plot_id: string;
   configuration: DataLayerConfiguration;
+  created_at?: Date;
+  updated_at?: Date;
 }
 
 interface MapPlotCreationAttributes
@@ -43,11 +45,22 @@ export class MapPlot extends BaseModel<
           type: DataTypes.JSONB,
           allowNull: false,
         },
+        created_at: {
+          type: DataTypes.DATE,
+          field: 'created_at',
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          field: 'updated_at',
+        },
       },
       {
         sequelize,
         tableName: 'map_plot',
-        timestamps: false,
+        timestamps: true,
+        underscored: false,
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
       }
     );
   }

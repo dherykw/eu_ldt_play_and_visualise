@@ -160,6 +160,58 @@ describe('mapRoutes', () => {
       }
     );
 
+    vi.spyOn(controller, 'checkMapDependencies').mockImplementation(
+      async (req, reply) => {
+        const { mapId } = req.params;
+        reply.send({
+          hasDependencies: true,
+          dependencies: {
+            Map: {
+              id: mapId,
+              name: 'Mock Map',
+              Reports: [{ id: 'report-1', name: 'Report 1' }],
+              Plots: [],
+              Municipalities: [],
+            },
+          },
+        });
+      }
+    );
+
+    vi.spyOn(controller, 'checkMapLayerDependencies').mockImplementation(
+      async (req, reply) => {
+        const { mapId, layerKey } = req.params;
+        reply.send({
+          hasDependencies: true,
+          dependencies: {
+            Layer: {
+              key: layerKey,
+              datalayer_id: 'datalayer-123',
+              configuration: { name: 'Test Layer' },
+              actions: 'remove',
+              Map: {
+                id: mapId,
+                name: 'Mock Map',
+                created_at: '2026-01-19T16:12:11.295Z',
+                updated_at: '2026-01-19T16:12:11.295Z',
+                actions: 'remove',
+                Reports: [
+                  {
+                    id: 'report-1',
+                    name: 'Report 1',
+                    layers: [layerKey],
+                    created_at: '2026-01-22T15:23:24.941Z',
+                    updated_at: '2026-01-22T15:26:16.136Z',
+                    actions: 'remove',
+                  },
+                ],
+              },
+            },
+          },
+        });
+      }
+    );
+
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
       roles: ['Technician'],
     });
@@ -530,6 +582,185 @@ describe('mapRoutes', () => {
       expect(response.statusCode).toBe(403);
       expect(response.json()).toEqual({
         error: 'Forbidden: insufficient permissions',
+      });
+    });
+  });
+
+  describe('GET /maps/:mapId/check-dependencies', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+    test('calls checkMapDependencies controller and returns dependencies with hasDependencies true', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-dependencies`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        hasDependencies: true,
+        dependencies: {
+          Map: {
+            id: mapId,
+            name: 'Mock Map',
+            Reports: [{ id: 'report-1', name: 'Report 1' }],
+            Plots: [],
+            Municipalities: [],
+          },
+        },
+      });
+      expect(controller.checkMapDependencies).toHaveBeenCalled();
+    });
+
+    test('allows Admin to check map dependencies', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.ADMIN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-dependencies`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(controller.checkMapDependencies).toHaveBeenCalled();
+    });
+
+    test('denies access if user does not have Technician or Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.USER],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-dependencies`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+    });
+
+    test('denies access if no authorization header is provided', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-dependencies`,
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({
+        error: 'Missing token',
+      });
+    });
+  });
+
+  describe('GET /maps/:mapId/check-layer-dependencies/:layerKey', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+    const layerKey = 'datalayer-123-circle';
+
+    test('allows Technician to check map layer dependencies', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        hasDependencies: true,
+        dependencies: {
+          Layer: {
+            key: layerKey,
+            datalayer_id: 'datalayer-123',
+            configuration: { name: 'Test Layer' },
+            actions: 'remove',
+            Map: {
+              id: mapId,
+              name: 'Mock Map',
+              created_at: '2026-01-19T16:12:11.295Z',
+              updated_at: '2026-01-19T16:12:11.295Z',
+              actions: 'remove',
+              Reports: [
+                {
+                  id: 'report-1',
+                  name: 'Report 1',
+                  layers: [layerKey],
+                  created_at: '2026-01-22T15:23:24.941Z',
+                  updated_at: '2026-01-22T15:26:16.136Z',
+                  actions: 'remove',
+                },
+              ],
+            },
+          },
+        },
+      });
+      expect(controller.checkMapLayerDependencies).toHaveBeenCalled();
+    });
+
+    test('allows Admin to check map layer dependencies', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.ADMIN],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(controller.checkMapLayerDependencies).toHaveBeenCalled();
+    });
+
+    test('denies access if user does not have Technician or Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.USER],
+      });
+
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+    });
+
+    test('denies access if no authorization header is provided', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({
+        error: 'Missing token',
       });
     });
   });

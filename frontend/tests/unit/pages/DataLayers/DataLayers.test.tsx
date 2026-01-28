@@ -305,7 +305,13 @@ describe('DataLayers Component', () => {
   it('should open delete confirmation dialog on remove click', async () => {
     const mockDataLayer = { id: '123', name: 'Test DataLayer', type: 'Test Type' };
     const mockGetAllPromise = Promise.resolve([mockDataLayer]);
+    const mockCheckDependenciesPromise = Promise.resolve({
+      hasDependencies: false,
+      dependencies: null,
+    });
+
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+    (mockApiService.request as jest.Mock).mockReturnValueOnce(mockCheckDependenciesPromise);
 
     await act(async () => {
       renderWithRouter(<DataLayers />);
@@ -320,6 +326,7 @@ describe('DataLayers Component', () => {
     await act(async () => {
       const deleteMenuItem = screen.getByText('common.remove');
       fireEvent.click(deleteMenuItem);
+      await mockCheckDependenciesPromise;
     });
 
     await waitFor(() => {
@@ -331,7 +338,13 @@ describe('DataLayers Component', () => {
   it('should cancel delete operation when cancel is clicked in confirmation', async () => {
     const mockDataLayer = { id: '123', name: 'Test DataLayer', type: 'Test Type' };
     const mockGetAllPromise = Promise.resolve([mockDataLayer]);
+    const mockCheckDependenciesPromise = Promise.resolve({
+      hasDependencies: false,
+      dependencies: null,
+    });
+
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+    (mockApiService.request as jest.Mock).mockReturnValueOnce(mockCheckDependenciesPromise);
 
     await act(async () => {
       renderWithRouter(<DataLayers />);
@@ -346,6 +359,7 @@ describe('DataLayers Component', () => {
     await act(async () => {
       const deleteMenuItem = screen.getByText('common.remove');
       fireEvent.click(deleteMenuItem);
+      await mockCheckDependenciesPromise;
     });
 
     await waitFor(() => {
@@ -398,7 +412,13 @@ describe('DataLayers Component', () => {
   it('should confirm delete operation when confirm is clicked', async () => {
     const mockDataLayer = { id: '123', name: 'Test DataLayer', type: 'Test Type' };
     const mockGetAllPromise = Promise.resolve([mockDataLayer]);
+    const mockCheckDependenciesPromise = Promise.resolve({
+      hasDependencies: false,
+      dependencies: null,
+    });
+
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+    (mockApiService.request as jest.Mock).mockReturnValueOnce(mockCheckDependenciesPromise);
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
 
     await act(async () => {
@@ -416,7 +436,8 @@ describe('DataLayers Component', () => {
       fireEvent.click(deleteMenuItem);
     });
 
-    await waitFor(() => {
+    await waitFor(async () => {
+      await mockCheckDependenciesPromise;
       expect(screen.getByText('domains.dataLayers.delete_title')).toBeInTheDocument();
     });
 

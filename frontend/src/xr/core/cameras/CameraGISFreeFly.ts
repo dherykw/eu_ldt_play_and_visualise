@@ -21,6 +21,7 @@ export default class CameraGISFreeFly implements ICameraGIS {
   private readonly speed = 100;
 
   private readonly rotationSpeed = 8000;
+  private readonly maxHeight = 150;
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -69,6 +70,10 @@ export default class CameraGISFreeFly implements ICameraGIS {
 
     if (this.down) {
       this.cameraInstance.position.y -= this.speed * delta;
+    }
+
+    if (this.cameraInstance.position.y > this.maxHeight) {
+      this.cameraInstance.position.y = this.maxHeight;
     }
   }
 

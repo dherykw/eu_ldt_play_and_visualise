@@ -128,107 +128,92 @@ async function assembleHeightmap(tiles: TileCoord[], bbox: BBox): Promise<Height
   };
 }
 
-export async function getTerrainHeightmap(
-  geojson: GeoJSON.FeatureCollection,
-  zoom: number = 14,
-): Promise<HeightmapResult> {
+const isPosition = (value: unknown): value is GeoJSON.Position =>
+  Array.isArray(value) &&
+  value.length >= 2 &&
+  typeof value[0] === 'number' &&
+  typeof value[1] === 'number';
+
+function collectPositionsFromCoordinates(value: unknown, positions: GeoJSON.Position[]): void {
+  if (isPosition(value)) {
+    positions.push(value);
+    return;
+  }
+
+  if (!Array.isArray(value)) {
+    return;
+  }
+
+  for (const entry of value) {
+    collectPositionsFromCoordinates(entry, positions);
+  }
+}
+
+function collectPositionsFromGeometry(geometry: GeoJSON.Geometry): GeoJSON.Position[] {
+  const positions: GeoJSON.Position[] = [];
+
+  if (geometry.type === 'GeometryCollection') {
+    if (geometry.geometries) {
+      for (const geom of geometry.geometries) {
+        positions.push(...collectPositionsFromGeometry(geom));
+      }
+    }
+    return positions;
+  }
+
+  collectPositionsFromCoordinates(geometry.coordinates, positions);
+  return positions;
+}
+
+function computeBoundsFromGeoJSON(geojson: GeoJSON.FeatureCollection): BBox | null {
   let minLon = Infinity;
   let maxLon = -Infinity;
   let minLat = Infinity;
   let maxLat = -Infinity;
 
-  const isPosition = (value: unknown): value is GeoJSON.Position =>
-    Array.isArray(value) &&
-    value.length >= 2 &&
-    typeof value[0] === 'number' &&
-    typeof value[1] === 'number';
+  if (!geojson.features) {
+    return null;
+  }
 
-  const collectPositions = (geometry: GeoJSON.Geometry): GeoJSON.Position[] => {
-    const positions: GeoJSON.Position[] = [];
+  for (const feature of geojson.features) {
+    if (feature.properties?.vr_ignore_bounds) continue;
+    const geometry = feature.geometry;
+    if (!geometry) continue;
 
-    switch (geometry.type) {
-      case 'Point':
-        if (isPosition(geometry.coordinates)) {
-          positions.push(geometry.coordinates);
-        }
-        break;
-      case 'MultiPoint':
-      case 'LineString':
-        if (Array.isArray(geometry.coordinates)) {
-          for (const coord of geometry.coordinates) {
-            if (isPosition(coord)) positions.push(coord);
-          }
-        }
-        break;
-      case 'MultiLineString':
-      case 'Polygon':
-        if (Array.isArray(geometry.coordinates)) {
-          for (const line of geometry.coordinates) {
-            if (!Array.isArray(line)) continue;
-            for (const coord of line) {
-              if (isPosition(coord)) positions.push(coord);
-            }
-          }
-        }
-        break;
-      case 'MultiPolygon':
-        if (Array.isArray(geometry.coordinates)) {
-          for (const polygon of geometry.coordinates) {
-            if (!Array.isArray(polygon)) continue;
-            for (const ring of polygon) {
-              if (!Array.isArray(ring)) continue;
-              for (const coord of ring) {
-                if (isPosition(coord)) positions.push(coord);
-              }
-            }
-          }
-        }
-        break;
-      case 'GeometryCollection':
-        if (geometry.geometries) {
-          for (const geom of geometry.geometries) {
-            positions.push(...collectPositions(geom));
-          }
-        }
-        break;
-      default:
-        break;
-    }
+    const flatCoords = collectPositionsFromGeometry(geometry);
+    if (flatCoords.length === 0) continue;
 
-    return positions;
-  };
-
-  if (geojson.features) {
-    for (const feature of geojson.features) {
-      if (feature.properties?.vr_ignore_bounds) continue;
-      const geometry = feature.geometry;
-      if (!geometry) continue;
-
-      const flatCoords = collectPositions(geometry);
-      if (flatCoords.length === 0) continue;
-
-      for (const [lon, lat] of flatCoords) {
-        minLon = Math.min(minLon, lon);
-        maxLon = Math.max(maxLon, lon);
-        minLat = Math.min(minLat, lat);
-        maxLat = Math.max(maxLat, lat);
-      }
+    for (const [lon, lat] of flatCoords) {
+      minLon = Math.min(minLon, lon);
+      maxLon = Math.max(maxLon, lon);
+      minLat = Math.min(minLat, lat);
+      maxLat = Math.max(maxLat, lat);
     }
   }
 
   if (!isFinite(minLon) || !isFinite(minLat)) {
-    throw new Error('Could not extract valid bbox from GeoJSON');
+    return null;
   }
 
   const lonPadding = (maxLon - minLon) * 0.1;
   const latPadding = (maxLat - minLat) * 0.1;
 
-  const bbox: BBox = {
+  return {
     minLon: minLon - lonPadding,
     maxLon: maxLon + lonPadding,
     minLat: minLat - latPadding,
     maxLat: maxLat + latPadding,
   };
+}
+
+export async function getTerrainHeightmap(
+  geojson: GeoJSON.FeatureCollection,
+  zoom: number = 14,
+): Promise<HeightmapResult> {
+  const bbox = computeBoundsFromGeoJSON(geojson);
+  if (!bbox) {
+    throw new Error('Could not extract valid bbox from GeoJSON');
+  }
 
   const tiles = getTilesToCover(bbox, zoom);
 

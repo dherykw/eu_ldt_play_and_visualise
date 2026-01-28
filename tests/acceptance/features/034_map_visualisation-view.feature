@@ -13,7 +13,7 @@ Feature: [P&V-VIZ01] Select map to display
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope Type  | Map Style Information | Municipalities       |
+      | Name   | Description   | Scope  | Map Style Information | Municipalities       |
       | <name> | <description> | <scopeType> | <mapStyleInformation> | MUN_Populated_places |
     And I wait for zoom to not change
     And I add layer in map with:

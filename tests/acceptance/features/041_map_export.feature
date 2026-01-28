@@ -12,7 +12,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope Type  | Map Style Information | Municipalities |
+      | Name   | Description   | Scope  | Map Style Information | Municipalities |
       | <name> | <description> | <scopeType> | <mapStyleInformation> | Valencia       |
     And I wait for zoom to start change
     And I wait for zoom to not change

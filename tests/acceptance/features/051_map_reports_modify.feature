@@ -14,7 +14,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name    | Description | Scope Type | Map Style Information |
+      | Name    | Description | Scope | Map Style Information |
       | Map_report_modify | test        | Public     | BaseLayer             |
     And I add plots in map with:
       | DataLayers  | Plot         |

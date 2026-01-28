@@ -11,7 +11,7 @@ Feature: Create map with municipalities
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information |
+      | Name  | Description | Scope | Map Style Information |
       | MUN_1 | test        | Private    | Liberty_layer         |
     And capture map image
     When I add municipality "Valencia" to map
@@ -26,7 +26,7 @@ Feature: Create map with municipalities
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information |
+      | Name  | Description | Scope | Map Style Information |
       | MUN_1 | test        | Private    | Liberty_layer         |
     And capture map image
     When I add municipality "Bilbao" to map

@@ -10,7 +10,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name               | Description | Scope Type | Map Style Information |
+      | Name               | Description | Scope | Map Style Information |
       | LAY_01-color_fixed | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
@@ -27,7 +27,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                  | Description | Scope Type | Map Style Information |
+      | Name                  | Description | Scope | Map Style Information |
       | LAY_01-color_category | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name     | DataLayers | Type | Field Name | Font             | Color Type  | Color Field Name | Category                          |
@@ -44,7 +44,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                  | Description | Scope Type | Map Style Information |
+      | Name                  | Description | Scope | Map Style Information |
       | LAY_02-color_category | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name     | DataLayers | Type | Field Name | Font             | Color Type  | Color Field Name |
@@ -59,7 +59,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                  | Description | Scope Type | Map Style Information |
+      | Name                  | Description | Scope | Map Style Information |
       | LAY_01-Color_by_value | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name     | DataLayers | Type   | Color Type | Color Field Name | Min | Min Color | Max | Max Color |
@@ -76,7 +76,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                  | Description | Scope Type | Map Style Information |
+      | Name                  | Description | Scope | Map Style Information |
       | LAY_02-Color_by_value | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name     | DataLayers | Type   | Color Type | Color Field Name   | Min   | Min Color | Max   | Max Color |
@@ -97,7 +97,7 @@ Feature: Adding layer with different colour types
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                  | Description | Scope Type | Map Style Information |
+      | Name                  | Description | Scope | Map Style Information |
       | LAY_02-Color_by_value | test        | Public     | BaseLayer             |
     And I add layer in map with:
       | Name     | DataLayers | Type   | Color Type | Color Field Name | Min | Min Color | Max | Max Color |

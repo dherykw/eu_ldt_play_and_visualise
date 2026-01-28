@@ -14,7 +14,7 @@ const UI = {
     ADD_BUTTON_TEXT: "Add",
     NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
     DATA_SOURCE_LABEL: "Data Source" + UI_REQ_LABEL_SUFFIX,
-    SCOPE_TYPE_LABEL: "Scope Type",
+    SCOPE_TYPE_LABEL: "Scope",
     MUNICIPALITY_LABEL: "Municipality",
     DESCRIPTION_LABEL: "Description",
     STYLE_LABEL: "Style",
@@ -153,9 +153,9 @@ export class MapsPage extends CommonPage {
             }
 
         }
-        if (data['Scope Type'] !== undefined) {
+        if (data['Scope'] !== undefined) {
             await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).click();
-            await this.page.getByRole('option', {name: data['Scope Type']}).click();
+            await this.page.getByRole('option', {name: data['Scope']}).click();
         }
         if (data['Interval']) {
             await this.page.getByRole('spinbutton').fill(data['Interval']);
@@ -176,15 +176,15 @@ export class MapsPage extends CommonPage {
     async fillMapVisualisationForm(data: any) {
         if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
         if (data.Description !== undefined) await this.page.getByRole('textbox', {name: UI.DESCRIPTION_LABEL}).fill(data.Description);
-        if (data['Scope Type'] !== undefined) {
-            if (data['Scope Type'] === '') {
+        if (data['Scope'] !== undefined) {
+            if (data['Scope'] === '') {
                 await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).focus()
                 if (await this.clearButton(UI.SCOPE_TYPE_LABEL).isVisible()) {
                     await this.clearButton(UI.SCOPE_TYPE_LABEL).click();
                 }
             } else {
                 await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).click();
-                await this.page.getByRole('option', {name: data['Scope Type']}).click();
+                await this.page.getByRole('option', {name: data['Scope']}).click();
             }
         }
 

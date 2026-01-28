@@ -493,7 +493,10 @@
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
         "errorLoading": "Fehler beim Laden der Diagramme: {{message}}",
-        "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar"
+        "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar",
+        "fetchingError": "Fehler beim Abrufen der Daten: ",
+        "noData": "Keine Daten verfügbar. Bitte wählen Sie eine andere Datenebene oder überprüfen Sie die Datenquelle.",
+        "plotPreview" : "Vorschau des Diagramms kann nicht angezeigt werden"
       },
       "sections": {
         "plotInformation": "Grundlegende Informationen",

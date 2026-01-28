@@ -584,7 +584,9 @@ describe('Municipalities Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.municipalities.delete_title')).toBeInTheDocument();
-      expect(screen.getByText('domains.municipalities.delete_body')).toBeInTheDocument();
+      const deleteWrapper = screen.getByTestId('mock-pv-confirm-delete-wrapper');
+      expect(deleteWrapper).toHaveTextContent('domains.municipalities.delete_body');
+      expect(deleteWrapper).toHaveTextContent('domains.municipalities.delete_body_warning');
     });
   });
 
@@ -1037,6 +1039,23 @@ describe('Municipalities Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.municipalities.delete_success')).toBeInTheDocument();
+    });
+  });
+
+  it('should handle list fetch error', async () => {
+    const mockError = new Error('Failed to fetch');
+    (mockApiService.getAll as jest.Mock).mockRejectedValueOnce(mockError);
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <Municipalities />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.municipalities.load_error')).toBeInTheDocument();
     });
   });
 });

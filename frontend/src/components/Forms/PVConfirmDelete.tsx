@@ -4,8 +4,9 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
-import WarningIcon from '@mui/icons-material/Warning';
+import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
@@ -44,10 +45,10 @@ const PVConfirmDelete = function PVConfirmDelete({
   return (
     <PVDialog
       open={open}
-      title={title + '?'}
+      title={title}
       content={content}
       buttons={buttons}
-      dialogIcon={<WarningIcon sx={{ color: '#D32F2F' }} />}
+      dialogIcon={<ErrorOutlinedIcon sx={{ color: '#D32F2F' }} />}
       variants={{ scope: expanded ? 'confirmExpanded' : 'confirm' }}
       onClose={onCancel}
     />

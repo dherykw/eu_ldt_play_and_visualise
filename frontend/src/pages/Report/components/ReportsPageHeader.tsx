@@ -10,9 +10,11 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import React, { useState } from 'react';
+import { TFunction } from 'i18next';
 import PVButton from '../../../components/PVButton/PVButton';
 import PVDialog from '../../../components/PVDialog/PVDialog';
 import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
+import { getReportsDeleteContent } from '../utils/reportsCrudView.utils';
 
 interface ReportsPageHeaderProps {
   readonly title: string;
@@ -22,7 +24,7 @@ interface ReportsPageHeaderProps {
     onConfirmDelete?: () => void;
     onExport?: () => void | Promise<void>;
   };
-  readonly t: (key: string) => string;
+  readonly t: TFunction;
   readonly isExporting?: boolean;
 }
 
@@ -187,14 +189,7 @@ function ReportsPageHeader({
       <PVConfirmDelete
         open={isDeleteConfirmOpen}
         title={t('domains.reports.delete_title')}
-        content={
-          <>
-            {t('domains.reports.delete_body')}
-            <br />
-            <br />
-            {t('domains.reports.delete_body_warning_instances')}
-          </>
-        }
+        content={getReportsDeleteContent(t, true)}
         onCancel={handleCloseDeleteConfirm}
         onConfirm={handleConfirmDelete}
       />

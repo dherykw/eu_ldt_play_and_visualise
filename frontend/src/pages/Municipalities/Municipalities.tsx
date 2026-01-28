@@ -18,6 +18,7 @@ import {
   getErrSnack,
   createPageActionButton,
 } from '../../crud/crud.utils';
+import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import { getShowUI } from '../../crud/getShowUI';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
@@ -396,7 +397,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     text: {
       domain: DOMAIN,
       deleteTitle: t(`${domainKey}.delete_title`),
-      deleteBody: t(`${domainKey}.delete_body`),
+      deleteBody: getDeleteConfirmationContent(t, domainKey),
     },
     t,
   };

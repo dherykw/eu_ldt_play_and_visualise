@@ -13,7 +13,7 @@ Feature: [P&V-REP03] Delete a report
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name              | Description | Scope Type | Map Style Information |
+      | Name              | Description | Scope | Map Style Information |
       | Map_report_delete | test        | Public     | BaseLayer             |
     And I add plots in map with:
       | DataLayers  | Plot         |

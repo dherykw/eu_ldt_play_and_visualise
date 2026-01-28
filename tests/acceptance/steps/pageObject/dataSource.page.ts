@@ -200,4 +200,31 @@ export class DataSourcePage extends CommonPage {
         }
     }
 
+    async checkDeletingDialogTable() {
+        await expect(this.dialogLocator.getByRole('columnheader', {name: 'Name'})).toBeVisible();
+        await expect(this.dialogLocator.getByRole('columnheader', {name: 'Type'})).toBeVisible();
+        await expect(this.dialogLocator.getByRole('columnheader', {name: 'Creation Date'})).toBeVisible();
+        await expect(this.dialogLocator.getByRole('columnheader', {name: 'Last Updated'})).toBeVisible();
+        await expect(this.dialogLocator.getByRole('columnheader', {name: 'Actions'})).toBeVisible();
+        expect(await this.dialogLocator.getByRole('row').count()).toBeGreaterThan(1)
+    }
+
+    async checkDeletingDialogAssociatedElements(data: any) {
+        for (const item of data) {
+            const rows = this.dialogLocator.getByRole('row').filter({
+                has: this.page.getByRole('cell', {name: item.Type, exact: true})
+            });
+            const rowCount = await rows.count();
+            expect(rowCount, `Expected to find rows with type "${item.Type}"`).toBeGreaterThan(0);
+
+            for (let i = 0; i < rowCount; i++) {
+                const row = rows.nth(i);
+                const actionCell = row.getByRole('cell', {name: item.Action});
+                await expect(
+                    actionCell,
+                    `Expected row with type "${item.Type}" to have action "${item.Action}"`
+                ).toBeVisible();
+            }
+        }
+    }
 }

@@ -12,7 +12,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name         | Description | Scope | Map Style Information | Municipalities       |
       | LAY_01-FTC01 | test        | Public     | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
@@ -30,7 +30,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name   | Description | Scope | Map Style Information | Municipalities       |
       | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers   | Type   | Opacity   |
@@ -52,7 +52,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name   | Description | Scope | Map Style Information | Municipalities       |
       | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And maps data layer is empty
     And I open Layers information
@@ -67,7 +67,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name   | Description | Scope | Map Style Information | Municipalities       |
       | LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name | DataLayers | Type   | Color  | Opacity |
@@ -112,7 +112,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I click "Create" button
     And a form to add a new map visualisation is displayed
     And I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name         | Description | Scope | Map Style Information | Municipalities       |
       | MAP05-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I wait for zoom to start change
     And I wait for zoom to not change
@@ -137,7 +137,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name         | Description | Scope | Map Style Information | Municipalities       |
       | MAP06-LAY_01 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I wait for zoom to start change
     And I wait for zoom to not change
@@ -172,7 +172,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name         | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name         | Description | Scope | Map Style Information | Municipalities       |
       | MAP06-LAY_02 | test        | Private    | BaseLayer             | MUN_Populated_places |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity |
@@ -210,7 +210,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name    | Description | Scope Type | Map Style Information |
+      | Name    | Description | Scope | Map Style Information |
       | PLOT_01 | test        | Public     | BaseLayer             |
     And I add plots in map with:
       | DataLayers  | Plot         |
@@ -279,3 +279,57 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
       | Name Sort    | Type        | Data Layer  |
       | Map_test_bar | Bar Diagram | AT_Test_bar |
       | Map_test_pie | Pie Chart   | AT_Test_pie |
+
+#
+#Feature: Adding layer with different colour types
+#
+#  Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type Fixed
+#    Given I am logged in as technician
+#    And I navigate to "Maps"
+#    When I click "Create" button
+#    And a form to add a new map visualisation is displayed
+#    When I fill maps visualisation form with:
+#      | Name         | Description | Scope | Map Style Information | Municipalities       |
+#      | LAY_01-FTC01 | test        | Public     | BaseLayer             | MUN_Populated_places |
+#    And I add layer in map with:
+#      | Name   | DataLayers | Type   | Color type | Opacity |
+#      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+#    And I wait for zoom to not change
+#    And I click "Save" button
+#    Then warning dialog "Save" appear
+#    When I click "Save" button
+#    Then "A new map has been added" message is displayed
+#
+#  Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type By Category
+#    Given I am logged in as technician
+#    And I navigate to "Maps"
+#    When I click "Create" button
+#    And a form to add a new map visualisation is displayed
+#    When I fill maps visualisation form with:
+#      | Name         | Description | Scope | Map Style Information | Municipalities       |
+#      | LAY_01-FTC01 | test        | Public     | BaseLayer             | MUN_Populated_places |
+#    And I add layer in map with:
+#      | Name   | DataLayers | Type   | Color  | Opacity |
+#      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+#    And I wait for zoom to not change
+#    And I click "Save" button
+#    Then warning dialog "Save" appear
+#    When I click "Save" button
+#    Then "A new map has been added" message is displayed
+#
+#  Scenario: P&V-MAPxx-FTCxx - The system successfully adds an layer with colour type By Vaule
+#    Given I am logged in as technician
+#    And I navigate to "Maps"
+#    When I click "Create" button
+#    And a form to add a new map visualisation is displayed
+#    When I fill maps visualisation form with:
+#      | Name         | Description | Scope | Map Style Information | Municipalities       |
+#      | LAY_01-FTC01 | test        | Public     | BaseLayer             | MUN_Populated_places |
+#    And I add layer in map with:
+#      | Name   | DataLayers | Type   | Color  | Opacity |
+#      | Pinkie | Pinkie     | Circle | ffc0cb | 100     |
+#    And I wait for zoom to not change
+#    And I click "Save" button
+#    Then warning dialog "Save" appear
+#    When I click "Save" button
+#    Then "A new map has been added" message is displayed

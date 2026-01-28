@@ -20,16 +20,6 @@ Feature: [P&V-DAT03] Delete a data source
     Then "Data Source deleted successfully" message is displayed
     And "AT_del" data source is removed from list
 
-  @TC12587 @admin
-  Scenario: P&V-DAT03-FTC02 - The system displays a deletion error when trying to delete a data source still being used by a data layer
-    And I filter data source with "AT_Populated_places"
-    When I open more "AT_Populated_places" data source
-    And I click "Delete" menu item
-    Then I can see delete dialog
-    When I click "Yes, Delete" button
-    Then "Data Source deleted successfully" message is not displayed
-
-
   @TC12588 @admin
   Scenario: P&V-DAT03-FTC03 - The system does not delete a data source when the deletion is cancelled
     And I create data source for deletion tests
@@ -51,4 +41,26 @@ Feature: [P&V-DAT03] Delete a data source
     And I click "Yes, Delete" button
     Then error message "Error deleting Data Source" appear
 
+  @TODO
+  Scenario: P&V-DATxx-FTCxx- The system successfully deleted the data source with associated elements
+    And I filter data source with "Data Platform Building"
+    When I open more "Data Platform Building" data source
+    And I click "Delete" menu item
+    Then I can see delete Data Source with associated elements
+    When I click "Yes, Delete" button
+    Then "Data Source deleted successfully" message is displayed
+
+  @TODO
+  Scenario: P&V-DATxx-FTCxx- The system display information about all associated elements
+    And I filter data source with "AT_Populated_places"
+    When I open more "AT_Populated_places" data source
+    And I click "Delete" menu item
+    Then I can see delete Data Source with associated elements
+    And I can see rows with details of associated elements types:
+      | Type        | Action       |
+      | Data Source | Remove       |
+      | Data Layer  | Remove       |
+      | Plot        | Remove       |
+      | Map         | Disassociate |
+      | Report      | Disassociate |
 

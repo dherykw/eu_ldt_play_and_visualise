@@ -27,7 +27,7 @@ Then("a form to add a new data source is displayed", async ({}) => {
 
 When("I fill required fields for data source:", async ({page, $tags, browser}, dataTable: DataTable) => {
     await dataSourcePage.fillDataSourceForm(dataTable.hashes()[0] as unknown as DataSourceConfiguration);
-    await checkAxeIfTagged(page, { tags: $tags, browserName: browser.browserType().name() });
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });
 
 Then("new {string} data source is( not) displayed in list", async ({$step}, name: string) => {
@@ -121,4 +121,16 @@ When(/^I (add|modify|remove) headers for (Source|Security) Configuration:$/, asy
     if (action === 'add') await dataSourcePage.addHeadersToConfigurations(configuration, dataTable.hashes())
     if (action === 'modify') await dataSourcePage.modifyHeadersInConfigurations(configuration, dataTable.hashes())
     if (action === 'remove') await dataSourcePage.removeHeadersFromConfigurations(configuration, dataTable.hashes())
+});
+
+
+Then("I can see delete Data Source with associated elements", async ({page, $tags, browser}) => {
+    await dataSourcePage.dialogDisplayed("Delete ");
+    await dataSourcePage.dialogDisplayed("Deleting this Data Source will also affect its associated elements. They will be either deleted or disassociated automatically. You can review the outcome of this action for each element in the Actions column.");
+    await dataSourcePage.checkDeletingDialogTable()
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
+});
+
+Then(/^I can see rows with details of associated elements types:$/, async ({}, dataTable: DataTable) => {
+    await dataSourcePage.checkDeletingDialogAssociatedElements(dataTable.hashes())
 });

@@ -33,7 +33,10 @@ jobs:
             make save-backend-env
             docker compose -f docker-compose.yml up -d
         displayName: 'Initialize Environment for $(BROWSER)'
-
+      - script: |
+          node --version                                                                                                                                                                                                               
+          npm --version
+        displayName: 'Check Node version'
       - task: Bash@3
         inputs:
           targetType: 'inline'

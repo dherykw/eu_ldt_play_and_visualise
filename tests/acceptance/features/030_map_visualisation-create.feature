@@ -12,7 +12,7 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name  | Description | Scope Type | Map Style Information | Municipalities       |
+      | Name  | Description | Scope | Map Style Information | Municipalities       |
       | FTC01 | test        | Private    | Liberty_layer         | MUN_Populated_places |
     And I wait for zoom to start change
     And I wait for zoom to not change
@@ -28,13 +28,13 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope Type   | Map Style Information   | Municipalities   |
-      | <Name> | <Description> | <Scope Type> | <Map Style Information> | MUN_Populated_places |
+      | Name   | Description   | Scope   | Map Style Information   | Municipalities   |
+      | <Name> | <Description> | <Scope> | <Map Style Information> | MUN_Populated_places |
     And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
-      | Name    | Description | Scope Type | Map Style Information |
+      | Name    | Description | Scope | Map Style Information |
       |         | test        | Private    | Liberty_layer         |
       | FTC03_1 |             | Private    | Liberty_layer         |
       | FTC03_2 | test        |            | Liberty_layer         |

@@ -14,7 +14,7 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name                   | Description | Scope Type | Map Style Information | Municipalities |
+      | Name                   | Description | Scope | Map Style Information | Municipalities |
       | UCS_test_<interactive> | test        | Public     | Liberty_layer         | Valencia       |
     And I add layer in map with:
       | Name   | DataLayers | Type   | Color  | Opacity | interactive   |

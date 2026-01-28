@@ -142,7 +142,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               label={t('common.key') + ' *'}
               placeholder={t('common.keyName')}
               data-testid={`${name}-key-${index}`}
-              sx={{ width: '570px' }}
+              sx={{ maxWidth: '570px', width: '100%', flex: 1 }}
             />
             <KeyValueInputField
               control={control}
@@ -150,7 +150,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               label={t('common.value') + ' *'}
               placeholder={t('common.value')}
               data-testid={`${name}-value-${index}`}
-              sx={{ width: '570px' }}
+              sx={{ maxWidth: '570px', width: '100%', flex: 1 }}
             />
 
             <IconButton

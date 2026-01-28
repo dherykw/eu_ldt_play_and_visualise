@@ -204,7 +204,15 @@ function DataSourceForm({
           </Typography>
         </AccordionSummary>
 
-        <Box sx={{ maxWidth: '402px', paddingLeft: '16px', marginBottom: '16px' }}>
+        <Box
+          sx={{
+            maxWidth: '570px',
+            width: '100%',
+            paddingLeft: { xs: '8px', sm: '16px' },
+            paddingRight: { xs: '8px', sm: '16px' },
+            marginBottom: '16px',
+          }}
+        >
           <PVTextField
             name="name"
             control={control as Control<DataSourceFormData>}
@@ -239,7 +247,7 @@ function DataSourceForm({
           </Typography>
         </AccordionSummary>
         <Box sx={accordionContentStyles}>
-          <Box sx={{ width: '619px' }}>
+          <Box sx={{ maxWidth: '619px', width: '100%' }}>
             <PVSelect
               name="sourceConfiguration.type"
               control={control}
@@ -253,7 +261,7 @@ function DataSourceForm({
               }}
             />
           </Box>
-          <Box sx={{ width: '619px' }}>
+          <Box sx={{ maxWidth: '619px', width: '100%' }}>
             <PVTextField
               name="sourceConfiguration.url"
               control={control as Control<DataSourceFormData>}
@@ -287,7 +295,7 @@ function DataSourceForm({
           </Typography>
         </AccordionSummary>
         <Box sx={accordionContentStyles}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', marginBottom: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '570px', marginBottom: '16px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}

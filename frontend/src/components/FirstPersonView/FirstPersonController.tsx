@@ -69,8 +69,13 @@ export function FirstPersonController({
       const storageMode = window.localStorage.getItem('xrSessionMode');
       const rawMode = (urlMode ?? storageMode)?.toLowerCase();
 
-      xrOverrideRef.current =
-        rawMode === 'ar' ? 'immersive-ar' : rawMode === 'vr' ? 'immersive-vr' : null;
+      let overrideMode: 'immersive-vr' | 'immersive-ar' | null = null;
+      if (rawMode === 'ar') {
+        overrideMode = 'immersive-ar';
+      } else if (rawMode === 'vr') {
+        overrideMode = 'immersive-vr';
+      }
+      xrOverrideRef.current = overrideMode;
     }
 
     const checkXRSupport = async (): Promise<void> => {
@@ -86,8 +91,6 @@ export function FirstPersonController({
           let chosenMode: 'immersive-vr' | 'immersive-ar' = 'immersive-vr';
           if (arSupported && (!vrSupported || !isHeadset)) {
             chosenMode = 'immersive-ar';
-          } else if (vrSupported) {
-            chosenMode = 'immersive-vr';
           }
 
           const override = xrOverrideRef.current;

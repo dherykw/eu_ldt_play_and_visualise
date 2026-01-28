@@ -155,39 +155,41 @@ export async function getTerrainHeightmap(
       case 'MultiPoint':
       case 'LineString':
         if (Array.isArray(geometry.coordinates)) {
-          geometry.coordinates.forEach((coord) => {
+          for (const coord of geometry.coordinates) {
             if (isPosition(coord)) positions.push(coord);
-          });
+          }
         }
         break;
       case 'MultiLineString':
       case 'Polygon':
         if (Array.isArray(geometry.coordinates)) {
-          geometry.coordinates.forEach((line) => {
-            if (!Array.isArray(line)) return;
-            line.forEach((coord) => {
+          for (const line of geometry.coordinates) {
+            if (!Array.isArray(line)) continue;
+            for (const coord of line) {
               if (isPosition(coord)) positions.push(coord);
-            });
-          });
+            }
+          }
         }
         break;
       case 'MultiPolygon':
         if (Array.isArray(geometry.coordinates)) {
-          geometry.coordinates.forEach((polygon) => {
-            if (!Array.isArray(polygon)) return;
-            polygon.forEach((ring) => {
-              if (!Array.isArray(ring)) return;
-              ring.forEach((coord) => {
+          for (const polygon of geometry.coordinates) {
+            if (!Array.isArray(polygon)) continue;
+            for (const ring of polygon) {
+              if (!Array.isArray(ring)) continue;
+              for (const coord of ring) {
                 if (isPosition(coord)) positions.push(coord);
-              });
-            });
-          });
+              }
+            }
+          }
         }
         break;
       case 'GeometryCollection':
-        geometry.geometries?.forEach((geom) => {
-          positions.push(...collectPositions(geom));
-        });
+        if (geometry.geometries) {
+          for (const geom of geometry.geometries) {
+            positions.push(...collectPositions(geom));
+          }
+        }
         break;
       default:
         break;
@@ -196,21 +198,23 @@ export async function getTerrainHeightmap(
     return positions;
   };
 
-  geojson.features?.forEach((feature) => {
-    if (feature.properties?.vr_ignore_bounds) return;
-    const geometry = feature.geometry;
-    if (!geometry) return;
+  if (geojson.features) {
+    for (const feature of geojson.features) {
+      if (feature.properties?.vr_ignore_bounds) continue;
+      const geometry = feature.geometry;
+      if (!geometry) continue;
 
-    const flatCoords = collectPositions(geometry);
-    if (flatCoords.length === 0) return;
+      const flatCoords = collectPositions(geometry);
+      if (flatCoords.length === 0) continue;
 
-    flatCoords.forEach(([lon, lat]) => {
-      minLon = Math.min(minLon, lon);
-      maxLon = Math.max(maxLon, lon);
-      minLat = Math.min(minLat, lat);
-      maxLat = Math.max(maxLat, lat);
-    });
-  });
+      for (const [lon, lat] of flatCoords) {
+        minLon = Math.min(minLon, lon);
+        maxLon = Math.max(maxLon, lon);
+        minLat = Math.min(minLat, lat);
+        maxLat = Math.max(maxLat, lat);
+      }
+    }
+  }
 
   if (!isFinite(minLon) || !isFinite(minLat)) {
     throw new Error('Could not extract valid bbox from GeoJSON');

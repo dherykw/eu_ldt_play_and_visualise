@@ -218,7 +218,7 @@
         "mapStyleInformation": "Información del Estilo del Mapa",
         "dataSourceInformation": "Fuente de Datos",
         "layersInformation": "Capas",
-        "plotsInformation": "Parcelas",
+        "plotsInformation": "Gráficos",
         "configurationInformation": "Configuración"
       },
       "fields": {
@@ -228,7 +228,7 @@
         "scope": "Ámbito",
         "style": "Estilo",
         "layers": "Capas",
-        "plots": "Parcela",
+        "plots": "Gráfico",
         "dataLayers": "Capas de datos",
         "type": "Tipo",
         "color": "Color",
@@ -252,7 +252,7 @@
         "scope": "Seleccione el tipo de alcance",
         "style": "Seleccione el estilo",
         "layers": "Seleccione las capas",
-        "plots": "Seleccione la parcela",
+        "plots": "Seleccione la Gráfico",
         "dataLayers": "Seleccione la capa de datos",
         "type": "Seleccione el tipo",
         "color": "Ingrese el color",
@@ -392,7 +392,7 @@
       "sections": {
         "information": "Información",
         "layers": "Capas",
-        "plots": "Parcelas",
+        "plots": "Gráficos",
         "frequency": "Frecuencia"
       },
       "fields": {
@@ -401,7 +401,7 @@
         "scope": "Alcance",
         "map": "Mapa",
         "layers": "Capas",
-        "plots": "Parcelas",
+        "plots": "Gráficos",
         "frequency": "Frecuencia",
         "instances": "Instancias",
         "next_run": "Próxima Ejecución",
@@ -432,7 +432,7 @@
       },
       "placeholders": {
         "layers": "Seleccionar capas",
-        "plots": "Seleccionar parcelas"
+        "plots": "Seleccionar Gráficos"
       },
       "helpers": {
         "selectDay": "Seleccione el día para la repetición",

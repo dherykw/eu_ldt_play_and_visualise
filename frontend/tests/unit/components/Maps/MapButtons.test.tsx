@@ -39,6 +39,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -65,6 +66,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -97,6 +99,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -122,6 +125,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -141,6 +145,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -164,6 +169,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D={false}
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -192,6 +198,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -217,6 +224,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D={false}
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -241,6 +249,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -264,6 +273,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -285,6 +295,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.SUMMARY}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -314,6 +325,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
         onSummaryClick={mockOnSummaryClick}
       />,
@@ -341,6 +353,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
       />,
     );
@@ -362,6 +375,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers={false}
         enable3D
+        enableFirstPersonView={false}
         onTrackingChange={() => {}}
         onSummaryClick={mockOnSummaryClick}
       />,
@@ -374,6 +388,82 @@ describe('MapButtons', () => {
       fireEvent.click(summaryButton);
     }
     expect(mockOnSummaryClick).not.toHaveBeenCalled();
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
+  });
+
+  it('should call onSummaryClick when summary menu item is clicked in dropdown on small screens', () => {
+    const mockOnSummaryClick = jest.fn();
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+        enable3D
+        enableFirstPersonView={false}
+        onTrackingChange={() => {}}
+        onSummaryClick={mockOnSummaryClick}
+      />,
+    );
+
+    const dropdownButton = screen.getByText('domains.maps.buttons.compare').closest('button');
+    if (dropdownButton) {
+      fireEvent.click(dropdownButton);
+    }
+
+    const summaryMenuItem = screen.getByRole('menuitem', { name: 'domains.maps.buttons.summary' });
+    if (summaryMenuItem) {
+      fireEvent.click(summaryMenuItem);
+    }
+    expect(mockOnSummaryClick).toHaveBeenCalledTimes(1);
+    expect(mockHandleSetMode).not.toHaveBeenCalled();
+  });
+
+  it('should enable first person view button when enableFirstPersonView is true', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(true);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D
+        enableFirstPersonView={true}
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const firstPersonViewButton = screen
+      .getByText('domains.maps.buttons.1stPersonView')
+      .closest('button');
+    expect(firstPersonViewButton).toBeEnabled();
+
+    if (firstPersonViewButton) {
+      fireEvent.click(firstPersonViewButton);
+    }
+    expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.FIRST_PERSON_VIEW);
+  });
+
+  it('should disable first person view button when it is the current mode even with enableFirstPersonView true', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(true);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.FIRST_PERSON_VIEW}
+        hasLayers
+        enable3D
+        enableFirstPersonView={true}
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const firstPersonViewButton = screen
+      .getByText('domains.maps.buttons.1stPersonView')
+      .closest('button');
+    expect(firstPersonViewButton).toBeDisabled();
+
+    if (firstPersonViewButton) {
+      fireEvent.click(firstPersonViewButton);
+    }
     expect(mockHandleSetMode).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,9 @@
 # Local frontend network config
 frontend/public/setup.local.json
 
+# HTTPS certificates (local development only)
+development/haproxy/certs/
+
 #### Operative systems ####
 ### OS X ###
 # General

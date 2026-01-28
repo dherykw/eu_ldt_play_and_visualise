@@ -1,0 +1,632 @@
+import {
+  DynamicTexture,
+  MeshBuilder,
+  StandardMaterial,
+  Color3,
+  Scene,
+  Vector3,
+  Mesh,
+  Texture,
+  Material,
+} from '@babylonjs/core';
+import maplibregl from 'maplibre-gl';
+import type { StyleSpecification } from 'maplibre-gl';
+
+type LonLatBounds = { minLon: number; minLat: number; maxLon: number; maxLat: number };
+
+type TileXYZ = { x: number; y: number; z: number };
+
+export interface MapTilesOverlayOptions {
+  scene: Scene;
+  style: string | StyleSpecification;
+  bounds: LonLatBounds;
+  worldCenterXZ: { x: number; z: number };
+  worldSizeMeters: { width: number; height: number };
+  y?: number;
+  maxTextureSizePx?: number;
+  tileSizePx?: number;
+  maxTilesPerAxis?: number;
+  zOffset?: number;
+  anisotropyLevel?: number;
+  alpha?: number;
+  rasterScale?: number;
+  skipMaxTilesLimit?: boolean;
+  fixedZoom?: number;
+  debugLabel?: string;
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function resolveRasterScale(rasterScale?: number): number {
+  if (typeof rasterScale === 'number') {
+    return Math.max(1, Math.round(rasterScale));
+  }
+  if (typeof window !== 'undefined') {
+    return Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)));
+  }
+  return 1;
+}
+
+function lonToMercatorX01(lon: number): number {
+  return (lon + 180) / 360;
+}
+
+function latToMercatorY01(lat: number): number {
+  const rad = (lat * Math.PI) / 180;
+  const y = Math.log(Math.tan(Math.PI / 4 + rad / 2));
+
+  return (1 - y / Math.PI) / 2;
+}
+
+function mercatorX01ToLon(x01: number): number {
+  return x01 * 360 - 180;
+}
+
+function mercatorY01ToLat(y01: number): number {
+  const y = Math.PI * (1 - 2 * y01);
+  const rad = 2 * Math.atan(Math.exp(y)) - Math.PI / 2;
+  return (rad * 180) / Math.PI;
+}
+
+function lonLatToTileXYZ(lon: number, lat: number, zoom: number): TileXYZ {
+  const n = Math.pow(2, zoom);
+  const x = Math.floor(((lon + 180) / 360) * n);
+  const y = Math.floor(
+    ((1 -
+      Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) /
+      2) *
+      n,
+  );
+  return { x, y, z: zoom };
+}
+
+export function getTileRangeForBounds(
+  bounds: LonLatBounds,
+  zoom: number,
+): {
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+} {
+  const topLeft = lonLatToTileXYZ(bounds.minLon, bounds.maxLat, zoom);
+  const bottomRight = lonLatToTileXYZ(bounds.maxLon, bounds.minLat, zoom);
+
+  const xMin = Math.min(topLeft.x, bottomRight.x);
+  const xMax = Math.max(topLeft.x, bottomRight.x);
+  const yMin = Math.min(topLeft.y, bottomRight.y);
+  const yMax = Math.max(topLeft.y, bottomRight.y);
+
+  return { xMin, xMax, yMin, yMax };
+}
+
+export function chooseZoomForBounds(
+  bounds: LonLatBounds,
+  maxTextureSizePx: number,
+  tileSizePx: number,
+): number {
+  const minX = lonToMercatorX01(bounds.minLon);
+  const maxX = lonToMercatorX01(bounds.maxLon);
+  const minY = latToMercatorY01(bounds.maxLat);
+  const maxY = latToMercatorY01(bounds.minLat);
+  const dx = Math.max(1e-9, Math.abs(maxX - minX));
+  const dy = Math.max(1e-9, Math.abs(maxY - minY));
+  const d = Math.max(dx, dy);
+
+  const baseTileSize = Math.max(64, tileSizePx);
+  const z = Math.floor(Math.log2(maxTextureSizePx / (baseTileSize * d)));
+  return clamp(z, 0, 20);
+}
+
+function lonLatToWorldPixelXY(lon: number, lat: number, zoom: number): { x: number; y: number } {
+  const scale = 256 * 2 ** zoom;
+  return {
+    x: lonToMercatorX01(lon) * scale,
+    y: latToMercatorY01(lat) * scale,
+  };
+}
+
+async function fetchImageBitmap(url: string): Promise<ImageBitmap> {
+  const res = await fetch(url, { mode: 'cors' });
+  if (!res.ok) {
+    throw new Error(`Tile fetch failed: ${res.status} ${res.statusText} (${url})`);
+  }
+  const blob = await res.blob();
+  return createImageBitmap(blob);
+}
+
+async function buildRasterTilesCanvas(opts: {
+  bounds: LonLatBounds;
+  maxTextureSizePx: number;
+  maxTilesPerAxis: number;
+  tileSizePx: number;
+  urlTemplate: string;
+  skipMaxTilesLimit?: boolean;
+  fixedZoom?: number;
+  debugLabel: string;
+}): Promise<HTMLCanvasElement> {
+  const {
+    bounds,
+    maxTextureSizePx,
+    maxTilesPerAxis,
+    tileSizePx,
+    urlTemplate,
+    skipMaxTilesLimit,
+    fixedZoom,
+  } = opts;
+
+  const zoomLocked = Number.isFinite(fixedZoom);
+  let zoom = zoomLocked
+    ? clamp(Math.round(fixedZoom as number), 0, 20)
+    : chooseZoomForBounds(bounds, maxTextureSizePx, tileSizePx);
+  let range = getTileRangeForBounds(bounds, zoom);
+  let tilesX = range.xMax - range.xMin + 1;
+  let tilesY = range.yMax - range.yMin + 1;
+
+  if (!skipMaxTilesLimit && !zoomLocked) {
+    while ((tilesX > maxTilesPerAxis || tilesY > maxTilesPerAxis) && zoom > 0) {
+      zoom -= 1;
+      range = getTileRangeForBounds(bounds, zoom);
+      tilesX = range.xMax - range.xMin + 1;
+      tilesY = range.yMax - range.yMin + 1;
+    }
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = tilesX * tileSizePx;
+  canvas.height = tilesY * tileSizePx;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to get canvas 2D context');
+
+  const maxConcurrency = 6;
+  const tasks: Array<() => Promise<void>> = [];
+
+  for (let ty = 0; ty < tilesY; ty += 1) {
+    for (let tx = 0; tx < tilesX; tx += 1) {
+      const x = range.xMin + tx;
+      const y = range.yMin + ty;
+      const z = zoom;
+      const url = urlTemplate
+        .replace('{z}', String(z))
+        .replace('{x}', String(x))
+        .replace('{y}', String(y));
+
+      tasks.push(async () => {
+        const bmp = await fetchImageBitmap(url);
+        ctx.drawImage(bmp, tx * tileSizePx, ty * tileSizePx, tileSizePx, tileSizePx);
+        try {
+          bmp.close?.();
+        } catch {
+          // ignore
+        }
+      });
+    }
+  }
+
+  let index = 0;
+  const workers = new Array(Math.min(maxConcurrency, tasks.length)).fill(0).map(async () => {
+    while (index < tasks.length) {
+      const i = index;
+      index += 1;
+      await tasks[i]();
+    }
+  });
+  await Promise.all(workers);
+
+  const topLeftPx = lonLatToWorldPixelXY(bounds.minLon, bounds.maxLat, zoom);
+  const bottomRightPx = lonLatToWorldPixelXY(bounds.maxLon, bounds.minLat, zoom);
+  const originX = range.xMin * tileSizePx;
+  const originY = range.yMin * tileSizePx;
+
+  const sx = clamp(Math.floor(topLeftPx.x - originX), 0, canvas.width - 1);
+  const sy = clamp(Math.floor(topLeftPx.y - originY), 0, canvas.height - 1);
+  const sw = clamp(Math.ceil(bottomRightPx.x - topLeftPx.x), 1, canvas.width - sx);
+  const sh = clamp(Math.ceil(bottomRightPx.y - topLeftPx.y), 1, canvas.height - sy);
+
+  const cropped = document.createElement('canvas');
+  cropped.width = sw;
+  cropped.height = sh;
+  const croppedCtx = cropped.getContext('2d');
+  if (!croppedCtx) throw new Error('Failed to get canvas 2D context (crop)');
+  croppedCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+  let outCanvas = cropped;
+  if (outCanvas.width > maxTextureSizePx || outCanvas.height > maxTextureSizePx) {
+    const ratio = Math.min(maxTextureSizePx / outCanvas.width, maxTextureSizePx / outCanvas.height);
+    const scaled = document.createElement('canvas');
+    scaled.width = Math.max(1, Math.round(outCanvas.width * ratio));
+    scaled.height = Math.max(1, Math.round(outCanvas.height * ratio));
+    const scaledCtx = scaled.getContext('2d');
+    if (!scaledCtx) throw new Error('Failed to get canvas 2D context (scale)');
+    scaledCtx.imageSmoothingEnabled = true;
+    scaledCtx.imageSmoothingQuality = 'high';
+    scaledCtx.drawImage(outCanvas, 0, 0, scaled.width, scaled.height);
+    outCanvas = scaled;
+  }
+  return outCanvas;
+}
+
+export function splitBoundsMercator(
+  bounds: LonLatBounds,
+  tilesX: number,
+  tilesY: number,
+): LonLatBounds[] {
+  const minX = lonToMercatorX01(bounds.minLon);
+  const maxX = lonToMercatorX01(bounds.maxLon);
+  const minY = latToMercatorY01(bounds.maxLat);
+  const maxY = latToMercatorY01(bounds.minLat);
+
+  const out: LonLatBounds[] = [];
+  for (let y = 0; y < tilesY; y += 1) {
+    const y0 = minY + ((maxY - minY) * y) / tilesY;
+    const y1 = minY + ((maxY - minY) * (y + 1)) / tilesY;
+    for (let x = 0; x < tilesX; x += 1) {
+      const x0 = minX + ((maxX - minX) * x) / tilesX;
+      const x1 = minX + ((maxX - minX) * (x + 1)) / tilesX;
+
+      out.push({
+        minLon: mercatorX01ToLon(x0),
+        maxLon: mercatorX01ToLon(x1),
+
+        minLat: mercatorY01ToLat(y1),
+        maxLat: mercatorY01ToLat(y0),
+      });
+    }
+  }
+
+  return out;
+}
+
+function createHiddenMapContainer(width: number, height: number): HTMLDivElement {
+  const el = document.createElement('div');
+  el.style.width = `${width}px`;
+  el.style.height = `${height}px`;
+
+  el.style.position = 'fixed';
+  el.style.left = '0';
+  el.style.top = '0';
+  el.style.pointerEvents = 'none';
+  el.style.opacity = '0';
+  el.style.background = 'transparent';
+  el.style.zIndex = '-1';
+  document.body.appendChild(el);
+  return el;
+}
+
+async function waitForMapReadyToSnapshot(
+  map: maplibregl.Map,
+  opts: { timeoutMs: number; renderFallbackDelayMs: number },
+): Promise<void> {
+  const { timeoutMs, renderFallbackDelayMs } = opts;
+
+  await new Promise<void>((resolve) => {
+    let done = false;
+
+    const cleanup = () => {
+      if (done) return;
+      done = true;
+      try {
+        map.off('load', onLoad);
+        map.off('error', onError);
+      } catch {
+        // ignore
+      }
+    };
+
+    const onLoad = () => {
+      cleanup();
+      resolve();
+    };
+
+    const onError = (_e: unknown) => {
+      cleanup();
+      setTimeout(() => resolve(), 100);
+    };
+
+    if (map.loaded()) {
+      cleanup();
+      resolve();
+      return;
+    }
+
+    map.once('load', onLoad);
+    map.on('error', onError);
+
+    setTimeout(() => {
+      cleanup();
+      resolve();
+    }, timeoutMs);
+  });
+
+  await new Promise<void>((resolve) => {
+    let done = false;
+
+    const cleanup = () => {
+      if (done) return;
+      done = true;
+      try {
+        map.off('idle', onIdle);
+        map.off('error', onError);
+      } catch {
+        // ignore
+      }
+    };
+
+    const onIdle = () => {
+      cleanup();
+
+      requestAnimationFrame(() => resolve());
+    };
+
+    const onFirstRender = () => {
+      setTimeout(() => {
+        cleanup();
+        resolve();
+      }, renderFallbackDelayMs);
+    };
+
+    const onError = (_e: unknown) => {
+      cleanup();
+      setTimeout(() => resolve(), 250);
+    };
+
+    map.on('idle', onIdle);
+    map.once('render', onFirstRender);
+    map.on('error', onError);
+
+    setTimeout(() => {
+      cleanup();
+      resolve();
+    }, timeoutMs);
+  });
+}
+
+async function renderMapTileToCanvas(opts: {
+  map: maplibregl.Map;
+  bounds: LonLatBounds;
+  outCanvas: HTMLCanvasElement;
+  timeoutMs: number;
+}): Promise<void> {
+  const { map, bounds, outCanvas, timeoutMs } = opts;
+  const ctx = outCanvas.getContext('2d');
+  if (!ctx) throw new Error('Failed to get 2D context');
+
+  map.fitBounds(
+    [
+      [bounds.minLon, bounds.minLat],
+      [bounds.maxLon, bounds.maxLat],
+    ],
+    {
+      padding: 0,
+      duration: 0,
+      linear: true,
+    },
+  );
+  map.resize();
+  try {
+    map.triggerRepaint?.();
+  } catch {
+    // ignore
+  }
+  await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
+
+  const src = map.getCanvas();
+  ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+  try {
+    ctx.drawImage(src, 0, 0, outCanvas.width, outCanvas.height);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    throw new Error(
+      `Failed to copy MapLibre WebGL canvas into 2D canvas (likely CORS/tainted canvas). Details: ${
+        message
+      }`,
+    );
+  }
+}
+
+export async function buildMapTilesTextureCanvas(opts: {
+  style: string | StyleSpecification;
+  bounds: LonLatBounds;
+  tilesX: number;
+  tilesY: number;
+  tileSizePx: number;
+  debugLabel?: string;
+  timeoutMs?: number;
+}): Promise<HTMLCanvasElement> {
+  const { style, bounds, tilesX, tilesY, tileSizePx, timeoutMs = 6000 } = opts;
+
+  const container = createHiddenMapContainer(tileSizePx, tileSizePx);
+
+  const map = new maplibregl.Map({
+    container,
+    style,
+    interactive: false,
+    attributionControl: false,
+
+    canvasContextAttributes: {
+      preserveDrawingBuffer: true,
+      antialias: true,
+    },
+    pixelRatio: 1,
+    fadeDuration: 0,
+
+    renderWorldCopies: false,
+  });
+
+  try {
+    await waitForMapReadyToSnapshot(map, { timeoutMs, renderFallbackDelayMs: 400 });
+
+    const out = document.createElement('canvas');
+    out.width = tilesX * tileSizePx;
+    out.height = tilesY * tileSizePx;
+    const outCtx = out.getContext('2d');
+    if (!outCtx) throw new Error('Failed to get output canvas 2D context');
+
+    const tileBounds = splitBoundsMercator(bounds, tilesX, tilesY);
+
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = tileSizePx;
+    tileCanvas.height = tileSizePx;
+
+    for (let ty = 0; ty < tilesY; ty += 1) {
+      for (let tx = 0; tx < tilesX; tx += 1) {
+        const b = tileBounds[ty * tilesX + tx];
+        await renderMapTileToCanvas({ map, bounds: b, outCanvas: tileCanvas, timeoutMs });
+        outCtx.drawImage(tileCanvas, tx * tileSizePx, ty * tileSizePx);
+      }
+    }
+
+    return out;
+  } finally {
+    try {
+      map.remove();
+      document.body.removeChild(container);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export async function createTerrainMapOverlay(opts: MapTilesOverlayOptions): Promise<Mesh | null> {
+  const {
+    scene,
+    style,
+    bounds,
+    worldCenterXZ,
+    worldSizeMeters,
+    y = -0.09,
+    maxTextureSizePx = 4096,
+    tileSizePx = 1024,
+    maxTilesPerAxis = 6,
+    zOffset,
+    anisotropyLevel,
+    alpha,
+    rasterScale,
+    skipMaxTilesLimit,
+    fixedZoom,
+    debugLabel,
+  } = opts;
+
+  const maxDimMeters = Math.max(worldSizeMeters.width, worldSizeMeters.height);
+  const metersPerPixel = maxDimMeters / maxTextureSizePx;
+  const desiredPxW = Math.ceil(worldSizeMeters.width / metersPerPixel);
+  const desiredPxH = Math.ceil(worldSizeMeters.height / metersPerPixel);
+
+  const tilesX = clamp(Math.ceil(desiredPxW / tileSizePx), 1, maxTilesPerAxis);
+  const tilesY = clamp(Math.ceil(desiredPxH / tileSizePx), 1, maxTilesPerAxis);
+
+  const label = debugLabel ?? 'xr-map-overlay';
+
+  let canvas: HTMLCanvasElement | null = null;
+  try {
+    const resolvedRasterScale = resolveRasterScale(rasterScale);
+    const rasterTileSize = 256 * resolvedRasterScale;
+    const rasterUrl =
+      resolvedRasterScale > 1
+        ? 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+        : 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+
+    canvas = await buildRasterTilesCanvas({
+      bounds,
+      maxTextureSizePx,
+      maxTilesPerAxis,
+      tileSizePx: rasterTileSize,
+      urlTemplate: rasterUrl,
+      skipMaxTilesLimit,
+      fixedZoom,
+      debugLabel: label,
+    });
+  } catch {
+    canvas = null;
+  }
+
+  if (!canvas) {
+    try {
+      canvas = await buildMapTilesTextureCanvas({
+        style,
+        bounds,
+        tilesX,
+        tilesY,
+        tileSizePx,
+        debugLabel: label,
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  const texture = new DynamicTexture(
+    'xr-map-overlay-texture',
+    { width: canvas.width, height: canvas.height },
+    scene,
+    true,
+  );
+  const tctx = texture.getContext();
+  tctx.clearRect(0, 0, canvas.width, canvas.height);
+  tctx.drawImage(canvas, 0, 0);
+  texture.update(false);
+  try {
+    texture.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
+    texture.anisotropicFilteringLevel = anisotropyLevel ?? 8;
+  } catch {
+    // ignore
+  }
+
+  try {
+    texture.vScale = -1;
+    texture.vOffset = 1;
+  } catch {
+    // ignore
+  }
+
+  const overlay = MeshBuilder.CreateGround(
+    'xr-map-overlay-ground',
+    {
+      width: worldSizeMeters.width,
+      height: worldSizeMeters.height,
+      subdivisions: 1,
+    },
+    scene,
+  );
+
+  overlay.position = new Vector3(worldCenterXZ.x, y, worldCenterXZ.z);
+  overlay.receiveShadows = true;
+  overlay.isPickable = false;
+
+  const mat = new StandardMaterial('xr-map-overlay-mat', scene);
+  mat.diffuseTexture = texture;
+  mat.specularColor = new Color3(0, 0, 0);
+  mat.emissiveColor = new Color3(1, 1, 1);
+  mat.disableLighting = true;
+  mat.backFaceCulling = false;
+  if (typeof alpha === 'number') {
+    mat.alpha = alpha;
+    mat.transparencyMode = Material.MATERIAL_ALPHABLEND;
+  }
+
+  try {
+    if ('zOffset' in mat) {
+      (mat as StandardMaterial & { zOffset: number }).zOffset =
+        typeof zOffset === 'number' ? zOffset : -2;
+    }
+  } catch {
+    // ignore
+  }
+  overlay.material = mat;
+
+  mat.forceCompilationAsync(overlay).catch(() => {
+    // ignore
+  });
+
+  try {
+    scene.resetCachedMaterial();
+    scene.markAllMaterialsAsDirty(Material.TextureDirtyFlag | Material.MiscDirtyFlag);
+    scene.getEngine().wipeCaches(true);
+  } catch {
+    // ignore
+  }
+
+  return overlay;
+}

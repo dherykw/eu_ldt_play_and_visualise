@@ -461,6 +461,10 @@ function MapsForm({
   const handle3DStatusChange = useCallback((enabled: boolean) => {
     setIs3DEnabled(enabled);
   }, []);
+  const [isFirstPersonViewEnabled, setIsFirstPersonViewEnabled] = useState<boolean>(false);
+  const handleFirstPersonViewStatusChange = useCallback((enabled: boolean) => {
+    setIsFirstPersonViewEnabled(enabled);
+  }, []);
 
   const handleEditLayer = (layer: MapLayer) => {
     editMapLayer(layer, { layerFields, setEditLayerIndex, resetLayerForm, setShowLayerForm });
@@ -631,6 +635,7 @@ function MapsForm({
       hasLayers={layerFields.length > 0}
       handleValidateFields={handleValidateBeforeSave}
       enable3D={is3DEnabled}
+      enableFirstPersonView={isFirstPersonViewEnabled}
       mapId={initialData?.id}
       onTrackingChange={setTrackingState}
       onSummaryClick={handleOpenSummaryDialog}
@@ -687,6 +692,7 @@ function MapsForm({
     onApplyCompareResult: handleApplyCompareResult,
     combineBoundary: { ...combineBoundary, bearing: trackingState.bearing },
     on3DStatusChange: handle3DStatusChange,
+    onFirstPersonViewStatusChange: handleFirstPersonViewStatusChange,
   };
 
   const handleCloseDetailsPanel = () => setProperties(undefined);

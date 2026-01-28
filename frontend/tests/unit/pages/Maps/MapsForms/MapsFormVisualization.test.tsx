@@ -46,6 +46,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
     combineBoundary: { minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 },
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     on3DStatusChange: jest.fn(),
+    onFirstPersonViewStatusChange: jest.fn(),
   };
   const mergedProps = { ...defaultProps, ...props };
 
@@ -61,6 +62,7 @@ const renderComponent = (props?: Partial<React.ComponentProps<typeof MapsFormVis
         combineBoundary={mergedProps.combineBoundary}
         currentMapMode={mergedProps.currentMapMode}
         on3DStatusChange={mergedProps.on3DStatusChange}
+        onFirstPersonViewStatusChange={mergedProps.onFirstPersonViewStatusChange}
       />
     </ApiServiceContext.Provider>,
   );

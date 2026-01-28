@@ -294,7 +294,7 @@ describe('Instances Component', () => {
     fireEvent.click(filterIcon);
 
     await waitFor(() => {
-      expect(screen.getByTestId('date-filters-panel')).toBeInTheDocument();
+      expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
     });
 
     expect(mockSetTrigger).toHaveBeenCalled();
@@ -314,14 +314,14 @@ describe('Instances Component', () => {
     fireEvent.click(filterIcon);
 
     await waitFor(() => {
-      expect(screen.getByTestId('date-filters-panel')).toBeInTheDocument();
+      expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
     });
 
-    const closeButton = screen.getByTestId('close-date-filters-button');
+    const closeButton = screen.getByTestId('close-filters-button');
     fireEvent.click(closeButton);
 
     await waitFor(() => {
-      expect(screen.queryByTestId('date-filters-panel')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('filters-panel')).not.toBeInTheDocument();
     });
   });
 
@@ -339,7 +339,7 @@ describe('Instances Component', () => {
     fireEvent.click(filterIcon);
 
     await waitFor(() => {
-      expect(screen.getByTestId('date-filters-panel')).toBeInTheDocument();
+      expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
     });
 
     const fromInput = screen

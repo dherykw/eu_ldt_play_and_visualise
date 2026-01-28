@@ -99,13 +99,6 @@ jest.mock('../../../../src/pages/Report/ReportsForm/ReportsForm', () => ({
   },
 }));
 
-jest.mock('../../../../src/crud/SearchFilter', () => ({
-  __esModule: true,
-  default: function MockSearchFilter() {
-    return <div data-testid="mock-search-filter">Search Filter</div>;
-  },
-}));
-
 jest.mock('../../../../src/components/Forms/PVConfirmDelete', () => {
   function PVConfirmDeleteMock({
     title,
@@ -704,7 +697,7 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-search-filter')).toBeInTheDocument();
+      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
     });
   });
 

@@ -40,7 +40,7 @@ export default function PVDialogTheme(theme: Theme) {
         logout: {
           '& .MuiDialog-paper': {
             width: '400px',
-            height: '184px',
+            minHeight: '184px',
           },
         },
         sessionExpired: {

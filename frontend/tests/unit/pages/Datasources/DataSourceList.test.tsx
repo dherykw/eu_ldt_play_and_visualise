@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { render, screen, fireEvent } from '@testing-library/react';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';

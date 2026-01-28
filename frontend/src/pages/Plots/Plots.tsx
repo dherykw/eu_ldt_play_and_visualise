@@ -37,12 +37,12 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import SearchFilter from '../../crud/SearchFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
 import DataList from './PlotsList';
 import { PlotsFormAdapter } from './PlotsForm';
+import PlotsFilter from './PlotsFilter';
 
 type PLState = CrudState<PLModel, PLFormData>;
 type PLAction = CrudAction<PLModel, PLFormData>;
@@ -377,7 +377,7 @@ const Plots = function PlotsComponent(): ReactElement {
 
   const plotViewProps: CrudViewProps<PLModel, PLFormData> = {
     components: {
-      Filters: SearchFilter,
+      Filters: PlotsFilter,
       List: DataList,
       FormComponent: PlotsFormAdapter,
     },

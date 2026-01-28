@@ -26,7 +26,7 @@ jest.mock('../../../../../src/components/Forms/PVConfirmDelete', () => {
     return (
       <div data-testid="mock-pv-confirm-delete">
         <h2>{title}</h2>
-        <p>{content}</p>
+        <div>{content}</div>
         <button onClick={onCancel}>common.cancel</button>
         <button onClick={onConfirm}>delete.buttons.confirm</button>
       </div>
@@ -144,7 +144,9 @@ describe('ReportsPageHeader', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
     });
-    expect(screen.getByText('domains.reports.delete_body')).toBeInTheDocument();
+    const deleteDialog = screen.getByTestId('mock-pv-confirm-delete');
+    expect(deleteDialog).toHaveTextContent('domains.reports.delete_body');
+    expect(deleteDialog).toHaveTextContent('domains.reports.delete_body_warning_instances');
 
     const confirmButton = screen.getByRole('button', { name: /delete.buttons.confirm/i });
     await user.click(confirmButton);

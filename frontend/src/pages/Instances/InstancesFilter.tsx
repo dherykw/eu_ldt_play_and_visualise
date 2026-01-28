@@ -4,16 +4,16 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Box, IconButton, Paper, Typography } from '@mui/material';
-import ClearIcon from '@mui/icons-material/Clear';
-import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
-import CloseIcon from '@mui/icons-material/Close';
+import { Box } from '@mui/material';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dayjs } from 'dayjs';
 import FilterContainer from '../../components/Filters/FilterContainer';
 import InstancesSearchField from './InstancesSearchField';
-import PVButton from '../../components/PVButton/PVButton';
+import FilterPanel from '../../components/Filters/FilterPanel';
+import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
+import FilterPanelActions from '../../components/Filters/FilterPanelActions';
+import FilterPanelContent from '../../components/Filters/FilterPanelContent';
 import InstancesDatePickerField from './components/InstancesDatePickerField';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
 import { parseDateSearch } from '../../utils/parseDateSearch';
@@ -75,16 +75,6 @@ function InstancesFilter({
           return;
         }
 
-        if (appliedDateFilter) {
-          setAppliedDateFilter(null);
-          setFromDate(null);
-          setToDate(null);
-          setFromDateError('');
-          setToDateError('');
-          onDateRangeChange(null, null);
-          onCloseDateFilters();
-        }
-
         const parseResult = parseDateSearch(value);
 
         if (parseResult.type === 'valid') {
@@ -110,9 +100,13 @@ function InstancesFilter({
   );
 
   const handleRemoveAllFilters = useCallback((): void => {
-    setSearchText('');
-    onFiltersChange([]);
-  }, [onFiltersChange]);
+    setAppliedDateFilter(null);
+    setFromDate(null);
+    setToDate(null);
+    setFromDateError('');
+    setToDateError('');
+    onDateRangeChange(null, null);
+  }, [onDateRangeChange]);
 
   const handleCloseDateFilters = useCallback(() => {
     setFromDateError('');
@@ -145,10 +139,6 @@ function InstancesFilter({
     }
 
     if (isValid) {
-      if (searchText) {
-        setSearchText('');
-        onFiltersChange([]);
-      }
       setAppliedDateFilter({ fromDate, toDate });
       onDateRangeChange(fromDate, toDate);
       onCloseDateFilters();
@@ -170,7 +160,7 @@ function InstancesFilter({
       <FilterContainer
         onRemoveAllFilters={handleRemoveAllFilters}
         currentFilterValues={currentFilters}
-        onFiltersChange={onFiltersChange}
+        showClearButton={!!appliedDateFilter}
       >
         <InstancesSearchField
           value={searchText}
@@ -180,163 +170,55 @@ function InstancesFilter({
       </FilterContainer>
 
       {appliedDateFilter && (
-        <Box
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            backgroundColor: '#FBE186',
-            borderRadius: '8px',
-            padding: '6px 8px',
-            marginTop: '12px',
-            height: '32px',
-          }}
-          data-testid="applied-date-filter-box"
-        >
-          <CheckOutlinedIcon sx={{ fontSize: '20px', color: '#000' }} />
-          <Typography
-            component="span"
-            sx={{
-              fontSize: '14px',
-              fontWeight: 600,
-              color: '#000',
-            }}
-          >
-            {t('common.creation_date')}:
-          </Typography>
-          <Typography
-            component="span"
-            sx={{
-              fontSize: '14px',
-              fontWeight: 400,
-              color: '#000',
-            }}
-          >
-            {appliedDateFilter.fromDate.format('DD/MM/YYYY')} -{' '}
-            {appliedDateFilter.toDate.format('DD/MM/YYYY')}
-          </Typography>
-          <IconButton
-            size="small"
-            onClick={handleRemoveDateFilter}
-            sx={{
-              padding: '4px',
-              marginLeft: '4px',
-            }}
-            data-testid="remove-date-filter-button"
-          >
-            <CloseIcon sx={{ fontSize: '18px', color: '#000' }} />
-          </IconButton>
-        </Box>
+        <AppliedFilterChip
+          label={t('common.creation_date')}
+          value={`${appliedDateFilter.fromDate.format('DD/MM/YYYY')} - ${appliedDateFilter.toDate.format('DD/MM/YYYY')}`}
+          onRemove={handleRemoveDateFilter}
+          testId="applied-date-filter-box"
+        />
       )}
 
-      {showDateFilters && (
-        <Paper
-          sx={{
-            position: 'absolute',
-            top: '80px',
-            left: 0,
-            width: { xs: '100%', sm: '520px', md: '700px' },
-            maxWidth: '700px',
-            height: 'auto',
-            minHeight: { xs: 'auto', md: '257px' },
-            borderRadius: '16px',
-            backgroundColor: '#FCFCFC',
-            paddingTop: '60px',
-            paddingLeft: '24px',
-            paddingRight: '24px',
-            paddingBottom: '24px',
-            zIndex: 1000,
-            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '24px',
-          }}
-          data-testid="date-filters-panel"
-        >
-          <IconButton
-            onClick={handleCloseDateFilters}
-            sx={{
-              position: 'absolute',
-              top: '16px',
-              right: '16px',
+      <FilterPanel open={showDateFilters} onClose={handleCloseDateFilters}>
+        <FilterPanelContent>
+          <InstancesDatePickerField
+            label={t('common.from_date')}
+            value={fromDate}
+            onChange={(newValue: Dayjs | null) => {
+              setFromDate(newValue);
+              if (newValue) {
+                setFromDateError('');
+                if (toDate?.isBefore(newValue)) {
+                  setFromDateError(t('common.date_range_invalid'));
+                }
+              }
             }}
-            data-testid="close-date-filters-button"
-          >
-            <ClearIcon />
-          </IconButton>
-
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              gap: '16px',
-              width: '100%',
-            }}
-          >
-            <InstancesDatePickerField
-              label={t('common.from_date')}
-              value={fromDate}
-              onChange={(newValue: Dayjs | null) => {
-                setFromDate(newValue);
-                if (newValue) {
+            error={fromDateError}
+          />
+          <InstancesDatePickerField
+            label={t('common.to_date')}
+            value={toDate}
+            onChange={(newValue: Dayjs | null) => {
+              setToDate(newValue);
+              if (newValue) {
+                setToDateError('');
+                if (fromDate?.isAfter(newValue)) {
+                  setFromDateError(t('common.date_range_invalid'));
+                } else {
                   setFromDateError('');
-                  if (toDate?.isBefore(newValue)) {
-                    setFromDateError(t('common.date_range_invalid'));
-                  }
                 }
-              }}
-              error={fromDateError}
-            />
-            <InstancesDatePickerField
-              label={t('common.to_date')}
-              value={toDate}
-              onChange={(newValue: Dayjs | null) => {
-                setToDate(newValue);
-                if (newValue) {
-                  setToDateError('');
-                  if (fromDate?.isAfter(newValue)) {
-                    setFromDateError(t('common.date_range_invalid'));
-                  } else {
-                    setFromDateError('');
-                  }
-                }
-              }}
-              error={toDateError}
-              minDate={fromDate ?? undefined}
-            />
-          </Box>
-
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              justifyContent: 'flex-end',
-              gap: '16px',
+              }
             }}
-          >
-            <Box sx={{ '& button': { border: 'none' } }}>
-              <PVButton
-                onClick={handleResetDateFilters}
-                variants={{ type: 'secondary', scope: 'crud' }}
-                modifiers={{ disabled: !fromDate && !toDate }}
-              >
-                {t('common.reset')}
-              </PVButton>
-            </Box>
-            <Box>
-              <PVButton
-                onClick={handleApplyDateFilters}
-                variants={{ type: 'primary', scope: 'crud' }}
-                modifiers={{ disabled: !fromDate && !toDate }}
-              >
-                {t('common.apply')}
-              </PVButton>
-            </Box>
-          </Box>
-        </Paper>
-      )}
+            error={toDateError}
+            minDate={fromDate ?? undefined}
+          />
+        </FilterPanelContent>
+
+        <FilterPanelActions
+          onReset={handleResetDateFilters}
+          onApply={handleApplyDateFilters}
+          disabled={!fromDate && !toDate}
+        />
+      </FilterPanel>
     </Box>
   );
 }

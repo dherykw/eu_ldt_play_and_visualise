@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
-import rrule from 'rrule';
 import { ReportWithMapResponse } from '../types/report.types.js';
 import {
   PDF_CONFIG_DEFAULT,
@@ -113,49 +112,6 @@ export async function generatePlotImages(
 
   return plotImages;
 }
-
-export const calculateNextRun = (
-  rruleString: string,
-  currentDateUtc: Date,
-  nextRunDateUtc: Date | null
-): Date | null => {
-  if (rruleString.trim() === '') {
-    return null;
-  }
-  try {
-    const baseUtc = new Date(
-      Date.UTC(
-        currentDateUtc.getUTCFullYear(),
-        currentDateUtc.getUTCMonth(),
-        currentDateUtc.getUTCDate(),
-        currentDateUtc.getUTCHours(),
-        currentDateUtc.getUTCMinutes(),
-        currentDateUtc.getUTCSeconds()
-      )
-    );
-    const options = rrule.RRule.parseString(rruleString);
-    const dtstart = options.dtstart;
-    const dates = [baseUtc, nextRunDateUtc];
-    if (dtstart) {
-      dates.push(dtstart);
-    }
-    const searchFromDate = new Date(
-      Math.max(...dates.map((d) => d?.getTime() ?? 0))
-    );
-    const rule = new rrule.RRule(options);
-
-    const shouldIncludeExact =
-      searchFromDate.getTime() > baseUtc.getTime() &&
-      searchFromDate.getUTCDate() === baseUtc.getUTCDate() &&
-      searchFromDate.getUTCMonth() === baseUtc.getUTCMonth() &&
-      searchFromDate.getUTCFullYear() === baseUtc.getUTCFullYear();
-
-    const nextOccurrence = rule.after(searchFromDate, shouldIncludeExact);
-    return nextOccurrence;
-  } catch {
-    return null;
-  }
-};
 
 export async function generatePdf(
   report: ReportWithMapResponse,

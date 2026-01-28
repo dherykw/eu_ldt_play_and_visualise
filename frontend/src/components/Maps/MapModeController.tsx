@@ -19,6 +19,7 @@ import { MAP_MODES } from '../../config/config.const';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 import { GeographicalBoundary } from '../../models/municipalities.model';
 import MapView from './MapView';
+import { FirstPersonController } from '../FirstPersonView/FirstPersonController';
 
 export interface MapModeControllerProps {
   readonly sources: MapSource[];
@@ -93,29 +94,47 @@ function MapModeController({
           combineBoundary={combineBoundary}
         />
       )}
-      <Box
-        sx={{
-          display: currentMapMode === MAP_MODES.COMPARE ? 'none' : 'block',
-          height: '100%',
-          width: '100%',
-        }}
-      >
-        <MapView
-          key={mapKey}
-          sources={sources}
-          layers={layersFor2D ?? []}
-          interactiveLayers={interactiveLayers ?? []}
-          initialViewState={initialViewState}
-          mapStyleData={mapStyleData}
-          style={style}
-          maxPitch={maxPitch}
-          mapRef={mapRef}
-          onMapError={onMapError}
-          isLoadingMapData={isLoadingMapData}
-          onFeatureClick={onFeatureClick}
-          combineBoundary={combineBoundary}
-        />
-      </Box>
+      {currentMapMode !== MAP_MODES.FIRST_PERSON_VIEW && (
+        <Box
+          sx={{
+            display: currentMapMode === MAP_MODES.COMPARE ? 'none' : 'block',
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <MapView
+            key={mapKey}
+            sources={sources}
+            layers={layersFor2D ?? []}
+            interactiveLayers={interactiveLayers ?? []}
+            initialViewState={initialViewState}
+            mapStyleData={mapStyleData}
+            style={style}
+            maxPitch={maxPitch}
+            mapRef={mapRef}
+            onMapError={onMapError}
+            isLoadingMapData={isLoadingMapData}
+            onFeatureClick={onFeatureClick}
+            combineBoundary={combineBoundary}
+          />
+        </Box>
+      )}
+      {currentMapMode === MAP_MODES.FIRST_PERSON_VIEW && (
+        <Box
+          sx={{
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <FirstPersonController
+            layers={layers}
+            sources={sources}
+            onError={onMapError}
+            onFeatureClick={onFeatureClick}
+            combineBoundary={combineBoundary}
+          />
+        </Box>
+      )}
     </Box>
   );
 }

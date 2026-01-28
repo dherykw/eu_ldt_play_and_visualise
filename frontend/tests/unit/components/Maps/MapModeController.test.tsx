@@ -5,6 +5,52 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
+jest.mock('@babylonjs/core', () => ({
+  Engine: jest.fn(),
+  Scene: jest.fn(),
+  Logger: jest.fn(),
+  Mesh: jest.fn(),
+  TransformNode: jest.fn(),
+}));
+
+jest.mock('@babylonjs/core/XR/webXRDefaultExperience', () => ({
+  WebXRDefaultExperience: jest.fn(),
+}));
+
+jest.mock('../../../../src/xr/core/SceneBuilder', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/xr/core/XRManager', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/xr/core/ar/AROverlayControls', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/xr/core/ar/ARSessionController', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/xr/core/vr/VRSessionController', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('../../../../src/components/FirstPersonView/XRButton', () => ({
+  XRButton: jest.fn(() => null),
+}));
+
+jest.mock('../../../../src/components/FirstPersonView/FirstPersonView', () => ({
+  __esModule: true,
+  default: jest.fn(() => null),
+}));
+
+jest.mock('../../../../src/components/FirstPersonView/processLayersToGeoJSON', () => ({
+  processLayersToGeoJSON: jest.fn(() => ({ type: 'FeatureCollection', features: [] })),
+  filterGeoJSONByBoundary: jest.fn((data) => data),
+}));
+
 import { render } from '@testing-library/react';
 import { LayerProps } from 'react-map-gl/maplibre';
 import MapModeController from '../../../../src/components/Maps/MapModeController';
@@ -15,8 +61,12 @@ import MapView, { MapViewProps } from '../../../../src/components/Maps/MapView';
 
 jest.mock('../../../../src/components/Maps/Compare/MapCompare');
 jest.mock('../../../../src/components/Maps/MapView');
+jest.mock('../../../../src/components/FirstPersonView/FirstPersonController');
 
 const MockedMapCompare = MapCompare as unknown as jest.Mock;
+const MockedFirstPersonController = jest.requireMock(
+  '../../../../src/components/FirstPersonView/FirstPersonController',
+).FirstPersonController;
 
 // This interface is specific to the props MapCompare receives, solving the type error.
 interface CapturedMapCompareProps {
@@ -174,5 +224,48 @@ describe('MapModeController', () => {
     expect(lastReceivedMapViewProps).not.toBeNull();
     expect(lastReceivedMapViewProps?.layers).toEqual(mockLayersTransformed);
     expect(lastReceivedMapCompareProps).toBeNull();
+  });
+
+  it('should render FirstPersonController when in FIRST_PERSON_VIEW mode', () => {
+    const mockOnFeatureClick = jest.fn();
+    const mockOnMapError = jest.fn();
+
+    render(
+      <MapModeController
+        sources={[]}
+        layers={mockLayersBBDD}
+        interactiveLayers={['interactive-layer']}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
+        style={{ width: '100%', height: '100%' }}
+        mapRef={{ current: null }}
+        onMapError={mockOnMapError}
+        isLoadingMapData={false}
+        currentMapMode={MAP_MODES.FIRST_PERSON_VIEW}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
+        onFeatureClick={mockOnFeatureClick}
+      />,
+    );
+
+    expect(MockedFirstPersonController).toHaveBeenCalled();
+    const callArgs = MockedFirstPersonController.mock.calls[0][0];
+    expect(callArgs.layers).toEqual(mockLayersBBDD);
+    expect(callArgs.sources).toEqual([]);
+    expect(callArgs.combineBoundary).toEqual({
+      minLatitude: 0,
+      minLongitude: 0,
+      maxLatitude: 1,
+      maxLongitude: 1,
+    });
+    expect(callArgs.onError).toBe(mockOnMapError);
+    expect(callArgs.onFeatureClick).toBe(mockOnFeatureClick);
   });
 });

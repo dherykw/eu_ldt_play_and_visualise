@@ -31,6 +31,7 @@ interface MapsFormToolbarProps {
   readonly onSave: () => void;
   readonly handleValidateFields: () => Promise<boolean>;
   readonly enable3D: boolean;
+  readonly enableFirstPersonView: boolean;
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
@@ -50,6 +51,7 @@ function MapsFormToolbar({
   hasLayers,
   handleValidateFields,
   enable3D,
+  enableFirstPersonView,
   mapId,
   onTrackingChange,
   onSummaryClick,
@@ -80,6 +82,7 @@ function MapsFormToolbar({
           currentMapMode={currentMapMode}
           hasLayers={hasLayers}
           enable3D={enable3D}
+          enableFirstPersonView={enableFirstPersonView}
           mapId={mapId}
           onTrackingChange={onTrackingChange}
           onSummaryClick={onSummaryClick}

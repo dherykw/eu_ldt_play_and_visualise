@@ -1,0 +1,12 @@
+services:
+  haproxy:
+    image: haproxy:3.2
+    container_name: haproxy-container
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./certs:/etc/haproxy/certs:ro
+    networks:
+      - default

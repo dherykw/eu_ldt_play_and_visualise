@@ -728,8 +728,7 @@ describe('ARSessionController', () => {
     });
 
     it('should handle missing content root gracefully in teardown', () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (controller as any).contentRoot = null;
+      (controller as unknown as { contentRoot: null }).contentRoot = null;
 
       expect(() => controller.teardownSession()).not.toThrow();
     });

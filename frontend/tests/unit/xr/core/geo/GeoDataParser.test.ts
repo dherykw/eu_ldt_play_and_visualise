@@ -11,6 +11,7 @@ import type {
   GeoJSONFeature,
   GeoJSONFile,
   FeatureGeometry,
+  GeoJSONPosition,
 } from '../../../../../src/xr/core/geo/GeoTypes';
 
 describe('GeoDataParser', () => {
@@ -509,12 +510,11 @@ describe('GeoDataParser', () => {
     it('should apply world offset to calculated focus point', () => {
       const offset = new Vector3(100, 0, 200);
       const mockVector = new Vector3(10, 0, 20);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (mockVector as any).add = jest.fn(
+      (mockVector as unknown as { add: jest.Mock }).add = jest.fn(
         (other: Vector3) =>
           new Vector3(mockVector.x + other.x, mockVector.y + other.y, mockVector.z + other.z),
       );
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
       mockToWorld.mockImplementation((_lon: number, _lat: number) => mockVector);
       mockGetWorldOffset.mockReturnValue(offset);
 
@@ -553,14 +553,12 @@ describe('GeoDataParser', () => {
 
   describe('getWorldPoint', () => {
     it('should return null for invalid coordinates', () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = parser.getWorldPoint(undefined as any, 0, 0);
+      const result = parser.getWorldPoint(undefined as unknown as GeoJSONPosition, 0, 0);
       expect(result).toBeNull();
     });
 
     it('should return null for array with less than 2 elements', () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = parser.getWorldPoint([10] as any, 0, 0);
+      const result = parser.getWorldPoint([10] as unknown as GeoJSONPosition, 0, 0);
       expect(result).toBeNull();
     });
 
@@ -577,8 +575,7 @@ describe('GeoDataParser', () => {
     it('should apply offset to world point', () => {
       const worldPoint = new Vector3(100, 0, 200);
       const offset = new Vector3(50, 10, 75);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (worldPoint as any).add = jest.fn(
+      (worldPoint as unknown as { add: jest.Mock }).add = jest.fn(
         (other: Vector3) =>
           new Vector3(worldPoint.x + other.x, worldPoint.y + other.y, worldPoint.z + other.z),
       );
@@ -614,8 +611,7 @@ describe('GeoDataParser', () => {
     it('should return null when offset causes non-finite coordinates', () => {
       const worldPoint = new Vector3(100, 0, 200);
       const offset = new Vector3(Number.NaN, 0, 100);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (worldPoint as any).add = jest.fn(
+      (worldPoint as unknown as { add: jest.Mock }).add = jest.fn(
         (other: Vector3) =>
           new Vector3(worldPoint.x + other.x, worldPoint.y + other.y, worldPoint.z + other.z),
       );

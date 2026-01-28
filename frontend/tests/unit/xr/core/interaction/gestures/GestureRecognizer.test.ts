@@ -11,8 +11,6 @@ import TapPanPinchRecognizer, {
 } from '../../../../../../src/xr/core/interaction/gestures/GestureRecognizer';
 import { GesturePointerEvent } from '../../../../../../src/xr/core/interaction/gestures/GestureInputSurface';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 describe('TapPanPinchRecognizer', () => {
   let callbacks: TapPanPinchCallbacks;
   let recognizer: TapPanPinchRecognizer;

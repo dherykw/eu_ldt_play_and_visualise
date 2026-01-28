@@ -278,8 +278,7 @@ describe('CullingManager', () => {
 
     it('should handle null or undefined meshes', () => {
       cullingManager.registerMesh(mockMesh);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      cullingManager['meshes'].push(null as any);
+      cullingManager['meshes'].push(null as unknown as Mesh);
 
       expect(() => {
         for (let i = 0; i < 10; i++) {
@@ -402,15 +401,17 @@ describe('CullingManager', () => {
     it('should handle null offset', () => {
       cullingManager.registerMesh(mockMesh);
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect(() => cullingManager.translateCullingCenters(null as any)).not.toThrow();
+      expect(() =>
+        cullingManager.translateCullingCenters(null as unknown as Vector3),
+      ).not.toThrow();
     });
 
     it('should handle undefined offset', () => {
       cullingManager.registerMesh(mockMesh);
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect(() => cullingManager.translateCullingCenters(undefined as any)).not.toThrow();
+      expect(() =>
+        cullingManager.translateCullingCenters(undefined as unknown as Vector3),
+      ).not.toThrow();
     });
 
     it('should reset frame count', () => {
@@ -461,8 +462,7 @@ describe('CullingManager', () => {
 
     it('should handle mesh with null center', () => {
       cullingManager.registerMesh(mockMesh);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      cullingManager['meshCullingCenters'].set(mockMesh, null as any);
+      cullingManager['meshCullingCenters'].set(mockMesh, null as unknown as Vector3);
 
       expect(() => cullingManager.translateCullingCenters(new Vector3(10, 10, 10))).not.toThrow();
     });

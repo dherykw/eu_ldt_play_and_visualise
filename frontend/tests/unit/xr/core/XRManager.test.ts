@@ -379,10 +379,9 @@ describe('XRManager', () => {
             session: {},
           },
         },
-      } as unknown as MockXRHelper;
+      } as never;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-vr');
+      xrManager.onXRReady(mockXRHelper, 'immersive-vr');
       mockCameraManager.current.update.mockClear();
 
       xrManager.updateCamera(16);
@@ -427,19 +426,17 @@ describe('XRManager', () => {
 
   describe('onXRReady', () => {
     it('should set xrMode to ar for immersive-ar session', () => {
-      const mockXRHelper = {} as unknown as MockXRHelper;
+      const mockXRHelper = {} as never;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-ar');
+      xrManager.onXRReady(mockXRHelper, 'immersive-ar');
 
       expect(SceneBuilder.applyRenderMode).toHaveBeenCalledWith(mockScene, 'ar');
     });
 
     it('should set xrMode to vr for immersive-vr session', () => {
-      const mockXRHelper = {} as unknown as MockXRHelper;
+      const mockXRHelper = {} as never;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-vr');
+      xrManager.onXRReady(mockXRHelper, 'immersive-vr');
 
       expect(SceneBuilder.applyRenderMode).toHaveBeenCalledWith(mockScene, 'vr');
     });
@@ -451,10 +448,9 @@ describe('XRManager', () => {
     });
 
     it('should apply render mode on session start', () => {
-      const mockXRHelper = {} as unknown as MockXRHelper;
+      const mockXRHelper = {} as never;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-vr');
+      xrManager.onXRReady(mockXRHelper, 'immersive-vr');
 
       expect(SceneBuilder.applyRenderMode).toHaveBeenCalled();
     });
@@ -492,8 +488,7 @@ describe('XRManager', () => {
         scaling: { setAll: jest.fn() },
       } as unknown as Mesh;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-vr');
+      xrManager.onXRReady(mockXRHelper as never, 'immersive-vr');
 
       expect(mockFloor.mesh.setEnabled).toHaveBeenCalledWith(false);
       expect((mockFloor.mesh as { isVisible: boolean }).isVisible).toBe(false);
@@ -510,9 +505,9 @@ describe('XRManager', () => {
     });
 
     it('should rotate camera in VR mode', () => {
-      const mockXRHelper = {} as unknown as MockXRHelper;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-vr');
+      const mockXRHelper = {} as never;
+
+      xrManager.onXRReady(mockXRHelper, 'immersive-vr');
       const initialY = mockCameraManager.current.camera.rotation.y;
 
       xrManager.rotateYaw(0.5);
@@ -523,9 +518,9 @@ describe('XRManager', () => {
 
   describe('clampCameraToSceneLimits', () => {
     it('should not clamp in AR mode', () => {
-      const mockXRHelper = {} as unknown as MockXRHelper;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      xrManager.onXRReady(mockXRHelper as any, 'immersive-ar');
+      const mockXRHelper = {} as never;
+
+      xrManager.onXRReady(mockXRHelper, 'immersive-ar');
       mockCameraManager.current.camera.position.y = -100;
 
       xrManager.clampCameraToSceneLimits();

@@ -15,8 +15,6 @@ import TapPanPinchRecognizer from '../../../../../src/xr/core/interaction/gestur
 jest.mock('../../../../../src/xr/core/interaction/gestures/GestureInputSurface');
 jest.mock('../../../../../src/xr/core/interaction/gestures/GestureRecognizer');
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 describe('InteractionManager', () => {
   let mockScene: Scene;
   let interactionManager: InteractionManager;
@@ -25,7 +23,7 @@ describe('InteractionManager', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    mockScene = new Scene(undefined as any);
+    mockScene = new Scene(undefined!);
 
     mockMesh = {
       name: 'test-mesh',
@@ -997,7 +995,7 @@ describe('InteractionManager', () => {
         input: {
           onControllerAddedObservable: {
             add: jest.fn((callback) => {
-              callback(mockController as unknown as any);
+              callback(mockController as unknown);
             }),
           } as never,
         } as never,
@@ -1041,7 +1039,7 @@ describe('InteractionManager', () => {
                   }),
                 },
               };
-              callback(controllerMock as any);
+              callback(controllerMock as unknown);
             }),
           } as never,
         } as never,
@@ -1079,23 +1077,23 @@ describe('InteractionManager', () => {
         } as never,
       };
 
-      let capturedCallback: any = null;
-      (mockScene.onBeforeRenderObservable as any) = {
-        add: jest.fn((cb: any) => {
+      let capturedCallback: (() => void) | null = null;
+      (mockScene.onBeforeRenderObservable as unknown) = {
+        add: jest.fn((cb: () => void) => {
           capturedCallback = cb;
         }),
       };
 
-      (interactionManager as any).labelsEnabled = true;
+      (interactionManager as unknown as { labelsEnabled: boolean }).labelsEnabled = true;
 
       interactionManager.attachXR(mockXRWithHover as WebXRDefaultExperience);
 
       // First render - should call processHover and updateLabel
-      capturedCallback();
+      capturedCallback!();
       expect(meshWithBoundingInfo.renderOverlay).toBe(true);
 
       // Second render with same mesh - should hit line 149 (updateLabel on same mesh)
-      capturedCallback();
+      capturedCallback!();
       expect(meshWithBoundingInfo.getBoundingInfo).toHaveBeenCalled();
     });
   });
@@ -1147,7 +1145,7 @@ describe('InteractionManager', () => {
         }),
       } as unknown as Mesh;
 
-      (interactionManager as any).labelsEnabled = true;
+      (interactionManager as unknown as { labelsEnabled: boolean }).labelsEnabled = true;
 
       interactionManager.registerMesh(meshWithLabel, 'Test Label');
       interactionManager.selectAndHighlightMesh(meshWithLabel);

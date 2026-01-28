@@ -10,8 +10,6 @@ import GestureInputSurface, {
   GestureSurfaceOptions,
 } from '../../../../../../src/xr/core/interaction/gestures/GestureInputSurface';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 class MockPointerEvent extends Event {
   pointerId: number;
   clientX: number;
@@ -29,7 +27,7 @@ class MockPointerEvent extends Event {
   }
 }
 
-(global as any).PointerEvent = MockPointerEvent;
+(global as unknown as { PointerEvent: typeof MockPointerEvent }).PointerEvent = MockPointerEvent;
 
 describe('GestureInputSurface', () => {
   let element: HTMLElement;
@@ -107,7 +105,7 @@ describe('GestureInputSurface', () => {
 
     it('should filter falsy values from extra elements', () => {
       const options: GestureSurfaceOptions = {
-        extraElements: [null as any, undefined as any],
+        extraElements: [null, undefined] as unknown as HTMLElement[],
       };
 
       surface = new GestureInputSurface(element, listener, options);
@@ -499,7 +497,7 @@ describe('GestureInputSurface', () => {
 
       it('should not handle event twice', () => {
         const event = createPointerEvent('pointerdown');
-        (event as any).__xrGestureHandled = true;
+        (event as unknown as { __xrGestureHandled: boolean }).__xrGestureHandled = true;
 
         element.dispatchEvent(event);
 
@@ -511,7 +509,7 @@ describe('GestureInputSurface', () => {
 
         element.dispatchEvent(event);
 
-        expect((event as any).__xrGestureHandled).toBe(true);
+        expect((event as unknown as { __xrGestureHandled: boolean }).__xrGestureHandled).toBe(true);
       });
     });
 
@@ -729,11 +727,19 @@ describe('GestureInputSurface', () => {
       surface.attach();
 
       expect(element.style.touchAction).toBe('none');
-      expect((element.style as any).overscrollBehavior).toBe('none');
+      expect((element.style as unknown as { overscrollBehavior: string }).overscrollBehavior).toBe(
+        'none',
+      );
       expect(element.style.userSelect).toBe('none');
-      expect((element.style as any).webkitUserSelect).toBe('none');
-      expect((element.style as any).webkitTouchCallout).toBe('none');
-      expect((element.style as any).webkitTapHighlightColor).toBe('transparent');
+      expect((element.style as unknown as { webkitUserSelect: string }).webkitUserSelect).toBe(
+        'none',
+      );
+      expect((element.style as unknown as { webkitTouchCallout: string }).webkitTouchCallout).toBe(
+        'none',
+      );
+      expect(
+        (element.style as unknown as { webkitTapHighlightColor: string }).webkitTapHighlightColor,
+      ).toBe('transparent');
     });
 
     it('should apply hardening to extra elements', () => {

@@ -7,12 +7,22 @@
 
 import VoiceRecognitionManager from '../../../../../src/xr/core/interaction/VoiceRecognitionManager';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+interface MockRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: unknown) => void) | null;
+  onerror: ((event: unknown) => void) | null;
+  onend: (() => void) | null;
+  start: jest.Mock;
+  stop: jest.Mock;
+}
 
 describe('VoiceRecognitionManager', () => {
   let manager: VoiceRecognitionManager;
-  let mockSpeechRecognition: any;
-  let recognitionInstance: any;
+  let mockSpeechRecognition: jest.Mock;
+  let recognitionInstance: MockRecognitionInstance;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -22,26 +32,28 @@ describe('VoiceRecognitionManager', () => {
       continuous: false,
       interimResults: false,
       lang: '',
-      onstart: null as any,
-      onresult: null as any,
-      onerror: null as any,
-      onend: null as any,
+      onstart: null,
+      onresult: null,
+      onerror: null,
+      onend: null,
       start: jest.fn(),
       stop: jest.fn(),
     };
 
     mockSpeechRecognition = jest.fn(() => recognitionInstance);
 
-    (window as any).SpeechRecognition = mockSpeechRecognition;
-    (window as any).webkitSpeechRecognition = undefined;
+    (window as unknown as { SpeechRecognition: jest.Mock }).SpeechRecognition =
+      mockSpeechRecognition;
+    (window as unknown as { webkitSpeechRecognition: undefined }).webkitSpeechRecognition =
+      undefined;
 
     manager = new VoiceRecognitionManager();
   });
 
   afterEach(() => {
     jest.useRealTimers();
-    delete (window as any).SpeechRecognition;
-    delete (window as any).webkitSpeechRecognition;
+    delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+    delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
   });
 
   describe('constructor e inicialización', () => {
@@ -53,9 +65,10 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should initialize with webkitSpeechRecognition if SpeechRecognition is not available', () => {
-      delete (window as any).SpeechRecognition;
+      delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
       const mockWebkitRecognition = jest.fn(() => recognitionInstance);
-      (window as any).webkitSpeechRecognition = mockWebkitRecognition;
+      (window as unknown as { webkitSpeechRecognition: jest.Mock }).webkitSpeechRecognition =
+        mockWebkitRecognition;
 
       new VoiceRecognitionManager();
 
@@ -63,8 +76,8 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should not initialize recognition when API is not supported', () => {
-      delete (window as any).SpeechRecognition;
-      delete (window as any).webkitSpeechRecognition;
+      delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+      delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
 
       new VoiceRecognitionManager();
     });
@@ -80,8 +93,9 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should return true when webkitSpeechRecognition is available', () => {
-      delete (window as any).SpeechRecognition;
-      (window as any).webkitSpeechRecognition = mockSpeechRecognition;
+      delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+      (window as unknown as { webkitSpeechRecognition: jest.Mock }).webkitSpeechRecognition =
+        mockSpeechRecognition;
 
       const newManager = new VoiceRecognitionManager();
 
@@ -89,8 +103,8 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should return false when no SpeechRecognition API is available', () => {
-      delete (window as any).SpeechRecognition;
-      delete (window as any).webkitSpeechRecognition;
+      delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+      delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
 
       const newManager = new VoiceRecognitionManager();
 
@@ -106,7 +120,7 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should not start recognition when already listening', () => {
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
       manager.start();
 
       recognitionInstance.start.mockClear();
@@ -117,8 +131,8 @@ describe('VoiceRecognitionManager', () => {
     });
 
     it('should not start when recognition is not supported', () => {
-      delete (window as any).SpeechRecognition;
-      delete (window as any).webkitSpeechRecognition;
+      delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+      delete (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
       const newManager = new VoiceRecognitionManager();
 
       newManager.start();
@@ -139,7 +153,7 @@ describe('VoiceRecognitionManager', () => {
   describe('stop', () => {
     it('should stop recognition when listening', () => {
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       manager.stop();
 
@@ -154,7 +168,7 @@ describe('VoiceRecognitionManager', () => {
 
     it('should handle stop errors gracefully', () => {
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       recognitionInstance.stop.mockImplementation(() => {
         throw new Error('Stop error');
@@ -171,16 +185,16 @@ describe('VoiceRecognitionManager', () => {
 
     it('should return true after starting', () => {
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       expect(manager.getIsListening()).toBe(true);
     });
 
     it('should return false after stopping', () => {
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
       manager.stop();
-      recognitionInstance.onend();
+      recognitionInstance.onend!();
 
       expect(manager.getIsListening()).toBe(false);
     });
@@ -190,7 +204,7 @@ describe('VoiceRecognitionManager', () => {
     beforeEach(() => {
       manager.onCommandDetected = jest.fn();
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
     });
 
     it('should detect teleport command', () => {
@@ -204,7 +218,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith(
         'teleport',
@@ -224,7 +238,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith(
         'select',
@@ -244,7 +258,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('info', 0.92, 'show info');
     });
@@ -260,7 +274,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('help', 0.88, 'help me');
     });
@@ -276,7 +290,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('turn-left', 0.95, 'turn left');
     });
@@ -292,7 +306,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('turn-right', 0.93, 'rotate right');
     });
@@ -308,7 +322,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('unknown', 0.7, 'random words here');
     });
@@ -324,7 +338,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('teleport', 0.9, 'tp here');
     });
@@ -340,7 +354,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('turn-left', 0.91, 'look left');
     });
@@ -356,7 +370,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).not.toHaveBeenCalled();
     });
@@ -376,7 +390,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('info', 0.9, 'show info');
     });
@@ -390,7 +404,7 @@ describe('VoiceRecognitionManager', () => {
     it('should return last processed command', () => {
       manager.onCommandDetected = jest.fn();
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       const mockEvent = {
         resultIndex: 0,
@@ -402,7 +416,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       const lastCommand = manager.getLastCommand();
 
@@ -418,20 +432,20 @@ describe('VoiceRecognitionManager', () => {
       manager.start();
       recognitionInstance.start.mockClear();
 
-      recognitionInstance.onend();
+      recognitionInstance.onend!();
 
       expect(recognitionInstance.start).toHaveBeenCalled();
     });
 
     it('should not restart recognition after onend if stopped manually', () => {
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       recognitionInstance.start.mockClear();
 
       manager.stop();
 
-      recognitionInstance.onend();
+      recognitionInstance.onend!();
 
       expect(recognitionInstance.start).not.toHaveBeenCalled();
     });
@@ -442,7 +456,7 @@ describe('VoiceRecognitionManager', () => {
         throw new Error('Restart error');
       });
 
-      expect(() => recognitionInstance.onend()).not.toThrow();
+      expect(() => recognitionInstance.onend!()).not.toThrow();
     });
   });
 
@@ -451,10 +465,10 @@ describe('VoiceRecognitionManager', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       const mockError = { error: 'no-speech' };
-      recognitionInstance.onerror(mockError);
+      recognitionInstance.onerror!(mockError);
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Voice recognition error:', 'no-speech');
 
@@ -469,7 +483,7 @@ describe('VoiceRecognitionManager', () => {
       const errorTypes = ['no-speech', 'audio-capture', 'network', 'not-allowed', 'aborted'];
 
       errorTypes.forEach((errorType) => {
-        recognitionInstance.onerror({ error: errorType });
+        recognitionInstance.onerror!({ error: errorType });
       });
 
       expect(consoleErrorSpy).toHaveBeenCalledTimes(errorTypes.length);
@@ -482,7 +496,7 @@ describe('VoiceRecognitionManager', () => {
     it('should handle uppercase commands', () => {
       manager.onCommandDetected = jest.fn();
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       const mockEvent = {
         resultIndex: 0,
@@ -494,7 +508,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('teleport', 0.9, 'teleport here');
     });
@@ -502,7 +516,7 @@ describe('VoiceRecognitionManager', () => {
     it('should handle mixed case commands', () => {
       manager.onCommandDetected = jest.fn();
       manager.start();
-      recognitionInstance.onstart();
+      recognitionInstance.onstart!();
 
       const mockEvent = {
         resultIndex: 0,
@@ -514,7 +528,7 @@ describe('VoiceRecognitionManager', () => {
         ],
       };
 
-      recognitionInstance.onresult(mockEvent);
+      recognitionInstance.onresult!(mockEvent);
 
       expect(manager.onCommandDetected).toHaveBeenCalledWith('select', 0.85, 'select this');
     });

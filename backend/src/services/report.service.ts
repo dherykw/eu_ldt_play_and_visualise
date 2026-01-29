@@ -48,6 +48,7 @@ import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
+import { ExportParams } from '../types/export.type.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -705,18 +706,19 @@ export async function generateReportFileService(
     throw new Error('Report not found');
   }
 
-  const exportMapData = {
+  const layerKeys = report.map.layers
+    .map((layer: any) => layer.layerId)
+    .filter(Boolean);
+
+  const exportMapData: ExportParams = {
     format: 'png',
     width: MAIN_IMAGE_DIMENSIONS.width,
     height: MAIN_IMAGE_DIMENSIONS.height,
     legend: true,
+    layers: layerKeys,
   };
 
-  const layerKeys = report.map.layers
-    .map((layer: any) => layer.configuration?.key)
-    .filter(Boolean);
-
-  const mapImage = await exportMapAsImage(mapData, exportMapData, layerKeys);
+  const mapImage = await exportMapAsImage(mapData, exportMapData);
 
   const plotConfigurations = preparePlotConfigurations(report);
   const plotImages: ReportImageInput[] = await generatePlotImages(

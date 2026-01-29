@@ -81,7 +81,7 @@ export interface BaseMapFormProps {
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
-  readonly isEditContext: boolean;
+  readonly disableExportButton: boolean;
   readonly onEditPlot?: (plot: MapPlot) => void;
   readonly onDeletePlot?: (plot: MapPlot) => void;
   readonly onTogglePlotVisibility?: (plot: MapPlot) => void;

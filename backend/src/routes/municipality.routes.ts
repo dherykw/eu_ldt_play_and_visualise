@@ -6,6 +6,7 @@
  *   Luis Aviles
  *   Victor J. Ruiperez
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import {
   checkMunicipalityDependencies,
@@ -25,7 +26,7 @@ import {
   getMunicipalitySchema,
   municipalitySchema,
   updateMunicipalitySchema,
-} from '../schemas/municipality/municipality.schema.js';
+} from '../schemas/municipality.schema.js';
 import { FilterRoute } from '../types/filter.type';
 import { MunicipalityRoute } from '../types/municipality.types';
 import { Roles } from '../types/roles.enum.js';

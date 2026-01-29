@@ -5,8 +5,14 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Victor J. Ruiperez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import {
+  commonErrorExamples,
+  commonUUIDs,
+  dataSourceExample,
+} from './common-examples.js';
 
 export const sourceConfigurationSchema = {
   type: 'object',
@@ -125,6 +131,7 @@ export const dataSourceItemSchema = {
 export const listResponseSchema = {
   type: 'array',
   items: dataSourceItemSchema,
+  example: [dataSourceExample],
 };
 
 export const singleResponseSchema = dataSourceItemSchema;
@@ -136,6 +143,10 @@ export const errorResponseSchema = {
     details: { type: 'string' },
   },
   required: ['error'],
+  example: {
+    error: 'Invalid request data',
+    details: 'The provided data does not match the required schema',
+  },
 };
 
 export const unauthorizedResponseSchema = {
@@ -144,6 +155,7 @@ export const unauthorizedResponseSchema = {
   properties: {
     error: { type: 'string' },
   },
+  example: commonErrorExamples.unauthorized,
 };
 
 export const deleteDataSourceSchema = {
@@ -173,10 +185,24 @@ export const deleteDataSourceSchema = {
         },
       },
       required: ['error'],
+      example: {
+        error: 'Cannot delete data source',
+        details: 'Data source has active dependencies',
+        dependencies: { dataLayers: ['layer1', 'layer2'] },
+      },
     },
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    401: {
+      ...unauthorizedResponseSchema,
+      example: commonErrorExamples.unauthorized,
+    },
+    404: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.notFound,
+    },
+    500: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.internalError,
+    },
   },
 } as const;
 
@@ -198,12 +224,30 @@ export const DataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    201: singleResponseSchema,
-    200: listResponseSchema,
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...singleResponseSchema,
+      example: [dataSourceExample],
+    },
+    200: {
+      ...listResponseSchema,
+      example: [dataSourceExample],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.validation,
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: commonErrorExamples.unauthorized,
+    },
+    404: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.notFound,
+    },
+    500: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.internalError,
+    },
   },
 };
 
@@ -223,10 +267,22 @@ export const getDataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    200: singleResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...singleResponseSchema,
+      example: [dataSourceExample],
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: commonErrorExamples.unauthorized,
+    },
+    404: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.notFound,
+    },
+    500: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.internalError,
+    },
   },
 };
 
@@ -257,10 +313,25 @@ export const getDataSourceByNameSchema: FastifySchema = {
         },
         required: ['id', 'name'],
       },
+      example: [
+        {
+          id: dataSourceExample.id,
+          name: dataSourceExample.name,
+        },
+      ],
     },
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.badRequest,
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: commonErrorExamples.unauthorized,
+    },
+    500: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.internalError,
+    },
   },
 };
 
@@ -292,11 +363,31 @@ export const updateDataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    200: singleResponseSchema,
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...singleResponseSchema,
+      example: [
+        {
+          ...dataSourceExample,
+          name: 'EU LDT Platform Updated',
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.validation,
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: commonErrorExamples.unauthorized,
+    },
+    404: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.notFound,
+    },
+    500: {
+      ...errorResponseSchema,
+      example: commonErrorExamples.internalError,
+    },
   },
 };
 
@@ -316,4 +407,17 @@ export const checkDataSourceDependenciesResponseSchema = {
     },
   },
   required: ['hasDependencies', 'dependencies'],
+  example: [
+    {
+      hasDependencies: true,
+      dependencies: {
+        dataLayers: [
+          {
+            id: commonUUIDs.layer,
+            name: 'Traffic Flow Data',
+          },
+        ],
+      },
+    },
+  ],
 };

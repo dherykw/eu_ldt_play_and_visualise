@@ -5,6 +5,7 @@
  *   Victor J. Ruiperez
  *   Anthony Leon
  *   Anthony Leon |NUNSYS
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 import { HealthStatus } from '../types/health-status.enum.js';
@@ -48,6 +49,17 @@ export const HealthCheckSchema: FastifySchema = {
         },
       },
       required: ['status', 'checks'],
+      example: [
+        {
+          status: HealthStatus.HEALTHY,
+          checks: [
+            { name: 'CPU', status: HealthStatus.HEALTHY },
+            { name: 'Memory', status: HealthStatus.HEALTHY },
+            { name: 'Disk', status: HealthStatus.HEALTHY },
+            { name: 'Database', status: HealthStatus.HEALTHY },
+          ],
+        },
+      ],
     },
     500: {
       description: 'Health check failed due to internal error',
@@ -59,6 +71,12 @@ export const HealthCheckSchema: FastifySchema = {
           example: 'Unexpected error during health check',
         },
       },
+      example: [
+        {
+          error: 'Internal Server Error',
+          message: 'Unexpected error during health check',
+        },
+      ],
     },
   },
 };

@@ -5,8 +5,10 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import { commonErrorExamples, dataLayerExample } from './common-examples.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -79,9 +81,21 @@ export const listDataLayerSchema: FastifySchema = {
           },
         },
       },
+      example: [
+        {
+          ...dataLayerExample,
+          plotsCount: 3,
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -109,9 +123,18 @@ export const createDataLayerSchema: FastifySchema = {
     },
   },
   response: {
-    201: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...dataLayerItemSchema,
+      example: [dataLayerExample],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -132,9 +155,18 @@ export const getDataLayerByIdSchema: FastifySchema = {
   },
 
   response: {
-    200: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...dataLayerItemSchema,
+      example: [dataLayerExample],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -173,9 +205,28 @@ export const updateDataLayerSchema: FastifySchema = {
     },
   },
   response: {
-    200: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...dataLayerItemSchema,
+      example: [
+        {
+          ...dataLayerExample,
+          name: 'Traffic Flow Data Updated',
+          type: 'SCHEDULED',
+          configuration: {
+            updateInterval: '60',
+            dataFormat: 'json',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -199,9 +250,27 @@ export const deleteDataLayerSchema: FastifySchema = {
       type: 'null',
       description: 'Data layer deleted successfully',
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete data layer',
+          details: 'Data layer has active dependencies',
+          dependencies: {
+            maps: ['map-id-1'],
+            plots: ['plot-id-1', 'plot-id-2'],
+          },
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -226,14 +295,22 @@ export const getDataLayerByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: dataLayerItemSchema,
+      example: [dataLayerExample],
     },
-    400: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
     404: {
       type: 'array',
       items: dataLayerItemSchema,
       description: 'Returns empty array when no data layer is found',
+      example: [[]],
     },
-    500: errorResponseSchema,
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -261,10 +338,44 @@ export const checkDataLayerDependenciesSchema: FastifySchema = {
   description:
     'Checks if a data layer has dependencies (maps and plots associated with it)',
   response: {
-    200: checkDataLayerDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkDataLayerDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            maps: [
+              {
+                id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+                name: 'City Traffic Map',
+              },
+            ],
+            plots: [
+              {
+                id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+                name: 'Traffic Flow Chart',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [commonErrorExamples.unauthorized],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };

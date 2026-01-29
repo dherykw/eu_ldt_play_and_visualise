@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 import { errorResponseSchema } from './dataLayer.schema.js';
@@ -36,6 +37,7 @@ export const createNotificationSchema: FastifySchema = {
           example: 'Notification created successfully',
         },
       },
+      example: [{ message: 'Notification created successfully' }],
     },
     400: {
       ...errorResponseSchema,
@@ -47,6 +49,12 @@ export const createNotificationSchema: FastifySchema = {
           example: 'DATALAYER_ID and API_KEY are required',
         },
       },
+      example: [
+        {
+          error: 'Bad Request',
+          message: 'DATALAYER_ID and API_KEY are required',
+        },
+      ],
     },
     401: {
       ...errorResponseSchema,
@@ -55,6 +63,7 @@ export const createNotificationSchema: FastifySchema = {
         error: { type: 'string', example: 'Unauthorized' },
         message: { type: 'string', example: 'Invalid API Key' },
       },
+      example: [{ error: 'Unauthorized', message: 'Invalid API Key' }],
     },
     500: {
       ...errorResponseSchema,
@@ -63,6 +72,12 @@ export const createNotificationSchema: FastifySchema = {
         error: { type: 'string', example: 'Internal Server Error' },
         message: { type: 'string', example: 'Failed to create notification' },
       },
+      example: [
+        {
+          error: 'Internal Server Error',
+          message: 'Failed to create notification',
+        },
+      ],
     },
   },
 };

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -47,7 +48,7 @@ export const listInstanceSchema: FastifySchema = {
     200: {
       type: 'array',
       items: instanceItemSchema,
-      examples: [
+      example: [
         {
           id: '5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e',
           created_at: '2025-12-09T07:21:54.661Z',
@@ -62,7 +63,18 @@ export const listInstanceSchema: FastifySchema = {
         },
       ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve instances',
+        },
+      ],
+    },
   },
 };

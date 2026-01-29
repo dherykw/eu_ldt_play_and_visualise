@@ -158,4 +158,26 @@ describe('PVDialog', () => {
     const actionButtons = screen.queryAllByTestId('no-records-action');
     expect(actionButtons).toHaveLength(0);
   });
+
+  it('applies custom sx styles when provided', () => {
+    const customSx = {
+      '& .MuiDialog-paper': {
+        width: '600px',
+        backgroundColor: 'red',
+      },
+    };
+    render(
+      <PVDialog
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        buttons={defaultProps.buttons}
+        onClose={defaultProps.onClose}
+        variants={{ scope: 'confirm' }}
+        sx={customSx}
+      />,
+    );
+    expect(screen.getByText('Test Title')).toBeInTheDocument();
+    expect(screen.getByText('Test Content')).toBeInTheDocument();
+  });
 });

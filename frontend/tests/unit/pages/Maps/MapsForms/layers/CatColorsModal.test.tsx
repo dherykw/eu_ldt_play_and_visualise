@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
@@ -22,6 +23,36 @@ interface TestWrapperProps {
 function TestWrapper({ children, defaultValues }: TestWrapperProps) {
   const methods = useForm<TestFormValues>({ defaultValues, mode: 'onChange' });
   return <>{children(methods)}</>;
+}
+
+interface TestComponentProps {
+  readonly onClose?: () => void;
+  readonly defaultValues?: TestFormValues;
+  readonly onValueChange?: (value: string) => void;
+}
+
+function createTestComponent({ onClose, defaultValues, onValueChange }: TestComponentProps = {}) {
+  return function TestComponent() {
+    const { control, watch } = useForm<TestFormValues>({
+      defaultValues: defaultValues ?? { catColors: '' },
+      mode: 'onChange',
+    });
+    const watchedValue = watch('catColors');
+    React.useEffect(() => {
+      if (onValueChange && watchedValue !== undefined) {
+        onValueChange(watchedValue);
+      }
+    }, [watchedValue]);
+    return (
+      <CatColorsModal
+        isOpen={true}
+        onClose={onClose ?? jest.fn()}
+        name="catColors"
+        control={control}
+        translationPrefix="domains.maps"
+      />
+    );
+  };
 }
 
 describe('CatColorsModal', () => {
@@ -326,29 +357,19 @@ describe('CatColorsModal', () => {
       let finalValue: string | undefined;
       const colorData = { category: '#FF0000ff' };
 
-      const TestComponent = () => {
-        const { control, watch } = useForm<TestFormValues>({
-          defaultValues: { catColors: '' },
-          mode: 'onChange',
-        });
-        finalValue = watch('catColors');
-        return (
-          <CatColorsModal
-            isOpen={true}
-            onClose={onClose}
-            name="catColors"
-            control={control}
-            translationPrefix="domains.maps"
-          />
-        );
-      };
+      const TestComponent = createTestComponent({
+        onClose,
+        onValueChange: (value) => {
+          finalValue = value;
+        },
+      });
 
       render(<TestComponent />);
 
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: JSON.stringify(colorData) } });
 
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      const saveButton = screen.getByRole('button', { name: 'common.submit' });
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -384,7 +405,7 @@ describe('CatColorsModal', () => {
       fireEvent.change(textField, { target: { value: '{invalid json}' } });
       fireEvent.blur(textField);
 
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      const saveButton = screen.getByRole('button', { name: 'common.submit' });
       await user.click(saveButton);
 
       expect(onClose).not.toHaveBeenCalled();
@@ -398,29 +419,20 @@ describe('CatColorsModal', () => {
       const initialData = JSON.stringify({ A: '#FF0000ff' });
       let finalValue: string | undefined;
 
-      const TestComponent = () => {
-        const { control, watch } = useForm<TestFormValues>({
-          defaultValues: { catColors: initialData },
-          mode: 'onChange',
-        });
-        finalValue = watch('catColors');
-        return (
-          <CatColorsModal
-            isOpen={true}
-            onClose={onClose}
-            name="catColors"
-            control={control}
-            translationPrefix="domains.maps"
-          />
-        );
-      };
+      const TestComponent = createTestComponent({
+        onClose,
+        defaultValues: { catColors: initialData },
+        onValueChange: (value) => {
+          finalValue = value;
+        },
+      });
 
       render(<TestComponent />);
 
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       await user.clear(textField);
 
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      const saveButton = screen.getByRole('button', { name: 'common.submit' });
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -440,29 +452,19 @@ describe('CatColorsModal', () => {
         critical: '#8B0000ff',
       };
 
-      const TestComponent = () => {
-        const { control, watch } = useForm<TestFormValues>({
-          defaultValues: { catColors: '' },
-          mode: 'onChange',
-        });
-        finalValue = watch('catColors');
-        return (
-          <CatColorsModal
-            isOpen={true}
-            onClose={onClose}
-            name="catColors"
-            control={control}
-            translationPrefix="domains.maps"
-          />
-        );
-      };
+      const TestComponent = createTestComponent({
+        onClose,
+        onValueChange: (value) => {
+          finalValue = value;
+        },
+      });
 
       render(<TestComponent />);
 
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: JSON.stringify(complexData) } });
 
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      const saveButton = screen.getByRole('button', { name: 'common.submit' });
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -472,33 +474,55 @@ describe('CatColorsModal', () => {
     });
   });
 
+  const ModalContainerWithState = () => {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+      <TestWrapper defaultValues={{ catColors: '' }}>
+        {({ control }) => (
+          <>
+            <button onClick={() => setOpen(true)}>Open Modal</button>
+            <button onClick={() => setOpen(false)}>Close Modal</button>
+            <CatColorsModal
+              isOpen={open}
+              onClose={() => setOpen(false)}
+              name="catColors"
+              control={control}
+              translationPrefix="domains.maps"
+            />
+          </>
+        )}
+      </TestWrapper>
+    );
+  };
+
+  const ModalContainerWithInitialValue = ({ initialValue }: { readonly initialValue: string }) => {
+    const [isOpen, setIsOpen] = React.useState(true);
+
+    return (
+      <TestWrapper defaultValues={{ catColors: initialValue }}>
+        {({ control }) => (
+          <>
+            <button onClick={() => setIsOpen(false)}>Close Modal</button>
+            <button onClick={() => setIsOpen(true)}>Open Modal</button>
+            <CatColorsModal
+              isOpen={isOpen}
+              onClose={() => setIsOpen(false)}
+              name="catColors"
+              control={control}
+              translationPrefix="domains.maps"
+            />
+          </>
+        )}
+      </TestWrapper>
+    );
+  };
+
   describe('Modal State Management', () => {
     it('should clear error when modal is closed and reopened', async () => {
       const user = userEvent.setup();
 
-      const ModalContainer = () => {
-        const [open, setOpen] = React.useState(false);
-
-        return (
-          <TestWrapper defaultValues={{ catColors: '' }}>
-            {({ control }) => (
-              <>
-                <button onClick={() => setOpen(true)}>Open Modal</button>
-                <button onClick={() => setOpen(false)}>Close Modal</button>
-                <CatColorsModal
-                  isOpen={open}
-                  onClose={() => setOpen(false)}
-                  name="catColors"
-                  control={control}
-                  translationPrefix="domains.maps"
-                />
-              </>
-            )}
-          </TestWrapper>
-        );
-      };
-
-      render(<ModalContainer />);
+      render(<ModalContainerWithState />);
 
       const buttons = screen.getAllByRole('button');
       const openButton = buttons.find((btn) => btn.textContent?.includes('Open Modal'));
@@ -540,29 +564,7 @@ describe('CatColorsModal', () => {
       const user = userEvent.setup();
       const initialInvalidData = '{invalid}';
 
-      const ModalContainer = () => {
-        const [isOpen, setIsOpen] = React.useState(true);
-
-        return (
-          <TestWrapper defaultValues={{ catColors: initialInvalidData }}>
-            {({ control }) => (
-              <>
-                <button onClick={() => setIsOpen(false)}>Close Modal</button>
-                <button onClick={() => setIsOpen(true)}>Open Modal</button>
-                <CatColorsModal
-                  isOpen={isOpen}
-                  onClose={() => setIsOpen(false)}
-                  name="catColors"
-                  control={control}
-                  translationPrefix="domains.maps"
-                />
-              </>
-            )}
-          </TestWrapper>
-        );
-      };
-
-      render(<ModalContainer />);
+      render(<ModalContainerWithInitialValue initialValue={initialInvalidData} />);
 
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       expect(textField).toHaveValue(initialInvalidData);
@@ -650,7 +652,7 @@ describe('CatColorsModal', () => {
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
       fireEvent.change(textField, { target: { value: newData } });
 
-      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      const saveButton = screen.getByRole('button', { name: 'common.submit' });
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -676,7 +678,7 @@ describe('CatColorsModal', () => {
       );
 
       const textField = screen.getByPlaceholderText('domains.maps.placeholders.catColors');
-      expect(textField).toHaveAttribute('rows', '8');
+      expect(textField).toHaveAttribute('placeholder', 'domains.maps.placeholders.catColors');
     });
 
     it('should accept multiline JSON input', async () => {

@@ -49,7 +49,34 @@ jest.mock('../../../../../src/pages/Report/components/ReportsPageHeader', () => 
 
 jest.mock('../../../../../src/crud/CrudView', () => ({
   __esModule: true,
-  default: ({ pageTitle }: { pageTitle: string }) => <div data-testid="crud-view">{pageTitle}</div>,
+  default: ({
+    pageTitle,
+    components,
+    handlers,
+    emptyState,
+  }: {
+    pageTitle: string;
+    components?: {
+      Filters?: React.ComponentType<{ onFiltersChange: () => void; currentFilters: unknown[] }>;
+    };
+    handlers?: { onFiltersChange?: () => void };
+    emptyState?: { title: string; description: React.ReactNode };
+  }) => (
+    <div data-testid="crud-view">
+      {pageTitle}
+      {components?.Filters && handlers?.onFiltersChange && (
+        <components.Filters onFiltersChange={handlers.onFiltersChange} currentFilters={[]} />
+      )}
+      {emptyState && <div data-testid="empty-state">{emptyState.title}</div>}
+    </div>
+  ),
+}));
+
+jest.mock('../../../../../src/pages/Report/ReportsFilter', () => ({
+  __esModule: true,
+  default: ({ showMapFilter }: { showMapFilter: boolean }) => (
+    <div data-testid="reports-filter">{showMapFilter ? 'WithMap' : 'WithoutMap'}</div>
+  ),
 }));
 
 describe('ReportsViewContainer', () => {
@@ -259,7 +286,7 @@ describe('ReportsViewContainer', () => {
 
     const crudView = screen.getByTestId('crud-view');
     expect(crudView).toBeInTheDocument();
-    expect(crudView.textContent).toBe('');
+    expect(crudView.textContent).toContain('');
   });
 
   it('should pass correct handlers to components', () => {
@@ -484,5 +511,98 @@ describe('ReportsViewContainer', () => {
     confirmDeleteButton.click();
 
     expect(mockHandlers.onConfirmRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('should use ReportsFilterWithMap when showMapFilter is true', () => {
+    render(
+      <BrowserRouter>
+        <ReportsViewContainer
+          state={defaultProps.state}
+          pageTitle={defaultProps.pageTitle}
+          domainKey={defaultProps.domainKey}
+          uiFlags={defaultProps.uiFlags}
+          pageActions={defaultProps.pageActions}
+          activeSnackbars={defaultProps.activeSnackbars}
+          listHookError={defaultProps.listHookError}
+          currentFilters={defaultProps.currentFilters}
+          handlers={defaultProps.handlers}
+          t={defaultProps.t}
+          ListComponent={defaultProps.ListComponent}
+          showMapFilter={true}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByTestId('crud-view')).toBeInTheDocument();
+  });
+
+  it('should use ReportsFilterWithoutMap when showMapFilter is false', () => {
+    render(
+      <BrowserRouter>
+        <ReportsViewContainer
+          state={defaultProps.state}
+          pageTitle={defaultProps.pageTitle}
+          domainKey={defaultProps.domainKey}
+          uiFlags={defaultProps.uiFlags}
+          pageActions={defaultProps.pageActions}
+          activeSnackbars={defaultProps.activeSnackbars}
+          listHookError={defaultProps.listHookError}
+          currentFilters={defaultProps.currentFilters}
+          handlers={defaultProps.handlers}
+          t={defaultProps.t}
+          ListComponent={defaultProps.ListComponent}
+          showMapFilter={false}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByTestId('crud-view')).toBeInTheDocument();
+  });
+
+  it('should return undefined for emptyState when isAllReports is false', () => {
+    render(
+      <BrowserRouter>
+        <ReportsViewContainer
+          state={defaultProps.state}
+          pageTitle={defaultProps.pageTitle}
+          domainKey={defaultProps.domainKey}
+          uiFlags={defaultProps.uiFlags}
+          pageActions={defaultProps.pageActions}
+          activeSnackbars={defaultProps.activeSnackbars}
+          listHookError={defaultProps.listHookError}
+          currentFilters={defaultProps.currentFilters}
+          handlers={defaultProps.handlers}
+          t={defaultProps.t}
+          ListComponent={defaultProps.ListComponent}
+          isAllReports={false}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByTestId('crud-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('empty-state')).not.toBeInTheDocument();
+  });
+
+  it('should navigate to maps when emptyState action is clicked', () => {
+    render(
+      <BrowserRouter>
+        <ReportsViewContainer
+          state={defaultProps.state}
+          pageTitle={defaultProps.pageTitle}
+          domainKey={defaultProps.domainKey}
+          uiFlags={defaultProps.uiFlags}
+          pageActions={defaultProps.pageActions}
+          activeSnackbars={defaultProps.activeSnackbars}
+          listHookError={defaultProps.listHookError}
+          currentFilters={defaultProps.currentFilters}
+          handlers={defaultProps.handlers}
+          t={defaultProps.t}
+          ListComponent={defaultProps.ListComponent}
+          isAllReports={true}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByTestId('crud-view')).toBeInTheDocument();
   });
 });

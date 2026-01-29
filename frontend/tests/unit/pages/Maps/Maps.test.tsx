@@ -212,11 +212,8 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const createButtons = screen.getAllByRole('button', { name: MAPS_CREATE_TITLE });
-    expect(createButtons.length).toStrictEqual(2);
-    createButtons.forEach((button) => {
-      expect(button).toBeEnabled();
-    });
+    const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
+    expect(createButton).toBeEnabled();
   });
 
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
@@ -263,11 +260,8 @@ describe('Maps component', () => {
 
     expect(screen.getByText('domains.maps.no_data')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const createButtons = screen.getAllByRole('button', { name: MAPS_CREATE_TITLE });
-    expect(createButtons.length).toStrictEqual(2);
-    createButtons.forEach((button) => {
-      expect(button).toBeEnabled();
-    });
+    const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
+    expect(createButton).toBeEnabled();
   });
 
   it('should toggle filters when the filter button is clicked', async () => {

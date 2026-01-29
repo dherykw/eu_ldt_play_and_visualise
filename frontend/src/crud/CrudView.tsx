@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import { Alert, Box, Typography } from '@mui/material';
 import React, { ReactElement } from 'react';
 import type { FormComponentRenderProps } from '../components/Forms/FormManager';
@@ -76,6 +77,12 @@ export interface CrudViewProps<TModel, TFormData> {
     deleteTitle: string;
     deleteBody: string | React.ReactNode;
   };
+  readonly emptyState?: {
+    title?: string;
+    description?: string | React.ReactNode;
+    actionText?: string;
+    onActionClick?: () => void;
+  };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
   readonly showFormTitle?: boolean;
@@ -95,6 +102,7 @@ function CrudView<TModel, TFormData>({
   dependencies,
   handlers,
   text,
+  emptyState,
   t,
   activeView,
   showFormTitle = true,
@@ -146,10 +154,18 @@ function CrudView<TModel, TFormData>({
 
         {uiFlags.showEmpty && (
           <EmptyState
-            title={t(`domains.${text.domain}.no_data`)}
-            description={t(`domains.${text.domain}.click_new`)}
-            actionText={t(`domains.${text.domain}.create_button`)}
-            onActionClick={handlers.onNew}
+            icon={
+              <ErrorOutlineOutlinedIcon
+                sx={{
+                  fontSize: '24px',
+                  color: '#7F8589',
+                }}
+              />
+            }
+            title={emptyState?.title ?? t(`domains.${text.domain}.no_data`)}
+            description={emptyState?.description ?? t(`domains.${text.domain}.click_new`)}
+            actionText={emptyState?.actionText ?? t(`domains.${text.domain}.create`)}
+            onActionClick={emptyState?.onActionClick ?? handlers.onNew}
             minHeight="50vh"
           />
         )}

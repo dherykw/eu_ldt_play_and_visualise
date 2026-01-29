@@ -589,6 +589,8 @@
       "confirm": "Ja, löschen"
     },
     "dependenciesTable" :{
+      "collapse": "Zugehörige Daten reduzieren",
+      "expand": "Zugehörige Daten erweitern",
       "headers": {
         "name": "Name",
         "type": "Typ",

@@ -590,6 +590,8 @@
       "confirm": "Sí, eliminar"
     },
     "dependenciesTable" :{
+      "collapse": "Contraer datos asociados",
+      "expand": "Expandir datos asociados",
       "headers": {
         "name": "Nombre",
         "type": "Tipo",

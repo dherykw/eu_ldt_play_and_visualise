@@ -293,4 +293,127 @@ describe('MapsList', () => {
       expect(menu).toHaveAttribute('aria-label', 'More actions');
     });
   });
+
+  it('renders without any actions when actions object is empty', async () => {
+    await renderWithProvider(<MapsList data={mockMaps} actions={{}} checkboxSelection={false} />);
+
+    expect(screen.getByText('Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Map 2')).toBeInTheDocument();
+  });
+
+  it('renders with only onEdit action when other actions are not provided', async () => {
+    await renderWithProvider(
+      <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const editButtons = await screen.findAllByTestId('edit-button');
+    expect(editButtons).toHaveLength(mockMaps.length);
+
+    const reportsButtons = screen.queryAllByTestId('reports-button');
+    expect(reportsButtons).toHaveLength(0);
+
+    const removeButtons = screen.queryAllByTestId('remove-button');
+    expect(removeButtons).toHaveLength(0);
+  });
+
+  it('renders with only onReports action when other actions are not provided', async () => {
+    await renderWithProvider(
+      <MapsList data={mockMaps} actions={{ onReports: mockOnReports }} checkboxSelection={false} />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const reportsButtons = await screen.findAllByTestId('reports-button');
+    expect(reportsButtons).toHaveLength(mockMaps.length);
+
+    const editButtons = screen.queryAllByTestId('edit-button');
+    expect(editButtons).toHaveLength(0);
+
+    const removeButtons = screen.queryAllByTestId('remove-button');
+    expect(removeButtons).toHaveLength(0);
+  });
+
+  it('renders with only onRemove action when other actions are not provided', async () => {
+    await renderWithProvider(
+      <MapsList data={mockMaps} actions={{ onRemove: mockOnRemove }} checkboxSelection={false} />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    const removeButtons = await screen.findAllByTestId('remove-button');
+    expect(removeButtons).toHaveLength(mockMaps.length);
+
+    const editButtons = screen.queryAllByTestId('edit-button');
+    expect(editButtons).toHaveLength(0);
+
+    const reportsButtons = screen.queryAllByTestId('reports-button');
+    expect(reportsButtons).toHaveLength(0);
+  });
+
+  it('handles when dataLayers API returns null', async () => {
+    const mockApiServiceWithNull: IApiService = {
+      ...mockApiService,
+      getAll: jest.fn().mockImplementation((resource: string) => {
+        if (resource === 'dataLayers') {
+          return Promise.resolve(null);
+        }
+        return Promise.resolve([]);
+      }),
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithNull}>
+          <MapsList
+            data={mockMaps}
+            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+            checkboxSelection={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiServiceWithNull.getAll).toHaveBeenCalled();
+    });
+
+    expect(screen.getByText('Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Map 2')).toBeInTheDocument();
+  });
+
+  it('handles when dataLayers API returns undefined', async () => {
+    const mockApiServiceWithUndefined: IApiService = {
+      ...mockApiService,
+      getAll: jest.fn().mockImplementation((resource: string) => {
+        if (resource === 'dataLayers') {
+          return Promise.resolve(undefined);
+        }
+        return Promise.resolve([]);
+      }),
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithUndefined}>
+          <MapsList
+            data={mockMaps}
+            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+            checkboxSelection={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiServiceWithUndefined.getAll).toHaveBeenCalled();
+    });
+
+    expect(screen.getByText('Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Map 2')).toBeInTheDocument();
+  });
 });

@@ -412,7 +412,19 @@ export const exportMapData = async (
       });
     }
 
-    const geoJson = await exportMapAsData(mapData);
+    let layers: string[] = [];
+    if (req.query.layers) {
+      try {
+        layers = JSON.parse(req.query.layers);
+      } catch {
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error exporting map',
+          details: 'Invalid layers format',
+        });
+      }
+    }
+
+    const geoJson = await exportMapAsData(mapData, layers);
 
     res.header('Content-Type', 'application/json');
 

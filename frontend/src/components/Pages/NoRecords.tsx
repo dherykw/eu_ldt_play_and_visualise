@@ -4,8 +4,9 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import React from 'react';
@@ -14,19 +15,26 @@ import PVButton from '../PVButton/PVButton';
 interface NoRecordsProps {
   readonly icon?: React.ReactNode | null;
   readonly title: string;
-  readonly description?: string;
+  readonly description?: string | React.ReactNode;
   readonly actionText?: string;
   readonly onActionClick?: () => void;
   readonly minHeight?: string | number;
 }
 
 function NoRecords({
-  icon,
+  icon = (
+    <ErrorOutlineOutlinedIcon
+      sx={{
+        fontSize: '48px',
+        color: '#7F8589',
+      }}
+    />
+  ),
   title,
-  description,
-  actionText,
+  description = '',
+  actionText = '',
   onActionClick,
-  minHeight,
+  minHeight = '400px',
 }: NoRecordsProps) {
   return (
     <Box
@@ -40,18 +48,31 @@ function NoRecords({
         minHeight,
       }}
     >
-      {icon}
+      <Box sx={{ mb: '16px', display: 'flex', lineHeight: 0 }}>{icon}</Box>
 
-      <Typography variant="h6" component="p" data-testid="no-records-title" sx={{ mb: 1 }}>
+      <Typography
+        component="p"
+        data-testid="no-records-title"
+        sx={{
+          fontSize: '16px',
+          fontWeight: 400,
+          color: '#7F8589',
+          mb: 0,
+        }}
+      >
         {title}
       </Typography>
 
-      {description && description.length > 0 && (
+      {description && (
         <Typography
-          variant="body1"
-          color="text.secondary"
+          component="p"
           data-testid="no-records-description"
-          sx={{ mb: actionText && actionText.length > 0 && onActionClick ? 3 : 0 }}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            color: '#7F8589',
+            mb: '16px',
+          }}
         >
           {description}
         </Typography>
@@ -69,21 +90,5 @@ function NoRecords({
     </Box>
   );
 }
-
-NoRecords.defaultProps = {
-  icon: (
-    <InfoOutlinedIcon
-      sx={{
-        fontSize: '2.5rem',
-        mb: 2,
-        color: 'action.active',
-      }}
-    />
-  ),
-  description: '',
-  actionText: '',
-  onActionClick: () => {},
-  minHeight: '400px',
-};
 
 export default NoRecords;

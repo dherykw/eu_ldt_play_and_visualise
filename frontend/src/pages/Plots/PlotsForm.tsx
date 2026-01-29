@@ -7,6 +7,7 @@
  *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
@@ -123,6 +124,7 @@ function PlotsForm({
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);
   const [properties, setProperties] = useState<string[]>([]);
+  const [plotErrors, setPlotErrors] = useState<string[]>([]);
 
   useEffect(() => {
     if (dataLayerId) {
@@ -131,6 +133,7 @@ function PlotsForm({
           const result = await fetchLayersData(apiService, dataLayerId);
           setPlotData(result.data);
           setProperties(result.properties);
+          setPlotErrors(result.errors);
         } catch {
           console.error('Error fetching layers data');
         }
@@ -183,6 +186,9 @@ function PlotsForm({
     align: column.field === 'property' ? ('left' as const) : ('center' as const),
     headerAlign: 'center' as const,
   }));
+
+  const hasErrors = plotErrors && plotErrors.length > 0;
+  const isEmpty = plotData?.length === 0;
 
   return (
     <Box
@@ -344,9 +350,20 @@ function PlotsForm({
           }}
           data-testid="plot-preview-container"
         >
-          {plotData && plotType && (
+          {hasErrors ||
+            (isEmpty && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+                <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+                <Typography
+                  sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+                >
+                  {t(`${TRANSLATION_PREFIX}.errors.plotPreview`)}
+                </Typography>
+              </Box>
+            ))}
+          {!hasErrors && !isEmpty && plotData && plotType && (
             <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
-          )}{' '}
+          )}
         </Box>
       </Box>
 
@@ -366,18 +383,36 @@ function PlotsForm({
           </Typography>
         </AccordionSummary>
         <Box sx={{ paddingRight: '16px', paddingLeft: '16px' }}>
-          <PVDataGrid
-            variants={{ scope: 'crud' }}
-            rows={
-              plotData && Array.isArray(plotData)
-                ? plotData.map((row, index) => ({ id: index, ...row }))
-                : []
-            }
-            columns={customAlignedColumns}
-            checkboxSelection={false}
-            disableRowSelectionOnClick
-            testId="plot-data-grid"
-          />
+          {hasErrors && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+              <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+              <Typography
+                sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+              >
+                {t(`${TRANSLATION_PREFIX}.errors.fetchingError`)} {plotErrors[0]}
+              </Typography>
+            </Box>
+          )}
+          {!hasErrors && isEmpty && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+              <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+              <Typography
+                sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+              >
+                {t(`${TRANSLATION_PREFIX}.errors.noData`)}
+              </Typography>
+            </Box>
+          )}
+          {!hasErrors && !isEmpty && (
+            <PVDataGrid
+              variants={{ scope: 'crud' }}
+              rows={plotData?.map((row, index) => ({ id: index, ...row })) ?? []}
+              columns={customAlignedColumns}
+              checkboxSelection={false}
+              disableRowSelectionOnClick
+              testId="plot-data-grid"
+            />
+          )}
         </Box>
       </Accordion>
     </Box>

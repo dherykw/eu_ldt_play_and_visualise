@@ -321,7 +321,9 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(screen.getByText('domains.reports.no_data')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.all_reports_no_data')).toBeInTheDocument();
+      expect(screen.getByTestId('no-records-description')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.all_reports_button')).toBeInTheDocument();
     });
   });
 

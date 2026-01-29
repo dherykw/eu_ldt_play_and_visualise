@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Javier Serra Campos
  */
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { Box, Typography } from '@mui/material';

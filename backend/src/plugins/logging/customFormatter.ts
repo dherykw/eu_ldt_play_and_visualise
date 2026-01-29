@@ -6,10 +6,11 @@
  *   Victor J. Ruiperez
  *   Luis Aviles
  */
-import { IncomingMessage, ServerResponse } from 'node:http';
 import { TokenIndexer } from 'morgan';
+import { IncomingMessage, ServerResponse } from 'node:http';
 import { v4 as uuidv4 } from 'uuid';
 import { LogEntry, LogEventDetails } from '../../types/logger.types.js';
+import { extractUserIdFromToken } from '../../utils/tokenDecoder.js';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
   ? process.env.LOG_LEVEL.split(',').map((level) => level.trim().toUpperCase())
@@ -30,10 +31,16 @@ export const generateLogEntry = (
     file?: string;
     function?: string;
     oauth?: any;
+    cookies?: any;
   },
   res: ServerResponse
 ) => {
   const requestId = uuidv4();
+
+  const userId = extractUserIdFromToken(
+    req.headers?.authorization,
+    req.headers?.cookie
+  );
 
   const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';
 
@@ -50,10 +57,10 @@ export const generateLogEntry = (
   const baseLogEntry: LogEntry = {
     timestamp: new Date().toISOString(),
     level,
-    tool_name: process.env.TOOL_NAME,
+    tool_name: process.env.APP_NAME,
     service_name: process.env.SERVICE_NAME,
-    tool_version: process.env.TOOL_VERSION,
-    user_id: req.user?.id,
+    tool_version: process.env.APP_VERSION,
+    user_id: userId ?? req.user?.id,
     request_id: requestId,
     response_status: res.statusCode,
     event: logEvent,
@@ -63,17 +70,21 @@ export const generateLogEntry = (
     return '';
   }
 
+  const cleanLogEntry = Object.fromEntries(
+    Object.entries(baseLogEntry).filter(([_, value]) => value !== undefined)
+  );
+
   if (res.statusCode >= 400) {
     return `${JSON.stringify(
       {
-        ...baseLogEntry,
+        ...cleanLogEntry,
         level: 'ERROR',
         message: res.statusMessage ?? 'Unknown Error',
       },
       null,
-      2 // JSON format
+      2
     )}\n`;
   }
 
-  return `${JSON.stringify(baseLogEntry, null, 2)}\n`;
+  return `${JSON.stringify(cleanLogEntry, null, 2)}\n`;
 };

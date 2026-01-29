@@ -93,8 +93,8 @@ export async function renderMap(
 
     const filteredLayers =
       onlyLayers.length > 0
-        ? (mapData?.layers.filter((layer) =>
-            onlyLayers.includes(layer?.configuration?.key)
+        ? (mapData?.layers.filter(
+            (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
           ) ?? [])
         : (mapData?.layers ?? []);
 

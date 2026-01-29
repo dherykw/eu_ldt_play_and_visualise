@@ -30,6 +30,7 @@ import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
+import { useMapExport } from '../../../hooks/useMapExport';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import {
   LayerFormData,
@@ -61,7 +62,6 @@ import {
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
-import { useMapExport } from '../../../hooks/useMapExport';
 import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';

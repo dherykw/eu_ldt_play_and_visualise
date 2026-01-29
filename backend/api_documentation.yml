@@ -451,7 +451,7 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Catalonia
                 geographicalBoundary:
@@ -472,7 +472,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid geographical boundary coordinates
+                details: Invalid request data
         '404':
           description: Default Response
           schema:
@@ -500,7 +500,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Database connection failed
+                details: An unexpected error occurred
     get:
       summary: Get municipalities by filter
       description: Returns all municipalities with the filter
@@ -539,7 +539,7 @@ paths:
                     maxLongitude:
                       type: number
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Catalonia
                 geographicalBoundary:
@@ -568,7 +568,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid filter parameter
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -582,7 +582,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Database query failed
+                details: An unexpected error occurred
   /api/municipalities/{id}:
     get:
       summary: Get municipality by ID
@@ -621,7 +621,7 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Catalonia
                 geographicalBoundary:
@@ -670,7 +670,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Database query failed
+                details: An unexpected error occurred
     delete:
       summary: Delete municipality by ID
       description: Delete a single municipality by its ID
@@ -726,7 +726,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to delete municipality
+                details: An unexpected error occurred
     put:
       summary: Update municipality by ID
       description: Update a single municipality by its ID
@@ -801,7 +801,7 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona Updated
                 region: Catalonia
                 geographicalBoundary:
@@ -822,7 +822,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid geographical boundary
+                details: Invalid request data
         '404':
           description: Default Response
           schema:
@@ -850,7 +850,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to update municipality
+                details: An unexpected error occurred
   /api/municipalities/name/{name}:
     get:
       summary: Get municipality by name
@@ -890,7 +890,7 @@ paths:
                     maxLongitude:
                       type: number
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Catalonia
                 geographicalBoundary:
@@ -911,7 +911,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid name parameter
+                details: Invalid parameter
         '404':
           description: Default Response
           schema:
@@ -939,7 +939,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Database query failed
+                details: An unexpected error occurred
   /api/municipalities/{id}/check-dependencies:
     get:
       summary: Check municipality dependencies
@@ -1032,7 +1032,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check dependencies
+                details: An unexpected error occurred
   /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
@@ -1371,7 +1371,7 @@ paths:
                   url: https://data.platform.eu
                   headers: []
                 securityConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
+                  type: EU_LDT_IDENTITY_MANAGEMENT
                   authServer: null
                   clientId: null
                   clientSecret: null
@@ -1399,7 +1399,7 @@ paths:
               error:
                 type: string
             example:
-              error: Unauthorized access
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1750,7 +1750,7 @@ paths:
               - error
             example:
               error: Validation error
-              details: Invalid source configuration
+              details: Invalid request data
         '401':
           description: Unauthorized
           schema:
@@ -1760,7 +1760,7 @@ paths:
               error:
                 type: string
             example:
-              error: Unauthorized access
+              error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -1788,7 +1788,7 @@ paths:
               - error
             example:
               error: Internal server error
-              details: Failed to process data source
+              details: An unexpected error occurred
   /api/dataSources/{dataSourceId}:
     get:
       summary: Get a data source by ID
@@ -1921,7 +1921,7 @@ paths:
               error:
                 type: string
             example:
-              error: Unauthorized access
+              error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -2008,7 +2008,7 @@ paths:
               - error
             example:
               error: Not found
-              details: Data source not found
+              details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -2022,7 +2022,7 @@ paths:
               - error
             example:
               error: Internal server error
-              details: Failed to delete data source
+              details: An unexpected error occurred
     put:
       summary: Update a data source
       description: Updates an existing data source by its ID
@@ -2249,7 +2249,7 @@ paths:
               - error
             example:
               error: Validation error
-              details: Invalid configuration
+              details: Invalid request data
         '401':
           description: Unauthorized
           schema:
@@ -2273,7 +2273,7 @@ paths:
               - error
             example:
               error: Not found
-              details: Data source not found
+              details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -2287,7 +2287,7 @@ paths:
               - error
             example:
               error: Internal server error
-              details: Failed to update data source
+              details: An unexpected error occurred
   /api/dataSources/{dataSourceId}/check-dependencies:
     get:
       summary: Check data source dependencies
@@ -2349,7 +2349,7 @@ paths:
               error:
                 type: string
             example:
-              error: Unauthorized access
+              error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -2425,7 +2425,7 @@ paths:
               - error
             example:
               error: Bad request
-              details: Invalid name parameter
+              details: Invalid parameter
         '401':
           description: Unauthorized
           schema:
@@ -2435,7 +2435,7 @@ paths:
               error:
                 type: string
             example:
-              error: Unauthorized access
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -2449,7 +2449,7 @@ paths:
               - error
             example:
               error: Internal server error
-              details: Failed to search data source
+              details: An unexpected error occurred
   /api/assets:
     get:
       summary: Get assets by filter
@@ -2771,7 +2771,7 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                 name: Traffic Flow Data
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 dataSource:
@@ -2794,7 +2794,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid data layer configuration
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -2808,7 +2808,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to create data layer
+                details: An unexpected error occurred
     get:
       summary: List all data layers
       description: Retrieves a list of all data layers
@@ -2865,7 +2865,7 @@ paths:
                   type: integer
                   description: Number of plots associated with the data layer
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                 name: Traffic Flow Data
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 dataSource:
@@ -2889,7 +2889,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid filter format
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -2903,7 +2903,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve data layers
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}:
     get:
       summary: Get data layer by ID
@@ -2958,7 +2958,7 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                 name: Traffic Flow Data
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 dataSource:
@@ -2981,7 +2981,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid data layer ID format
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -2995,7 +2995,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve data layer
+                details: An unexpected error occurred
     put:
       summary: Update an existing data layer
       description: >-
@@ -3079,7 +3079,7 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                 name: Traffic Flow Data Updated
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 dataSource:
@@ -3102,7 +3102,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid update parameters
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -3116,7 +3116,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to update data layer
+                details: An unexpected error occurred
     delete:
       summary: Delete a data layer
       description: Deletes a data layer identified by its unique ID
@@ -3165,7 +3165,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Data layer not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -3179,7 +3179,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to delete data layer
+                details: An unexpected error occurred
   /api/dataLayers/name/{name}:
     get:
       summary: Get data layer by name
@@ -3239,7 +3239,7 @@ paths:
                   description: Configuration object for the data layer
                   maxProperties: 250
             example:
-              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                 name: Traffic Flow Data
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 dataSource:
@@ -3262,7 +3262,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid name parameter
+                details: Invalid parameter
         '404':
           description: Returns empty array when no data layer is found
           schema:
@@ -3320,7 +3320,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to search data layer
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/check-dependencies:
     get:
       summary: Check data layer dependencies
@@ -3373,7 +3373,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid data layer ID
+                details: Invalid parameter
         '401':
           description: Default Response
           schema:
@@ -3394,7 +3394,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Data layer not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -3408,7 +3408,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check dependencies
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
@@ -3635,7 +3635,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid plot configuration
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -3649,7 +3649,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to create plot
+                details: An unexpected error occurred
     get:
       summary: List all plots for a data layer
       description: Retrieves all plots associated with a specific data layer.
@@ -3727,7 +3727,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid data layer ID format
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -3741,7 +3741,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve plots
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/plots/{plotId}:
     get:
       summary: Get a plot by ID
@@ -3820,7 +3820,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid plot or data layer ID
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -3834,7 +3834,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve plot
+                details: An unexpected error occurred
     put:
       summary: Update a plot by ID
       description: >-
@@ -3945,7 +3945,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid update parameters
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -3959,7 +3959,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to update plot
+                details: An unexpected error occurred
     delete:
       summary: Delete a plot by ID
       description: Deletes a specific plot related with a specific data layer.
@@ -4012,7 +4012,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to delete plot
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/plots/name/{plotName}:
     get:
       summary: Find a plot by name
@@ -4091,7 +4091,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid plot name parameter
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -4105,7 +4105,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to search plot
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export:
     get:
       summary: Export plot data
@@ -4161,7 +4161,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid export format
+                details: Invalid parameter
         '403':
           description: Default Response
           schema:
@@ -4189,7 +4189,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Plot not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -4203,7 +4203,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to export plot data
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export/image:
     get:
       summary: Export plot as image
@@ -4268,7 +4268,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid image dimensions
+                details: Invalid parameter
         '404':
           description: Default Response
           schema:
@@ -4282,7 +4282,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Plot not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -4296,7 +4296,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to export plot image
+                details: An unexpected error occurred
   /api/dataLayers/{dataLayerId}/plots/{plotId}/check-dependencies:
     get:
       summary: Check plot dependencies
@@ -4352,7 +4352,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid plot or data layer ID
+                details: Invalid parameter
         '401':
           description: Default Response
           schema:
@@ -4373,7 +4373,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Plot not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -4387,7 +4387,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check dependencies
+                details: An unexpected error occurred
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -4682,7 +4682,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid map configuration
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -4696,7 +4696,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to create map
+                details: An unexpected error occurred
     get:
       summary: List all maps
       description: Retrieves a list of all maps
@@ -4803,14 +4803,9 @@ paths:
                         description: Configuration object
                         maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                name: Traffic Analysis Map
                 scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
                 layers:
                   - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                     layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -4818,6 +4813,11 @@ paths:
                       visibility: visible
                       opacity: '1.0'
                 plots: []
+                municipalities: []
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic.json
+                map_image: https://example.com/images/traffic-map.png
         '400':
           description: Default Response
           schema:
@@ -4831,7 +4831,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid filter format
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -4845,7 +4845,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve maps
+                details: An unexpected error occurred
   /api/maps/{mapId}:
     get:
       summary: Get map by ID
@@ -4981,7 +4981,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid map ID format
+                details: Invalid parameter
         '500':
           description: Default Response
           schema:
@@ -4995,7 +4995,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve map
+                details: An unexpected error occurred
     put:
       summary: Update an existing map
       description: Updates a map identified by its unique ID with the provided details
@@ -5187,7 +5187,7 @@ paths:
               - error
             example:
               - error: Validation error
-                details: Invalid update parameters
+                details: Invalid request data
         '500':
           description: Default Response
           schema:
@@ -5201,7 +5201,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to update map
+                details: An unexpected error occurred
     delete:
       summary: Delete a map
       description: Deletes a map identified by its unique ID
@@ -5247,7 +5247,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5261,7 +5261,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to delete map
+                details: An unexpected error occurred
   /api/maps/name/{name}:
     get:
       summary: Get map by name
@@ -5402,7 +5402,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid name parameter
+                details: Invalid parameter
         '404':
           description: Returns empty array when no map is found
           schema:
@@ -5513,7 +5513,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to search map
+                details: An unexpected error occurred
   /api/maps/{mapId}/image:
     get:
       summary: Export a map as an image
@@ -5571,7 +5571,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid export parameters
+                details: Invalid parameter
         '403':
           description: Default Response
           schema:
@@ -5599,7 +5599,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5613,7 +5613,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to export map image
+                details: An unexpected error occurred
   /api/maps/{mapId}/data:
     get:
       summary: Export a map as a data
@@ -5665,7 +5665,7 @@ paths:
                         - 2.1734
                         - 41.3851
                     properties:
-                      name: Barcelona
+                      name: Madrid
                       traffic: high
         '400':
           description: Default Response
@@ -5680,7 +5680,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid map ID
+                details: Invalid parameter
         '403':
           description: Default Response
           schema:
@@ -5708,7 +5708,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5722,7 +5722,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to export map data
+                details: An unexpected error occurred
   /api/maps/{mapId}/reports/{reportId}/instances/{instanceId}/file:
     get:
       summary: Get instance file for download
@@ -5781,7 +5781,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Instance file not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5795,7 +5795,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to retrieve instance file
+                details: An unexpected error occurred
   /api/maps/{mapId}/check-dependencies:
     get:
       summary: Check map dependencies
@@ -5849,7 +5849,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid map ID
+                details: Invalid parameter
         '401':
           description: Default Response
           schema:
@@ -5870,7 +5870,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5884,7 +5884,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check dependencies
+                details: An unexpected error occurred
   /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
     get:
       summary: Check map layer dependencies
@@ -5929,7 +5929,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid map ID or layer key
+                details: Invalid parameter
         '401':
           description: Default Response
           schema:
@@ -5950,7 +5950,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map or layer not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -5964,7 +5964,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check layer dependencies
+                details: An unexpected error occurred
   /api/maps/{mapId}/check-plot-dependencies/{plotId}:
     get:
       summary: Check map plot dependencies
@@ -6006,7 +6006,7 @@ paths:
               - error
             example:
               - error: Bad request
-                details: Invalid map ID or plot ID
+                details: Invalid parameter
         '401':
           description: Default Response
           schema:
@@ -6027,7 +6027,7 @@ paths:
               - error
             example:
               - error: Not found
-                details: Map or plot not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -6041,7 +6041,7 @@ paths:
               - error
             example:
               - error: Internal server error
-                details: Failed to check plot dependencies
+                details: An unexpected error occurred
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID

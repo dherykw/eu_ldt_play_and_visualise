@@ -7,6 +7,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import { commonErrorExamples, municipalityExample } from './common-examples.js';
 
 export const municipalityItemSchema = {
   type: 'object',
@@ -99,46 +100,19 @@ export const municipalitySchema: FastifySchema = {
   response: {
     201: {
       ...municipalityItemSchema,
-      example: [
-        {
-          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-          name: 'Barcelona',
-          region: 'Catalonia',
-          geographicalBoundary: {
-            minLatitude: 41.32,
-            minLongitude: 2.052,
-            maxLatitude: 41.469,
-            maxLongitude: 2.228,
-          },
-        },
-      ],
+      example: [municipalityExample],
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Validation error',
-          details: 'Invalid geographical boundary coordinates',
-        },
-      ],
+      example: [commonErrorExamples.validation],
     },
     404: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Resource not found',
-        },
-      ],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Database connection failed',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -151,19 +125,7 @@ export const getMunicipalitySchema: FastifySchema = {
   response: {
     200: {
       ...municipalityItemSchema,
-      example: [
-        {
-          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-          name: 'Barcelona',
-          region: 'Catalonia',
-          geographicalBoundary: {
-            minLatitude: 41.32,
-            minLongitude: 2.052,
-            maxLatitude: 41.469,
-            maxLongitude: 2.228,
-          },
-        },
-      ],
+      example: [municipalityExample],
     },
     400: {
       ...errorResponseSchema,
@@ -185,12 +147,7 @@ export const getMunicipalitySchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Database query failed',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -209,18 +166,9 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
     200: {
       ...listMunicipalitiesItems,
       example: [
+        municipalityExample,
         {
-          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-          name: 'Barcelona',
-          region: 'Catalonia',
-          geographicalBoundary: {
-            minLatitude: 41.32,
-            minLongitude: 2.052,
-            maxLatitude: 41.469,
-            maxLongitude: 2.228,
-          },
-        },
-        {
+          ...municipalityExample,
           id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
           name: 'Madrid',
           region: 'Community of Madrid',
@@ -235,21 +183,11 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid filter parameter',
-        },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Database query failed',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -284,12 +222,7 @@ export const deleteMunicipalitySchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to delete municipality',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -305,26 +238,14 @@ export const updateMunicipalitySchema: FastifySchema = {
       ...municipalityItemSchema,
       example: [
         {
-          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          ...municipalityExample,
           name: 'Barcelona Updated',
-          region: 'Catalonia',
-          geographicalBoundary: {
-            minLatitude: 41.32,
-            minLongitude: 2.052,
-            maxLatitude: 41.469,
-            maxLongitude: 2.228,
-          },
         },
       ],
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Validation error',
-          details: 'Invalid geographical boundary',
-        },
-      ],
+      example: [commonErrorExamples.validation],
     },
     404: {
       ...errorResponseSchema,
@@ -337,12 +258,7 @@ export const updateMunicipalitySchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to update municipality',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -362,28 +278,11 @@ export const getMunicipalityByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: municipalityItemSchema,
-      example: [
-        {
-          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-          name: 'Barcelona',
-          region: 'Catalonia',
-          geographicalBoundary: {
-            minLatitude: 41.32,
-            minLongitude: 2.052,
-            maxLatitude: 41.469,
-            maxLongitude: 2.228,
-          },
-        },
-      ],
+      example: [municipalityExample],
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid name parameter',
-        },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     404: {
       ...errorResponseSchema,
@@ -396,12 +295,7 @@ export const getMunicipalityByNameSchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Database query failed',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -476,12 +370,7 @@ export const checkMunicipalityDependenciesSchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to check dependencies',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };

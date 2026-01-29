@@ -7,6 +7,13 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import {
+  commonErrorExamples,
+  commonForbiddenExamples,
+  commonUUIDs,
+  mapLayerExample,
+  mapExample,
+} from './common-examples.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -150,40 +157,21 @@ export const listMapSchema: FastifySchema = {
       items: mapItemSchema,
       example: [
         {
-          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          name: 'City Traffic Map',
+          ...mapExample,
           owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
           description: 'Real-time traffic monitoring map',
           style_url: 'https://example.com/styles/traffic.json',
           map_image: 'https://example.com/images/traffic-map.png',
-          municipalities: [],
-          layers: [
-            {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
-              configuration: {
-                visibility: 'visible',
-                opacity: '1.0',
-              },
-            },
-          ],
-          plots: [],
         },
       ],
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve maps',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -246,34 +234,18 @@ export const createMapSchema: FastifySchema = {
           style_url: 'https://example.com/styles/traffic.json',
           map_image: 'https://example.com/images/traffic-map.png',
           municipalities: [],
-          layers: [
-            {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
-              configuration: {
-                visibility: 'visible',
-                opacity: '1.0',
-              },
-            },
-          ],
+          layers: [mapLayerExample],
           plots: [],
         },
       ],
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Validation error', details: 'Invalid map configuration' },
-      ],
+      example: [commonErrorExamples.validation],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to create map',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -307,32 +279,18 @@ export const getMapByIdSchema: FastifySchema = {
           style_url: 'https://example.com/styles/traffic.json',
           map_image: 'https://example.com/images/traffic-map.png',
           municipalities: [],
-          layers: [
-            {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
-              configuration: {
-                visibility: 'visible',
-                opacity: '1.0',
-              },
-            },
-          ],
+          layers: [mapLayerExample],
           plots: [],
         },
       ],
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid map ID format' }],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve map',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -396,8 +354,8 @@ export const updateMapSchema: FastifySchema = {
           municipalities: [],
           layers: [
             {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              id: commonUUIDs.layer,
+              layerId: commonUUIDs.dataLayer,
               configuration: {
                 visibility: 'visible',
                 opacity: '0.8',
@@ -410,18 +368,11 @@ export const updateMapSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Validation error', details: 'Invalid update parameters' },
-      ],
+      example: [commonErrorExamples.validation],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to update map',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -460,16 +411,11 @@ export const deleteMapSchema: FastifySchema = {
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to delete map',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -505,23 +451,14 @@ export const getMapByNameSchema: FastifySchema = {
           style_url: 'https://example.com/styles/traffic.json',
           map_image: 'https://example.com/images/traffic-map.png',
           municipalities: [],
-          layers: [
-            {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
-              configuration: {
-                visibility: 'visible',
-                opacity: '1.0',
-              },
-            },
-          ],
+          layers: [mapLayerExample],
           plots: [],
         },
       ],
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid name parameter' }],
+      example: [commonErrorExamples.badRequest],
     },
     404: {
       type: 'array',
@@ -531,12 +468,7 @@ export const getMapByNameSchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to search map',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -600,26 +532,19 @@ export const exportMapImageSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid export parameters' }],
+      example: [commonErrorExamples.badRequest],
     },
     403: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Forbidden', details: 'No permission to export this map' },
-      ],
+      example: [commonForbiddenExamples.exportMap],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to export map image',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -653,7 +578,7 @@ export const exportMapDataSchema: FastifySchema = {
                 coordinates: [2.1734, 41.3851],
               },
               properties: {
-                name: 'Barcelona',
+                name: 'Madrid',
                 traffic: 'high',
               },
             },
@@ -663,26 +588,19 @@ export const exportMapDataSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid map ID' }],
+      example: [commonErrorExamples.badRequest],
     },
     403: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Forbidden', details: 'No permission to export this map' },
-      ],
+      example: [commonForbiddenExamples.exportMap],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to export map data',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -709,22 +627,15 @@ export const getInstanceFileSchema: FastifySchema = {
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Instance file not found' }],
+      example: [commonErrorExamples.notFound],
     },
     403: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Forbidden', details: 'No permission to access this file' },
-      ],
+      example: [commonForbiddenExamples.accessFile],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve instance file',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -773,25 +684,20 @@ export const checkMapDependenciesSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid map ID' }],
+      example: [commonErrorExamples.badRequest],
     },
     401: {
       type: 'object',
       additionalProperties: true,
-      example: [{ error: 'Authentication required' }],
+      example: [commonErrorExamples.unauthorized],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to check dependencies',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -819,8 +725,8 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
           name: 'City Traffic Map',
           layers: [
             {
-              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              id: commonUUIDs.layer,
+              layerId: commonUUIDs.dataLayer,
               configuration: {},
             },
           ],
@@ -829,27 +735,20 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid map ID or layer key' },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     401: {
       type: 'object',
       additionalProperties: true,
-      example: [{ error: 'Authentication required' }],
+      example: [commonErrorExamples.unauthorized],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map or layer not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to check layer dependencies',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -885,25 +784,20 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid map ID or plot ID' }],
+      example: [commonErrorExamples.badRequest],
     },
     401: {
       type: 'object',
       additionalProperties: true,
-      example: [{ error: 'Authentication required' }],
+      example: [commonErrorExamples.unauthorized],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map or plot not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to check plot dependencies',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };

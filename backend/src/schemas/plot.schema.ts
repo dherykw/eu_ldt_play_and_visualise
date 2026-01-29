@@ -6,6 +6,10 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import {
+  commonErrorExamples,
+  commonForbiddenExamples,
+} from './common-examples.js';
 
 export const plotItemSchema = {
   type: 'object',
@@ -124,18 +128,11 @@ export const createPlotSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Validation error', details: 'Invalid plot configuration' },
-      ],
+      example: [commonErrorExamples.validation],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to create plot',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -182,18 +179,11 @@ export const listPlotsSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid data layer ID format' },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve plots',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -238,18 +228,11 @@ export const listPlotByIdSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid plot or data layer ID' },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve plot',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -295,18 +278,11 @@ export const findPlotByNameSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid plot name parameter' },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to search plot',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -377,18 +353,11 @@ export const updatePlotSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Validation error', details: 'Invalid update parameters' },
-      ],
+      example: [commonErrorExamples.validation],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to update plot',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -429,12 +398,7 @@ export const deletePlotSchema: FastifySchema = {
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to delete plot',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -480,26 +444,19 @@ export const exportPlotDataSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid export format' }],
+      example: [commonErrorExamples.badRequest],
     },
     403: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Forbidden', details: 'No permission to export this plot' },
-      ],
+      example: [commonForbiddenExamples.exportPlot],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Plot not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to export plot data',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -556,20 +513,15 @@ export const exportPlotImageSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid image dimensions' }],
+      example: [commonErrorExamples.badRequest],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Plot not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to export plot image',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };
@@ -630,27 +582,20 @@ export const checkPlotDependenciesSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid plot or data layer ID' },
-      ],
+      example: [commonErrorExamples.badRequest],
     },
     401: {
       type: 'object',
       additionalProperties: true,
-      example: [{ error: 'Authentication required' }],
+      example: [commonErrorExamples.unauthorized],
     },
     404: {
       ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Plot not found' }],
+      example: [commonErrorExamples.notFound],
     },
     500: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to check dependencies',
-        },
-      ],
+      example: [commonErrorExamples.internalError],
     },
   },
 };

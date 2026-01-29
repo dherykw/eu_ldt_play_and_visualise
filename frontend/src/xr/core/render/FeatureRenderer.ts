@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Javier Serra Campos
+ */
+
 import { Mesh, MeshBuilder, Vector3, VertexData, TransformNode } from '@babylonjs/core';
 import type { Scene } from '@babylonjs/core';
 import type { BBox, GeoJSONMultiPolygon, GeoJSONPosition } from '../geo/GeoTypes';

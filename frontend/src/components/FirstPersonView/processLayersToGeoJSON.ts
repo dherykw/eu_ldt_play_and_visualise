@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Javier Serra Campos
  */
 import { LayerConfig, MapSource } from '../Maps/maps.interfaces';
 import { GeographicalBoundary } from '../../models/municipalities.model';

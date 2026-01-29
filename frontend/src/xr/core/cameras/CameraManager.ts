@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Javier Serra Campos
+ */
+
 import { Scene, Camera } from '@babylonjs/core';
 import type { ICameraGIS } from './ICameraGIS';
 import CameraGISWalkable from './CameraGISWalkable';

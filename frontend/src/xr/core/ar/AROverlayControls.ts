@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Javier Serra Campos
+ */
+
 import blueSliderUrl from '../../../assets/xr/ui/blue-slider.svg';
 import handleUrl from '../../../assets/xr/ui/handle.svg';
 import valueIndicatorUrl from '../../../assets/xr/ui/value-indicator.svg';

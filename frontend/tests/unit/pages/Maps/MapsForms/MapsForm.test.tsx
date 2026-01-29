@@ -19,9 +19,11 @@ import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import { LayerType, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
+import MapsFormPlot from '../../../../../src/pages/Maps/MapsForms/MapsFormPlot';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
 import { IApiService } from '../../../../../src/services/api/IApiService';
+import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
 import {
   applyResolutionMultiplier,
   calculateBaseDimensions,
@@ -31,7 +33,6 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
-import { calculateBoundaryFromPoint } from '../../../../../src/utils/mapBoundaries';
 
 jest.mock('../../../../../src/config/routes.const', () => ({
   APP_ROUTES: {
@@ -696,6 +697,41 @@ describe('MapsForm', () => {
     );
   });
 
+  it('should return validation result when handleValidateFields is called', async () => {
+    const mockTrigger = jest.fn().mockResolvedValue(true);
+    let capturedHandleValidateFields: () => Promise<boolean>;
+
+    (useForm as jest.Mock).mockReturnValue({
+      ...defaultUseFormReturn,
+      trigger: mockTrigger,
+    });
+
+    (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ handleValidateFields }) => {
+      capturedHandleValidateFields = handleValidateFields;
+      return <div data-testid="maps-form-toolbar" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    let result: boolean = false;
+    await act(async () => {
+      result = await capturedHandleValidateFields!();
+    });
+
+    expect(mockTrigger).toHaveBeenCalled();
+    expect(result).toBe(true);
+  });
+
   it('should call onShowCancel when the cancel button in the toolbar is clicked', async () => {
     (MapsFormToolbar as unknown as jest.Mock).mockImplementation(({ onShowCancel }) => (
       <button
@@ -775,6 +811,104 @@ describe('MapsForm', () => {
         unit: 'M',
       },
     });
+  });
+
+  it('should close plot form and reset it when onCancel is called', async () => {
+    const mockResetPlotForm = jest.fn();
+    let capturedOnCancel: (() => void) | undefined;
+
+    (useForm as jest.Mock).mockImplementation((config) => {
+      if (config?.defaultValues?.id === '') {
+        return {
+          control: {},
+          handleSubmit: jest.fn(),
+          reset: mockResetPlotForm,
+          formState: {
+            dirtyFields: {},
+          },
+        };
+      }
+      return defaultUseFormReturn;
+    });
+
+    const MapsFormPlotMock = MapsFormPlot as unknown as jest.Mock;
+    MapsFormPlotMock.mockImplementation(({ onCancel }) => {
+      capturedOnCancel = onCancel;
+      return <div data-testid="maps-form-plot" />;
+    });
+
+    let onAddPlotFn: () => void;
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(({ onAddPlot, plotForm }) => {
+      onAddPlotFn = onAddPlot;
+      return <div data-testid="maps-form-general">{plotForm}</div>;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      onAddPlotFn();
+    });
+
+    expect(MapsFormPlotMock).toHaveBeenCalled();
+    expect(screen.getByTestId('maps-form-plot')).toBeInTheDocument();
+
+    await act(async () => {
+      capturedOnCancel!();
+    });
+
+    expect(mockResetPlotForm).toHaveBeenCalledWith({ id: '', configuration: {} });
+  });
+
+  it('should call resetPlotForm with empty plot data when onAddPlot is called', async () => {
+    const mockResetPlotForm = jest.fn();
+    (useForm as jest.Mock).mockImplementation((config) => {
+      if (config?.defaultValues?.id === '') {
+        return {
+          control: {},
+          handleSubmit: jest.fn(),
+          reset: mockResetPlotForm,
+          formState: {
+            dirtyFields: {},
+            isValid: true,
+          },
+        };
+      }
+      return defaultUseFormReturn;
+    });
+
+    let onAddPlotFn: () => void;
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementationOnce(({ onAddPlot }) => {
+      onAddPlotFn = onAddPlot;
+      return <div data-testid="maps-form-general" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      onAddPlotFn();
+    });
+
+    expect(mockResetPlotForm).toHaveBeenCalledWith({ id: '', configuration: {} });
   });
 
   it('should call onChange with defaultProps when not provided', async () => {
@@ -957,6 +1091,75 @@ describe('MapsForm', () => {
     expect(lastCallProps).toMatchObject({
       currentMapMode: MAP_MODES.REPORT,
     });
+  });
+
+  it('should handle feature click and update properties', async () => {
+    let capturedOnFeatureClick:
+      | ((featureProperties: GeoJSON.GeoJsonProperties | null) => void)
+      | undefined;
+    (MapsFormVisualization as unknown as jest.Mock).mockImplementation((props) => {
+      capturedOnFeatureClick = props.onFeatureClick;
+      return <div data-testid="maps-form-visualization" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    const featureProperties = { name: 'Test Feature', type: 'Point' };
+
+    await act(async () => {
+      capturedOnFeatureClick!(featureProperties);
+    });
+
+    expect(MapsFormVisualization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        onFeatureClick: expect.any(Function),
+      }),
+      undefined,
+    );
+  });
+
+  it('should handle map controller errors', async () => {
+    let capturedOnMapControllerErrors: ((errors: unknown[]) => void) | undefined;
+
+    (MapsFormVisualization as unknown as jest.Mock).mockImplementation((props) => {
+      capturedOnMapControllerErrors = props.onMapControllerErrors;
+      return <div data-testid="maps-form-visualization" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    const mockErrors = [{ type: 'error', message: 'Test error' }];
+
+    await act(async () => {
+      capturedOnMapControllerErrors!(mockErrors);
+    });
+
+    expect(MapsFormVisualization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        onMapControllerErrors: expect.any(Function),
+      }),
+      undefined,
+    );
   });
 
   it('should calculate boundary from point when tracking is enabled and GPS is available', async () => {

@@ -45,10 +45,10 @@ spec:
         resources:
           limits:
             cpu: "400m"
-            memory: "1536M"
+            memory: "4096M"
           requests:
             cpu: "200m"
-            memory: "1536M"
+            memory: "4096M"
         ports:
         - containerPort: 3000
           name: http-api

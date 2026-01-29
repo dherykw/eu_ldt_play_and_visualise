@@ -1,3 +1,250 @@
+# Changelog from D03.04.Jan to D03.04.Feb
+ 
+## fix
+- eliminate code duplication in backend schema files
+- fix @uiw/react-color version
+- use visible layers on map exports
+- send current visible layers to export data
+- send current visible layers to export api
+- aria label added to fix accesbility error in expand button
+- add optional chaining for request headers in user ID extraction
+- update es-ES plot translations
+- lint errors
+- remove error details from response in checkDataLayerDependencies
+- use MapDatalayer id for filtering report dependencies
+- update mapDatalayer test
+- change dialog height to minHeight for better responsiveness
+- replaced import images method for skybox of SceneBuilder
+- CRLF and path issues fixed
+- modify syncDataLayers method to fix async/await issue in forEach loop
+- solved pan limit visual indicator issue
+- fixed AR controller issues related to scale factor
+- fixed AR controller issues related to scale factor
+- resolve tsc errors
+- restore FPV details and AR session polish
+- correct import paths for DataSourceModel to use consistent naming
+- update calculateNextRun
+- remove some lint errors
+- fix sonarq issue with DataSources
+- restore fpv flow and clean xr scripts
+- update calculateNextRun
+- Host variable updated
+- alloy pip variable updated
+- add missing comma in setup.json
+- redirect to login when session is closed
+- avoid circular references in deleteDependencies Service
+- fix circular references beetwen mapService and deleteDependenciesService
+- fix sonarq code smells
+- add header for refresh_token and id_token
+- fix dataLayer circular references
+- update and fix alloy pip
+- update and fix alloy pip
+- remove refresh token expiration check
+- add some tests for edge cases
+- ensure the outline is set to none for the app scaffold container to remove the black border
+- manage refresh tokens with session storage
+- SessionExpiredDialog translations and i18n consistency
+- update page and form titles with Managing prefix and specific Create labels
+- fix snyk issues on tests
+- add tokenExchange
+- remove supportUrl from tool1-fe-config ConfigMap
+- remove helperUrl from setup.json in ConfigMap
+- add helperUrl to setup.json in ConfigMap
+- remove deletedAt field from Cookie model test attributes
+- rename timestamp fields to snake_case
+- add supportUrl to tool1-fe-config ConfigMap
+- more minor changes
+- minor changes
+- remove minValue and maxValue default values
+- fix PVLayerColor and remove code smells
+- add Pablo Bruixola to authors list in multiple files
+- update export button logic to disable based on isReadOnly and isEditContext
+- ensure exit code is returned after running backend unit tests
+- remove fallback for id generation in convertDependenciesToTableRows
+- remove commented out
+- update fastify version to 5.4.0 in package.json and package-lock.json
+- update dependency checks in deleteDataSourceService and checkDataSourceDependenciesService
+- update tests in useAllReportsCrud to handle async operations correctly
+- improve helper URL validation and window handling in Toolbar component
+- update model tests to include created_at and updated_at fields with correct options
+- rename query parameter for data source deletion and reorder imports in report mapper
+- update disassociation functions to include transaction parameter and adjust test cases accordingly
+-  minor changes
+- validate layers input in create and update report functions
+- fixed Hardcoded Non-Cryptographic Secret on tests
+- update jspdf version
+- fix prefer using nullish coalescing operator
+- remove pv-color props from onFeatureClick
+- update backend unit test execution
+- run backend unit tests using docker
+- update npm install process on SonarQ pipeline
+- build-from-source deps on SonarQ pipeline
+- rebuild deps on SonarQ pipeline
+- add libpng-dev and libjpeg-turbo8-dev to SonarQ dependencies
+- try to fix sonarq issue
+- update data-testId attributes to data-testid for consistency
+- Solved Problem Cache
+- make plots optional and layers nullable with validation in reports
+- improve time validation for recurring reports with past time
+- update  health check service
+-  ensure libicu-dev is included in production dependencies
+- switch to Ubuntu base for builder stage
+- add libicu-dev to dependencies for builder stage
+- downgrade Node.js version from 24.12 to 22.x for maplibre-gl-native compatibility
+- try to fix maplibre-gl-native errors on azure
+- update report confirmation modal to match Figma design
+- correct date range validation logic in InstancesFilter
+- standardize navigation structure and add map name in breadcrumbs
+- delete bracket in export plot translation
+
+## refactor
+- reorder Maps menu actions and eliminate code duplication
+- redesign empty states across CRUD screens with new icon and styling
+- align dialog design with Figma specifications
+- update delete dialog icon and messaging across all domains
+- simplify GeoJSON position collection and bounding box computation
+- code smell issues
+- clean up code and improve type safety across components
+- redesign form layout and add responsive design
+- adjust Data Source form design to match Figma specifications
+- lint and code issues
+- improve floor property access and update feature handling
+- code smell refactoring
+- apply readonly modifier to class properties and simplify conditionals
+- remove 'select' key from common translations in multiple language files
+- remove unused badge handling code and related methods
+- simplify terrain tiles overlay
+- update datasources model
+- replace SearchFilter with modular filter components
+- enhance data source service filtering logic
+- split XRManager into AR/VR controllers and terrain/geo modules
+- change translations from noun to imperative form across all locales
+- eliminate code duplication in CRUD page actions and add separate button translations
+- update PVCollapsibleTable and PVConfirmDeleteWrapper tests
+- update models to use underscored naming convention for timestamps
+- update timestamp fields to camelCase and adjust underscored settings
+- remove deleteConfirmation parameter from data source deletion logic and update related tests
+- PVButton styles to remove fixed font sizes for improved flexibility
+- standarize naming conventions for timestamps and improve disassocation logic in map services
+- remove 'plots' field from data layer properties
+- remove deleteDataSourceService and related tests for cleanup
+
+## feat
+- add examples to all API endpoints
+- add Javier Serra Campos as an author in multiple files
+- add export rejection handling test and improve mock translation
+- add error handling and messages for plot data fetching in PlotsForm
+- implement user ID extraction from token in log entries
+- update xr/ar unit tests
+- add unit tests to xr/core/ar
+- add unit tests to xr/core
+- add unit tests to xr/core/vr y hooks
+- add unit tests to xr/core/ui
+- MapPlots dependencies deletion implementation & sync mapPlots with each report
+- add unit tests to xr/core/terrain
+- remove BuildingMaterial test file
+- add unit tests to xr/core/render
+- check plot dependencies API implementation
+- add unit tests to xr/core/materials and performance
+- add unit tests to xr/core/interaction
+- add unit tests to xr/code/geo
+- filter map data layers by report layers in getReportDataWithMapById and update validation logic and tests
+- add flexWidth prop to PVActionsMenu and update related components
+- new color system for FPV
+- implement FilterSection component and refactor filters to use it
+- add some xr unit tests
+- add layerId to map data layer schema and update related models and migrations
+- update FirstPersonView component tests
+- add reset functionality and improve AR controls
+- fix some tests dependencies
+- add some unit tests for VR/AR
+- enhance reports and instances filtering with new architecture
+- implement filtering for all domain pages
+- add filter system translations
+- tiles LOD + quality tuning
+- AR UI details panel + controls
+- VR UI integration + UX enhances
+- update MapsForm to handle layer dependencies and refactor deletion logic
+- enhance map layer dependency processing and update related types
+- clean xr logs and comments
+- add endpoint to check map layer dependencies
+- implement cleanup of reports associated with deleted plots
+- dependencies plots table implementation
+- check plot dependencies api implementation
+- Deploy Demo new version
+- update onRemove actions in DataLayers, DataSources, Maps, and Municipalities components to use inline function
+- implement transaction handling in updateReport controller  and updateReportService
+-  mock request method in Municipalities to handle dependencies
+- refactor Municipalities component to handle dependencies in delete action
+- update municipality and plot includes to include created_at and updated_at attributes
+- implement check-dependencies and delete enpoints
+- update Maps component to handle map dependencies and integrate with API
+- enhance map fetching and processing to include DataLayer attributes and associations
+- implement processDeleteMapDependencies and cascadeDeleteMap functions with associated tests
+- add API endpoint to check map dependencies and implement related service functions
+- implement checkMapDependencies endpoint and service with validation and error handling
+- delete datalayers dependencies dialog implementation
+- enhance checkDataLayerDependencies endpoint and add comprehensive tests
+- enhance error handling and add support message with link
+- add endpoint to check data layer dependencies & deleteCascade fuction
+- make PVDialog onClose required and add close button to SessionExpiredDialog
+- add category colors modal
+- add close button (X) to all dialogs for consistent UX
+- update PVLayerColor
+- mock PVConfirmDelete and PVConfirmDeleteWrapper in unit tests
+- include created_at and updated_at in Report attributes and update related tests
+- add unit tests
+- started PVLayerColor component (wip)
+- introduce DependencyResponse type and update related components to use it
+- add dependencies table to delete confirmation dialog and update related translations
+- enhance data source deletion logic to include dependency checks and update related components
+- add setup and teardown for jest timers in reportsValidations tests
+- add help button functionality with dynamic visibility based on config
+- add endpoint to check data source dependencies with corresponding service and tests
+- implement TableTree component for hierarchical data display with expand/collapse functionality
+- apply getFeatureColor in backend
+- standardize Create button with icon across all creation flows
+- add and update unit test related with detele dataSources flow
+- add getRowId to PVDataGrid
+- add asterisks to required fields in DataSource form
+- apply getFeatureColor in frontend
+- implement transaction support for delete operations across data layers, plots, maps, and reports
+- enhance deleteDataSource functionality with transaction support and improve error handling
+- add tablet responsive layout for reports details view
+- Started getFeatureColor in backend
+- implement data source deletion with dependency handling and refactor related services
+- Started getFeatureColor in frontend
+- update data source and report services to use MapWithActions type for improved type safety
+- enhance data source deletion with user context and improve map associations
+- refactor Reports components to use ReportsViewContainer for improved structure and maintainability
+- add responsive design for date filters panel on tablet
+- add date range validation and applied filter display
+- add data-testId attributes for improved testing in ReportsForm and ReportsFormDetailsGeneral
+- make plots optional in report creation form and mark required fields with an asterisk in report forms
+- add tests for report creation without plots and report file generation error handling
+- make plots field optional in report creation
+- add tests for default bearing and pitch handling in MapView component
+- add Pablo Bruixola to authors list in MapView component and test file
+- add tests for bearing and pitch handling in MapView component
+- enhance initial view state handling with combineBoundary properties
+- update view state with combineBoundary properties and enhance interactivity
+- refactor models and services to standardize timestamps and improve data handling
+- add export confirmation dialog and localization for reports
+- remove DataSources from Municipalities on backend # 20779
+- refactor timestamp fields to use snake_case and enable underscored option
+- remove DataSources from Municipalities on frontend # 20779
+- add new migrations for renaming columns to snake_case and adding timestamps
+- add timestamps to tables and update column names
+- implement deleteDataSourceService for handling data source deletions
+- add deleteAll query parameter for data source deletion and enhance response structure
+- add MapDatalayer associations and process dependencies in data source analysis
+- enhance analyzeDataSourcesDependencies function with DataSourceDependencies interface
+- function implementation analyzeDataSourcesDependencies
+
+## PR Merge
+- [ISSUE-DEC52] - Change action order in Map Management contextual menu- [ISSUE-JAN63] - Lote 5 - Not all API endpoints have examples- Fix setup data and renaming for fields- ISSUE-DEC31 Export functionality - all layers or selected- fix: error handling in plot creation/update view- fix: Log structure- chore: add Javier Serra Campos as an author- [ISSUE-JAN11] - Create report button, when there are no reports, on the All Reports screen- [ISSUE-JAN24] - Inconsistent delete confirmation subtexts across entities (Plots, Data Layers, Municipalities)- [ISSUE-JAN26] - Category colour's modal content and actions do not match Figma- FirstPersonView implementation- fix failing tests and add Change management tests- [ISSUE-DEC11] - Fix Datasource creation view- Dependencies Deletion & Fixes- [ISSUE-JAN30] and [ISSUE-JAN59] - Dropdown option text is truncated in Spanish language- [ISSUE-JAN31] - Logout confirmation modal shows unnecessary scrollbar in Deutsch language- fix(backend): update calculateNextRun- [ISSUE-DEC56] - Change filters and columns P&V sections- fix calculate next run on map reports- fix: update and fix alloy pip- [ISSUE-JAN38] - Fix error caused by a " , "in setup.json- redirect to login when session is closed- [ISSUE- DEC07] - Toolbar not working- add header for refresh_token and id_token- [ISSUE-OCT12] - No permission user response with cookies returns 401 instead 403 status code- [ISSUE-JAN29] - Unwanted vertical black line visible between sidebar and main content- [ISSUE-JAN21] - Resolve dialog language issue- [ISSUE-JAN15] - Review map and report management and fix the Create title- Chore: Deploy Demo new version- fix(SBOM): Solved Problem Cache- fix(frontend): remove refresh token expiration check- Manage refresh tokens with session storage- fix(backend): add tokenExchange- Fix: getCookies endpoint- [ISSUE-DEC14] - Fix alter message- add layers color by color type- DataSource deletion with dependencies- [ISSUE-NOV06] - Export button should be disabled while in Edit mode to avoid missing unsaved layers.- Map View- Update tests for Pipeline- [ISSUE-DEC19] - Navbar buttons misaligned and not matching design- Add layer color by type on backend- [ISSUE-JAN06] - Standardize �ǣCreate��� button across all creation flows- [ISSUE-DEC44] - Missing * if fields wich are required in Data Sources- [ISSUE-JAN12] - Fix non-nullable fields for layers and plots in reports- fix(backend): update jspdf version- fix(ci): try to fix sonarq issue- [ISSUE-DEC58] - Fix tablet view in Report details- [ISSUE-DEC39] - Time validation on reports- fix(backend): update  health check service- fix(deps): try to fix maplibre-gl-native errors on azure- Update and add tests for reports- [ISSUE-DEC49] - Delete Report confirmation modal does not match Figma- [ISSUE-DEC55] - Missing creation date filter in report instances list- [ISSUE-DEC48] - Missing * in fields wich are required in Reports- Remove DataSources from Municipalities- [ISSUE-DEC51] and  [ISSUE-DEC41] Fix inconsistent breadcrumbs and missing Map link in Reports- [ISSUE-DEC29] - Rotation in maps does not works- [ISSUE-DEC50] - Export report action bypasses confirmation modal
+
+
 # Changelog from D03.04.Dec to D03.04.Jan
  
 ## fix
@@ -1414,6 +1661,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

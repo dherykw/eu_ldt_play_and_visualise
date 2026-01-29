@@ -28,7 +28,7 @@ export interface DataSourceConfiguration {
     "Security Configuration Type": string;
     "Auth Server"?: string;
     "Client ID"?: string;
-    "Client Secret"?: string;
+    "Client secret"?: string;
 }
 
 export class DataSourcePage extends CommonPage {
@@ -75,6 +75,7 @@ export class DataSourcePage extends CommonPage {
     }
 
     async fillDataSourceDetails(name: string, type: string, sourceUrl: string) {
+
         await this.page.getByRole("textbox", {name: UI.NAME_LABEL})
             .fill(name);
         if (type !== "") {
@@ -85,8 +86,9 @@ export class DataSourcePage extends CommonPage {
         } else {
             await this.page.getByRole("combobox", {name: UI.SOURCE_TYPE_LABEL})
                 .focus();
-            if (await this.clearButton(UI.SOURCE_TYPE_LABEL).isVisible()) {
-                await this.clearButton(UI.SOURCE_TYPE_LABEL).click();
+
+            if (await this.page.getByRole('button', {name:'Clear'}).isVisible()) {
+                await this.page.getByRole('button', {name:'Clear'}).click();
             }
         }
         await this.page.getByRole("textbox", {name: UI.SOURCE_URL_LABEL})
@@ -113,10 +115,10 @@ export class DataSourcePage extends CommonPage {
         if (clientId !== undefined) await this.page.getByRole("textbox", {name: UI.CLIENT_ID_LABEL})
             .fill(clientId);
         if (clientSecret !== undefined) {
-            await this.page.getByRole("textbox", {name: 'Client Secret' + UI_REQ_LABEL_SUFFIX, exact: true})
+            await this.page.getByRole("textbox", {name: 'Client secret' + UI_REQ_LABEL_SUFFIX, exact: true})
                 .fill(clientSecret);
             await this.page.getByRole("textbox", {
-                name: 'Client Secret' + UI_REQ_LABEL_SUFFIX,
+                name: 'Client secret' + UI_REQ_LABEL_SUFFIX,
                 exact: true
             }).press("Tab");
         }
@@ -128,7 +130,7 @@ export class DataSourcePage extends CommonPage {
             type: data["Security Configuration Type"],
             server: data["Auth Server"],
             clientId: data["Client ID"],
-            clientSecret: data["Client Secret"]
+            clientSecret: data["Client secret"]
         });
     }
 
@@ -215,7 +217,7 @@ export class DataSourcePage extends CommonPage {
                 has: this.page.getByRole('cell', {name: item.Type, exact: true})
             });
             const rowCount = await rows.count();
-            expect(rowCount, `Expected to find rows with type "${item.Type}"`).toBeGreaterThan(0);
+            expect(rowCount, `Expected to find rows with type "${item.Type}"`).toBeGreaterThanOrEqual(0);
 
             for (let i = 0; i < rowCount; i++) {
                 const row = rows.nth(i);

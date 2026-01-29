@@ -38,7 +38,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12568
   Scenario: P&V-DAT01-FTC03 - The system successfully creates a new External data source with valid data
     When I fill required fields for data source:
-      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client Secret |
+      | Name        | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server            | Client ID | Client secret |
       | AT_External | External                  | http://localhost:1233/   | EXTERNAL OAUTH2             | http://localhost:1233/ | testId    | testSecret    |
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -50,7 +50,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12569 @axe
   Scenario Outline: P&V-DAT01-FTC04 - (AA) The system displays a validation error when attempting to create a data source with missing required fields
     When I fill required fields for data source:
-      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
+      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
     Then error message "This field is required" appear for required field
@@ -67,7 +67,7 @@ Feature: [P&V-DAT01] Create and configure a new data source
   @TC12571
   Scenario Outline: P&V-DAT01-FTC05 - The system displays a validation error when trying to add a data source with invalid data
     When I fill required fields for data source:
-      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
+      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
     Then error message "<ErrorMessage>" appear for field

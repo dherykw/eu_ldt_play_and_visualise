@@ -62,6 +62,11 @@ const PVCollapsibleTableRow = ({ row, level }: CollapsibleRowProps) => {
               <IconButton
                 size="small"
                 onClick={() => setOpen(!open)}
+                aria-label={
+                  open
+                    ? t('delete.dependenciesTable.collapse')
+                    : t('delete.dependenciesTable.expand')
+                }
                 sx={{
                   padding: '2px',
                   transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',

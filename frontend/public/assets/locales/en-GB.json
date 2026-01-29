@@ -500,7 +500,10 @@
         "nameExists": "Plot name already exists",
         "invalidJsonConfiguration": "Configuration must be a valid JSON object",
         "errorLoading": "Error loading plots: {{message}}",
-        "noVisiblePlots": "No visible plots available"
+        "noVisiblePlots": "No visible plots available",
+        "fetchingError": "Error fetching data: ",
+        "noData": "No data available. Please select a different data layer or check the data source.",
+        "plotPreview" : "Unable to show plot preview"
       },
       "sections": {
         "plotInformation": "Basic Information",
@@ -593,6 +596,8 @@
       "confirm": "Yes, delete"
     },
     "dependenciesTable" :{
+      "collapse": "Collapse associated data",
+      "expand": "Expand associated data",
       "headers" : {
         "name": "Name",
         "type": "Type",

@@ -16,6 +16,7 @@ import {
   sortLayers,
   mapLayerConfigToLayerProps,
 } from '../../../src/utils/mapsLayers';
+import { getProcessedMapSource } from '../../../src/utils/getProcessedMapSource';
 import { renderMap, customMapRequest } from '../../../src/utils/mapRender';
 import { MapResponse } from '../../../src/utils/maps.mapper';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
@@ -42,6 +43,9 @@ vi.mock('../../../src/utils/mapExport', () => ({
 vi.mock('../../../src/utils/mapsLayers', () => ({
   sortLayers: vi.fn(),
   mapLayerConfigToLayerProps: vi.fn(),
+}));
+vi.mock('../../../src/utils/getProcessedMapSource', () => ({
+  getProcessedMapSource: vi.fn(),
 }));
 
 function createRequestCallback(resolve: any, reject: any) {
@@ -84,6 +88,9 @@ describe('mapHandler', () => {
     vi.mocked(mapLayerConfigToLayerProps).mockImplementation((layer) => ({
       layer: { ...layer, id: layer.id, source: layer.id, type: 'fill' },
     }));
+    vi.mocked(getProcessedMapSource).mockImplementation(
+      (_id, rawData, _layers) => rawData
+    );
   });
 
   afterEach(() => {
@@ -163,9 +170,21 @@ describe('mapHandler', () => {
         },
       ],
       layers: [
-        { id: 'layer-1', configuration: { key: 'layer-1-A' } },
-        { id: 'layer-1', configuration: { key: 'layer-1-B' } },
-        { id: 'layer-2', configuration: { key: 'layer-2' } },
+        {
+          id: 'layer-1',
+          layerId: 'layer-1-A',
+          configuration: { key: 'layer-1-A' },
+        },
+        {
+          id: 'layer-1',
+          layerId: 'layer-1-B',
+          configuration: { key: 'layer-1-B' },
+        },
+        {
+          id: 'layer-2',
+          layerId: 'layer-2',
+          configuration: { key: 'layer-2' },
+        },
       ],
     };
 
@@ -215,10 +234,7 @@ describe('mapHandler', () => {
         mockMapData.style_url,
         DataLayerDataType.BASE
       );
-      expect(getData).toHaveBeenCalledWith(
-        mockMapData.layers[0].id,
-        DataLayerDataType.GEO
-      );
+      expect(getData).toHaveBeenCalledWith('layer-1', DataLayerDataType.GEO);
       expect(mockMapInstance.load).toHaveBeenCalled();
       expect(mockMapInstance.addSource).toHaveBeenCalledTimes(1);
       expect(mockMapInstance.addLayer).toHaveBeenCalledTimes(1);

@@ -657,9 +657,18 @@ describe('MapsForm', () => {
   });
 
   it('should enable submit button when none of the disabling conditions are met', async () => {
+    const mockGetValuesWithData = jest.fn((name?: string) => {
+      if (name === 'layers') return [];
+      if (name === 'municipalities') return [];
+      if (name === 'name') return 'existing';
+      if (name === 'style_url') return 'https://example.com/styles/fake';
+      return undefined;
+    });
+
     (useForm as jest.Mock).mockReturnValue({
       ...defaultUseFormReturn,
       formState: { isSubmitting: false, dirtyFields: { name: true } },
+      getValues: mockGetValuesWithData,
     });
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
@@ -1130,7 +1139,7 @@ describe('MapsForm', () => {
         capturedExportOnSubmit(exportData);
       });
 
-      const expectedParams = { format: 'png', width: 1920, height: 1080, legend: true };
+      const expectedParams = { format: 'png', width: 1920, height: 1080, legend: true, layers: [] };
       const encodedParams = JSON.stringify(expectedParams);
       expect(mockApiServiceRequest).toHaveBeenCalledWith(
         `/maps/map-123/image?exportData=${encodedParams}`,
@@ -1181,7 +1190,7 @@ describe('MapsForm', () => {
 
       expect(calculateBaseDimensions).not.toHaveBeenCalled();
 
-      const expectedParams = { format: 'jpeg', width: 800, height: 600, legend: false };
+      const expectedParams = { format: 'jpeg', width: 800, height: 600, legend: false, layers: [] };
       const encodedParams = JSON.stringify(expectedParams);
       expect(mockApiServiceRequest).toHaveBeenCalledWith(
         `/maps/map-123/image?exportData=${encodedParams}`,

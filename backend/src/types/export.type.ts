@@ -11,6 +11,7 @@ export interface ExportParams {
   width: number;
   height: number;
   legend: boolean;
+  layers: string[];
 }
 
 export interface ExportRoute extends RouteGenericInterface {
@@ -19,5 +20,6 @@ export interface ExportRoute extends RouteGenericInterface {
   };
   Querystring: {
     exportData?: string;
+    layers?: string;
   };
 }

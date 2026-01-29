@@ -28,7 +28,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
   readonly onExport?: () => void;
-  readonly isEditContext: boolean;
+  readonly disableExportButton: boolean;
 }
 
 function MapsFormGeneral({
@@ -55,7 +55,7 @@ function MapsFormGeneral({
   onClickShowMapInformation,
   onClickShowLayersPlots,
   onExport,
-  isEditContext,
+  disableExportButton,
   onEditPlot,
   onDeletePlot,
   onTogglePlotVisibility,
@@ -99,7 +99,7 @@ function MapsFormGeneral({
           aria-label="Export map"
           onClick={onExport}
           data-testid="export-map-button"
-          disabled={!isReadOnly && isEditContext}
+          disabled={disableExportButton}
         >
           <IosShareIcon />
         </IconButton>

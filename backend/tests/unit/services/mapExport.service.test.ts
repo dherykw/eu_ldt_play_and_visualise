@@ -50,6 +50,7 @@ const mockMapData = {
   layers: [
     {
       id: 'layer-1',
+      layerId: 'layer-1-key',
       configuration: {
         name: 'Layer 1',
         color: '#ff0000',
@@ -59,6 +60,7 @@ const mockMapData = {
     },
     {
       id: 'layer-2',
+      layerId: 'layer-2-key',
       configuration: {
         name: 'Layer 2',
         color: '#00ff00',
@@ -130,6 +132,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: false,
+        layers: [],
       };
 
       const result = await exportMapAsImage(mockMapData, exportData);
@@ -169,6 +172,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: true,
+        layers: [],
       };
 
       await exportMapAsImage(mockMapData, exportData);
@@ -185,6 +189,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: false,
+        layers: [],
       };
 
       await exportMapAsImage(mockMapData, exportData);
@@ -198,6 +203,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: false,
+        layers: [],
       };
 
       await exportMapAsImage(mockMapData, exportData);
@@ -211,6 +217,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: false,
+        layers: [],
       };
 
       const result = await exportMapAsImage(mockMapData, exportData);
@@ -230,6 +237,7 @@ describe('mapExport.service', () => {
         width: 800,
         height: 600,
         legend: false,
+        layers: [],
       };
 
       await expect(exportMapAsImage(null, exportData)).rejects.toThrow(
@@ -238,15 +246,16 @@ describe('mapExport.service', () => {
     });
 
     it('should only render specified layers', async () => {
+      const onlyLayers = ['layer-1-key'];
       const exportData: ExportParams = {
         format: 'png',
         width: 800,
         height: 600,
         legend: false,
+        layers: onlyLayers,
       };
-      const onlyLayers = ['layer-1-key'];
 
-      await exportMapAsImage(mockMapData, exportData, onlyLayers);
+      await exportMapAsImage(mockMapData, exportData);
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(
         'style-1',

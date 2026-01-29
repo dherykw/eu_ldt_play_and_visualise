@@ -22,10 +22,9 @@ import { getDefaultLayerColorBackend } from '../utils/getFeatureColorBackend.js'
 
 export async function exportMapAsImage(
   mapData: MapResponse | null,
-  exportData: ExportParams,
-  onlyLayers: string[] = []
+  exportData: ExportParams
 ): Promise<Buffer> {
-  const { format, width, height, legend } = exportData;
+  const { format, width, height, legend, layers: onlyLayers } = exportData;
 
   if (!mapData) {
     throw new Error('map not found');
@@ -35,8 +34,8 @@ export async function exportMapAsImage(
 
   const filteredLayers =
     onlyLayers.length > 0
-      ? (mapData?.layers.filter((layer) =>
-          onlyLayers.includes(layer?.configuration?.key)
+      ? (mapData?.layers.filter(
+          (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
         ) ?? [])
       : (mapData?.layers ?? []);
 
@@ -84,7 +83,8 @@ export async function exportMapAsImage(
 }
 
 export async function exportMapAsData(
-  mapData: MapResponse | null
+  mapData: MapResponse | null,
+  onlyLayers: string[] = []
 ): Promise<GeoJSONFeatureCollection> {
   if (!mapData) {
     throw new Error('map not found');
@@ -92,17 +92,22 @@ export async function exportMapAsData(
 
   const sortedLayers = sortLayers(mapData?.layers);
 
+  const filteredLayers =
+    onlyLayers.length > 0
+      ? sortedLayers.filter(
+          (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
+        )
+      : sortedLayers;
+
   const uniqueLayersMap = new Map(
-    sortedLayers.map((layer) => [layer.id, layer])
+    filteredLayers.map((layer) => [layer.id, layer])
   );
 
   const uniqueLayers = [...uniqueLayersMap.values()];
 
   const allFeatureCollections: GeoJSONFeatureCollection[] = [];
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const layer of uniqueLayers) {
-    // eslint-disable-next-line no-await-in-loop
     const dataSource = await getData(layer.id, DataLayerDataType.GEO);
 
     allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);

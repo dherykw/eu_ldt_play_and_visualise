@@ -1332,6 +1332,7 @@ describe('map.controller', () => {
       width: 1024,
       height: 768,
       legend: true,
+      layers: [],
     };
 
     it('should return 403 if user is not the owner of a private map', async () => {
@@ -1509,13 +1510,14 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         cookies: { access_token: fakeToken },
+        query: {},
       } as any;
 
       vi.mocked(exportMapAsData).mockResolvedValue(mockGeoJson);
 
       await exportMapData(mockRequest, mockReply);
 
-      expect(exportMapAsData).toHaveBeenCalledWith(expect.anything());
+      expect(exportMapAsData).toHaveBeenCalledWith(expect.anything(), []);
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Type',
         'application/json'
@@ -1547,6 +1549,7 @@ describe('map.controller', () => {
       const mockRequest = {
         params: { mapId },
         cookies: { access_token: fakeToken },
+        query: {},
       } as any;
       const errorMessage = 'map not found for data export';
       vi.mocked(exportMapAsData).mockRejectedValue(new Error(errorMessage));

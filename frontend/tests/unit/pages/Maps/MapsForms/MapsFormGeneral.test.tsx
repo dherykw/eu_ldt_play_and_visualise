@@ -82,7 +82,7 @@ describe('MapsFormGeneral', () => {
     showPlotForm: false,
     isReadOnly: false,
     activeSection: 'map',
-    isEditContext: false,
+    disableExportButton: false,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -106,7 +106,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('map-form')).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toBeInTheDocument();
@@ -160,7 +160,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
@@ -187,7 +187,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={false}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'false');
@@ -212,7 +212,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
@@ -238,7 +238,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
@@ -265,7 +265,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByText('domains.maps.sections.plotsInformation')).toBeInTheDocument();
@@ -292,7 +292,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     const layersToggle = screen.getByRole('button', {
@@ -336,7 +336,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
 
@@ -382,7 +382,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -428,7 +428,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -457,7 +457,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
+        disableExportButton={false}
       />,
     );
     const plotsToggle = screen.getByRole('button', {
@@ -487,7 +487,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     const addLayerButton = screen.queryByText('domains.maps.buttons.layer');
@@ -516,7 +516,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('mock-layer-form-content')).toBeInTheDocument();
@@ -544,7 +544,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('mock-layer-form')).toBeInTheDocument();
@@ -597,7 +597,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     expect(screen.getByText('Layer 1')).toBeInTheDocument();
@@ -625,7 +625,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     expect(screen.queryByTestId(/list-item-/)).not.toBeInTheDocument();
@@ -652,7 +652,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('mock-maps-form-map')).toHaveAttribute('data-is-read-only', 'true');
@@ -684,7 +684,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     expect(screen.getByTestId('mock-plot-form')).toBeInTheDocument();
@@ -711,14 +711,14 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
     const exportButton = screen.getByTestId('export-map-button');
     expect(exportButton).toBeInTheDocument();
   });
 
-  it('should disable export button when in edit mode (isReadOnly=false and isEditContext=true)', () => {
+  it('should disable export button when disableExportButton is true', () => {
     render(
       <MapsFormGeneral
         activeSection="map"
@@ -738,15 +738,15 @@ describe('MapsFormGeneral', () => {
         onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
-        isReadOnly={false}
-        isEditContext
+        isReadOnly={true}
+        disableExportButton={true}
       />,
     );
     const exportButton = screen.getByTestId('export-map-button');
     expect(exportButton).toBeDisabled();
   });
 
-  it('should enable export button when in view mode (isReadOnly=true)', () => {
+  it('should enable export button when disableExportButton is false', () => {
     render(
       <MapsFormGeneral
         activeSection="map"
@@ -767,14 +767,14 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
-        isEditContext
+        disableExportButton={false}
       />,
     );
     const exportButton = screen.getByTestId('export-map-button');
     expect(exportButton).not.toBeDisabled();
   });
 
-  it('should enable export button when creating a new map (isEditContext=false)', () => {
+  it('should enable export button when disableExportButton is false and isReadOnly is false', () => {
     render(
       <MapsFormGeneral
         activeSection="map"
@@ -795,7 +795,7 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={false}
-        isEditContext={false}
+        disableExportButton={false}
       />,
     );
     const exportButton = screen.getByTestId('export-map-button');
@@ -824,8 +824,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly
-        isEditContext
         onExport={onExport}
+        disableExportButton={false}
       />,
     );
     const exportButton = screen.getByTestId('export-map-button');
@@ -864,8 +864,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
         onEditPlot={onEditPlot}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -908,8 +908,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
         onDeletePlot={onDeletePlot}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -952,8 +952,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext
         onTogglePlotVisibility={onTogglePlotVisibility}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -983,8 +983,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
         onClickShowMapInformation={onClickShowMapInformation}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 
@@ -1015,8 +1015,8 @@ describe('MapsFormGeneral', () => {
         showLayerForm={defaultProps.showLayerForm}
         showPlotForm={defaultProps.showPlotForm}
         isReadOnly={defaultProps.isReadOnly}
-        isEditContext={false}
         onClickShowLayersPlots={onClickShowLayersPlots}
+        disableExportButton={defaultProps.disableExportButton}
       />,
     );
 

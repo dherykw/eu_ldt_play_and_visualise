@@ -285,8 +285,8 @@ export class MapsPage extends CommonPage {
 
         if (layerData.Category !== undefined) {
             await this.page.getByRole('button', {name: '<>'}).click();
-            await this.page.getByRole('textbox', { name: 'Category Colours' }).fill(layerData.Category);
-            await this.page.getByRole('button', { name: 'Save' }).click();
+            await this.page.getByRole('textbox', { name: '{"category": "#colour"}' }).fill(layerData.Category);
+            await this.page.getByRole('button', { name: 'Submit' }).click();
         }
         if (layerData.Opacity !== undefined) await this.mapItemsListLayersLocator.getByRole('spinbutton', {name: UI.OPACITY_LABEL}).fill(layerData.Opacity);
 

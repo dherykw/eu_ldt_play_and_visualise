@@ -64,7 +64,6 @@ export default function () {
         "name": `testVu${__VU}Iter${__ITER}MU`,
         "region": "AT_test",
         "geographicalBoundary": {"minLatitude": 1, "minLongitude": 0, "maxLatitude": 2, "maxLongitude": 1},
-        "dataSources": [responseCreateDataSource.id]
     }
     const createMunicipalities = http.post(base_url + endpointsList.municipalities, JSON.stringify(municipalitiesPayload), {headers: headers});
     check(createMunicipalities, {

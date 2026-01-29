@@ -9,14 +9,14 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
-import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo, MapTrackingState } from '../../../../../src/components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../../../src/config/config.const';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
-import { LayerType, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
+import { LayerType, MapPlot, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormPlot from '../../../../../src/pages/Maps/MapsForms/MapsFormPlot';
@@ -909,6 +909,85 @@ describe('MapsForm', () => {
     });
 
     expect(mockResetPlotForm).toHaveBeenCalledWith({ id: '', configuration: {} });
+  });
+
+  it('should filter out the plot being edited from selectedPlotIds', async () => {
+    let capturedSelectedPlotIds: string[] | undefined;
+
+    const MapsFormPlotMock = MapsFormPlot as unknown as jest.Mock;
+    MapsFormPlotMock.mockImplementation(({ selectedPlotIds }) => {
+      capturedSelectedPlotIds = selectedPlotIds;
+      return <div data-testid="maps-form-plot" />;
+    });
+
+    (useFieldArray as jest.Mock).mockReturnValue({
+      fields: [
+        {
+          id: 'plot1',
+          configuration: {
+            name: 'Plot 1',
+            dataLayerId: 'layer1',
+            key: 'plot-key-1',
+            visibility: true,
+          },
+        },
+        {
+          id: 'plot2',
+          configuration: {
+            name: 'Plot 2',
+            dataLayerId: 'layer2',
+            key: 'plot-key-2',
+            visibility: true,
+          },
+        },
+        {
+          id: 'plot3',
+          configuration: {
+            name: 'Plot 3',
+            dataLayerId: 'layer3',
+            key: 'plot-key-3',
+            visibility: true,
+          },
+        },
+      ],
+      append: jest.fn(),
+      remove: jest.fn(),
+      update: jest.fn(),
+    });
+
+    let onEditPlotFn: ((plot: MapPlot) => void) | undefined;
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(({ onEditPlot, plotForm }) => {
+      onEditPlotFn = onEditPlot;
+      return <div data-testid="maps-form-general">{plotForm}</div>;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    await act(async () => {
+      onEditPlotFn!({
+        id: 'plot2',
+        configuration: {
+          name: 'Plot 2',
+          dataLayerId: 'layer2',
+          key: 'plot-key-2',
+          visibility: true,
+        },
+      });
+    });
+
+    await waitFor(() => {
+      expect(capturedSelectedPlotIds).toEqual(['plot1', 'plot3']);
+    });
   });
 
   it('should call onChange with defaultProps when not provided', async () => {

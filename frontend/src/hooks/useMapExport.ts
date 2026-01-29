@@ -61,7 +61,7 @@ export function useMapExport({
       let fileName: string;
 
       if (data.format === DATA_TYPE.GEOJSON) {
-        url = `/maps/${mapId}/data`;
+        url = `/maps/${mapId}/data?layers=${JSON.stringify(onlyLayers)}`;
         fileName = 'data.json';
       } else {
         const baseDimensions =

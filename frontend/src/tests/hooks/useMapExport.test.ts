@@ -209,9 +209,13 @@ describe('useMapExport', () => {
         });
       });
 
-      expect(mockApiService.request).toHaveBeenCalledWith('/maps/test-map-id/data', 'GET', {
-        responseFormat: 'blob',
-      });
+      expect(mockApiService.request).toHaveBeenCalledWith(
+        '/maps/test-map-id/data?layers=["layer-1","layer-3"]',
+        'GET',
+        {
+          responseFormat: 'blob',
+        },
+      );
 
       expect(result.current.isExporting).toBe(false);
       expect(result.current.exportError).toBeNull();

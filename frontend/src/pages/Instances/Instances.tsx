@@ -8,6 +8,7 @@ import { useEffect, useState, useMemo, ReactElement, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Box, Alert } from '@mui/material';
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import { Dayjs } from 'dayjs';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS, APP_ROUTES } from '../../config/routes.const';
@@ -129,6 +130,10 @@ const Instances = function InstancesComponent(): ReactElement {
 
   const pageTitle = `${t('domains.reports.instances_of')} ${reportName}`;
 
+  const shouldShowFilterIcon = useMemo(() => {
+    return enrichedInstances.length > 0;
+  }, [enrichedInstances.length]);
+
   if (instancesError) {
     return (
       <Box sx={{ p: 3 }}>
@@ -148,7 +153,7 @@ const Instances = function InstancesComponent(): ReactElement {
         <PageHeader
           title={pageTitle}
           actions={[]}
-          showFilterIcon
+          showFilterIcon={shouldShowFilterIcon}
           onToggleFilters={handleToggleFilters}
           data-testid="instances-page-header"
           sx={{
@@ -174,8 +179,17 @@ const Instances = function InstancesComponent(): ReactElement {
 
         {!instancesLoading && enrichedInstances.length === 0 && (
           <EmptyState
+            icon={
+              <ErrorOutlineOutlinedIcon
+                sx={{
+                  fontSize: '24px',
+                  color: '#7F8589',
+                }}
+              />
+            }
             title={t('domains.reports.no_instances')}
             description={t('domains.reports.click_run_report')}
+            minHeight="50vh"
           />
         )}
 

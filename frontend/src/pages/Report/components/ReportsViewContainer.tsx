@@ -7,6 +7,7 @@
 import { Box } from '@mui/material';
 import { ReactElement, useMemo } from 'react';
 import { TFunction } from 'i18next';
+import { useNavigate } from 'react-router-dom';
 import CrudView from '../../../crud/CrudView';
 import type { CrudViewProps } from '../../../crud/CrudView';
 import { CRUD_STATE as CS } from '../../../crud/crudReducer';
@@ -17,6 +18,7 @@ import { ReportsFormAdapter } from '../ReportsForm/ReportsForm';
 import ReportsPageHeader from './ReportsPageHeader';
 import { getReportsCrudViewText } from '../utils/reportsCrudView.utils';
 import { IFilter } from '../../../config/interfaces';
+import { APP_ROUTES } from '../../../config/routes.const';
 
 const ReportsFilterWithMap = (props: {
   readonly onFiltersChange: (filters: IFilter[]) => void;
@@ -58,6 +60,7 @@ interface ReportsViewContainerProps {
   readonly t: TFunction;
   readonly ListComponent: CrudViewProps<ReportsModel, ReportsFormData>['components']['List'];
   readonly showMapFilter?: boolean;
+  readonly isAllReports?: boolean;
 }
 
 const ReportsViewContainer = function ReportsViewContainerComponent({
@@ -73,7 +76,10 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
   t,
   ListComponent,
   showMapFilter = true,
+  isAllReports = false,
 }: ReportsViewContainerProps): ReactElement {
+  const navigate = useNavigate();
+
   const components = useMemo(
     () => ({
       Filters: showMapFilter ? ReportsFilterWithMap : ReportsFilterWithoutMap,
@@ -82,6 +88,24 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
     }),
     [showMapFilter, ListComponent],
   );
+
+  const emptyStateConfig = useMemo(() => {
+    if (isAllReports) {
+      return {
+        title: t(`${domainKey}.all_reports_no_data`),
+        description: (
+          <>
+            {t(`${domainKey}.all_reports_description`)}
+            <br />
+            {t(`${domainKey}.all_reports_action_hint`)}
+          </>
+        ),
+        actionText: t(`${domainKey}.all_reports_button`),
+        onActionClick: () => navigate(APP_ROUTES.MAPS),
+      };
+    }
+    return undefined;
+  }, [isAllReports, t, domainKey, navigate]);
 
   return (
     <Box>
@@ -113,6 +137,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
         showFormTitle={state.status !== CS.FORM_VIEW}
         handlers={handlers}
         text={getReportsCrudViewText(domainKey, t)}
+        emptyState={emptyStateConfig}
         t={t}
       />
     </Box>

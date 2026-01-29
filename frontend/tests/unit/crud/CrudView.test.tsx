@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -46,8 +47,19 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
 });
 
 jest.mock('../../../src/components/Pages/NoRecords', () => {
-  function EmptyStateMock({ title }: { readonly title: string }) {
-    return <div data-testid="mock-empty-state">{title}</div>;
+  function EmptyStateMock({
+    title,
+    description,
+  }: {
+    readonly title: string;
+    readonly description?: string | React.ReactNode;
+  }) {
+    return (
+      <div data-testid="mock-empty-state">
+        <div data-testid="mock-empty-state-title">{title}</div>
+        {description && <div data-testid="mock-empty-state-description">{description}</div>}
+      </div>
+    );
   }
   EmptyStateMock.displayName = 'EmptyStateMock';
   return EmptyStateMock;
@@ -192,6 +204,7 @@ const renderCrudView = (props: CrudViewProps<TestModel, TestFormData>) => {
       isMutating={props.isMutating}
       handlers={props.handlers}
       text={props.text}
+      emptyState={props.emptyState}
       t={props.t}
       activeView={props.activeView}
     />,
@@ -216,6 +229,7 @@ const rerenderCrudView = (
       isMutating={props.isMutating}
       handlers={props.handlers}
       text={props.text}
+      emptyState={props.emptyState}
       t={props.t}
       activeView={props.activeView}
     />,
@@ -439,6 +453,97 @@ describe('CrudView', () => {
         fireEvent.click(customActionButton);
         expect(handleCustomAction).toHaveBeenCalledTimes(1);
         expect(handleCustomAction).toHaveBeenCalledWith(props.items[0]);
+      });
+    });
+
+    describe('Custom Empty State', () => {
+      it('should render custom empty state title when emptyState is provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Empty Title',
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Empty Title')).toBeInTheDocument();
+        expect(screen.queryByText('domains.test-domain.no_data')).not.toBeInTheDocument();
+      });
+
+      it('should pass custom empty state description when emptyState is provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            description: 'Custom description text',
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should render custom empty state actionText when emptyState is provided', () => {
+        const customAction = jest.fn();
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            actionText: 'Custom Action',
+            onActionClick: customAction,
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should pass custom onActionClick when provided', () => {
+        const customAction = jest.fn();
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            actionText: 'Custom Action',
+            onActionClick: customAction,
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should render custom empty state with JSX description', () => {
+        const customDescription = (
+          <>
+            Line 1<br />
+            Line 2
+          </>
+        );
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            description: customDescription,
+          },
+        });
+        renderCrudView(props);
+        const descriptionElement = screen.getByTestId('mock-empty-state-description');
+        expect(descriptionElement).toBeInTheDocument();
+        expect(descriptionElement.textContent).toContain('Line 1');
+        expect(descriptionElement.textContent).toContain('Line 2');
+      });
+
+      it('should use default empty state when emptyState is not provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('domains.test-domain.no_data')).toBeInTheDocument();
+      });
+
+      it('should render empty state with icon', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+        });
+        renderCrudView(props);
+        expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
       });
     });
   });

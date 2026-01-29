@@ -25,6 +25,7 @@ import {
   shouldReload,
   createPageActionButton,
 } from '../../crud/crud.utils';
+import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
@@ -404,7 +405,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     text: {
       domain: DOMAIN,
       deleteTitle: t(`${domainKey}.delete_title`),
-      deleteBody: t(`${domainKey}.delete_body`),
+      deleteBody: getDeleteConfirmationContent(t, domainKey),
     },
     t,
   };

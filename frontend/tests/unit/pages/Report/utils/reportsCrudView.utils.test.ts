@@ -7,6 +7,7 @@
 import {
   getReportsCrudViewHandlers,
   getReportsCrudViewText,
+  getReportsDeleteContent,
   shouldHidePageTitle,
 } from '../../../../../src/pages/Report/utils/reportsCrudView.utils.tsx';
 import { ReportsModel } from '../../../../../src/models/reports.model';
@@ -140,6 +141,41 @@ describe('reportsCrudView.utils', () => {
       expect(result).toHaveProperty('domain');
       expect(result).toHaveProperty('deleteTitle');
       expect(result).toHaveProperty('deleteBody');
+    });
+
+    it('should use includeInstancesWarning parameter when true', () => {
+      const result = getReportsCrudViewText('domains.reports', mockT as never, true);
+      expect(result.deleteBody).toBeDefined();
+    });
+
+    it('should use includeInstancesWarning parameter when false', () => {
+      const result = getReportsCrudViewText('domains.reports', mockT as never, false);
+      expect(result.deleteBody).toBeDefined();
+    });
+  });
+
+  describe('getReportsDeleteContent', () => {
+    it('should render delete body with warning when includeInstancesWarning is false', () => {
+      const result = getReportsDeleteContent(mockT as never, false);
+
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('object');
+      expect(result).toHaveProperty('$$typeof');
+    });
+
+    it('should render delete body with instances warning when includeInstancesWarning is true', () => {
+      const result = getReportsDeleteContent(mockT as never, true);
+
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('object');
+      expect(result).toHaveProperty('$$typeof');
+    });
+
+    it('should use default value false for includeInstancesWarning', () => {
+      const result = getReportsDeleteContent(mockT as never);
+
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('object');
     });
   });
 

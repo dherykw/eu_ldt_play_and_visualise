@@ -43,6 +43,20 @@ export const getReportsCrudViewHandlers = (
   },
 });
 
+export const getReportsDeleteContent = (
+  t: TFunction,
+  includeInstancesWarning = false,
+): React.ReactElement => (
+  <>
+    <div>{t('domains.reports.delete_body')}</div>
+    <div>
+      {includeInstancesWarning
+        ? t('domains.reports.delete_body_warning_instances')
+        : t('domains.reports.delete_body_warning')}
+    </div>
+  </>
+);
+
 export const getReportsCrudViewText = (
   domainKey: string,
   t: TFunction,
@@ -50,16 +64,7 @@ export const getReportsCrudViewText = (
 ): CrudViewProps<ReportsModel, ReportsFormData>['text'] => ({
   domain: domainKey.split('.')[1],
   deleteTitle: t(`${domainKey}.delete_title`),
-  deleteBody: (
-    <>
-      <div>{t(`${domainKey}.delete_body`)}</div>
-      <div>
-        {includeInstancesWarning
-          ? t(`${domainKey}.delete_body_warning_instances`)
-          : t(`${domainKey}.delete_body_warning`)}
-      </div>
-    </>
-  ),
+  deleteBody: getReportsDeleteContent(t, includeInstancesWarning),
 });
 
 export const shouldHidePageTitle = (status: string): boolean => status === 'FORM_VIEW';

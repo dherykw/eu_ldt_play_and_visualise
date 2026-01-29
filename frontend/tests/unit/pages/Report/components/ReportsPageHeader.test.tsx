@@ -6,6 +6,7 @@
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { TFunction } from 'i18next';
 import ReportsPageHeader from '../../../../../src/pages/Report/components/ReportsPageHeader';
 
 jest.mock('../../../../../src/components/Forms/PVConfirmDelete', () => {
@@ -37,7 +38,8 @@ jest.mock('../../../../../src/components/Forms/PVConfirmDelete', () => {
 });
 
 describe('ReportsPageHeader', () => {
-  const mockTranslation = (key: string) => key;
+  const mockTFn = jest.fn((key: string) => key);
+  const mockTranslation = mockTFn as unknown as TFunction<'translation', undefined>;
   const mockOnEdit = jest.fn();
   const mockOnDelete = jest.fn();
   const mockOnConfirmDelete = jest.fn();
@@ -45,6 +47,7 @@ describe('ReportsPageHeader', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTFn.mockClear();
   });
 
   it('should render title', () => {
@@ -557,5 +560,39 @@ describe('ReportsPageHeader', () => {
 
     expect(screen.queryByText('common.export')).not.toBeInTheDocument();
     expect(screen.getByLabelText('more')).toBeInTheDocument();
+  });
+
+  it('should handle onExport rejection gracefully', async () => {
+    const user = userEvent.setup();
+    const asyncOnExportWithError = jest.fn().mockRejectedValue(new Error('Export failed'));
+
+    render(
+      <ReportsPageHeader
+        title="Test Report"
+        actions={{
+          onEdit: mockOnEdit,
+          onDelete: mockOnDelete,
+          onExport: asyncOnExportWithError,
+        }}
+        t={mockTranslation}
+      />,
+    );
+
+    const exportButton = screen.getByText('common.export');
+    await user.click(exportButton);
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    const confirmButton = screen.getByRole('button', {
+      name: 'domains.reports.export_dialog_confirm',
+    });
+    await user.click(confirmButton);
+
+    await waitFor(() => {
+      expect(asyncOnExportWithError).toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

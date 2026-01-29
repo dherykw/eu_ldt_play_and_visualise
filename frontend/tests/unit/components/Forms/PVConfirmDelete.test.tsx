@@ -113,4 +113,19 @@ describe('PVConfirmDelete', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.cancel' }));
     expect(onCancel).toHaveBeenCalled();
   });
+
+  it('renders with default scope variant when expanded is not provided', () => {
+    render(
+      <PVConfirmDelete
+        open={defaultProps.open}
+        title={defaultProps.title}
+        content={defaultProps.content}
+        onCancel={defaultProps.onCancel}
+        onConfirm={defaultProps.onConfirm}
+      />,
+    );
+
+    expect(screen.getByText((content) => content.includes(defaultProps.title))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+  });
 });

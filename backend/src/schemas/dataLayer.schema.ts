@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -79,9 +80,37 @@ export const listDataLayerSchema: FastifySchema = {
           },
         },
       },
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Data',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          dataSource: {
+            id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+            name: 'EU LDT Platform',
+          },
+          type: 'REAL_TIME',
+          configuration: {
+            updateInterval: '30',
+            dataFormat: 'json',
+          },
+          plotsCount: 3,
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve data layers',
+        },
+      ],
+    },
   },
 };
 
@@ -109,9 +138,43 @@ export const createDataLayerSchema: FastifySchema = {
     },
   },
   response: {
-    201: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...dataLayerItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Data',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          dataSource: {
+            id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+            name: 'EU LDT Platform',
+          },
+          type: 'REAL_TIME',
+          configuration: {
+            updateInterval: '30',
+            dataFormat: 'json',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Validation error',
+          details: 'Invalid data layer configuration',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to create data layer',
+        },
+      ],
+    },
   },
 };
 
@@ -132,9 +195,40 @@ export const getDataLayerByIdSchema: FastifySchema = {
   },
 
   response: {
-    200: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...dataLayerItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Data',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          dataSource: {
+            id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+            name: 'EU LDT Platform',
+          },
+          type: 'REAL_TIME',
+          configuration: {
+            updateInterval: '30',
+            dataFormat: 'json',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid data layer ID format' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve data layer',
+        },
+      ],
+    },
   },
 };
 
@@ -173,9 +267,40 @@ export const updateDataLayerSchema: FastifySchema = {
     },
   },
   response: {
-    200: dataLayerItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...dataLayerItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Data Updated',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          dataSource: {
+            id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+            name: 'EU LDT Platform',
+          },
+          type: 'SCHEDULED',
+          configuration: {
+            updateInterval: '60',
+            dataFormat: 'json',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid update parameters' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to update data layer',
+        },
+      ],
+    },
   },
 };
 
@@ -199,9 +324,32 @@ export const deleteDataLayerSchema: FastifySchema = {
       type: 'null',
       description: 'Data layer deleted successfully',
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete data layer',
+          details: 'Data layer has active dependencies',
+          dependencies: {
+            maps: ['map-id-1'],
+            plots: ['plot-id-1', 'plot-id-2'],
+          },
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Data layer not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to delete data layer',
+        },
+      ],
+    },
   },
 };
 
@@ -226,14 +374,42 @@ export const getDataLayerByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: dataLayerItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Data',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          dataSource: {
+            id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+            name: 'EU LDT Platform',
+          },
+          type: 'REAL_TIME',
+          configuration: {
+            updateInterval: '30',
+            dataFormat: 'json',
+          },
+        },
+      ],
     },
-    400: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid name parameter' }],
+    },
     404: {
       type: 'array',
       items: dataLayerItemSchema,
       description: 'Returns empty array when no data layer is found',
+      example: [[]],
     },
-    500: errorResponseSchema,
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to search data layer',
+        },
+      ],
+    },
   },
 };
 
@@ -261,10 +437,49 @@ export const checkDataLayerDependenciesSchema: FastifySchema = {
   description:
     'Checks if a data layer has dependencies (maps and plots associated with it)',
   response: {
-    200: checkDataLayerDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkDataLayerDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            maps: [
+              {
+                id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+                name: 'City Traffic Map',
+              },
+            ],
+            plots: [
+              {
+                id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+                name: 'Traffic Flow Chart',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid data layer ID' }],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [{ error: 'Authentication required' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Data layer not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check dependencies',
+        },
+      ],
+    },
   },
 };

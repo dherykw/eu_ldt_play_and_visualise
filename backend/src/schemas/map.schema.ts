@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -147,9 +148,43 @@ export const listMapSchema: FastifySchema = {
     200: {
       type: 'array',
       items: mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {
+                visibility: 'visible',
+                opacity: '1.0',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve maps',
+        },
+      ],
+    },
   },
 };
 
@@ -199,9 +234,47 @@ export const createMapSchema: FastifySchema = {
     },
   },
   response: {
-    201: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {
+                visibility: 'visible',
+                opacity: '1.0',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid map configuration' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to create map',
+        },
+      ],
+    },
   },
 };
 
@@ -222,9 +295,45 @@ export const getMapByIdSchema: FastifySchema = {
   },
 
   response: {
-    200: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {
+                visibility: 'visible',
+                opacity: '1.0',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid map ID format' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve map',
+        },
+      ],
+    },
   },
 };
 
@@ -273,9 +382,47 @@ export const updateMapSchema: FastifySchema = {
     },
   },
   response: {
-    200: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map Updated',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'RESTRICTED',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic-v2.json',
+          map_image: 'https://example.com/images/traffic-map-v2.png',
+          municipalities: [],
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {
+                visibility: 'visible',
+                opacity: '0.8',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid update parameters' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to update map',
+        },
+      ],
+    },
   },
 };
 
@@ -299,9 +446,31 @@ export const deleteMapSchema: FastifySchema = {
       type: 'null',
       description: 'map deleted successfully',
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete map',
+          details: 'Map has active dependencies',
+          dependencies: {
+            reports: ['report-id-1'],
+          },
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to delete map',
+        },
+      ],
+    },
   },
 };
 
@@ -326,14 +495,49 @@ export const getMapByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {
+                visibility: 'visible',
+                opacity: '1.0',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
     },
-    400: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid name parameter' }],
+    },
     404: {
       type: 'array',
       items: mapItemSchema,
       description: 'Returns empty array when no map is found',
+      example: [[]],
     },
-    500: errorResponseSchema,
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to search map',
+        },
+      ],
+    },
   },
 };
 
@@ -392,11 +596,31 @@ export const exportMapImageSchema: FastifySchema = {
           },
         },
       },
+      example: ['<binary image data>'],
     },
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid export parameters' }],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Forbidden', details: 'No permission to export this map' },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to export map image',
+        },
+      ],
+    },
   },
 };
 
@@ -416,11 +640,50 @@ export const exportMapDataSchema: FastifySchema = {
     },
   },
   response: {
-    200: geoJsonFeatureCollectionSchema,
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...geoJsonFeatureCollectionSchema,
+      example: [
+        {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [2.1734, 41.3851],
+              },
+              properties: {
+                name: 'Barcelona',
+                traffic: 'high',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid map ID' }],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Forbidden', details: 'No permission to export this map' },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to export map data',
+        },
+      ],
+    },
   },
 };
 
@@ -442,10 +705,27 @@ export const getInstanceFileSchema: FastifySchema = {
       description: 'File content',
       type: 'string',
       format: 'binary',
+      example: ['<binary file data>'],
     },
-    404: errorResponseSchema,
-    403: errorResponseSchema,
-    500: errorResponseSchema,
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Instance file not found' }],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Forbidden', details: 'No permission to access this file' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve instance file',
+        },
+      ],
+    },
   },
 };
 
@@ -473,11 +753,46 @@ export const checkMapDependenciesSchema: FastifySchema = {
   description:
     'Checks if a map has dependencies (reports, plots, and data layers associated with it)',
   response: {
-    200: checkMapDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkMapDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            reports: [
+              {
+                id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+                name: 'Monthly Traffic Report',
+              },
+            ],
+            plots: [],
+            dataLayers: [],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid map ID' }],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [{ error: 'Authentication required' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check dependencies',
+        },
+      ],
+    },
   },
 };
 
@@ -495,11 +810,47 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     required: ['mapId', 'layerKey'],
   },
   response: {
-    200: { type: 'object', additionalProperties: true },
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      type: 'object',
+      additionalProperties: true,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          layers: [
+            {
+              id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+              layerId: 'l1a2y3e4-r5i6-7890-abcd-ef1234567890',
+              configuration: {},
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid map ID or layer key' },
+      ],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [{ error: 'Authentication required' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map or layer not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check layer dependencies',
+        },
+      ],
+    },
   },
 };
 
@@ -517,10 +868,42 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
     required: ['mapId', 'plotId'],
   },
   response: {
-    200: { type: 'object', additionalProperties: true },
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      type: 'object',
+      additionalProperties: true,
+      example: [
+        {
+          hasDependencies: true,
+          reports: [
+            {
+              id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+              name: 'Monthly Traffic Report',
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid map ID or plot ID' }],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [{ error: 'Authentication required' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map or plot not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check plot dependencies',
+        },
+      ],
+    },
   },
 };

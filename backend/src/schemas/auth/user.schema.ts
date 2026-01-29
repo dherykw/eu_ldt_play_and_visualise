@@ -8,6 +8,7 @@
  *   Luis Aviles
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 import {
@@ -49,7 +50,7 @@ export const AuthUserSchema: FastifySchema = {
         },
       },
       required: ['sub', 'email', 'email_verified'],
-      examples: [
+      example: [
         {
           sub: '1234567890',
           email_verified: true,
@@ -64,12 +65,12 @@ export const AuthUserSchema: FastifySchema = {
     401: {
       ...BaseErrorSchemaPart,
       description: 'Authentication error. The token is nonexistent or invalid.',
-      examples: [{ error: 'Access token is missing or expired' }],
+      example: [{ error: 'Access token is missing or expired' }],
     },
     500: {
       ...DetailedErrorSchemaPart,
       description: 'Error fetching user information.',
-      examples: [
+      example: [
         {
           error: 'Failed to fetch user info',
           detail: 'Invalid access token',

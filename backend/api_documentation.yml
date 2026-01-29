@@ -51,7 +51,7 @@ paths:
               - sub
               - email
               - email_verified
-            examples:
+            example:
               - sub: '1234567890'
                 email_verified: true
                 name: Juan Pérez
@@ -69,7 +69,7 @@ paths:
             required:
               - error
             description: Authentication error. The token is nonexistent or invalid.
-            examples:
+            example:
               - error: Access token is missing or expired
         '500':
           description: Error fetching user information.
@@ -84,7 +84,7 @@ paths:
               - error
               - detail
             description: Error fetching user information.
-            examples:
+            example:
               - error: Failed to fetch user info
                 detail: Invalid access token
   /api/auth/login-url:
@@ -110,7 +110,7 @@ paths:
                 description: The OAuth2 authentication URL.
             required:
               - loginUrl
-            examples:
+            example:
               - loginUrl: https://oauth2.provider.com/authorize?response_type=...
         '500':
           description: Error generating the login URL or processing authentication.
@@ -125,7 +125,7 @@ paths:
             required:
               - error
               - detail
-            examples:
+            example:
               - error: Failed to generate login URL
                 detail: Internal server error
   /api/auth/callback:
@@ -157,14 +157,14 @@ paths:
             set-cookie:
               type: string
               description: Sets cookies for id_token, access_token, and refresh_token
-              examples:
+              example:
                 - id_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
                 - access_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
                 - refresh_token=...; Path=/; HttpOnly; Secure; SameSite=Lax
             location:
               type: string
               description: Redirect URL to the frontend
-              examples:
+              example:
                 - https://frontend.com
                 - /
         '400':
@@ -177,7 +177,7 @@ paths:
             required:
               - error
             description: Missing or invalid "code" parameter.
-            examples:
+            example:
               - error: Missing authorization code
         '500':
           description: Failed to exchange authorization code or internal error.
@@ -192,7 +192,7 @@ paths:
               - error
               - detail
             description: Failed to exchange authorization code or internal error.
-            examples:
+            example:
               - error: Failed to exchange authorization code
                 detail: Invalid code
   /api/auth/refresh-token:
@@ -214,6 +214,10 @@ paths:
                 type: string
               id_token:
                 type: string
+            example:
+              - message: Token refreshed successfully
+                refresh_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+                id_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
         '401':
           description: Unauthorized
           schema:
@@ -222,6 +226,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              - error: Refresh token is missing or invalid
         '500':
           description: Internal Server Error
           schema:
@@ -230,6 +236,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              - error: Failed to refresh token
   /api/auth/logout:
     post:
       summary: Logout user
@@ -251,7 +259,7 @@ paths:
             set-cookie:
               type: string
               description: Clears cookies for access_token, refresh_token, and id_token
-              examples:
+              example:
                 - >-
                   access_token=; Path=/; HttpOnly; Secure; SameSite=Lax;
                   Max-Age=0
@@ -272,7 +280,7 @@ paths:
                       Indicates successful logout: clears HTTP-only cookies for access_token, refresh_token,
                       and id_token, and returns a success message.
                     
-            examples:
+            example:
               - message: Logged out successfully
         '400':
           description: Missing ID token cookie.
@@ -284,7 +292,7 @@ paths:
             required:
               - error
             description: Missing ID token cookie.
-            examples:
+            example:
               - error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
@@ -299,7 +307,7 @@ paths:
               - error
               - detail
             description: Error during logout or token revocation.
-            examples:
+            example:
               - error: Failed to log out
                 detail: Invalid ID token
   /api/healthz:
@@ -347,6 +355,17 @@ paths:
             required:
               - status
               - checks
+            example:
+              - status: HEALTHY
+                checks:
+                  - name: CPU
+                    status: HEALTHY
+                  - name: Memory
+                    status: HEALTHY
+                  - name: Disk
+                    status: HEALTHY
+                  - name: Database
+                    status: HEALTHY
         '500':
           description: Health check failed due to internal error
           schema:
@@ -359,6 +378,9 @@ paths:
               message:
                 type: string
                 example: Unexpected error during health check
+            example:
+              - error: Internal Server Error
+                message: Unexpected error during health check
   /api/municipalities:
     post:
       summary: Municipality management
@@ -428,6 +450,15 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Barcelona
+                region: Catalonia
+                geographicalBoundary:
+                  minLatitude: 41.32
+                  minLongitude: 2.052
+                  maxLatitude: 41.469
+                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -439,6 +470,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid geographical boundary coordinates
         '404':
           description: Default Response
           schema:
@@ -450,6 +484,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -461,6 +498,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Database connection failed
     get:
       summary: Get municipalities by filter
       description: Returns all municipalities with the filter
@@ -498,6 +538,23 @@ paths:
                       type: number
                     maxLongitude:
                       type: number
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Barcelona
+                region: Catalonia
+                geographicalBoundary:
+                  minLatitude: 41.32
+                  minLongitude: 2.052
+                  maxLatitude: 41.469
+                  maxLongitude: 2.228
+              - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                name: Madrid
+                region: Community of Madrid
+                geographicalBoundary:
+                  minLatitude: 40.383
+                  minLongitude: -3.834
+                  maxLatitude: 40.478
+                  maxLongitude: -3.525
         '400':
           description: Default Response
           schema:
@@ -509,6 +566,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid filter parameter
         '500':
           description: Default Response
           schema:
@@ -520,6 +580,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Database query failed
   /api/municipalities/{id}:
     get:
       summary: Get municipality by ID
@@ -557,6 +620,15 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Barcelona
+                region: Catalonia
+                geographicalBoundary:
+                  minLatitude: 41.32
+                  minLongitude: 2.052
+                  maxLatitude: 41.469
+                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -568,6 +640,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid municipality ID format
         '404':
           description: Default Response
           schema:
@@ -579,6 +654,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Municipality with the given ID does not exist
         '500':
           description: Default Response
           schema:
@@ -590,6 +668,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Database query failed
     delete:
       summary: Delete municipality by ID
       description: Delete a single municipality by its ID
@@ -615,6 +696,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid municipality ID
         '404':
           description: Default Response
           schema:
@@ -626,6 +710,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Municipality not found
         '500':
           description: Default Response
           schema:
@@ -637,6 +724,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to delete municipality
     put:
       summary: Update municipality by ID
       description: Update a single municipality by its ID
@@ -710,6 +800,15 @@ paths:
                     type: number
                   maxLongitude:
                     type: number
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Barcelona Updated
+                region: Catalonia
+                geographicalBoundary:
+                  minLatitude: 41.32
+                  minLongitude: 2.052
+                  maxLatitude: 41.469
+                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -721,6 +820,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid geographical boundary
         '404':
           description: Default Response
           schema:
@@ -732,6 +834,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Municipality not found
         '500':
           description: Default Response
           schema:
@@ -743,6 +848,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to update municipality
   /api/municipalities/name/{name}:
     get:
       summary: Get municipality by name
@@ -781,6 +889,15 @@ paths:
                       type: number
                     maxLongitude:
                       type: number
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Barcelona
+                region: Catalonia
+                geographicalBoundary:
+                  minLatitude: 41.32
+                  minLongitude: 2.052
+                  maxLatitude: 41.469
+                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -792,6 +909,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid name parameter
         '404':
           description: Default Response
           schema:
@@ -803,6 +923,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Municipality with the given name not found
         '500':
           description: Default Response
           schema:
@@ -814,6 +937,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Database query failed
   /api/municipalities/{id}/check-dependencies:
     get:
       summary: Check municipality dependencies
@@ -845,6 +971,12 @@ paths:
             required:
               - hasDependencies
               - dependencies
+            example:
+              - hasDependencies: true
+                dependencies:
+                  maps:
+                    - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                      name: Barcelona Urban Map
         '400':
           description: Default Response
           schema:
@@ -856,6 +988,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid municipality ID
         '401':
           description: Default Response
           schema:
@@ -867,6 +1002,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Unauthorized
+                details: Authentication required
         '404':
           description: Default Response
           schema:
@@ -878,6 +1016,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Municipality not found
         '500':
           description: Default Response
           schema:
@@ -889,6 +1030,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check dependencies
   /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
@@ -942,6 +1086,12 @@ paths:
               required:
                 - cookie_id
                 - acceptance_datetime
+            example:
+              - data:
+                  - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                    user_id: '1234567890'
+                    cookie_id: analytics_cookie
+                    acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -953,6 +1103,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Missing required fields
         '500':
           description: Default Response
           schema:
@@ -964,6 +1117,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to save cookie policy
   /api/cookies/cookiePolicy/{userId}:
     get:
       summary: Retrieve the cookie policy (acepted cookies) for a specific user
@@ -996,6 +1152,15 @@ paths:
                 acceptance_datetime:
                   type: string
                   format: date-time
+            example:
+              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                user_id: user123
+                cookie_id: analytics_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              - id: e4f5g6h7-i8j9-0123-klmn-o45678901234
+                user_id: user123
+                cookie_id: marketing_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1007,6 +1172,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid user ID
         '500':
           description: Default Response
           schema:
@@ -1018,6 +1186,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve cookie policy
   /api/cookies:
     get:
       summary: Retrieve all available cookies
@@ -1043,6 +1214,15 @@ paths:
                 updated_at:
                   type: string
                   format: date-time
+            example:
+              - - id: f5g6h7i8-j9k0-1234-lmno-p56789012345
+                  name: analytics_cookie
+                  created_at: '2026-01-01T00:00:00.000Z'
+                  updated_at: '2026-01-01T00:00:00.000Z'
+                - id: g6h7i8j9-k0l1-2345-mnop-q67890123456
+                  name: marketing_cookie
+                  created_at: '2026-01-01T00:00:00.000Z'
+                  updated_at: '2026-01-01T00:00:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1054,6 +1234,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid request
         '500':
           description: Default Response
           schema:
@@ -1065,6 +1248,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve cookies
   /api/dataSources:
     get:
       summary: List all data sources
@@ -1177,6 +1363,19 @@ paths:
                     clientId: null
                     clientSecret: null
                     headers: []
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+                sourceConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  url: https://data.platform.eu
+                  headers: []
+                securityConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1188,6 +1387,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
         '401':
           description: Unauthorized
           schema:
@@ -1196,6 +1398,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Unauthorized access
         '500':
           description: Default Response
           schema:
@@ -1207,6 +1411,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
     post:
       summary: Create a new data source
       description: Creates a new data source with the provided configuration
@@ -1407,6 +1614,19 @@ paths:
                     clientId: null
                     clientSecret: null
                     headers: []
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+                sourceConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  url: https://data.platform.eu
+                  headers: []
+                securityConfiguration:
+                  type: EU_LDT_IDENTITY_MANAGEMENT
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '201':
           description: Default Response
           schema:
@@ -1504,6 +1724,19 @@ paths:
                   clientId: null
                   clientSecret: null
                   headers: []
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+                sourceConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  url: https://data.platform.eu
+                  headers: []
+                securityConfiguration:
+                  type: EU_LDT_IDENTITY_MANAGEMENT
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1515,6 +1748,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Validation error
+              details: Invalid source configuration
         '401':
           description: Unauthorized
           schema:
@@ -1523,6 +1759,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Unauthorized access
         '404':
           description: Default Response
           schema:
@@ -1534,6 +1772,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Not found
+              details: Resource not found
         '500':
           description: Default Response
           schema:
@@ -1545,6 +1786,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Internal server error
+              details: Failed to process data source
   /api/dataSources/{dataSourceId}:
     get:
       summary: Get a data source by ID
@@ -1665,6 +1909,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
         '401':
           description: Unauthorized
           schema:
@@ -1673,6 +1920,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Unauthorized access
         '404':
           description: Default Response
           schema:
@@ -1684,6 +1933,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
         '500':
           description: Default Response
           schema:
@@ -1695,6 +1947,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
     delete:
       summary: Delete a data source
       description: Deletes a data source by its ID
@@ -1723,6 +1978,13 @@ paths:
                 additionalProperties: true
             required:
               - error
+            example:
+              error: Cannot delete data source
+              details: Data source has active dependencies
+              dependencies:
+                dataLayers:
+                  - layer1
+                  - layer2
         '401':
           description: Unauthorized
           schema:
@@ -1731,6 +1993,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -1742,6 +2006,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Not found
+              details: Data source not found
         '500':
           description: Default Response
           schema:
@@ -1753,6 +2020,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Internal server error
+              details: Failed to delete data source
     put:
       summary: Update a data source
       description: Updates an existing data source by its ID
@@ -1953,6 +2223,19 @@ paths:
                   clientId: null
                   clientSecret: null
                   headers: []
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform Updated
+                sourceConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  url: https://data.platform.eu
+                  headers: []
+                securityConfiguration:
+                  type: EU_LDT_IDENTITY_MANAGEMENT
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -1964,6 +2247,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Validation error
+              details: Invalid configuration
         '401':
           description: Unauthorized
           schema:
@@ -1972,6 +2258,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -1983,6 +2271,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Not found
+              details: Data source not found
         '500':
           description: Default Response
           schema:
@@ -1994,6 +2285,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Internal server error
+              details: Failed to update data source
   /api/dataSources/{dataSourceId}/check-dependencies:
     get:
       summary: Check data source dependencies
@@ -2026,6 +2320,12 @@ paths:
             required:
               - hasDependencies
               - dependencies
+            example:
+              - hasDependencies: true
+                dependencies:
+                  dataLayers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      name: Traffic Flow Data
         '400':
           description: Default Response
           schema:
@@ -2037,6 +2337,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
         '401':
           description: Unauthorized
           schema:
@@ -2045,6 +2348,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Unauthorized access
         '404':
           description: Default Response
           schema:
@@ -2056,6 +2361,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
         '500':
           description: Default Response
           schema:
@@ -2067,6 +2375,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Invalid request data
+              details: The provided data does not match the required schema
   /api/dataSources/name/{name}:
     get:
       summary: Get a data source by name
@@ -2098,6 +2409,9 @@ paths:
               required:
                 - id
                 - name
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
         '400':
           description: Default Response
           schema:
@@ -2109,6 +2423,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Bad request
+              details: Invalid name parameter
         '401':
           description: Unauthorized
           schema:
@@ -2117,6 +2434,8 @@ paths:
             properties:
               error:
                 type: string
+            example:
+              error: Unauthorized access
         '500':
           description: Default Response
           schema:
@@ -2128,6 +2447,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              error: Internal server error
+              details: Failed to search data source
   /api/assets:
     get:
       summary: Get assets by filter
@@ -2203,6 +2525,22 @@ paths:
                         type: array
                         items:
                           type: string
+            example:
+              - id: a1s2s3e4-t5i6-7890-abcd-ef1234567890
+                name: Traffic Dataset 2025
+                type: dataset
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                created_at: '2025-01-01T10:00:00Z'
+                last_modified: '2025-01-15T14:30:00Z'
+                deleted: false
+                lineage: []
+                changes:
+                  - timestap: '2025-01-01T10:00:00Z'
+                    user_id: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                    action: CREATE
+                    fields:
+                      - name
+                      - type
         '500':
           description: Default Response
           schema:
@@ -2214,6 +2552,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve assets
   /api/assets/{id}:
     get:
       summary: Get asset by ID
@@ -2288,6 +2629,25 @@ paths:
                       type: array
                       items:
                         type: string
+            example:
+              - id: a1s2s3e4-t5i6-7890-abcd-ef1234567890
+                name: Traffic Dataset 2025
+                type: dataset
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                created_at: '2025-01-01T10:00:00Z'
+                last_modified: '2025-01-15T14:30:00Z'
+                deleted: false
+                lineage:
+                  - timestap: '2025-01-10T12:00:00Z'
+                    asset_id: parent-asset-id
+                    relation: PARENT
+                changes:
+                  - timestap: '2025-01-01T10:00:00Z'
+                    user_id: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                    action: CREATE
+                    fields:
+                      - name
+                      - type
         '400':
           description: Default Response
           schema:
@@ -2299,6 +2659,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid asset ID format
         '404':
           description: Default Response
           schema:
@@ -2310,6 +2673,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Asset not found
         '500':
           description: Default Response
           schema:
@@ -2321,6 +2687,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve asset
   /api/dataLayers:
     post:
       summary: Create a new data layer
@@ -2401,6 +2770,17 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Traffic Flow Data
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                dataSource:
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                type: REAL_TIME
+                configuration:
+                  updateInterval: '30'
+                  dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -2412,6 +2792,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid data layer configuration
         '500':
           description: Default Response
           schema:
@@ -2423,6 +2806,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to create data layer
     get:
       summary: List all data layers
       description: Retrieves a list of all data layers
@@ -2478,6 +2864,18 @@ paths:
                 plotsCount:
                   type: integer
                   description: Number of plots associated with the data layer
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Traffic Flow Data
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                dataSource:
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                type: REAL_TIME
+                configuration:
+                  updateInterval: '30'
+                  dataFormat: json
+                plotsCount: 3
         '400':
           description: Default Response
           schema:
@@ -2489,6 +2887,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid filter format
         '500':
           description: Default Response
           schema:
@@ -2500,6 +2901,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve data layers
   /api/dataLayers/{dataLayerId}:
     get:
       summary: Get data layer by ID
@@ -2553,6 +2957,17 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Traffic Flow Data
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                dataSource:
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                type: REAL_TIME
+                configuration:
+                  updateInterval: '30'
+                  dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -2564,6 +2979,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid data layer ID format
         '500':
           description: Default Response
           schema:
@@ -2575,6 +2993,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve data layer
     put:
       summary: Update an existing data layer
       description: >-
@@ -2657,6 +3078,17 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Traffic Flow Data Updated
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                dataSource:
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                type: SCHEDULED
+                configuration:
+                  updateInterval: '60'
+                  dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -2668,6 +3100,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid update parameters
         '500':
           description: Default Response
           schema:
@@ -2679,6 +3114,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to update data layer
     delete:
       summary: Delete a data layer
       description: Deletes a data layer identified by its unique ID
@@ -2705,6 +3143,15 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Cannot delete data layer
+                details: Data layer has active dependencies
+                dependencies:
+                  maps:
+                    - map-id-1
+                  plots:
+                    - plot-id-1
+                    - plot-id-2
         '404':
           description: Default Response
           schema:
@@ -2716,6 +3163,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Data layer not found
         '500':
           description: Default Response
           schema:
@@ -2727,6 +3177,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to delete data layer
   /api/dataLayers/name/{name}:
     get:
       summary: Get data layer by name
@@ -2785,6 +3238,17 @@ paths:
                     type: string
                   description: Configuration object for the data layer
                   maxProperties: 250
+            example:
+              - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                name: Traffic Flow Data
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                dataSource:
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                type: REAL_TIME
+                configuration:
+                  updateInterval: '30'
+                  dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -2796,6 +3260,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid name parameter
         '404':
           description: Returns empty array when no data layer is found
           schema:
@@ -2838,6 +3305,8 @@ paths:
                   description: Configuration object for the data layer
                   maxProperties: 250
             description: Returns empty array when no data layer is found
+            example:
+              - []
         '500':
           description: Default Response
           schema:
@@ -2849,6 +3318,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to search data layer
   /api/dataLayers/{dataLayerId}/check-dependencies:
     get:
       summary: Check data layer dependencies
@@ -2879,6 +3351,15 @@ paths:
             required:
               - hasDependencies
               - dependencies
+            example:
+              - hasDependencies: true
+                dependencies:
+                  maps:
+                    - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                      name: City Traffic Map
+                  plots:
+                    - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                      name: Traffic Flow Chart
         '400':
           description: Default Response
           schema:
@@ -2890,11 +3371,16 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid data layer ID
         '401':
           description: Default Response
           schema:
             type: object
             additionalProperties: true
+            example:
+              - error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -2906,6 +3392,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Data layer not found
         '500':
           description: Default Response
           schema:
@@ -2917,6 +3406,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check dependencies
   /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
@@ -2970,6 +3462,24 @@ paths:
               - properties
               - errors
               - bounds
+            example:
+              - data:
+                  - id: 1
+                    location: Barcelona
+                    traffic: high
+                  - id: 2
+                    location: Madrid
+                    traffic: medium
+                properties:
+                  - id
+                  - location
+                  - traffic
+                errors: []
+                bounds:
+                  - 2.05
+                  - 41.32
+                  - 2.23
+                  - 41.47
         '400':
           description: Default Response
           schema:
@@ -2983,6 +3493,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid data layer ID format
         '404':
           description: Default Response
           schema:
@@ -2996,6 +3509,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Data layer not found
         '500':
           description: Default Response
           schema:
@@ -3009,6 +3525,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve data layer data
   /api/dataLayers/{dataLayerId}/plots:
     post:
       summary: Create a new plot for a data layer
@@ -3093,6 +3612,16 @@ paths:
                 type: object
                 additionalProperties: true
                 description: Configuration settings for the plot
+            example:
+              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                name: Traffic Flow Chart
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                associationType: LAYER
+                plotType: TIME_SERIES_PLOT
+                configuration:
+                  xAxis: timestamp
+                  yAxis: vehicle_count
+                  color: '#3366cc'
         '400':
           description: Default Response
           schema:
@@ -3104,6 +3633,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid plot configuration
         '500':
           description: Default Response
           schema:
@@ -3115,6 +3647,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to create plot
     get:
       summary: List all plots for a data layer
       description: Retrieves all plots associated with a specific data layer.
@@ -3169,6 +3704,16 @@ paths:
                   type: object
                   additionalProperties: true
                   description: Configuration settings for the plot
+            example:
+              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                name: Traffic Flow Chart
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                associationType: LAYER
+                plotType: TIME_SERIES_PLOT
+                configuration:
+                  xAxis: timestamp
+                  yAxis: vehicle_count
+                  color: '#3366cc'
         '400':
           description: Default Response
           schema:
@@ -3180,6 +3725,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid data layer ID format
         '500':
           description: Default Response
           schema:
@@ -3191,6 +3739,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve plots
   /api/dataLayers/{dataLayerId}/plots/{plotId}:
     get:
       summary: Get a plot by ID
@@ -3246,6 +3797,16 @@ paths:
                 type: object
                 additionalProperties: true
                 description: Configuration settings for the plot
+            example:
+              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                name: Traffic Flow Chart
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                associationType: LAYER
+                plotType: TIME_SERIES_PLOT
+                configuration:
+                  xAxis: timestamp
+                  yAxis: vehicle_count
+                  color: '#3366cc'
         '400':
           description: Default Response
           schema:
@@ -3257,6 +3818,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid plot or data layer ID
         '500':
           description: Default Response
           schema:
@@ -3268,6 +3832,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve plot
     put:
       summary: Update a plot by ID
       description: >-
@@ -3355,6 +3922,16 @@ paths:
                 type: object
                 additionalProperties: true
                 description: Configuration settings for the plot
+            example:
+              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                name: Traffic Flow Chart Updated
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                associationType: LAYER
+                plotType: BAR_DIAGRAM
+                configuration:
+                  xAxis: hour
+                  yAxis: vehicle_count
+                  color: '#ff6600'
         '400':
           description: Default Response
           schema:
@@ -3366,6 +3943,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid update parameters
         '500':
           description: Default Response
           schema:
@@ -3377,6 +3957,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to update plot
     delete:
       summary: Delete a plot by ID
       description: Deletes a specific plot related with a specific data layer.
@@ -3410,6 +3993,12 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Cannot delete plot
+                details: Plot has active dependencies
+                dependencies:
+                  maps:
+                    - map-id-1
         '500':
           description: Default Response
           schema:
@@ -3421,6 +4010,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to delete plot
   /api/dataLayers/{dataLayerId}/plots/name/{plotName}:
     get:
       summary: Find a plot by name
@@ -3477,6 +4069,15 @@ paths:
                   type: object
                   additionalProperties: true
                   description: Configuration settings for the plot
+            example:
+              - - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                  name: Traffic Flow Chart
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                  associationType: LAYER
+                  plotType: TIME_SERIES_PLOT
+                  configuration:
+                    xAxis: timestamp
+                    yAxis: vehicle_count
         '400':
           description: Default Response
           schema:
@@ -3488,6 +4089,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid plot name parameter
         '500':
           description: Default Response
           schema:
@@ -3499,6 +4103,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to search plot
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export:
     get:
       summary: Export plot data
@@ -3536,6 +4143,11 @@ paths:
               - text/csv
               - application/json
               - application/xml
+            example:
+              - |-
+                timestamp,vehicle_count
+                2025-01-01T00:00:00Z,150
+                2025-01-01T01:00:00Z,120
         '400':
           description: Default Response
           schema:
@@ -3547,6 +4159,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid export format
         '403':
           description: Default Response
           schema:
@@ -3558,6 +4173,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Forbidden
+                details: No permission to export this plot
         '404':
           description: Default Response
           schema:
@@ -3569,6 +4187,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Plot not found
         '500':
           description: Default Response
           schema:
@@ -3580,6 +4201,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to export plot data
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export/image:
     get:
       summary: Export plot as image
@@ -3629,6 +4253,8 @@ paths:
             description: Plot image exported successfully
             type: string
             format: binary
+            example:
+              - <binary image data>
         '400':
           description: Default Response
           schema:
@@ -3640,6 +4266,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid image dimensions
         '404':
           description: Default Response
           schema:
@@ -3651,6 +4280,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Plot not found
         '500':
           description: Default Response
           schema:
@@ -3662,6 +4294,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to export plot image
   /api/dataLayers/{dataLayerId}/plots/{plotId}/check-dependencies:
     get:
       summary: Check plot dependencies
@@ -3698,6 +4333,12 @@ paths:
             required:
               - hasDependencies
               - dependencies
+            example:
+              - hasDependencies: true
+                dependencies:
+                  maps:
+                    - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                      name: City Traffic Map
         '400':
           description: Default Response
           schema:
@@ -3709,11 +4350,16 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid plot or data layer ID
         '401':
           description: Default Response
           schema:
             type: object
             additionalProperties: true
+            example:
+              - error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -3725,6 +4371,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Plot not found
         '500':
           description: Default Response
           schema:
@@ -3736,6 +4385,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check dependencies
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -3788,7 +4440,7 @@ paths:
                         - applications
                 required:
                   - groups
-                examples:
+                example:
                   - groups:
                       - name: Security
                         order: 1
@@ -3800,7 +4452,7 @@ paths:
                 description: Indicates if the functionality is disabled
                 enum:
                   - false
-                examples:
+                example:
                   - false
         '401':
           description: Authentication error. The access token is missing or expired.
@@ -3812,7 +4464,7 @@ paths:
             required:
               - error
             description: Authentication error. The access token is missing or expired.
-            examples:
+            example:
               - error: Access token is missing or expired
         '500':
           description: Error fetching tools information from the external API.
@@ -3827,7 +4479,7 @@ paths:
               - error
               - detail
             description: Error fetching tools information from the external API.
-            examples:
+            example:
               - error: Failed to fetch tools info
                 detail: Error message from external API or internal processing
   /api/maps:
@@ -4001,6 +4653,22 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic.json
+                map_image: https://example.com/images/traffic-map.png
+                municipalities: []
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      visibility: visible
+                      opacity: '1.0'
+                plots: []
         '400':
           description: Default Response
           schema:
@@ -4012,6 +4680,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid map configuration
         '500':
           description: Default Response
           schema:
@@ -4023,6 +4694,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to create map
     get:
       summary: List all maps
       description: Retrieves a list of all maps
@@ -4128,6 +4802,22 @@ paths:
                           type: string
                         description: Configuration object
                         maxProperties: 250
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic.json
+                map_image: https://example.com/images/traffic-map.png
+                municipalities: []
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      visibility: visible
+                      opacity: '1.0'
+                plots: []
         '400':
           description: Default Response
           schema:
@@ -4139,6 +4829,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid filter format
         '500':
           description: Default Response
           schema:
@@ -4150,6 +4843,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve maps
   /api/maps/{mapId}:
     get:
       summary: Get map by ID
@@ -4256,6 +4952,22 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic.json
+                map_image: https://example.com/images/traffic-map.png
+                municipalities: []
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      visibility: visible
+                      opacity: '1.0'
+                plots: []
         '400':
           description: Default Response
           schema:
@@ -4267,6 +4979,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID format
         '500':
           description: Default Response
           schema:
@@ -4278,6 +4993,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve map
     put:
       summary: Update an existing map
       description: Updates a map identified by its unique ID with the provided details
@@ -4440,6 +5158,22 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map Updated
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: RESTRICTED
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic-v2.json
+                map_image: https://example.com/images/traffic-map-v2.png
+                municipalities: []
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      visibility: visible
+                      opacity: '0.8'
+                plots: []
         '400':
           description: Default Response
           schema:
@@ -4451,6 +5185,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid update parameters
         '500':
           description: Default Response
           schema:
@@ -4462,6 +5199,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to update map
     delete:
       summary: Delete a map
       description: Deletes a map identified by its unique ID
@@ -4488,6 +5228,12 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Cannot delete map
+                details: Map has active dependencies
+                dependencies:
+                  reports:
+                    - report-id-1
         '404':
           description: Default Response
           schema:
@@ -4499,6 +5245,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -4510,6 +5259,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to delete map
   /api/maps/name/{name}:
     get:
       summary: Get map by name
@@ -4621,6 +5373,22 @@ paths:
                           type: string
                         description: Configuration object
                         maxProperties: 250
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: Real-time traffic monitoring map
+                style_url: https://example.com/styles/traffic.json
+                map_image: https://example.com/images/traffic-map.png
+                municipalities: []
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      visibility: visible
+                      opacity: '1.0'
+                plots: []
         '400':
           description: Default Response
           schema:
@@ -4632,6 +5400,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid name parameter
         '404':
           description: Returns empty array when no map is found
           schema:
@@ -4727,6 +5498,8 @@ paths:
                         description: Configuration object
                         maxProperties: 250
             description: Returns empty array when no map is found
+            example:
+              - []
         '500':
           description: Default Response
           schema:
@@ -4738,6 +5511,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to search map
   /api/maps/{mapId}/image:
     get:
       summary: Export a map as an image
@@ -4780,6 +5556,8 @@ paths:
                 schema:
                   type: string
                   format: binary
+            example:
+              - <binary image data>
         '400':
           description: Default Response
           schema:
@@ -4791,6 +5569,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid export parameters
         '403':
           description: Default Response
           schema:
@@ -4802,6 +5583,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Forbidden
+                details: No permission to export this map
         '404':
           description: Default Response
           schema:
@@ -4813,6 +5597,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -4824,6 +5611,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to export map image
   /api/maps/{mapId}/data:
     get:
       summary: Export a map as a data
@@ -4865,6 +5655,18 @@ paths:
             required:
               - type
               - features
+            example:
+              - type: FeatureCollection
+                features:
+                  - type: Feature
+                    geometry:
+                      type: Point
+                      coordinates:
+                        - 2.1734
+                        - 41.3851
+                    properties:
+                      name: Barcelona
+                      traffic: high
         '400':
           description: Default Response
           schema:
@@ -4876,6 +5678,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID
         '403':
           description: Default Response
           schema:
@@ -4887,6 +5692,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Forbidden
+                details: No permission to export this map
         '404':
           description: Default Response
           schema:
@@ -4898,6 +5706,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -4909,6 +5720,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to export map data
   /api/maps/{mapId}/reports/{reportId}/instances/{instanceId}/file:
     get:
       summary: Get instance file for download
@@ -4938,6 +5752,8 @@ paths:
             description: File content
             type: string
             format: binary
+            example:
+              - <binary file data>
         '403':
           description: Default Response
           schema:
@@ -4949,6 +5765,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Forbidden
+                details: No permission to access this file
         '404':
           description: Default Response
           schema:
@@ -4960,6 +5779,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Instance file not found
         '500':
           description: Default Response
           schema:
@@ -4971,6 +5793,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve instance file
   /api/maps/{mapId}/check-dependencies:
     get:
       summary: Check map dependencies
@@ -5003,6 +5828,14 @@ paths:
             required:
               - hasDependencies
               - dependencies
+            example:
+              - hasDependencies: true
+                dependencies:
+                  reports:
+                    - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                      name: Monthly Traffic Report
+                  plots: []
+                  dataLayers: []
         '400':
           description: Default Response
           schema:
@@ -5014,11 +5847,16 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID
         '401':
           description: Default Response
           schema:
             type: object
             additionalProperties: true
+            example:
+              - error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -5030,6 +5868,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -5041,6 +5882,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check dependencies
   /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
     get:
       summary: Check map layer dependencies
@@ -5065,6 +5909,13 @@ paths:
           schema:
             type: object
             additionalProperties: true
+            example:
+              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                name: City Traffic Map
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration: {}
         '400':
           description: Default Response
           schema:
@@ -5076,11 +5927,16 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID or layer key
         '401':
           description: Default Response
           schema:
             type: object
             additionalProperties: true
+            example:
+              - error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -5092,6 +5948,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map or layer not found
         '500':
           description: Default Response
           schema:
@@ -5103,6 +5962,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check layer dependencies
   /api/maps/{mapId}/check-plot-dependencies/{plotId}:
     get:
       summary: Check map plot dependencies
@@ -5126,6 +5988,11 @@ paths:
           schema:
             type: object
             additionalProperties: true
+            example:
+              - hasDependencies: true
+                reports:
+                  - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                    name: Monthly Traffic Report
         '400':
           description: Default Response
           schema:
@@ -5137,11 +6004,16 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID or plot ID
         '401':
           description: Default Response
           schema:
             type: object
             additionalProperties: true
+            example:
+              - error: Authentication required
         '404':
           description: Default Response
           schema:
@@ -5153,6 +6025,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map or plot not found
         '500':
           description: Default Response
           schema:
@@ -5164,6 +6039,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to check plot dependencies
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID
@@ -5246,6 +6124,24 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+            example:
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report
+                description: Monthly summary of traffic data
+                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                layers:
+                  - traffic_flow
+                plots:
+                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                frecuency: |-
+                  DTSTART:20251106T090000Z
+                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                instances: 5
+                next_run: '2025-02-01T09:00:00Z'
+                createdAt: '2025-01-01T10:00:00Z'
+                updatedAt: '2025-01-15T14:30:00Z'
         '400':
           description: Default Response
           schema:
@@ -5257,6 +6153,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid report or map ID
         '404':
           description: Default Response
           schema:
@@ -5268,6 +6167,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Report not found
         '500':
           description: Default Response
           schema:
@@ -5279,6 +6181,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve report
     put:
       summary: Update an existing report
       description: >-
@@ -5413,6 +6318,25 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+            example:
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report Updated
+                description: Updated monthly summary of traffic data
+                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: RESTRICTED
+                layers:
+                  - traffic_flow
+                  - congestion
+                plots:
+                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                frecuency: |-
+                  DTSTART:20251106T090000Z
+                  RRULE:FREQ=WEEKLY;BYDAY=MO
+                instances: 5
+                next_run: '2025-02-03T09:00:00Z'
+                createdAt: '2025-01-01T10:00:00Z'
+                updatedAt: '2025-01-20T16:45:00Z'
         '400':
           description: Default Response
           schema:
@@ -5424,6 +6348,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid update parameters
         '401':
           description: Default Response
           schema:
@@ -5435,6 +6362,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Unauthorized
+                details: Not authorized to update this report
         '404':
           description: Default Response
           schema:
@@ -5446,6 +6376,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Report not found
         '500':
           description: Default Response
           schema:
@@ -5457,6 +6390,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to update report
     delete:
       summary: Delete a report
       description: Deletes a report identified by its unique ID within a specific map
@@ -5489,6 +6425,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Cannot delete report
+                details: Report has active dependencies
         '401':
           description: Default Response
           schema:
@@ -5500,6 +6439,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Unauthorized
+                details: Not authorized to delete this report
         '404':
           description: Default Response
           schema:
@@ -5511,6 +6453,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Report not found
         '500':
           description: Default Response
           schema:
@@ -5522,6 +6467,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to delete report
   /api/maps/{mapId}/reports/name/{name}:
     get:
       summary: Get report by name
@@ -5608,6 +6556,25 @@ paths:
                   format: date-time
                   description: Last update date/time in UTC
             description: Returns array with report if found, empty array if not found
+            example:
+              - - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                  name: Monthly Traffic Report
+                  description: Monthly summary of traffic data
+                  map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                  scope: PUBLIC
+                  layers:
+                    - traffic_flow
+                    - congestion
+                  plots:
+                    - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                  frecuency: |-
+                    DTSTART:20251106T090000Z
+                    RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                  instances: 5
+                  next_run: '2025-02-01T09:00:00Z'
+                  createdAt: '2025-01-01T10:00:00Z'
+                  updatedAt: '2025-01-15T14:30:00Z'
         '400':
           description: Default Response
           schema:
@@ -5619,6 +6586,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid name parameter
         '500':
           description: Default Response
           schema:
@@ -5630,6 +6600,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to search report
   /api/reports:
     get:
       summary: List all reports
@@ -5706,6 +6679,24 @@ paths:
                   type: string
                   format: date-time
                   description: Last update date/time in UTC
+            example:
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report
+                description: Monthly summary of traffic data
+                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                layers:
+                  - traffic_flow
+                plots:
+                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                frecuency: |-
+                  DTSTART:20251106T090000Z
+                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                instances: 5
+                next_run: '2025-02-01T09:00:00Z'
+                createdAt: '2025-01-01T10:00:00Z'
+                updatedAt: '2025-01-15T14:30:00Z'
         '400':
           description: Default Response
           schema:
@@ -5717,6 +6708,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid filter format
         '500':
           description: Default Response
           schema:
@@ -5728,6 +6722,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve reports
   /api/maps/{mapId}/reports:
     get:
       summary: Get all reports for a map
@@ -5806,6 +6803,24 @@ paths:
                   type: string
                   format: date-time
                   description: Last update date/time in UTC
+            example:
+              - - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                  name: Monthly Traffic Report
+                  description: Monthly summary of traffic data
+                  map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                  scope: PUBLIC
+                  layers:
+                    - traffic_flow
+                  plots:
+                    - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                  frecuency: |-
+                    DTSTART:20251106T090000Z
+                    RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                  instances: 5
+                  next_run: '2025-02-01T09:00:00Z'
+                  createdAt: '2025-01-01T10:00:00Z'
+                  updatedAt: '2025-01-15T14:30:00Z'
         '400':
           description: Default Response
           schema:
@@ -5817,6 +6832,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid map ID format
         '404':
           description: Default Response
           schema:
@@ -5828,6 +6846,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -5839,6 +6860,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve reports
     post:
       summary: Create a new report for a map
       description: >-
@@ -5967,6 +6991,24 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+            example:
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report
+                description: Monthly summary of traffic data
+                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                layers:
+                  - traffic_flow
+                plots:
+                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                frecuency: |-
+                  DTSTART:20251106T090000Z
+                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                instances: 0
+                next_run: '2025-02-01T09:00:00Z'
+                createdAt: '2025-01-01T10:00:00Z'
+                updatedAt: '2025-01-01T10:00:00Z'
         '400':
           description: Default Response
           schema:
@@ -5978,6 +7020,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Validation error
+                details: Invalid RRULE format
         '404':
           description: Default Response
           schema:
@@ -5989,6 +7034,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Map not found
         '500':
           description: Default Response
           schema:
@@ -6000,6 +7048,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to create report
   /api/maps/{mapId}/reports/{reportId}/file:
     get:
       summary: Get a specific report file by ID
@@ -6026,6 +7077,8 @@ paths:
             type: string
             format: binary
             description: PDF report file
+            example:
+              - <binary PDF data>
         '400':
           description: Default Response
           schema:
@@ -6037,6 +7090,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Bad request
+                details: Invalid report or map ID
         '404':
           description: Default Response
           schema:
@@ -6048,6 +7104,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Not found
+                details: Report file not found
         '500':
           description: Default Response
           schema:
@@ -6059,6 +7118,9 @@ paths:
                 type: string
             required:
               - error
+            example:
+              - error: Internal server error
+                details: Failed to retrieve report file
   /api/instances:
     get:
       summary: List all instances
@@ -6107,7 +7169,7 @@ paths:
                     map_id:
                       type: string
                       format: uuid
-            examples:
+            example:
               - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
                 created_at: '2025-12-09T07:21:54.661Z'
                 report_id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
@@ -6126,6 +7188,9 @@ paths:
                 type: string
               details:
                 type: string
+            example:
+              - error: Bad request
+                details: Invalid filter format
         '500':
           description: Default Response
           schema:
@@ -6135,6 +7200,9 @@ paths:
                 type: string
               details:
                 type: string
+            example:
+              - error: Internal server error
+                details: Failed to retrieve instances
   /api/notifications/{DATALAYER_ID}/{API_KEY}:
     post:
       summary: Create a new notification
@@ -6162,6 +7230,8 @@ paths:
               message:
                 type: string
                 example: Notification created successfully
+            example:
+              - message: Notification created successfully
         '400':
           description: Bad Request - Missing or invalid parameters
           schema:
@@ -6176,6 +7246,9 @@ paths:
             required:
               - error
             description: Bad Request - Missing or invalid parameters
+            example:
+              - error: Bad Request
+                message: DATALAYER_ID and API_KEY are required
         '401':
           description: Unauthorized - Invalid API Key
           schema:
@@ -6190,6 +7263,9 @@ paths:
             required:
               - error
             description: Unauthorized - Invalid API Key
+            example:
+              - error: Unauthorized
+                message: Invalid API Key
         '500':
           description: Internal Server Error
           schema:
@@ -6204,3 +7280,6 @@ paths:
             required:
               - error
             description: Internal Server Error
+            example:
+              - error: Internal Server Error
+                message: Failed to create notification

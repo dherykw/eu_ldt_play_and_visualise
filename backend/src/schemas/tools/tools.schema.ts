@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 import {
@@ -51,7 +52,7 @@ export const GetToolsSchema: FastifySchema = {
             },
           },
           required: ['groups'],
-          examples: [
+          example: [
             {
               groups: [
                 {
@@ -73,7 +74,7 @@ export const GetToolsSchema: FastifySchema = {
           type: 'boolean',
           description: 'Indicates if the functionality is disabled',
           enum: [false],
-          examples: [false],
+          example: [false],
         },
       ],
     },
@@ -81,12 +82,12 @@ export const GetToolsSchema: FastifySchema = {
       ...BaseErrorSchemaPart,
       description:
         'Authentication error. The access token is missing or expired.',
-      examples: [{ error: 'Access token is missing or expired' }],
+      example: [{ error: 'Access token is missing or expired' }],
     },
     500: {
       ...DetailedErrorSchemaPart,
       description: 'Error fetching tools information from the external API.',
-      examples: [
+      example: [
         {
           error: 'Failed to fetch tools info',
           detail: 'Error message from external API or internal processing',

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 export const errorResponseSchema = {
   type: 'object',
@@ -70,9 +71,37 @@ export const CreateUserCookiesPolicySchema = {
     200: {
       type: 'array',
       items: CookiePolicyItemSchema,
+      example: [
+        {
+          data: [
+            {
+              id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
+              user_id: '1234567890',
+              cookie_id: 'analytics_cookie',
+              acceptance_datetime: '2026-01-29T10:30:00.000Z',
+            },
+          ],
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Validation error',
+          details: 'Missing required fields',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to save cookie policy',
+        },
+      ],
+    },
   },
 };
 
@@ -92,8 +121,38 @@ export const GetUserCookiesPolicySchema = {
     200: {
       type: 'array',
       items: GetUserCookiesPolicyResponseSchema,
+      example: [
+        {
+          id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
+          user_id: 'user123',
+          cookie_id: 'analytics_cookie',
+          acceptance_datetime: '2026-01-29T10:30:00.000Z',
+        },
+        {
+          id: 'e4f5g6h7-i8j9-0123-klmn-o45678901234',
+          user_id: 'user123',
+          cookie_id: 'marketing_cookie',
+          acceptance_datetime: '2026-01-29T10:30:00.000Z',
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid user ID',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve cookie policy',
+        },
+      ],
+    },
   },
 };

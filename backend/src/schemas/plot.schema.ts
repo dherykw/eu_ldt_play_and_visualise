@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -104,9 +105,38 @@ export const createPlotSchema: FastifySchema = {
     required: ['dataLayerId'],
   },
   response: {
-    201: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          associationType: 'LAYER',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid plot configuration' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to create plot',
+        },
+      ],
+    },
   },
 };
 
@@ -135,9 +165,36 @@ export const listPlotsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          associationType: 'LAYER',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid data layer ID format' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve plots',
+        },
+      ],
+    },
   },
 };
 
@@ -162,9 +219,38 @@ export const listPlotByIdSchema: FastifySchema = {
     required: ['plotId', 'dataLayerId'],
   },
   response: {
-    200: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          associationType: 'LAYER',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid plot or data layer ID' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve plot',
+        },
+      ],
+    },
   },
 };
 
@@ -191,9 +277,37 @@ export const findPlotByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: plotItemSchema,
+      example: [
+        [
+          {
+            id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+            name: 'Traffic Flow Chart',
+            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+            associationType: 'LAYER',
+            plotType: 'TIME_SERIES_PLOT',
+            configuration: {
+              xAxis: 'timestamp',
+              yAxis: 'vehicle_count',
+            },
+          },
+        ],
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid plot name parameter' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to search plot',
+        },
+      ],
+    },
   },
 };
 
@@ -244,9 +358,38 @@ export const updatePlotSchema: FastifySchema = {
     required: ['name', 'associationType', 'plotType', 'configuration'],
   },
   response: {
-    200: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart Updated',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          associationType: 'LAYER',
+          plotType: 'BAR_DIAGRAM',
+          configuration: {
+            xAxis: 'hour',
+            yAxis: 'vehicle_count',
+            color: '#ff6600',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid update parameters' },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to update plot',
+        },
+      ],
+    },
   },
 };
 
@@ -272,8 +415,27 @@ export const deletePlotSchema: FastifySchema = {
   },
   response: {
     204: {},
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete plot',
+          details: 'Plot has active dependencies',
+          dependencies: {
+            maps: ['map-id-1'],
+          },
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to delete plot',
+        },
+      ],
+    },
   },
 };
 
@@ -312,11 +474,33 @@ export const exportPlotDataSchema: FastifySchema = {
       description: 'Plot data exported successfully',
       type: 'string',
       produces: ['text/csv', 'application/json', 'application/xml'],
+      example: [
+        'timestamp,vehicle_count\n2025-01-01T00:00:00Z,150\n2025-01-01T01:00:00Z,120',
+      ],
     },
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid export format' }],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Forbidden', details: 'No permission to export this plot' },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Plot not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to export plot data',
+        },
+      ],
+    },
   },
 };
 
@@ -368,10 +552,25 @@ export const exportPlotImageSchema: FastifySchema = {
       description: 'Plot image exported successfully',
       type: 'string',
       format: 'binary',
+      example: ['<binary image data>'],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid image dimensions' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Plot not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to export plot image',
+        },
+      ],
+    },
   },
 };
 
@@ -413,10 +612,45 @@ export const checkPlotDependenciesSchema: FastifySchema = {
     required: ['dataLayerId', 'plotId'],
   },
   response: {
-    200: checkPlotDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkPlotDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            maps: [
+              {
+                id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+                name: 'City Traffic Map',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid plot or data layer ID' },
+      ],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [{ error: 'Authentication required' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Plot not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check dependencies',
+        },
+      ],
+    },
   },
 };

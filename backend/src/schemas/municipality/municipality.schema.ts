@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -96,10 +97,49 @@ export const municipalitySchema: FastifySchema = {
   description: 'Schema for managing municipality',
   body: municipalityBodySchema,
   response: {
-    201: municipalityItemSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...municipalityItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Barcelona',
+          region: 'Catalonia',
+          geographicalBoundary: {
+            minLatitude: 41.32,
+            minLongitude: 2.052,
+            maxLatitude: 41.469,
+            maxLongitude: 2.228,
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Validation error',
+          details: 'Invalid geographical boundary coordinates',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Resource not found',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Database connection failed',
+        },
+      ],
+    },
   },
 };
 
@@ -109,10 +149,49 @@ export const getMunicipalitySchema: FastifySchema = {
   description: 'Returns a single municipality by its ID',
   params: municipalityParamsSchema,
   response: {
-    200: municipalityItemSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...municipalityItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Barcelona',
+          region: 'Catalonia',
+          geographicalBoundary: {
+            minLatitude: 41.32,
+            minLongitude: 2.052,
+            maxLatitude: 41.469,
+            maxLongitude: 2.228,
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid municipality ID format',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Municipality with the given ID does not exist',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Database query failed',
+        },
+      ],
+    },
   },
 };
 
@@ -127,9 +206,51 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
     },
   },
   response: {
-    200: listMunicipalitiesItems,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...listMunicipalitiesItems,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Barcelona',
+          region: 'Catalonia',
+          geographicalBoundary: {
+            minLatitude: 41.32,
+            minLongitude: 2.052,
+            maxLatitude: 41.469,
+            maxLongitude: 2.228,
+          },
+        },
+        {
+          id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+          name: 'Madrid',
+          region: 'Community of Madrid',
+          geographicalBoundary: {
+            minLatitude: 40.383,
+            minLongitude: -3.834,
+            maxLatitude: 40.478,
+            maxLongitude: -3.525,
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid filter parameter',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Database query failed',
+        },
+      ],
+    },
   },
 };
 
@@ -143,9 +264,33 @@ export const deleteMunicipalitySchema: FastifySchema = {
       type: 'null',
       description: 'Municipality deleted successfully',
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid municipality ID',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Municipality not found',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to delete municipality',
+        },
+      ],
+    },
   },
 };
 
@@ -156,10 +301,49 @@ export const updateMunicipalitySchema: FastifySchema = {
   body: municipalityBodySchema,
   params: municipalityParamsSchema,
   response: {
-    200: municipalityItemSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...municipalityItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Barcelona Updated',
+          region: 'Catalonia',
+          geographicalBoundary: {
+            minLatitude: 41.32,
+            minLongitude: 2.052,
+            maxLatitude: 41.469,
+            maxLongitude: 2.228,
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Validation error',
+          details: 'Invalid geographical boundary',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Municipality not found',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to update municipality',
+        },
+      ],
+    },
   },
 };
 
@@ -178,10 +362,47 @@ export const getMunicipalityByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: municipalityItemSchema,
+      example: [
+        {
+          id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+          name: 'Barcelona',
+          region: 'Catalonia',
+          geographicalBoundary: {
+            minLatitude: 41.32,
+            minLongitude: 2.052,
+            maxLatitude: 41.469,
+            maxLongitude: 2.228,
+          },
+        },
+      ],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid name parameter',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Municipality with the given name not found',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Database query failed',
+        },
+      ],
+    },
   },
 };
 
@@ -210,10 +431,57 @@ export const checkMunicipalityDependenciesSchema: FastifySchema = {
     'Checks if a municipality has dependencies (maps associated with it)',
   params: municipalityParamsSchema,
   response: {
-    200: checkMunicipalityDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkMunicipalityDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            maps: [
+              {
+                id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+                name: 'Barcelona Urban Map',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid municipality ID',
+        },
+      ],
+    },
+    401: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Unauthorized',
+          details: 'Authentication required',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Not found',
+          details: 'Municipality not found',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to check dependencies',
+        },
+      ],
+    },
   },
 };

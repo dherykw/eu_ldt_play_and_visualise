@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -32,7 +33,7 @@ export const AuthLoginUrlSchema: FastifySchema = {
         },
       },
       required: ['loginUrl'],
-      examples: [
+      example: [
         {
           loginUrl: 'https://oauth2.provider.com/authorize?response_type=...',
         },
@@ -47,7 +48,7 @@ export const AuthLoginUrlSchema: FastifySchema = {
         detail: { type: 'string' },
       },
       required: ['error', 'detail'],
-      examples: [
+      example: [
         {
           error: 'Failed to generate login URL',
           detail: 'Internal server error',

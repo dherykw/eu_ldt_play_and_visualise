@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Victor J. Ruiperez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -125,6 +126,24 @@ export const dataSourceItemSchema = {
 export const listResponseSchema = {
   type: 'array',
   items: dataSourceItemSchema,
+  example: [
+    {
+      id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+      name: 'EU LDT Platform',
+      sourceConfiguration: {
+        type: 'EU_LDT_DATA_PLATFORM',
+        url: 'https://data.platform.eu',
+        headers: [],
+      },
+      securityConfiguration: {
+        type: 'EU_LDT_DATA_PLATFORM',
+        authServer: null,
+        clientId: null,
+        clientSecret: null,
+        headers: [],
+      },
+    },
+  ],
 };
 
 export const singleResponseSchema = dataSourceItemSchema;
@@ -136,6 +155,10 @@ export const errorResponseSchema = {
     details: { type: 'string' },
   },
   required: ['error'],
+  example: {
+    error: 'Invalid request data',
+    details: 'The provided data does not match the required schema',
+  },
 };
 
 export const unauthorizedResponseSchema = {
@@ -143,6 +166,9 @@ export const unauthorizedResponseSchema = {
   type: 'object',
   properties: {
     error: { type: 'string' },
+  },
+  example: {
+    error: 'Unauthorized access',
   },
 };
 
@@ -173,10 +199,27 @@ export const deleteDataSourceSchema = {
         },
       },
       required: ['error'],
+      example: {
+        error: 'Cannot delete data source',
+        details: 'Data source has active dependencies',
+        dependencies: { dataLayers: ['layer1', 'layer2'] },
+      },
     },
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    401: {
+      ...unauthorizedResponseSchema,
+      example: { error: 'Authentication required' },
+    },
+    404: {
+      ...errorResponseSchema,
+      example: { error: 'Not found', details: 'Data source not found' },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to delete data source',
+      },
+    },
   },
 } as const;
 
@@ -198,12 +241,70 @@ export const DataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    201: singleResponseSchema,
-    200: listResponseSchema,
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...singleResponseSchema,
+      example: [
+        {
+          id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+          name: 'EU LDT Platform',
+          sourceConfiguration: {
+            type: 'EU_LDT_DATA_PLATFORM',
+            url: 'https://data.platform.eu',
+            headers: [],
+          },
+          securityConfiguration: {
+            type: 'EU_LDT_IDENTITY_MANAGEMENT',
+            authServer: null,
+            clientId: null,
+            clientSecret: null,
+            headers: [],
+          },
+        },
+      ],
+    },
+    200: {
+      ...listResponseSchema,
+      example: [
+        {
+          id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+          name: 'EU LDT Platform',
+          sourceConfiguration: {
+            type: 'EU_LDT_DATA_PLATFORM',
+            url: 'https://data.platform.eu',
+            headers: [],
+          },
+          securityConfiguration: {
+            type: 'EU_LDT_IDENTITY_MANAGEMENT',
+            authServer: null,
+            clientId: null,
+            clientSecret: null,
+            headers: [],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Validation error',
+        details: 'Invalid source configuration',
+      },
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: { error: 'Authentication required' },
+    },
+    404: {
+      ...errorResponseSchema,
+      example: { error: 'Not found', details: 'Resource not found' },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to process data source',
+      },
+    },
   },
 };
 
@@ -223,10 +324,42 @@ export const getDataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    200: singleResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...singleResponseSchema,
+      example: [
+        {
+          id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+          name: 'EU LDT Platform',
+          sourceConfiguration: {
+            type: 'EU_LDT_DATA_PLATFORM',
+            url: 'https://data.platform.eu',
+            headers: [],
+          },
+          securityConfiguration: {
+            type: 'EU_LDT_IDENTITY_MANAGEMENT',
+            authServer: null,
+            clientId: null,
+            clientSecret: null,
+            headers: [],
+          },
+        },
+      ],
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: { error: 'Authentication required' },
+    },
+    404: {
+      ...errorResponseSchema,
+      example: { error: 'Not found', details: 'Data source not found' },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to retrieve data source',
+      },
+    },
   },
 };
 
@@ -257,10 +390,31 @@ export const getDataSourceByNameSchema: FastifySchema = {
         },
         required: ['id', 'name'],
       },
+      example: [
+        {
+          id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+          name: 'EU LDT Platform',
+        },
+      ],
     },
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Bad request',
+        details: 'Invalid name parameter',
+      },
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: { error: 'Authentication required' },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to search data source',
+      },
+    },
   },
 };
 
@@ -292,11 +446,49 @@ export const updateDataSourceSchema: FastifySchema = {
     },
   },
   response: {
-    200: singleResponseSchema,
-    400: errorResponseSchema,
-    401: unauthorizedResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...singleResponseSchema,
+      example: [
+        {
+          id: 'h7i8j9k0-l1m2-3456-nopq-r78901234567',
+          name: 'EU LDT Platform Updated',
+          sourceConfiguration: {
+            type: 'EU_LDT_DATA_PLATFORM',
+            url: 'https://data.platform.eu',
+            headers: [],
+          },
+          securityConfiguration: {
+            type: 'EU_LDT_IDENTITY_MANAGEMENT',
+            authServer: null,
+            clientId: null,
+            clientSecret: null,
+            headers: [],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Validation error',
+        details: 'Invalid configuration',
+      },
+    },
+    401: {
+      ...unauthorizedResponseSchema,
+      example: { error: 'Authentication required' },
+    },
+    404: {
+      ...errorResponseSchema,
+      example: { error: 'Not found', details: 'Data source not found' },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to update data source',
+      },
+    },
   },
 };
 
@@ -316,4 +508,17 @@ export const checkDataSourceDependenciesResponseSchema = {
     },
   },
   required: ['hasDependencies', 'dependencies'],
+  example: [
+    {
+      hasDependencies: true,
+      dependencies: {
+        dataLayers: [
+          {
+            id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+            name: 'Traffic Flow Data',
+          },
+        ],
+      },
+    },
+  ],
 };

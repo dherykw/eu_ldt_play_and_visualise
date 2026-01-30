@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -82,6 +83,7 @@ describe('MunicipalitiesList', () => {
   ];
 
   const mockOnEdit = jest.fn();
+  const mockOnRemove = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -147,5 +149,21 @@ describe('MunicipalitiesList', () => {
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockMunicipalities[0]);
+  });
+
+  it('calls onRemove when remove button is clicked', () => {
+    render(
+      <MunicipalitiesList
+        data={mockMunicipalities}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+      />,
+    );
+
+    const removeButtons = screen.getAllByTestId('remove-button');
+    fireEvent.click(removeButtons[1]);
+
+    expect(mockOnRemove).toHaveBeenCalledTimes(1);
+    expect(mockOnRemove).toHaveBeenCalledWith(mockMunicipalities[1]);
   });
 });

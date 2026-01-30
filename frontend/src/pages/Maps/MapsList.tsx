@@ -14,10 +14,11 @@ import { useTranslation } from 'react-i18next';
 import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import { createMapsPVActions } from '../../components/PVDataGrid/createMapsPVActions';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
-import { ListActions } from '../../crud/CrudView';
+import type { ListActions } from '../../crud/CrudView';
 import { MapsModel } from '../../models/maps.model';
 import { DataLayerModel } from '../../models/dataLayers.model';
 import { useApiService } from '../../context/ApiServiceContext';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface MapsListProps {
   readonly data: MapsModel[];
@@ -64,6 +65,7 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'scope',

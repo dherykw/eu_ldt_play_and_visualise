@@ -7,8 +7,62 @@
   align-items: center;
   gap: 8px;
   font-family: "Open Sans", sans-serif;
+  overflow: hidden;
 }
 .breadcrumb img {
   height: 24px;
   width: auto;
+  flex-shrink: 0;
+}
+.breadcrumb .breadcrumb-items {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.breadcrumb .breadcrumb-items ol {
+  flex-wrap: nowrap !important;
+}
+.breadcrumb .breadcrumb-items .breadcrumb-link,
+.breadcrumb .breadcrumb-items .breadcrumb-current {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
+.breadcrumb .breadcrumb-items .breadcrumb-link p,
+.breadcrumb .breadcrumb-items .breadcrumb-current p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1280px) {
+  .breadcrumb {
+    padding: 0 24px;
+  }
+  .breadcrumb .breadcrumb-items .breadcrumb-link,
+  .breadcrumb .breadcrumb-items .breadcrumb-current {
+    max-width: 150px;
+  }
+}
+@media (max-width: 768px) {
+  .breadcrumb {
+    padding: 0 16px;
+    gap: 6px;
+  }
+  .breadcrumb .breadcrumb-items .breadcrumb-link,
+  .breadcrumb .breadcrumb-items .breadcrumb-current {
+    max-width: 120px;
+  }
+}
+@media (max-width: 600px) {
+  .breadcrumb {
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .breadcrumb .breadcrumb-items .breadcrumb-link,
+  .breadcrumb .breadcrumb-items .breadcrumb-current {
+    max-width: 80px;
+  }
 }

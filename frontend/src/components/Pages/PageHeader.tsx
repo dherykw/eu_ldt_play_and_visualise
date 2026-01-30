@@ -6,7 +6,6 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-// src/components/PageHeader.tsx
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -51,17 +50,28 @@ const PageHeader = function pageHeader({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingBottom: '16px',
+        gap: 2,
         ...sx,
       }}
     >
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+      <Typography
+        variant="h5"
+        component="h1"
+        sx={{
+          fontWeight: 'bold',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          minWidth: 0,
+        }}
+      >
         {title}
       </Typography>
 
       {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
       {((showFilterIcon ?? false) || actions.length > 0) && (
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
           {showFilterIcon && onToggleFilters && (
             <Tooltip title="Toggle Filters">
               <IconButton

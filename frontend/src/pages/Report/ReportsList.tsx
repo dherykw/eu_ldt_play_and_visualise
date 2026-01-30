@@ -4,7 +4,6 @@
  * Authors:
  *   Pablo Bruixola
  */
-import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +17,7 @@ import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { ReportsModel } from '../../models/reports.model';
 import { getFrequencyLabel } from './utils/reportsList.utils';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 import {
   createScopeColumn,
   createInstancesColumn,
@@ -74,6 +74,7 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'description',
@@ -81,19 +82,7 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
-      renderCell: (params) => (
-        <Box
-          sx={{
-            width: '100%',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={params.value}
-        >
-          {params.value}
-        </Box>
-      ),
+      renderCell: renderCellWithEllipsis,
     },
     createScopeColumn(t),
     createInstancesColumn(t),

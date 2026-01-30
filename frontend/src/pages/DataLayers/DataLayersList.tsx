@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import ScatterPlotOutlinedIcon from '@mui/icons-material/ScatterPlotOutlined';
 import Box from '@mui/material/Box';
@@ -18,6 +19,7 @@ import PVActionsMenu, {
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { DataLayerModel } from '../../models/dataLayers.model';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface DataLayersListProps {
   readonly data: DataLayerModel[];
@@ -54,6 +56,7 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'type',
@@ -70,7 +73,8 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       flex: 1.2,
       sortable: true,
       disableColumnMenu: true,
-      renderCell: (params) => params?.row?.dataSource?.name,
+      valueGetter: (_value, row) => row?.dataSource?.name,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'plotsCount',

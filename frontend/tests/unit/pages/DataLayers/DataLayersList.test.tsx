@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -83,6 +84,7 @@ describe('DataLayersList', () => {
 
   const mockOnEdit = jest.fn();
   const mockOnRemove = jest.fn();
+  const mockOnPlots = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -167,5 +169,21 @@ describe('DataLayersList', () => {
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockDataLayers[1]);
+  });
+
+  it('calls onPlots when plots button is clicked', () => {
+    render(
+      <DataLayersList
+        data={mockDataLayers}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onPlots: mockOnPlots }}
+        checkboxSelection={false}
+      />,
+    );
+
+    const plotsButtons = screen.getAllByTestId('maps.plots-button');
+    fireEvent.click(plotsButtons[0]);
+
+    expect(mockOnPlots).toHaveBeenCalledTimes(1);
+    expect(mockOnPlots).toHaveBeenCalledWith(mockDataLayers[0]);
   });
 });

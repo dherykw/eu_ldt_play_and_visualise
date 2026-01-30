@@ -11,7 +11,7 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
-import { MapsModel } from '../../../../src/models/maps.model';
+import { MapsModel, MapScope } from '../../../../src/models/maps.model';
 import MapsList from '../../../../src/pages/Maps/MapsList';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { IApiService } from '../../../../src/services/api/IApiService';
@@ -415,5 +415,113 @@ describe('MapsList', () => {
 
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
+  });
+
+  it('should populate dataLayers map when API returns data', async () => {
+    const mockApiServiceWithData: IApiService = {
+      ...mockApiService,
+      getAll: jest.fn().mockImplementation((resource: string) => {
+        if (resource === 'dataLayers') {
+          return Promise.resolve([
+            { id: 'layer-1', name: 'Layer 1' },
+            { id: 'layer-2', name: 'Layer 2' },
+          ]);
+        }
+        return Promise.resolve([]);
+      }),
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithData}>
+          <MapsList
+            data={mockMaps}
+            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+            checkboxSelection={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiServiceWithData.getAll).toHaveBeenCalledWith('dataLayers');
+    });
+
+    expect(screen.getByText('Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Map 2')).toBeInTheDocument();
+  });
+
+  it('should handle different style_url scenarios in renderCell', async () => {
+    const mapsWithDifferentStyles: MapsModel[] = [
+      {
+        id: '1',
+        name: 'Map with matched layer',
+        scope: 'PUBLIC',
+        style_url: 'layer-1',
+        description: 'Has matching dataLayer',
+        map_image: 'b64image',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      },
+      {
+        id: '2',
+        name: 'Map with unmatched style',
+        scope: '' as unknown as MapScope,
+        style_url: 'unknown-style',
+        description: 'No matching dataLayer',
+        map_image: 'b64image',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      },
+      {
+        id: '3',
+        name: 'Map without style',
+        scope: 'PUBLIC',
+        style_url: undefined,
+        description: 'No style_url',
+        map_image: 'b64image',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      },
+    ];
+
+    const mockApiServiceWithData: IApiService = {
+      ...mockApiService,
+      getAll: jest.fn().mockImplementation((resource: string) => {
+        if (resource === 'dataLayers') {
+          return Promise.resolve([
+            { id: 'layer-1', name: 'Resolved Layer Name' },
+            { id: 'layer-2', name: 'Layer 2' },
+          ]);
+        }
+        return Promise.resolve([]);
+      }),
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithData}>
+          <MapsList
+            data={mapsWithDifferentStyles}
+            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+            checkboxSelection={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiServiceWithData.getAll).toHaveBeenCalledWith('dataLayers');
+    });
+
+    expect(screen.getByText('Resolved Layer Name')).toBeInTheDocument();
+
+    expect(screen.getByText('unknown-style')).toBeInTheDocument();
+
+    const dashElements = screen.getAllByText('-');
+    expect(dashElements.length).toBeGreaterThan(0);
   });
 });

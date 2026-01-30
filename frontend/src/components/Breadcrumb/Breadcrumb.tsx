@@ -4,11 +4,12 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
-import { Box, Breadcrumbs, Link, Typography } from '@mui/material';
+import { Box, Breadcrumbs, Link, Typography, useMediaQuery } from '@mui/material';
 import playAndVisualize from '../../assets/images/play-and-visualise.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import './Breadcrumb.scss';
@@ -20,6 +21,13 @@ interface BreadcrumbProps {
 
 const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: BreadcrumbProps) {
   const { breadcrumbs } = useBreadcrumb();
+  const isSmallScreen = useMediaQuery('(max-width: 1280px)');
+  const isVerySmallScreen = useMediaQuery('(max-width: 600px)');
+
+  const maxLevels = isVerySmallScreen ? -2 : -3;
+  const displayBreadcrumbs = isSmallScreen
+    ? breadcrumbs.slice(0, -1).slice(maxLevels)
+    : breadcrumbs;
 
   return (
     <div className="breadcrumb">
@@ -79,13 +87,23 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         </Typography>
       </Link>
       <ArrowBackIcon fontSize="inherit" sx={{ fontSize: '14px' }} />
-      <Breadcrumbs aria-label="breadcrumb" separator="/">
-        {/* Map through the breadcrumbs from context */}
-        {breadcrumbs.map((crumb) => {
-          // Render a Link for all but the last crumb
-          if (crumb.path !== '/' && crumb !== breadcrumbs.at(-1)) {
+      <Breadcrumbs
+        aria-label="breadcrumb"
+        separator="/"
+        className="breadcrumb-items"
+        maxItems={8}
+        sx={{ flexWrap: 'nowrap', display: 'flex', alignItems: 'center', marginBottom: '1px' }}
+      >
+        {displayBreadcrumbs.map((crumb) => {
+          if (crumb.path !== '/' && crumb !== displayBreadcrumbs.at(-1)) {
             return (
-              <Link underline="hover" color="inherit" href={crumb.path} key={crumb.path}>
+              <Link
+                underline="hover"
+                color="inherit"
+                href={crumb.path}
+                key={crumb.path}
+                className="breadcrumb-link"
+              >
                 <Typography key={crumb.path} sx={{ color: '#21272A' }} variant="body2">
                   {crumb.label}
                 </Typography>
@@ -93,7 +111,12 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
             );
           }
           return (
-            <Typography sx={{ color: '#004494', fontWeight: 600 }} key={crumb.path} variant="body2">
+            <Typography
+              sx={{ color: '#004494', fontWeight: 600 }}
+              key={crumb.path}
+              variant="body2"
+              className="breadcrumb-current"
+            >
               {crumb.label}
             </Typography>
           );

@@ -19,6 +19,7 @@ import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useDataLayerId } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -70,6 +71,7 @@ function PlotsForm({
     handleSubmit,
     reset,
     watch,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<PlotsFormData>({
     mode: 'onBlur',
@@ -109,6 +111,11 @@ function PlotsForm({
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
 
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const transformedData = {
@@ -202,6 +209,7 @@ function PlotsForm({
         onSave={handleSubmit(handleActualSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
 
       <Box sx={{ display: 'flex', width: '100%', gap: 4 }}>
@@ -236,9 +244,16 @@ function PlotsForm({
                         t(`${TRANSLATION_PREFIX}.errors.nameExists`),
                         t('common.apiError'),
                       ),
+                      maxLength: {
+                        value: MAX_LENGTH_FIELDS.MEDIUM,
+                        message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                      },
                     }}
                     muiProps={{
-                      InputProps: { className: 'input-style' },
+                      InputProps: {
+                        className: 'input-style',
+                        inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                      },
                     }}
                   />
                 </Box>

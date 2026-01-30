@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
@@ -12,6 +13,7 @@ import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGr
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { PlotsModel } from '../../models/plots.model';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface PlotsListProps {
   readonly data: PlotsModel[];
@@ -38,6 +40,7 @@ function PlotsList({ data, actions, checkboxSelection }: PlotsListProps) {
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'plotType',

@@ -4,8 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, Box, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { renderTextWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface FilterAutocompleteProps<T> {
   readonly value: T | null;
@@ -35,6 +36,24 @@ function FilterAutocomplete<T>({
       onChange={(_event, newValue) => onChange(newValue)}
       options={options}
       getOptionLabel={getOptionLabel}
+      renderOption={(renderProps, option) => {
+        const { key, ...restProps } = renderProps;
+        const optionLabel = getOptionLabel(option);
+        return (
+          <Box
+            key={key}
+            component="li"
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...restProps}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {renderTextWithEllipsis(optionLabel)}
+          </Box>
+        );
+      }}
       renderInput={(params) => (
         <TextField
           // eslint-disable-next-line react/jsx-props-no-spreading

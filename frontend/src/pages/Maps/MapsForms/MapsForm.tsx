@@ -30,6 +30,7 @@ import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
+import { useMapExport } from '../../../hooks/useMapExport';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import {
   LayerFormData,
@@ -61,7 +62,6 @@ import {
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
 import { handleReorderLayers } from '../../../utils/mapUtils';
-import { useMapExport } from '../../../hooks/useMapExport';
 import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
@@ -183,8 +183,10 @@ function MapsForm({
     control: plotControl,
     handleSubmit: handlePlotSubmit,
     reset: resetPlotForm,
+    formState: { dirtyFields: plotDirtyFields, isValid: isPlotFormValid },
   } = useForm<PlotFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
+    reValidateMode: 'onBlur',
     defaultValues: {
       id: '',
       configuration: {},
@@ -320,10 +322,12 @@ function MapsForm({
   const plotForm = showPlotForm ? (
     <MapsFormPlot
       onCancel={() => {
-        resetPlotForm();
+        resetPlotForm({ id: '', configuration: {} });
         setShowPlotForm(false);
       }}
       control={plotControl}
+      hasChanges={Object.keys(plotDirtyFields).length > 0}
+      isValid={isPlotFormValid}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
         try {
@@ -338,12 +342,17 @@ function MapsForm({
             resetPlotForm,
             setShowPlotForm,
             selectedPlot,
+            setEditPlotIndex,
           });
         } catch (error) {
           console.error('Error getting plot:', error);
         }
       })}
-      selectedPlotIds={plotFields.map((plot) => plot.id)}
+      selectedPlotIds={plotFields
+        .map((plot, index) =>
+          typeof editPlotIndex === 'number' && index === editPlotIndex ? null : plot.id,
+        )
+        .filter((id): id is string => id !== null)}
     />
   ) : null;
 
@@ -492,7 +501,10 @@ function MapsForm({
         setShowLayerForm(true);
         resetLayerForm(getEmptyLayer());
       }}
-      onAddPlot={() => setShowPlotForm(true)}
+      onAddPlot={() => {
+        setShowPlotForm(true);
+        resetPlotForm({ id: '', configuration: {} });
+      }}
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}

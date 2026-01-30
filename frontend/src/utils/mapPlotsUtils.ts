@@ -16,6 +16,7 @@ export interface HandleActualPlotSubmitDependencies {
   setShowPlotForm: (show: boolean) => void;
   selectedPlot: PlotsModel | null;
   editPlotIndex: number | null;
+  setEditPlotIndex?: (index: number | null) => void;
 }
 
 export interface EditPlotDependencies {
@@ -39,6 +40,7 @@ export const handleActualPlotSubmit = async (
     setShowPlotForm,
     selectedPlot,
     editPlotIndex,
+    setEditPlotIndex,
   }: HandleActualPlotSubmitDependencies,
 ): Promise<void> => {
   if (!selectedPlot) {
@@ -67,6 +69,9 @@ export const handleActualPlotSubmit = async (
 
   resetPlotForm();
   setShowPlotForm(false);
+  if (setEditPlotIndex) {
+    setEditPlotIndex(null);
+  }
 };
 
 export const deleteMapPlot = (

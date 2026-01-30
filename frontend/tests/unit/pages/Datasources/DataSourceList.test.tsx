@@ -12,6 +12,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSourceList from '../../../../src/pages/DataSources/DataSourceList';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { SourceType, SecurityType } from '../../../../src/config/config.const';
 
 interface MockBaseModel {
   id: string | number;
@@ -127,5 +128,35 @@ describe('DataSourceList', () => {
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockDataSources[1]);
+  });
+
+  it('renders sourceConfiguration and securityConfiguration types correctly', () => {
+    const dataSourcesWithConfigs: DataSourceModel[] = [
+      {
+        id: '1',
+        name: 'DS with configs',
+        sourceConfiguration: { type: SourceType.EXTERNAL },
+        securityConfiguration: { type: SecurityType.OTHER },
+      },
+      {
+        id: '2',
+        name: 'DS without configs',
+        sourceConfiguration: undefined,
+        securityConfiguration: undefined,
+      },
+    ];
+
+    render(
+      <DataSourceList
+        data={dataSourcesWithConfigs}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
+
+    expect(screen.getByText('domains.dataSources.sourceType.EXTERNAL')).toBeInTheDocument();
+    expect(screen.getByText('domains.dataSources.securityType.OTHER')).toBeInTheDocument();
+
+    const dashElements = screen.getAllByText('-');
+    expect(dashElements.length).toBeGreaterThanOrEqual(2);
   });
 });

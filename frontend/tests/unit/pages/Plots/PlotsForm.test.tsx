@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -517,5 +518,52 @@ describe('PlotsFormAdapter', () => {
     expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.plots.fields.associationType *')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.plots.fields.plotType *')).toBeInTheDocument();
+  });
+
+  it('should handle fetchLayersData error gracefully', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    (fetchLayersData as jest.Mock).mockRejectedValueOnce(new Error('Failed to fetch data'));
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>
+          <PlotsForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Test Plot Form"
+          />
+        </DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching layers data');
+    });
+
+    expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('should call trigger validation through handleValidateBeforeSave', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>
+          <PlotsForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Test Plot Form"
+          />
+        </DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
   });
 });

@@ -14,6 +14,7 @@ import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGr
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { DataSourceModel } from '../../models/datasources.model';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface DataSourceListProps {
   readonly data: DataSourceModel[];
@@ -39,6 +40,7 @@ function DataSourceList({ data, actions }: DataSourceListProps) {
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'sourceConfiguration',

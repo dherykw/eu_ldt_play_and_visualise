@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import {
   Autocomplete,
@@ -31,6 +32,7 @@ import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
+import { renderTextWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface Option {
   id: string | number;
@@ -190,7 +192,7 @@ export default function PVDataSelect<
                         )}
                       </>
                     )}
-                    {String(option[getOptionLabelKey])}
+                    {renderTextWithEllipsis(String(option[getOptionLabelKey]))}
                   </Box>
                 );
               }}

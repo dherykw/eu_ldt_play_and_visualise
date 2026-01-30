@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
@@ -13,6 +14,7 @@ import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGr
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface MunicipalitiesListProps {
   readonly data: MunicipalitiesModel[];
@@ -39,6 +41,7 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'region',
@@ -46,6 +49,7 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'actions',

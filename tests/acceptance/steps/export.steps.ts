@@ -69,5 +69,5 @@ Then(/^a form to export map as data file is displayed$/, async () => {
     await expect(exportPage.mapForm).toContainText('GeoJSON');
 });
 Then(/^export data file is unavailable$/, async ({page}) => {
-    await blockResponses(page, /\/data$/)
+    await abortResponses(page, /\/data/)
 });

@@ -199,12 +199,14 @@ export abstract class BaseAuthProvider implements AuthProvider {
     authServer: string,
     clientId: string,
     clientSecret: string,
-    headers: object = {}
+    headers: object = {},
+    scope: string = ''
   ): Promise<string> {
     const body = new URLSearchParams({
       grant_type: 'client_credentials',
       client_id: clientId,
       client_secret: clientSecret,
+      scope,
     });
 
     const mergedHeaders = {

@@ -19,8 +19,8 @@ describe('getLDTToken', () => {
     mockErrors = [];
     vi.stubEnv('OAUTH2_BASE_URL', 'https://mock-auth.com');
     vi.stubEnv('OAUTH2_REALM', 'mock-realm');
-    vi.stubEnv('OAUTH2_SERVICE_CLIENT_ID', 'mock-client-id');
-    vi.stubEnv('OAUTH2_SERVICE_CLIENT_SECRET', 'mock-client-secret');
+    vi.stubEnv('OAUTH2_CLIENT_ID', 'tool1');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', `t4fCHQdp6J54g-${Date.now()}`);
   });
 
   it('should successfully return Authorization and Cookie headers with a valid token', async () => {
@@ -38,9 +38,10 @@ describe('getLDTToken', () => {
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
       `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
-      process.env.OAUTH2_SERVICE_CLIENT_ID,
-      process.env.OAUTH2_SERVICE_CLIENT_SECRET,
-      mockSetupHeaders
+      process.env.OAUTH2_CLIENT_ID,
+      process.env.OAUTH2_CLIENT_SECRET,
+      mockSetupHeaders,
+      'openid'
     );
     expect(result).toEqual({
       Authorization: `Bearer ${mockToken}`,
@@ -82,7 +83,7 @@ describe('getLDTToken', () => {
   });
 
   it('should return an empty object and add an error if OAUTH2_SERVICE_CLIENT_ID is missing', async () => {
-    vi.stubEnv('OAUTH2_SERVICE_CLIENT_ID', undefined as any);
+    vi.stubEnv('OAUTH2_CLIENT_ID', undefined as any);
 
     const result = await getLDTToken(
       mockSecurityConfig,
@@ -98,7 +99,7 @@ describe('getLDTToken', () => {
   });
 
   it('should return an empty object and add an error if OAUTH2_SERVICE_CLIENT_SECRET is missing', async () => {
-    vi.stubEnv('OAUTH2_SERVICE_CLIENT_SECRET', undefined as any);
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', undefined as any);
 
     const result = await getLDTToken(
       mockSecurityConfig,
@@ -128,9 +129,10 @@ describe('getLDTToken', () => {
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
       `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
-      process.env.OAUTH2_SERVICE_CLIENT_ID,
-      process.env.OAUTH2_SERVICE_CLIENT_SECRET,
-      mockSetupHeaders
+      process.env.OAUTH2_CLIENT_ID,
+      process.env.OAUTH2_CLIENT_SECRET,
+      mockSetupHeaders,
+      'openid'
     );
     expect(result).toEqual({});
     expect(mockErrors).toContain(

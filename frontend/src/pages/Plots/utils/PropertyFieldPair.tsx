@@ -33,7 +33,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
 
   return (
     <Box sx={{ display: 'flex', gap: 2 }}>
-      <Box width="50%">
+      <Box width="calc(50% - 8px)">
         <PVSelect
           name={categoriesFieldName}
           control={control}
@@ -47,7 +47,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           }}
         />
       </Box>
-      <Box width="50%">
+      <Box width="calc(50% - 8px)">
         <PVSelect
           name={valuesFieldName}
           control={control}

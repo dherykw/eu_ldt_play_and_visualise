@@ -141,7 +141,7 @@ Then(/^I can see table headers:$/, async ({page}, dataTable: DataTable) => {
     expect(await page.getByRole('columnheader').allTextContents()).toEqual(dataTable.raw()[0])
 });
 
-Given(/^I wait for name to have value "([^"]*)" in maps$/, async ({page}, name: string) => {
+Given(/^I wait for name to have value "([^"]*)"( in maps|)$/, async ({page}, name: string, stepName: any) => {
     await expect(page.getByRole('textbox', {name: 'name'})).toHaveValue(name)
     await page.waitForTimeout(500)
 });

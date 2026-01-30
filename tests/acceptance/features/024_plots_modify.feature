@@ -16,6 +16,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Plots" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
       | Name      | Association Type |
       | <newName> | <association>    |
@@ -44,6 +45,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Plots" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
       | Name             | Association Type |
       | UCS_Bar_plot_API | Layer            |
@@ -68,6 +70,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Plots" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
       | Name                | Association Type |
       | UCS_Bar_plot_Cancel | Layer            |
@@ -84,6 +87,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Plots" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
       | Name            |
       | Duplicated_Plot |
@@ -100,6 +104,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Plots" menu item
     And I open more "Edit_Plot" in table
     And I click "Edit" menu item
+    And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
       | Name                | Association Type |
       | UCS_Bar_plot_edited | Layer            |

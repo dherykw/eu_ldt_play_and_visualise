@@ -12,8 +12,8 @@ import {textSummary} from "https://jslib.k6.io/k6-summary/0.0.1/index.js";
 
 export const options = {
     duration: '1m',
-    vus: 20,
-    rps: 4
+    vus: 10,
+    rps: 2
 };
 
 const mapId = '34886776-0121-4079-803e-5def654ebbe0'

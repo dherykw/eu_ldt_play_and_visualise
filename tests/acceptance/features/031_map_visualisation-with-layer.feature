@@ -80,10 +80,11 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I navigate to "Maps"
     And I open more "LAY_01-FTC01" in maps
     And I click "Edit" menu item
+    And I wait for zoom to not change
     And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
-    And I click "Cancel" button
+    And I click "Cancel" button in dialog
     Then layer with name "Pinkie" is visible in map layers list
 
   @TC12736 @tech

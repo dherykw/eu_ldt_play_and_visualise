@@ -28,6 +28,9 @@ Then("no permission error appear", async ({}) => {
 When("I click {string} button", async ({}, name: string) => {
     await commonPage.clickButton(name)
 });
+When("I click {string} button in dialog", async ({}, name: string) => {
+    await commonPage.clickButtonInDialog(name)
+});
 
 Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}, message: string) => {
     await page.waitForLoadState('networkidle')

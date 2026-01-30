@@ -26,9 +26,14 @@ export async function blockResponses(page: Page, url: string | RegExp) {
             body: JSON.stringify({
                 error: "Internal Server Error",
                 message: "Something went wrong",
-                statusCode: 500
+                // statusCode: 500
             })
         });
+    });
+}
+export async function abortResponses(page: Page, url: string | RegExp) {
+    await page.route(url, (route) => {
+        route.abort()
     });
 }
 

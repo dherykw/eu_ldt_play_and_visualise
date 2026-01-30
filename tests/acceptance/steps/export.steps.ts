@@ -7,7 +7,7 @@
 import {When, Then, Before} from "../support/hooks";
 import {DataTable} from "playwright-bdd";
 import {ExportPage} from "./pageObject/export.page";
-import {blockResponses} from "../support/commonFunctions";
+import {abortResponses, blockResponses} from "../support/commonFunctions";
 import {expect} from "@playwright/test";
 import * as fs from 'fs';
 import {fileURLToPath} from "url";
@@ -58,7 +58,7 @@ Then(/^I should get (map|plot|report) downloaded in "([^"]*)" format$/, async ({
 });
 
 Then(/^export is unavailable$/, async ({page}) => {
-    await blockResponses(page, /export/)
+    await abortResponses(page, /export/)
 });
 When(/^I set export details with:$/, async ({}, data: DataTable) => {
     await exportPage.setExportDetails(data.hashes()[0]);

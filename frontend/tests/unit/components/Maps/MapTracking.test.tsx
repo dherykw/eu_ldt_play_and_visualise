@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MapTracking from '../../../../src/components/Maps/MapTracking';
@@ -34,7 +35,7 @@ describe('MapTracking', () => {
 
   it('should render the button with tracking label initially', () => {
     render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
-    const button = screen.getByText('domains.maps.buttons.tracking');
+    const button = screen.getByText('domains.maps.buttons.location');
     expect(button).toBeInTheDocument();
   });
 
@@ -63,7 +64,7 @@ describe('MapTracking', () => {
     fireEvent.click(button);
 
     expect(mockReqPermission).toHaveBeenCalled();
-    const updatedButton = await screen.findByText('domains.maps.buttons.tracking');
+    const updatedButton = await screen.findByText('domains.maps.buttons.location');
     expect(updatedButton).toBeInTheDocument();
   });
 
@@ -315,6 +316,72 @@ describe('MapTracking', () => {
 
     await waitFor(() => {
       expect(warning).not.toBeInTheDocument();
+    });
+  });
+
+  it('should show error message for both GPS and orientation permanent failures', async () => {
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      errorGPS: { code: 'PERMISSION_DENIED', isPermanent: true },
+      errorOrientation: { code: 'PERMISSION_DENIED', isPermanent: true },
+      orientation: null,
+    });
+
+    render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      const errorMessage = screen.getByText('domains.maps.tracking.error_all_sensors');
+      expect(errorMessage).toBeInTheDocument();
+    });
+  });
+
+  it('should show generic error message for unknown GPS error codes', async () => {
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      errorGPS: { code: 'UNKNOWN_ERROR', isPermanent: true },
+      orientation: null,
+    });
+
+    render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      const errorMessage = screen.getByText('domains.maps.tracking.error_generic');
+      expect(errorMessage).toBeInTheDocument();
+    });
+  });
+
+  it('should handle orientation data present with GPS error', async () => {
+    (useGPS as jest.Mock).mockReturnValue({
+      ...defaultGPSState,
+      errorGPS: { code: 'PERMISSION_DENIED', isPermanent: true },
+      orientation: { alpha: 90, beta: 45, gamma: 30 },
+      errorOrientation: null,
+      currentGPS: null,
+    });
+
+    render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
+    const button = screen.getByTestId('map-tracking-button');
+    fireEvent.click(button);
+
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      const errorMessage = screen.getByText('domains.maps.tracking.permission_denied');
+      expect(errorMessage).toBeInTheDocument();
     });
   });
 });

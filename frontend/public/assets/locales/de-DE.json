@@ -283,14 +283,14 @@
       "buttons": {
         "layer": "Ebene Hinzufügen",
         "plot": "Plot Hinzufügen",
-        "summary": "Kartenübersicht",
+        "summary": "Zusammenfassung",
         "compare": "Vergleichen",
         "mapSettings": "Karteneinstellungen",
-        "3Dview": "3D Ansicht",
-        "2Dview": "2D Ansicht",
-        "1stPersonView": "1st Person Ansicht",
-        "report": "Bericht",
-        "tracking": "GPS"
+        "3Dview": "3D ansicht",
+        "2Dview": "2D ansicht",
+        "1stPersonView": "1. person",
+        "reports": "Berichte",
+        "location": "Standort"
       },
       "layers": {
         "types": {

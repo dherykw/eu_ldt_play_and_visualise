@@ -283,14 +283,14 @@
       "buttons": {
         "layer": "Add Layer",
         "plot": "Add Plot",
-        "summary": "Map Summary",
+        "summary": "Summary",
         "compare": "Compare",
         "mapSettings": "Map Settings",
-        "3Dview": "3D View",
-        "2Dview": "2D View",
-        "1stPersonView": "First Person View",
-        "report": "Report",
-        "tracking": "GPS"
+        "3Dview": "3D view",
+        "2Dview": "2D view",
+        "1stPersonView": "1st person",
+        "reports": "Reports",
+        "location": "Location"
       },
       "layers": {
         "types": {

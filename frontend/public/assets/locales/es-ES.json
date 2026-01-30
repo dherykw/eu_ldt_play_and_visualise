@@ -283,14 +283,14 @@
       "buttons": {
         "layer": "Añadir Capa",
         "plot": "Añadir Gráfico",
-        "summary": "Resumen del Mapa",
+        "summary": "Resumen",
         "compare": "Comparar",
         "mapSettings": "Configuración del Mapa",
         "3Dview": "Vista 3D",
         "2Dview": "Vista 2D",
-        "1stPersonView": "Vista en Primera Persona",
-        "report": "Informe",
-        "tracking": "GPS"
+        "1stPersonView": "1.ª persona",
+        "reports": "Informes",
+        "location": "Ubicación"
       },
       "layers": {
         "types": {

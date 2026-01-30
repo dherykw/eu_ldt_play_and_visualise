@@ -87,18 +87,6 @@ function MapsFormToolbar({
           onTrackingChange={onTrackingChange}
           onSummaryClick={onSummaryClick}
         />
-        <Box
-          sx={{
-            width: '3px',
-            height: '24px',
-            backgroundColor: '#C4C9CF',
-            marginRight: '8px',
-            marginLeft: '8px',
-            borderRadius: '8px',
-            flexShrink: 0,
-            alignSelf: 'center',
-          }}
-        />
         <FormButtons
           onCancel={onCancel}
           onSave={onSave}

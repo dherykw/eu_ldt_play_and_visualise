@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -225,7 +226,7 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
         onClick={handleTrackingToggle}
       >
         <GpsFixedIcon />
-        {t('domains.maps.buttons.tracking')}
+        {t('domains.maps.buttons.location')}
       </PVButton>
 
       {notification.open && (

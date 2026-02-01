@@ -283,14 +283,14 @@
       "buttons": {
         "layer": "Ajouter Couche",
         "plot": "Ajouter Parcelle",
-        "summary": "Résumé de la Carte",
+        "summary": "Résumé",
         "compare": "Comparer",
         "mapSettings": "Paramètres de la Carte",
         "3Dview": "Vue 3D",
         "2Dview": "Vue 2D",
-        "1stPersonView": "Vue à la première personne",
-        "report": "Rapport",
-        "tracking": "GPS"
+        "1stPersonView": "1re personne",
+        "reports": "Rapports",
+        "location": "Localisation"
       },
       "layers": {
         "types": {

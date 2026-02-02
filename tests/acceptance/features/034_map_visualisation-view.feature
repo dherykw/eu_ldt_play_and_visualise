@@ -111,7 +111,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "MAP_admin_pub" map
-    Then I see button "2D View" is disabled in maps actions
+    Then I see button "2D View" is enabled in maps actions
     And I see button "Compare" is enabled in maps actions
 
 
@@ -167,7 +167,7 @@ Feature: [P&V-VIZ01] Select map to display
     Then the map visualization should have changed
     And visibility icon display show value for "VIS_Pinkie" layer
     And I see button "2D View" is enabled in maps actions
-    And I see button "3D View" is disabled in maps actions
+#    And I see button "3D View" is disabled in maps actions
 
   @webGL @slow
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare

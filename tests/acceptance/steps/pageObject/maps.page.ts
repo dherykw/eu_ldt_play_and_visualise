@@ -363,6 +363,7 @@ export class MapsPage extends CommonPage {
             await this.addPlotToMapButton.click();
             await this.fillPlotForm(row);
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
+            await this.page.waitForLoadState('networkidle');
         }
     }
 

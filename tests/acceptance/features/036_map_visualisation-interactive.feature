@@ -31,8 +31,8 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
   @TC12851
   Scenario: P&V-VIZ06-FTC01 - The system successfully displays the map summary details for a map without associated plots.
     When I click Open on "UCS_test_true" map
-    Then I see button "Map summary" is enabled in maps actions
-    When I click "Map summary" button
+    Then I see button "Summary" is enabled in maps actions
+    When I click "Summary" button
     Then I see Map summary details:
       | Map Name      | Map Scope | Map Style     |
       | UCS_test_true | Public   | Liberty_layer |

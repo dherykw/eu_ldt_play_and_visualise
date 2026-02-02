@@ -10,10 +10,11 @@ import React from 'react';
 export const getDeleteConfirmationContent = (
   t: TFunction,
   domainKey: string,
+  suffix = '',
 ): React.ReactElement => (
   <>
-    {t(`${domainKey}.delete_body`)}
+    {t(`${domainKey}.delete_body${suffix}`)}
     <br />
-    {t(`${domainKey}.delete_body_warning`)}
+    {t(`${domainKey}.delete_body_warning${suffix}`)}
   </>
 );

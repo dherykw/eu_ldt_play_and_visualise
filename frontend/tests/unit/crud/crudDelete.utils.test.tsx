@@ -74,5 +74,48 @@ describe('crudDelete.utils', () => {
 
       expect(mockTFn).toHaveBeenCalledTimes(2);
     });
+
+    it('should use suffix when provided', () => {
+      const domainKey = 'domains.maps';
+      const suffix = '_layer';
+      const result = getDeleteConfirmationContent(mockT, domainKey, suffix);
+
+      const { container } = render(result);
+
+      expect(mockTFn).toHaveBeenCalledWith('domains.maps.delete_body_layer');
+      expect(mockTFn).toHaveBeenCalledWith('domains.maps.delete_body_warning_layer');
+      expect(container.textContent).toContain('domains.maps.delete_body_layer');
+      expect(container.textContent).toContain('domains.maps.delete_body_warning_layer');
+    });
+
+    it('should work with different suffixes', () => {
+      const testCases = [
+        { domainKey: 'domains.maps', suffix: '_layer' },
+        { domainKey: 'domains.maps', suffix: '_plot' },
+        { domainKey: 'domains.test', suffix: '_custom' },
+      ];
+
+      testCases.forEach(({ domainKey, suffix }) => {
+        mockTFn.mockClear();
+        const result = getDeleteConfirmationContent(mockT, domainKey, suffix);
+
+        const { container } = render(result);
+
+        expect(mockTFn).toHaveBeenCalledWith(`${domainKey}.delete_body${suffix}`);
+        expect(mockTFn).toHaveBeenCalledWith(`${domainKey}.delete_body_warning${suffix}`);
+        expect(container.textContent).toContain(`${domainKey}.delete_body${suffix}`);
+        expect(container.textContent).toContain(`${domainKey}.delete_body_warning${suffix}`);
+      });
+    });
+
+    it('should default to empty suffix when not provided', () => {
+      const domainKey = 'domains.test';
+      const result = getDeleteConfirmationContent(mockT, domainKey);
+
+      render(result);
+
+      expect(mockTFn).toHaveBeenCalledWith('domains.test.delete_body');
+      expect(mockTFn).toHaveBeenCalledWith('domains.test.delete_body_warning');
+    });
   });
 });

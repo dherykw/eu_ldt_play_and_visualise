@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Paez
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BaseAuthProvider } from '../../../src/providers/auth-base.provider';
@@ -11,14 +12,16 @@ import { IdentityManagementAuthProvider } from '../../../src/providers/identity-
 
 describe('IdentityManagementAuthProvider', () => {
   let provider: IdentityManagementAuthProvider;
+  const FAKE_CLIENT_SECRET = `test-client-secret-${Date.now()}`;
 
   beforeEach(() => {
+    vi.stubEnv('OAUTH2_BASE_URL', 'https://auth.example.com');
+    vi.stubEnv('OAUTH2_CLIENT_ID', 'test-client-id');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', FAKE_CLIENT_SECRET);
+    vi.stubEnv('OAUTH2_CALLBACK_URL', 'https://app.example.com/callback');
+    vi.stubEnv('OAUTH2_REALM', 'test-realm');
+
     provider = new IdentityManagementAuthProvider();
-    (provider as any).baseUrl = 'https://auth.example.com';
-    (provider as any).clientId = 'test-client-id';
-    (provider as any).clientSecret = 'test-client-secret';
-    (provider as any).redirectUri = 'https://app.example.com/callback';
-    (provider as any).realm = 'test-realm';
   });
 
   afterEach(() => {
@@ -53,7 +56,7 @@ describe('IdentityManagementAuthProvider', () => {
 
   describe('getUserInfo', () => {
     it('returns user info correctly', async () => {
-      const fakeUserInfo = { name: 'John Doe' };
+      const fakeUserInfo = { name: 'John Doe', active: true };
       vi.stubGlobal(
         'fetch',
         vi.fn(() =>
@@ -76,13 +79,13 @@ describe('IdentityManagementAuthProvider', () => {
       const result = await provider.getUserInfo(token);
 
       expect(fetch).toHaveBeenCalledWith(
-        'https://auth.example.com/realms/test-realm/protocol/openid-connect/userinfo',
+        'https://auth.example.com/realms/test-realm/protocol/openid-connect/token/introspect',
         {
-          method: 'GET',
+          method: 'POST',
           headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
           },
+          body: `token=${token}&client_id=test-client-id&client_secret=${FAKE_CLIENT_SECRET}`,
         }
       );
       expect(result).toEqual({

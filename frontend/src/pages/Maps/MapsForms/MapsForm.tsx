@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../../../components/Forms/PVConfirmDeleteWrapper';
+import { getDeleteConfirmationContent } from '../../../crud/crudDelete.utils';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
@@ -671,10 +672,10 @@ function MapsForm({
               ? 'domains.maps.delete_title_layer'
               : 'domains.maps.delete_title_plot',
           )}
-          content={t(
-            itemToDelete.type === 'layer'
-              ? 'domains.maps.delete_body_layer'
-              : 'domains.maps.delete_body_plot',
+          content={getDeleteConfirmationContent(
+            t,
+            'domains.maps',
+            itemToDelete.type === 'layer' ? '_layer' : '_plot',
           )}
           onCancel={() => setItemToDelete(null)}
           onConfirm={() => {

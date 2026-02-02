@@ -348,6 +348,27 @@ describe('BaseAuthProvider', () => {
         roles: [],
       });
     });
+
+    it('should use empty strings when OAUTH2_CLIENT_ID and OAUTH2_CLIENT_SECRET are undefined', async () => {
+      const mockToken = createMockToken(['user']);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+      vi.stubEnv('OAUTH2_CLIENT_ID', undefined);
+      vi.stubEnv('OAUTH2_CLIENT_SECRET', undefined);
+
+      const instance = new TestAuthProvider();
+      await instance.getUserInfo(mockToken);
+
+      expect(fetch).toHaveBeenCalledWith(
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token/introspect',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `token=${mockToken}&client_id=&client_secret=`,
+        }
+      );
+    });
   });
 });
 

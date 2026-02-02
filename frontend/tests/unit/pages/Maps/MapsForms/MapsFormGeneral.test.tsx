@@ -163,7 +163,7 @@ describe('MapsFormGeneral', () => {
         disableExportButton={defaultProps.disableExportButton}
       />,
     );
-    expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.sections.layersInformation (0)')).toBeInTheDocument();
   });
 
   it('should display the MapsFormMap component with isReadOnly prop correctly passed', () => {
@@ -241,7 +241,7 @@ describe('MapsFormGeneral', () => {
         disableExportButton={defaultProps.disableExportButton}
       />,
     );
-    expect(screen.getByText('domains.maps.sections.layersInformation')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.sections.layersInformation (0)')).toBeInTheDocument();
   });
 
   it('should render MapsFormListItem for plots with correct props', () => {
@@ -268,7 +268,7 @@ describe('MapsFormGeneral', () => {
         disableExportButton={defaultProps.disableExportButton}
       />,
     );
-    expect(screen.getByText('domains.maps.sections.plotsInformation')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.sections.plotsInformation (0)')).toBeInTheDocument();
   });
 
   it('should call onToggleSection with "layers" when layers section toggle button is clicked', () => {
@@ -296,7 +296,7 @@ describe('MapsFormGeneral', () => {
       />,
     );
     const layersToggle = screen.getByRole('button', {
-      name: 'domains.maps.sections.layersInformation',
+      name: 'domains.maps.sections.layersInformation (0)',
     });
     fireEvent.click(layersToggle);
     expect(defaultProps.onToggleSection).toHaveBeenCalledWith('layers');
@@ -461,7 +461,7 @@ describe('MapsFormGeneral', () => {
       />,
     );
     const plotsToggle = screen.getByRole('button', {
-      name: 'domains.maps.sections.plotsInformation',
+      name: 'domains.maps.sections.plotsInformation (0)',
     });
     fireEvent.click(plotsToggle);
     expect(defaultProps.onToggleSection).toHaveBeenCalledWith('plots');

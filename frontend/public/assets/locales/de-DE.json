@@ -202,7 +202,7 @@
       "delete_error": "Fehler beim Löschen der Karte",
       "delete_title": "Karte löschen?",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
-      "delete_title_layer": "Datenschicht löschen?",
+      "delete_title_layer": "Schicht löschen?",
       "delete_body_layer": "Sind Sie sicher, dass Sie löschen möchten?",
       "delete_body_warning_layer": "Diese Aktion ist unumkehrbar.",
       "delete_title_plot": "Diagramm löschen?",

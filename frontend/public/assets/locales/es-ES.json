@@ -202,7 +202,7 @@
       "delete_error": "Error al eliminar el mapa",
       "delete_title": "¿Eliminar mapa?",
       "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
-      "delete_title_layer": "¿Eliminar capa de datos?",
+      "delete_title_layer": "¿Eliminar capa?",
       "delete_body_layer": "¿Estás seguro de que quieres eliminar?",
       "delete_body_warning_layer": "Esta acción es irreversible.",
       "delete_title_plot": "¿Eliminar gráfico?",

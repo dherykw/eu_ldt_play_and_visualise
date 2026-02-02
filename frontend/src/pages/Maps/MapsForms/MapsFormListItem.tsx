@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  *   Diego Urseira
+ *   Pablo Bruixola
  */
 import {
   closestCenter,
@@ -113,7 +114,7 @@ function MapsFormListItem({
             }}
           >
             <Typography fontWeight={600} sx={{ alignItems: 'center', color: '#000000be' }}>
-              {title}
+              {title} ({items.length})
             </Typography>
             {expanded && (
               <Box

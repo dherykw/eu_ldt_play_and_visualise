@@ -5,6 +5,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import VisibilityIcon from '@mui/icons-material/Visibility';
@@ -15,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
+import { renderTextWithEllipsis } from '../../../utils/ellipsis.utils';
 
 interface ShowErrorProps {
   readonly errors: MapError[];
@@ -100,9 +102,14 @@ function MapsFormItem({
             }}
           />
           {/* Name + type */}
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography fontWeight={500} variant="body2">
-              {name}
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography
+              fontWeight={500}
+              variant="body2"
+              component="div"
+              sx={{ minWidth: 0, width: '100%' }}
+            >
+              {renderTextWithEllipsis(name)}
             </Typography>
             {type && (
               <Typography variant="caption" color="text.secondary">

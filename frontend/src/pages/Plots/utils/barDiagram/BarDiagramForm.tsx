@@ -30,7 +30,7 @@ export default function BarDiagramForm({ control, t, properties }: Props) {
         categoriesFieldName="configuration.categories"
         valuesFieldName="configuration.values"
       />
-      <Box sx={{ width: '48.5%' }}>
+      <Box sx={{ width: 'calc(50% - 8px)' }}>
         <PVSelect
           name="configuration.barStyle"
           control={control}

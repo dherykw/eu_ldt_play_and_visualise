@@ -8,7 +8,14 @@
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +64,8 @@ function PlotsForm({
   const theme = useTheme();
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1200px)');
 
   const { validator, isValidating } = useValidateUnique<PlotsModel>({
     apiService,
@@ -200,7 +209,7 @@ function PlotsForm({
   return (
     <Box
       component="form"
-      sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
       data-testid="plot-form"
     >
       <FormHeader
@@ -212,9 +221,24 @@ function PlotsForm({
         onValidate={handleValidateBeforeSave}
       />
 
-      <Box sx={{ display: 'flex', width: '100%', gap: 4 }}>
+      <Box
+        key={isTablet ? 'tablet' : 'desktop'}
+        sx={{
+          display: 'flex',
+          flexDirection: isTablet ? 'column' : 'row',
+          width: '100%',
+          gap: '24px',
+        }}
+      >
         {/* Left Side - Form Fields */}
-        <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <Box
+          sx={{
+            flex: isTablet ? '1 1 100%' : '1 1 50%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '24px',
+          }}
+        >
           <Box>
             <Accordion
               className="accordion-style"
@@ -356,12 +380,16 @@ function PlotsForm({
         {/* Right Side - Plot Preview */}
         <Box
           sx={{
-            flex: '1 1 50%',
+            flex: isTablet ? '1 1 100%' : '1 1 50%',
+            minWidth: 0,
             backgroundColor: '#f6f8fa',
             borderRadius: '8px',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
+            marginBottom: isTablet ? 2 : 0,
+            padding: '20px',
+            minHeight: '400px',
           }}
           data-testid="plot-preview-container"
         >
@@ -377,7 +405,14 @@ function PlotsForm({
               </Box>
             ))}
           {!hasErrors && !isEmpty && plotData && plotType && (
-            <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
+            <Box sx={{ width: '100%', maxWidth: '100%', height: '100%', minHeight: '360px' }}>
+              <PlotPreview
+                data={plotData}
+                configuration={configuration}
+                plotType={plotType}
+                height={isTablet ? 500 : undefined}
+              />
+            </Box>
           )}
         </Box>
       </Box>

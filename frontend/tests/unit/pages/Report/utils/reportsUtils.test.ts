@@ -574,6 +574,16 @@ describe('reportsUtils', () => {
       expect(result.daysOfWeek).toEqual(['MO']);
     });
 
+    it('should parse CUSTOM frequency without UNTIL (no end date)', () => {
+      const rrule = 'DTSTART:20250120T100000Z\nRRULE:FREQ=WEEKLY;WKST=MO;BYDAY=MO,WE';
+
+      const result = parseRRULE(rrule);
+
+      expect(result.freqType).toBe('CUSTOM');
+      expect(result.startDate).toBe('2025-01-20T10:00:00Z');
+      expect(result.time).toBe('2025-01-20T10:00:00Z');
+    });
+
     it('should parse WEEKLY without COUNT (normal WEEKLY case)', () => {
       const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO';
 
@@ -963,7 +973,7 @@ describe('reportsUtils', () => {
       expect(result).toBe('');
     });
 
-    it('should return empty string when CUSTOM frequency has no endDate', () => {
+    it('should generate CUSTOM frequency with no endDate (UNTIL not included)', () => {
       const frecuency = {
         freqType: 'CUSTOM' as const,
         startDate: '2025-01-20T14:30:00',
@@ -976,7 +986,10 @@ describe('reportsUtils', () => {
 
       const result = generateRRULE(frecuency);
 
-      expect(result).toBe('');
+      expect(result).toContain('DTSTART:');
+      expect(result).toContain('RRULE:FREQ=WEEKLY;WKST=MO');
+      expect(result).toContain('BYDAY=MO,WE');
+      expect(result).not.toContain('UNTIL');
     });
 
     it('should handle WEEKLY frequency with day adjustment to next week', () => {
@@ -1047,22 +1060,6 @@ describe('reportsUtils', () => {
       const result = generateRRULE(frecuency);
 
       expect(result).toContain('DTSTART:');
-    });
-
-    it('should return empty string when CUSTOM frequency has no endDate', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-15T10:30:00Z',
-        endDate: null,
-        time: '10:30:00Z',
-        daysOfWeek: ['MO', 'WE', 'FR'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
     });
 
     it('should return empty string when WEEKLY frequency has no endDate', () => {

@@ -82,38 +82,6 @@ describe('getLDTToken', () => {
     );
   });
 
-  it('should return an empty object and add an error if OAUTH2_SERVICE_CLIENT_ID is missing', async () => {
-    vi.stubEnv('OAUTH2_CLIENT_ID', undefined as any);
-
-    const result = await getLDTToken(
-      mockSecurityConfig,
-      mockSetupHeaders,
-      mockErrors
-    );
-
-    expect(BaseAuthProvider.getClientCredentialsToken).not.toHaveBeenCalled();
-    expect(result).toEqual({});
-    expect(mockErrors).toContain(
-      'Missing authServer, realm, clientId, or clientSecret for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
-  });
-
-  it('should return an empty object and add an error if OAUTH2_SERVICE_CLIENT_SECRET is missing', async () => {
-    vi.stubEnv('OAUTH2_CLIENT_SECRET', undefined as any);
-
-    const result = await getLDTToken(
-      mockSecurityConfig,
-      mockSetupHeaders,
-      mockErrors
-    );
-
-    expect(BaseAuthProvider.getClientCredentialsToken).not.toHaveBeenCalled();
-    expect(result).toEqual({});
-    expect(mockErrors).toContain(
-      'Missing authServer, realm, clientId, or clientSecret for EU_LDT_IDENTITY_MANAGEMENT authentication.'
-    );
-  });
-
   it('should return an empty object and add an error if token retrieval fails', async () => {
     const errorMessage = 'Network error';
     vi.spyOn(

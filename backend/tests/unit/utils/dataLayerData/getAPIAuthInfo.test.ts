@@ -17,10 +17,8 @@ vi.mock('../../../../src/utils/dataLayerData/getLDTToken');
 describe('getAPIAuthInfo', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.OAUTH2_BASE_URL = 'http://localhost:8080';
+    process.env.OAUTH2_BASE_URL = 'https://localhost:8080';
     process.env.OAUTH2_REALM = 'test-realm';
-    process.env.OAUTH2_SERVICE_CLIENT_ID = 'test-client-id';
-    process.env.OAUTH2_SERVICE_CLIENT_SECRET = 'test-client-secret';
   });
 
   it('should call getLDTToken for EU_LDT_IDENTITY_MANAGEMENT security type', async () => {

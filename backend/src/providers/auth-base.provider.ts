@@ -47,13 +47,20 @@ export abstract class BaseAuthProvider implements AuthProvider {
   }
 
   async getUserInfo(accessToken: string): Promise<any> {
-    const userInfoEndpoint = `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
-    const response = await fetch(userInfoEndpoint, {
-      method: 'GET',
+    const introspectUrl = `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}/protocol/openid-connect/token/introspect`;
+
+    const params = new URLSearchParams({
+      token: accessToken,
+      client_id: process.env.OAUTH2_CLIENT_ID ?? '',
+      client_secret: process.env.OAUTH2_CLIENT_SECRET ?? '',
+    });
+
+    const response = await fetch(introspectUrl, {
+      method: 'POST',
       headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
       },
+      body: params.toString(),
     });
 
     if (!response.ok) {

@@ -92,7 +92,7 @@ function ReportsForm({
       scope: initialData?.scope ?? 'PRIVATE',
       layers: transformDataSources(initialData?.layers),
       plots: transformDataSources(initialData?.plots),
-      frecuency: {
+      frecuency: initialData?.frecuency ?? {
         freqType: 'ONE_TIME',
         startDate: null,
         endDate: null,

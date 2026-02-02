@@ -7,7 +7,7 @@
 import {When, Then, Before} from "../support/hooks";
 import {DataTable} from "playwright-bdd";
 import {ExportPage} from "./pageObject/export.page";
-import {abortResponses, blockResponses} from "../support/commonFunctions";
+import {abortResponses} from "../support/commonFunctions";
 import {expect} from "@playwright/test";
 import * as fs from 'fs';
 import {fileURLToPath} from "url";

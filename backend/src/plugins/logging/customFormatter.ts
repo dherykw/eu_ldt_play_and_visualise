@@ -75,16 +75,12 @@ export const generateLogEntry = (
   );
 
   if (res.statusCode >= 400) {
-    return `${JSON.stringify(
-      {
-        ...cleanLogEntry,
-        level: 'ERROR',
-        message: res.statusMessage ?? 'Unknown Error',
-      },
-      null,
-      2
-    )}\n`;
+    return `${JSON.stringify({
+      ...cleanLogEntry,
+      level: 'ERROR',
+      message: res.statusMessage ?? 'Unknown Error',
+    })}\n`;
   }
 
-  return `${JSON.stringify(cleanLogEntry, null, 2)}\n`;
+  return `${JSON.stringify(cleanLogEntry)}\n`;
 };

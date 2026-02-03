@@ -153,13 +153,16 @@ function MapsForm({
   const isEditContext: boolean = !!initialData?.id;
   const disableExportButton: boolean = !isReadOnly || onlyLayers.length === 0;
 
-  const { validator, isValidating } = useValidateUnique<MapsModel>({
-    apiService,
-    resourceName: 'maps',
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+    useValidateUnique<MapsModel>({
+      apiService,
+      resourceName: 'maps',
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const handleValidateBeforeSave = async (): Promise<boolean> => {
     const isValid = await trigger();
@@ -209,7 +212,7 @@ function MapsForm({
   const validateName = createUniqueNameValidator(
     validator,
     t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-    t('common.apiError'),
+    () => currentErrorMessage,
   );
 
   const toggleSection = (section: string) => {
@@ -648,6 +651,7 @@ function MapsForm({
 
   return (
     <Box>
+      <ErrorSnackbar />
       <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}

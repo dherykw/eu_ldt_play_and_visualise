@@ -280,6 +280,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
     mockApiServiceRequest.mockResolvedValue({
@@ -520,7 +522,7 @@ describe('MapsForm', () => {
     });
 
     expect(mockValidator).toHaveBeenCalledWith('any name');
-    expect(result).toBe('common.apiError');
+    expect(result).toBe('API Error');
   });
 
   it('should update mapStyle correctly when style_url changes', async () => {
@@ -657,6 +659,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: true,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     await act(async () => {
@@ -696,6 +700,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     await act(async () => {

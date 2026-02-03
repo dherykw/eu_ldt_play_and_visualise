@@ -68,6 +68,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],
@@ -136,6 +138,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -170,6 +174,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -190,7 +196,7 @@ describe('PlotsForm Component', () => {
     fireEvent.blur(nameInput);
 
     await waitFor(() => {
-      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+      expect(nameInput).toHaveAccessibleDescription('API Error');
     });
   });
 
@@ -666,6 +672,8 @@ describe('PlotsFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],

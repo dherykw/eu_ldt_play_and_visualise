@@ -32,6 +32,8 @@ describe('DataSourceForm Component', () => {
     (useValidateUnique as jest.Mock).mockImplementation(() => ({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     }));
   });
 

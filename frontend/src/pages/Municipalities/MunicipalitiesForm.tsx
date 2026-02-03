@@ -61,13 +61,16 @@ function MunicipalitiesForm({
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating } = useValidateUnique<MunicipalitiesModel>({
-    apiService,
-    resourceName: 'municipalities',
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+    useValidateUnique<MunicipalitiesModel>({
+      apiService,
+      resourceName: 'municipalities',
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const {
     control,
@@ -162,6 +165,7 @@ function MunicipalitiesForm({
 
   return (
     <Box component="form" data-testid="municipality-form">
+      <ErrorSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -197,7 +201,7 @@ function MunicipalitiesForm({
               validate: createUniqueNameValidator(
                 validator,
                 t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-                t('common.apiError'),
+                () => currentErrorMessage,
               ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,

@@ -73,12 +73,14 @@ function DataSourceForm({
     value,
   }));
 
-  const { validator, isValidating } = useValidateUnique({
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } = useValidateUnique({
     apiService,
     resourceName: 'dataSources',
     fieldName: 'name',
     initialValue: initialData?.name,
     isEditContext,
+    serverErrorMessage: t('common.serverError'),
+    connectionErrorMessage: t('common.fetchError'),
   });
 
   const {
@@ -188,6 +190,7 @@ function DataSourceForm({
 
   return (
     <Box component="form" data-testid="data-source-form">
+      <ErrorSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -224,7 +227,7 @@ function DataSourceForm({
               validate: createUniqueNameValidator(
                 validator,
                 t(`${DATA_SOURCES_PREFIX}.errors.nameExists`),
-                t('common.apiError'),
+                () => currentErrorMessage,
               ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,

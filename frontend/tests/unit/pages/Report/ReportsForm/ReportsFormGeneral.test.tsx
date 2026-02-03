@@ -10,17 +10,26 @@ import { Control, useForm } from 'react-hook-form';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
 import ReportsFormGeneral from '../../../../../src/pages/Report/ReportsForm/ReportsFormGeneral';
 
+let mockPVTextFieldRules: {
+  validate?: (value: string) => Promise<string | boolean>;
+} = {};
+
 jest.mock('../../../../../src/components/Forms/PVTextField', () => ({
   __esModule: true,
-  default: jest.fn(({ label, name, muiProps }) => (
-    <div
-      data-testid={`mock-pv-textfield-${name}`}
-      data-label={label}
-      data-maxlength={muiProps?.InputProps?.inputProps?.maxLength}
-    >
-      {label}
-    </div>
-  )),
+  default: jest.fn(({ label, name, muiProps, rules }) => {
+    if (rules && name === 'name') {
+      mockPVTextFieldRules = rules;
+    }
+    return (
+      <div
+        data-testid={`mock-pv-textfield-${name}`}
+        data-label={label}
+        data-maxlength={muiProps?.InputProps?.inputProps?.maxLength}
+      >
+        {label}
+      </div>
+    );
+  }),
 }));
 
 jest.mock('react-hook-form', () => ({
@@ -225,5 +234,26 @@ describe('ReportsFormGeneral', () => {
 
       expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
     });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    const mockValidator = jest.fn().mockRejectedValue('Non-Error exception');
+
+    render(
+      <ReportsFormGeneral
+        control={defaultProps.control}
+        validator={mockValidator}
+        currentErrorMessage={testErrorMessage}
+        mapImage={defaultProps.mapImage}
+        isLoadingMap={defaultProps.isLoadingMap}
+      />,
+    );
+
+    expect(mockPVTextFieldRules.validate).toBeDefined();
+
+    const result = await mockPVTextFieldRules.validate?.('Test Name');
+    expect(result).toBe(testErrorMessage);
+    expect(mockValidator).toHaveBeenCalledWith('Test Name');
   });
 });

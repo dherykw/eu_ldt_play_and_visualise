@@ -784,6 +784,33 @@ describe('ReportsForm', () => {
     await expect(validator('test-name')).rejects.toThrow('Some other error');
   });
 
+  it('uses currentErrorMessage callback when validation throws non-Error exception', () => {
+    const testErrorMessage = 'Custom error from callback';
+    mockValidator.mockRejectedValue('Non-Error exception');
+    (useValidateUniqueHook as jest.Mock).mockReturnValue({
+      validator: mockValidator,
+      isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm
+          formTitle="Non-Error Exception"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+
+    expect(lastCallProps?.currentErrorMessage).toBe(testErrorMessage);
+  });
+
   it('handles convertUuidsToIds with empty available items', () => {
     const initialData = {
       name: 'Test Report',

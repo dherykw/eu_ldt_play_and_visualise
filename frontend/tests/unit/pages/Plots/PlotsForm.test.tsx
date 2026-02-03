@@ -200,6 +200,37 @@ describe('PlotsForm Component', () => {
     });
   });
 
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue('Non-Error exception'),
+      isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
+    });
+  });
+
   it('should prevent form submission with validation errors', async () => {
     const initialData = {
       name: 'Existing Plot',

@@ -156,3 +156,64 @@ export const GetUserCookiesPolicySchema = {
     },
   },
 };
+
+export const UpdateUserCookiesPolicySchema = {
+  tags: ['Cookies'],
+  summary: 'Updates the cookie policies for the authenticated user',
+  description:
+    'Updates the cookie policy for a user by removing existing preferences and creating new ones. This endpoint is used when the user changes their cookie preferences.',
+  body: {
+    type: 'array',
+    items: {
+      type: 'object',
+      required: ['acceptance_datetime', 'cookie_id'],
+      properties: {
+        cookie_id: {
+          type: 'string',
+          description: 'Cookie ID',
+        },
+        acceptance_datetime: {
+          type: 'string',
+          format: 'date-time',
+          description: 'Date of acceptance',
+        },
+      },
+    },
+    minItems: 1,
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'array',
+          items: CookiePolicyItemSchema,
+        },
+      },
+      example: {
+        data: [
+          {
+            id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
+            user_id: '1234567890',
+            cookie_id: 'analytics_cookie',
+            acceptance_datetime: '2026-01-29T10:30:00.000Z',
+          },
+        ],
+      },
+    },
+    400: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Validation error',
+        details: 'Missing required fields',
+      },
+    },
+    500: {
+      ...errorResponseSchema,
+      example: {
+        error: 'Internal server error',
+        details: 'Failed to update cookie policy',
+      },
+    },
+  },
+};

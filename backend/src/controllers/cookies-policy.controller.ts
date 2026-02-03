@@ -16,6 +16,7 @@ import {
   updateUserCookiesPolicyService,
 } from '../services/cookies-policy.service.js';
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 export const createUserCookiesPolicy = async (
   req: FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>,
@@ -97,7 +98,9 @@ export const findCookiePolicyByUserId = async (
 
     const result = await findCookiePolicyByUserIdService(userId);
 
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(result);
+    const sanitizedResult = result.length > 0 ? sanitizeResponse(result) : [];
+
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';

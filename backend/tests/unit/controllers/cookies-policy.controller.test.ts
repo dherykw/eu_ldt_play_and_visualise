@@ -21,10 +21,12 @@ import {
   updateUserCookiesPolicyService,
 } from '../../../src/services/cookies-policy.service';
 import { CreateUserCookiesPolicyBody } from '../../../src/types/cookies-policy.types';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
 
 vi.mock('../../../src/services/cookies-policy.service');
 vi.mock('../../../src/providers/provider-resolver');
+vi.mock('../../../src/utils/sanitizeResponse');
 
 describe('createUserCookiesPolicy', () => {
   let mockRequest: FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
@@ -272,20 +274,30 @@ describe('findCookiePolicyByUserId', () => {
         acceptance_datetime: new Date(),
       },
     ];
+    const mockSanitizedResult = [
+      {
+        id: 1,
+        user_id: 'user-123',
+        cookie_id: 'cookie-1',
+        acceptance_datetime: new Date(),
+      },
+    ];
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
     vi.mocked(findCookiePolicyByUserIdService).mockResolvedValue(mockResult);
+    vi.mocked(sanitizeResponse).mockReturnValue(mockSanitizedResult);
 
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(findCookiePolicyByUserIdService).toHaveBeenCalledWith('user-123');
+    expect(sanitizeResponse).toHaveBeenCalledWith(mockResult);
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_OK
     );
-    expect(mockReply.send).toHaveBeenCalledWith(mockResult);
+    expect(mockReply.send).toHaveBeenCalledWith(mockSanitizedResult);
   });
 
   test('should return empty array when no policy found', async () => {
@@ -298,6 +310,7 @@ describe('findCookiePolicyByUserId', () => {
 
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
+    expect(sanitizeResponse).not.toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_OK
     );

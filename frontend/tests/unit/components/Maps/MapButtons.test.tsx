@@ -417,7 +417,7 @@ describe('MapButtons', () => {
     render(
       <MapButtons
         handleSetMapMode={mockHandleSetMode}
-        currentMapMode={MAP_MODES.COMPARE}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
         enableFirstPersonView
@@ -570,5 +570,56 @@ describe('MapButtons', () => {
 
     menu = screen.queryByRole('menu');
     expect(menu).not.toBeInTheDocument();
+  });
+
+  it('should disable all buttons except exitCompare when in COMPARE mode', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+        enable3D
+        enableFirstPersonView
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
+    expect(summaryButton).toBeDisabled();
+
+    const locationButton = screen.getByTestId('map-tracking-button');
+    expect(locationButton).toBeDisabled();
+
+    const exitCompareButton = screen
+      .getByText('domains.maps.buttons.exitCompare')
+      .closest('button');
+    expect(exitCompareButton).toBeEnabled();
+
+    const viewDropdown = screen.getByText('domains.maps.buttons.2Dview').closest('button');
+    expect(viewDropdown).toBeDisabled();
+  });
+
+  it('should call handleSetMapMode with TWO_D_VIEW when exitCompare button is clicked', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.COMPARE}
+        hasLayers
+        enable3D
+        enableFirstPersonView
+        onTrackingChange={() => {}}
+      />,
+    );
+
+    const exitCompareButton = screen
+      .getByText('domains.maps.buttons.exitCompare')
+      .closest('button');
+    if (exitCompareButton) {
+      fireEvent.click(exitCompareButton);
+    }
+
+    expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.TWO_D_VIEW);
   });
 });

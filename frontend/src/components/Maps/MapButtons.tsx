@@ -61,6 +61,7 @@ function RenderButtonsOrMenu(props: {
   readonly TRANSLATION_PREFIX: string;
   readonly handleSetMapMode: (mode: string) => void;
   readonly onSummaryClick?: () => void;
+  readonly isDisabledByCompare?: boolean;
 }) {
   const {
     config,
@@ -76,6 +77,7 @@ function RenderButtonsOrMenu(props: {
     TRANSLATION_PREFIX,
     handleSetMapMode,
     onSummaryClick,
+    isDisabledByCompare = false,
   } = props;
 
   const openMenu = Boolean(anchorEl);
@@ -112,13 +114,15 @@ function RenderButtonsOrMenu(props: {
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
     const reportDisabled = button.mode === MAP_MODES.REPORT && !mapId;
     const modeDisabled = !enabledModes.has(button.mode);
+    const disabledByCompareMode = isDisabledByCompare && button.mode !== MAP_MODES.COMPARE;
     const isDisabled =
       isCurrent ||
       modeDisabled ||
       compareDisabled ||
       threeDDisabled ||
       reportDisabled ||
-      summaryDisabled;
+      summaryDisabled ||
+      disabledByCompareMode;
 
     return { isCurrent, isDisabled };
   };
@@ -177,6 +181,7 @@ function RenderButtonsOrMenu(props: {
         onClick={handleOpen}
         modifiers={{
           selected: config.some((b) => b.mode === currentMapMode),
+          disabled: isDisabledByCompare,
         }}
       >
         {React.createElement(getCurrentButton.icon)}
@@ -292,22 +297,34 @@ export default function MapButtons({
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
         onSummaryClick={onSummaryClick}
+        isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
       />
 
       <Separator />
 
-      <MapTracking onTrackingChange={onTrackingChange} />
+      <MapTracking
+        onTrackingChange={onTrackingChange}
+        disabled={currentMapMode === MAP_MODES.COMPARE}
+      />
 
       <PVButton
         variants={{ type: 'primary', scope: 'map' }}
         modifiers={{
           selected: currentMapMode === MAP_MODES.COMPARE,
-          disabled: !hasLayers || currentMapMode === MAP_MODES.COMPARE,
+          disabled: !hasLayers,
         }}
-        onClick={() => handleSetMapMode(MAP_MODES.COMPARE)}
+        onClick={() => {
+          if (currentMapMode === MAP_MODES.COMPARE) {
+            handleSetMapMode(MAP_MODES.TWO_D_VIEW);
+          } else {
+            handleSetMapMode(MAP_MODES.COMPARE);
+          }
+        }}
       >
         <CompareIcon />
-        {t(`${TRANSLATION_PREFIX}.compare`)}
+        {t(
+          `${TRANSLATION_PREFIX}.${currentMapMode === MAP_MODES.COMPARE ? 'exitCompare' : 'compare'}`,
+        )}
       </PVButton>
 
       <RenderButtonsOrMenu
@@ -323,6 +340,7 @@ export default function MapButtons({
         t={t}
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
+        isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
       />
     </Box>
   );

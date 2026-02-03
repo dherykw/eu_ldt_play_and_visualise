@@ -296,7 +296,7 @@ export const getMapByName = async (
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(map ? [{ id: map.id, name: map.name }] : []);
+      .send(map ? [sanitizeResponse({ id: map.id, name: map.name })] : []);
   } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving map by name',

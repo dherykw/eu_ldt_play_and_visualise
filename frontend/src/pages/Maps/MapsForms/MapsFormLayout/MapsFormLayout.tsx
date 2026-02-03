@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
 import { Box, IconButton, Tooltip } from '@mui/material';
@@ -66,10 +67,13 @@ function MapsFormLayout({
       className="maps-form-layout-container"
       sx={{
         display: 'flex',
-        height: 'calc(100vh - 136px)',
+        height: 'calc(100vh - 161px)',
         width: '100%',
         minWidth: 0,
         position: 'relative',
+        paddingRight: '16px',
+        paddingBottom: '16px',
+        paddingLeft: '16px',
       }}
     >
       {isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
@@ -104,7 +108,7 @@ function MapsFormLayout({
                 lg: '380px',
               },
               overflowY: 'auto',
-              padding: '0px 8px 0px 16px',
+              padding: '0px 8px 0px 0px',
               position: 'relative',
               backgroundColor: '#ffffffff',
               '&::-webkit-scrollbar': {

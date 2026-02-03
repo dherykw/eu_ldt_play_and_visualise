@@ -4,15 +4,18 @@
  * Authors:
  *   Luis Aviles
  *   Victor J. Ruiperez
+ *   Pablo Bruixola
  */
 import { FastifyInstance } from 'fastify';
 import {
   createUserCookiesPolicy,
   findCookiePolicyByUserId,
+  updateUserCookiesPolicy,
 } from '../controllers/cookies-policy.controller.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
+  UpdateUserCookiesPolicySchema,
 } from '../schemas/cookies-policy.schema.js';
 import { CookiePolicyRoute } from '../types/cookie.types.js';
 import { Roles } from '../types/roles.enum.js';
@@ -38,5 +41,16 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
       schema: GetUserCookiesPolicySchema,
     },
     findCookiePolicyByUserId
+  );
+
+  server.put<CookiePolicyRoute>(
+    '/cookies/cookiePolicy',
+    {
+      preHandler: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
+      schema: UpdateUserCookiesPolicySchema,
+    },
+    updateUserCookiesPolicy
   );
 }

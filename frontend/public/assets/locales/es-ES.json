@@ -463,11 +463,15 @@
       },
       "banner": {
         "title": "Gestionar Preferencias de Cookies",
-        "content": "Utilizamos cookies para mejorar su experiencia, analizar el tráfico del sitio y ofrecer contenido personalizado. Puede gestionar sus preferencias de cookies a continuación. Para obtener más detalles, consulte nuestro [documento de Política de Privacidad]."
+        "content": "Utilizamos cookies para mejorar su experiencia, analizar el tráfico del sitio y ofrecer contenido personalizado. Puede gestionar sus preferencias de cookies a continuación. Para obtener más detalles, consulte nuestro"
       },
       "buttons": {
         "accept": "Aceptar y continuar",
-        "reject": "Salir de la aplicación"
+        "reject": "Salir de la aplicación",
+        "preferences": "Preferencias de Cookies"
+      },
+      "links": {
+        "cookiesPolicy": "documento de Política de Cookies"
       }
     },
     "plots": {

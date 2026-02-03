@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../src/components/Maps/maps.interfaces';
@@ -14,8 +15,15 @@ import { CustomError } from '../../../../../src/services/api';
 
 // Mock DetailsPanel to avoid plotly.js canvas issues
 jest.mock('../../../../../src/components/DetailsPanel/DetailsPanel', () => {
-  function DetailsPanelMock() {
-    return <div data-testid="details-panel">Details Panel Mock</div>;
+  function DetailsPanelMock({ onClose }: { readonly onClose: () => void }) {
+    return (
+      <div data-testid="details-panel">
+        Details Panel Mock{' '}
+        <button type="button" onClick={onClose} data-testid="close-details-panel">
+          Close Panel
+        </button>
+      </div>
+    );
   }
   return DetailsPanelMock;
 });
@@ -215,5 +223,137 @@ describe('MapsFormLayout', () => {
     expect(defaultProps.onVisualizationErrors).toHaveBeenCalledWith([
       { id: 'test', type: 'map', error: new CustomError('test error', 'TEST_ERROR') },
     ]);
+  });
+
+  it('should show plot button and open DetailsPanel when plots are provided and button is clicked', () => {
+    const plotsData = [
+      {
+        id: '1',
+        configuration: {
+          key: 'test-plot',
+          name: 'Test Plot',
+          visibility: true,
+          dataLayerId: 'test-layer-id',
+        },
+      },
+    ];
+    render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+        plots={plotsData}
+      />,
+    );
+
+    const plotButton = screen.getByLabelText('show plots');
+    expect(plotButton).toBeInTheDocument();
+
+    fireEvent.click(plotButton);
+    expect(screen.getByTestId('details-panel')).toBeInTheDocument();
+  });
+
+  it('should call onCloseDetailsPanel when DetailsPanel is closed', () => {
+    const mockOnCloseDetailsPanel = jest.fn();
+    const testProperties = { testProp: 'testValue' };
+
+    render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={testProperties}
+        onCloseDetailsPanel={mockOnCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
+      />,
+    );
+
+    expect(screen.getByTestId('details-panel')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('close-details-panel'));
+
+    expect(mockOnCloseDetailsPanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('should render plot button with COMPARE mode styles when currentMapMode is COMPARE', () => {
+    const plotsData = [
+      {
+        id: '1',
+        configuration: {
+          key: 'test-plot',
+          name: 'Test Plot',
+          visibility: true,
+          dataLayerId: 'test-layer-id',
+        },
+      },
+    ];
+
+    render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={MAP_MODES.COMPARE}
+        plots={plotsData}
+      />,
+    );
+
+    const plotButton = screen.getByLabelText('show plots');
+    expect(plotButton).toBeInTheDocument();
+  });
+
+  it('should open DetailsPanel when plot button clicked and properties is undefined', () => {
+    const plotsData = [
+      {
+        id: '1',
+        configuration: {
+          key: 'test-plot',
+          name: 'Test Plot',
+          visibility: true,
+          dataLayerId: 'test-layer-id',
+        },
+      },
+    ];
+
+    render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={undefined}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+        plots={plotsData}
+      />,
+    );
+
+    expect(screen.queryByTestId('details-panel')).not.toBeInTheDocument();
+
+    const plotButton = screen.getByLabelText('show plots');
+    fireEvent.click(plotButton);
+
+    expect(screen.getByTestId('details-panel')).toBeInTheDocument();
   });
 });

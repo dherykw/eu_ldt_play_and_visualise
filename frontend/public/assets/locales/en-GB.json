@@ -287,6 +287,7 @@
         "plot": "Add Plot",
         "summary": "Summary",
         "compare": "Compare",
+        "exitCompare": "Exit Compare",
         "mapSettings": "Map Settings",
         "3Dview": "3D view",
         "2Dview": "2D view",
@@ -460,11 +461,15 @@
       },
       "banner": {
         "title": "Manage Cookie Preferences",
-        "content": "We use cookies to enhance your experience, analyze site traffic, and serve tailored content. You can manage your cookie preferences below. For more details, see our [Privacy Policy document]."
+        "content": "We use cookies to enhance your experience, analyze site traffic, and serve tailored content. You can manage your cookie preferences below. For more details, see our"
       },
       "buttons": {
         "accept": "Accept and continue",
-        "reject": "Exit Application"
+        "reject": "Exit Application",
+        "preferences": "Cookie Preferences"
+      },
+      "links": {
+        "cookiesPolicy": "Cookies Policy document"
       }
     },
     "plots": {

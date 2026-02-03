@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import Fastify, { FastifyInstance } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
@@ -251,7 +252,7 @@ describe('CookiesPolicyRoutes', () => {
   describe('Route configuration', () => {
     test('should have correct route paths and methods', () => {
       const routes = server.printRoutes();
-      expect(routes).toContain('cookies/cookiePolicy (POST)');
+      expect(routes).toContain('cookies/cookiePolicy (POST, PUT)');
       expect(routes).toContain(':userId (GET, HEAD)');
     });
   });

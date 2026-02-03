@@ -78,6 +78,13 @@ export class CommonPage {
             .click();
     }
 
+    async clickButtonInDialog(name: string) {
+        await this.page.waitForLoadState('networkidle')
+        await this.dialogLocator.getByRole("button", {name}).first()
+            .click();
+    }
+
+
     async clickMenuItem(name: string) {
         await this.page.getByRole("menuitem", {name})
             .click();

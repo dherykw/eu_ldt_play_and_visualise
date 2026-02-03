@@ -287,6 +287,7 @@
         "plot": "Plot Hinzufügen",
         "summary": "Zusammenfassung",
         "compare": "Vergleichen",
+        "exitCompare": "Vergleich Beenden",
         "mapSettings": "Karteneinstellungen",
         "3Dview": "3D ansicht",
         "2Dview": "2D ansicht",
@@ -461,11 +462,15 @@
       },
       "banner": {
         "title": "Cookie-Einstellungen",
-        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem [Dokument zur Datenschutzrichtlinie]."
+        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem"
       },
       "buttons": {
         "accept": "Akzeptieren und fortfahren",
-        "reject": "Anwendung beenden"
+        "reject": "Anwendung beenden",
+        "preferences": "Cookie-Präferenzen"
+      },
+      "links": {
+        "cookiesPolicy": "Cookie-Richtlinien-Dokument"
       }
     },
     "plots": {

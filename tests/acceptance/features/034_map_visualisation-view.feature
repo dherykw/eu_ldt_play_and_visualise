@@ -13,8 +13,8 @@ Feature: [P&V-VIZ01] Select map to display
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name   | Description   | Scope  | Map Style Information | Municipalities       |
-      | <name> | <description> | <scopeType> | <mapStyleInformation> | MUN_Populated_places |
+      | Name   | Description   | Scope       | Map Style Information |
+      | <name> | <description> | <scopeType> | <mapStyleInformation> |
     And I wait for zoom to not change
     And I add layer in map with:
       | Name       | DataLayers | Type | Color  | Opacity |
@@ -111,7 +111,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "MAP_admin_pub" map
-    Then I see button "2D View" is disabled in maps actions
+    Then I see button "2D View" is enabled in maps actions
     And I see button "Compare" is enabled in maps actions
 
 
@@ -129,8 +129,8 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
-    Then I see button "2D View" is enabled in maps actions
-    And I see button "Compare" is disabled in maps actions
+    Then I see button "2D View" is disabled in maps actions
+    And I see button "Exit Compare" is enabled in maps actions
     Then I should see maps in compare view
     And maps should be same
     When I click on "Layers" in left map
@@ -147,11 +147,9 @@ Feature: [P&V-VIZ01] Select map to display
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
     Then I should see maps in compare view
-    And I see button "Compare" is disabled in maps actions
-    When I click "2D View" button
+    And I see button "Exit Compare" is enabled in maps actions
+    When I click "Exit Compare" button
     Then I should see maps in 2D view
-    When I click "3D View" button
-    Then I should see maps in 3D view
 
     #3d view
   @TC13053 @TC12875 @tech @webGL
@@ -159,15 +157,15 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
-    And I click "3D View" button
+    When I click "2D View" button
+    And I click "3D View" menu item
     And I click "Map Settings" button
     And I open Layers information
     And visibility icon display hidden value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
     And visibility icon display show value for "VIS_Pinkie" layer
-    And I see button "2D View" is enabled in maps actions
-    And I see button "3D View" is disabled in maps actions
+    And I see button "3D View" is enabled in maps actions
 
   @webGL @slow
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare
@@ -175,9 +173,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
-    Then I see button "2D View" is enabled in maps actions
-    And I see button "3D View" is enabled in maps actions
-    And I see button "Compare" is disabled in maps actions
+    And I see button "Exit Compare" is enabled in maps actions
     Then I should see maps in compare view
     When I click on "3D View" in left map
     When I click on "3D View" in right map
@@ -196,13 +192,13 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
     And capture map image
-    When I click "GPS" button
+    When I click "Location" button
     Then the map visualization should have changed
     When capture map image
     And I update coordinates with "39.47750" latitude and "-0.37650" longitude
     Then the map visualization should have changed
     When capture map image
-    And I click "GPS" button
+    And I click "Location" button
     Then the map visualization should have changed
 
   @TC12921 @tech
@@ -211,5 +207,5 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
     And there are no permissions to geoLocation
-    When I click "GPS" button
+    When I click "Location" button
     Then error message "Permission to access location was denied" appear

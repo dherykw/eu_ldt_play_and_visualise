@@ -31,6 +31,11 @@ export async function blockResponses(page: Page, url: string | RegExp) {
         });
     });
 }
+export async function abortResponses(page: Page, url: string | RegExp) {
+    await page.route(url, (route) => {
+        route.abort()
+    });
+}
 
 export async function blockEditing(page: Page, url: string | RegExp, method: string = "PUT") {
     await page.route(url, (route) => {

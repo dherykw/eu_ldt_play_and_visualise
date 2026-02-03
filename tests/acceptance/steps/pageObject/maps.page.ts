@@ -325,6 +325,7 @@ export class MapsPage extends CommonPage {
         for (const layerData of data) {
             await this.addLayerToMapButton.click();
             await this.fillLayerForm(layerData);
+            await this.page.waitForLoadState('networkidle');
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
         }
     }
@@ -363,6 +364,7 @@ export class MapsPage extends CommonPage {
             await this.addPlotToMapButton.click();
             await this.fillPlotForm(row);
             await this.page.getByRole('button', {name: UI.CONFIRM_BUTTON_TEXT}).click();
+            await this.page.waitForLoadState('networkidle');
         }
     }
 

@@ -4,18 +4,20 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Pablo Bruixola
+ *   Luis Aviles
  */
-import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import { AlertColor, Box } from '@mui/material';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import PVButton from '../PVButton/PVButton';
+import { AlertColor, Box } from '@mui/material';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useGPS } from '../../hooks/useGPS';
+import PVButton from '../PVButton/PVButton';
 import PVSnackbar from '../PVSnackbar/PVSnackbar';
 import { MapTrackingState, TrackingError } from './maps.interfaces';
 
 interface MapTrackingProps {
   readonly onTrackingChange: (state: MapTrackingState) => void;
+  readonly disabled?: boolean;
 }
 
 interface NotificationState {
@@ -33,7 +35,7 @@ const ERROR_MAPPING: Record<string, string> = {
   UNSUPPORTED: 'domains.maps.tracking.unsupported',
 };
 
-function MapTracking({ onTrackingChange }: MapTrackingProps) {
+function MapTracking({ onTrackingChange, disabled = false }: MapTrackingProps) {
   const { t } = useTranslation();
   const [isTracking, setIsTracking] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -52,7 +54,7 @@ function MapTracking({ onTrackingChange }: MapTrackingProps) {
   const { currentGPS, orientation, errorGPS, errorOrientation, reqPermission } = hookData;
 
   const buttonVariants = { type: 'primary', scope: 'map' } as const;
-  const buttonModifiers = { selected: isTracking, disabled: isLoading };
+  const buttonModifiers = { selected: isTracking, disabled: isLoading || disabled };
 
   const handleTrackingToggle = useCallback(async () => {
     if (isTracking) {

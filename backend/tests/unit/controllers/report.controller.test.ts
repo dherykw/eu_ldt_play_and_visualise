@@ -675,14 +675,14 @@ describe('Report Controller', () => {
       await getReportByName(getReportByNameRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error retrieving report by name',
       });
     });
 
-    it('should handle non-Error exceptions with unknown error type', async () => {
+    it('should handle non-Error exceptions with error 500', async () => {
       const mapId = 'map-123';
       const name = 'Test Report';
 
@@ -699,7 +699,7 @@ describe('Report Controller', () => {
       await getReportByName(getReportByNameRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error retrieving report by name',

@@ -530,28 +530,28 @@ describe('findDataLayerByName controller', () => {
     });
   });
 
-  it('should handle generic errors and return 400', async () => {
+  it('should handle database errors and return 500', async () => {
     vi.mocked(findPlotByNameService).mockRejectedValue(
-      new Error('Something went wrong')
+      new Error('Database connection error')
     );
 
     await findDataLayerByName(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error fetching plot by name',
     });
   });
 
-  it('should handle non-Error exceptions and return 400', async () => {
+  it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(findPlotByNameService).mockRejectedValue('fail-string');
 
     await findDataLayerByName(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error fetching plot by name',

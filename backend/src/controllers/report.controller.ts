@@ -224,7 +224,9 @@ export const getReportByName = async (
     const reportResponse = toReportResponse(report);
     const sanitizedResponse = sanitizeResponse(reportResponse);
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedResponse]);
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send([{ id: sanitizedResponse.id, name: sanitizedResponse.name }]);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
@@ -237,7 +239,7 @@ export const getReportByName = async (
       return;
     }
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving report by name',
     });
   }

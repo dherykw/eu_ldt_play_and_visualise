@@ -293,13 +293,12 @@ export const getMapByName = async (
     }
 
     const map = await getMapByNameService(name);
-    const sanitizeMap = sanitizeResponse(map);
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeMap ? [sanitizeMap] : []);
+      .send(map ? [{ id: map.id, name: map.name }] : []);
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving map by name',
     });
   }

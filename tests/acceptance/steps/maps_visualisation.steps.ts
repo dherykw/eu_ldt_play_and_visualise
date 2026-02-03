@@ -95,7 +95,7 @@ Then(/^I should see maps in (compare view|2D view|3D view)$/, async ({}, viewMod
     else {
         await expect(mapsPage.mapLocator).toHaveCount(1)
         await expect(mapsPage.mapCompareLocator).not.toBeVisible()
-        await expect(mapsPage.mapActionButtons(viewMode)).toBeDisabled()
+        await expect(mapsPage.mapActionButtons(viewMode)).toBeVisible()
     }
 
 });

@@ -76,7 +76,8 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "testMap2" map
-    And I click "3D View" button
+    When I click "2D View" button
+    And I click "3D View" menu item
     And I should see maps in 3D view
     And capture map image
     When I pitch the map up

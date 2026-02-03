@@ -22,6 +22,8 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true), // Always valid
     isValidating: false,
+    ErrorSnackbar: () => null,
+    currentErrorMessage: '',
   })),
 }));
 

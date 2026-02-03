@@ -92,7 +92,7 @@ function MapsFormBaseLayerSelect({
       </Typography>
     ),
     baseDatalayersFetch: (
-      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.apiError')} />
+      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.fetchError')} />
     ),
   };
 

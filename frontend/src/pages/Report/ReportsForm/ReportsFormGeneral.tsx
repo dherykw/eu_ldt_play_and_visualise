@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -23,10 +24,12 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
 import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 
 interface ReportsFormGeneralProps {
   readonly control: Control<ReportsFormData>;
-  readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly validator: (value: string) => Promise<boolean>;
+  readonly currentErrorMessage: string;
   readonly mapImage: string | null;
   readonly isLoadingMap: boolean;
   readonly isReadOnly?: boolean;
@@ -35,7 +38,8 @@ interface ReportsFormGeneralProps {
 
 function ReportsFormGeneral({
   control,
-  validateName,
+  validator,
+  currentErrorMessage,
   mapImage,
   isLoadingMap,
   isReadOnly = false,
@@ -77,7 +81,11 @@ function ReportsFormGeneral({
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
-              validate: validateName,
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                () => currentErrorMessage,
+              ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),

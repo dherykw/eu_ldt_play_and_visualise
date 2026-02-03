@@ -606,7 +606,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 400 for unexpected errors during fetching by name', async () => {
+    it('should return 500 for database errors during fetching by name', async () => {
       const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
         params: { name: 'TestSource' },
       } as FastifyRequest<{ Params: { name: string } }>;
@@ -618,7 +618,7 @@ describe('datasource.controller', () => {
       await getDataSourceByName(mockRequest, mockReply);
 
       expect(getDataSourceByNameService).toHaveBeenCalledWith('TestSource');
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching data source by name',
       });

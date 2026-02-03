@@ -280,6 +280,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
     mockApiServiceRequest.mockResolvedValue({
@@ -520,7 +522,43 @@ describe('MapsForm', () => {
     });
 
     expect(mockValidator).toHaveBeenCalledWith('any name');
-    expect(result).toBe('common.apiError');
+    expect(result).toBe('API Error');
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    mockValidator.mockRejectedValue('Non-Error exception');
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: mockValidator,
+      isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+    let validateNameFn: (value: string) => Promise<boolean | string>;
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementationOnce(({ validateName }) => {
+      validateNameFn = validateName;
+      return <div data-testid="maps-form-general" />;
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={false}
+          onMapStyleData={jest.fn()}
+          mapStyleInfo={mockMapStyleInfo}
+        />,
+      );
+    });
+
+    let result: boolean | string = false;
+    await act(async () => {
+      result = await validateNameFn!('any name');
+    });
+
+    expect(mockValidator).toHaveBeenCalledWith('any name');
+    expect(result).toBe(testErrorMessage);
   });
 
   it('should update mapStyle correctly when style_url changes', async () => {
@@ -657,6 +695,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: true,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     await act(async () => {
@@ -696,6 +736,8 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     await act(async () => {

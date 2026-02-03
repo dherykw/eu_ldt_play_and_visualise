@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { Box } from '@mui/material';
-import React, { useContext, useEffect, useState, useRef } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -16,7 +16,6 @@ import utc from 'dayjs/plugin/utc';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
-import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import useValidateUniqueHook from '../../../hooks/useValidateUnique';
 import { IApiService } from '../../../services/api/IApiService';
@@ -57,23 +56,22 @@ function ReportsForm({
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
   const mapId = mapIdFromUrl ?? (initialData as ReportsFormData & { map_id?: string })?.map_id;
-  const TRANSLATION_PREFIX = 'domains.reports';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating } = useValidateUniqueHook<ReportsModel>({
-    apiService,
-    resourceName: `maps/${mapId}/reports`,
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+    useValidateUniqueHook<ReportsModel>({
+      apiService,
+      resourceName: `maps/${mapId}/reports`,
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems(mapId);
 
   const [mapErrors] = useState<MapError[]>([]);
-  const lastValidatedName = useRef<string | null>(null);
-  const lastNameValidationResult = useRef<boolean | string>(true);
-  const lastInitialDataId = useRef<string | null>(null);
 
   const {
     control,
@@ -124,15 +122,7 @@ function ReportsForm({
   }, [onChange, watch]);
 
   useEffect(() => {
-    const currentDataId =
-      (initialData as ReportsFormData & { id?: string })?.id ?? initialData?.name ?? '';
-
-    if (
-      initialData &&
-      availableLayers.length > 0 &&
-      availablePlots.length > 0 &&
-      lastInitialDataId.current !== currentDataId
-    ) {
+    if (initialData && availableLayers.length > 0 && availablePlots.length > 0) {
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
@@ -141,7 +131,6 @@ function ReportsForm({
         plots: transformDataSources(initialData.plots),
         frecuency: initialData.frecuency,
       });
-      lastInitialDataId.current = currentDataId;
     }
   }, [initialData, reset, availableLayers, availablePlots]);
 
@@ -200,29 +189,9 @@ function ReportsForm({
     onSubmit(transformedData);
   };
 
-  const validateName = async (value: string): Promise<boolean | string> => {
-    if (value === lastValidatedName.current) return lastNameValidationResult.current;
-
-    const baseValidator = createUniqueNameValidator(
-      validator,
-      t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-      t('common.apiError'),
-    );
-
-    try {
-      const result = await baseValidator(value);
-      lastValidatedName.current = value;
-      lastNameValidationResult.current = result;
-      return result;
-    } catch (error) {
-      return error instanceof Error && error.message === 'API_CONNECTION_ERROR'
-        ? t('common.apiConnectionError')
-        : t('common.apiError');
-    }
-  };
-
   return (
     <Box component="form" data-testid="reports-form">
+      <ErrorSnackbar />
       {formTitle && (
         <FormHeader
           formTitle={formTitle}
@@ -236,7 +205,8 @@ function ReportsForm({
 
       <ReportsFormGeneral
         control={control}
-        validateName={validateName}
+        validator={validator}
+        currentErrorMessage={currentErrorMessage}
         mapImage={mapImage}
         isLoadingMap={allMapsLoading}
         initialData={initialData}

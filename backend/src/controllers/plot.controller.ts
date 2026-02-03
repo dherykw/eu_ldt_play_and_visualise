@@ -170,11 +170,12 @@ export const findDataLayerByName = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  const ERROR_MSG = 'Error fetching plot by name';
   try {
     const { dataLayerId, plotName } = req.params;
     if (!dataLayerId || !plotName) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plot by name',
+        error: ERROR_MSG,
         details: 'dataLayerId and plotName are required',
       });
     }
@@ -186,20 +187,22 @@ export const findDataLayerByName = async (
     }
 
     const sanitizedPlot = sanitizeResponse(plot);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send([sanitizedPlot]);
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send([{ id: sanitizedPlot.id, name: sanitizedPlot.name }]);
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
     if (errorMessage.includes('DataLayer not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plot by name',
+        error: ERROR_MSG,
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: 'Error fetching plot by name',
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: ERROR_MSG,
     });
   }
 };

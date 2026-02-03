@@ -119,7 +119,7 @@ describe('MapsFormBaseLayerSelect', () => {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-    expect(await screen.findByText('common.apiError')).toBeInTheDocument();
+    expect(await screen.findByText('common.fetchError')).toBeInTheDocument();
   });
 
   it('handles generic fetch error', async () => {
@@ -140,7 +140,7 @@ describe('MapsFormBaseLayerSelect', () => {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-    expect(await screen.findByText('common.apiError')).toBeInTheDocument();
+    expect(await screen.findByText('common.fetchError')).toBeInTheDocument();
   });
 
   it('disables the select when isReadOnly is true', async () => {

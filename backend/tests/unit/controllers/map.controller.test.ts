@@ -914,7 +914,9 @@ describe('map.controller', () => {
 
       expect(getMapByNameService).toHaveBeenCalledWith('TestMap');
       expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith([mockResponse]);
+      expect(mockReply.send).toHaveBeenCalledWith([
+        { id: mockResponse.id, name: mockResponse.name },
+      ]);
     });
 
     it('should return 200 with an empty array if map is not found', async () => {
@@ -949,7 +951,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 500 for unexpected errors', async () => {
+    it('should return 500 for database errors', async () => {
       const mockRequest: FastifyRequest<{ Params: { name: string } }> = {
         params: { name: 'TestMap' },
       } as FastifyRequest<{ Params: { name: string } }>;
@@ -961,7 +963,7 @@ describe('map.controller', () => {
       await getMapByName(mockRequest, mockReply);
 
       expect(getMapByNameService).toHaveBeenCalledWith('TestMap');
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error retrieving map by name',
       });

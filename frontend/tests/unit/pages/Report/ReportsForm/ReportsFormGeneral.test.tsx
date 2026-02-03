@@ -3,36 +3,33 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
 import ReportsFormGeneral from '../../../../../src/pages/Report/ReportsForm/ReportsFormGeneral';
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { value: number }) => (options ? `${key}_${options.value}` : key),
-  }),
-}));
-
-jest.mock('../../../../../src/config/config.const', () => ({
-  MAX_LENGTH_FIELDS: {
-    MEDIUM: 50,
-    LONG: 250,
-  },
-}));
+let mockPVTextFieldRules: {
+  validate?: (value: string) => Promise<string | boolean>;
+} = {};
 
 jest.mock('../../../../../src/components/Forms/PVTextField', () => ({
   __esModule: true,
-  default: jest.fn(({ label, name, muiProps }) => (
-    <div
-      data-testid={`mock-pv-textfield-${name}`}
-      data-label={label}
-      data-maxlength={muiProps?.InputProps?.inputProps?.maxLength}
-    >
-      {label}
-    </div>
-  )),
+  default: jest.fn(({ label, name, muiProps, rules }) => {
+    if (rules && name === 'name') {
+      mockPVTextFieldRules = rules;
+    }
+    return (
+      <div
+        data-testid={`mock-pv-textfield-${name}`}
+        data-label={label}
+        data-maxlength={muiProps?.InputProps?.inputProps?.maxLength}
+      >
+        {label}
+      </div>
+    );
+  }),
 }));
 
 jest.mock('react-hook-form', () => ({
@@ -81,7 +78,8 @@ describe('ReportsFormGeneral', () => {
 
   const defaultProps = {
     control: mockControl as unknown as Control<ReportsFormData>,
-    validateName: jest.fn(() => Promise.resolve(true)),
+    validator: jest.fn(() => Promise.resolve(true)),
+    currentErrorMessage: '',
     mapImage: 'http://example.com/image.png',
     isLoadingMap: false,
   };
@@ -90,7 +88,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -102,7 +101,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -117,7 +117,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -125,14 +126,15 @@ describe('ReportsFormGeneral', () => {
     const descField = screen.getByTestId('mock-pv-textfield-description');
     expect(descField).toBeInTheDocument();
     expect(descField).toHaveAttribute('data-label', 'domains.reports.fields.description *');
-    expect(descField).toHaveAttribute('data-maxlength', '251');
+    expect(descField).toHaveAttribute('data-maxlength', '161');
   });
 
   it('renders the Scope radio group with all options', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -147,7 +149,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -161,7 +164,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={defaultProps.mapImage}
         isLoadingMap
       />,
@@ -174,7 +178,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage={null}
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -187,7 +192,8 @@ describe('ReportsFormGeneral', () => {
     render(
       <ReportsFormGeneral
         control={defaultProps.control}
-        validateName={defaultProps.validateName}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
         mapImage=""
         isLoadingMap={defaultProps.isLoadingMap}
       />,
@@ -198,11 +204,12 @@ describe('ReportsFormGeneral', () => {
 
   describe('Special Characters Validation', () => {
     it('should validate name with special characters integration', () => {
-      const mockValidateName = jest.fn().mockResolvedValue(true);
+      const mockValidator = jest.fn().mockResolvedValue(true);
       render(
         <ReportsFormGeneral
           control={defaultProps.control}
-          validateName={mockValidateName}
+          validator={mockValidator}
+          currentErrorMessage=""
           mapImage={defaultProps.mapImage}
           isLoadingMap={defaultProps.isLoadingMap}
         />,
@@ -213,12 +220,13 @@ describe('ReportsFormGeneral', () => {
       expect(nameField).toHaveAttribute('data-label', 'domains.reports.fields.name *');
     });
 
-    it('should pass validateName prop correctly', () => {
-      const mockValidateName = jest.fn().mockResolvedValue('Name error');
+    it('should pass validator prop correctly', () => {
+      const mockValidator = jest.fn().mockResolvedValue(false);
       render(
         <ReportsFormGeneral
           control={defaultProps.control}
-          validateName={mockValidateName}
+          validator={mockValidator}
+          currentErrorMessage="Name error"
           mapImage={defaultProps.mapImage}
           isLoadingMap={defaultProps.isLoadingMap}
         />,
@@ -226,5 +234,26 @@ describe('ReportsFormGeneral', () => {
 
       expect(screen.getByTestId('mock-pv-textfield-name')).toBeInTheDocument();
     });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    const mockValidator = jest.fn().mockRejectedValue('Non-Error exception');
+
+    render(
+      <ReportsFormGeneral
+        control={defaultProps.control}
+        validator={mockValidator}
+        currentErrorMessage={testErrorMessage}
+        mapImage={defaultProps.mapImage}
+        isLoadingMap={defaultProps.isLoadingMap}
+      />,
+    );
+
+    expect(mockPVTextFieldRules.validate).toBeDefined();
+
+    const result = await mockPVTextFieldRules.validate?.('Test Name');
+    expect(result).toBe(testErrorMessage);
+    expect(mockValidator).toHaveBeenCalledWith('Test Name');
   });
 });

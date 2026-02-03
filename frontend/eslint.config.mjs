@@ -41,6 +41,7 @@ export default [
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
+        tsconfigRootDir: __dirname,
         project: ['./tsconfig.app.json', './tsconfig.node.json', './tsconfig.lint.json'],
         ecmaFeatures: {
           jsx: true,

@@ -32,6 +32,8 @@ describe('DataSourceForm Component', () => {
     (useValidateUnique as jest.Mock).mockImplementation(() => ({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     }));
   });
 
@@ -438,6 +440,33 @@ describe('DataSourceForm Component', () => {
           selector: `#${clientSecretInput.id}-helper-text`,
         }),
       ).not.toBeInTheDocument();
+    });
+
+    it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+      const testErrorMessage = 'Custom error from callback';
+      (useValidateUnique as jest.Mock).mockReturnValue({
+        validator: jest.fn().mockRejectedValue('Non-Error exception'),
+        isValidating: false,
+        ErrorSnackbar: () => null,
+        currentErrorMessage: testErrorMessage,
+      });
+
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Test Form Title"
+        />,
+      );
+
+      const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
+      await user.type(nameInput, 'Test Name');
+      fireEvent.blur(nameInput);
+
+      await waitFor(() => {
+        expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
+      });
     });
   });
 

@@ -467,9 +467,10 @@ describe('getDataLayerByName', () => {
     await getDataLayerByName(mockRequest, mockReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith(name);
-    expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayer);
     expect(mockReply.status).toHaveBeenCalledWith(200);
-    expect(mockReply.send).toHaveBeenCalledWith([mockDataLayer]);
+    expect(mockReply.send).toHaveBeenCalledWith([
+      { id: mockDataLayer.id, name: mockDataLayer.name },
+    ]);
   });
 
   test('should return status 400 if name is missing', async () => {
@@ -505,7 +506,6 @@ describe('getDataLayerByName', () => {
     await getDataLayerByName(mockRequest, mockReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith(name);
-    expect(sanitizeResponse).toHaveBeenCalledWith(null);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith([]);
   });
@@ -527,7 +527,7 @@ describe('getDataLayerByName', () => {
     await getDataLayerByName(mockRequest, mockReply);
 
     expect(getDataLayerByNameService).toHaveBeenCalledWith(name);
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by name',
     });

@@ -67,13 +67,16 @@ function PlotsForm({
 
   const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1200px)');
 
-  const { validator, isValidating } = useValidateUnique<PlotsModel>({
-    apiService,
-    resourceName: `dataLayers/${dataLayerId}/plots`,
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+    useValidateUnique<PlotsModel>({
+      apiService,
+      resourceName: `dataLayers/${dataLayerId}/plots`,
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const {
     control,
@@ -212,6 +215,7 @@ function PlotsForm({
       sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
       data-testid="plot-form"
     >
+      <ErrorSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -266,7 +270,7 @@ function PlotsForm({
                       validate: createUniqueNameValidator(
                         validator,
                         t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-                        t('common.apiError'),
+                        () => currentErrorMessage,
                       ),
                       maxLength: {
                         value: MAX_LENGTH_FIELDS.MEDIUM,

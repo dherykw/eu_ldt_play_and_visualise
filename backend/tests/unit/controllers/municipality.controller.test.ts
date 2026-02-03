@@ -797,7 +797,7 @@ describe('getMunicipalityByName', () => {
     });
   });
 
-  test('should return status 400 if service throws error', async () => {
+  test('should return status 500 if service throws error', async () => {
     mockRequest.params.name = 'Test Municipality';
     vi.mocked(findMunicipalityByNameService).mockRejectedValue(
       new Error('DB error')
@@ -808,7 +808,7 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).toHaveBeenCalledWith(
       'Test Municipality'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality by name',
     });

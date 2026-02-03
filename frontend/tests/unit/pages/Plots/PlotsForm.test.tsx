@@ -68,6 +68,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],
@@ -136,6 +138,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -170,6 +174,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -190,7 +196,38 @@ describe('PlotsForm Component', () => {
     fireEvent.blur(nameInput);
 
     await waitFor(() => {
-      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+      expect(nameInput).toHaveAccessibleDescription('API Error');
+    });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue('Non-Error exception'),
+      isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
     });
   });
 
@@ -666,6 +703,8 @@ describe('PlotsFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],

@@ -60,13 +60,16 @@ function DataLayersForm({
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const dataLayerId = initialData?.id;
 
-  const { validator, isValidating } = useValidateUnique<DataLayerModel>({
-    apiService,
-    resourceName: 'dataLayers',
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+    useValidateUnique<DataLayerModel>({
+      apiService,
+      resourceName: 'dataLayers',
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const {
     control,
@@ -163,6 +166,7 @@ function DataLayersForm({
 
   return (
     <Box component="form" data-testid="data-layer-form">
+      <ErrorSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -196,7 +200,7 @@ function DataLayersForm({
                 validate: createUniqueNameValidator(
                   validator,
                   t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-                  t('common.apiError'),
+                  () => currentErrorMessage,
                 ),
                 maxLength: {
                   value: MAX_LENGTH_FIELDS.MEDIUM,

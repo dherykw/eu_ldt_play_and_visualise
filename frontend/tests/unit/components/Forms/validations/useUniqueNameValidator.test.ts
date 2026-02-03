@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { createUniqueNameValidator } from '../../../../../src/components/Forms/validations/useUniqueNameValidator';
 
@@ -17,7 +18,7 @@ describe('createUniqueNameValidator', () => {
 
   it('should return true when validator returns true', async () => {
     mockValidator.mockResolvedValue(true);
-    const validator = createUniqueNameValidator(mockValidator, errorMessage, apiErrorMessage);
+    const validator = createUniqueNameValidator(mockValidator, errorMessage, () => apiErrorMessage);
 
     const result = await validator('unique-name');
 
@@ -27,7 +28,7 @@ describe('createUniqueNameValidator', () => {
 
   it('should return error message when validator returns false', async () => {
     mockValidator.mockResolvedValue(false);
-    const validator = createUniqueNameValidator(mockValidator, errorMessage, apiErrorMessage);
+    const validator = createUniqueNameValidator(mockValidator, errorMessage, () => apiErrorMessage);
 
     const result = await validator('duplicate-name');
 
@@ -37,17 +38,17 @@ describe('createUniqueNameValidator', () => {
 
   it('should return API error message when validator throws an error', async () => {
     mockValidator.mockRejectedValue(new Error('Network error'));
-    const validator = createUniqueNameValidator(mockValidator, errorMessage, apiErrorMessage);
+    const validator = createUniqueNameValidator(mockValidator, errorMessage, () => apiErrorMessage);
 
     const result = await validator('test-name');
 
-    expect(result).toBe(apiErrorMessage);
+    expect(result).toBe('Network error');
     expect(mockValidator).toHaveBeenCalledWith('test-name');
   });
 
   it('should handle multiple calls with different values', async () => {
     mockValidator.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-    const validator = createUniqueNameValidator(mockValidator, errorMessage, apiErrorMessage);
+    const validator = createUniqueNameValidator(mockValidator, errorMessage, () => apiErrorMessage);
 
     const result1 = await validator('unique-name');
     const result2 = await validator('duplicate-name');
@@ -59,7 +60,7 @@ describe('createUniqueNameValidator', () => {
 
   it('should handle validator rejection without specific error', async () => {
     mockValidator.mockRejectedValue('Unknown error');
-    const validator = createUniqueNameValidator(mockValidator, errorMessage, apiErrorMessage);
+    const validator = createUniqueNameValidator(mockValidator, errorMessage, () => apiErrorMessage);
 
     const result = await validator('test-name');
 

@@ -1774,7 +1774,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for other errors', async () => {
+    it('should return 500 for other errors', async () => {
       const mockRequest = {
         params: { mapId, reportId, instanceId },
         cookies: { access_token: fakeToken },
@@ -1786,9 +1786,11 @@ describe('map.controller', () => {
 
       await getInstanceFile(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
+        details:
+          'Error processing the request on the server. Please try again later',
       });
     });
   });

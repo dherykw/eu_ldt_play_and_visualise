@@ -255,7 +255,7 @@ export const getMunicipalityByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(municipality ? [municipality] : []);
   } catch {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality by name',
     });
   }

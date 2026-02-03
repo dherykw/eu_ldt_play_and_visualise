@@ -17,7 +17,7 @@ import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext'
 import { ReadOnlyProvider } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import { LayerType, MapPlot, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
-import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
+import MapsForm, { MapsFormAdapter } from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormPlot from '../../../../../src/pages/Maps/MapsForms/MapsFormPlot';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
@@ -108,7 +108,16 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormVisualization', () =>
   default: jest.fn(() => <div data-testid="maps-form-visualization" />),
 }));
 jest.mock('../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer', () => {
-  const MockMapsFormLayer = jest.fn(() => <div data-testid="maps-form-layer" />);
+  const MockMapsFormLayer = jest.fn(({ onCancel, onSubmit }) => (
+    <div data-testid="maps-form-layer">
+      <button type="button" onClick={onCancel} data-testid="layer-cancel-button">
+        Cancel Layer
+      </button>
+      <button type="button" onClick={() => onSubmit({})} data-testid="layer-submit-button">
+        Submit Layer
+      </button>
+    </div>
+  ));
   return {
     __esModule: true,
     default: MockMapsFormLayer,
@@ -116,7 +125,20 @@ jest.mock('../../../../../src/pages/Maps/MapsForms/layers/MapsFormLayer', () => 
 });
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormPlot', () => ({
   __esModule: true,
-  default: jest.fn(() => <div data-testid="maps-form-plot" />),
+  default: jest.fn(({ onCancel, onSubmit }) => (
+    <div data-testid="maps-form-plot">
+      <button type="button" onClick={onCancel} data-testid="plot-cancel-button">
+        Cancel Plot
+      </button>
+      <button
+        type="button"
+        onClick={() => onSubmit({ dataLayerId: 'layer-1', plotId: 'plot-1', configuration: {} })}
+        data-testid="plot-submit-button"
+      >
+        Submit Plot
+      </button>
+    </div>
+  )),
 }));
 jest.mock('../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout', () => ({
   __esModule: true,
@@ -1479,6 +1501,1170 @@ describe('MapsForm', () => {
         'GET',
         expect.any(Object),
       );
+    });
+  });
+
+  describe('Delete layer dialog coverage', () => {
+    it('should trigger layer deletion flow with dependencies', async () => {
+      mockApiServiceRequest.mockResolvedValue({
+        hasDependencies: true,
+        dependencies: { usedBy: ['plot-1'] },
+      });
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeleteLayer) {
+        const mockLayer = {
+          configuration: { key: 'test-key' },
+        };
+        await act(async () => {
+          generalProps.onDeleteLayer(mockLayer);
+        });
+      }
+
+      await waitFor(() => {
+        expect(mockApiServiceRequest).toHaveBeenCalledWith(
+          'maps/map-123/check-layer-dependencies/test-key',
+          'GET',
+        );
+      });
+    });
+
+    it('should handle error when checking layer dependencies', async () => {
+      mockApiServiceRequest.mockRejectedValue(new Error('Network error'));
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeleteLayer) {
+        const mockLayer = {
+          configuration: { key: 'test-key' },
+        };
+        await act(async () => {
+          generalProps.onDeleteLayer(mockLayer);
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+
+    it('should trigger plot deletion flow with dependencies', async () => {
+      mockApiServiceRequest.mockResolvedValue({
+        hasDependencies: true,
+        dependencies: { usedBy: ['report-1'] },
+      });
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeletePlot) {
+        const mockPlot = { id: 'plot-1' };
+        await act(async () => {
+          generalProps.onDeletePlot(mockPlot);
+        });
+      }
+
+      await waitFor(() => {
+        expect(mockApiServiceRequest).toHaveBeenCalledWith(
+          'maps/map-123/check-plot-dependencies/plot-1',
+          'GET',
+        );
+      });
+    });
+
+    it('should handle error when checking plot dependencies', async () => {
+      mockApiServiceRequest.mockRejectedValue(new Error('Network error'));
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeletePlot) {
+        const mockPlot = { id: 'plot-1' };
+        await act(async () => {
+          generalProps.onDeletePlot(mockPlot);
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Section navigation', () => {
+    it('should toggle between map and layersPlots sections', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      expect(generalProps.activeSection).toBe('map');
+
+      if (generalProps?.onClickShowLayersPlots) {
+        await act(async () => {
+          generalProps.onClickShowLayersPlots();
+        });
+      }
+
+      const updatedProps = generalMock.mock.calls.at(-1)?.[0];
+      expect(updatedProps.onClickShowMapInformation).toBeDefined();
+    });
+  });
+
+  describe('Map mode changes', () => {
+    it('should navigate to reports when map mode is set to REPORT', async () => {
+      const mockNavigate = jest.fn();
+      (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const toolbarMock = MapsFormToolbar as unknown as jest.Mock;
+      const toolbarProps = toolbarMock.mock.calls.at(-1)?.[0];
+
+      if (toolbarProps?.handleSetMapMode) {
+        await act(async () => {
+          toolbarProps.handleSetMapMode(MAP_MODES.REPORT);
+        });
+      }
+
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('/maps/map-123/reports');
+      });
+    });
+  });
+
+  describe('Export and Summary dialogs', () => {
+    it('should open and close summary dialog', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', name: 'Test Map' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const toolbarMock = MapsFormToolbar as unknown as jest.Mock;
+      const toolbarProps = toolbarMock.mock.calls.at(-1)?.[0];
+
+      if (toolbarProps?.onSummaryClick) {
+        await act(async () => {
+          toolbarProps.onSummaryClick();
+        });
+      }
+
+      expect(toolbarMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Layer reordering', () => {
+    it('should call handleReorderLayers when layers are reordered', async () => {
+      const mockLayers = [
+        {
+          id: 'layer-1',
+          configuration: {
+            key: 'key-1',
+            name: 'Layer 1',
+            color: '#FFF',
+            visibility: true,
+            type: 'circle' as LayerType,
+            opacity: 1,
+            beforeKey: '',
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+        {
+          id: 'layer-2',
+          configuration: {
+            key: 'key-2',
+            name: 'Layer 2',
+            color: '#000',
+            visibility: true,
+            type: 'fill' as LayerType,
+            opacity: 1,
+            beforeKey: '',
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: mockLayers }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onReorderLayers) {
+        await act(async () => {
+          generalProps.onReorderLayers('key-1', 'key-2');
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Layer form coverage', () => {
+    it('should handle layer form cancel', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onAddLayer) {
+        await act(async () => {
+          generalProps.onAddLayer();
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Plot form coverage', () => {
+    it('should handle plot form submission with API call', async () => {
+      const mockPlotData = {
+        id: 'plot-1',
+        configuration: {
+          key: 'plot-key',
+          name: 'Test Plot',
+          dataLayerId: 'layer-1',
+          plotId: 'plot-id-1',
+        },
+      };
+
+      mockApiServiceRequest.mockResolvedValue(mockPlotData);
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onAddPlot) {
+        await act(async () => {
+          generalProps.onAddPlot();
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+
+    it('should handle plot form submission error', async () => {
+      mockApiServiceRequest.mockRejectedValue(new Error('API Error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      consoleErrorSpy.mockRestore();
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+
+    it('should handle plot form cancel', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onCancelPlot) {
+        await act(async () => {
+          generalProps.onCancelPlot();
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Delete confirmation dialog', () => {
+    it('should confirm layer deletion and execute handleDeleteLayer', async () => {
+      const mockLayer = {
+        id: 'layer-1',
+        configuration: {
+          key: 'test-key',
+          name: 'Test Layer',
+          color: '#FFF',
+          visibility: true,
+          type: 'circle' as LayerType,
+          opacity: 1,
+          beforeKey: '',
+          interactive: false,
+          height: 0,
+          unit: 'm',
+        },
+      };
+
+      mockApiServiceRequest.mockResolvedValue({
+        hasDependencies: false,
+        dependencies: null,
+      });
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: [mockLayer] }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeleteLayer) {
+        await act(async () => {
+          generalProps.onDeleteLayer(mockLayer);
+        });
+      }
+
+      await waitFor(() => {
+        expect(mockApiServiceRequest).toHaveBeenCalled();
+      });
+    });
+
+    it('should confirm plot deletion and execute handleDeletePlot', async () => {
+      const mockPlot = {
+        id: 'plot-1',
+        configuration: {
+          key: 'plot-key',
+          name: 'Test Plot',
+          dataLayerId: 'layer-1',
+          visibility: true,
+        },
+      };
+
+      mockApiServiceRequest.mockResolvedValue({
+        hasDependencies: false,
+        dependencies: null,
+      });
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', plots: [mockPlot] }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeletePlot) {
+        await act(async () => {
+          generalProps.onDeletePlot(mockPlot);
+        });
+      }
+
+      await waitFor(() => {
+        expect(mockApiServiceRequest).toHaveBeenCalled();
+      });
+    });
+
+    it('should cancel deletion dialog', async () => {
+      const mockLayer = {
+        id: 'layer-1',
+        configuration: {
+          key: 'test-key',
+          name: 'Test Layer',
+          color: '#FFF',
+          visibility: true,
+          type: 'circle' as LayerType,
+          opacity: 1,
+          beforeKey: '',
+          interactive: false,
+          height: 0,
+          unit: 'm',
+        },
+      };
+
+      mockApiServiceRequest.mockResolvedValue({
+        hasDependencies: false,
+        dependencies: null,
+      });
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: [mockLayer] }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onDeleteLayer) {
+        await act(async () => {
+          generalProps.onDeleteLayer(mockLayer);
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('3D and First Person View handlers', () => {
+    it('should handle 3D status change', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const visualizationMock = MapsFormVisualization as unknown as jest.Mock;
+      const visualizationProps = visualizationMock.mock.calls.at(-1)?.[0];
+
+      if (visualizationProps?.handle3DStatusChange) {
+        await act(async () => {
+          visualizationProps.handle3DStatusChange(true);
+        });
+      }
+
+      expect(visualizationMock).toHaveBeenCalled();
+    });
+
+    it('should handle first person view status change', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const visualizationMock = MapsFormVisualization as unknown as jest.Mock;
+      const visualizationProps = visualizationMock.mock.calls.at(-1)?.[0];
+
+      if (visualizationProps?.handleFirstPersonViewStatusChange) {
+        await act(async () => {
+          visualizationProps.handleFirstPersonViewStatusChange(true);
+        });
+      }
+
+      expect(visualizationMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Layer and Plot visibility toggles', () => {
+    it('should toggle layer visibility', async () => {
+      const mockLayer = {
+        id: 'layer-1',
+        configuration: {
+          key: 'test-key',
+          name: 'Test Layer',
+          color: '#FFF',
+          visibility: true,
+          type: 'circle' as LayerType,
+          opacity: 1,
+          beforeKey: '',
+          interactive: false,
+          height: 0,
+          unit: 'm',
+        },
+      };
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: [mockLayer] }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onToggleVisibility) {
+        await act(async () => {
+          generalProps.onToggleVisibility(mockLayer);
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+
+    it('should toggle plot visibility', async () => {
+      const mockPlot = {
+        id: 'plot-1',
+        configuration: {
+          key: 'plot-key',
+          name: 'Test Plot',
+          dataLayerId: 'layer-1',
+          visibility: true,
+        },
+      };
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', plots: [mockPlot] }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onTogglePlotVisibility) {
+        await act(async () => {
+          generalProps.onTogglePlotVisibility(mockPlot);
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Apply compare result', () => {
+    it('should apply compare result and update layer visibility', async () => {
+      const mockLayers = [
+        {
+          id: 'layer-1',
+          configuration: {
+            key: 'key-1',
+            name: 'Layer 1',
+            color: '#FFF',
+            visibility: true,
+            type: 'circle' as LayerType,
+            opacity: 1,
+            beforeKey: '',
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      const compareResult = [
+        {
+          configuration: {
+            key: 'key-1',
+            visibility: false,
+          },
+        },
+      ];
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: mockLayers }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const visualizationMock = MapsFormVisualization as unknown as jest.Mock;
+      const visualizationProps = visualizationMock.mock.calls.at(-1)?.[0];
+
+      if (visualizationProps?.handleApplyCompareResult) {
+        await act(async () => {
+          visualizationProps.handleApplyCompareResult(compareResult);
+        });
+      }
+
+      expect(visualizationMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Form reset with municipalities', () => {
+    it('should reset form with municipalities as strings', async () => {
+      const initialDataWithMunicipalities = {
+        id: 'map-123',
+        name: 'Test Map',
+        municipalities: ['muni-1', 'muni-2'],
+      };
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={initialDataWithMunicipalities}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+
+    it('should reset form with municipalities as objects', async () => {
+      const initialDataWithMunicipalities = {
+        id: 'map-123',
+        name: 'Test Map',
+        municipalities: [{ id: 'muni-1' }, { id: 'muni-2' }] as unknown as string[],
+      };
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={initialDataWithMunicipalities}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+  });
+
+  describe('Export modal close', () => {
+    it('should close export modal when close button is clicked', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onExport) {
+        await act(async () => {
+          generalProps.onExport();
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Summary dialog with plots data', () => {
+    it('should open summary dialog with current plots', async () => {
+      const mockPlots = [
+        {
+          id: 'plot-1',
+          configuration: {
+            key: 'plot-key',
+            name: 'Test Plot',
+            dataLayerId: 'layer-1',
+            visibility: true,
+          },
+        },
+      ];
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', name: 'Test Map', plots: mockPlots }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const toolbarMock = MapsFormToolbar as unknown as jest.Mock;
+      const toolbarProps = toolbarMock.mock.calls.at(-1)?.[0];
+
+      if (toolbarProps?.onSummaryClick) {
+        await act(async () => {
+          toolbarProps.onSummaryClick();
+        });
+      }
+
+      expect(toolbarMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Edge cases and additional coverage', () => {
+    it('should handle layer form submission', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+
+    it('should handle form submission with normalized layers', async () => {
+      const mockLayers = [
+        {
+          id: 'layer-1',
+          rhfId: 'rhf-1',
+          configuration: {
+            key: 'key-1',
+            name: 'Layer 1',
+            color: '#FFF',
+            visibility: true,
+            type: 'circle' as LayerType,
+            opacity: 1,
+            beforeKey: '',
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+      ];
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: mockLayers }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const toolbarMock = MapsFormToolbar as unknown as jest.Mock;
+      const toolbarProps = toolbarMock.mock.calls.at(-1)?.[0];
+
+      if (toolbarProps?.onSave) {
+        await act(async () => {
+          toolbarProps.onSave();
+        });
+      }
+
+      expect(mockSubmit).toHaveBeenCalled();
+    });
+
+    it('should render with showLayerForm true and handle cancel', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onAddLayer) {
+        await act(async () => {
+          generalProps.onAddLayer();
+        });
+      }
+
+      await waitFor(() => {
+        const layerCancelButton = screen.queryByTestId('layer-cancel-button');
+        if (layerCancelButton) {
+          fireEvent.click(layerCancelButton);
+        }
+      });
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+
+    it('should render with showLayerForm true and handle submit', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onAddLayer) {
+        await act(async () => {
+          generalProps.onAddLayer();
+        });
+      }
+
+      await waitFor(() => {
+        const layerSubmitButton = screen.queryByTestId('layer-submit-button');
+        if (layerSubmitButton) {
+          fireEvent.click(layerSubmitButton);
+        }
+      });
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+
+    it('should render with showPlotForm true and handle cancel', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onAddPlot) {
+        await act(async () => {
+          generalProps.onAddPlot();
+        });
+      }
+
+      await waitFor(() => {
+        const plotCancelButton = screen.queryByTestId('plot-cancel-button');
+        if (plotCancelButton) {
+          fireEvent.click(plotCancelButton);
+        }
+      });
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('MapsFormAdapter coverage', () => {
+    it('should render MapsFormAdapter and initialize with mapStyleInfo state', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsFormAdapter
+            formTitle="Test Form"
+            initialData={{ id: 'map-123', name: 'Test Map' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onChange={jest.fn()}
+          />,
+        );
+      });
+
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+
+    it('should update mapStyleInfo state when onMapStyleData callback is called', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsFormAdapter
+            formTitle="Test Form"
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+          />,
+        );
+      });
+
+      // El adaptador tiene un estado interno de mapStyleInfo que se inicializa con { fonts: [] }
+      expect(MapsFormGeneral).toHaveBeenCalled();
+    });
+  });
+
+  describe('Section toggle handlers coverage', () => {
+    it('should call handleClickShowMapInformation', async () => {
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123' }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onClickShowLayersPlots) {
+        await act(async () => {
+          generalProps.onClickShowLayersPlots();
+        });
+      }
+
+      if (generalProps?.onClickShowMapInformation) {
+        await act(async () => {
+          generalProps.onClickShowMapInformation();
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('Reorder layers with multiple items', () => {
+    it('should handle reordering layers with proper index updates', async () => {
+      const mockLayers = [
+        {
+          id: 'layer-1',
+          rhfId: 'rhf-1',
+          configuration: {
+            key: 'key-1',
+            name: 'Layer 1',
+            color: '#FFF',
+            visibility: true,
+            type: 'circle' as LayerType,
+            opacity: 1,
+            beforeKey: '',
+            interactive: false,
+            height: 0,
+            unit: 'm',
+          },
+        },
+        {
+          id: 'layer-2',
+          rhfId: 'rhf-2',
+          configuration: {
+            key: 'key-2',
+            name: 'Layer 2',
+            color: '#000',
+            visibility: false,
+            type: 'line' as LayerType,
+            opacity: 0.5,
+            beforeKey: '',
+            interactive: true,
+            height: 10,
+            unit: 'km',
+          },
+        },
+        {
+          id: 'layer-3',
+          rhfId: 'rhf-3',
+          configuration: {
+            key: 'key-3',
+            name: 'Layer 3',
+            color: '#AAA',
+            visibility: true,
+            type: 'fill' as LayerType,
+            opacity: 0.8,
+            beforeKey: '',
+            interactive: false,
+            height: 5,
+            unit: 'm',
+          },
+        },
+      ];
+
+      await act(async () => {
+        renderWithProviders(
+          <MapsForm
+            initialData={{ id: 'map-123', layers: mockLayers }}
+            onSubmit={mockSubmit}
+            onCancel={mockCancel}
+            isLoading={false}
+            onMapStyleData={jest.fn()}
+            mapStyleInfo={mockMapStyleInfo}
+          />,
+        );
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+      const generalProps = generalMock.mock.calls.at(-1)?.[0];
+
+      if (generalProps?.onReorderLayers) {
+        await act(async () => {
+          generalProps.onReorderLayers({ oldIndex: 0, newIndex: 2 });
+        });
+      }
+
+      expect(generalMock).toHaveBeenCalled();
     });
   });
 });

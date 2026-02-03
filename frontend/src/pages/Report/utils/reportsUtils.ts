@@ -138,9 +138,9 @@ const applyFrequencyParams = (
   }
   if (params.BYDAY) {
     result.daysOfWeek = params.BYDAY.split(',');
-    if (result.freqType === 'WEEKLY' && (params.WKST === 'MO' || result.daysOfWeek.length > 1)) {
-      result.freqType = 'CUSTOM';
-    }
+  }
+  if (result.freqType === 'WEEKLY' && (params.WKST === 'MO' || result.daysOfWeek.length > 1)) {
+    result.freqType = 'CUSTOM';
   }
   if (params.BYMONTHDAY) {
     const monthDayValue = params.BYMONTHDAY;
@@ -259,11 +259,12 @@ const validateScheduleForFrequency = (frecuency: ReportsFormData['frecuency']): 
 
   switch (frecuency.freqType) {
     case 'WEEKLY':
-    case 'CUSTOM':
       return (
         Boolean(frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0) &&
         Boolean(frecuency.endDate && dayjs(frecuency.endDate).isValid())
       );
+    case 'CUSTOM':
+      return Boolean(frecuency.daysOfWeek && frecuency.daysOfWeek.length > 0);
     case 'MONTHLY':
       return (
         Boolean(frecuency.monthDay) &&

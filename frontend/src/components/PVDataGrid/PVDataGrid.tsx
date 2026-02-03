@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
 import TablePagination from '@mui/material/TablePagination';
@@ -32,6 +33,9 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
 }
 
 const DEFAULT_PAGE_SIZE = 10;
+
+const SortedAscendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
+const SortedDescendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
 
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
@@ -88,6 +92,10 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         data-testid={testId}
         hideFooter
         getRowId={getRowId}
+        slots={{
+          columnSortedAscendingIcon: SortedAscendingIcon,
+          columnSortedDescendingIcon: SortedDescendingIcon,
+        }}
       />
       {!hidePagination && (
         <TablePagination

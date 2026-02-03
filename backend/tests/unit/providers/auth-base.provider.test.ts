@@ -44,10 +44,11 @@ class TestAuthProvider extends BaseAuthProvider {
 }
 
 describe('BaseAuthProvider', () => {
+  const FAKE_CLIENT_SECRET = `fake-client-secret-${Date.now()}`;
   beforeEach(() => {
     vi.stubEnv('OAUTH2_BASE_URL', 'https://fake-oauth.com');
     vi.stubEnv('OAUTH2_CLIENT_ID', 'fake-client-id');
-    vi.stubEnv('OAUTH2_CLIENT_SECRET', 'fake-client-secret');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', FAKE_CLIENT_SECRET);
     vi.stubEnv('OAUTH2_CALLBACK_URL', 'https://callback.url');
     vi.stubEnv('OAUTH2_REALM', 'fake-realm');
 
@@ -262,14 +263,14 @@ describe('BaseAuthProvider', () => {
       const result = await instance.getUserInfo(mockAccessToken);
 
       expect(fetch).toHaveBeenCalledWith(
-        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/userinfo',
-        expect.objectContaining({
-          method: 'GET',
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token/introspect',
+        {
+          method: 'POST',
           headers: {
-            Authorization: `Bearer ${mockAccessToken}`,
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
           },
-        })
+          body: `token=${mockAccessToken}&client_id=fake-client-id&client_secret=${FAKE_CLIENT_SECRET}`,
+        }
       );
       expect(result).toEqual({
         userInfo: mockUserInfo,
@@ -347,6 +348,27 @@ describe('BaseAuthProvider', () => {
         roles: [],
       });
     });
+
+    it('should use empty strings when OAUTH2_CLIENT_ID and OAUTH2_CLIENT_SECRET are undefined', async () => {
+      const mockToken = createMockToken(['user']);
+      vi.stubGlobal('fetch', createSuccessFetch(mockUserInfo));
+      vi.stubEnv('OAUTH2_CLIENT_ID', undefined);
+      vi.stubEnv('OAUTH2_CLIENT_SECRET', undefined);
+
+      const instance = new TestAuthProvider();
+      await instance.getUserInfo(mockToken);
+
+      expect(fetch).toHaveBeenCalledWith(
+        'https://fake-oauth.com/realms/fake-realm/protocol/openid-connect/token/introspect',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `token=${mockToken}&client_id=&client_secret=`,
+        }
+      );
+    });
   });
 });
 
@@ -421,7 +443,7 @@ describe('getClientCredentialsToken', () => {
       vi.fn(() =>
         Promise.resolve({
           ok: true,
-          json: () => Promise.resolve({}), // Missing access_token
+          json: () => Promise.resolve({}),
         })
       )
     );

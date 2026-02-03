@@ -186,6 +186,9 @@ describe('CookieBanner', () => {
           cookie_id: '2',
         },
       ]);
+    });
+
+    await waitFor(() => {
       expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
     });
   });
@@ -282,6 +285,9 @@ describe('CookieBanner', () => {
           cookie_id: '2',
         },
       ]);
+    });
+
+    await waitFor(() => {
       expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
     });
   });

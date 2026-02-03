@@ -10,6 +10,7 @@
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon |NUNSYS
  *   Elena Mengual Mesa
+ *   Pablo Bruixola
  */
 import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
@@ -56,7 +57,7 @@ const server = fastify({
       allErrors: true,
       strict: false,
     },
-    plugins: [ajvErrors],
+    plugins: [ajvErrors as any],
   },
 });
 

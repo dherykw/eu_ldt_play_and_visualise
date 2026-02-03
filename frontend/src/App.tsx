@@ -8,10 +8,11 @@
  *   Pablo Bruixola
  */
 import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
+import CookiePreferencesButton from './components/CookieBanner/CookiePreferencesButton';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { APP_ROUTES } from './config/routes.const';
@@ -37,6 +38,7 @@ import Instances from './pages/Instances/Instances';
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
   const { config, loading, error } = useAppConfigContext();
+  const [showCookiePreferences, setShowCookiePreferences] = useState(false);
 
   const apiService = useMemo(() => {
     if (config) {
@@ -127,7 +129,12 @@ function AppContent() {
         </Routes>
       </ErrorBoundary>
       <SessionExpiredDialog open={expiredActiveSession} />
-      <CookieBanner apiService={apiService} />
+      <CookieBanner
+        apiService={apiService}
+        open={showCookiePreferences}
+        onManualClose={() => setShowCookiePreferences(false)}
+      />
+      <CookiePreferencesButton onClick={() => setShowCookiePreferences(true)} />
     </ApiServiceContext.Provider>
   );
 }

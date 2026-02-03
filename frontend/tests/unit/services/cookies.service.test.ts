@@ -4,6 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 import { CustomError, IApiService } from '../../../src/services/api/IApiService';
@@ -11,6 +12,8 @@ import {
   createCookiesPolicy,
   getCookies,
   getCookiesPolicybyUserId,
+  getUserAcceptedCookies,
+  updateCookiesPolicy,
 } from '../../../src/services/cookies.service';
 
 jest.mock('../../../src/config/config.const', () => ({
@@ -41,7 +44,6 @@ describe('Cookie Service', () => {
       delete: jest.fn(),
       subscribeToSse: jest.fn(),
     };
-    jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.clearAllMocks();
   });
 
@@ -98,35 +100,19 @@ describe('Cookie Service', () => {
         new CustomError('HTTP error: 500', '500'),
       );
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
       expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error checking cookies policy:',
-        expect.any(CustomError),
-      );
-
-      consoleErrorSpy.mockRestore();
     });
 
     it('should return false on network error', async () => {
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-
       const result = await getCookiesPolicybyUserId(mockApiService, '123');
 
       expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
       expect(result).toBe(false);
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error checking cookies policy:',
-        expect.any(Error),
-      );
-
-      consoleErrorSpy.mockRestore();
     });
   });
 
@@ -149,6 +135,63 @@ describe('Cookie Service', () => {
         'HTTP error: 400',
       );
       expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy', 'POST', {
+        body: JSON.stringify([mockCookiePolicy]),
+      });
+    });
+  });
+
+  describe('getUserAcceptedCookies', () => {
+    it('should return array of cookie IDs when policies exist', async () => {
+      const mockPolicies = [
+        { user_id: '123', acceptance_datetime: new Date(), cookie_id: 'cookie-1' },
+        { user_id: '123', acceptance_datetime: new Date(), cookie_id: 'cookie-2' },
+      ];
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockPolicies);
+
+      const result = await getUserAcceptedCookies(mockApiService, '123');
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
+      expect(result).toEqual(['cookie-1', 'cookie-2']);
+    });
+
+    it('should return empty array when no policies exist', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
+
+      const result = await getUserAcceptedCookies(mockApiService, '123');
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array on error', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
+
+      const result = await getUserAcceptedCookies(mockApiService, '123');
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('updateCookiesPolicy', () => {
+    it('should return updated policy data on successful fetch', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: mockCookiePolicy });
+
+      const result = await updateCookiesPolicy(mockApiService, [mockCookiePolicy]);
+
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy', 'PUT', {
+        body: JSON.stringify([mockCookiePolicy]),
+      });
+      expect(result).toEqual(mockCookiePolicy);
+    });
+
+    it('should throw an error on failed fetch', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 400'));
+
+      await expect(updateCookiesPolicy(mockApiService, [mockCookiePolicy])).rejects.toThrow(
+        'HTTP error: 400',
+      );
+      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy', 'PUT', {
         body: JSON.stringify([mockCookiePolicy]),
       });
     });

@@ -461,11 +461,15 @@
       },
       "banner": {
         "title": "Manage Cookie Preferences",
-        "content": "We use cookies to enhance your experience, analyze site traffic, and serve tailored content. You can manage your cookie preferences below. For more details, see our [Privacy Policy document]."
+        "content": "We use cookies to enhance your experience, analyze site traffic, and serve tailored content. You can manage your cookie preferences below. For more details, see our"
       },
       "buttons": {
         "accept": "Accept and continue",
-        "reject": "Exit Application"
+        "reject": "Exit Application",
+        "preferences": "Cookie Preferences"
+      },
+      "links": {
+        "cookiesPolicy": "Cookies Policy document"
       }
     },
     "plots": {

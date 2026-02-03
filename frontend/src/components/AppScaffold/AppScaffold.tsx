@@ -6,6 +6,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { useMediaQuery } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
@@ -40,6 +41,7 @@ function AppScaffold() {
         className="wrapper"
         style={{
           paddingLeft: isSideBarOpen ? '0' : '16px',
+          paddingBottom: '49px',
         }}
       >
         {isSideBarOpen && <Sidebar />}

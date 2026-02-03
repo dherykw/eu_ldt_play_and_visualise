@@ -462,11 +462,15 @@
       },
       "banner": {
         "title": "Gérer les Préférences de Cookies",
-        "content": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic du site et fournir un contenu personnalisé. Vous pouvez gérer vos préférences en matière de cookies ci-dessous. Pour plus de détails, consultez notre [document sur la Politique de Confidentialité]."
+        "content": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic du site et fournir un contenu personnalisé. Vous pouvez gérer vos préférences en matière de cookies ci-dessous. Pour plus de détails, consultez notre"
       },
       "buttons": {
         "accept": "Accepter et continuer",
-        "reject": "Quitter l'application"
+        "reject": "Quitter l'Application",
+        "preferences": "Préférences de Cookies"
+      },
+      "links": {
+        "cookiesPolicy": "document sur la Politique de Cookies"
       }
     },
     "plots": {

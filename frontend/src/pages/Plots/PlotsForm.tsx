@@ -370,7 +370,7 @@ function PlotsForm({
 
                   {/* --- Specific Configuration Form part for each Plot Type --- */}
                   <Box data-testid="plot-specific-configuration">
-                    {renderPlotForm(plotType, control, t, properties)}
+                    {renderPlotForm(plotType, control, t, properties, plotData)}
                   </Box>
                 </Box>
               </Box>

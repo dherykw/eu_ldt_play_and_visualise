@@ -71,9 +71,6 @@ function MapsFormLayout({
         width: '100%',
         minWidth: 0,
         position: 'relative',
-        paddingRight: '16px',
-        paddingBottom: '16px',
-        paddingLeft: '16px',
       }}
     >
       {isSidebarOpen && currentMapMode !== MAP_MODES.COMPARE && (
@@ -108,7 +105,7 @@ function MapsFormLayout({
                 lg: '380px',
               },
               overflowY: 'auto',
-              padding: '0px 8px 0px 0px',
+              padding: '0px 8px 0px 16px',
               position: 'relative',
               backgroundColor: '#ffffffff',
               '&::-webkit-scrollbar': {

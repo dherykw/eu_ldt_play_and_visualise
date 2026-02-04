@@ -114,7 +114,7 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         display: 'flex',
         flexDirection: 'column',
         overflowY: 'auto',
-        maxHeight: 'calc(100vh - 190px)',
+        maxHeight: 'calc(100vh - 215px)',
         '&::-webkit-scrollbar': {
           width: '7px',
         },

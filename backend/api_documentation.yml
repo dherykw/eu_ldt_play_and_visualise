@@ -3631,7 +3631,6 @@ paths:
             type: object
             required:
               - name
-              - associationType
               - plotType
               - configuration
             properties:
@@ -3640,13 +3639,6 @@ paths:
                 maxLength: 50
                 minLength: 1
                 description: Name of the plot
-              associationType:
-                type: string
-                enum:
-                  - ELEMENT
-                  - LAYER
-                  - SCENARIO
-                description: Type of association for the plot
               plotType:
                 type: string
                 enum:
@@ -3682,13 +3674,6 @@ paths:
               owner:
                 type: string
                 description: Owner of the plot
-              associationType:
-                type: string
-                enum:
-                  - ELEMENT
-                  - LAYER
-                  - SCENARIO
-                description: Type of association for the plot
               plotType:
                 type: string
                 enum:
@@ -3706,7 +3691,6 @@ paths:
               - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                 name: Traffic Flow Chart
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                associationType: LAYER
                 plotType: TIME_SERIES_PLOT
                 configuration:
                   xAxis: timestamp
@@ -3774,13 +3758,6 @@ paths:
                 owner:
                   type: string
                   description: Owner of the plot
-                associationType:
-                  type: string
-                  enum:
-                    - ELEMENT
-                    - LAYER
-                    - SCENARIO
-                  description: Type of association for the plot
                 plotType:
                   type: string
                   enum:
@@ -3798,7 +3775,6 @@ paths:
               - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                 name: Traffic Flow Chart
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                associationType: LAYER
                 plotType: TIME_SERIES_PLOT
                 configuration:
                   xAxis: timestamp
@@ -3867,13 +3843,6 @@ paths:
               owner:
                 type: string
                 description: Owner of the plot
-              associationType:
-                type: string
-                enum:
-                  - ELEMENT
-                  - LAYER
-                  - SCENARIO
-                description: Type of association for the plot
               plotType:
                 type: string
                 enum:
@@ -3891,7 +3860,6 @@ paths:
               - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                 name: Traffic Flow Chart
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                associationType: LAYER
                 plotType: TIME_SERIES_PLOT
                 configuration:
                   xAxis: timestamp
@@ -3942,12 +3910,6 @@ paths:
                 type: string
                 maxLength: 50
                 minLength: 1
-              associationType:
-                type: string
-                enum:
-                  - ELEMENT
-                  - LAYER
-                  - SCENARIO
               plotType:
                 type: string
                 enum:
@@ -3961,7 +3923,6 @@ paths:
                 additionalProperties: true
             required:
               - name
-              - associationType
               - plotType
               - configuration
         - type: string
@@ -3992,13 +3953,6 @@ paths:
               owner:
                 type: string
                 description: Owner of the plot
-              associationType:
-                type: string
-                enum:
-                  - ELEMENT
-                  - LAYER
-                  - SCENARIO
-                description: Type of association for the plot
               plotType:
                 type: string
                 enum:
@@ -4016,7 +3970,6 @@ paths:
               - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                 name: Traffic Flow Chart Updated
                 owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                associationType: LAYER
                 plotType: BAR_DIAGRAM
                 configuration:
                   xAxis: hour
@@ -4139,13 +4092,6 @@ paths:
                 owner:
                   type: string
                   description: Owner of the plot
-                associationType:
-                  type: string
-                  enum:
-                    - ELEMENT
-                    - LAYER
-                    - SCENARIO
-                  description: Type of association for the plot
                 plotType:
                   type: string
                   enum:
@@ -4163,7 +4109,6 @@ paths:
               - - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                   name: Traffic Flow Chart
                   owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  associationType: LAYER
                   plotType: TIME_SERIES_PLOT
                   configuration:
                     xAxis: timestamp

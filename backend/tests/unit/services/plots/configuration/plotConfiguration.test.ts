@@ -16,10 +16,7 @@ import * as histogramGenerator from '../../../../../src/services/plots/generator
 import * as pieChartGenerator from '../../../../../src/services/plots/generators/pieChartGenerator';
 import * as scatterGenerator from '../../../../../src/services/plots/generators/scatterGenerator';
 import * as timeSeriesGenerator from '../../../../../src/services/plots/generators/timeSeriesGenerator';
-import {
-  PlotAssociationType,
-  PlotType,
-} from '../../../../../src/types/plots.type';
+import { PlotType } from '../../../../../src/types/plots.type';
 
 vi.mock(
   '../../../../../src/services/plots/generators/barChartGenerator',
@@ -55,7 +52,6 @@ vi.mock(
 describe('buildChartConfiguration', () => {
   const mockPlot = {
     name: 'Test Plot',
-    associationType: PlotAssociationType.LAYER,
     plotType: PlotType.BAR_DIAGRAM,
     configuration: {
       categoryField: 'category',

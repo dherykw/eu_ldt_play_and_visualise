@@ -167,7 +167,6 @@ describe('MapSummaryContent', () => {
       {
         id: 'plot-1',
         name: 'Test Plot',
-        associationType: 'LAYER',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
         dataLayerName: 'Test DataLayer',
@@ -352,7 +351,6 @@ describe('MapSummaryContent', () => {
       {
         id: 'plot-1',
         name: 'Age Distribution',
-        associationType: 'ELEMENT',
         plotType: 'PIE_CHART',
         configuration: {},
         dataLayerName: 'Population Layer',
@@ -971,7 +969,6 @@ describe('MapSummaryContent', () => {
           id: 'plot-1',
           name: 'Test Plot',
           owner: '',
-          associationType: 'LAYER',
           plotType: '' as PlotType,
           configuration: {},
           dataLayerName: 'Test DataLayer',
@@ -1040,7 +1037,6 @@ describe('MapSummaryContent', () => {
           id: 'plot-1',
           name: 'Test Plot',
           owner: '',
-          associationType: 'LAYER',
           plotType: '' as PlotType,
           configuration: {},
           dataLayerName: 'Test DataLayer',

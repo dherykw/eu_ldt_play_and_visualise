@@ -65,14 +65,12 @@ describe('PlotsList', () => {
       id: '1',
       name: 'Plot A',
       plotType: 'BAR_DIAGRAM',
-      associationType: 'ELEMENT',
       configuration: {},
     },
     {
       id: '2',
       name: 'Plot B',
       plotType: 'PIE_CHART',
-      associationType: 'LAYER',
       configuration: {},
     },
   ];
@@ -184,21 +182,18 @@ describe('PlotsList', () => {
         id: '1',
         name: 'Plot 1',
         plotType: 'BAR_DIAGRAM',
-        associationType: 'ELEMENT',
         configuration: {},
       },
       {
         id: '2',
         name: 'Plot 2',
         plotType: 'HISTOGRAM',
-        associationType: 'LAYER',
         configuration: {},
       },
       {
         id: '3',
         name: 'Plot 3',
         plotType: 'PIE_CHART',
-        associationType: 'SCENARIO',
         configuration: {},
       },
     ];

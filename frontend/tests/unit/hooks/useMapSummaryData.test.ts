@@ -100,7 +100,6 @@ describe('useMapSummaryData', () => {
     id: 'plot-1',
     name: 'Test Plot',
     owner: 'owner-1',
-    associationType: 'LAYER',
     plotType: 'BAR_DIAGRAM',
     configuration: {},
   };
@@ -109,7 +108,6 @@ describe('useMapSummaryData', () => {
     id: 'plot-2',
     name: 'Test Plot 2',
     owner: 'owner-2',
-    associationType: 'LAYER',
     plotType: 'PIE_CHART',
     configuration: {},
   };

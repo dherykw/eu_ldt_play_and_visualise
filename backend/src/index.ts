@@ -86,7 +86,7 @@ try {
     dbConfig
   );
 
-  startNotificationService(
+  await startNotificationService(
     {
       logger,
       postgresNotificationListener: createPostgresNotificationListener,

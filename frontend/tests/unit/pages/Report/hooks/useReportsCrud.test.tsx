@@ -402,7 +402,12 @@ describe('useReportsCrud', () => {
   });
 
   it('should handle LOAD_ERROR state', async () => {
-    const mockError = { code: '500', message: 'Server Error', name: 'ServerError' };
+    const mockError = {
+      code: '500',
+      message: 'Server Error',
+      name: 'ServerError',
+      category: 'server' as const,
+    };
 
     mockUseList.mockReturnValue({
       data: [],

@@ -12,15 +12,19 @@ import InfoIcon from '@mui/icons-material/Info';
 import WarningIcon from '@mui/icons-material/Warning';
 import IconButton from '@mui/material/IconButton';
 import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
+import Box from '@mui/material/Box';
 import { useState } from 'react';
-import './PVSnackbar.scss';
 
 export interface PVSnackbarProps {
   readonly severity: 'success' | 'error' | 'warning' | 'info';
   readonly message: string;
 }
 
-function SnackbarMessage({ severity, message }: PVSnackbarProps) {
+interface SnackbarMessageProps extends PVSnackbarProps {
+  readonly onClose: () => void;
+}
+
+function SnackbarMessage({ severity, message, onClose }: SnackbarMessageProps) {
   const icons = {
     success: <CheckCircleIcon />,
     error: <ErrorIcon />,
@@ -29,10 +33,23 @@ function SnackbarMessage({ severity, message }: PVSnackbarProps) {
   };
 
   return (
-    <div className="snackbar-message">
-      {icons[severity]}
-      <span>{message}</span>
-    </div>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        width: '100%',
+        gap: 2,
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+        {icons[severity]}
+        <span>{message}</span>
+      </Box>
+      <IconButton size="small" aria-label="close" color="inherit" onClick={onClose}>
+        <CloseIcon fontSize="small" />
+      </IconButton>
+    </Box>
   );
 }
 
@@ -44,22 +61,32 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
     setOpen(false);
   };
 
-  const action = (
-    <IconButton size="small" aria-label="close" color="inherit" onClick={handleClose}>
-      <CloseIcon fontSize="small" />
-    </IconButton>
-  );
+  const handleButtonClose = () => {
+    setOpen(false);
+  };
+
+  const colors = {
+    success: { backgroundColor: '#eaf5ea', color: '#226425' },
+    error: { backgroundColor: '#ffd9dd', color: '#930002' },
+    warning: { backgroundColor: '#fff9c4', color: '#663c00' },
+    info: { backgroundColor: '#e3f2fd', color: '#01579b' },
+  };
 
   return (
     <Snackbar
-      className={`pv-snackbar--${severity}`}
       open={open}
       autoHideDuration={6000}
       onClose={handleClose}
-      message={<SnackbarMessage severity={severity} message={message} />}
-      action={action}
+      message={
+        <SnackbarMessage severity={severity} message={message} onClose={handleButtonClose} />
+      }
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       data-testid={`pv-snackbar-${severity}`}
+      ContentProps={{
+        sx: {
+          ...colors[severity],
+        },
+      }}
     />
   );
 }

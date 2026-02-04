@@ -98,6 +98,17 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
   },
 }));
 
+jest.mock('../../../../src/pages/Maps/MapsFilter', () => ({
+  __esModule: true,
+  default: function MockMapsFilter() {
+    return (
+      <div data-testid="mock-maps-filter">
+        <div data-testid="filters-container">Filter Content</div>
+      </div>
+    );
+  },
+}));
+
 const MAPS_HOME_TITLE = 'domains.maps.home';
 const MAPS_CREATE_TITLE = 'domains.maps.create_button';
 
@@ -165,6 +176,8 @@ describe('Maps component', () => {
       setIsReadOnly: mockSetIsReadOnly,
     }));
 
+    (mockApiService.getAll as jest.Mock).mockResolvedValue([]);
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -192,6 +205,7 @@ describe('Maps component', () => {
   });
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.clearAllMocks();
   });
 
   function renderWithContext(component: React.ReactElement) {
@@ -208,8 +222,11 @@ describe('Maps component', () => {
     );
   }
 
-  it('should render without crashing', () => {
-    renderWithContext(<Maps />);
+  it('should render without crashing', async () => {
+    await act(async () => {
+      renderWithContext(<Maps />);
+    });
+
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
     const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
@@ -433,7 +450,8 @@ describe('Maps component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.maps.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.maps.load_error');
+      expect(errors.length).toBe(2);
     });
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();

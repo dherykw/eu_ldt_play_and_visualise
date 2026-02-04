@@ -12,9 +12,12 @@ export interface GetAllParams {
   [key: string]: string | number | boolean | IFilter[] | undefined;
 }
 
+export type ErrorCategory = 'network' | 'client' | 'server' | 'other';
+
 export interface ErrorType {
   code: string;
   message: string;
+  category: ErrorCategory;
 }
 
 export interface RequestOptions extends RequestInit {
@@ -28,10 +31,13 @@ export class CustomError extends Error implements ErrorType {
 
   message: string;
 
-  constructor(message: string, code: string) {
+  category: ErrorCategory;
+
+  constructor(message: string, code: string, category: ErrorCategory = 'other') {
     super(message);
     this.code = code;
     this.message = message;
+    this.category = category;
   }
 }
 

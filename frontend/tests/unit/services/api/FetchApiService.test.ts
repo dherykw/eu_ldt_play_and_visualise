@@ -41,6 +41,11 @@ describe('FetchApiService', () => {
   beforeEach(() => {
     apiService = new FetchApiService(baseURL);
     global.fetch = jest.fn();
+    Object.defineProperty(globalThis, 'location', {
+      value: { href: '' },
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {

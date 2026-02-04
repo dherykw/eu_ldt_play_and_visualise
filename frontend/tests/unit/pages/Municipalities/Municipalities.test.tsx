@@ -1057,7 +1057,8 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.municipalities.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.municipalities.load_error');
+      expect(errors.length).toBe(2);
     });
   });
 });

@@ -39,7 +39,9 @@ function useList<T>(
         setData(response);
       } catch (err) {
         let errorMessage: CustomError;
-        if (err instanceof Error) {
+        if (err instanceof CustomError) {
+          errorMessage = err;
+        } else if (err instanceof Error) {
           errorMessage = new CustomError(
             err.message,
             (err as { code?: string }).code ?? 'FETCH_ERROR',

@@ -658,6 +658,7 @@
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",
     "fetchError": "Es gibt ein Problem mit der Verbindung zum Server. Bitte versuchen Sie es später erneut",
+    "requestError": "Ungültige Anfrage. Bitte versuchen Sie es später erneut",
     "serverError": "Fehler bei der Verarbeitung der Anfrage auf dem Server. Bitte versuchen Sie es später erneut",
     "confirmation": "Bestätigung",
     "submit": "Senden",

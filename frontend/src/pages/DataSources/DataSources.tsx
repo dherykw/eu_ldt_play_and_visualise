@@ -23,6 +23,7 @@ import {
   getNotifications,
   shouldReload,
   createPageActionButton,
+  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -71,6 +72,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   } | null>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
@@ -151,7 +153,10 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   ]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+
+    if (state.isMutating && (loadingFinished || hasError)) {
       const out = getMutOut<DSModel, DSFormData>(
         state.status,
         mutateHookLoading,
@@ -172,21 +177,29 @@ const DataSources = function DataSourcesComponent(): ReactElement {
           setOperationError(out.error);
         }
       }
-      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
+      mutationTriggeredRef.current = false;
     }
     prevMutateHookLoading.current = mutateHookLoading;
   }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -280,24 +293,32 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   const handleRemoveDataSource = useCallback(
     (record: DSModel): void => {
       const checkDependencies = async (): Promise<void> => {
-        const result = await apiService.request<{
-          hasDependencies: boolean;
-          dependencies: IDatasource | null;
-        }>(`dataSources/${record.id}/check-dependencies`, 'GET');
+        try {
+          const result = await apiService.request<{
+            hasDependencies: boolean;
+            dependencies: IDatasource | null;
+          }>(`dataSources/${record.id}/check-dependencies`, 'GET');
 
-        const action: DSAction = {
-          type: CAT.DELETE_CONFIRM_REQ,
-          payload: {
-            id: record.id,
-            record,
-            dependencies: result.dependencies,
-          },
-        };
-        dispatch(action);
+          const action: DSAction = {
+            type: CAT.DELETE_CONFIRM_REQ,
+            payload: {
+              id: record.id,
+              record,
+              dependencies: result.dependencies,
+            },
+          };
+          dispatch(action);
+        } catch (error) {
+          const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
+          setActiveSnackbars((prevSnackbars) => [
+            ...prevSnackbars,
+            { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+          ]);
+        }
       };
       checkDependencies();
     },
-    [apiService, dispatch],
+    [apiService, dispatch, t],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -411,6 +432,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       pageActions={crudViewProps.pageActions}
       activeSnackbars={crudViewProps.activeSnackbars}
       listHookError={crudViewProps.listHookError}
+      loadErrorMessage={formattedLoadError}
       items={crudViewProps.items}
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}

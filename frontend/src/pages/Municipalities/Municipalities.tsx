@@ -17,6 +17,7 @@ import {
   getNotifications,
   getErrSnack,
   createPageActionButton,
+  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import { getShowUI } from '../../crud/getShowUI';
@@ -73,6 +74,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   } | null>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
@@ -153,7 +155,10 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   ]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+
+    if (state.isMutating && (loadingFinished || hasError)) {
       const out = getMutOut<MUModel, MUFormData>(
         state.status,
         mutateHookLoading,
@@ -174,21 +179,29 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
           setOperationError(out.error);
         }
       }
-      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
+      mutationTriggeredRef.current = false;
     }
     prevMutateHookLoading.current = mutateHookLoading;
   }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -281,22 +294,30 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   const handleRemoveMunicipalities = useCallback(
     async (record: MUModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IMunicipalityDependency | null;
-      }>(`municipalities/${record.id}/check-dependencies`, 'GET');
+      try {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IMunicipalityDependency | null;
+        }>(`municipalities/${record.id}/check-dependencies`, 'GET');
 
-      const action: MUAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
-      };
-      dispatch(action);
+        const action: MUAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
+      } catch (error) {
+        const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
+        setActiveSnackbars((prevSnackbars) => [
+          ...prevSnackbars,
+          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+        ]);
+      }
     },
-    [apiService, dispatch],
+    [apiService, dispatch, t],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -410,6 +431,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       pageActions={crudViewProps.pageActions}
       activeSnackbars={crudViewProps.activeSnackbars}
       listHookError={crudViewProps.listHookError}
+      loadErrorMessage={formattedLoadError}
       items={crudViewProps.items}
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}

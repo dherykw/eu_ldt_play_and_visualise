@@ -51,7 +51,15 @@ const AllReports = function AllReportsComponent(): ReactElement {
   const crudData = useAllReportsCrud({
     domainKey,
   });
-  const { state, currentFilters, showFilters, activeSnackbars, listHookError, handlers } = crudData;
+  const {
+    state,
+    currentFilters,
+    showFilters,
+    activeSnackbars,
+    listHookError,
+    formattedLoadError,
+    handlers,
+  } = crudData;
 
   const {
     data: allMapsData,
@@ -138,6 +146,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       pageActions={pageActions()}
       activeSnackbars={activeSnackbars}
       listHookError={listHookError as { code?: string; message?: string } | null}
+      loadErrorMessage={formattedLoadError}
       currentFilters={currentFilters}
       handlers={{
         ...getReportsCrudViewHandlers(handlers),

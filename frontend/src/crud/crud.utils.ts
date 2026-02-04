@@ -7,6 +7,28 @@
  */
 import { CRUD_STATE as CS, CrudStateType, CrudAction, Identifiable } from './crudReducer';
 import type { ActionButtonProps } from '../components/Pages/PageHeader';
+import { CustomError, ErrorCategory } from '../services/api/IApiService';
+import type { TFunction } from 'i18next';
+
+const ERROR_PREFIXES: Record<ErrorCategory, string> = {
+  network: 'common.fetchError',
+  client: 'common.requestError',
+  server: 'common.serverError',
+  other: '',
+};
+
+export function buildErrorMessage(
+  error: CustomError | unknown,
+  baseMessage: string,
+  t: TFunction,
+): string {
+  if (!(error instanceof CustomError) || !error.category || error.category === 'other') {
+    return baseMessage;
+  }
+
+  const prefixKey = ERROR_PREFIXES[error.category];
+  return prefixKey ? `${t(prefixKey)}. ${baseMessage}` : baseMessage;
+}
 
 export function needsReload(status: CrudStateType): boolean {
   return status === CS.DEL_ERROR;

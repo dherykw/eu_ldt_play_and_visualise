@@ -25,6 +25,7 @@ import {
   getNotifications,
   shouldReload,
   createPageActionButton,
+  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -80,6 +81,7 @@ const Plots = function PlotsComponent(): ReactElement {
   } | null>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
@@ -160,7 +162,10 @@ const Plots = function PlotsComponent(): ReactElement {
   ]);
 
   useEffect(() => {
-    if (plotState.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = plotState.isMutating && mutateHookError && !mutateHookLoading;
+
+    if (plotState.isMutating && (loadingFinished || hasError)) {
       const out = getMutOut<PLModel, PLFormData>(
         plotState.status,
         mutateHookLoading,
@@ -181,21 +186,29 @@ const Plots = function PlotsComponent(): ReactElement {
           setOperationError(out.error);
         }
       }
-      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
+      mutationTriggeredRef.current = false;
     }
     prevMutateHookLoading.current = mutateHookLoading;
   }, [plotState.isMutating, plotState.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: plotState.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -309,22 +322,30 @@ const Plots = function PlotsComponent(): ReactElement {
 
   const handleRemovePlots = useCallback(
     async (record: PLModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IPlotDependencies | null;
-      }>(`dataLayers/${dataLayerId}/plots/${record.id}/check-dependencies`, 'GET');
+      try {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IPlotDependencies | null;
+        }>(`dataLayers/${dataLayerId}/plots/${record.id}/check-dependencies`, 'GET');
 
-      const action: PLAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
-      };
-      dispatch(action);
+        const action: PLAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
+      } catch (error) {
+        const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
+        setActiveSnackbars((prevSnackbars) => [
+          ...prevSnackbars,
+          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+        ]);
+      }
     },
-    [apiService, dataLayerId, dispatch],
+    [apiService, dataLayerId, dispatch, t],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -439,6 +460,7 @@ const Plots = function PlotsComponent(): ReactElement {
         pageActions={plotViewProps.pageActions}
         activeSnackbars={plotViewProps.activeSnackbars}
         listHookError={plotViewProps.listHookError}
+        loadErrorMessage={formattedLoadError}
         items={plotViewProps.items}
         currentRecord={plotViewProps.currentRecord}
         currentFilters={plotViewProps.currentFilters}

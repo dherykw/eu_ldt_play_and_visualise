@@ -19,19 +19,28 @@ export interface NotificationServiceDependencies {
 
 let notificationListener: any = null;
 
-export const startNotificationService = (
+export const startNotificationService = async (
   deps: NotificationServiceDependencies,
   dbConfig: ClientConfig
-): void => {
+): Promise<void> => {
   const { logger, postgresNotificationListener, handleNewNotification } = deps;
 
-  notificationListener = postgresNotificationListener(dbConfig, logger);
+  try {
+    notificationListener = postgresNotificationListener(dbConfig, logger);
 
-  notificationListener.listen([EVENTS.NEW_NOTIFICATION], (record: object) =>
-    handleNewNotification(record)
-  );
+    await notificationListener.listen(
+      [EVENTS.NEW_NOTIFICATION],
+      (record: object) => handleNewNotification(record)
+    );
 
-  logger.info('Notification service started');
+    logger.info('Notification service started');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    logger.info(
+      `Failed to start notification service: ${message}. The service will not be available.`
+    );
+    notificationListener = null;
+  }
 };
 
 export const stopNotificationService = async (): Promise<void> => {

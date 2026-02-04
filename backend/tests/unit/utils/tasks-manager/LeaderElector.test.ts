@@ -180,9 +180,7 @@ describe('LeaderElector', () => {
     (mockLockProvider.tryAcquire as any).mockReturnValue(acquirePromise);
 
     leaderElector.start();
-    expect(mockLogger.info).toHaveBeenCalledWith(
-      'Attempting to acquire lock...'
-    );
+    expect(mockLogger.info).toHaveBeenCalledWith('Leader Elector starting...');
 
     // Advance timers just enough for tryAcquire to be called, but not resolved
     vi.advanceTimersByTime(1);
@@ -197,5 +195,41 @@ describe('LeaderElector', () => {
     expect(mockLock.release).toHaveBeenCalled();
     expect(mockLogger.info).toHaveBeenCalledWith('Leader Elector stopping...');
     expect(leaderElector.getRole()).toBe(Role.IDLE);
+  });
+
+  it('should handle connection lost callback when LEADER loses database connection', async () => {
+    let connectionLostCallback: (() => void) | null = null;
+
+    const mockLockWithCallback = {
+      release: vi.fn(),
+      setConnectionLostCallback: vi.fn((callback: () => void) => {
+        connectionLostCallback = callback;
+      }),
+    };
+
+    (mockLockProvider.tryAcquire as any).mockResolvedValue(
+      mockLockWithCallback
+    );
+
+    leaderElector.start();
+    await vi.runAllTimersAsync();
+
+    expect(leaderElector.getRole()).toBe(Role.LEADER);
+    expect(mockLockWithCallback.setConnectionLostCallback).toHaveBeenCalled();
+
+    // Simulate connection loss
+    expect(connectionLostCallback).not.toBeNull();
+    connectionLostCallback!();
+
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Lost database connection. Transitioning from LEADER to FOLLOWER.'
+    );
+    expect(leaderElector.getRole()).toBe(Role.FOLLOWER);
+
+    (mockLockProvider.tryAcquire as any).mockClear();
+    vi.advanceTimersByTime(followerIntervalMs);
+    await vi.advanceTimersByTime(0);
+
+    expect(mockLockProvider.tryAcquire).toHaveBeenCalledTimes(1);
   });
 });

@@ -52,7 +52,7 @@ describe('startNotificationService', () => {
     await stopNotificationService();
   });
 
-  it('should start notification listener', () => {
+  it('should start notification listener', async () => {
     const mockPostgresNotificationListenerFactory = vi
       .fn()
       .mockReturnValue(mockPostgresNotificationListener);
@@ -64,7 +64,7 @@ describe('startNotificationService', () => {
       handleNewNotification: mockHandleNewNotificationEvent,
     };
 
-    startNotificationService(deps, mockDbConfig);
+    await startNotificationService(deps, mockDbConfig);
 
     expect(mockPostgresNotificationListenerFactory).toHaveBeenCalledWith(
       mockDbConfig,
@@ -91,14 +91,14 @@ describe('startNotificationService', () => {
       handleNewNotification: mockHandleNewNotificationEvent,
     };
 
-    startNotificationService(deps, mockDbConfig);
+    await startNotificationService(deps, mockDbConfig);
 
     await stopNotificationService();
 
     expect(mockPostgresNotificationListener.stop).toHaveBeenCalledTimes(1);
   });
 
-  it('should call notification listener with new notification event', () => {
+  it('should call notification listener with new notification event', async () => {
     const mockPostgresNotificationListenerFactory = vi
       .fn()
       .mockReturnValue(mockPostgresNotificationListener);
@@ -110,7 +110,7 @@ describe('startNotificationService', () => {
       handleNewNotification: mockHandleNewNotificationEvent,
     };
 
-    startNotificationService(deps, mockDbConfig);
+    await startNotificationService(deps, mockDbConfig);
 
     const listenCall = vi.mocked(mockPostgresNotificationListener.listen).mock
       .calls[0];
@@ -125,5 +125,29 @@ describe('startNotificationService', () => {
     listenCallback?.(testRecord);
 
     expect(mockHandleNewNotificationEvent).toHaveBeenCalledWith(testRecord);
+  });
+
+  it('should handle errors gracefully when notification listener fails to start', async () => {
+    const errorMessage = 'Connection failed';
+    const mockPostgresNotificationListenerFactory = vi.fn().mockReturnValue({
+      listen: vi.fn().mockRejectedValue(new Error(errorMessage)),
+      stop: vi.fn(),
+    });
+
+    const deps: NotificationServiceDependencies = {
+      logger: mockLogger,
+      postgresNotificationListener:
+        mockPostgresNotificationListenerFactory as any,
+      handleNewNotification: mockHandleNewNotificationEvent,
+    };
+
+    await startNotificationService(deps, mockDbConfig);
+
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      `Failed to start notification service: ${errorMessage}. The service will not be available.`
+    );
+    expect(mockLogger.info).not.toHaveBeenCalledWith(
+      'Notification service started'
+    );
   });
 });

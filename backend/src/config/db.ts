@@ -53,6 +53,12 @@ async function ensureDatabaseExists() {
     database: 'postgres',
   });
 
+  // Prevent unhandled error events
+  client.on('error', (err) => {
+    // eslint-disable-next-line no-console
+    console.error(`Database client connection error: ${err.message}`);
+  });
+
   try {
     if (!dbName || !isValidPostgreSQLDatabaseName(dbName)) {
       throw new Error(
@@ -84,6 +90,14 @@ async function ensureDatabaseExists() {
       port: process.env.DB_PORT as unknown as number,
       database: process.env.DB_NAME,
     });
+
+    // Prevent unhandled error events
+    clientNew.on('error', (err) => {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      // eslint-disable-next-line no-console
+      console.error(`Database client connection error: ${errorMsg}`);
+    });
+
     await clientNew.connect();
     await clientNew.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`);
 

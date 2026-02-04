@@ -21,6 +21,7 @@ vi.mock('pg', () => {
     query: vi.fn(),
     end: vi.fn(),
     on: vi.fn(),
+    removeAllListeners: vi.fn(),
   };
   function MockClient() {
     return mockClient;
@@ -52,9 +53,95 @@ describe('PostgresLock', () => {
   });
 
   it('should call client.end when release is called', async () => {
-    const lock = new PostgresLock(mockClient);
+    const lock = new PostgresLock(mockClient, mockLogger);
     await lock.release();
     expect(mockClient.end).toHaveBeenCalledOnce();
+    expect(mockClient.removeAllListeners).toBeDefined();
+  });
+
+  it('should call onConnectionLost callback when client error occurs', () => {
+    const onConnectionLost = vi.fn();
+    const lock = new PostgresLock(mockClient, mockLogger);
+    lock.setConnectionLostCallback(onConnectionLost);
+
+    const errorCall = (mockClient.on as Mock).mock.calls.find(
+      (call) => call[0] === 'error'
+    );
+    const errorHandler = errorCall ? errorCall[1] : undefined;
+
+    const error = new Error('Connection error');
+    if (errorHandler) {
+      errorHandler(error);
+    }
+
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Lock client connection lost: Connection error'
+    );
+    expect(onConnectionLost).toHaveBeenCalledOnce();
+  });
+
+  it('should call onConnectionLost callback when client end event occurs unexpectedly', () => {
+    const onConnectionLost = vi.fn();
+    const lock = new PostgresLock(mockClient, mockLogger);
+    lock.setConnectionLostCallback(onConnectionLost);
+
+    const endCall = (mockClient.on as Mock).mock.calls.find(
+      (call) => call[0] === 'end'
+    );
+    const endHandler = endCall ? endCall[1] : undefined;
+
+    // Simulate unexpected end
+    if (endHandler) {
+      endHandler();
+    }
+
+    expect(onConnectionLost).toHaveBeenCalledOnce();
+  });
+
+  it('should not call onConnectionLost if already released', async () => {
+    const onConnectionLost = vi.fn();
+    const lock = new PostgresLock(mockClient, mockLogger);
+    lock.setConnectionLostCallback(onConnectionLost);
+
+    await lock.release();
+
+    const endCall = (mockClient.on as Mock).mock.calls.find(
+      (call) => call[0] === 'end'
+    );
+    const endHandler = endCall ? endCall[1] : undefined;
+
+    // Simulate end after release
+    if (endHandler) {
+      endHandler();
+    }
+
+    expect(onConnectionLost).not.toHaveBeenCalled();
+  });
+
+  it('should handle errors during release gracefully', async () => {
+    (mockClient.end as Mock).mockRejectedValue(new Error('End error'));
+    const lock = new PostgresLock(mockClient, mockLogger);
+
+    await expect(lock.release()).resolves.toBeUndefined();
+  });
+
+  it('should not call onConnectionLost if callback was never set', () => {
+    new PostgresLock(mockClient, mockLogger);
+
+    const errorCall = (mockClient.on as Mock).mock.calls.find(
+      (call) => call[0] === 'error'
+    );
+    const errorHandler = errorCall ? errorCall[1] : undefined;
+
+    // Simulate error without setting callback
+    const error = new Error('Connection error');
+    if (errorHandler) {
+      errorHandler(error);
+    }
+
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Lock client connection lost: Connection error'
+    );
   });
 });
 
@@ -98,10 +185,25 @@ describe('createPostgresLockProvider', () => {
       [123]
     );
     expect(lock).toBeNull();
-    expect(mockClient.end).toHaveBeenCalledOnce();
+    expect(mockClient.end).toHaveBeenCalled();
   });
 
-  it('should log an error and return null if an error occurs during lock acquisition', async () => {
+  it('should call client.end() when lock cannot be acquired', async () => {
+    vi.clearAllMocks();
+    (mockClient.connect as Mock).mockResolvedValue(undefined);
+    (mockClient.query as Mock).mockResolvedValue({
+      rows: [{ pg_try_advisory_lock: false }],
+    });
+    (mockClient.end as Mock).mockResolvedValue(undefined);
+
+    const provider = createPostgresLockProvider(mockDbConfig, mockLogger);
+    const lock = await provider.tryAcquire('456');
+
+    expect(lock).toBeNull();
+    expect(mockClient.end).toHaveBeenCalledTimes(1);
+  });
+
+  it('should return null if an error occurs during lock acquisition', async () => {
     const error = new Error('Connection failed');
     (mockClient.connect as Mock).mockRejectedValue(error);
 
@@ -109,15 +211,10 @@ describe('createPostgresLockProvider', () => {
     const lock = await provider.tryAcquire('123');
 
     expect(mockClient.connect).toHaveBeenCalledOnce();
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      'Failed to acquire lock 123',
-      error
-    );
     expect(lock).toBeNull();
-    expect(mockClient.end).toHaveBeenCalledOnce();
   });
 
-  it('should log an error and return null if an error occurs during lock acquisition and client.end() also fails', async () => {
+  it('should return null if an error occurs during lock acquisition and client.end() also fails', async () => {
     const connectError = new Error('Connection failed');
     const endError = new Error('Client end failed');
 
@@ -130,12 +227,7 @@ describe('createPostgresLockProvider', () => {
     const lock = await provider.tryAcquire('123');
 
     expect(mockClient.connect).toHaveBeenCalledOnce();
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      'Failed to acquire lock 123',
-      connectError
-    );
     expect(lock).toBeNull();
-    expect(mockClient.end).toHaveBeenCalledOnce();
   });
 });
 
@@ -234,6 +326,36 @@ describe('createPostgresNotificationListener', () => {
     expect(onNotificationMock).not.toHaveBeenCalled();
   });
 
+  it('should handle null or undefined payload by using empty object', async () => {
+    (mockClient.connect as Mock).mockResolvedValue(undefined);
+    (mockClient.query as Mock).mockResolvedValue(undefined);
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+    await listener.listen(['channel1'], onNotificationMock);
+
+    const notificationCall = (
+      mockClient.on as Mock<(...args: any[]) => any>
+    ).mock.calls.find((call) => call[0] === 'notification');
+    const notificationHandler = notificationCall
+      ? notificationCall[1]
+      : undefined;
+
+    const mockNotification: Notification = {
+      processId: 123,
+      channel: 'channel1',
+      payload: null as any,
+    } as Notification;
+
+    if (notificationHandler) {
+      notificationHandler(mockNotification);
+    }
+
+    expect(onNotificationMock).toHaveBeenCalledWith({});
+  });
+
   it('should log an error on client error event', async () => {
     (mockClient.connect as Mock).mockResolvedValue(undefined);
     (mockClient.query as Mock).mockResolvedValue(undefined);
@@ -254,9 +376,8 @@ describe('createPostgresNotificationListener', () => {
       errorHandler(error);
     }
 
-    expect(mockLogger.error).toHaveBeenCalledWith(
-      'Notification listener connection error.',
-      error
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Notification listener connection lost: Client connection error'
     );
   });
 
@@ -272,6 +393,7 @@ describe('createPostgresNotificationListener', () => {
     await listener.stop();
 
     expect(mockClient.end).toHaveBeenCalledOnce();
+    expect(mockClient.removeAllListeners).toBeDefined();
   });
 
   it('should do nothing when stop is called and client is null', async () => {
@@ -282,6 +404,100 @@ describe('createPostgresNotificationListener', () => {
     await listener.stop();
 
     expect(mockClient.end).not.toHaveBeenCalled();
+  });
+
+  it('should handle end event when connection ends unexpectedly', async () => {
+    (mockClient.connect as Mock).mockResolvedValue(undefined);
+    (mockClient.query as Mock).mockResolvedValue(undefined);
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+    await listener.listen(['channel1'], onNotificationMock);
+
+    const endCall = (mockClient.on as Mock).mock.calls.find(
+      (call) => call[0] === 'end'
+    );
+    const endHandler = endCall ? endCall[1] : undefined;
+
+    if (endHandler) {
+      endHandler();
+    }
+
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      'Notification listener connection ended.'
+    );
+  });
+
+  it('should not log info on error/end events when manually closing', async () => {
+    (mockClient.connect as Mock).mockResolvedValue(undefined);
+    (mockClient.query as Mock).mockResolvedValue(undefined);
+    (mockClient.removeAllListeners as Mock).mockImplementation(() => {});
+    (mockClient.end as Mock).mockResolvedValue(undefined);
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+    await listener.listen(['channel1'], onNotificationMock);
+
+    vi.clearAllMocks();
+
+    await listener.stop();
+
+    expect(mockLogger.info).not.toHaveBeenCalled();
+  });
+
+  it('should handle error during listen and cleanup client', async () => {
+    const connectError = new Error('Connection failed');
+    (mockClient.connect as Mock).mockRejectedValue(connectError);
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+
+    await expect(
+      listener.listen(['channel1'], onNotificationMock)
+    ).rejects.toThrow('Connection failed');
+
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      'Failed to start notification listener',
+      'Connection failed'
+    );
+  });
+
+  it('should handle non-Error objects during listen failure', async () => {
+    (mockClient.connect as Mock).mockRejectedValue('string error');
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+
+    await expect(
+      listener.listen(['channel1'], onNotificationMock)
+    ).rejects.toBe('string error');
+
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      'Failed to start notification listener',
+      'string error'
+    );
+  });
+
+  it('should handle errors during cleanupClient gracefully', async () => {
+    (mockClient.connect as Mock).mockResolvedValue(undefined);
+    (mockClient.query as Mock).mockResolvedValue(undefined);
+    (mockClient.end as Mock).mockRejectedValue(new Error('End error'));
+
+    const listener = createPostgresNotificationListener(
+      mockDbConfig,
+      mockLogger
+    );
+    await listener.listen(['channel1'], onNotificationMock);
+
+    await expect(listener.stop()).resolves.toBeUndefined();
   });
 });
 

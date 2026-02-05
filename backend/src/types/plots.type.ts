@@ -6,12 +6,6 @@
  */
 import { RouteGenericInterface } from 'fastify';
 
-export enum PlotAssociationType {
-  ELEMENT = 'ELEMENT',
-  LAYER = 'LAYER',
-  SCENARIO = 'SCENARIO',
-}
-
 export interface PlotDataFileExport {
   data: string;
   mimeType: string;
@@ -43,7 +37,6 @@ export interface PlotConfiguration {
 
 export interface PlotBody {
   name: string;
-  associationType: PlotAssociationType;
   plotType: PlotType;
   configuration: PlotConfiguration;
 }

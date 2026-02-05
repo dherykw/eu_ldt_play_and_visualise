@@ -89,7 +89,6 @@ function PlotsForm({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name ?? '',
-      associationType: initialData?.associationType ?? 'ELEMENT',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
       configuration: {
         ...initialData?.configuration,
@@ -114,7 +113,6 @@ function PlotsForm({
   useEffect(() => {
     reset({
       name: initialData?.name ?? '',
-      associationType: initialData?.associationType ?? 'ELEMENT',
       plotType: initialData?.plotType,
       configuration: initialData?.configuration ?? {},
     });
@@ -132,7 +130,6 @@ function PlotsForm({
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const transformedData = {
       name: data.name,
-      associationType: data.associationType,
       plotType: data.plotType,
       configuration: data.configuration,
     };
@@ -254,61 +251,32 @@ function PlotsForm({
                   {t(`${TRANSLATION_PREFIX}.sections.plotInformation`)}
                 </Typography>
               </AccordionSummary>
-
-              <Box
-                sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, padding: '0px 16px 16px 16px' }}
-              >
-                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                  <PVTextField
-                    name="name"
-                    control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-                    placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
-                    validateSpecialCharacters
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: createUniqueNameValidator(
-                        validator,
-                        t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-                        () => currentErrorMessage,
-                      ),
-                      maxLength: {
-                        value: MAX_LENGTH_FIELDS.MEDIUM,
-                        message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
-                      },
-                    }}
-                    muiProps={{
-                      InputProps: {
-                        className: 'input-style',
-                        inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                      },
-                    }}
-                  />
-                </Box>
-                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                  <PVSelect
-                    name="associationType"
-                    control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`) + ' *'}
-                    options={[
-                      {
-                        label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`),
-                        value: 'ELEMENT',
-                      },
-                      { label: t(`${TRANSLATION_PREFIX}.associationTypes.LAYER`), value: 'LAYER' },
-                      {
-                        label: t(`${TRANSLATION_PREFIX}.associationTypes.SCENARIO`),
-                        value: 'SCENARIO',
-                      },
-                    ]}
-                    rules={{ required: t('common.required_field') }}
-                    textFieldProps={{
-                      fullWidth: true,
-                      InputProps: { className: 'input-style' },
-                      placeholder: t(`${TRANSLATION_PREFIX}.placeholders.associationType`),
-                    }}
-                  />
-                </Box>
+              <Box sx={{ padding: '0px 16px 16px 16px' }}>
+                <PVTextField
+                  name="name"
+                  control={control as Control<PlotsFormData>}
+                  label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+                  placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                  validateSpecialCharacters
+                  rules={{
+                    required: t('common.required_field'),
+                    validate: createUniqueNameValidator(
+                      validator,
+                      t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                      () => currentErrorMessage,
+                    ),
+                    maxLength: {
+                      value: MAX_LENGTH_FIELDS.MEDIUM,
+                      message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                    },
+                  }}
+                  muiProps={{
+                    InputProps: {
+                      className: 'input-style',
+                      inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                    },
+                  }}
+                />
               </Box>
             </Accordion>
           </Box>
@@ -374,7 +342,7 @@ function PlotsForm({
 
                   {/* --- Specific Configuration Form part for each Plot Type --- */}
                   <Box data-testid="plot-specific-configuration">
-                    {renderPlotForm(plotType, control, t, properties)}
+                    {renderPlotForm(plotType, control, t, properties, plotData)}
                   </Box>
                 </Box>
               </Box>

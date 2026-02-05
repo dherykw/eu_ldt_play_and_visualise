@@ -4,10 +4,11 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import InstancesList from '../../../../src/pages/Instances/InstancesList';
-import { InstanceModel } from '../../../../src/models/instances.model';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import useFileDownload from '../../../../src/hooks/useFileDownload';
+import { InstanceModel } from '../../../../src/models/instances.model';
+import InstancesList from '../../../../src/pages/Instances/InstancesList';
+import { CustomError } from '../../../../src/services/api';
 
 jest.mock('../../../../src/hooks/useFileDownload');
 
@@ -255,6 +256,223 @@ describe('InstancesList Component', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.reports.fields.map_associated')).toBeInTheDocument();
       expect(screen.getByText('domains.reports.fields.creation_date')).toBeInTheDocument();
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('should display error snackbar when download fails with CustomError 5xx', async () => {
+      const serverError = new CustomError('Server Error', '500');
+      mockDownloadFile.mockRejectedValue(serverError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.serverError')).toBeInTheDocument();
+      });
+    });
+
+    it('should display error snackbar when download fails with CustomError 4xx', async () => {
+      const clientError = new CustomError('Not Found', '404');
+      mockDownloadFile.mockRejectedValue(clientError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.fetchError')).toBeInTheDocument();
+      });
+    });
+
+    it('should display fetchError snackbar when download fails with network error', async () => {
+      const networkError = new Error('Network Error');
+      mockDownloadFile.mockRejectedValue(networkError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.fetchError')).toBeInTheDocument();
+      });
+    });
+
+    it('should display multiple error snackbars for multiple failed downloads', async () => {
+      const serverError = new CustomError('Server Error', '500');
+      mockDownloadFile.mockRejectedValue(serverError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+      fireEvent.click(downloadButtons[1]);
+
+      await waitFor(() => {
+        const snackbars = screen.getAllByText('common.serverError');
+        expect(snackbars).toHaveLength(2);
+      });
+    });
+
+    it('should distinguish between 500+ status codes and other errors', async () => {
+      mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '503'));
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.serverError')).toBeInTheDocument();
+      });
+    });
+
+    it('should treat status code 499 as fetch error', async () => {
+      mockDownloadFile.mockRejectedValueOnce(new CustomError('Client Error', '499'));
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.fetchError')).toBeInTheDocument();
+      });
+    });
+
+    it('should treat status code 500 as server error', async () => {
+      mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '500'));
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.serverError')).toBeInTheDocument();
+      });
+    });
+
+    it('should handle CustomError with non-numeric status code', async () => {
+      const customError = new CustomError('Error', 'NETWORK_ERROR');
+      mockDownloadFile.mockRejectedValueOnce(customError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.fetchError')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Snackbar Display', () => {
+    it('should render PVSnackbar component with error severity', async () => {
+      const networkError = new Error('Network Error');
+      mockDownloadFile.mockRejectedValue(networkError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        const snackbar = screen.getByText('common.fetchError');
+        expect(snackbar).toBeInTheDocument();
+      });
+    });
+
+    it('should render snackbar for each error occurrence', async () => {
+      const serverError = new CustomError('Error', '500');
+      mockDownloadFile.mockRejectedValue(serverError);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByText('common.serverError')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Download Success Cases', () => {
+    it('should not display error snackbar on successful download', async () => {
+      mockDownloadFile.mockResolvedValue(undefined);
+
+      render(<InstancesList data={mockData} checkboxSelection={false} />);
+
+      await waitFor(() => {
+        const downloadButtons = screen.getAllByLabelText('download');
+        expect(downloadButtons.length).toBeGreaterThan(0);
+      });
+
+      const downloadButtons = screen.getAllByLabelText('download');
+      fireEvent.click(downloadButtons[0]);
+
+      await waitFor(() => {
+        expect(mockDownloadFile).toHaveBeenCalledTimes(1);
+      });
+
+      expect(screen.queryByText('fetchError')).not.toBeInTheDocument();
+      expect(screen.queryByText('serverError')).not.toBeInTheDocument();
     });
   });
 });

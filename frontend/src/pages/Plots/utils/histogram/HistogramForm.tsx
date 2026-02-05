@@ -9,16 +9,21 @@ import { Control } from 'react-hook-form';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import { PlotsFormData } from '../../../../models/plots.model';
+import { getNumericProperties } from '../../../../utils/filterNumericProperties';
 import formatString from '../../../../utils/formatString';
+import { DataItem } from '../shared';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
   readonly t: (key: string) => string;
   readonly properties: string[];
+  readonly data: DataItem[] | null;
 }
 
-export default function HistogramForm({ control, t, properties }: Props) {
+export default function HistogramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
+
+  const numericProperties = getNumericProperties(properties, data);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="histogram-form">
@@ -78,7 +83,7 @@ export default function HistogramForm({ control, t, properties }: Props) {
             name="configuration.values"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.values`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={numericProperties.map((prop) => ({ label: formatString(prop), value: prop }))}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

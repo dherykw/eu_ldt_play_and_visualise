@@ -11,7 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { DataLayerIdProvider } from '../../../../src/context/DataLayerIdContext';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
-import { AssociationType, PlotType as PlotTypeEnum } from '../../../../src/models/plots.model';
+import { PlotType as PlotTypeEnum } from '../../../../src/models/plots.model';
 import PlotsForm, { PlotsFormAdapter } from '../../../../src/pages/Plots/PlotsForm';
 import { IApiService } from '../../../../src/services/api/IApiService';
 import fetchLayersData from '../../../../src/utils/fetchLayersData';
@@ -101,9 +101,6 @@ describe('PlotsForm Component', () => {
     });
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType *`),
-    ).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
@@ -234,7 +231,6 @@ describe('PlotsForm Component', () => {
   it('should prevent form submission with validation errors', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -303,7 +299,6 @@ describe('PlotsForm Component', () => {
   it('should disable save button if no changes in edit context', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -329,7 +324,6 @@ describe('PlotsForm Component', () => {
   it('should enable save button if changes are made in edit context', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -417,7 +411,6 @@ describe('PlotsForm Component', () => {
   it('should hide xAxis and yAxis fields when plotType is PIE_CHART', async () => {
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'PIE_CHART' as PlotTypeEnum,
       configuration: {},
     };
@@ -490,7 +483,6 @@ describe('PlotsForm Component', () => {
     const mockFormTitle = 'Edit Existing Plot';
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -515,7 +507,6 @@ describe('PlotsForm Component', () => {
   it('should transform and submit form data correctly', async () => {
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {
         xAxisTitle: 'X Axis',
@@ -561,7 +552,6 @@ describe('PlotsForm Component', () => {
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
       expect(mockOnSubmit).toHaveBeenCalledWith({
         name: 'Updated Plot Name',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {
           xAxisTitle: 'X Axis',
@@ -716,7 +706,6 @@ describe('PlotsFormAdapter', () => {
   it('should render PlotsForm with correct props', async () => {
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -741,7 +730,6 @@ describe('PlotsFormAdapter', () => {
     });
 
     expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.associationType *')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.plots.fields.plotType *')).toBeInTheDocument();
   });
 

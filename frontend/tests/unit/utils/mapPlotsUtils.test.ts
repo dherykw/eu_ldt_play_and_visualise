@@ -35,7 +35,6 @@ describe('mapPlotsUtils', () => {
       id: 'plot-1',
       name: 'Test Plot',
       plotType: 'BAR_DIAGRAM',
-      associationType: 'LAYER',
       configuration: {},
     };
 

@@ -11,7 +11,7 @@ import BarDiagramForm from './barDiagram/BarDiagramForm';
 import HistogramForm from './histogram/HistogramForm';
 import PieDiagramForm from './pieChart/PieDiagramForm';
 import ScatterDiagramForm from './scatterPlot/ScatterDiagramForm';
-import { PlotType } from './shared';
+import { DataItem, PlotType } from './shared';
 import TimeSeriesDiagramForm from './timeSeries/TimesSeriesDiagramForm';
 
 export default function renderPlotForm(
@@ -19,36 +19,36 @@ export default function renderPlotForm(
   formControl: Control<PlotsFormData>,
   translate: (key: string) => string,
   availableProperties: string[],
+  data: DataItem[] | null = null,
 ) {
   switch (plotTypeSelected) {
     case PlotType.BAR_DIAGRAM:
       return (
-        <BarDiagramForm
-          {...{ control: formControl, t: translate, properties: availableProperties }}
-        />
+        <BarDiagramForm control={formControl} t={translate} properties={availableProperties} />
       );
     case PlotType.HISTOGRAM:
       return (
         <HistogramForm
-          {...{ control: formControl, t: translate, properties: availableProperties }}
+          control={formControl}
+          t={translate}
+          properties={availableProperties}
+          data={data}
         />
       );
     case PlotType.PIE_CHART:
       return (
-        <PieDiagramForm
-          {...{ control: formControl, t: translate, properties: availableProperties }}
-        />
+        <PieDiagramForm control={formControl} t={translate} properties={availableProperties} />
       );
     case PlotType.SCATTERPLOT:
       return (
-        <ScatterDiagramForm
-          {...{ control: formControl, t: translate, properties: availableProperties }}
-        />
+        <ScatterDiagramForm control={formControl} t={translate} properties={availableProperties} />
       );
     case PlotType.TIME_SERIES_PLOT:
       return (
         <TimeSeriesDiagramForm
-          {...{ control: formControl, t: translate, properties: availableProperties }}
+          control={formControl}
+          t={translate}
+          properties={availableProperties}
         />
       );
     default:

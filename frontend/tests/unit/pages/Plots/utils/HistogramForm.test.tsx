@@ -70,7 +70,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -87,7 +87,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -106,7 +106,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -123,7 +123,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -141,7 +141,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -163,7 +163,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -180,7 +180,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -198,7 +198,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -220,7 +220,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -239,7 +239,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -253,7 +253,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -272,7 +272,9 @@ describe('HistogramForm', () => {
     it('handles empty properties array', () => {
       render(
         <TestWrapper>
-          {({ control }) => <HistogramForm control={control} t={mockT} properties={[]} />}
+          {({ control }) => (
+            <HistogramForm control={control} t={mockT} properties={[]} data={null} />
+          )}
         </TestWrapper>,
       );
 
@@ -286,7 +288,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -307,7 +309,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -326,7 +328,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -347,7 +349,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -359,7 +361,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -372,7 +374,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );
@@ -385,7 +387,7 @@ describe('HistogramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} />
+            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
           )}
         </TestWrapper>,
       );

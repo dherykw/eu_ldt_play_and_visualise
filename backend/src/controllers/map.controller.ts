@@ -488,7 +488,7 @@ export const getInstanceFile = async (
         details: 'Forbidden: You do not have access to this instance',
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: ERROR_FETCHING,
     });
   }

@@ -491,8 +491,6 @@ export const getInstanceFile = async (
     }
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: ERROR_FETCHING,
-      details:
-        'Error processing the request on the server. Please try again later',
     });
   }
 };

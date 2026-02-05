@@ -1789,8 +1789,6 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
-        details:
-          'Error processing the request on the server. Please try again later',
       });
     });
   });

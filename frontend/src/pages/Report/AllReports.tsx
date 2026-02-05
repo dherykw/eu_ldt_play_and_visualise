@@ -4,21 +4,21 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
-import useList from '../../hooks/useList';
-import useAllReportsCrud from './hooks/useAllReportsCrud';
-import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
-import { MapsModel as MapModel } from '../../models/maps.model';
-import AllReportsList from './AllReportsList';
 import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
-import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
-import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import { getShowUI } from '../../crud/getShowUI';
+import useList from '../../hooks/useList';
+import { MapsModel as MapModel } from '../../models/maps.model';
+import { ReportsFormData as DSFormData, ReportsModel as DSModel } from '../../models/reports.model';
+import AllReportsList from './AllReportsList';
 import ReportsViewContainer from './components/ReportsViewContainer';
+import useAllReportsCrud from './hooks/useAllReportsCrud';
+import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -51,7 +51,15 @@ const AllReports = function AllReportsComponent(): ReactElement {
   const crudData = useAllReportsCrud({
     domainKey,
   });
-  const { state, currentFilters, showFilters, activeSnackbars, listHookError, handlers } = crudData;
+  const {
+    state,
+    currentFilters,
+    showFilters,
+    activeSnackbars,
+    listHookError,
+    handlers,
+    isExporting,
+  } = crudData;
 
   const {
     data: allMapsData,
@@ -150,6 +158,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       ListComponent={DataListWithMapNames}
       showMapFilter={true}
       isAllReports={true}
+      isExporting={isExporting}
     />
   );
 };

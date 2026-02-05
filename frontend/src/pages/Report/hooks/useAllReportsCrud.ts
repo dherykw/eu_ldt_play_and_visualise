@@ -7,28 +7,28 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import {
-  getListAct,
-  getMutCmd,
-  getMutOut,
-  shouldReload,
-  getNotifications,
-  getErrSnack,
-} from '../../../crud/crud.utils';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../../crud/crudReducer';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
-import useList from '../../../hooks/useList';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import {
+  getErrSnack,
+  getListAct,
+  getMutCmd,
+  getMutOut,
+  getNotifications,
+  shouldReload,
+} from '../../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../../crud/crudReducer';
 import { useCrudState } from '../../../hooks/useCrudState';
+import useList from '../../../hooks/useList';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
 import { generateRRULE } from '../utils/reportsUtils';
 import useReportExport from './useReportExport';
 
@@ -367,7 +367,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     [navigate],
   );
 
-  const { exportReport } = useReportExport({
+  const { exportReport, isExporting } = useReportExport({
     domainKey,
     setSuccessNotification,
     setOperationError,
@@ -390,6 +390,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     showFilters,
     activeSnackbars,
     listHookError,
+    isExporting,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,

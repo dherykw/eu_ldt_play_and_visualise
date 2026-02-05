@@ -483,7 +483,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 if userId is missing from authProvider', async () => {
+    it('should return 401 if userId is missing from authProvider', async () => {
       const mockRequest = {
         query: {},
         cookies: {
@@ -499,7 +499,7 @@ describe('map.controller', () => {
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
         details: 'UserId is required',

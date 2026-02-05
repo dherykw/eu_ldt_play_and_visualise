@@ -96,6 +96,17 @@ export const getAllMunicipalities = async (
       }
     }
 
+    const { userInfo } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error fetching municipalities',
+        details: 'UserId is required',
+      });
+    }
+
     const municipalities = await listMunicipalities(filters);
 
     const response = municipalities.map((municipality) =>

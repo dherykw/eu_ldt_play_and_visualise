@@ -114,6 +114,17 @@ export const listDataLayers = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error listing data layers',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: any[] = [];
 
     if (req.query.filters) {

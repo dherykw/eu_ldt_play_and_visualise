@@ -338,6 +338,9 @@ describe('datasource.controller', () => {
         query: {
           filters: 'not-a-valid-json',
         },
+        cookies: {
+          access_token: fakeToken,
+        },
       } as FastifyRequest;
 
       await listDataSources(mockRequest as any, mockReply);
@@ -345,6 +348,25 @@ describe('datasource.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Invalid filters format',
+      });
+    });
+
+    it('should return 401 if userInfo.sub is missing', async () => {
+      const mockRequest = {
+        query: {},
+        cookies: { access_token: fakeToken },
+      } as any;
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: undefined },
+      } as any);
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error listing data sources',
+        details: 'UserId is required',
       });
     });
   });

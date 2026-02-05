@@ -504,6 +504,34 @@ describe('Report Controller', () => {
       });
     });
 
+    it('should return 401 if userId is missing from authProvider', async () => {
+      const mapId = 'map-123';
+
+      const getReportsRequest = createMockRequest<{
+        Params: { mapId: string };
+      }>({
+        params: { mapId },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: undefined },
+      } as any);
+
+      await getReports(getReportsRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
+      expect(getAllReportsData).not.toHaveBeenCalled();
+      expect(getReportsService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+    });
+
     it('should handle service errors with details', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';

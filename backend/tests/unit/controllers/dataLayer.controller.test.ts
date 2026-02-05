@@ -155,11 +155,16 @@ describe('listDataLayers', () => {
   test('should return status 200 and a list of data layers with no filters', async () => {
     const mockRequest: FastifyRequest<any> = {
       query: {},
+      cookies: { access_token: fakeToken },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
 
     const mockDataLayers = [
       { id: '1', name: 'Layer 1' },
@@ -179,11 +184,16 @@ describe('listDataLayers', () => {
     const filters = [{ field: 'name', operator: 'eq', value: 'Layer 1' }];
     const mockRequest: FastifyRequest<any> = {
       query: { filters: JSON.stringify(filters) },
+      cookies: { access_token: fakeToken },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
 
     const mockDataLayers = [{ id: '1', name: 'Layer 1' }];
     vi.mocked(listDataLayersService).mockResolvedValue(mockDataLayers as any);
@@ -199,11 +209,16 @@ describe('listDataLayers', () => {
   test('should return status 400 if filters format is invalid', async () => {
     const mockRequest: FastifyRequest<any> = {
       query: { filters: 'invalid-json' },
+      cookies: { access_token: fakeToken },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
 
     await listDataLayers(mockRequest, mockReply);
 
@@ -218,11 +233,16 @@ describe('listDataLayers', () => {
   test('should return status 500 if listDataLayersService fails', async () => {
     const mockRequest: FastifyRequest<any> = {
       query: {},
+      cookies: { access_token: fakeToken },
     } as any;
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
     } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
 
     vi.mocked(listDataLayersService).mockRejectedValue(new Error('DB error'));
 
@@ -232,6 +252,29 @@ describe('listDataLayers', () => {
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error listing data layers',
+    });
+  });
+
+  test('should return 401 if userInfo.sub is missing', async () => {
+    const mockRequest: FastifyRequest<any> = {
+      query: {},
+      cookies: { access_token: fakeToken },
+    } as any;
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: undefined },
+    } as any);
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(mockReply.status).toHaveBeenCalledWith(401);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error listing data layers',
+      details: 'UserId is required',
     });
   });
 });

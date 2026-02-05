@@ -234,6 +234,13 @@ export const listReports = async (
       req.cookies.access_token
     );
 
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: any[] = [];
 
     if (req.query.filters) {
@@ -278,6 +285,14 @@ export const getReports = async (
     const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    if (!userInfo.sub) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+      return;
+    }
 
     const { map } = await getAllReportsData(mapId);
 

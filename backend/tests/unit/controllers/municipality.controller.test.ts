@@ -206,6 +206,7 @@ describe('municipalityController', () => {
 
     vi.mocked(listMunicipalities).mockResolvedValue(mockMunicipalities);
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
       roles: ['Admin'],
     });
 

@@ -152,7 +152,7 @@ export const listMaps = async (
     );
 
     if (!userInfo.sub) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching maps',
         details: 'UserId is required',
       });

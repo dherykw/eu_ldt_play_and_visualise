@@ -58,6 +58,17 @@ export const listDataSources = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error listing data sources',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: FilterParams[] = [];
 
     if (req.query.filters) {

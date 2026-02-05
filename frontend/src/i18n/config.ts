@@ -18,7 +18,7 @@ const i18nConfig: InitOptions = {
     escapeValue: false,
   },
   backend: {
-    loadPath: `${import.meta.env.BASE_URL}assets/locales/{{lng}}.json`,
+    loadPath: `/assets/locales/{{lng}}.json`,
     requestOptions: { Cache: 'no-cache' },
   },
   detection: {

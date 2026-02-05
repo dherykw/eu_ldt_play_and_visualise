@@ -5,8 +5,22 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  */
-import { IApiService, GetAllParams, CustomError, HttpMethod, RequestOptions } from './IApiService';
+import {
+  IApiService,
+  GetAllParams,
+  CustomError,
+  HttpMethod,
+  RequestOptions,
+  ErrorCategory,
+} from './IApiService';
 import { redirectToLogin } from '../auth.service';
+
+function categorizeError(statusCode: string, isNetworkError: boolean): ErrorCategory {
+  if (isNetworkError) return 'network';
+  if (statusCode === '400') return 'client';
+  if (statusCode.startsWith('5')) return 'server';
+  return 'other';
+}
 
 class FetchApiService implements IApiService {
   baseURL: string;
@@ -21,12 +35,10 @@ class FetchApiService implements IApiService {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = new URL(`${this.baseURL}/${cleanedResourceName}`);
     if (params) {
-      // Handle filters specifically
       if (params.filters) {
         url.searchParams.append('filters', JSON.stringify(params.filters));
       }
 
-      // Handle all other parameters
       Object.keys(params).forEach((key) => {
         if (key !== 'filters') {
           const value = params[key as keyof typeof params];
@@ -37,7 +49,14 @@ class FetchApiService implements IApiService {
         }
       });
     }
-    const response = await fetch(url.toString(), { credentials: 'include' });
+
+    let response: Response;
+    try {
+      response = await fetch(url.toString(), { credentials: 'include' });
+    } catch {
+      throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    }
+
     const responseBody = await this.handleResponse<T[]>(response);
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
@@ -48,14 +67,21 @@ class FetchApiService implements IApiService {
   async create<T, R>(resourceName: string, data: T): Promise<R> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = `${this.baseURL}/${cleanedResourceName}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-      credentials: 'include',
-    });
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        credentials: 'include',
+      });
+    } catch {
+      throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    }
+
     const responseBody = await this.handleResponse<R>(response);
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
@@ -66,14 +92,21 @@ class FetchApiService implements IApiService {
   async update<T, R>(resourceName: string, id: string, data: T): Promise<R> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-      credentials: 'include',
-    });
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+        credentials: 'include',
+      });
+    } catch {
+      throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    }
+
     const responseBody = await this.handleResponse<R>(response);
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
@@ -84,10 +117,17 @@ class FetchApiService implements IApiService {
   async delete(resourceName: string, id: string): Promise<void> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = `${this.baseURL}/${cleanedResourceName}/${id}`;
-    const response = await fetch(url, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+    } catch {
+      throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    }
+
     await this.handleResponse<void>(response);
   }
 
@@ -104,13 +144,25 @@ class FetchApiService implements IApiService {
         headers.set('Content-Type', 'application/json');
       }
     }
-    const response = await fetch(url, {
-      method,
-      credentials: 'include',
-      ...fetchOptions,
-      headers,
-    });
-    const responseBody = await this.handleResponse<T>(response, options?.responseFormat);
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method,
+        credentials: 'include',
+        ...fetchOptions,
+        headers,
+      });
+    } catch {
+      throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    }
+
+    const skipRedirectOn401 = cleanedResourceName.includes('auth/refresh-token');
+    const responseBody = await this.handleResponse<T>(
+      response,
+      options?.responseFormat,
+      skipRedirectOn401,
+    );
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
     }
@@ -120,9 +172,10 @@ class FetchApiService implements IApiService {
   public async handleResponse<R>(
     response: Response,
     responseFormat: 'json' | 'blob' | 'text' = 'json',
+    skipRedirectOn401: boolean = false,
   ): Promise<R | undefined> {
     if (response.status === 204) {
-      return undefined; // No content to parse for 204 No Content
+      return undefined;
     }
 
     let responseBody;
@@ -139,9 +192,8 @@ class FetchApiService implements IApiService {
           responseBody = await response.json();
       }
     } catch {
-      // If response is not JSON, or empty, and not 204, it's an error
       if (response.ok) {
-        return undefined; // Successfully handled non-JSON response for OK status
+        return undefined;
       }
       throw new CustomError('Failed to parse response as JSON', 'JSON_PARSE_ERROR');
     }
@@ -158,12 +210,13 @@ class FetchApiService implements IApiService {
 
       const { status } = response;
       if (responseBody) {
-        message = responseBody?.error ?? responseBody?.details ?? message; // use nullish coalescing
+        message = responseBody?.error ?? responseBody?.details ?? message;
       }
-      if (status === 401) {
+      if (status === 401 && !skipRedirectOn401) {
         redirectToLogin(this.baseURL);
       }
-      const error = new CustomError(message, String(status));
+      const category = categorizeError(String(status), false);
+      const error = new CustomError(message, String(status), category);
       throw error;
     }
     return responseBody;

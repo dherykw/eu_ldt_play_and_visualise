@@ -286,7 +286,7 @@ describe('CrudView', () => {
         listHookError: { code: '404', message: 'Not Found' },
       });
       renderCrudView(props);
-      expect(screen.getByText('Error: 404 - Not Found')).toBeInTheDocument();
+      expect(screen.getByText('Error: Not Found')).toBeInTheDocument();
     });
 
     it('should render EmptyState when uiFlags.showEmpty is true', () => {

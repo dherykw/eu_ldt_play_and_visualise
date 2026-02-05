@@ -28,27 +28,6 @@ import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
-function handleServiceError(
-  error: unknown,
-  res: FastifyReply,
-  operation: string
-): void {
-  const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-
-  if (errorMessage.includes('Failed to fetch user info')) {
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
-      error: `Error ${operation} report`,
-      details: 'Authentication failed - please login again',
-    });
-    return;
-  }
-
-  res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-    error: `Error ${operation} report`,
-    details: errorMessage,
-  });
-}
-
 function validateMapId(mapId: string): string | null {
   if (!mapId) return 'Map ID is required';
   return null;
@@ -127,8 +106,7 @@ async function validateReportAccessWithAuth(
     }
 
     return { success: true, userInfo, report, map };
-  } catch (error) {
-    handleServiceError(error, res, operation);
+  } catch {
     return { success: false };
   }
 }
@@ -186,8 +164,10 @@ export const createReport = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(response));
-  } catch (error) {
-    handleServiceError(error, res, 'creating');
+  } catch {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error creating report',
+    });
   }
 };
 
@@ -254,6 +234,13 @@ export const listReports = async (
       req.cookies.access_token
     );
 
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: any[] = [];
 
     if (req.query.filters) {
@@ -270,8 +257,10 @@ export const listReports = async (
 
     const responses = await listReportsService(filters, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(responses));
-  } catch (error) {
-    handleServiceError(error, res, 'fetching');
+  } catch {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching reports',
+    });
   }
 };
 
@@ -297,6 +286,14 @@ export const getReports = async (
       req.cookies.access_token
     );
 
+    if (!userInfo.sub) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+      return;
+    }
+
     const { map } = await getAllReportsData(mapId);
 
     if (!validateMapAccess(map, userInfo.sub, roles)) {
@@ -309,8 +306,10 @@ export const getReports = async (
 
     const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
-  } catch (error) {
-    handleServiceError(error, res, 'fetching');
+  } catch {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching reports',
+    });
   }
 };
 
@@ -329,8 +328,10 @@ export const getReportById = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(reportResponse));
-  } catch (error) {
-    handleServiceError(error, res, 'fetching');
+  } catch {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error fetching report by Id',
+    });
   }
 };
 
@@ -389,9 +390,11 @@ export const updateReport = async (
     const response = toReportResponse(updatedReport);
 
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(response));
-  } catch (error) {
+  } catch {
     await transaction.rollback();
-    handleServiceError(error, res, 'updating');
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error updating report',
+    });
   }
 };
 
@@ -404,17 +407,10 @@ export const getReportFile = async (
   try {
     const { mapId, reportId } = req.params;
 
-    if (!mapId) {
+    if (!mapId || !reportId) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error generating report file',
-        details: 'Map ID is required',
-      });
-    }
-
-    if (!reportId) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Report ID is required',
+        details: 'Map ID and Report ID are required',
       });
     }
 
@@ -439,8 +435,7 @@ export const getReportFile = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
     if (
-      errorMessage.includes('Map ID is required') ||
-      errorMessage.includes('Report ID is required') ||
+      errorMessage.includes('is required') ||
       errorMessage.includes('not found')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -449,9 +444,8 @@ export const getReportFile = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error generating report file',
-      details: 'An unexpected error occurred',
     });
   }
 };
@@ -490,8 +484,10 @@ export const deleteReport = async (
     await transaction.commit();
 
     res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch (error) {
+  } catch {
     await transaction.rollback();
-    handleServiceError(error, res, 'deleting');
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error deleting report',
+    });
   }
 };

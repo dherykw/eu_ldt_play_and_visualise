@@ -33,9 +33,8 @@ export async function createNotification(
       { message: (error as Error).message },
       'Error saving notification:'
     );
-    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: 'Bad Request',
-      message: (error as Error).message,
+    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error saving notification',
     });
   }
 }

@@ -6,6 +6,7 @@
  *   Pablo Bruixola
  */
 import {
+  buildErrorMessage,
   needsReload,
   canLoad,
   getCrumbCfg,
@@ -21,9 +22,106 @@ import {
 } from '../../../src/crud/crud.utils';
 import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
 import { BREADCRUMBS } from '../../../src/config/routes.const';
-import { CustomError } from '../../../src/services/api/IApiService';
+import { CustomError, ErrorCategory } from '../../../src/services/api/IApiService';
+import { TFunction } from 'i18next';
+
+const mockT = jest.fn();
 
 describe('crud.utils', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('buildErrorMessage', () => {
+    it('should return base message when error is not a CustomError', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new Error('Generic error');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return base message when error category is "other"', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new CustomError('Test error', 'ERR_TEST', 'other');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return base message when error has no category', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new CustomError('Test error', 'ERR_TEST');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should prepend network error prefix when category is "network"', () => {
+      mockT.mockReturnValue('Network Error');
+      const baseMessage = 'Failed to fetch data';
+      const error = new CustomError('Network issue', 'ERR_NETWORK', 'network');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.fetchError');
+      expect(result).toBe('Network Error. Failed to fetch data');
+    });
+
+    it('should prepend client error prefix when category is "client"', () => {
+      mockT.mockReturnValue('Request Error');
+      const baseMessage = 'Invalid request';
+      const error = new CustomError('Bad request', 'ERR_CLIENT', 'client');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.requestError');
+      expect(result).toBe('Request Error. Invalid request');
+    });
+
+    it('should prepend server error prefix when category is "server"', () => {
+      mockT.mockReturnValue('Server Error');
+      const baseMessage = 'Internal server error';
+      const error = new CustomError('Server crashed', 'ERR_SERVER', 'server');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.serverError');
+      expect(result).toBe('Server Error. Internal server error');
+    });
+
+    it('should handle unknown error types gracefully', () => {
+      const baseMessage = 'Unknown error occurred';
+      const error = { unknown: 'object' };
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should handle null error', () => {
+      const baseMessage = 'Null error occurred';
+      const error = null;
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should handle undefined error', () => {
+      const baseMessage = 'Undefined error occurred';
+      const error = undefined;
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return formatted message when translation key does not exist', () => {
+      const baseMessage = 'Custom error';
+      const customCategory: ErrorCategory = 'network';
+      const error = new CustomError('Error', 'ERR_CODE', customCategory);
+      const mockTNoTranslationFn = jest.fn((key: string) => key);
+      const mockTNoTranslation = mockTNoTranslationFn as unknown as TFunction<
+        'translation',
+        undefined
+      >;
+      const result = buildErrorMessage(error, baseMessage, mockTNoTranslation);
+      expect(result).toBe('common.fetchError. Custom error');
+    });
+  });
+
   describe('needsReload', () => {
     it('should return true if status is DEL_ERROR', () => {
       expect(needsReload(CS.DEL_ERROR)).toBe(true);

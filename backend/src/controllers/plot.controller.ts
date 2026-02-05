@@ -71,7 +71,7 @@ export const createPlot = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating plot',
     });
   }
@@ -87,6 +87,17 @@ export const listPlots = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plots',
         details: 'DataLayerId is required',
+      });
+    }
+
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error listing plots',
+        details: 'UserId is required',
       });
     }
 
@@ -119,7 +130,7 @@ export const listPlots = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing plots',
     });
   }
@@ -160,7 +171,7 @@ export const listPlotById = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching plot by Id',
     });
   }
@@ -238,17 +249,14 @@ export const updatePlot = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (
-      errorMessage.includes('DataLayer not found') ||
-      errorMessage.includes('Plot not found')
-    ) {
+    if (errorMessage.includes('not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating plot',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating plot',
     });
   }
@@ -283,17 +291,14 @@ export const deletePlot = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (
-      errorMessage.includes('DataLayer not found') ||
-      errorMessage.includes('Plot not found')
-    ) {
+    if (errorMessage.includes('not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting plot',
         details: errorMessage,
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting plot',
     });
   }
@@ -364,11 +369,7 @@ export const exportPlotAsDataFile = async (
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
 
-    if (
-      errorMessage.includes('not found') ||
-      errorMessage.includes('DataLayer not found') ||
-      errorMessage.includes('Plot not found')
-    ) {
+    if (errorMessage.includes('not found')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send(
         sanitizeResponse({
           error: 'Not Found',
@@ -377,12 +378,9 @@ export const exportPlotAsDataFile = async (
       );
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send(
-      sanitizeResponse({
-        error: 'Error exporting plot data',
-        details: errorMessage,
-      })
-    );
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+      error: 'Error exporting plot data',
+    });
   }
 };
 
@@ -480,7 +478,6 @@ export const checkPlotDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check plot dependencies error:', error);
     if (error instanceof Error) {
       if (
         error.message === 'Plot not found' ||

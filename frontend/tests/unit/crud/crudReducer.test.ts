@@ -327,7 +327,7 @@ describe('crudReducer', () => {
         operation: 'delete',
       };
       const newState = crudReducer(initialState, action);
-      expect(newState.status).toBe(CRUD_STATE.DEL_ERROR);
+      expect(newState.status).toBe(CRUD_STATE.CONFIRM_DEL);
       expect(newState.isMutating).toBe(false);
       expect(newState.targetId).toBe('del1');
     });

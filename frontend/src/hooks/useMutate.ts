@@ -38,7 +38,9 @@ function useMutate<T, R>(apiService: IApiService, endpoint: string): UseMutateRe
         }
       } catch (err) {
         let errorMessage: CustomError;
-        if (err instanceof Error) {
+        if (err instanceof CustomError) {
+          errorMessage = err;
+        } else if (err instanceof Error) {
           errorMessage = new CustomError(
             err.message,
             (err as { code?: string }).code ?? 'MUTATION_ERROR',

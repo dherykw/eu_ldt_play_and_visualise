@@ -74,7 +74,7 @@ describe('useSseResources', () => {
       onError({
         id: 'y',
         type: 'layer',
-        error: { message: 'fail', code: 'ERR', name: 'CustomError' },
+        error: { message: 'fail', code: 'ERR', name: 'CustomError', category: 'other' as const },
       });
     });
     expect(result.current.errors[0].id).toBe('y');

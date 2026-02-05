@@ -372,10 +372,10 @@ describe('useValidateUnique', () => {
     });
   });
 
-  it('should render ErrorSnackbar when there is an error', async () => {
+  it('should render ErrorUniqueSnackbar when there is an error', async () => {
     (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-    const errorSnackbarConfig = {
+    const ErrorUniqueSnackbarConfig = {
       apiService: mockApiService,
       resourceName: 'dataSources',
       fieldName: 'name',
@@ -383,7 +383,7 @@ describe('useValidateUnique', () => {
       serverErrorMessage: 'Server error',
       connectionErrorMessage: 'Connection error',
     };
-    const { result } = renderHook(() => useValidateUnique(errorSnackbarConfig));
+    const { result } = renderHook(() => useValidateUnique(ErrorUniqueSnackbarConfig));
 
     await act(async () => {
       const validationPromise = result.current.validator('testValue');
@@ -396,8 +396,8 @@ describe('useValidateUnique', () => {
     });
 
     await waitFor(() => {
-      const ErrorSnackbar = result.current.ErrorSnackbar;
-      const snackbarElement = ErrorSnackbar();
+      const ErrorUniqueSnackbar = result.current.ErrorUniqueSnackbar;
+      const snackbarElement = ErrorUniqueSnackbar();
       expect(snackbarElement).not.toBeNull();
       expect(result.current.currentErrorMessage).toBe('Connection error');
     });

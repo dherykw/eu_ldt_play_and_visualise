@@ -60,7 +60,7 @@ function DataLayersForm({
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const dataLayerId = initialData?.id;
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUnique<DataLayerModel>({
       apiService,
       resourceName: 'dataLayers',
@@ -166,7 +166,7 @@ function DataLayersForm({
 
   return (
     <Box component="form" data-testid="data-layer-form">
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}

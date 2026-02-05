@@ -95,11 +95,10 @@ describe('Notifications Controller', () => {
         expect.any(Date)
       );
       expect(mockCode).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockSend).toHaveBeenCalledWith({
-        error: 'Bad Request',
-        message: errorMessage,
+        error: 'Error saving notification',
       });
     });
   });

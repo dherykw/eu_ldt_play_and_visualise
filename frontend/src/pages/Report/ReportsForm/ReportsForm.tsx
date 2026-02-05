@@ -58,7 +58,7 @@ function ReportsForm({
   const mapId = mapIdFromUrl ?? (initialData as ReportsFormData & { map_id?: string })?.map_id;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUniqueHook<ReportsModel>({
       apiService,
       resourceName: `maps/${mapId}/reports`,
@@ -191,7 +191,7 @@ function ReportsForm({
 
   return (
     <Box component="form" data-testid="reports-form">
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       {formTitle && (
         <FormHeader
           formTitle={formTitle}

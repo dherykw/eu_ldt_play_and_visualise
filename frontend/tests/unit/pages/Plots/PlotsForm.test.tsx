@@ -68,7 +68,7 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
@@ -135,7 +135,7 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 
@@ -171,7 +171,7 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 
@@ -202,7 +202,7 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue('Non-Error exception'),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: testErrorMessage,
     });
 
@@ -693,7 +693,7 @@ describe('PlotsFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({

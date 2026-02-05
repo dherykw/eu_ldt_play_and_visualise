@@ -4,7 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -14,6 +14,7 @@ import {
   shouldReload,
   getNotifications,
   getErrSnack,
+  buildErrorMessage,
 } from '../../../crud/crud.utils';
 import {
   crudReducer,
@@ -75,6 +76,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     prevMutateHookLoading,
     mutationTriggeredRef,
   } = useCrudState();
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -179,13 +182,20 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         dispatch(out.dispatchAct);
       }
       if (out.snack) setSuccessNotification(out.snack);
-      if (out.error) setOperationError(out.error);
+      if (out.error) {
+        setOperationError(out.error);
+        lastProcessedErrorRef.current = mutateHookError;
+      }
     }
     mutationTriggeredRef.current = false;
   }, [state.status, mutateHookLoading, mutateHookError, mutateHookData, t, domainKey]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
+
+    if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
       handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;
@@ -198,15 +208,23 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   }, [successNotification, operationError, listFetchError]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -338,6 +356,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     showFilters,
     activeSnackbars,
     listHookError,
+    formattedLoadError,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,

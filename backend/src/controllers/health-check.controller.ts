@@ -47,8 +47,7 @@ export async function healthCheck(
   } catch (e) {
     request.log.error(e);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Internal Server Error',
-      message: 'Unexpected error during health check',
+      error: 'Unexpected error during health check',
     });
   }
 }

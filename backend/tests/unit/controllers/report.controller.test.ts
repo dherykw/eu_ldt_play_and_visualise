@@ -334,11 +334,10 @@ describe('Report Controller', () => {
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Authentication failed - please login again',
       });
     });
 
@@ -364,15 +363,14 @@ describe('Report Controller', () => {
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Some service error',
       });
     });
 
-    it('should handle non-Error exceptions', async () => {
+    it('should handle non-Error exceptions and return 500', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
 
@@ -393,11 +391,10 @@ describe('Report Controller', () => {
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Unknown error',
       });
     });
   });
@@ -507,6 +504,34 @@ describe('Report Controller', () => {
       });
     });
 
+    it('should return 401 if userId is missing from authProvider', async () => {
+      const mapId = 'map-123';
+
+      const getReportsRequest = createMockRequest<{
+        Params: { mapId: string };
+      }>({
+        params: { mapId },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: undefined },
+      } as any);
+
+      await getReports(getReportsRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
+      expect(getAllReportsData).not.toHaveBeenCalled();
+      expect(getReportsService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+    });
+
     it('should handle service errors with details', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
@@ -529,11 +554,10 @@ describe('Report Controller', () => {
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Service error',
+        error: 'Error fetching reports',
       });
     });
   });
@@ -897,7 +921,7 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should handle service errors with details', async () => {
+    it('should handle service errors in validation', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
       const userId = 'user-123';
@@ -919,13 +943,8 @@ describe('Report Controller', () => {
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Service error',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
 
     it('should handle authentication failure in helper function', async () => {
@@ -944,13 +963,8 @@ describe('Report Controller', () => {
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Authentication failed - please login again',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
 
     it('should handle service errors in helper function', async () => {
@@ -975,13 +989,8 @@ describe('Report Controller', () => {
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Database connection error',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
 
     it('should handle errors after successful validation in getReportById', async () => {
@@ -1029,11 +1038,10 @@ describe('Report Controller', () => {
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Mapping error',
+        error: 'Error fetching report by Id',
       });
     });
   });
@@ -1115,11 +1123,10 @@ describe('Report Controller', () => {
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Service error',
+        error: 'Error fetching reports',
       });
     });
 
@@ -1494,13 +1501,8 @@ describe('Report Controller', () => {
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error updating report',
-        details: 'Authentication failed - please login again',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
 
     it('should handle service errors with details', async () => {
@@ -1544,11 +1546,10 @@ describe('Report Controller', () => {
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating report',
-        details: 'Update service error',
       });
     });
 
@@ -1576,13 +1577,8 @@ describe('Report Controller', () => {
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error updating report',
-        details: 'Database error in helper',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
   });
 
@@ -1650,7 +1646,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'Map ID is required',
+        details: 'Map ID and Report ID are required',
       });
     });
 
@@ -1671,7 +1667,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'Report ID is required',
+        details: 'Map ID and Report ID are required',
       });
     });
 
@@ -1692,11 +1688,10 @@ describe('Report Controller', () => {
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'An unexpected error occurred',
       });
     });
 
@@ -1750,11 +1745,10 @@ describe('Report Controller', () => {
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'An unexpected error occurred',
       });
     });
 
@@ -1780,11 +1774,10 @@ describe('Report Controller', () => {
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'An unexpected error occurred',
       });
     });
   });
@@ -2053,13 +2046,8 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error deleting report',
-        details: 'Authentication failed - please login again',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
 
     it('should handle service errors with details', async () => {
@@ -2101,11 +2089,10 @@ describe('Report Controller', () => {
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting report',
-        details: 'Delete service error',
       });
     });
 
@@ -2131,13 +2118,8 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error deleting report',
-        details: 'Database error in helper',
-      });
+      expect(mockReply.status).not.toHaveBeenCalled();
+      expect(mockReply.send).not.toHaveBeenCalled();
     });
   });
 });

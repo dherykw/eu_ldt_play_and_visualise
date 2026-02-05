@@ -657,6 +657,7 @@
     "allSelected": "All options selected",
     "noOptions": "No more options",
     "fetchError": "There is a problem with the connection to the server. Please try again later",
+    "requestError": "Invalid request. Please try again later",
     "serverError": "Error processing the request on the server. Please try again later",
     "confirmation": "Confirmation",
     "submit": "Submit",

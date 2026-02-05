@@ -35,19 +35,17 @@ export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  const { userInfo } = await authProvider.getUserInfo(req.cookies.access_token);
+
+  if (!req?.body || !userInfo?.sub) {
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error creating map',
+      details: 'Body and UserId are required',
+    });
+    return;
+  }
+
   try {
-    if (!req.body) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating map',
-        details: 'Request body is required',
-      });
-      return;
-    }
-
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
     const createdMap = await createMapService(req.body, userInfo.sub);
 
     res
@@ -58,7 +56,7 @@ export const createMap = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (
-      errorMessage.includes('Body and UserId are required') ||
+      errorMessage.includes('already exists') ||
       errorMessage.includes('not found')
     ) {
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -67,7 +65,7 @@ export const createMap = async (
       });
       return;
     }
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating map',
     });
   }
@@ -154,7 +152,7 @@ export const listMaps = async (
     );
 
     if (!userInfo.sub) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching maps',
         details: 'UserId is required',
       });
@@ -165,7 +163,7 @@ export const listMaps = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching maps',
     });
   }
@@ -180,16 +178,10 @@ export const updateMap = async (
   try {
     const { mapId } = req.params;
 
-    if (!mapId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error updating map', details: 'mapId is required' });
-    }
-
-    if (!req.body) {
+    if (!mapId || !req.body) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating map',
-        details: 'Request body is required',
+        details: 'mapId and body are required',
       });
     }
 
@@ -218,7 +210,7 @@ export const updateMap = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating map',
     });
   }
@@ -273,7 +265,7 @@ export const deleteMap = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting map',
     });
   }
@@ -377,7 +369,7 @@ export const exportMapImage = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting map',
     });
   }
@@ -440,7 +432,7 @@ export const exportMapData = async (
         details: errorMessage,
       });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting map',
     });
   }
@@ -520,7 +512,6 @@ export const checkMapDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check map dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         return res
@@ -548,16 +539,10 @@ export const checkMapLayerDependencies = async (
   try {
     const { mapId, layerKey } = req.params;
 
-    if (!mapId) {
+    if (!mapId || !layerKey) {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'mapId is required' });
-    }
-
-    if (!layerKey) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'layerKey is required' });
+        .send({ error: 'mapId and layerKey are required' });
     }
 
     const dependencies = await checkMapLayerDependenciesService(
@@ -572,7 +557,6 @@ export const checkMapLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check map dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         return res
@@ -600,16 +584,10 @@ export const checkMapPlotDependencies = async (
   try {
     const { mapId, plotId } = req.params;
 
-    if (!mapId) {
+    if (!mapId || !plotId) {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'mapId is required' });
-    }
-
-    if (!plotId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'plotId is required' });
+        .send({ error: 'mapId and plotId are required' });
     }
 
     const dependencies = await checkMapPlotDependenciesService(mapId, plotId);
@@ -620,7 +598,6 @@ export const checkMapPlotDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check map plot dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         return res

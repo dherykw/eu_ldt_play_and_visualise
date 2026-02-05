@@ -11,6 +11,7 @@ import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import { User } from '../models/user.model';
 import FetchApiService from '../services/api/FetchApiService';
+import { CustomError } from '../services/api/IApiService';
 import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 const useAuth = () => {
@@ -49,15 +50,19 @@ const useAuth = () => {
         intervalId = setInterval(async () => {
           try {
             await refreshTokens(apiService);
-          } catch {
-            setExpiredActiveSession(true);
+          } catch (error) {
+            if (!(error instanceof CustomError && error.category === 'network')) {
+              setExpiredActiveSession(true);
+            }
             if (intervalId) {
               clearInterval(intervalId);
             }
           }
         }, refreshInterval);
-      } catch {
-        redirectToLogin(config.apiBaseUrl);
+      } catch (error) {
+        if (!(error instanceof CustomError && error.category === 'network')) {
+          redirectToLogin(config.apiBaseUrl);
+        }
       } finally {
         setLoading(false);
       }

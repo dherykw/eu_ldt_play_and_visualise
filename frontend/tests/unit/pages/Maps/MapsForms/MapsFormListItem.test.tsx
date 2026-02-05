@@ -398,12 +398,22 @@ describe('MapsFormListItem', () => {
       {
         id: item1Id,
         type: 'layer',
-        error: { name: 'Error 1', message: 'Error for Item 1', code: 'CODE_1' },
+        error: {
+          name: 'Error 1',
+          message: 'Error for Item 1',
+          code: 'CODE_1',
+          category: 'other' as const,
+        },
       },
       {
         id: 'some-other-id',
         type: 'layer',
-        error: { name: 'Error 2', message: 'Error for another item', code: 'CODE_2' },
+        error: {
+          name: 'Error 2',
+          message: 'Error for another item',
+          code: 'CODE_2',
+          category: 'other' as const,
+        },
       },
     ];
 

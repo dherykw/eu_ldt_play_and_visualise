@@ -14,7 +14,6 @@ describe('plot.mapper', () => {
         id: 'plot-123',
         owner_id: 'owner-456',
         name: 'Test Plot',
-        association_type: 'ELEMENT',
         plot_type: 'BAR_DIAGRAM',
         configuration: {
           xAxis: 'time',
@@ -28,7 +27,6 @@ describe('plot.mapper', () => {
         id: 'plot-123',
         owner: 'owner-456',
         name: 'Test Plot',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {
           xAxis: 'time',
@@ -42,7 +40,6 @@ describe('plot.mapper', () => {
         id: 'plot-789',
         owner_id: 'owner-999',
         name: 'Pie Chart Plot',
-        association_type: 'LAYER',
         plot_type: 'PIE_CHART',
         configuration: {
           segments: 5,
@@ -55,7 +52,6 @@ describe('plot.mapper', () => {
         id: 'plot-789',
         owner: 'owner-999',
         name: 'Pie Chart Plot',
-        associationType: 'LAYER',
         plotType: 'PIE_CHART',
         configuration: {
           segments: 5,
@@ -68,7 +64,6 @@ describe('plot.mapper', () => {
         id: 'plot-456',
         owner_id: 'owner-123',
         name: 'Empty Config Plot',
-        association_type: 'SCENARIO',
         plot_type: 'HISTOGRAM',
         configuration: {},
       };
@@ -79,7 +74,6 @@ describe('plot.mapper', () => {
         id: 'plot-456',
         owner: 'owner-123',
         name: 'Empty Config Plot',
-        associationType: 'SCENARIO',
         plotType: 'HISTOGRAM',
         configuration: {},
       });

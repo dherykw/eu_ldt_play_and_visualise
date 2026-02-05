@@ -17,7 +17,6 @@ export interface PlotAttributes {
   id: string;
   name: string;
   data_layer_id: string;
-  association_type: string;
   plot_type: PlotType;
   owner_id: string;
   configuration: PlotConfiguration;
@@ -42,10 +41,6 @@ export class Plot extends BaseModel<PlotAttributes, PlotCreationAttributes> {
         },
         data_layer_id: {
           type: DataTypes.UUID,
-          allowNull: false,
-        },
-        association_type: {
-          type: DataTypes.STRING,
           allowNull: false,
         },
         plot_type: {

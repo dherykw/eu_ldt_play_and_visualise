@@ -27,11 +27,6 @@ export const plotItemSchema = {
       type: 'string',
       description: 'Owner of the plot',
     },
-    associationType: {
-      type: 'string',
-      enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-      description: 'Type of association for the plot',
-    },
     plotType: {
       type: 'string',
       enum: [
@@ -66,18 +61,13 @@ export const createPlotSchema: FastifySchema = {
   description: 'Creates a new plot associated with a specific data layer.',
   body: {
     type: 'object',
-    required: ['name', 'associationType', 'plotType', 'configuration'],
+    required: ['name', 'plotType', 'configuration'],
     properties: {
       name: {
         type: 'string',
         maxLength: 50,
         minLength: 1,
         description: 'Name of the plot',
-      },
-      associationType: {
-        type: 'string',
-        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-        description: 'Type of association for the plot',
       },
       plotType: {
         type: 'string',
@@ -116,7 +106,6 @@ export const createPlotSchema: FastifySchema = {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
           owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          associationType: 'LAYER',
           plotType: 'TIME_SERIES_PLOT',
           configuration: {
             xAxis: 'timestamp',
@@ -167,7 +156,6 @@ export const listPlotsSchema: FastifySchema = {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
           owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          associationType: 'LAYER',
           plotType: 'TIME_SERIES_PLOT',
           configuration: {
             xAxis: 'timestamp',
@@ -216,7 +204,6 @@ export const listPlotByIdSchema: FastifySchema = {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
           owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          associationType: 'LAYER',
           plotType: 'TIME_SERIES_PLOT',
           configuration: {
             xAxis: 'timestamp',
@@ -266,7 +253,6 @@ export const findPlotByNameSchema: FastifySchema = {
             id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
             name: 'Traffic Flow Chart',
             owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-            associationType: 'LAYER',
             plotType: 'TIME_SERIES_PLOT',
             configuration: {
               xAxis: 'timestamp',
@@ -312,10 +298,6 @@ export const updatePlotSchema: FastifySchema = {
     type: 'object',
     properties: {
       name: { type: 'string', maxLength: 50, minLength: 1 },
-      associationType: {
-        type: 'string',
-        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-      },
       plotType: {
         type: 'string',
         enum: [
@@ -331,7 +313,7 @@ export const updatePlotSchema: FastifySchema = {
         additionalProperties: true,
       },
     },
-    required: ['name', 'associationType', 'plotType', 'configuration'],
+    required: ['name', 'plotType', 'configuration'],
   },
   response: {
     200: {
@@ -341,7 +323,6 @@ export const updatePlotSchema: FastifySchema = {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart Updated',
           owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          associationType: 'LAYER',
           plotType: 'BAR_DIAGRAM',
           configuration: {
             xAxis: 'hour',

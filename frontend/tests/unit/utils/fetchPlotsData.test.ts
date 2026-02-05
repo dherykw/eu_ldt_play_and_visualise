@@ -91,7 +91,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: { key: 'value' },
       };
@@ -134,7 +133,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo1: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot 1',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       };
@@ -142,7 +140,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo2: PlotsModel = {
         id: 'plot-2',
         name: 'Test Plot 2',
-        associationType: 'LAYER',
         plotType: 'PIE_CHART',
         configuration: {},
       };
@@ -205,7 +202,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo1: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot 1',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       };
@@ -213,7 +209,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo2: PlotsModel = {
         id: 'plot-2',
         name: 'Test Plot 2',
-        associationType: 'ELEMENT',
         plotType: 'HISTOGRAM',
         configuration: {},
       };
@@ -263,7 +258,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       };
@@ -301,7 +295,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       };
@@ -366,35 +359,30 @@ describe('fetchAllPlotsData', () => {
         .mockResolvedValueOnce({
           id: 'plot-0',
           name: 'Test Plot 0',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-1',
           name: 'Test Plot 1',
-          associationType: 'ELEMENT',
           plotType: 'PIE_CHART',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-2',
           name: 'Test Plot 2',
-          associationType: 'ELEMENT',
           plotType: 'HISTOGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-3',
           name: 'Test Plot 3',
-          associationType: 'ELEMENT',
           plotType: 'SCATTERPLOT',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-4',
           name: 'Test Plot 4',
-          associationType: 'ELEMENT',
           plotType: 'TIME_SERIES_PLOT',
           configuration: {},
         });
@@ -485,7 +473,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo1: PlotsModel = {
         id: 'plot-1',
         name: 'Test Plot 1',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       };
@@ -540,7 +527,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo1: PlotsModel = {
         id: 'plot-1',
         name: 'Plot 1',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: { color: 'blue' },
       };
@@ -548,7 +534,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo2: PlotsModel = {
         id: 'plot-2',
         name: 'Plot 2',
-        associationType: 'LAYER',
         plotType: 'PIE_CHART',
         configuration: { size: 'large' },
       };
@@ -556,7 +541,6 @@ describe('fetchAllPlotsData', () => {
       const mockPlotInfo3: PlotsModel = {
         id: 'plot-3',
         name: 'Plot 3',
-        associationType: 'SCENARIO',
         plotType: 'HISTOGRAM',
         configuration: {},
       };
@@ -651,70 +635,60 @@ describe('fetchAllPlotsData', () => {
         .mockResolvedValueOnce({
           id: 'plot-0',
           name: 'Plot 0',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-1',
           name: 'Plot 1',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-2',
           name: 'Plot 2',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-3',
           name: 'Plot 3',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-4',
           name: 'Plot 4',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-5',
           name: 'Plot 5',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-6',
           name: 'Plot 6',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-7',
           name: 'Plot 7',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-8',
           name: 'Plot 8',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         })
         .mockResolvedValueOnce({
           id: 'plot-9',
           name: 'Plot 9',
-          associationType: 'ELEMENT',
           plotType: 'BAR_DIAGRAM',
           configuration: {},
         });

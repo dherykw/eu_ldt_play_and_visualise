@@ -60,10 +60,6 @@ describe('Plot Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
-        association_type: {
-          type: DataTypes.STRING,
-          allowNull: false,
-        },
         plot_type: {
           type: DataTypes.ENUM(...Object.values(PlotType)),
           allowNull: false,

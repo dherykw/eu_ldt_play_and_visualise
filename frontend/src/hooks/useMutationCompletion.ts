@@ -16,9 +16,9 @@ export interface UseMutationCompletionParams<TModel, TFormData> {
   dispatch: React.Dispatch<CrudAction<TModel, TFormData>>;
   setSuccessNotification: (notification: { message: string; severity: 'success' } | null) => void;
   setOperationError: (error: unknown) => void;
-  prevLoadingRef: React.MutableRefObject<boolean | undefined>;
-  mutationTriggeredRef: React.MutableRefObject<boolean>;
-  lastProcessedErrorRef: React.MutableRefObject<unknown>;
+  prevLoadingRef: { current: boolean | undefined };
+  mutationTriggeredRef: { current: boolean };
+  lastProcessedErrorRef: { current: unknown };
   successMessages: {
     create: string;
     edit: string;

@@ -82,9 +82,11 @@ function PVSnackbar({ severity, message }: PVSnackbarProps) {
       }
       anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       data-testid={`pv-snackbar-${severity}`}
-      ContentProps={{
-        sx: {
-          ...colors[severity],
+      slotProps={{
+        content: {
+          sx: {
+            ...colors[severity],
+          },
         },
       }}
     />

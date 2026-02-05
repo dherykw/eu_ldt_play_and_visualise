@@ -13,7 +13,7 @@ import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
-import { IApiService } from '../../../src/services/api/IApiService';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 import {
   isAuthenticated,
   redirectToLogin,
@@ -175,5 +175,46 @@ describe('useAuth', () => {
     expect(setIntervalSpy).not.toHaveBeenCalled();
     expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     expect(result.current.user).toBe(null);
+  });
+
+  test('should not call redirectToLogin when initial refreshTokens fails with network error', async () => {
+    const networkError = new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    (refreshTokens as jest.Mock).mockRejectedValue(networkError);
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(redirectToLogin).not.toHaveBeenCalled();
+    expect(result.current.user).toBe(null);
+  });
+
+  test('should not call setExpiredActiveSession when interval refreshTokens fails with network error', async () => {
+    const networkError = new CustomError('Network error', 'NETWORK_ERROR', 'network');
+    (isAuthenticated as jest.Mock).mockResolvedValue(MOCK_USER);
+    (refreshTokens as jest.Mock)
+      .mockResolvedValueOnce({ message: 'mockAccessToken' })
+      .mockRejectedValueOnce(networkError);
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(1000 * 60 * 5);
+    });
+
+    expect(setExpiredActiveSession).not.toHaveBeenCalled();
+    expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 });

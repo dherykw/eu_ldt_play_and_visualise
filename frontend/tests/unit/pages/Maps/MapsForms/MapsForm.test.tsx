@@ -280,7 +280,7 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
@@ -531,7 +531,7 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: testErrorMessage,
     });
     let validateNameFn: (value: string) => Promise<boolean | string>;
@@ -695,7 +695,7 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: true,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 
@@ -736,7 +736,7 @@ describe('MapsForm', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 

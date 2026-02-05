@@ -86,6 +86,7 @@ const Plots = function PlotsComponent(): ReactElement {
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -164,8 +165,9 @@ const Plots = function PlotsComponent(): ReactElement {
   useEffect(() => {
     const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
     const hasError = plotState.isMutating && mutateHookError && !mutateHookLoading;
+    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
 
-    if (plotState.isMutating && (loadingFinished || hasError)) {
+    if (plotState.isMutating && (loadingFinished || (hasError && isNewError))) {
       const out = getMutOut<PLModel, PLFormData>(
         plotState.status,
         mutateHookLoading,
@@ -184,6 +186,7 @@ const Plots = function PlotsComponent(): ReactElement {
         }
         if (out.error) {
           setOperationError(out.error);
+          lastProcessedErrorRef.current = mutateHookError;
         }
       }
       mutationTriggeredRef.current = false;

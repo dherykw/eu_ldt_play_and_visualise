@@ -61,7 +61,7 @@ function MunicipalitiesForm({
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUnique<MunicipalitiesModel>({
       apiService,
       resourceName: 'municipalities',
@@ -165,7 +165,7 @@ function MunicipalitiesForm({
 
   return (
     <Box component="form" data-testid="municipality-form">
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}

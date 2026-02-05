@@ -153,7 +153,7 @@ function MapsForm({
   const isEditContext: boolean = !!initialData?.id;
   const disableExportButton: boolean = !isReadOnly || onlyLayers.length === 0;
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUnique<MapsModel>({
       apiService,
       resourceName: 'maps',
@@ -651,7 +651,7 @@ function MapsForm({
 
   return (
     <Box>
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}

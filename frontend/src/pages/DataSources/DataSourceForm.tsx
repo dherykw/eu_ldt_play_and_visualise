@@ -73,7 +73,7 @@ function DataSourceForm({
     value,
   }));
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } = useValidateUnique({
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } = useValidateUnique({
     apiService,
     resourceName: 'dataSources',
     fieldName: 'name',
@@ -118,6 +118,9 @@ function DataSourceForm({
       setValue('securityConfiguration.clientId', undefined);
       setValue('securityConfiguration.clientSecret', undefined);
     }
+    if (securityType === SecurityType.OTHER) {
+      setValue('securityConfiguration.headers', []);
+    }
   }, [securityType, setValue]);
 
   useEffect(() => {
@@ -154,12 +157,16 @@ function DataSourceForm({
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
     const securityConfiguration: DataSourceFormData['securityConfiguration'] = {
       type: data.securityConfiguration.type,
-      headers: data.securityConfiguration.headers,
     };
+
     if (data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
       securityConfiguration.authServer = data.securityConfiguration.authServer;
       securityConfiguration.clientId = data.securityConfiguration.clientId;
       securityConfiguration.clientSecret = data.securityConfiguration.clientSecret;
+    }
+
+    if (data.securityConfiguration.type !== SecurityType.OTHER) {
+      securityConfiguration.headers = data.securityConfiguration.headers;
     }
 
     const transformedData = {
@@ -190,7 +197,7 @@ function DataSourceForm({
 
   return (
     <Box component="form" data-testid="data-source-form">
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -362,13 +369,15 @@ function DataSourceForm({
               </Box>
             </>
           )}
-          <Box sx={{ flex: '1 1 100%' }}>
-            <KeyValueArrayField
-              name="securityConfiguration.headers"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
-            />
-          </Box>
+          {securityType !== SecurityType.OTHER && (
+            <Box sx={{ flex: '1 1 100%' }}>
+              <KeyValueArrayField
+                name="securityConfiguration.headers"
+                control={control as Control<DataSourceFormData>}
+                label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
+              />
+            </Box>
+          )}
         </Box>
       </Accordion>
     </Box>

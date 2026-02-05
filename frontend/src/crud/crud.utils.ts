@@ -17,11 +17,7 @@ const ERROR_PREFIXES: Record<ErrorCategory, string> = {
   other: '',
 };
 
-export function buildErrorMessage(
-  error: CustomError | unknown,
-  baseMessage: string,
-  t: TFunction,
-): string {
+export function buildErrorMessage(error: unknown, baseMessage: string, t: TFunction): string {
   if (!(error instanceof CustomError) || !error.category || error.category === 'other') {
     return baseMessage;
   }
@@ -89,8 +85,8 @@ export function getErrSnack(
   deleteErrorMessage: string,
   loadErrorMessage: string,
 ): { message: string; severity: 'error' } | null {
-  const isDelError = status === CS.DEL_ERROR;
   const hasOpError = opError;
+  const isDelError = status === CS.DEL_ERROR || (status === CS.CONFIRM_DEL && hasOpError);
 
   if (hasOpError) {
     let message = mutateErrorMessage;

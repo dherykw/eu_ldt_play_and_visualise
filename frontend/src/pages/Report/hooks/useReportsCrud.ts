@@ -4,7 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -77,6 +77,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     mutationTriggeredRef,
   } = useCrudState();
   const [formattedLoadError, setFormattedLoadError] = useState<string>('');
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -181,7 +182,10 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         dispatch(out.dispatchAct);
       }
       if (out.snack) setSuccessNotification(out.snack);
-      if (out.error) setOperationError(out.error);
+      if (out.error) {
+        setOperationError(out.error);
+        lastProcessedErrorRef.current = mutateHookError;
+      }
     }
     mutationTriggeredRef.current = false;
   }, [state.status, mutateHookLoading, mutateHookError, mutateHookData, t, domainKey]);
@@ -189,8 +193,9 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   useEffect(() => {
     const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
     const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
 
-    if (state.isMutating && (loadingFinished || hasError)) {
+    if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
       handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;

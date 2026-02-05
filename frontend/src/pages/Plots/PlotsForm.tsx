@@ -67,7 +67,7 @@ function PlotsForm({
 
   const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1200px)');
 
-  const { validator, isValidating, ErrorSnackbar, currentErrorMessage } =
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUnique<PlotsModel>({
       apiService,
       resourceName: `dataLayers/${dataLayerId}/plots`,
@@ -215,7 +215,7 @@ function PlotsForm({
       sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
       data-testid="plot-form"
     >
-      <ErrorSnackbar />
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}

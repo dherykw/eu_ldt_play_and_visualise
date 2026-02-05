@@ -79,6 +79,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -157,8 +158,9 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   useEffect(() => {
     const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
     const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
 
-    if (state.isMutating && (loadingFinished || hasError)) {
+    if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
       const out = getMutOut<MUModel, MUFormData>(
         state.status,
         mutateHookLoading,
@@ -177,6 +179,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
         }
         if (out.error) {
           setOperationError(out.error);
+          lastProcessedErrorRef.current = mutateHookError;
         }
       }
       mutationTriggeredRef.current = false;

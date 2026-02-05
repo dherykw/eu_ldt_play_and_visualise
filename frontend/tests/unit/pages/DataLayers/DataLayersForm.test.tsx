@@ -84,7 +84,7 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true), // Always valid
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
   });
@@ -258,7 +258,7 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 
@@ -293,7 +293,7 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')), // Simulate API error
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: 'API Error',
     });
 
@@ -322,7 +322,7 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue('Non-Error exception'),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: testErrorMessage,
     });
 
@@ -570,7 +570,7 @@ describe('DataLayersFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true), // Always valid
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
   });

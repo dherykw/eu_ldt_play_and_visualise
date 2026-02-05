@@ -119,7 +119,7 @@ function handleOpError<TModel, TFormData>(
       errorStatus = CRUD_STATE.EDIT_ERROR;
       break;
     case 'delete':
-      errorStatus = CRUD_STATE.DEL_ERROR;
+      errorStatus = CRUD_STATE.CONFIRM_DEL;
       break;
     default:
       errorStatus = state.status;

@@ -12,7 +12,6 @@ import {
   getCrumbCfg,
   getListAct,
   getMutCmd,
-  getMutOut,
   shouldReload,
   getNotifications,
   getErrSnack,
@@ -25,6 +24,7 @@ import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
+import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
 import { IMunicipalityDependency } from '../../types/dependencies.types';
 import DataList from './MunicipalitiesList';
@@ -155,37 +155,23 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     remove,
   ]);
 
-  useEffect(() => {
-    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
-    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
-    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
-
-    if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
-      const out = getMutOut<MUModel, MUFormData>(
-        state.status,
-        mutateHookLoading,
-        mutateHookError,
-        t(`${domainKey}.create_success`),
-        t(`${domainKey}.edit_success`),
-        t(`${domainKey}.delete_success`),
-      );
-
-      if (out) {
-        if (out.dispatchAct) {
-          dispatch(out.dispatchAct);
-        }
-        if (out.snack) {
-          setSuccessNotification(out.snack);
-        }
-        if (out.error) {
-          setOperationError(out.error);
-          lastProcessedErrorRef.current = mutateHookError;
-        }
-      }
-      mutationTriggeredRef.current = false;
-    }
-    prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
+  useMutationCompletion<MUModel, MUFormData>({
+    isMutating: state.isMutating,
+    status: state.status,
+    mutateLoading: mutateHookLoading,
+    mutateError: mutateHookError,
+    dispatch,
+    setSuccessNotification,
+    setOperationError,
+    prevLoadingRef: prevMutateHookLoading,
+    mutationTriggeredRef,
+    lastProcessedErrorRef,
+    successMessages: {
+      create: t(`${domainKey}.create_success`),
+      edit: t(`${domainKey}.edit_success`),
+      delete: t(`${domainKey}.delete_success`),
+    },
+  });
 
   useEffect(() => {
     const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);

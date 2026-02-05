@@ -129,7 +129,7 @@ describe('instance.controller', () => {
       });
     });
 
-    it('should return 400 when service throws error', async () => {
+    it('should return 500 when service throws error', async () => {
       mockRequest.query = { filters: undefined };
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
@@ -142,7 +142,7 @@ describe('instance.controller', () => {
 
       await listInstances(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching instances',
       });

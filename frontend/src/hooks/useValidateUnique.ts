@@ -105,7 +105,7 @@ export const useValidateUnique = <T extends { id: string | number }>({
     }
   }, [lastError]);
 
-  const ErrorSnackbar = useCallback(
+  const ErrorUniqueSnackbar = useCallback(
     () =>
       showErrorSnackbar
         ? React.createElement(PVSnackbar, { severity: 'error', message: errorMessage })
@@ -113,7 +113,12 @@ export const useValidateUnique = <T extends { id: string | number }>({
     [showErrorSnackbar, errorMessage],
   );
 
-  return { validator, isValidating, ErrorSnackbar, currentErrorMessage: errorMessage };
+  return {
+    validator,
+    isValidating,
+    ErrorUniqueSnackbar,
+    currentErrorMessage: errorMessage,
+  };
 };
 
 export default useValidateUnique;

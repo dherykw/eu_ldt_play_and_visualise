@@ -55,6 +55,7 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly pageActions: ActionButtonProps[];
   readonly activeSnackbars: (PVSnackbarProps & { id: string })[];
   readonly listHookError: ApiError | null;
+  readonly loadErrorMessage?: string;
   readonly items: TModel[];
   readonly currentRecord: TModel | null;
   readonly currentFilters: IFilter[];
@@ -95,6 +96,7 @@ function CrudView<TModel, TFormData>({
   pageActions,
   activeSnackbars,
   listHookError,
+  loadErrorMessage,
   items,
   currentRecord,
   currentFilters,
@@ -146,7 +148,7 @@ function CrudView<TModel, TFormData>({
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
             <Alert severity="error" sx={{ borderRadius: '8px' }}>
               <Typography variant="body1">
-                Error: {listHookError?.code} - {listHookError?.message}
+                {loadErrorMessage ?? `Error: ${listHookError?.message}`}
               </Typography>
             </Alert>
           </Box>

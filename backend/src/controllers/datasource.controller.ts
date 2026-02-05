@@ -58,6 +58,17 @@ export const listDataSources = async (
   res: FastifyReply
 ): Promise<void> => {
   try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error listing data sources',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: FilterParams[] = [];
 
     if (req.query.filters) {
@@ -76,7 +87,7 @@ export const listDataSources = async (
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing data sources',
     });
   }
@@ -114,7 +125,7 @@ export const getDataSourceById = async (
         .send({ error: 'Error fetching data source', details: error.message });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching data source',
     });
   }
@@ -145,15 +156,13 @@ export const deleteDataSource = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
     await transaction?.rollback();
-    console.error('Delete data source error:', error);
     if (error instanceof Error && error.message === 'dataSource not found') {
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error deleting data source', details: error.message });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -208,10 +217,9 @@ export const updateDataSource = async (
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
-  } catch (error) {
+  } catch {
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',
-      details: (error as Error).message,
     });
   }
 };
@@ -240,18 +248,16 @@ export const checkDataSourceDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check data source dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Data source not found') {
         return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
           .send({ error: error.message });
       }
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error checking data source dependencies',
-      details: (error as Error).message,
     });
   }
 };

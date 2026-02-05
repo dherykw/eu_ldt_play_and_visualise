@@ -20,10 +20,10 @@ import {
   getErrSnack,
   getListAct,
   getMutCmd,
-  getMutOut,
   getNotifications,
   shouldReload,
   createPageActionButton,
+  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -40,6 +40,7 @@ import { getShowUI } from '../../crud/getShowUI';
 import DataLayersFilter from './DataLayersFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
+import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
 import { IDataLayer } from '../../types/dependencies.types';
 import { DataLayersFormAdapter } from './DataLayersForm';
@@ -73,10 +74,12 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   } | null>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -152,43 +155,42 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     remove,
   ]);
 
-  useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<DLModel, DataLayersFormData>(
-        state.status,
-        mutateHookLoading,
-        mutateHookError,
-        t(`${domainKey}.create_success`),
-        t(`${domainKey}.edit_success`),
-        t(`${domainKey}.delete_success`),
-      );
+  useMutationCompletion<DLModel, DataLayersFormData>({
+    isMutating: state.isMutating,
+    status: state.status,
+    mutateLoading: mutateHookLoading,
+    mutateError: mutateHookError,
+    dispatch,
+    setSuccessNotification,
+    setOperationError,
+    prevLoadingRef: prevMutateHookLoading,
+    mutationTriggeredRef,
+    lastProcessedErrorRef,
+    successMessages: {
+      create: t(`${domainKey}.create_success`),
+      edit: t(`${domainKey}.edit_success`),
+      delete: t(`${domainKey}.delete_success`),
+    },
+  });
 
-      if (out) {
-        if (out.dispatchAct) {
-          dispatch(out.dispatchAct);
-        }
-        if (out.snack) {
-          setSuccessNotification(out.snack);
-        }
-        if (out.error) {
-          setOperationError(out.error);
-        }
-      }
-      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
+  useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
     }
-    prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
-  useEffect(() => {
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -288,22 +290,30 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const handleRemoveDataLayers = useCallback(
     async (record: DLModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IDataLayer | null;
-      }>(`dataLayers/${record.id}/check-dependencies`, 'GET');
+      try {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IDataLayer | null;
+        }>(`dataLayers/${record.id}/check-dependencies`, 'GET');
 
-      const action: DLAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
-      };
-      dispatch(action);
+        const action: DLAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
+      } catch (error) {
+        const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
+        setActiveSnackbars((prevSnackbars) => [
+          ...prevSnackbars,
+          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+        ]);
+      }
     },
-    [apiService, dispatch],
+    [apiService, dispatch, t],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -418,6 +428,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       pageActions={crudViewProps.pageActions}
       activeSnackbars={crudViewProps.activeSnackbars}
       listHookError={crudViewProps.listHookError}
+      loadErrorMessage={formattedLoadError}
       items={crudViewProps.items}
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}

@@ -11,6 +11,7 @@ import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
 import {
+  buildErrorMessage,
   getErrSnack,
   getListAct,
   getMutCmd,
@@ -70,6 +71,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     prevMutateHookLoading,
     mutationTriggeredRef,
   } = useCrudState();
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
 
   const {
     data: listHookData,
@@ -243,7 +245,10 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   }, [state.status, mutateHookLoading, mutateHookError, t, domainKey]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+
+    if (state.isMutating && (loadingFinished || hasError)) {
       handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;
@@ -256,15 +261,23 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   }, [successNotification, operationError, listFetchError]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -390,6 +403,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     showFilters,
     activeSnackbars,
     listHookError,
+    formattedLoadError,
     isExporting,
     handlers: {
       onToggleFilters: handleToggleFilters,

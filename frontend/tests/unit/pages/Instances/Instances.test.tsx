@@ -144,6 +144,7 @@ describe('Instances Component', () => {
       message: 'Failed to load instances',
       code: '500',
       name: 'ServerError',
+      category: 'server' as const,
     };
 
     mockUseList.mockReturnValue({
@@ -464,6 +465,7 @@ describe('Instances Component', () => {
         message: 'Test error message',
         code: 'TEST_ERROR',
         name: 'TestError',
+        category: 'other' as const,
       },
       setTrigger: mockSetTrigger,
       getAll: mockGetAll,
@@ -481,6 +483,7 @@ describe('Instances Component', () => {
         code: 'SERVER_ERROR',
         message: 'Server error',
         name: 'ServerError',
+        category: 'server' as const,
       },
       setTrigger: mockSetTrigger,
       getAll: mockGetAll,
@@ -494,6 +497,7 @@ describe('Instances Component', () => {
     const error = Object.assign(new Error('Network error'), {
       code: 'NETWORK_ERROR',
       name: 'NetworkError',
+      category: 'network' as const,
     });
 
     mockUseList.mockReturnValue({

@@ -27,7 +27,7 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true),
     isValidating: false,
-    ErrorSnackbar: () => null,
+    ErrorUniqueSnackbar: () => null,
     currentErrorMessage: '',
   })),
 }));
@@ -477,7 +477,8 @@ describe('Plots Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.plots.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.plots.load_error');
+      expect(errors.length).toBe(2);
     });
   });
 });

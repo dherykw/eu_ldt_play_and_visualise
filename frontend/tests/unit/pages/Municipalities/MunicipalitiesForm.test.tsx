@@ -49,7 +49,7 @@ describe('MunicipalitiesForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
   });
@@ -231,7 +231,7 @@ describe('MunicipalitiesForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
 
@@ -267,7 +267,7 @@ describe('MunicipalitiesForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue('Non-Error exception'),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: testErrorMessage,
     });
 

@@ -388,7 +388,8 @@ describe('DataSources component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.dataSources.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.dataSources.load_error');
+      expect(errors.length).toBe(2);
     });
     const createButtons = screen.queryAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(0);

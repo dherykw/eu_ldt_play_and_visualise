@@ -139,8 +139,7 @@ describe('healthCheckController', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
 
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Internal Server Error',
-      message: 'Unexpected error during health check',
+      error: 'Unexpected error during health check',
     });
   });
 });

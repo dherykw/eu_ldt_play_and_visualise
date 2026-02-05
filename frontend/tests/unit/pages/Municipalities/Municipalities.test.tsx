@@ -22,7 +22,7 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true), // Always valid
     isValidating: false,
-    ErrorSnackbar: () => null,
+    ErrorUniqueSnackbar: () => null,
     currentErrorMessage: '',
   })),
 }));
@@ -1057,7 +1057,8 @@ describe('Municipalities Component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.municipalities.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.municipalities.load_error');
+      expect(errors.length).toBe(2);
     });
   });
 });

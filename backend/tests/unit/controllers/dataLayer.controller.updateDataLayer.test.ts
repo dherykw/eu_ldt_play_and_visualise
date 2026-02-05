@@ -123,7 +123,7 @@ describe('updateDataLayer', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'dataLayerId and request body are required',
     });
     expect(authProvider.getUserInfo).not.toHaveBeenCalled();
     expect(updateDataLayerService).not.toHaveBeenCalled();
@@ -147,7 +147,7 @@ describe('updateDataLayer', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Request body is required',
+      error: 'dataLayerId and request body are required',
     });
     expect(authProvider.getUserInfo).not.toHaveBeenCalled();
     expect(updateDataLayerService).not.toHaveBeenCalled();
@@ -222,7 +222,7 @@ describe('updateDataLayer', () => {
     await updateDataLayer(mockRequest, mockReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
     });
@@ -263,7 +263,7 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
     });
@@ -445,7 +445,7 @@ describe('updateDataLayer', () => {
     });
   });
 
-  test('should return status 400 if updateDataLayerService throws a generic error', async () => {
+  test('should return status 500 if updateDataLayerService throws a generic error', async () => {
     const dataLayerId = 'test-id-123';
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
@@ -482,7 +482,7 @@ describe('updateDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
     });

@@ -145,7 +145,7 @@ describe('ReportsForm', () => {
     (useValidateUniqueHook as jest.Mock).mockImplementation(() => ({
       validator: mockValidator,
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     }));
 
@@ -790,7 +790,7 @@ describe('ReportsForm', () => {
     (useValidateUniqueHook as jest.Mock).mockReturnValue({
       validator: mockValidator,
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: testErrorMessage,
     });
 

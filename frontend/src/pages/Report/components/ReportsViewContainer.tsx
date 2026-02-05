@@ -50,6 +50,7 @@ interface ReportsViewContainerProps {
   readonly pageActions: CrudViewProps<ReportsModel, ReportsFormData>['pageActions'];
   readonly activeSnackbars: CrudViewProps<ReportsModel, ReportsFormData>['activeSnackbars'];
   readonly listHookError: { code?: string; message?: string } | null;
+  readonly loadErrorMessage?: string;
   readonly currentFilters: CrudViewProps<ReportsModel, ReportsFormData>['currentFilters'];
   readonly handlers: CrudViewProps<ReportsModel, ReportsFormData>['handlers'] & {
     readonly onSwitchToEdit: () => void;
@@ -72,6 +73,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
   pageActions,
   activeSnackbars,
   listHookError,
+  loadErrorMessage,
   currentFilters,
   handlers,
   t,
@@ -131,6 +133,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
         pageActions={pageActions}
         activeSnackbars={activeSnackbars}
         listHookError={listHookError}
+        loadErrorMessage={loadErrorMessage}
         items={state.items}
         currentRecord={state.current ?? null}
         currentFilters={currentFilters}

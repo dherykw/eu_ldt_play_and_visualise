@@ -32,7 +32,7 @@ describe('DataSourceForm Component', () => {
     (useValidateUnique as jest.Mock).mockImplementation(() => ({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
-      ErrorSnackbar: () => null,
+      ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     }));
   });
@@ -323,6 +323,38 @@ describe('DataSourceForm Component', () => {
       expect(lastCallArgs.securityConfiguration.clientSecret).toBeUndefined();
     });
 
+    it('should hide security headers field when securityConfiguration.type is OTHER', async () => {
+      render(
+        <DataSourceForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+          formTitle="Test Form Title"
+        />,
+      );
+
+      expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
+
+      const securityTypeSelect = screen.getByLabelText(
+        `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
+      );
+
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
+
+      expect(screen.queryByTestId('securityConfiguration.headers-field')).not.toBeInTheDocument();
+      expect(mockOnChange).toHaveBeenCalled();
+
+      const lastCallArgs = mockOnChange.mock.calls.at(-1)[0];
+      expect(lastCallArgs.securityConfiguration.headers).toEqual([]);
+
+      await user.click(securityTypeSelect);
+      await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
+
+      expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
+    });
+
     it('should enforce required field validation for securityConfiguration.type', async () => {
       render(
         <DataSourceForm
@@ -447,7 +479,7 @@ describe('DataSourceForm Component', () => {
       (useValidateUnique as jest.Mock).mockReturnValue({
         validator: jest.fn().mockRejectedValue('Non-Error exception'),
         isValidating: false,
-        ErrorSnackbar: () => null,
+        ErrorUniqueSnackbar: () => null,
         currentErrorMessage: testErrorMessage,
       });
 
@@ -532,11 +564,13 @@ describe('DataSourceForm Component', () => {
               type: 'EXTERNAL',
               url: 'https://test.url',
             }),
-            securityConfiguration: expect.objectContaining({
+            securityConfiguration: {
               type: 'OTHER',
-            }),
+            },
           }),
         );
+        // Verify that headers are not included in securityConfiguration when type is OTHER
+        expect(mockOnSubmit.mock.calls[0][0].securityConfiguration.headers).toBeUndefined();
       });
     });
 

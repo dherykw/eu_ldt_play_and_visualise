@@ -658,6 +658,7 @@
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
     "fetchError": "Il y a un problème avec la connexion au serveur. Veuillez réessayer plus tard",
+    "requestError": "Demande invalide. Veuillez réessayer plus tard",
     "serverError": "Erreur lors du traitement de la demande sur le serveur. Veuillez réessayer plus tard",
     "confirmation": "Confirmation",
     "submit": "Soumettre",

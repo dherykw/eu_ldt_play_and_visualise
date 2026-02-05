@@ -4,21 +4,21 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BREADCRUMBS } from '../../config/routes.const';
-import { useApiService } from '../../context/ApiServiceContext';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import type { CrudViewProps, ListActions } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { BREADCRUMBS } from '../../config/routes.const';
 import useList from '../../hooks/useList';
-import { MapsModel as MapModel } from '../../models/maps.model';
-import { ReportsFormData as DSFormData, ReportsModel as DSModel } from '../../models/reports.model';
-import AllReportsList from './AllReportsList';
-import ReportsViewContainer from './components/ReportsViewContainer';
 import useAllReportsCrud from './hooks/useAllReportsCrud';
+import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
+import { MapsModel as MapModel } from '../../models/maps.model';
+import AllReportsList from './AllReportsList';
+import { useApiService } from '../../context/ApiServiceContext';
+import type { CrudViewProps, ListActions } from '../../crud/CrudView';
+import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
 import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
-import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
+import ReportsViewContainer from './components/ReportsViewContainer';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -57,6 +57,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
     showFilters,
     activeSnackbars,
     listHookError,
+    formattedLoadError,
     handlers,
     isExporting,
   } = crudData;
@@ -146,6 +147,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       pageActions={pageActions()}
       activeSnackbars={activeSnackbars}
       listHookError={listHookError as { code?: string; message?: string } | null}
+      loadErrorMessage={formattedLoadError}
       currentFilters={currentFilters}
       handlers={{
         ...getReportsCrudViewHandlers(handlers),

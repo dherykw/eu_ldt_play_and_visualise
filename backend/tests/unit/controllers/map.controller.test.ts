@@ -184,13 +184,19 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should return 400 for invalid not body', async () => {
-      await createMap({} as any, mockReply);
+    it('should return 400 for invalid body', async () => {
+      const mockRequest = {
+        cookies: {
+          access_token: fakeToken,
+        },
+      } as any;
+
+      await createMap(mockRequest, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
-        details: 'Request body is required',
+        details: 'Body and UserId are required',
       });
     });
 
@@ -231,56 +237,13 @@ describe('map.controller', () => {
 
       await createMap(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
       });
     });
 
-    it('should return 400 for unexpected errors', async () => {
-      const mockBody: MapBody = {
-        name: 'TestMap',
-        description: 'Description Test',
-        style_url: 'http://example.com/style.json',
-        scope: MapScope.PRIVATE,
-        layers: [
-          {
-            id: 'lay1',
-            configuration: {
-              key: 'key1',
-            },
-          },
-        ],
-        plots: [
-          {
-            id: 'plot1',
-            configuration: {
-              key: 'key2',
-            },
-          },
-        ],
-        municipalities: [],
-      };
-      const mockRequest: FastifyRequest<{ Body: MapBody }> = {
-        body: mockBody,
-        cookies: {
-          access_token: fakeToken,
-        },
-      } as any;
-
-      vi.mocked(createMapService).mockRejectedValue(
-        new Error('Database error')
-      );
-
-      await createMap(mockRequest, mockReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating map',
-      });
-    });
-
-    it('should return 400 for "Body and UserId are required" error from service', async () => {
+    it('should return 500 for "Body and UserId are required" error from service', async () => {
       const mockBody: MapBody = {
         name: 'TestMap',
         description: 'Description Test',
@@ -303,14 +266,13 @@ describe('map.controller', () => {
 
       await createMap(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
-        details: 'Body and UserId are required',
       });
     });
 
-    it('should return 400 for unknown errors', async () => {
+    it('should return 500 for unknown errors', async () => {
       const mockBody: MapBody = {
         name: 'TestMap',
         description: 'Description Test',
@@ -331,7 +293,7 @@ describe('map.controller', () => {
 
       await createMap(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
       });
@@ -456,7 +418,7 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should return 400 if authProvider.getUserInfo throws an error', async () => {
+    it('should return 500 if authProvider.getUserInfo throws an error', async () => {
       const mockRequest = {
         query: {},
         cookies: {
@@ -472,7 +434,7 @@ describe('map.controller', () => {
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
       });
@@ -495,7 +457,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
       });
@@ -848,7 +810,7 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614175000',
         expect.any(Object)
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting map',
       });
@@ -1112,7 +1074,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
-        details: 'mapId is required',
+        details: 'mapId and body are required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -1148,7 +1110,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
-        details: 'mapId is required',
+        details: 'mapId and body are required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -1165,7 +1127,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
-        details: 'Request body is required',
+        details: 'mapId and body are required',
       });
       expect(updateMapService).not.toHaveBeenCalled();
     });
@@ -1252,7 +1214,7 @@ describe('map.controller', () => {
         '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
       });
@@ -1317,7 +1279,7 @@ describe('map.controller', () => {
 
       await updateMap(mockRequestUnknown, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
       });
@@ -1481,7 +1443,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for any other unexpected error from the service', async () => {
+    it('should return 500 for any other unexpected error from the service', async () => {
       const mockRequest = {
         params: { mapId },
         query: { exportData: JSON.stringify(mockExportData) },
@@ -1494,7 +1456,7 @@ describe('map.controller', () => {
 
       await exportMapImage(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error exporting map',
       });
@@ -1565,7 +1527,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for any other unexpected error from the service', async () => {
+    it('should return 500 for any other unexpected error from the service', async () => {
       const mockRequest = {
         params: { mapId },
         cookies: { access_token: fakeToken },
@@ -1576,7 +1538,7 @@ describe('map.controller', () => {
 
       await exportMapData(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error exporting map',
       });
@@ -1776,7 +1738,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for other errors', async () => {
+    it('should return 500 for other errors', async () => {
       const mockRequest = {
         params: { mapId, reportId, instanceId },
         cookies: { access_token: fakeToken },
@@ -1788,7 +1750,7 @@ describe('map.controller', () => {
 
       await getInstanceFile(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
       });
@@ -2118,7 +2080,7 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'mapId and layerKey are required',
       });
     });
 
@@ -2134,7 +2096,7 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'layerKey is required',
+        error: 'mapId and layerKey are required',
       });
     });
 
@@ -2276,7 +2238,7 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'mapId and plotId are required',
       });
     });
 
@@ -2294,7 +2256,7 @@ describe('map.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'plotId is required',
+        error: 'mapId and plotId are required',
       });
     });
 

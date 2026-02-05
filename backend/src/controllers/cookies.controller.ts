@@ -19,7 +19,7 @@ export const findAllCookies = async (
     const cookies: Cookie[] = await findCookiesService();
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(cookies);
   } catch {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error finding cookies',
     });
   }

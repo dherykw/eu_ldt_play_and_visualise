@@ -72,7 +72,7 @@ export const createDataLayer = async (
       });
     }
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data layer',
     });
   }
@@ -103,7 +103,7 @@ export const getDataLayerById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving data layer by ID',
     });
   }
@@ -132,7 +132,7 @@ export const listDataLayers = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing data layers',
     });
   }
@@ -147,18 +147,11 @@ export const updateDataLayer = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!dataLayerId || !req.body) {
       await t!.rollback();
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId is required' });
-    }
-
-    if (!req.body) {
-      await t!.rollback();
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Request body is required' });
+        .send({ error: 'dataLayerId and request body are required' });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -187,10 +180,8 @@ export const updateDataLayer = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (
-      errorMessage.includes('DataSource not found') ||
-      errorMessage.includes('Municipality not found') ||
-      errorMessage.includes('DataLayer not found') ||
-      errorMessage.includes('Municipality is required')
+      errorMessage.includes('not found') ||
+      errorMessage.includes('is required')
     ) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating data layer',
@@ -198,7 +189,7 @@ export const updateDataLayer = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data layer',
     });
   }
@@ -249,7 +240,7 @@ export const deleteDataLayer = async (
       });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data layer',
     });
   }
@@ -409,7 +400,6 @@ export const checkDataLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check data layer dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Data layer not found') {
         return res

@@ -140,7 +140,7 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return status 400 if service insertMunicipality throws error', async () => {
+  test('should return status 500 on service error when inserting municipality', async () => {
     const requestBody: MunicipalityBody = {
       name: 'Test Municipality',
       region: 'Test Region',
@@ -172,7 +172,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
     });
@@ -239,7 +239,7 @@ describe('municipalityController', () => {
     expect(reply.send).toHaveBeenCalledWith(result);
   });
 
-  test('should return status 400 if service findAll throws error', async () => {
+  test('should return status 500 on service error when fetching municipalities', async () => {
     vi.mocked(listMunicipalities).mockRejectedValue(new Error('DB failure'));
 
     const reply = {
@@ -249,7 +249,7 @@ describe('municipalityController', () => {
 
     await getAllMunicipalities({ query: {} } as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipalities',
     });
@@ -359,7 +359,7 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return 400 if service findById throws error', async () => {
+  test('should return 500 on service error when fetching municipality by ID', async () => {
     const request: FastifyRequest<{ Params: MunicipalityParams }> = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
     } as any;
@@ -373,7 +373,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
     });
@@ -458,7 +458,7 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return 400 if service deleteMunicipalityById throws error', async () => {
+  test('should return 500 on service error when deleting municipality', async () => {
     const request: FastifyRequest<{ Params: MunicipalityParams }> = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       cookies: {
@@ -479,7 +479,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
     });
@@ -605,7 +605,7 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return 404 if municipality not found in updateMunicipalityById', async () => {
+  test('should return 500 when municipality is not found in updateMunicipalityById', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
@@ -641,13 +641,13 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });
   });
 
-  test('should return 400 if municipality not found in updateMunicipalityById', async () => {
+  test('should return 500 when update operation fails in updateMunicipalityById', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
@@ -683,13 +683,13 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });
   });
 
-  test('should return 400 on service error in updateMunicipalityById', async () => {
+  test('should return 500 on service error when updating municipality', async () => {
     const request = {
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
@@ -720,7 +720,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });

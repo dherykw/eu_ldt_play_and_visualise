@@ -111,7 +111,7 @@ describe('createDataLayer', () => {
     expect(createDataLayerService).not.toHaveBeenCalled();
   });
 
-  test('should return status 400 if authProvider.getUserInfo fails', async () => {
+  test('should return status 500 if authProvider.getUserInfo fails', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
@@ -135,7 +135,7 @@ describe('createDataLayer', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(createDataLayerService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
@@ -169,13 +169,13 @@ describe('createDataLayer', () => {
       requestBody,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
   });
 
-  test('should return status 400 if createDataLayerService throws a generic error', async () => {
+  test('should return status 500 if createDataLayerService throws a generic error', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
@@ -205,7 +205,7 @@ describe('createDataLayer', () => {
       requestBody,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });

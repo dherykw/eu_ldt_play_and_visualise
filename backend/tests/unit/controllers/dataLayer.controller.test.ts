@@ -144,7 +144,7 @@ describe('getDataLayerById', () => {
     await getDataLayerById(mockRequest, mockReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by ID',
     });
@@ -229,7 +229,7 @@ describe('listDataLayers', () => {
     await listDataLayers(mockRequest, mockReply);
 
     expect(listDataLayersService).toHaveBeenCalledWith([]);
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error listing data layers',
     });
@@ -379,7 +379,7 @@ describe('deleteDataLayer', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(deleteDataLayerService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
     });
@@ -409,13 +409,13 @@ describe('deleteDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
     });
   });
 
-  test('should return status 400 if deleteDataLayerService throws a generic error', async () => {
+  test('should return status 500 if deleteDataLayerService throws a generic error', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> = {
       params: { dataLayerId },
@@ -441,7 +441,7 @@ describe('deleteDataLayer', () => {
       'user-id-123',
       mockTransaction
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error deleting data layer',
     });

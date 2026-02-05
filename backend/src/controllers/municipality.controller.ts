@@ -72,7 +72,7 @@ export const insertMunicipality = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating municipality',
     });
   }
@@ -106,7 +106,7 @@ export const getAllMunicipalities = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(response));
   } catch {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipalities',
     });
   }
@@ -140,7 +140,7 @@ export const getMunicipalityById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(response));
   } catch {
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality',
     });
   }
@@ -180,7 +180,7 @@ export const deleteMunicipalityById = async (
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error deleting municipality', details: error.message });
     }
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting municipality',
     });
   }
@@ -229,7 +229,7 @@ export const updateMunicipalityById = async (
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error updating municipality', details: error.message });
     }
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
     });
   }
@@ -282,7 +282,6 @@ export const checkMunicipalityDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check municipality dependencies error:', error);
     if (error instanceof Error) {
       if (error.message === 'Municipality not found') {
         return res

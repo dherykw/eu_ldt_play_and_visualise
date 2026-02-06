@@ -5,7 +5,7 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { Expression, Layer } from 'mapbox-gl';
+import { Expression, ExpressionSpecification, Layer } from 'mapbox-gl';
 import { MapLayersPlots } from '../types/map.types';
 
 export type MappedLayerData = {
@@ -234,6 +234,60 @@ export const mapRasterLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   return result;
 };
 
+export type LengthUnit = 'M' | 'DM' | 'CM' | 'MM';
+
+const conversionFactors: Record<LengthUnit, number> = {
+  M: 1,
+  DM: 10,
+  CM: 100,
+  MM: 1000,
+};
+
+export const mapFillExtrusionLayerProps = (
+  layer: MapLayersPlots
+): MappedLayerData => {
+  const { configuration } = layer;
+  const unit = configuration.unit.toUpperCase() as LengthUnit;
+  const divisor = conversionFactors[unit] || 1;
+  let heightExpression;
+
+  const heightAsNumber = Number.parseFloat(configuration.height);
+  const isNumeric = !Number.isNaN(heightAsNumber);
+
+  if (isNumeric) {
+    if (divisor === 1) {
+      heightExpression = heightAsNumber;
+    } else {
+      heightExpression = heightAsNumber / divisor;
+    }
+  } else {
+    if (divisor === 1) {
+      heightExpression = ['get', configuration.height];
+    } else {
+      heightExpression = ['/', ['get', configuration.height], divisor];
+    }
+  }
+
+  const result = {
+    layer: {
+      id: layer.configuration.key,
+      type: 'fill-extrusion',
+      source: layer.id,
+      paint: {
+        'fill-extrusion-opacity': getOpacity(configuration.opacity),
+        'fill-extrusion-color': ['get', `pv-color-${layer.configuration.type}`],
+        'fill-extrusion-height': heightExpression as ExpressionSpecification,
+      },
+      layout: {
+        visibility: getLayerVisibility(String(configuration.visibility)),
+      },
+    } as Layer,
+    beforeId: getBeforeId(layer.configuration.beforeKey),
+  };
+
+  return result;
+};
+
 const layerMappers: {
   [key: string]: (layer: MapLayersPlots) => MappedLayerData;
 } = {
@@ -242,6 +296,7 @@ const layerMappers: {
   symbol: mapSymbolLayerProps,
   circle: mapCircleLayerProps,
   raster: mapRasterLayerProps,
+  'fill-extrusion': mapFillExtrusionLayerProps,
 };
 
 export const mapLayerConfigToLayerProps = (

@@ -131,11 +131,23 @@ export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
   const divisor = conversionFactors[unit] || 1;
   let heightExpression;
 
-  if (divisor === 1) {
-    heightExpression = ['get', configuration.height];
+  const heightAsNumber = Number.parseFloat(configuration.height);
+  const isNumeric = !Number.isNaN(heightAsNumber);
+
+  if (isNumeric) {
+    if (divisor === 1) {
+      heightExpression = heightAsNumber;
+    } else {
+      heightExpression = heightAsNumber / divisor;
+    }
   } else {
-    heightExpression = ['/', ['get', configuration.height], divisor];
+    if (divisor === 1) {
+      heightExpression = ['get', configuration.height];
+    } else {
+      heightExpression = ['/', ['get', configuration.height], divisor];
+    }
   }
+
   const result: LayerProps = {
     id: layer.configuration.key,
     type: 'fill-extrusion',

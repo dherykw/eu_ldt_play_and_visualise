@@ -254,18 +254,14 @@ export const mapFillExtrusionLayerProps = (
   const heightAsNumber = Number.parseFloat(configuration.height);
   const isNumeric = !Number.isNaN(heightAsNumber);
 
-  if (isNumeric) {
-    if (divisor === 1) {
-      heightExpression = heightAsNumber;
-    } else {
-      heightExpression = heightAsNumber / divisor;
-    }
+  if (divisor === 1) {
+    heightExpression = isNumeric
+      ? heightAsNumber
+      : ['get', configuration.height];
   } else {
-    if (divisor === 1) {
-      heightExpression = ['get', configuration.height];
-    } else {
-      heightExpression = ['/', ['get', configuration.height], divisor];
-    }
+    heightExpression = isNumeric
+      ? heightAsNumber / divisor
+      : ['/', ['get', configuration.height], divisor];
   }
 
   const result = {

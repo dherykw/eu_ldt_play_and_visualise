@@ -1,3 +1,76 @@
+# Changelog from D03.04.Feb to D03.04.Mar2026
+ 
+## fix
+- fix sonarq issues
+- fix fill-extrusion layers export
+- download report instance when click in export report
+- fix MutableRefObject is deprecated.
+- reduce cognitive complexity on useMutationCompletion
+- update error manager on frontend
+- add user check in list controllers
+- remove details from error response in getInstanceFile
+- update error manager on controllers
+- adjust map layout and fix overflows
+- update error manager on crud operations
+- manage database lost connections
+- download instances error handling
+- fix CookieBanner test error on Azure
+- sanitize response for get by name endpoints
+- update error response status for fetching by name
+- add type casting for ajvErrors plugin compatibility with Fastify 5.7.4
+- upgrade Fastify to 5.7.4 to resolve Snyk security vulnerabilities
+- update error manager on forms name validations
+- add tsconfigRootDir in ESLint config
+- adjust MapsFormLayout padding for cookie preferences button and improve test coverage
+- change cookie policy endpoint to return all user policies instead of single record
+- add data prop to histogramForm test cases
+- update error response status for fetching municipality by name
+- simplify delete layer dialog titles across multiple languages
+- allow CUSTOM frequency without endDate and preserve frequency data on edit
+- change table sort icons
+- update delete data layer dialog text and improve test coverage
+- plots page layout in tablet view
+- standardize map toolbar buttons layout, naming, and icons across all views
+- resolve integration issues with other tools
+- update CPU resources for tool1-be container
+- increase memory limits and requests for tool1-be container
+- eliminate code duplication in backend schema files
+- validation and change tracking in map plots
+
+## refactor
+- remove associationType from plot test data
+- remove associationType from plots
+- remove association_type from plot model and related services
+- restore sanitizeResponse in cookies-policy controller
+- extract duplicated validation logic in cookies-policy service
+- simplify JSON stringification in log entry generation
+- reorder Maps menu actions and eliminate code duplication
+
+## feat
+- add unit tests for getNumericProperties function
+- update forms unit tests
+- add cookie preferences button and improve cookie consent UX
+- filter numeric categories in histogram plot
+- implement exit compare mode
+- add item counter and ellipsis to map layers/plots
+- update lint dependencies
+- undo eslint update
+- update eslint dependency
+- remove unused dependencies
+- update auth-base.provider.test.ts
+- remove OAUTH2_SERVICE_CLIENT_ID and OAUTH2_SERVICE_CLIENT_SECRET
+- add tests cases for Plots Form
+- add responsive breadcrumb and centralized ellipsis utilities
+- add more test cases to increase coverage
+- add tests cases to increase coverage
+- Update CHANGELOG.md for February 2026 with fixes, refactors, and new features
+- add unit tests
+- add examples to all API endpoints
+
+## PR Merge
+- Fix tests after messages update- fix fill-extrusion layers export- feat: download report in details page- Handle database errors on crud operations- fix: adjust map layout and fix overflows- refactor: remove associationType from Plots- fix: Error handling for instance downloads- fix: Allow only numeric categories for HistogramPlot- manage database lost connection- fix error messages on creation- [ISSUE-NOV18] - Missing Cookie Preferences button in UI- fix issues with failing tests- refactor: simplify JSON stringification in log entry generation- Exit compare mode- [ISSUE-JAN09] - Layers and Plots counters inconsistent between map views- [ISSUE-JAN66] - The frequency field is being sent empty, and the report is not created correctly- [ISSUE-JAN27] - Map's delete Layer confirmation modal does not match Figma design- fix: plots page layout in tablet view- fix: tables sort icon- remove OAUTH2_SERVICE_CLIENT_ID and OAUTH2_SERVICE_CLI...- Alloy port and pip modified- [ISSUE-JAN08] - Reorder and standardize action buttons in Map visualization- resolve integration issues with other tools- [ISSUE-JAN32] - Breadcrumb overflows on small screens- fix: Filled plot field in edit Map Plot view- update CPU resources for tool1-be container- increase memory limits and requests for tool1-be container- docs: Update CHANGELOG.md for February 2026 with fixes, refactors, and new fe...- [ISSUE-DEC52] - Change action order in Map Management contextual menu- [ISSUE-JAN63] - Lote 5 - Not all API endpoints have examples
+
+
 # Changelog from D03.04.Jan to D03.04.Feb
  
 ## fix
@@ -1661,6 +1734,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

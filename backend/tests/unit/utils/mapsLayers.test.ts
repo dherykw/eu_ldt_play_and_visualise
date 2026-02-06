@@ -14,6 +14,7 @@ import {
   mapSymbolLayerProps,
   mapCircleLayerProps,
   mapRasterLayerProps,
+  mapFillExtrusionLayerProps,
   mapLayerConfigToLayerProps,
 } from '../../../src/utils/mapsLayers';
 import { MapLayersPlots } from '../../../src/types/map.types';
@@ -270,15 +271,122 @@ describe('Layer Prop Mappers', () => {
       expect(result.layer.paint).toEqual({ 'raster-opacity': 0.5 });
     });
   });
+
+  describe('mapFillExtrusionLayerProps', () => {
+    it('should correctly map a complete fill-extrusion layer configuration', () => {
+      const extrusionLayer: MapLayersPlots = {
+        id: 'extrusion-source-id',
+        configuration: {
+          key: 'extrusion-layer-key',
+          type: 'fill-extrusion',
+          name: 'Buildings',
+          color: '#FFA500',
+          opacity: '75',
+          visibility: 'true',
+          height: 'building_height',
+          unit: 'M',
+          beforeKey: 'another-layer',
+        },
+      };
+
+      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      expect(result.layer.type).toBe('fill-extrusion');
+      expect(result.layer.id).toBe('extrusion-layer-key');
+      expect(result.layer.source).toBe('extrusion-source-id');
+      expect(result.beforeId).toBe('another-layer');
+      expect(result.layer.layout).toEqual({ visibility: 'visible' });
+      expect(result.layer.paint).toEqual({
+        'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
+        'fill-extrusion-opacity': 0.75,
+        'fill-extrusion-height': ['get', 'building_height'],
+      });
+    });
+
+    it('should correctly handle unit conversion for height (e.g., centimeters to meters)', () => {
+      const extrusionLayer: MapLayersPlots = {
+        id: 'extrusion-source-cm',
+        configuration: {
+          key: 'extrusion-layer-cm-key',
+          type: 'fill-extrusion',
+          name: 'Buildings CM',
+          color: '#8A2BE2',
+          opacity: '100',
+          visibility: 'true',
+          height: 'building_height_cm',
+          unit: 'CM',
+        },
+      };
+
+      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      expect(result.layer.paint).toEqual({
+        'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
+        'fill-extrusion-opacity': 1,
+        'fill-extrusion-height': ['/', ['get', 'building_height_cm'], 100],
+      });
+    });
+
+    it('should use default values for fill-extrusion layer when optional properties are missing', () => {
+      const extrusionLayer: MapLayersPlots = {
+        id: 'extrusion-source-defaults',
+        configuration: {
+          key: 'extrusion-layer-defaults-key',
+          type: 'fill-extrusion',
+          name: 'Buildings Default',
+          visibility: 'true',
+          height: 'height_prop',
+          unit: 'M',
+        },
+      };
+
+      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      expect(result.layer.layout).toEqual({ visibility: 'visible' });
+      expect(result.layer.paint).toEqual({
+        'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
+        'fill-extrusion-opacity': 1,
+        'fill-extrusion-height': ['get', 'height_prop'],
+      });
+    });
+
+    it('should correctly handle numeric height value for fill-extrusion layer', () => {
+      const extrusionLayer: MapLayersPlots = {
+        id: 'extrusion-source-numeric',
+        configuration: {
+          key: 'extrusion-layer-numeric-key',
+          type: 'fill-extrusion',
+          name: 'Buildings Numeric',
+          color: '#FF6347',
+          opacity: '85',
+          visibility: 'true',
+          height: '500',
+          unit: 'CM',
+        },
+      };
+
+      const result = mapFillExtrusionLayerProps(extrusionLayer);
+      expect(result.layer.paint).toEqual({
+        'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
+        'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-height': 5,
+      });
+    });
+  });
 });
 
 describe('mapLayerConfigToLayerProps', () => {
-  it.each(['fill', 'line', 'circle', 'symbol', 'raster'])(
+  it.each(['fill', 'line', 'circle', 'symbol', 'raster', 'fill-extrusion'])(
     'should dispatch to the correct mapper for type "%s"',
     (type) => {
       const layer: MapLayersPlots = {
         id: 'source-1',
-        configuration: { key: 'layer-1', type, name: 'Test' },
+        configuration: {
+          key: 'layer-1',
+          type,
+          name: 'Test',
+          ...(type === 'fill-extrusion' && {
+            height: 'building_height',
+            unit: 'M',
+          }),
+        },
       };
       const result = mapLayerConfigToLayerProps(layer);
       expect(result.layer.type).toBe(type);

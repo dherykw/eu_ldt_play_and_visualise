@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { renderHook, act } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+import useFileDownload from '../../../../../src/hooks/useFileDownload';
 import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
-import { useApiService } from '../../../../../src/context/ApiServiceContext';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -15,12 +15,10 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-jest.mock('../../../../../src/context/ApiServiceContext');
+jest.mock('../../../../../src/hooks/useFileDownload');
 
 describe('useReportExport', () => {
-  const mockApiService = {
-    request: jest.fn(),
-  };
+  const mockDownloadFile = jest.fn();
   const mockSetSuccessNotification = jest.fn();
   const mockSetOperationError = jest.fn();
 
@@ -32,7 +30,9 @@ describe('useReportExport', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (useApiService as jest.Mock).mockReturnValue(mockApiService);
+    (useFileDownload as jest.Mock).mockReturnValue({
+      downloadFile: mockDownloadFile,
+    });
   });
 
   describe('Initialization', () => {
@@ -46,8 +46,7 @@ describe('useReportExport', () => {
 
   describe('exportReport', () => {
     it('should successfully export report', async () => {
-      const mockBlob = new Blob(['test data'], { type: 'application/octet-stream' });
-      mockApiService.request.mockResolvedValue(mockBlob);
+      mockDownloadFile.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -55,11 +54,9 @@ describe('useReportExport', () => {
         await result.current.exportReport('map-123', 'report-456');
       });
 
-      expect(mockApiService.request).toHaveBeenCalledWith(
-        '/maps/map-123/reports/report-456/file',
-        'GET',
-        { responseFormat: 'blob' },
-      );
+      expect(mockDownloadFile).toHaveBeenCalledWith('/maps/map-123/reports/report-456/file', {
+        filename: 'report-report-456.pdf',
+      });
 
       expect(mockSetSuccessNotification).toHaveBeenCalledWith({
         message: 'domains.reports.export_success',
@@ -71,7 +68,7 @@ describe('useReportExport', () => {
 
     it('should handle export error', async () => {
       const exportError = new Error('Export failed');
-      mockApiService.request.mockRejectedValue(exportError);
+      mockDownloadFile.mockRejectedValue(exportError);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -91,7 +88,7 @@ describe('useReportExport', () => {
 
     it('should throw error after handling', async () => {
       const customError = new Error('Custom export error');
-      mockApiService.request.mockRejectedValue(customError);
+      mockDownloadFile.mockRejectedValue(customError);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -103,7 +100,7 @@ describe('useReportExport', () => {
     });
 
     it('should handle different domainKey', async () => {
-      mockApiService.request.mockResolvedValue(new Blob());
+      mockDownloadFile.mockResolvedValue(undefined);
 
       const customProps = {
         ...defaultProps,
@@ -123,7 +120,7 @@ describe('useReportExport', () => {
     });
 
     it('should construct correct API URL with different IDs', async () => {
-      mockApiService.request.mockResolvedValue(new Blob());
+      mockDownloadFile.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -131,16 +128,17 @@ describe('useReportExport', () => {
         await result.current.exportReport('test-map-id', 'test-report-id');
       });
 
-      expect(mockApiService.request).toHaveBeenCalledWith(
+      expect(mockDownloadFile).toHaveBeenCalledWith(
         '/maps/test-map-id/reports/test-report-id/file',
-        'GET',
-        { responseFormat: 'blob' },
+        {
+          filename: 'report-test-report-id.pdf',
+        },
       );
     });
 
     it('should handle network errors', async () => {
       const networkError = new Error('Network timeout');
-      mockApiService.request.mockRejectedValue(networkError);
+      mockDownloadFile.mockRejectedValue(networkError);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -155,7 +153,7 @@ describe('useReportExport', () => {
 
     it('should handle 404 errors', async () => {
       const notFoundError = new Error('Report not found');
-      mockApiService.request.mockRejectedValue(notFoundError);
+      mockDownloadFile.mockRejectedValue(notFoundError);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -194,7 +192,7 @@ describe('useReportExport', () => {
 
   describe('Multiple exports', () => {
     it('should handle multiple sequential exports', async () => {
-      mockApiService.request.mockResolvedValue(new Blob());
+      mockDownloadFile.mockResolvedValue(undefined);
 
       const { result } = renderHook(() => useReportExport(defaultProps));
 
@@ -210,21 +208,21 @@ describe('useReportExport', () => {
         await result.current.exportReport('map-3', 'report-3');
       });
 
-      expect(mockApiService.request).toHaveBeenCalledTimes(3);
+      expect(mockDownloadFile).toHaveBeenCalledTimes(3);
       expect(mockSetSuccessNotification).toHaveBeenCalledTimes(3);
     });
 
     it('should handle mixed success and error exports', async () => {
       const { result } = renderHook(() => useReportExport(defaultProps));
 
-      mockApiService.request.mockResolvedValueOnce(new Blob());
+      mockDownloadFile.mockResolvedValueOnce(undefined);
       await act(async () => {
         await result.current.exportReport('map-1', 'report-1');
       });
 
       expect(mockSetSuccessNotification).toHaveBeenCalledTimes(1);
 
-      mockApiService.request.mockRejectedValueOnce(new Error('Failed'));
+      mockDownloadFile.mockRejectedValueOnce(new Error('Failed'));
       try {
         await act(async () => {
           await result.current.exportReport('map-2', 'report-2');
@@ -235,7 +233,7 @@ describe('useReportExport', () => {
 
       expect(mockSetOperationError).toHaveBeenCalledTimes(1);
 
-      mockApiService.request.mockResolvedValueOnce(new Blob());
+      mockDownloadFile.mockResolvedValueOnce(undefined);
       await act(async () => {
         await result.current.exportReport('map-3', 'report-3');
       });

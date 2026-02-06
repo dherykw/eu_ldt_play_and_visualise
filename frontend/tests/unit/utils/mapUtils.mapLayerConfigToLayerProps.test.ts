@@ -1196,5 +1196,38 @@ describe('mapLayerConfigToLayerProps', () => {
 
       expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
     });
+
+    it('should correctly handle numeric height value for "fill-extrusion" layer', () => {
+      const layerConfig: LayerConfig = {
+        id: 'extrusion-source-numeric',
+        rhfId: 'rhf-extrusion-numeric',
+        configuration: {
+          type: 'fill-extrusion',
+          key: 'extrusion-layer-numeric-key',
+          color: '#FF6347',
+          opacity: '85',
+          visibility: 'true',
+          height: '500',
+          unit: 'CM',
+        },
+      };
+
+      const expectedLayerProps: LayerProps = {
+        id: 'extrusion-layer-numeric-key',
+        type: 'fill-extrusion',
+        source: 'extrusion-source-numeric',
+        paint: {
+          'fill-extrusion-color': ['get', 'pv-color-fill-extrusion'],
+          'fill-extrusion-opacity': 0.85,
+          'fill-extrusion-height': 5,
+        },
+        layout: {
+          visibility: 'visible',
+        },
+        beforeId: undefined,
+      };
+
+      expect(mapLayerConfigToLayerProps(layerConfig)).toEqual(expectedLayerProps);
+    });
   });
 });

@@ -5,20 +5,20 @@
  *   Pablo Bruixola
  */
 import { Box } from '@mui/material';
-import { ReactElement, useMemo } from 'react';
 import { TFunction } from 'i18next';
+import { ReactElement, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import CrudView from '../../../crud/CrudView';
-import type { CrudViewProps } from '../../../crud/CrudView';
-import { CRUD_STATE as CS } from '../../../crud/crudReducer';
-import type { CrudState } from '../../../crud/crudReducer';
-import ReportsFilter from '../ReportsFilter';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
-import { ReportsFormAdapter } from '../ReportsForm/ReportsForm';
-import ReportsPageHeader from './ReportsPageHeader';
-import { getReportsCrudViewText } from '../utils/reportsCrudView.utils';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
+import type { CrudViewProps } from '../../../crud/CrudView';
+import CrudView from '../../../crud/CrudView';
+import type { CrudState } from '../../../crud/crudReducer';
+import { CRUD_STATE as CS } from '../../../crud/crudReducer';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
+import ReportsFilter from '../ReportsFilter';
+import { ReportsFormAdapter } from '../ReportsForm/ReportsForm';
+import { getReportsCrudViewText } from '../utils/reportsCrudView.utils';
+import ReportsPageHeader from './ReportsPageHeader';
 
 const ReportsFilterWithMap = (props: {
   readonly onFiltersChange: (filters: IFilter[]) => void;
@@ -62,6 +62,7 @@ interface ReportsViewContainerProps {
   readonly ListComponent: CrudViewProps<ReportsModel, ReportsFormData>['components']['List'];
   readonly showMapFilter?: boolean;
   readonly isAllReports?: boolean;
+  readonly isExporting?: boolean;
 }
 
 const ReportsViewContainer = function ReportsViewContainerComponent({
@@ -79,6 +80,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
   ListComponent,
   showMapFilter = true,
   isAllReports = false,
+  isExporting = false,
 }: ReportsViewContainerProps): ReactElement {
   const navigate = useNavigate();
 
@@ -121,7 +123,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
             onExport: () => handlers.onExport(state.current!.id),
           }}
           t={t}
-          isExporting={state.isMutating}
+          isExporting={isExporting}
         />
       )}
       <CrudView

@@ -59,6 +59,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
     listHookError,
     formattedLoadError,
     handlers,
+    isExporting,
   } = crudData;
 
   const {
@@ -159,6 +160,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       ListComponent={DataListWithMapNames}
       showMapFilter={true}
       isAllReports={true}
+      isExporting={isExporting}
     />
   );
 };

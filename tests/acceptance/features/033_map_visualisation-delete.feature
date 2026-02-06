@@ -15,7 +15,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     When I click "Delete" menu item
     And maps are unavailable
     And I click "Yes, Delete" button
-    And error message "Error loading the map" appear
+    And error message "Error processing the request on the server. Please try again later" appear
 
   @TC12750
   Scenario: P&V-MAP11-FTC03 - The system does not delete a map when the deletion is cancelled

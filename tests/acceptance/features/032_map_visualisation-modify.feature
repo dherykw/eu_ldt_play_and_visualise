@@ -31,7 +31,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | FTC03-e | newDescription1 |
     And maps are unavailable
     And I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12725
   Scenario: P&V-MAP02-FTC02 - The system displays an error when the base layer isn’t compatible

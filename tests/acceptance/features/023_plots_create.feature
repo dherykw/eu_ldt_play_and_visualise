@@ -183,7 +183,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Values     | Pop Other |
     And plots are unavailable
     And I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
 
   @TC12691

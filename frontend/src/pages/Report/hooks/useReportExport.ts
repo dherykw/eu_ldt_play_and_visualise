@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useApiService } from '../../../context/ApiServiceContext';
+import useFileDownload from '../../../hooks/useFileDownload';
 
 interface UseReportExportProps {
   domainKey: string;
@@ -20,13 +20,18 @@ const useReportExport = ({
   setOperationError,
 }: UseReportExportProps) => {
   const { t } = useTranslation();
-  const apiService = useApiService();
+  const { downloadFile } = useFileDownload();
+  const [isExporting, setIsExporting] = useState(false);
 
   const exportReport = useCallback(
     async (mapId: string, reportId: string): Promise<void> => {
+      setIsExporting(true);
       try {
         const url = `/maps/${mapId}/reports/${reportId}/file`;
-        await apiService.request<Blob>(url, 'GET', { responseFormat: 'blob' });
+
+        await downloadFile(url, {
+          filename: `report-${reportId}.pdf`,
+        });
 
         setSuccessNotification({
           message: t(`${domainKey}.export_success`),
@@ -38,12 +43,13 @@ const useReportExport = ({
           severity: 'error',
         });
         throw error;
+      } finally {
+        setIsExporting(false);
       }
     },
-    [apiService, t, domainKey, setSuccessNotification, setOperationError],
+    [t, domainKey, setSuccessNotification, setOperationError],
   );
-
-  return { exportReport };
+  return { exportReport, isExporting };
 };
 
 export default useReportExport;

@@ -79,18 +79,7 @@ export class PlotsPage extends CommonPage {
 
     async fillPlotDetails(data: any) {
         if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
-        if (data['Association Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: 'Association Type'}).click();
-            if (data['Association Type'] === '') {
-                if (await this.clearButton('Association Type').isVisible()) {
-                    await this.clearButton('Association Type').click();
-                } else {
-                    await this.page.getByRole('combobox', {name: 'Association Type'}).press('Tab');
-                }
-            } else {
-                await this.page.getByRole('option', {name: data['Association Type'], exact: true}).click();
-            }
-        }
+
     }
 
     async fillPlotOptions(data: any) {

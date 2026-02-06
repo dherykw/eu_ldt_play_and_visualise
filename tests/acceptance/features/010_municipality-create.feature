@@ -62,7 +62,7 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     When I fill required fields for municipality "AT_Mun"
     And municipality connection to database is unavailable
     And I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12603 @admin
   Scenario: P&V-MUN01-FTC05 - The system does not create a new municipality when the creation is cancelled

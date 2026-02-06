@@ -66,7 +66,7 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     When I click "2D View" button
     And I click "3D View" menu item
 #    Then I should see maps in 3D view
-    When I click on map positon x:856 y:377
+    When I click on map positon x:859 y:367
     Then I should see map details
 
 
@@ -75,5 +75,5 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
     When I click "2D View" button
     And I click "3D View" menu item
 #    Then I should see maps in 3D view
-    When I click on map positon x:856 y:377
+    When I click on map positon x:859 y:367
     Then I should not see map details

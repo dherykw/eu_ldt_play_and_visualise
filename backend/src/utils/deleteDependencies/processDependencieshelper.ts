@@ -207,8 +207,12 @@ function processDisassociateMapDependencies(
 
   if (map.Reports && map.Reports.length > 0) {
     mapWithActions.Reports = map.Reports.filter((report) => {
-      return report.layers?.some((layer: string) => {
-        return layer.startsWith(`${dataLayerId}-`);
+      return report.layers?.some((layerId: string) => {
+        return map.MapDatalayers?.some(
+          (mapDatalayer) =>
+            mapDatalayer.id === layerId &&
+            mapDatalayer.datalayer_id === dataLayerId
+        );
       });
     }).map((report) => ({
       id: report.id,
@@ -278,7 +282,7 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
     processedMap.DataLayers = map.MapDatalayers.map((mapDatalayer: any) => ({
       ...mapDatalayer.DataLayer,
-      actions: mapAction,
+      actions: DeleteActions.DISASSOCIATE,
     })).filter((dataLayer) => Boolean(dataLayer.id));
   }
 

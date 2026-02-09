@@ -16,7 +16,7 @@ export const MAP_INCLUDES = [
   {
     model: MapDatalayer,
     as: 'MapDatalayers',
-    attributes: ['key', 'datalayer_id', 'configuration'],
+    attributes: ['key', 'id', 'datalayer_id', 'configuration'],
     required: false,
     include: [
       {

@@ -434,6 +434,29 @@ describe('processDependencieshelper', () => {
             actions: DeleteActions.DISASSOCIATE,
           },
         ],
+        MapDatalayers: [
+          {
+            key: 'layer1-key',
+            id: 'dl1-layer1',
+            datalayer_id: 'dl1',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            key: 'layer2-key',
+            id: 'dl1-layer2',
+            datalayer_id: 'dl1',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            key: 'layer3-key',
+            id: 'dl2-layer1',
+            datalayer_id: 'dl2',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
       };
 
       const result = processMapDependenciesInDataLayerContext('dl1', [], map);

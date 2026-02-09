@@ -9,7 +9,11 @@
 import { TokenIndexer } from 'morgan';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { v4 as uuidv4 } from 'uuid';
-import { LogEntry, LogEventDetails } from '../../types/logger.types.js';
+import {
+  LogEntry,
+  LogEventDetails,
+  LogSourceDetails,
+} from '../../types/logger.types.js';
 import { extractUserIdFromToken } from '../../utils/tokenDecoder.js';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
@@ -32,6 +36,7 @@ export const generateLogEntry = (
     function?: string;
     oauth?: any;
     cookies?: any;
+    context?: Record<string, string>;
   },
   res: ServerResponse
 ) => {
@@ -54,6 +59,12 @@ export const generateLogEntry = (
     },
   };
 
+  const sourceDetails: LogSourceDetails = {
+    environment: 'Production',
+    file: req.context?.file,
+    function: req.context?.function,
+  };
+
   const baseLogEntry: LogEntry = {
     timestamp: new Date().toISOString(),
     level,
@@ -64,6 +75,7 @@ export const generateLogEntry = (
     request_id: requestId,
     response_status: res.statusCode,
     event: logEvent,
+    source: sourceDetails,
   };
 
   if (!filterLogBySeverityLevel(level)) {
@@ -78,7 +90,8 @@ export const generateLogEntry = (
     return `${JSON.stringify({
       ...cleanLogEntry,
       level: 'ERROR',
-      message: res.statusMessage ?? 'Unknown Error',
+      // message: res.statusMessage ?? 'Unknown Error',
+      error_message: req.context?.errorMessage ?? 'Unknown Error',
     })}\n`;
   }
 

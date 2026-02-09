@@ -37,4 +37,5 @@ export interface LogEntry {
   metrics?: LogMetrics;
   error_id?: string;
   error_message?: string;
+  source?: LogSourceDetails;
 }

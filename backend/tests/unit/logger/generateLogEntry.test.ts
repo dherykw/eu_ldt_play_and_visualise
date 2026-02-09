@@ -5,8 +5,8 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { TokenIndexer } from 'morgan';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateLogEntry } from '../../../src/plugins/logging/customFormatter';
 
@@ -19,7 +19,7 @@ const mockTokens = {
 } as unknown as TokenIndexer;
 
 describe('generateLogEntry', () => {
-  let req: Partial<IncomingMessage>;
+  let req: Partial<IncomingMessage & { context?: Record<string, string> }>;
   let res: Partial<ServerResponse>;
   const OLD_ENV = process.env;
 
@@ -52,16 +52,17 @@ describe('generateLogEntry', () => {
 
   it('should generate ERROR log for status 404', () => {
     res = { statusCode: 404, statusMessage: 'Not Found' };
+    req = { context: { errorMessage: 'Not Found' } };
 
     const result = generateLogEntry(
       mockTokens,
-      req as IncomingMessage,
+      req as IncomingMessage & { context?: Record<string, string> },
       res as ServerResponse
     );
     const json = JSON.parse(result);
 
     expect(json.level).toBe('ERROR');
     expect(json.response_status).toBe(404);
-    expect(json.message).toBe('Not Found');
+    expect(json.error_message).toBe('Not Found');
   });
 });

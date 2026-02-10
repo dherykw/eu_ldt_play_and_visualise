@@ -198,6 +198,7 @@ function processDisassociateMapDependencies(
     ).map(
       (mapDatalayer): MapDatalayerWithActions => ({
         key: mapDatalayer.key,
+        id: mapDatalayer.id,
         datalayer_id: mapDatalayer.datalayer_id,
         configuration: mapDatalayer.configuration,
         actions: DeleteActions.DISASSOCIATE,

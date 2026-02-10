@@ -14,6 +14,7 @@ const i18nConfig: InitOptions = {
   load: 'currentOnly',
   fallbackLng: LANGUAGE_FALLBACKS,
   debug: process.env.NODE_ENV === 'development',
+  showSupportNotice: false,
   interpolation: {
     escapeValue: false,
   },

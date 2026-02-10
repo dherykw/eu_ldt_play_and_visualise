@@ -120,8 +120,9 @@ async function updateReportsAfterDisassociation(
   const disassociatedLayerKeys = new Set(
     (map.MapDatalayers ?? [])
       .filter((mdl) => mdl.actions === DeleteActions.DISASSOCIATE)
-      .map((mdl) => mdl.key)
+      .map((mdl) => mdl.id)
   );
+
   const disassociatedPlotIds = new Set(
     (map.Plots ?? [])
       .filter((plot) => plot.actions === DeleteActions.DISASSOCIATE)
@@ -157,6 +158,7 @@ async function updateReportsAfterDisassociation(
           plots: updatedPlots,
         },
         userId,
+        t,
         updatedLayers.length === 0
       );
     }

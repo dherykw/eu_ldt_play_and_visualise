@@ -195,6 +195,7 @@ describe('deleteDependencies.service', () => {
             actions: DeleteActions.DISASSOCIATE,
             MapDatalayers: [
               {
+                id: 'layer-key-to-remove',
                 datalayer_id: 'layer-456',
                 key: 'layer-key-to-remove',
                 configuration: {},
@@ -265,6 +266,7 @@ describe('deleteDependencies.service', () => {
           plots: ['plot-keep'],
         },
         mockUserId,
+        mockTransaction,
         false
       );
     });
@@ -341,6 +343,7 @@ describe('deleteDependencies.service', () => {
             actions: DeleteActions.DISASSOCIATE,
             MapDatalayers: [
               {
+                id: 'only-layer-key',
                 datalayer_id: 'layer-456',
                 key: 'only-layer-key',
                 configuration: {},
@@ -387,7 +390,8 @@ describe('deleteDependencies.service', () => {
           plots: [],
         },
         mockUserId,
-        true // Should be true when all layers are removed
+        mockTransaction,
+        true
       );
     });
 

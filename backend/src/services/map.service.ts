@@ -761,7 +761,7 @@ export async function dissasociateMapMunicipalityService(
     throw new Error('mapId is required');
   }
 
-  const map = await Map.findByPk(mapId, { transaction: t });
+  const map = await Map.findByPk(mapId);
   if (!map) {
     throw new Error('Map not found');
   }

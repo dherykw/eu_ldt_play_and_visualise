@@ -280,10 +280,18 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
   }
 
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
+    const seenIds = new Set();
+
     processedMap.DataLayers = map.MapDatalayers.map((mapDatalayer: any) => ({
       ...mapDatalayer.DataLayer,
       actions: DeleteActions.DISASSOCIATE,
-    })).filter((dataLayer) => Boolean(dataLayer.id));
+    })).filter((dataLayer) => {
+      if (!dataLayer.id || seenIds.has(dataLayer.id)) {
+        return false;
+      }
+      seenIds.add(dataLayer.id);
+      return true;
+    });
   }
 
   return { Map: processedMap };

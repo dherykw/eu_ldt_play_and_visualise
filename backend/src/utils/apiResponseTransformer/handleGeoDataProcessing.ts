@@ -48,7 +48,6 @@ const processGeoJson = (
     if (featuresArr.length > 0 && validFeatures.length === 0) {
       errors.push('Invalid GeoJSON coordinates format');
       data = null;
-      bounds = null;
       return { data, properties, errors, bounds };
     }
 

@@ -18,8 +18,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     And I click "Edit" menu item
     And I wait for name to have value "Edit_Plot"
     When I fill general plot details:
-      | Name      | Association Type |
-      | <newName> | <association>    |
+      | Name      |
+      | <newName> |
     And I configure plot options:
       | Option       | Value        |
       | X Axis Title | <XAxisTitle> |
@@ -29,11 +29,10 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     Then error message "This field is required" appear for required field
 
     Examples:
-      | newName | association | XAxisTitle | YAxisTitle |
-      |         | Layer       | XAxisTitle | YAxisTitle |
-      | Edit_1  |             | XAxisTitle | YAxisTitle |
-      | Edit_1  | Layer       |            | YAxisTitle |
-      | Edit_1  | Layer       | XAxisTitle |            |
+      | newName | XAxisTitle | YAxisTitle |
+      |         | XAxisTitle | YAxisTitle |
+      | Edit_1  |            | YAxisTitle |
+      | Edit_1  | XAxisTitle |            |
 
 
   @TC12696
@@ -56,7 +55,7 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Bar style    | Horizontal |
     And plots are unavailable
     And I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
 
   @TC12697

@@ -80,7 +80,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | FTC08 | Base            |
     And maps data layer is unavailable
     And I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12656 @technician
   Scenario: P&V-LAY02-FTC09 - The system does not modify a new data layer when the modification is cancelled

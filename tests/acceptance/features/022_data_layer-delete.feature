@@ -14,7 +14,7 @@ Feature: [P&V-LAY03] Delete a data layer (ID: 12671)
     When I click "Delete" menu item
     And maps data layer is unavailable
     And I click "Yes, Delete" button
-    And error message "Error loading data layers" appear
+    And error message "Error processing the request on the server. Please try again later" appear
 
   @TC12674
   Scenario: P&V-DAT03-FTC03 - The system does not delete a data layer when the deletion is cancelled

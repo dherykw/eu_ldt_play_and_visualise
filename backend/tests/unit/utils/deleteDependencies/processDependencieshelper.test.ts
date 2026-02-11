@@ -434,6 +434,29 @@ describe('processDependencieshelper', () => {
             actions: DeleteActions.DISASSOCIATE,
           },
         ],
+        MapDatalayers: [
+          {
+            key: 'layer1-key',
+            id: 'dl1-layer1',
+            datalayer_id: 'dl1',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            key: 'layer2-key',
+            id: 'dl1-layer2',
+            datalayer_id: 'dl1',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+          {
+            key: 'layer3-key',
+            id: 'dl2-layer1',
+            datalayer_id: 'dl2',
+            configuration: {},
+            actions: DeleteActions.DISASSOCIATE,
+          },
+        ],
       };
 
       const result = processMapDependenciesInDataLayerContext('dl1', [], map);
@@ -1015,6 +1038,202 @@ describe('processDependencieshelper', () => {
       expect(result.Map.style_url).toBe('http://example.com/style.json');
       expect(result.Map.created_at).toBe(createdDate);
       expect(result.Map.updated_at).toBe(updatedDate);
+    });
+
+    it('should process map with MapDatalayers without duplicates', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+          {
+            key: 'layer2',
+            datalayer_id: 'dl2',
+            configuration: { opacity: 0.7 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl2',
+              name: 'DataLayer 2',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.DataLayers).toBeDefined();
+      expect(result.Map.DataLayers).toHaveLength(2);
+      expect(result.Map.DataLayers![0].id).toBe('dl1');
+      expect(result.Map.DataLayers![1].id).toBe('dl2');
+      expect((result.Map.DataLayers![0] as any).actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+      expect((result.Map.DataLayers![1] as any).actions).toBe(
+        DeleteActions.DISASSOCIATE
+      );
+    });
+
+    it('should filter out duplicate MapDatalayers by DataLayer id', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+          {
+            key: 'layer1-duplicate',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.6 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+          {
+            key: 'layer2',
+            datalayer_id: 'dl2',
+            configuration: { opacity: 0.7 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl2',
+              name: 'DataLayer 2',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.DataLayers).toBeDefined();
+      expect(result.Map.DataLayers).toHaveLength(2);
+      expect(result.Map.DataLayers![0].id).toBe('dl1');
+      expect(result.Map.DataLayers![1].id).toBe('dl2');
+      expect(
+        result.Map.DataLayers!.filter((dl) => dl.id === 'dl1')
+      ).toHaveLength(1);
+    });
+
+    it('should filter out MapDatalayers with missing or null DataLayer id', () => {
+      const map: IMap = {
+        id: 'map1',
+        name: 'Map 1',
+        style_url: 'http://example.com/style.json',
+        created_at: new Date('2025-01-01'),
+        updated_at: new Date('2025-01-02'),
+        MapDatalayers: [
+          {
+            key: 'layer1',
+            datalayer_id: 'dl1',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl1',
+              name: 'DataLayer 1',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+          {
+            key: 'layer-null',
+            datalayer_id: 'dl-null',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: null as any,
+              name: 'DataLayer Null',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+          {
+            key: 'layer-undefined',
+            datalayer_id: 'dl-undefined',
+            configuration: { opacity: 0.5 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              name: 'DataLayer Undefined',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            } as any,
+          },
+          {
+            key: 'layer2',
+            datalayer_id: 'dl2',
+            configuration: { opacity: 0.7 },
+            actions: DeleteActions.DISASSOCIATE,
+            DataLayer: {
+              id: 'dl2',
+              name: 'DataLayer 2',
+              type: 'Feature',
+              datasource_id: 'ds1',
+              created_at: new Date('2025-01-01'),
+              updated_at: new Date('2025-01-02'),
+            },
+          },
+        ],
+      };
+
+      const result = processMapDependencies(map);
+
+      expect(result.Map.DataLayers).toBeDefined();
+      expect(result.Map.DataLayers).toHaveLength(2);
+      expect(result.Map.DataLayers![0].id).toBe('dl1');
+      expect(result.Map.DataLayers![1].id).toBe('dl2');
+      expect(
+        result.Map.DataLayers!.every(
+          (dl) => dl.id !== null && dl.id !== undefined
+        )
+      ).toBe(true);
     });
   });
 

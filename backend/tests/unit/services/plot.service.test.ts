@@ -1315,9 +1315,7 @@ describe('deletePlotService', () => {
 
     expect(result).toBe(true);
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
-    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
-      transaction: mockTransaction,
-    });
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId);
     expect(mockPlot.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
     });
@@ -1375,9 +1373,7 @@ describe('deletePlotService', () => {
       )
     ).rejects.toThrow('Plot not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
-    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
-      transaction: mockTransaction,
-    });
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId);
   });
 
   it('should rollback transaction on plot.destroy error', async () => {

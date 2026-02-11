@@ -245,7 +245,7 @@ export async function deletePlotService(
     throw new Error('DataLayer not found');
   }
 
-  const plot = await Plot.findByPk(plotId, { transaction });
+  const plot = await Plot.findByPk(plotId);
   if (!plot) {
     throw new Error('Plot not found');
   }

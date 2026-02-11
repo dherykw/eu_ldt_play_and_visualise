@@ -1773,9 +1773,7 @@ describe('map.service', () => {
         municipalityId
       );
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(mockMap.removeMunicipality).toHaveBeenCalledWith(municipalityId, {
         transaction: mockTransaction,
       });
@@ -1796,9 +1794,7 @@ describe('map.service', () => {
 
       await dissasociateMapMunicipalityService(mapId, mockTransaction);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(mockMap.setMunicipalities).toHaveBeenCalledWith([], {
         transaction: mockTransaction,
       });
@@ -1834,9 +1830,7 @@ describe('map.service', () => {
         )
       ).rejects.toThrow('Map not found');
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
     });
   });
 

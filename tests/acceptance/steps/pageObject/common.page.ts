@@ -116,7 +116,7 @@ export class CommonPage {
 
     async errorMessageUnderFieldAppear(message: string) {
         await this.page.waitForLoadState("networkidle");
-        await expect(this.page.getByText(message))
+        await expect(this.page.getByText(message).first())
             .toBeVisible();
     }
 

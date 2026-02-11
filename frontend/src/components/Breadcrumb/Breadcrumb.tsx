@@ -32,7 +32,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
     ? breadcrumbs.slice(0, -1).slice(maxLevels)
     : breadcrumbs;
 
-  const handleBreadcrumbClick = (path: string, label: string) => {
+  const handleBreadcrumbClick = (path: string) => {
     if (location.pathname === path) {
       navigate(path, { replace: true, state: { resetTimestamp: Date.now() } });
     } else {
@@ -79,7 +79,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
         component="button"
         underline="none"
         color="inherit"
-        onClick={() => handleBreadcrumbClick('/', 'Home')}
+        onClick={() => handleBreadcrumbClick('/')}
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -121,7 +121,7 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
                 component="button"
                 underline="hover"
                 color="inherit"
-                onClick={() => handleBreadcrumbClick(crumb.path!, crumb.label)}
+                onClick={() => handleBreadcrumbClick(crumb.path!)}
                 key={crumb.path ?? index}
                 className="breadcrumb-link"
                 sx={{

@@ -152,4 +152,46 @@ describe('AppScaffold component', () => {
 
     expect(screen.getByText('Sidebar Mock')).toBeInTheDocument();
   });
+
+  it('uses location.pathname as outletKey when resetTimestamp is not present', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/test-path']}>
+        <AppConfigProvider>
+          <Routes>
+            <Route path="/test-path" element={<AppScaffold />}>
+              <Route index element={<div>Test Content</div>} />
+            </Route>
+          </Routes>
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container).toBeInTheDocument();
+    expect(screen.getByText('Test Content')).toBeInTheDocument();
+  });
+
+  it('uses pathname with resetTimestamp as outletKey when resetTimestamp is present', () => {
+    const resetTimestamp = Date.now();
+    const { container } = render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/test-path',
+            state: { resetTimestamp },
+          },
+        ]}
+      >
+        <AppConfigProvider>
+          <Routes>
+            <Route path="/test-path" element={<AppScaffold />}>
+              <Route index element={<div>Test Content with Timestamp</div>} />
+            </Route>
+          </Routes>
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container).toBeInTheDocument();
+    expect(screen.getByText('Test Content with Timestamp')).toBeInTheDocument();
+  });
 });

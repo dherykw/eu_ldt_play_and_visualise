@@ -5,10 +5,10 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { CRUD_STATE as CS, CrudStateType, CrudAction, Identifiable } from './crudReducer';
+import type { TFunction } from 'i18next';
 import type { ActionButtonProps } from '../components/Pages/PageHeader';
 import { CustomError, ErrorCategory } from '../services/api/IApiService';
-import type { TFunction } from 'i18next';
+import { CRUD_STATE as CS, CrudAction, CrudStateType, Identifiable } from './crudReducer';
 
 const ERROR_PREFIXES: Record<ErrorCategory, string> = {
   network: 'common.fetchError',
@@ -44,11 +44,11 @@ export function getCrumbCfg(
   const crumbs: Array<{ label: string; path?: string }> = [base];
 
   if (overrideCrumb) {
-    crumbs.push({ label: overrideCrumb, path: base.path });
+    crumbs.push({ label: overrideCrumb });
   } else if (status === CS.FORM_NEW) {
-    crumbs.push({ label: createLabel, path: base.path });
+    crumbs.push({ label: createLabel });
   } else if (status === CS.FORM_EDIT) {
-    crumbs.push({ label: editLabel, path: base.path });
+    crumbs.push({ label: editLabel });
   }
 
   return crumbs;

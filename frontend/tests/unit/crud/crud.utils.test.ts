@@ -5,25 +5,25 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import { TFunction } from 'i18next';
+import { BREADCRUMBS } from '../../../src/config/routes.const';
 import {
   buildErrorMessage,
-  needsReload,
   canLoad,
+  createPageActionButton,
   getCrumbCfg,
-  getListAct,
   getErrSnack,
+  GetErrSnackFn,
+  getListAct,
   getMutCmd,
   getMutOut,
   getNotifications,
   GetNotificationsParams,
-  GetErrSnackFn,
+  needsReload,
   shouldReload,
-  createPageActionButton,
 } from '../../../src/crud/crud.utils';
 import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
-import { BREADCRUMBS } from '../../../src/config/routes.const';
 import { CustomError, ErrorCategory } from '../../../src/services/api/IApiService';
-import { TFunction } from 'i18next';
 
 const mockT = jest.fn();
 
@@ -169,12 +169,12 @@ describe('crud.utils', () => {
     const editKey = 'domains.dataSources.edit';
 
     it('should return base and create crumb for FORM_NEW status', () => {
-      const expected = [base, { label: createKey, path: base.path }];
+      const expected = [base, { label: createKey }];
       expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey)).toEqual(expected);
     });
 
     it('should return base and edit crumb for FORM_EDIT status', () => {
-      const expected = [base, { label: editKey, path: base.path }];
+      const expected = [base, { label: editKey }];
       expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey)).toEqual(expected);
     });
 
@@ -186,7 +186,7 @@ describe('crud.utils', () => {
 
     it('should return base and override crumb when overrideCrumb is provided', () => {
       const overrideCrumb = 'maps.view';
-      const expected = [base, { label: overrideCrumb, path: base.path }];
+      const expected = [base, { label: overrideCrumb }];
       expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);
       expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey, overrideCrumb)).toEqual(expected);
       expect(getCrumbCfg(CS.LIST_VIEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);

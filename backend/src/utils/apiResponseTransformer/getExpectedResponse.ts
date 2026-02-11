@@ -45,7 +45,7 @@ export const getRawApiResponse = (
       const decodedBody = new TextDecoder().decode(body);
       const parsedBody = JSON.parse(decodedBody);
       const predictionOutput = parsedBody?.inferenceResponse?.outputs?.find(
-        (output: any) => output.name === 'predictions'
+        (output: any) => output.datatype === 'BYTES'
       );
 
       if (
@@ -57,7 +57,7 @@ export const getRawApiResponse = (
         processedBody = new TextEncoder().encode(dataString).buffer;
       } else {
         errors.push(
-          'Invalid EU_LDT_USE_CASES_SCENARIOS response format: missing predictions output or data.'
+          'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.'
         );
       }
     } catch (e: any) {

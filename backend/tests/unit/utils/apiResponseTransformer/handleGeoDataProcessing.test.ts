@@ -222,7 +222,91 @@ describe('handleGeoDataProcessing', () => {
     );
     expect(data).toBeNull();
     expect(features).toEqual([]);
-    expect(errors).toEqual(['Invalid GeoJSON']);
+    expect(errors).toEqual(['Invalid GeoJSON features']);
+    expect(bounds).toBeNull();
+  });
+
+  it('should filter out invalid features (null, non-object, or wrong type)', () => {
+    const geoJsonData = {
+      type: 'FeatureCollection',
+      features: [
+        null,
+        undefined,
+        123,
+        { type: 'Geometry', coordinates: [0, 0] },
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Point', coordinates: [5, 5] },
+        },
+        {
+          type: 'Feature',
+          properties: { city: 'Madrid', population: 3223000 },
+          geometry: { type: 'Point', coordinates: [-3.7038, 40.4168] },
+        },
+      ],
+    };
+    const decodedBody = JSON.stringify(geoJsonData);
+    const { data, features, errors, bounds } = handleGeoDataProcessing(
+      SPECIFIC_TYPES.GEO_JSON,
+      decodedBody,
+      []
+    );
+
+    expect(data).toEqual({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Point', coordinates: [5, 5] },
+        },
+        {
+          type: 'Feature',
+          properties: { city: 'Madrid', population: 3223000 },
+          geometry: { type: 'Point', coordinates: [-3.7038, 40.4168] },
+        },
+      ],
+    });
+    expect(features).toEqual(['city', 'population']);
+    expect(errors).toEqual([]);
+    expect(bounds).toEqual([-3.7038, 5, 5, 40.4168]);
+  });
+
+  it('should return error when all features have invalid coordinates format', () => {
+    const geoJsonData = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'Building A', height: 50 },
+          geometry: { type: 'Point', coordinates: '[10.5, 20.3]' },
+        },
+        {
+          type: 'Feature',
+          properties: { name: 'Building B', height: 75 },
+          geometry: { type: 'Point', coordinates: '15, 25' },
+        },
+        {
+          type: 'Feature',
+          properties: { area: 'Zone 3' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: '[[0,0],[1,1],[1,0],[0,0]]',
+          },
+        },
+      ],
+    };
+    const decodedBody = JSON.stringify(geoJsonData);
+    const { data, features, errors, bounds } = handleGeoDataProcessing(
+      SPECIFIC_TYPES.GEO_JSON,
+      decodedBody,
+      []
+    );
+
+    expect(data).toBeNull();
+    expect(features).toEqual([]);
+    expect(errors).toEqual(['Invalid GeoJSON coordinates format']);
     expect(bounds).toBeNull();
   });
 });

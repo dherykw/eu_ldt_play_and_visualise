@@ -146,4 +146,18 @@ describe('analyzeGeoJson', () => {
     const result = analyzeGeoJson(mapStylePayload);
     expect(result.success).toBe(false);
   });
+
+  it('should return failure if coordinates are a string', () => {
+    const payload = {
+      type: 'LineString',
+      coordinates: JSON.stringify([
+        [102.0, 0.0],
+        [103.0, 1.0],
+        [104.0, 0.0],
+        [105.0, 1.0],
+      ]),
+    };
+    const result = analyzeGeoJson(payload);
+    expect(result).toEqual({ success: false });
+  });
 });

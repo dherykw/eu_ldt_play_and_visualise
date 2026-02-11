@@ -32,6 +32,21 @@ export const analyzeGeoJson: AtomicAnalyzer<
       'GeometryCollection',
     ].includes(payload.type)
   ) {
+    const geometryTypes = [
+      'Point',
+      'LineString',
+      'Polygon',
+      'MultiPoint',
+      'MultiLineString',
+      'MultiPolygon',
+    ];
+
+    if (geometryTypes.includes(payload.type)) {
+      if (!('coordinates' in payload) || !Array.isArray(payload.coordinates)) {
+        return { success: false };
+      }
+    }
+
     const result: DataTypeResult = {
       specificType: SPECIFIC_TYPES.GEO_JSON,
       genericType: SUPER_TYPES.JSON_LIKE,

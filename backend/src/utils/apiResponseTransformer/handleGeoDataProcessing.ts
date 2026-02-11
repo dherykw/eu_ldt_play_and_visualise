@@ -9,8 +9,16 @@ import { extractGeoJsonProperties } from './extractGeoJsonProperties.js';
 import { fiwareNgsiV2ToGeoJson } from './fiwareNgsiV2ToGeoJson.js';
 import { getFeaturesBounds, BoundingBox } from './getFeaturesBounds.js';
 import { ngsiLdToGeoJson } from './ngsiLdToGeoJson.js';
+import { isValidGeoJSONGeometry } from './commonGeoJsonUtils.js';
 
 type MaybeFeatures = { features?: unknown };
+
+const isValidFeature = (feature: any): boolean => {
+  if (!feature || typeof feature !== 'object' || feature.type !== 'Feature') {
+    return false;
+  }
+  return !feature.geometry || isValidGeoJSONGeometry(feature.geometry);
+};
 
 const processGeoJson = (
   decodedBody: string
@@ -24,23 +32,41 @@ const processGeoJson = (
   const properties: string[] = [];
   let data: unknown = null;
   let bounds: BoundingBox | null = null;
+
   try {
     data = JSON.parse(decodedBody);
     const featuresArr = (data as MaybeFeatures)?.features;
-    if (Array.isArray(featuresArr)) {
-      const extractionResult = extractGeoJsonProperties(data as any);
-      properties.push(...extractionResult.properties);
-      errors.push(...extractionResult.errors);
-      bounds = getFeaturesBounds(featuresArr);
-    } else {
-      errors.push('Invalid GeoJSON');
+
+    if (!Array.isArray(featuresArr)) {
+      errors.push('Invalid GeoJSON features');
       data = null;
+      return { data, properties, errors, bounds };
     }
+
+    const validFeatures = featuresArr.filter(isValidFeature);
+
+    if (featuresArr.length > 0 && validFeatures.length === 0) {
+      errors.push('Invalid GeoJSON coordinates format');
+      data = null;
+      return { data, properties, errors, bounds };
+    }
+
+    const filteredData = {
+      ...(data as any),
+      features: validFeatures,
+    };
+    data = filteredData;
+
+    const extractionResult = extractGeoJsonProperties(filteredData);
+    properties.push(...extractionResult.properties);
+    errors.push(...extractionResult.errors);
+    bounds = getFeaturesBounds(validFeatures);
   } catch (e: any) {
     errors.push(
       `Failed to parse GeoJson or extract features: ${e.message}. Specific type: ${SPECIFIC_TYPES.GEO_JSON}.`
     );
   }
+
   return { data, properties, errors, bounds };
 };
 

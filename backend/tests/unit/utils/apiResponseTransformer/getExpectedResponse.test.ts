@@ -269,6 +269,37 @@ describe('getExpectedResponse', () => {
       expect(result.properties).toEqual([]);
       expect(result.bounds).toBeNull();
     });
+
+    it('should return error for invalid GeoJSON coordinates format', async () => {
+      const geoJsonData = {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: { name: 'test', value: 123 },
+            geometry: { type: 'Point', coordinates: '[0, 0]' },
+          },
+          {
+            type: 'Feature',
+            properties: { id: 'abc' },
+            geometry: { type: 'Point', coordinates: '[1, 1]' },
+          },
+        ],
+      };
+      const mockBody = stringToArrayBuffer(JSON.stringify(geoJsonData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.GEO,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual(['Invalid GeoJSON coordinates format']);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
+    });
   });
 
   describe('DataLayerDataType.PLOT', () => {
@@ -529,7 +560,25 @@ describe('getExpectedResponse', () => {
         SourceType.EXTERNAL
       );
       expect(result.data).toBeNull();
-      expect(result.errors).toEqual(['Invalid GeoJSON']);
+      expect(result.errors).toEqual(['Invalid GeoJSON features']);
+    });
+
+    it('should return getRawApiResponse errors when EU_LDT_USE_CASES_SCENARIOS parsing fails', async () => {
+      const mockBody = stringToArrayBuffer('invalid json');
+      const mockHeaders = { 'content-type': 'application/json' };
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.GEO,
+        SourceType.EU_LDT_USE_CASES_SCENARIOS
+      );
+
+      expect(result.data).toBeNull();
+      expect(result.errors).toEqual([
+        'Failed to parse EU_LDT_USE_CASES_SCENARIOS body: Unexpected token \'i\', "invalid json" is not valid JSON',
+      ]);
+      expect(result.properties).toEqual([]);
+      expect(result.bounds).toBeNull();
     });
   });
 });
@@ -557,7 +606,7 @@ describe('getRawApiResponse', () => {
         model_name: 'my-geo-model',
         outputs: [
           {
-            name: 'predictions',
+            name: 'test_output',
             datatype: 'BYTES',
             shape: [1],
             data: [JSON.stringify(testData)],
@@ -595,7 +644,7 @@ describe('getRawApiResponse', () => {
     expect(result.headers).toEqual(mockHeaders);
   });
 
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is missing predictions output', () => {
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS body is missing output', () => {
     const testBody = {
       inferenceResponse: {
         id: 'req-20250925-223000',
@@ -611,12 +660,12 @@ describe('getRawApiResponse', () => {
 
     expect(result.body).toEqual(mockBody);
     expect(result.errors).toEqual([
-      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: missing predictions output or data.',
+      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
     ]);
     expect(result.headers).toEqual(mockHeaders);
   });
 
-  it('should return an error if EU_LDT_USE_CASES_SCENARIOS predictions output has empty data', () => {
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS output data is empty', () => {
     const testBody = {
       inferenceResponse: {
         id: 'req-20250925-223000',
@@ -641,7 +690,39 @@ describe('getRawApiResponse', () => {
 
     expect(result.body).toEqual(mockBody);
     expect(result.errors).toEqual([
-      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: missing predictions output or data.',
+      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
+    ]);
+    expect(result.headers).toEqual(mockHeaders);
+  });
+
+  it('should return an error if EU_LDT_USE_CASES_SCENARIOS output datatype is not BYTES', () => {
+    const testData = { test: 'data' };
+    const testBody = {
+      inferenceResponse: {
+        id: 'req-20250925-223000',
+        model_name: 'my-geo-model',
+        outputs: [
+          {
+            name: 'predictions',
+            datatype: 'STRING',
+            shape: [1],
+            data: [JSON.stringify(testData)],
+            parameters: {
+              content_type: 'application/geo+json; charset=utf-8',
+            },
+          },
+        ],
+      },
+    };
+    const mockBody = stringToArrayBuffer(JSON.stringify(testBody));
+    const mockHeaders = { 'content-type': 'application/json' };
+    const mockSourceType = SourceType.EU_LDT_USE_CASES_SCENARIOS;
+
+    const result = getRawApiResponse(mockBody, mockHeaders, mockSourceType);
+
+    expect(result.body).toEqual(mockBody);
+    expect(result.errors).toEqual([
+      'Invalid EU_LDT_USE_CASES_SCENARIOS response format: invalid data output.',
     ]);
     expect(result.headers).toEqual(mockHeaders);
   });

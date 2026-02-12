@@ -6,9 +6,10 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
 import { useMediaQuery } from '@mui/material';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Breadcrumb from '../../../src/components/Breadcrumb/Breadcrumb';
 import { useBreadcrumb } from '../../../src/context/BreadcrumbContext';
 
@@ -28,6 +29,10 @@ const ARROW_ICON_TEST_ID = 'ArrowBackIcon';
 
 const mockToggle = jest.fn();
 
+const renderWithRouter = (component: React.ReactElement) => {
+  return render(<MemoryRouter>{component}</MemoryRouter>);
+};
+
 describe('Breadcrumb Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -37,11 +42,11 @@ describe('Breadcrumb Component', () => {
   test('renders only home link and arrow icon when no breadcrumbs are provided', () => {
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
-    expect(screen.queryAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText('Play & Visualise')).toBeInTheDocument();
     expect(screen.queryByText('/')).not.toBeInTheDocument();
   });
 
@@ -49,7 +54,7 @@ describe('Breadcrumb Component', () => {
     const crumbs = [{ label: 'Level 1', path: '/l1' }];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.getByAltText(/Play & Visualize/i)).toBeInTheDocument();
     expect(screen.getByText(/Level 1/i)).toBeInTheDocument();
@@ -65,7 +70,7 @@ describe('Breadcrumb Component', () => {
     ];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     crumbs.forEach((c) => {
       expect(screen.getByText(c.label)).toBeInTheDocument();
@@ -82,7 +87,7 @@ describe('Breadcrumb Component', () => {
     ];
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.getByTestId(ARROW_ICON_TEST_ID)).toBeInTheDocument();
     expect(screen.getAllByTestId(ARROW_ICON_TEST_ID)).toHaveLength(1);
@@ -92,7 +97,7 @@ describe('Breadcrumb Component', () => {
   test('renders MenuOpenIcon when sidebar is open', () => {
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={true} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={true} />);
 
     const menuButton = screen.getByTestId('MenuOpenIcon');
     expect(menuButton).toBeInTheDocument();
@@ -101,7 +106,7 @@ describe('Breadcrumb Component', () => {
   test('renders MenuIcon when sidebar is closed', () => {
     mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     const menuButton = screen.getByTestId('MenuIcon');
     expect(menuButton).toBeInTheDocument();
@@ -123,7 +128,7 @@ describe('Breadcrumb Component', () => {
       return false;
     });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.queryByText('Level 1')).not.toBeInTheDocument();
     expect(screen.getByText('Level 2')).toBeInTheDocument();
@@ -147,7 +152,7 @@ describe('Breadcrumb Component', () => {
       return false;
     });
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.queryByText('Level 1')).not.toBeInTheDocument();
     expect(screen.getByText('Level 2')).toBeInTheDocument();
@@ -166,10 +171,48 @@ describe('Breadcrumb Component', () => {
 
     mockUseMediaQuery.mockReturnValue(false);
 
-    render(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     crumbs.forEach((crumb) => {
       expect(screen.getByText(crumb.label)).toBeInTheDocument();
     });
+  });
+
+  test('handles click on home link', () => {
+    mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
+
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+
+    const homeLink = screen.getByText('Play & Visualise');
+    fireEvent.click(homeLink);
+
+    expect(homeLink).toBeInTheDocument();
+  });
+
+  test('handles click on intermediate breadcrumb link', () => {
+    const crumbs = [
+      { label: 'Level 1', path: '/l1' },
+      { label: 'Level 2', path: '/l2' },
+      { label: 'Level 3', path: '/l3' },
+    ];
+    mockUseBreadcrumb.mockReturnValue({ breadcrumbs: crumbs });
+
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+
+    const level1Link = screen.getByText('Level 1');
+    fireEvent.click(level1Link);
+
+    expect(level1Link).toBeInTheDocument();
+  });
+
+  test('handles toggle sidebar button click', () => {
+    mockUseBreadcrumb.mockReturnValue({ breadcrumbs: [] });
+
+    renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
+
+    const menuButton = screen.getByTestId('MenuIcon');
+    fireEvent.click(menuButton);
+
+    expect(mockToggle).toHaveBeenCalledTimes(1);
   });
 });

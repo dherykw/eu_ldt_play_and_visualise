@@ -23,6 +23,10 @@ function AppScaffold() {
   const isLargeScreen = useMediaQuery('(min-width: 1025px)');
   const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
 
+  const outletKey = location.state?.resetTimestamp
+    ? `${location.pathname}-${location.state.resetTimestamp}`
+    : location.pathname;
+
   useEffect(() => setupFocusTimer(mainContentRef), [location.pathname]);
 
   useEffect(() => {
@@ -47,8 +51,7 @@ function AppScaffold() {
         {isSideBarOpen && <Sidebar />}
         <div className="app-container">
           <div className="app-content">
-            {/* Outlet key is important for focus */}
-            <Outlet key={location.pathname} />
+            <Outlet key={outletKey} />
           </div>
         </div>
       </div>

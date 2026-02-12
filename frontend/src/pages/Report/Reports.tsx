@@ -69,6 +69,7 @@ const getReportsBreadcrumbs = (
     },
     {
       label: mapName,
+      path: `${APP_ROUTES.MAPS_VISUALISATION}/${mapId}`,
     },
     {
       label: `${t('domains.reports.home')} ${mapName}`,

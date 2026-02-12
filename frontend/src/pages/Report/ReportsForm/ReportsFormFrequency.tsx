@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -78,12 +79,12 @@ function getFieldsClearingStrategy(
       };
     case 'WEEKLY':
       return {
-        shouldClearDays: currentDaysOfWeek.length > 1,
+        shouldClearDays: false,
         shouldClearMonth: !!currentMonthDay,
       };
     case 'MONTHLY':
       return {
-        shouldClearDays: currentDaysOfWeek.length > 0,
+        shouldClearDays: false,
         shouldClearMonth: false,
       };
     case 'CUSTOM':
@@ -143,6 +144,21 @@ function ReportsFormFrequency({
       trigger('frecuency.time');
     }
   }, [watchedStartDate, watchedEndDate, watchedMonthDay, freqType, getValues, trigger]);
+
+  useEffect(() => {
+    if (!setValue) return;
+
+    const time = getValues('frecuency.time');
+    if (time && watchedStartDate) {
+      const timeValue = dayjs(time);
+      const refDate = dayjs(watchedStartDate);
+      const combined = refDate
+        .hour(timeValue.hour())
+        .minute(timeValue.minute())
+        .second(timeValue.second());
+      setValue('frecuency.time', combined.toISOString(), { shouldDirty: true });
+    }
+  }, [watchedStartDate, setValue, getValues]);
 
   useEffect(() => {
     if (!setValue) return;
@@ -261,12 +277,13 @@ function ReportsFormFrequency({
           rules={timePickerRules}
           trigger={trigger}
           disabled={isReadOnly}
+          referenceDate={watchedStartDate}
         />
       </Box>
     );
   }
 
-  function renderDatePickers(endDateRequired = true) {
+  function renderDatePickers(endDateRequired = false) {
     return (
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
@@ -384,6 +401,7 @@ function ReportsFormFrequency({
                   rules={timePickerRules}
                   trigger={trigger}
                   disabled={isReadOnly}
+                  referenceDate={watchedStartDate}
                 />
               </Box>
             </Box>
@@ -433,7 +451,7 @@ function ReportsFormFrequency({
                 {renderTimePicker()}
               </Box>
 
-              {renderDatePickers()}
+              {renderDatePickers(false)}
             </Box>
           )}
 
@@ -503,7 +521,7 @@ function ReportsFormFrequency({
                 </FormControl>
               )}
 
-              {renderDatePickers()}
+              {renderDatePickers(false)}
             </Box>
           )}
 

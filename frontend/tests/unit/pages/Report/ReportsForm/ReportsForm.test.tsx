@@ -20,13 +20,6 @@ import ReportsFormPlots from '../../../../../src/pages/Report/ReportsForm/plots/
 import { IApiService } from '../../../../../src/services/api/IApiService';
 import useAvailableMapItems from '../../../../../src/hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../../../src/hooks/useSelectedMapItems';
-import * as ReportsUtils from '../../../../../src/pages/Report/utils/reportsUtils';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
@@ -80,12 +73,6 @@ jest.mock('../../../../../src/hooks/useAvailableMapItems', () => ({
 jest.mock('../../../../../src/hooks/useSelectedMapItems', () => ({
   __esModule: true,
   default: jest.fn(),
-}));
-
-jest.mock('../../../../../src/pages/Report/utils/reportsUtils', () => ({
-  parseRRULE: jest.fn(),
-  generateRRULE: jest.fn(() => `RRULE:FREQ=WEEKLY`),
-  transformDataSources: jest.fn((sources) => sources as string[]),
 }));
 
 describe('ReportsForm', () => {
@@ -174,40 +161,6 @@ describe('ReportsForm', () => {
       const [moved] = newArray.splice(from, 1);
       newArray.splice(to, 0, moved);
       return newArray;
-    });
-
-    (ReportsUtils.parseRRULE as jest.Mock).mockImplementation((rrule: string) => {
-      if (rrule?.includes('WEEKLY')) {
-        return {
-          freqType: 'WEEKLY',
-          startDate: '20250101T100000Z',
-          endDate: null,
-          time: '20250101T100000Z',
-          daysOfWeek: ['MO', 'FR'],
-          monthDay: '',
-          monthlyStrategy: 'SKIP',
-        };
-      }
-      if (rrule?.includes('DTSTART') && !rrule.includes('RRULE')) {
-        return {
-          freqType: 'ONE_TIME',
-          startDate: '20250101T100000Z',
-          endDate: null,
-          time: '20250101T100000Z',
-          daysOfWeek: [],
-          monthDay: '',
-          monthlyStrategy: 'SKIP',
-        };
-      }
-      return {
-        freqType: 'ONE_TIME',
-        startDate: null,
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP',
-      };
     });
   });
 

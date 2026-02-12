@@ -642,6 +642,7 @@
   "common": {
     "search": "Search",
     "cancel": "Cancel",
+    "clear": "Clear",
     "save": "Save",
     "close": "Close",
     "saving": "Saving...",

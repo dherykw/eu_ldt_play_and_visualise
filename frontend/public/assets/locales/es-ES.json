@@ -644,6 +644,7 @@
   "common": {
     "search": "Buscar",
     "cancel": "Cancelar",
+    "clear": "Limpiar",
     "save": "Guardar",
     "close": "Cerrar",
     "saving": "Guardando...",

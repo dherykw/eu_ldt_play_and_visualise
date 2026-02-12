@@ -18,6 +18,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import 'dayjs/locale/es';
+import { useTranslation } from 'react-i18next';
 
 interface PVDatePickerProps<T extends FieldValues> {
   readonly name: Path<T>;
@@ -40,6 +41,7 @@ function PVDatePicker<T extends FieldValues>({
   disabled,
   trigger,
 }: PVDatePickerProps<T>): React.ReactElement {
+  const { t } = useTranslation();
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
       <Controller
@@ -69,6 +71,12 @@ function PVDatePicker<T extends FieldValues>({
                 inputRef: ref,
                 variant: 'outlined',
               },
+              actionBar: {
+                actions: ['clear'],
+              },
+            }}
+            localeText={{
+              clearButtonLabel: t('common.clear'),
             }}
           />
         )}

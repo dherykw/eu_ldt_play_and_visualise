@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { ReactNode } from 'react';
@@ -17,11 +18,6 @@ import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
 
 jest.mock('../../../../../src/hooks/useList');
 jest.mock('../../../../../src/hooks/useMutate');
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 const mockUseList = useList as jest.MockedFunction<typeof useList>;
 const mockUseMutate = useMutate as jest.MockedFunction<typeof useMutate>;
@@ -544,7 +540,7 @@ describe('useReportsCrud', () => {
         scope: 'PRIVATE',
         layers: [],
         plots: [],
-        frecuency: '',
+        frecuency: 'DTSTART:19700101T000000Z\nRRULE:FREQ=DAILY;COUNT=1',
       });
     });
   });
@@ -634,7 +630,7 @@ describe('useReportsCrud', () => {
         scope: 'PRIVATE',
         layers: [],
         plots: [],
-        frecuency: '',
+        frecuency: 'DTSTART:19700101T000000Z\nRRULE:FREQ=DAILY;COUNT=1',
       });
     });
   });
@@ -773,7 +769,7 @@ describe('useReportsCrud', () => {
         scope: 'PRIVATE',
         layers: [],
         plots: [],
-        frecuency: '',
+        frecuency: 'DTSTART:19700101T000000Z\nRRULE:FREQ=DAILY;COUNT=1',
       });
     });
 

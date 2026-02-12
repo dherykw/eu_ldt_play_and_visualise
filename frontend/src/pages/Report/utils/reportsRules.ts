@@ -60,6 +60,32 @@ const deriveStartDate = (timeString: string): string => {
   return date.toISOString();
 };
 
+const extractDtstart = (rruleString: string): string => {
+  const lines = rruleString.split('\n');
+  const dtstartLine = lines.find((line) => line.startsWith('DTSTART:'));
+  return dtstartLine!.replace('DTSTART:', '');
+};
+
+const parseRRuleParts = (rruleString: string): Record<string, string> => {
+  const lines = rruleString.split('\n');
+  const rruleLine = lines.find((line) => line.startsWith('RRULE:'));
+  const rruleParts = rruleLine!.replace('RRULE:', '').split(';');
+  const rruleMap: Record<string, string> = {};
+  rruleParts.forEach((part) => {
+    const [key, value] = part.split('=');
+    rruleMap[key] = value;
+  });
+  return rruleMap;
+};
+
+const buildRRuleWithUntil = (baseRRule: string, endDate: string | null): string => {
+  if (endDate) {
+    const until = calculateUntilDate(endDate);
+    return `${baseRRule};UNTIL=${until}`;
+  }
+  return baseRRule;
+};
+
 const generateOneTimeRRule = (schedule: ReportSchedule): string => {
   const dtstart = formatDateToRRule(schedule.time!);
   return `DTSTART:${dtstart}\nRRULE:FREQ=DAILY;COUNT=1`;
@@ -84,40 +110,27 @@ const parseOneTimeRRule = (rruleString: string): ReportSchedule => {
 
 const generateWeeklyRRule = (schedule: ReportSchedule): string => {
   const dtstart = formatDateToRRule(schedule.time!);
-  let rrule = 'FREQ=WEEKLY;WKST=SU';
+  const wkst = schedule.freqType === 'CUSTOM' ? 'MO' : 'SU';
+  let rrule = `FREQ=WEEKLY;WKST=${wkst}`;
 
   if (schedule.daysOfWeek.length > 0) {
     rrule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
   }
 
-  if (schedule.endDate) {
-    const until = calculateUntilDate(schedule.endDate);
-    rrule += `;UNTIL=${until}`;
-  }
-
+  rrule = buildRRuleWithUntil(rrule, schedule.endDate);
   return `DTSTART:${dtstart}\nRRULE:${rrule}`;
 };
 
-const parseWeeklyRRule = (rruleString: string): ReportSchedule => {
-  const lines = rruleString.split('\n');
-  const dtstartLine = lines.find((line) => line.startsWith('DTSTART:'));
-  const rruleLine = lines.find((line) => line.startsWith('RRULE:'));
-
-  const dtstart = dtstartLine!.replace('DTSTART:', '');
+const parseWeeklyRRule = (rruleString: string, freqType: 'WEEKLY' | 'CUSTOM'): ReportSchedule => {
+  const dtstart = extractDtstart(rruleString);
   const time = parseRRuleDate(dtstart);
-
-  const rruleParts = rruleLine!.replace('RRULE:', '').split(';');
-  const rruleMap: Record<string, string> = {};
-  rruleParts.forEach((part) => {
-    const [key, value] = part.split('=');
-    rruleMap[key] = value;
-  });
+  const rruleMap = parseRRuleParts(rruleString);
 
   const daysOfWeek = rruleMap['BYDAY'] ? rruleMap['BYDAY'].split(',') : [];
   const endDate = rruleMap['UNTIL'] ? parseUntilDate(rruleMap['UNTIL']) : null;
 
   return {
-    freqType: 'WEEKLY',
+    freqType,
     startDate: deriveStartDate(time),
     endDate,
     time,
@@ -137,28 +150,14 @@ const generateMonthlyRRule = (schedule: ReportSchedule): string => {
     rrule += `;BYMONTHDAY=${schedule.monthDay}`;
   }
 
-  if (schedule.endDate) {
-    const until = calculateUntilDate(schedule.endDate);
-    rrule += `;UNTIL=${until}`;
-  }
-
+  rrule = buildRRuleWithUntil(rrule, schedule.endDate);
   return `DTSTART:${dtstart}\nRRULE:${rrule}`;
 };
 
 const parseMonthlyRRule = (rruleString: string): ReportSchedule => {
-  const lines = rruleString.split('\n');
-  const dtstartLine = lines.find((line) => line.startsWith('DTSTART:'));
-  const rruleLine = lines.find((line) => line.startsWith('RRULE:'));
-
-  const dtstart = dtstartLine!.replace('DTSTART:', '');
+  const dtstart = extractDtstart(rruleString);
   const time = parseRRuleDate(dtstart);
-
-  const rruleParts = rruleLine!.replace('RRULE:', '').split(';');
-  const rruleMap: Record<string, string> = {};
-  rruleParts.forEach((part) => {
-    const [key, value] = part.split('=');
-    rruleMap[key] = value;
-  });
+  const rruleMap = parseRRuleParts(rruleString);
 
   const byMonthDay = rruleMap['BYMONTHDAY'];
   const monthlyStrategy = byMonthDay === '-1' ? 'LAST_DAY' : 'SKIP';
@@ -176,51 +175,6 @@ const parseMonthlyRRule = (rruleString: string): ReportSchedule => {
   };
 };
 
-const generateCustomRRule = (schedule: ReportSchedule): string => {
-  const dtstart = formatDateToRRule(schedule.time!);
-  let rrule = 'FREQ=WEEKLY;WKST=MO';
-
-  if (schedule.daysOfWeek.length > 0) {
-    rrule += `;BYDAY=${schedule.daysOfWeek.join(',')}`;
-  }
-
-  if (schedule.endDate) {
-    const until = calculateUntilDate(schedule.endDate);
-    rrule += `;UNTIL=${until}`;
-  }
-
-  return `DTSTART:${dtstart}\nRRULE:${rrule}`;
-};
-
-const parseCustomRRule = (rruleString: string): ReportSchedule => {
-  const lines = rruleString.split('\n');
-  const dtstartLine = lines.find((line) => line.startsWith('DTSTART:'));
-  const rruleLine = lines.find((line) => line.startsWith('RRULE:'));
-
-  const dtstart = dtstartLine!.replace('DTSTART:', '');
-  const time = parseRRuleDate(dtstart);
-
-  const rruleParts = rruleLine!.replace('RRULE:', '').split(';');
-  const rruleMap: Record<string, string> = {};
-  rruleParts.forEach((part) => {
-    const [key, value] = part.split('=');
-    rruleMap[key] = value;
-  });
-
-  const daysOfWeek = rruleMap['BYDAY'] ? rruleMap['BYDAY'].split(',') : [];
-  const endDate = rruleMap['UNTIL'] ? parseUntilDate(rruleMap['UNTIL']) : null;
-
-  return {
-    freqType: 'CUSTOM',
-    startDate: deriveStartDate(time),
-    endDate,
-    time,
-    daysOfWeek,
-    monthDay: '',
-    monthlyStrategy: 'SKIP',
-  };
-};
-
 const strategies: Record<ReportSchedule['freqType'], FrequencyStrategy> = {
   ONE_TIME: {
     generate: generateOneTimeRRule,
@@ -228,15 +182,15 @@ const strategies: Record<ReportSchedule['freqType'], FrequencyStrategy> = {
   },
   WEEKLY: {
     generate: generateWeeklyRRule,
-    parse: parseWeeklyRRule,
+    parse: (rrule) => parseWeeklyRRule(rrule, 'WEEKLY'),
   },
   MONTHLY: {
     generate: generateMonthlyRRule,
     parse: parseMonthlyRRule,
   },
   CUSTOM: {
-    generate: generateCustomRRule,
-    parse: parseCustomRRule,
+    generate: generateWeeklyRRule,
+    parse: (rrule) => parseWeeklyRRule(rrule, 'CUSTOM'),
   },
 };
 

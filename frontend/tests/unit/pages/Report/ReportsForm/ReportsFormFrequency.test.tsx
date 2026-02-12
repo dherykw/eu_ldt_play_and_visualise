@@ -2727,6 +2727,34 @@ describe('ReportsFormFrequency', () => {
     expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
   });
 
+  it('should combine time with watchedStartDate and call setValue with combined ISO string', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithTime = jest.fn((field: string) => {
+      if (field === 'frecuency.time') return '2025-01-10T10:30:45.000Z';
+      if (field === 'frecuency.daysOfWeek') return [];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithTime}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="ONE_TIME"
+        watchedStartDate="2025-02-20"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith(
+      'frecuency.time',
+      expect.stringContaining('2025-02-20T10:30:45'),
+      { shouldDirty: true },
+    );
+  });
+
   it('should handle unknown frequency type and return default values', () => {
     const mockSetValue = jest.fn();
     const mockGetValuesWithData = jest.fn((field: string) => {

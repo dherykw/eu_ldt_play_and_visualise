@@ -24,8 +24,11 @@ import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { toMunicipalityResponse } from '../utils/municipalities.mapper.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+
+const FILE = 'municipality.controller.ts';
 
 function isMunicipalityBodyValid(body: MunicipalityBody): boolean {
   if (!body?.name || !body?.region || !body?.geographicalBoundary) {
@@ -50,8 +53,12 @@ export const insertMunicipality = async (
   request: FastifyRequest<{ Body: MunicipalityBody }>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'insertMunicipality';
   try {
     if (!isMunicipalityBodyValid(request.body)) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: invalid request body for municipality creation';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating municipality',
         details:
@@ -71,7 +78,8 @@ export const insertMunicipality = async (
     const response = toMunicipalityResponse(municipality);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating municipality',
     });
@@ -82,6 +90,8 @@ export const getAllMunicipalities = async (
   request: FastifyRequest<FilterRoute>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'getAllMunicipalities';
   try {
     let filters: FilterParams[] = [];
 
@@ -89,6 +99,8 @@ export const getAllMunicipalities = async (
       try {
         filters = JSON.parse(request.query.filters);
       } catch {
+        request.raw.context!.errorMessage =
+          'Request validation failed: invalid JSON format in filters parameter';
         return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error Listing municipalities',
           details: 'Invalid filters format',
@@ -101,6 +113,8 @@ export const getAllMunicipalities = async (
     );
 
     if (!userInfo.sub) {
+      request.raw.context!.errorMessage =
+        'Authorization failed: userInfo.sub is missing from token';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching municipalities',
         details: 'UserId is required',
@@ -116,7 +130,8 @@ export const getAllMunicipalities = async (
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(response));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipalities',
     });
@@ -127,18 +142,25 @@ export const getMunicipalityById = async (
   request: FastifyRequest<{ Params: MunicipalityParams }>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'getMunicipalityById';
   try {
     const { id } = request.params;
 
     if (!id) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "id" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'ID is required',
+        error: 'Error fetching municipality',
+        details: 'ID is required',
       });
     }
 
     const municipality = await findMunicipalityById(id);
 
     if (!municipality) {
+      request.raw.context!.errorMessage =
+        'Data retrieval failed: no municipality record found for the provided id in the database';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
         error: 'Error fetching municipality',
         details: 'Municipality not found',
@@ -150,7 +172,8 @@ export const getMunicipalityById = async (
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(response));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality',
     });
@@ -161,10 +184,14 @@ export const deleteMunicipalityById = async (
   request: FastifyRequest<{ Params: MunicipalityParams }>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'deleteMunicipalityById';
   try {
     const { id } = request.params;
 
     if (!id) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "id" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting municipality',
         details: 'ID is required',
@@ -178,6 +205,8 @@ export const deleteMunicipalityById = async (
     const municipality = await deleteMunicipality(id, userInfo.sub);
 
     if (!municipality) {
+      request.raw.context!.errorMessage =
+        'Data retrieval failed: no municipality record found for the provided id in the database';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting municipality',
         details: 'Municipality not found',
@@ -187,10 +216,13 @@ export const deleteMunicipalityById = async (
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     if (error instanceof Error && error.message === 'municipality not found') {
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error deleting municipality', details: error.message });
+      request.raw.context!.errorMessage = error.message;
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting municipality',
+        details: 'Municipality not found',
+      });
     }
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting municipality',
     });
@@ -204,10 +236,14 @@ export const updateMunicipalityById = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'updateMunicipalityById';
   try {
     const { id } = request.params;
 
     if (!id) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "id" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating municipality',
         details: 'ID is required',
@@ -215,6 +251,8 @@ export const updateMunicipalityById = async (
     }
 
     if (!isMunicipalityBodyValid(request.body)) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: invalid request body for municipality update';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating municipality',
         details: 'Invalid request body',
@@ -236,10 +274,13 @@ export const updateMunicipalityById = async (
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
     if (error instanceof Error && error.message === 'municipality not found') {
-      return reply
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error updating municipality', details: error.message });
+      request.raw.context!.errorMessage = error.message;
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating municipality',
+        details: 'Municipality not found',
+      });
     }
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
     });
@@ -250,10 +291,14 @@ export const getMunicipalityByName = async (
   request: FastifyRequest<{ Params: { name: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'getMunicipalityByName';
   try {
     const { name } = request.params;
 
     if (!name) {
+      request.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "name" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching municipality by name',
         details: 'Name is required',
@@ -265,7 +310,8 @@ export const getMunicipalityByName = async (
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(municipality ? [municipality] : []);
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching municipality by name',
     });
@@ -276,13 +322,18 @@ export const checkMunicipalityDependencies = async (
   req: FastifyRequest<{ Params: MunicipalityParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'checkMunicipalityDependencies';
   try {
     const { id } = req.params;
 
     if (!id) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'id is required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "id" is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error checking municipality dependencies',
+        details: 'ID is required',
+      });
     }
 
     const dependencies = await checkMunicipalityDependenciesService(id);
@@ -295,12 +346,15 @@ export const checkMunicipalityDependencies = async (
   } catch (error: unknown) {
     if (error instanceof Error) {
       if (error.message === 'Municipality not found') {
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: error.message });
+        req.raw.context!.errorMessage = error.message;
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+          error: 'Error checking municipality dependencies',
+          details: 'Municipality not found',
+        });
       }
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error checking municipality dependencies',
     });

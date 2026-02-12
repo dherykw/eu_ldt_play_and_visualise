@@ -71,27 +71,22 @@ function getFieldsClearingStrategy(
   currentDaysOfWeek: string[],
   currentMonthDay: string,
 ): FieldsClearingStrategy {
+  const hasDaysOfWeek = currentDaysOfWeek.length > 0;
+  const hasMonthDay = !!currentMonthDay;
+
   switch (freqType) {
     case 'ONE_TIME':
       return {
-        shouldClearDays: currentDaysOfWeek.length > 0,
-        shouldClearMonth: !!currentMonthDay,
+        shouldClearDays: hasDaysOfWeek,
+        shouldClearMonth: hasMonthDay,
       };
     case 'WEEKLY':
-      return {
-        shouldClearDays: false,
-        shouldClearMonth: !!currentMonthDay,
-      };
-    case 'MONTHLY':
-      return {
-        shouldClearDays: false,
-        shouldClearMonth: false,
-      };
     case 'CUSTOM':
       return {
         shouldClearDays: false,
-        shouldClearMonth: !!currentMonthDay,
+        shouldClearMonth: hasMonthDay,
       };
+    case 'MONTHLY':
     default:
       return {
         shouldClearDays: false,

@@ -120,10 +120,10 @@ render_secrets() {
   echo -e "  ${CYAN}→${NC} Processing: $(basename $src) ${YELLOW}(with base64)${NC}"
 
   sed \
-    -e "s|_%TOOL1-PG-PASSWORD%_|${TOOL1_PG_PASSWORD}|g" \
-    -e "s|_%TOOL1-APP-PG-PASSWORD%_|${TOOL1_APP_PG_PASSWORD}|g" \
+    -e "s|_%TOOL1_PG_PASSWORD%_|${TOOL1_PG_PASSWORD}|g" \
+    -e "s|_%TOOL1_APP_PG_PASSWORD%_|${TOOL1_APP_PG_PASSWORD}|g" \
     -e "s|_%DB_PASSWORD%_|${TOOL1_APP_PG_PASSWORD}|g" \
-    -e "s|_%OAUTH2-CLIENT-SECRET%_|${OAUTH2_CLIENT_SECRET}|g" \
+    -e "s|_%OAUTH2_CLIENT_SECRET%_|${OAUTH2_CLIENT_SECRET}|g" \
     "$src" > "$dst"
 }
 

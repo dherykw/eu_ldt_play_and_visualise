@@ -643,6 +643,7 @@
   "common": {
     "search": "Suche",
     "cancel": "Abbrechen",
+    "clear": "Löschen",
     "save": "Speichern",
     "close": "Schlieben",
     "saving": "Speichern...",

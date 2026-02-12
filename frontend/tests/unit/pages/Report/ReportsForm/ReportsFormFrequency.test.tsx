@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
@@ -19,12 +20,6 @@ import { ReportsFormData } from '../../../../../src/models/reports.model';
 import ReportsFormFrequency from '../../../../../src/pages/Report/ReportsForm/ReportsFormFrequency';
 
 type FieldValue = string | string[] | number;
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('react-hook-form', () => {
   const actualReactHookForm = jest.requireActual('react-hook-form');
@@ -1279,7 +1274,7 @@ describe('ReportsFormFrequency', () => {
     expect(screen.getByTestId('mock-timepicker-frecuency.time')).toBeInTheDocument();
   });
 
-  it('should render date pickers with endDateRequired true for WEEKLY', () => {
+  it('should render date pickers with endDateRequired false for WEEKLY', () => {
     render(
       <ReportsFormFrequency
         control={defaultProps.control}
@@ -1301,10 +1296,10 @@ describe('ReportsFormFrequency', () => {
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
-    expect(endDateProps?.rules?.required).toBe('common.required_field');
+    expect(endDateProps?.rules?.required).toBeUndefined();
   });
 
-  it('should render date pickers with endDateRequired true for MONTHLY', () => {
+  it('should render date pickers with endDateRequired false for MONTHLY', () => {
     render(
       <ReportsFormFrequency
         control={defaultProps.control}
@@ -1326,7 +1321,7 @@ describe('ReportsFormFrequency', () => {
     );
 
     const endDateProps = endDateCall ? endDateCall[0] : null;
-    expect(endDateProps?.rules?.required).toBe('common.required_field');
+    expect(endDateProps?.rules?.required).toBeUndefined();
   });
 
   it('should render date pickers with endDateRequired false for CUSTOM', () => {
@@ -2588,7 +2583,7 @@ describe('ReportsFormFrequency', () => {
     expect(mockSetValue).toHaveBeenCalledWith('frecuency.monthDay', '', { shouldDirty: true });
   });
 
-  it('should clear multiple days when switching from CUSTOM to WEEKLY', () => {
+  it('should preserve days of week when switching from CUSTOM to WEEKLY', () => {
     const mockSetValue = jest.fn();
     const mockGetValuesWithData = jest.fn((field: string) => {
       if (field === 'frecuency.daysOfWeek') return ['MO', 'TU', 'WE'];
@@ -2620,7 +2615,9 @@ describe('ReportsFormFrequency', () => {
       />,
     );
 
-    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+    expect(mockSetValue).not.toHaveBeenCalledWith('frecuency.daysOfWeek', [], {
+      shouldDirty: true,
+    });
     expect(mockSetValue).toHaveBeenCalledWith('frecuency.monthDay', '', { shouldDirty: true });
   });
 
@@ -2661,7 +2658,7 @@ describe('ReportsFormFrequency', () => {
     });
   });
 
-  it('should clear days when switching to MONTHLY', () => {
+  it('should preserve days of week when switching to MONTHLY', () => {
     const mockSetValue = jest.fn();
     const mockGetValuesWithData = jest.fn((field: string) => {
       if (field === 'frecuency.daysOfWeek') return ['MO', 'TU'];
@@ -2693,7 +2690,9 @@ describe('ReportsFormFrequency', () => {
       />,
     );
 
-    expect(mockSetValue).toHaveBeenCalledWith('frecuency.daysOfWeek', [], { shouldDirty: true });
+    expect(mockSetValue).not.toHaveBeenCalledWith('frecuency.daysOfWeek', [], {
+      shouldDirty: true,
+    });
   });
 
   it('should not call setValue when setValue is not provided', () => {
@@ -2726,6 +2725,34 @@ describe('ReportsFormFrequency', () => {
     );
 
     expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
+  });
+
+  it('should combine time with watchedStartDate and call setValue with combined ISO string', () => {
+    const mockSetValue = jest.fn();
+    const mockGetValuesWithTime = jest.fn((field: string) => {
+      if (field === 'frecuency.time') return '2025-01-10T10:30:45.000Z';
+      if (field === 'frecuency.daysOfWeek') return [];
+      if (field === 'frecuency.monthDay') return '';
+      return null;
+    }) as unknown as UseFormGetValues<ReportsFormData>;
+
+    render(
+      <ReportsFormFrequency
+        control={defaultProps.control}
+        getValues={mockGetValuesWithTime}
+        setValue={mockSetValue}
+        trigger={mockTrigger}
+        freqType="ONE_TIME"
+        watchedStartDate="2025-02-20"
+        watchedMonthDay={1}
+      />,
+    );
+
+    expect(mockSetValue).toHaveBeenCalledWith(
+      'frecuency.time',
+      expect.stringContaining('2025-02-20T10:30:45'),
+      { shouldDirty: true },
+    );
   });
 
   it('should handle unknown frequency type and return default values', () => {

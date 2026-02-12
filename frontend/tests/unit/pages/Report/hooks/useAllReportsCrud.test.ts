@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useNavigate } from 'react-router-dom';
@@ -12,15 +13,8 @@ import useList from '../../../../../src/hooks/useList';
 import { useCrudState } from '../../../../../src/hooks/useCrudState';
 import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
 import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
-import * as reportsUtils from '../../../../../src/pages/Report/utils/reportsUtils';
 import { APP_ROUTES } from '../../../../../src/config/routes.const';
 import { IFilterOperator } from '../../../../../src/config/interfaces';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('react-router-dom', () => ({
   useNavigate: jest.fn(),
@@ -42,10 +36,6 @@ jest.mock('../../../../../src/hooks/useCrudState', () => ({
 jest.mock('../../../../../src/pages/Report/hooks/useReportExport', () => ({
   __esModule: true,
   default: jest.fn(),
-}));
-
-jest.mock('../../../../../src/pages/Report/utils/reportsUtils', () => ({
-  generateRRULE: jest.fn(),
 }));
 
 describe('useAllReportsCrud', () => {
@@ -128,7 +118,6 @@ describe('useAllReportsCrud', () => {
     (useReportExport as jest.Mock).mockReturnValue({
       exportReport: mockExportReport,
     });
-    (reportsUtils.generateRRULE as jest.Mock).mockReturnValue('RRULE:FREQ=WEEKLY');
   });
 
   describe('Initialization', () => {
@@ -275,7 +264,9 @@ describe('useAllReportsCrud', () => {
             description: 'New Description',
             scope: 'PUBLIC',
             map_id: 'map-1',
-            frecuency: 'RRULE:FREQ=WEEKLY',
+            frecuency: expect.stringContaining('RRULE:FREQ=WEEKLY'),
+            layers: [],
+            plots: [],
           }),
         );
       });

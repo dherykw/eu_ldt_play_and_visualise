@@ -3,9 +3,8 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
-/* eslint-disable function-paren-newline */
-/* eslint-disable implicit-arrow-linebreak */
 import { fireEvent, render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { Control, Controller, UseFormTrigger } from 'react-hook-form';
@@ -120,7 +119,14 @@ describe('PVTimePicker', () => {
   });
 
   it('calls onChange with ISO string when time changes', () => {
-    render(<PVTimePicker name="testTime" control={mockControl} label="Test Time" />);
+    render(
+      <PVTimePicker
+        name="testTime"
+        control={mockControl}
+        label="Test Time"
+        referenceDate="2025-01-02T00:00:00.000Z"
+      />,
+    );
 
     const btn = screen.getByTestId('trigger-change');
     fireEvent.click(btn);

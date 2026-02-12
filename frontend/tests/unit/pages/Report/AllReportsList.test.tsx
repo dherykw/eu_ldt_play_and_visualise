@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -16,12 +17,6 @@ import { ListActions } from '../../../../src/crud/CrudView';
 interface MockBaseModel {
   id: string | number;
 }
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   __esModule: true,
@@ -129,31 +124,6 @@ jest.mock('../../../../src/components/PVDataGrid/PVDataGrid', () => ({
   ),
 }));
 
-jest.mock('../../../../src/pages/Report/utils/reportsUtils', () => ({
-  parseRRULE: jest.fn((frecuency: string) => {
-    if (frecuency === 'FREQ=WEEKLY') {
-      return { freqType: 'WEEKLY' };
-    }
-    if (frecuency === 'FREQ=MONTHLY') {
-      return { freqType: 'MONTHLY' };
-    }
-    if (frecuency === 'FREQ=DAILY') {
-      return { freqType: 'ONE_TIME' };
-    }
-    if (frecuency === 'FREQ=CUSTOM') {
-      return { freqType: 'CUSTOM' };
-    }
-    throw new Error('Invalid frequency');
-  }),
-}));
-
-jest.mock('../../../../src/utils/dateUtils', () => ({
-  formatDateTime: jest.fn((date: string | null) => {
-    if (!date) return '-';
-    return new Date(date).toLocaleString();
-  }),
-}));
-
 const mockReports: ReportsModel[] = [
   {
     id: '1',
@@ -165,7 +135,7 @@ const mockReports: ReportsModel[] = [
     scope: 'PUBLIC',
     layers: [],
     plots: [],
-    frecuency: 'FREQ=WEEKLY',
+    frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=WEEKLY;WKST=SU;BYDAY=MO',
     createdAt: new Date('2025-01-01T00:00:00Z'),
     updatedAt: new Date('2025-01-02T00:00:00Z'),
   },
@@ -589,10 +559,26 @@ describe('AllReportsList', () => {
 
   it('handles all frequency types correctly', () => {
     const reportsWithDifferentFrequencies: ReportsModel[] = [
-      { ...mockReports[0], id: '1', frecuency: 'FREQ=WEEKLY' },
-      { ...mockReports[0], id: '2', frecuency: 'FREQ=MONTHLY' },
-      { ...mockReports[0], id: '3', frecuency: 'FREQ=DAILY' },
-      { ...mockReports[0], id: '4', frecuency: 'FREQ=CUSTOM' },
+      {
+        ...mockReports[0],
+        id: '1',
+        frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=WEEKLY;WKST=SU;BYDAY=MO',
+      },
+      {
+        ...mockReports[0],
+        id: '2',
+        frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+      },
+      {
+        ...mockReports[0],
+        id: '3',
+        frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=DAILY;COUNT=1',
+      },
+      {
+        ...mockReports[0],
+        id: '4',
+        frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=WEEKLY;WKST=MO;BYDAY=MO',
+      },
     ];
 
     render(

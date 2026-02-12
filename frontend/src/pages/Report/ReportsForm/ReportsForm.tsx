@@ -27,7 +27,8 @@ import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
-import { transformDataSources, parseRRULE } from '../utils/reportsUtils';
+import { transformDataSources } from '../utils/reportsUtils';
+import { parseRRULE } from '../utils/reportsRules';
 import FormHeader from '../../../components/Forms/FormHeader';
 
 dayjs.extend(utc);
@@ -275,7 +276,7 @@ export function ReportsFormAdapter(props: Readonly<FormComponentRenderProps<Repo
         ...initialData,
         frecuency:
           typeof initialData.frecuency === 'string'
-            ? parseRRULE(initialData.frecuency)
+            ? (parseRRULE(initialData.frecuency) ?? undefined)
             : initialData.frecuency,
       }
     : undefined;

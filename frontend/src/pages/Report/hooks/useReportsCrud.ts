@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ import useList from '../../../hooks/useList';
 import useMutate from '../../../hooks/useMutate';
 import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
 import { sanitizeId } from '../../../utils/securityUtils';
-import { generateRRULE } from '../utils/reportsUtils';
+import { generateRRULE } from '../utils/reportsRules';
 import useReportExport from './useReportExport';
 
 type DSModel = ReportsModel;

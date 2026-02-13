@@ -13,7 +13,6 @@ import {
   getFieldsClearingStrategy,
   hasDirtyFrequencyFields,
   combineTimeWithDate,
-  getHelperTextKey,
   validateTimePickerValue,
   validateEndDateValue,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
@@ -506,25 +505,20 @@ describe('reportsUtils', () => {
     });
   });
 
-  describe('getHelperTextKey', () => {
-    it('should return "selectDays" when isMultiple is true', () => {
-      const result = getHelperTextKey(true);
-
-      expect(result).toBe('selectDays');
-    });
-  });
-
   describe('validateTimePickerValue', () => {
     it('should return true when hasDirty is false', () => {
       const mockT = jest.fn((key: string) => key) as unknown as TFunction;
 
       const result = validateTimePickerValue(
-        '10:00',
-        '2026-02-13',
-        'WEEKLY',
-        ['MO'],
-        '',
-        null,
+        {
+          startDate: '2026-02-13',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
         false,
         mockT,
       );
@@ -536,12 +530,15 @@ describe('reportsUtils', () => {
       const mockT = jest.fn((key: string) => key) as unknown as TFunction;
 
       const result = validateTimePickerValue(
-        '10:00',
-        null,
-        'WEEKLY',
-        ['MO'],
-        '',
-        null,
+        {
+          startDate: null,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
         true,
         mockT,
       );
@@ -553,12 +550,15 @@ describe('reportsUtils', () => {
       const mockT = jest.fn((key: string) => key) as unknown as TFunction;
 
       const result = validateTimePickerValue(
-        '10:00',
-        '2026-03-15',
-        'WEEKLY',
-        ['MO'],
-        '',
-        null,
+        {
+          startDate: '2026-03-15',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
         true,
         mockT,
       );
@@ -572,12 +572,15 @@ describe('reportsUtils', () => {
       const futureTime = new Date(Date.now() + 3600000).toISOString();
 
       const result = validateTimePickerValue(
-        futureTime,
-        today,
-        'WEEKLY',
-        ['MO'],
-        '',
-        null,
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: futureTime,
+        },
         true,
         mockT,
       );
@@ -591,12 +594,15 @@ describe('reportsUtils', () => {
       const pastTime = new Date(Date.now() - 3600000).toISOString();
 
       const result = validateTimePickerValue(
-        pastTime,
-        today,
-        'WEEKLY',
-        ['MO'],
-        '',
-        null,
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: pastTime,
+        },
         true,
         mockT,
       );
@@ -611,11 +617,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        '2026-01-01',
-        'MONTHLY',
-        15,
-        'SKIP',
-        [],
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
         false,
         mockT,
       );
@@ -628,11 +637,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         null,
-        '2026-01-01',
-        'MONTHLY',
-        15,
-        'SKIP',
-        [],
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
         true,
         mockT,
       );
@@ -645,11 +657,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        null,
-        'MONTHLY',
-        15,
-        'SKIP',
-        [],
+        {
+          startDate: null,
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
         true,
         mockT,
       );
@@ -662,11 +677,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        '2026-01-15',
-        'MONTHLY',
-        15,
-        'SKIP',
-        [],
+        {
+          startDate: '2026-01-15',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
         true,
         mockT,
       );
@@ -679,11 +697,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        '2026-01-01',
-        'WEEKLY',
-        15,
-        'SKIP',
-        ['MO'],
+        {
+          startDate: '2026-01-01',
+          freqType: 'WEEKLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
         true,
         mockT,
       );
@@ -696,11 +717,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        '2026-01-01',
-        'CUSTOM',
-        15,
-        'SKIP',
-        ['MO'],
+        {
+          startDate: '2026-01-01',
+          freqType: 'CUSTOM',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
         true,
         mockT,
       );
@@ -713,11 +737,14 @@ describe('reportsUtils', () => {
 
       const result = validateEndDateValue(
         '2026-12-31',
-        '2026-01-01',
-        'ONE_TIME',
-        15,
-        'SKIP',
-        [],
+        {
+          startDate: '2026-01-01',
+          freqType: 'ONE_TIME',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
         true,
         mockT,
       );

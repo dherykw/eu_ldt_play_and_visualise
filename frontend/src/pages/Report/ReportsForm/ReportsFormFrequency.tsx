@@ -38,14 +38,13 @@ import { useTranslation } from 'react-i18next';
 import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
-import { ReportsFormData } from '../../../models/reports.model';
+import { ReportsFormData, ReportSchedule } from '../../../models/reports.model';
 import { DAYS_OF_WEEK } from '../utils/reports.const';
 import {
   triggerRelatedValidations,
   getFieldsClearingStrategy,
   hasDirtyFrequencyFields,
   combineTimeWithDate,
-  getHelperTextKey,
   validateTimePickerValue,
   validateEndDateValue,
 } from '../utils/reportsUtils';
@@ -153,12 +152,15 @@ function ReportsFormFrequency({
       const monthDay = getValues('frecuency.monthDay');
 
       return validateTimePickerValue(
-        timeVal,
-        startDate,
-        freqType,
-        daysOfWeek,
-        monthDay,
-        endDate,
+        {
+          startDate,
+          freqType: freqType as ReportSchedule['freqType'],
+          daysOfWeek,
+          monthDay,
+          endDate,
+          monthlyStrategy: 'SKIP',
+          time: timeVal,
+        },
         isDirty,
         t,
       );
@@ -194,11 +196,14 @@ function ReportsFormFrequency({
 
       return validateEndDateValue(
         endDate,
-        startDate,
-        freqType,
-        monthDayValue,
-        monthlyStrategy,
-        daysOfWeek,
+        {
+          startDate,
+          freqType: freqType as ReportSchedule['freqType'],
+          monthDay: String(monthDayValue),
+          monthlyStrategy,
+          daysOfWeek,
+          endDate,
+        },
         isDirty,
         t,
       );
@@ -217,7 +222,7 @@ function ReportsFormFrequency({
     fieldState: { error?: { message?: string } },
     isMultiple: boolean = true,
   ) {
-    const helperKey = getHelperTextKey(isMultiple);
+    const helperKey = isMultiple ? 'selectDays' : 'selectDay';
     return (
       <FormHelperText error={!!fieldState.error}>
         {fieldState.error

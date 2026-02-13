@@ -6,7 +6,7 @@
  *   Fernando Navarro Paez
  */
 import { MapLayer, MapPlot, MapsModel } from '../../../models/maps.model';
-import { LayerItem, ReportsFormData } from '../../../models/reports.model';
+import { LayerItem, ReportsFormData, ReportSchedule } from '../../../models/reports.model';
 import { UseFormGetValues, UseFormTrigger, FieldNamesMarkedBoolean } from 'react-hook-form';
 import { TFunction } from 'i18next';
 import dayjs from 'dayjs';
@@ -84,67 +84,55 @@ export function combineTimeWithDate(time: string, startDate: string): string {
   return combined.toISOString();
 }
 
-export function getHelperTextKey(isMultiple: boolean): string {
-  return isMultiple ? 'selectDays' : 'selectDay';
-}
-
 export function validateTimePickerValue(
-  timeVal: string | null,
-  startDate: string | null,
-  freqType: string,
-  daysOfWeek: string[],
-  monthDay: string,
-  endDate: string | null,
+  options: ReportSchedule,
   hasDirty: boolean,
   t: TFunction,
 ): boolean | string {
-  if (!hasDirty) {
+  if (
+    !hasDirty ||
+    !options.startDate ||
+    !dayjs(options.startDate).isSame(dayjs(), 'day') ||
+    validateTimeNotInPast(options.time, options.startDate)
+  ) {
     return true;
   }
 
-  if (!startDate || !dayjs(startDate).isSame(dayjs(), 'day')) {
-    return true;
-  }
-
-  if (validateTimeNotInPast(timeVal, startDate)) {
-    return true;
-  }
-
-  return validateRecurringTimeExecution(freqType, daysOfWeek, monthDay, endDate, t);
+  return validateRecurringTimeExecution(
+    options.freqType,
+    options.daysOfWeek,
+    options.monthDay,
+    options.endDate,
+    t,
+  );
 }
 
 export function validateEndDateValue(
   endDate: string | null,
-  startDate: string | null,
-  freqType: string,
-  monthDay: number,
-  monthlyStrategy: 'SKIP' | 'LAST_DAY',
-  daysOfWeek: string[],
+  options: Omit<ReportSchedule, 'time'>,
   hasDirty: boolean,
   t: TFunction,
 ): boolean | string {
-  if (!hasDirty) {
+  if (!hasDirty || !endDate || !options.startDate) {
     return true;
   }
 
-  if (!endDate) {
-    return true;
+  if (options.freqType === 'MONTHLY') {
+    return validateMonthlyEndDate(
+      options.startDate,
+      endDate,
+      Number(options.monthDay ?? 0),
+      options.monthlyStrategy ?? 'SKIP',
+      t,
+    );
   }
 
-  if (!startDate) {
-    return true;
+  if (options.freqType === 'WEEKLY') {
+    return validateWeeklyEndDate(options.startDate, endDate, options.daysOfWeek, t);
   }
 
-  if (freqType === 'MONTHLY') {
-    return validateMonthlyEndDate(startDate, endDate, monthDay, monthlyStrategy, t);
-  }
-
-  if (freqType === 'WEEKLY') {
-    return validateWeeklyEndDate(startDate, endDate, daysOfWeek, t);
-  }
-
-  if (freqType === 'CUSTOM') {
-    return validateCustomEndDate(startDate, endDate, daysOfWeek, t);
+  if (options.freqType === 'CUSTOM') {
+    return validateCustomEndDate(options.startDate, endDate, options.daysOfWeek, t);
   }
 
   return true;

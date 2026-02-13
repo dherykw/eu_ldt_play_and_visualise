@@ -6,7 +6,137 @@
  *   Fernando Navarro Paez
  */
 import { MapLayer, MapPlot, MapsModel } from '../../../models/maps.model';
-import { LayerItem } from '../../../models/reports.model';
+import { LayerItem, ReportsFormData, ReportSchedule } from '../../../models/reports.model';
+import { UseFormGetValues, UseFormTrigger, FieldNamesMarkedBoolean } from 'react-hook-form';
+import { TFunction } from 'i18next';
+import dayjs from 'dayjs';
+import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
+import {
+  validateMonthlyEndDate,
+  validateWeeklyEndDate,
+  validateCustomEndDate,
+  validateRecurringTimeExecution,
+} from './reportsValidations';
+
+interface FieldsClearingStrategy {
+  shouldClearDays: boolean;
+  shouldClearMonth: boolean;
+}
+
+export function triggerRelatedValidations(
+  getValues: UseFormGetValues<ReportsFormData>,
+  trigger: UseFormTrigger<ReportsFormData>,
+): void {
+  const endDate = getValues('frecuency.endDate');
+  if (endDate) {
+    trigger('frecuency.endDate');
+  }
+  const time = getValues('frecuency.time');
+  if (time) {
+    trigger('frecuency.time');
+  }
+}
+
+export function getFieldsClearingStrategy(
+  freqType: string,
+  currentDaysOfWeek: string[],
+  currentMonthDay: string,
+): FieldsClearingStrategy {
+  const hasDaysOfWeek = currentDaysOfWeek.length > 0;
+  const hasMonthDay = !!currentMonthDay;
+
+  switch (freqType) {
+    case 'ONE_TIME':
+      return {
+        shouldClearDays: hasDaysOfWeek,
+        shouldClearMonth: hasMonthDay,
+      };
+    case 'WEEKLY':
+    case 'CUSTOM':
+      return {
+        shouldClearDays: false,
+        shouldClearMonth: hasMonthDay,
+      };
+    case 'MONTHLY':
+    default:
+      return {
+        shouldClearDays: false,
+        shouldClearMonth: false,
+      };
+  }
+}
+
+export function hasDirtyFrequencyFields(
+  dirtyFields?: Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>,
+): boolean {
+  if (!dirtyFields?.frecuency) return false;
+  const isDirty = Object.values(dirtyFields.frecuency).some(Boolean);
+  return isDirty;
+}
+
+export function combineTimeWithDate(time: string, startDate: string): string {
+  const timeValue = dayjs(time);
+  const refDate = dayjs(startDate);
+  const combined = refDate
+    .hour(timeValue.hour())
+    .minute(timeValue.minute())
+    .second(timeValue.second());
+  return combined.toISOString();
+}
+
+export function validateTimePickerValue(
+  options: ReportSchedule,
+  hasDirty: boolean,
+  t: TFunction,
+): boolean | string {
+  if (
+    !hasDirty ||
+    !options.startDate ||
+    !dayjs(options.startDate).isSame(dayjs(), 'day') ||
+    validateTimeNotInPast(options.time, options.startDate)
+  ) {
+    return true;
+  }
+
+  return validateRecurringTimeExecution(
+    options.freqType,
+    options.daysOfWeek,
+    options.monthDay,
+    options.endDate,
+    t,
+  );
+}
+
+export function validateEndDateValue(
+  endDate: string | null,
+  options: Omit<ReportSchedule, 'time'>,
+  hasDirty: boolean,
+  t: TFunction,
+): boolean | string {
+  if (!hasDirty || !endDate || !options.startDate) {
+    return true;
+  }
+
+  if (options.freqType === 'MONTHLY') {
+    return validateMonthlyEndDate(
+      options.startDate,
+      endDate,
+      Number(options.monthDay ?? 0),
+      options.monthlyStrategy ?? 'SKIP',
+      t,
+    );
+  }
+
+  if (options.freqType === 'WEEKLY') {
+    return validateWeeklyEndDate(options.startDate, endDate, options.daysOfWeek, t);
+  }
+
+  if (options.freqType === 'CUSTOM') {
+    return validateCustomEndDate(options.startDate, endDate, options.daysOfWeek, t);
+  }
+
+  return true;
+}
 
 const extractMapItems = (
   items: (MapLayer | MapPlot)[] | null | undefined,

@@ -275,6 +275,67 @@ describe('calculateNextRun', () => {
 
       expect(result).toBeNull();
     });
+
+    it('should return null when lastRunDateUtc equals dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when lastRunDateUtc is greater than dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-23T07:30:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should return next run when lastRunDateUtc is less than dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-22T07:00:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).not.toBeNull();
+      expect(result?.toISOString()).toBe('2026-01-23T07:00:00.000Z');
+    });
+
+    it('should handle null lastRunDateUtc correctly', () => {
+      const currentDateUtc = new Date('2025-02-02T10:00:00Z');
+      const nextRunDateUtc = null;
+      const lastRunDateUtc = null;
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result?.toISOString()).toBe('2026-01-23T07:00:00.000Z');
+    });
   });
 
   describe('Weekly', () => {

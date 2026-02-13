@@ -579,9 +579,24 @@ export async function updateReportService(
 
     await validateLayersAndPlots(mapId, body);
 
+    const lastInstance = await Instance.findOne({
+      where: { report_id: reportId },
+      order: [['created_at', 'DESC']],
+      attributes: ['created_at'],
+      limit: 1,
+      transaction,
+    });
+
+    const lastRunDateUtc = lastInstance?.created_at ?? null;
+
     const nextRunValue = disableNextRun
       ? null
-      : calculateNextRun(body.frecuency, new Date(), null);
+      : calculateNextRun(
+          body.frecuency,
+          new Date(),
+          existingReport.dataValues.next_run,
+          lastRunDateUtc
+        );
 
     const updateData = {
       name: body.name,

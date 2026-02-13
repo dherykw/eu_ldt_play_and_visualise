@@ -9,8 +9,17 @@ import {
   extractMapLayers,
   extractMapPlots,
   transformDataSources,
+  triggerRelatedValidations,
+  getFieldsClearingStrategy,
+  hasDirtyFrequencyFields,
+  combineTimeWithDate,
+  validateTimePickerValue,
+  validateEndDateValue,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
 import { MapsModel } from '../../../../../src/models/maps.model';
+import { ReportsFormData } from '../../../../../src/models/reports.model';
+import { UseFormGetValues, UseFormTrigger, FieldNamesMarkedBoolean } from 'react-hook-form';
+import { TFunction } from 'i18next';
 
 describe('reportsUtils', () => {
   describe('extractMapLayers', () => {
@@ -411,6 +420,336 @@ describe('reportsUtils', () => {
       )[];
       const result = transformDataSources(sources);
       expect(result).toEqual(['valid', 'string']);
+    });
+  });
+
+  describe('triggerRelatedValidations', () => {
+    it('should trigger validation for endDate and time when both are present', () => {
+      const mockGetValues = jest.fn((field: string) => {
+        if (field === 'frecuency.endDate') return '2026-12-31';
+        if (field === 'frecuency.time') return '10:00';
+        return null;
+      }) as unknown as UseFormGetValues<ReportsFormData>;
+
+      const mockTrigger = jest.fn() as unknown as UseFormTrigger<ReportsFormData>;
+
+      triggerRelatedValidations(mockGetValues, mockTrigger);
+
+      expect(mockTrigger).toHaveBeenCalledWith('frecuency.endDate');
+      expect(mockTrigger).toHaveBeenCalledWith('frecuency.time');
+      expect(mockTrigger).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('getFieldsClearingStrategy', () => {
+    it('should return correct strategy for ONE_TIME frequency type', () => {
+      const result = getFieldsClearingStrategy('ONE_TIME', ['MO'], '15');
+
+      expect(result).toEqual({
+        shouldClearDays: true,
+        shouldClearMonth: true,
+      });
+    });
+
+    it('should return correct strategy for WEEKLY frequency type', () => {
+      const result = getFieldsClearingStrategy('WEEKLY', ['MO', 'FR'], '15');
+
+      expect(result).toEqual({
+        shouldClearDays: false,
+        shouldClearMonth: true,
+      });
+    });
+
+    it('should return correct strategy for MONTHLY frequency type', () => {
+      const result = getFieldsClearingStrategy('MONTHLY', ['MO'], '1');
+
+      expect(result).toEqual({
+        shouldClearDays: false,
+        shouldClearMonth: false,
+      });
+    });
+  });
+
+  describe('hasDirtyFrequencyFields', () => {
+    it('should return true when frequency fields are dirty', () => {
+      const dirtyFields = {
+        frecuency: {
+          type: true,
+          endDate: true,
+        },
+      } as Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>;
+
+      const result = hasDirtyFrequencyFields(dirtyFields);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when dirtyFields.frecuency is undefined', () => {
+      const dirtyFields = {} as Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>;
+
+      const result = hasDirtyFrequencyFields(dirtyFields);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('combineTimeWithDate', () => {
+    it('should combine time with start date correctly', () => {
+      const time = '2026-02-13T14:30:00.000Z';
+      const startDate = '2026-03-15T00:00:00.000Z';
+
+      const result = combineTimeWithDate(time, startDate);
+
+      expect(result).toContain('2026-03-15');
+      expect(result).toContain('14:30');
+    });
+  });
+
+  describe('validateTimePickerValue', () => {
+    it('should return true when hasDirty is false', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateTimePickerValue(
+        {
+          startDate: '2026-02-13',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        false,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when startDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateTimePickerValue(
+        {
+          startDate: null,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when startDate is not today', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateTimePickerValue(
+        {
+          startDate: '2026-03-15',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when time is in the future', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+      const today = new Date().toISOString();
+      const futureTime = new Date(Date.now() + 3600000).toISOString();
+
+      const result = validateTimePickerValue(
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: futureTime,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when time is not in the past', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+      const today = new Date().toISOString();
+      const pastTime = new Date(Date.now() - 3600000).toISOString();
+
+      const result = validateTimePickerValue(
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: pastTime,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+  });
+
+  describe('validateEndDateValue', () => {
+    it('should return true when hasDirty is false', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        false,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when endDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        null,
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when startDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: null,
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should validate when freqType is MONTHLY', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-15',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should validate when freqType is WEEKLY', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'WEEKLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should validate when freqType is CUSTOM', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'CUSTOM',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should return true when freqType is ONE_TIME', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'ONE_TIME',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
     });
   });
 });

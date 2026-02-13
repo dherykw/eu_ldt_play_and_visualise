@@ -16,6 +16,7 @@ import {
   MAX_TASK_INTERVAL_SECONDS,
 } from '../../../src/utils/reportGenerationTask';
 import { Report } from '../../../src/models/report.model';
+import { Instance } from '../../../src/models/instance.model';
 import { ILogger } from '../../../src/utils/tasks-manager/createLogger';
 import { getMapByIdService } from '../../../src/services/map.service';
 import { createInstanceService } from '../../../src/services/instance.service';
@@ -24,11 +25,16 @@ import { generateReportFileService } from '../../../src/services/report.service'
 import { sequelize } from '../../../src/config/db';
 
 vi.mock('../../../src/models/report.model');
+vi.mock('../../../src/models/instance.model');
 vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/report.service');
 vi.mock('../../../src/services/instance.service');
 vi.mock('../../../src/services/document.service');
 vi.mock('../../../src/config/db');
+
+beforeEach(() => {
+  vi.mocked(Instance.findOne).mockResolvedValue(null);
+});
 
 afterEach(() => {
   vi.clearAllMocks();

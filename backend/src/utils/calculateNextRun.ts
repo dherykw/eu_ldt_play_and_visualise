@@ -26,8 +26,15 @@ function parseRRule(rruleString: string): {
 function handleOneTimeReport(
   nextRunDateUtc: Date | null,
   currentDateUtc: Date,
-  dtstart: Date | null
+  dtstart: Date | null,
+  lastRunDateUtc: Date | null | undefined
 ): Date | null {
+  if (lastRunDateUtc && dtstart) {
+    if (lastRunDateUtc.getTime() >= dtstart.getTime()) {
+      return null;
+    }
+  }
+
   if (nextRunDateUtc !== null) {
     return nextRunDateUtc.getTime() > currentDateUtc.getTime()
       ? nextRunDateUtc
@@ -68,7 +75,8 @@ function shouldIncludeExactDate(
 export const calculateNextRun = (
   rruleString: string,
   currentDateUtc: Date,
-  nextRunDateUtc: Date | null
+  nextRunDateUtc: Date | null,
+  lastRunDateUtc?: Date | null
 ): Date | null => {
   const parsed = parseRRule(rruleString);
   if (!parsed) {
@@ -79,7 +87,12 @@ export const calculateNextRun = (
 
   // Handle one-time reports
   if (rruleString.toUpperCase().includes('COUNT=1')) {
-    return handleOneTimeReport(nextRunDateUtc, currentDateUtc, parsed.dtstart);
+    return handleOneTimeReport(
+      nextRunDateUtc,
+      currentDateUtc,
+      parsed.dtstart,
+      lastRunDateUtc
+    );
   }
 
   const searchFromDate = calculateSearchFromDate(

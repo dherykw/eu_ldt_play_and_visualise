@@ -50,7 +50,7 @@ describe('generateLogEntry', () => {
     expect(json.request_id).toBe('test-request-id');
   });
 
-  it('should generate ERROR log for status 404', () => {
+  it('should generate WARN log for status 404', () => {
     res = { statusCode: 404, statusMessage: 'Not Found' };
     req = { context: { errorMessage: 'Not Found' } };
 
@@ -61,7 +61,7 @@ describe('generateLogEntry', () => {
     );
     const json = JSON.parse(result);
 
-    expect(json.level).toBe('ERROR');
+    expect(json.level).toBe('WARN');
     expect(json.response_status).toBe(404);
     expect(json.error_message).toBe('Not Found');
   });

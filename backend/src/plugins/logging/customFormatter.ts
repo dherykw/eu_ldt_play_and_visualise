@@ -12,6 +12,7 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   LogEntry,
   LogEventDetails,
+  LogLevel,
   LogSourceDetails,
 } from '../../types/logger.types.js';
 import { extractUserIdFromToken } from '../../utils/tokenDecoder.js';
@@ -25,6 +26,12 @@ const filterLogBySeverityLevel = (level: string): boolean => {
     allowedSeverityLogLevels.includes('ALL') ||
     allowedSeverityLogLevels.includes(level)
   );
+};
+
+const getLogLevel = (statusCode: number): LogLevel => {
+  if (statusCode >= 500) return LogLevel.ERROR;
+  if (statusCode >= 400) return LogLevel.WARN;
+  return LogLevel.INFO;
 };
 
 export const generateLogEntry = (
@@ -47,7 +54,7 @@ export const generateLogEntry = (
     req.headers?.cookie
   );
 
-  const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';
+  const level = getLogLevel(res.statusCode);
 
   const logEvent: LogEventDetails = {
     http_verb: tokens.method(req, res),
@@ -60,7 +67,7 @@ export const generateLogEntry = (
   };
 
   const sourceDetails: LogSourceDetails = {
-    environment: 'Production',
+    environment: process.env.ENVIRONMENT,
     file: req.context?.file,
     function: req.context?.function,
   };
@@ -89,8 +96,7 @@ export const generateLogEntry = (
   if (res.statusCode >= 400) {
     return `${JSON.stringify({
       ...cleanLogEntry,
-      level: 'ERROR',
-      // message: res.statusMessage ?? 'Unknown Error',
+      error_id: `ERR${res.statusCode}`,
       error_message: req.context?.errorMessage ?? 'Unknown Error',
     })}\n`;
   }

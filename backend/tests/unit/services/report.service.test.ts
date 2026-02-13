@@ -968,6 +968,9 @@ describe('Report Service', () => {
         mockMapDataLayers as any
       );
       vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',
         assetChange: {},
@@ -1006,6 +1009,13 @@ describe('Report Service', () => {
             through: { attributes: [] },
           },
         ],
+      });
+      expect(Instance.findOne).toHaveBeenCalledWith({
+        where: { report_id: reportId },
+        order: [['created_at', 'DESC']],
+        attributes: ['created_at'],
+        limit: 1,
+        transaction: mockTransaction,
       });
       expect(existingReport.update).toHaveBeenCalledWith(
         {
@@ -1079,6 +1089,9 @@ describe('Report Service', () => {
         mockMapDataLayers as any
       );
       vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',
         assetChange: {},
@@ -1300,6 +1313,10 @@ describe('Report Service', () => {
       vi.mocked(MapDatalayer.findAll).mockResolvedValue(
         mockMapDataLayers as any
       );
+
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
 
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',

@@ -28,6 +28,7 @@ import React, { useEffect } from 'react';
 import {
   Control,
   Controller,
+  FieldNamesMarkedBoolean,
   UseFormGetValues,
   UseFormSetValue,
   UseFormTrigger,
@@ -38,62 +39,16 @@ import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTextField from '../../../components/Forms/PVTextField';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportsFormData } from '../../../models/reports.model';
-import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
-import {
-  validateMonthlyEndDate,
-  validateWeeklyEndDate,
-  validateCustomEndDate,
-  validateRecurringTimeExecution,
-} from '../utils/reportsValidations';
 import { DAYS_OF_WEEK } from '../utils/reports.const';
-
-interface FieldsClearingStrategy {
-  shouldClearDays: boolean;
-  shouldClearMonth: boolean;
-}
-
-export function triggerRelatedValidations(
-  getValues: UseFormGetValues<ReportsFormData>,
-  trigger: UseFormTrigger<ReportsFormData>,
-): void {
-  const endDate = getValues('frecuency.endDate');
-  if (endDate) {
-    trigger('frecuency.endDate');
-  }
-  const time = getValues('frecuency.time');
-  if (time) {
-    trigger('frecuency.time');
-  }
-}
-
-function getFieldsClearingStrategy(
-  freqType: string,
-  currentDaysOfWeek: string[],
-  currentMonthDay: string,
-): FieldsClearingStrategy {
-  const hasDaysOfWeek = currentDaysOfWeek.length > 0;
-  const hasMonthDay = !!currentMonthDay;
-
-  switch (freqType) {
-    case 'ONE_TIME':
-      return {
-        shouldClearDays: hasDaysOfWeek,
-        shouldClearMonth: hasMonthDay,
-      };
-    case 'WEEKLY':
-    case 'CUSTOM':
-      return {
-        shouldClearDays: false,
-        shouldClearMonth: hasMonthDay,
-      };
-    case 'MONTHLY':
-    default:
-      return {
-        shouldClearDays: false,
-        shouldClearMonth: false,
-      };
-  }
-}
+import {
+  triggerRelatedValidations,
+  getFieldsClearingStrategy,
+  hasDirtyFrequencyFields,
+  combineTimeWithDate,
+  getHelperTextKey,
+  validateTimePickerValue,
+  validateEndDateValue,
+} from '../utils/reportsUtils';
 
 interface ReportsFormFrequencyProps {
   readonly control: Control<ReportsFormData>;
@@ -105,6 +60,7 @@ interface ReportsFormFrequencyProps {
   readonly watchedMonthDay: number | string;
   readonly watchedEndDate?: string | null;
   readonly isReadOnly?: boolean;
+  readonly dirtyFields?: Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>;
 }
 
 function ReportsFormFrequency({
@@ -117,6 +73,7 @@ function ReportsFormFrequency({
   watchedMonthDay,
   watchedEndDate,
   isReadOnly = false,
+  dirtyFields,
 }: ReportsFormFrequencyProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
@@ -126,32 +83,42 @@ function ReportsFormFrequency({
   const monthDayValue = Number(watchedMonthDay);
   const endDateMinDate = watchedStartDate ? dayjs(watchedStartDate) : dayjs();
 
-  useEffect(() => {
-    const endDate = getValues('frecuency.endDate');
-    if (endDate) {
-      trigger('frecuency.endDate');
-    }
-  }, [watchedMonthDay, watchedStartDate, freqType, getValues, trigger]);
+  const isDirty = hasDirtyFrequencyFields(dirtyFields);
 
   useEffect(() => {
-    const time = getValues('frecuency.time');
-    if (time) {
-      trigger('frecuency.time');
+    if (isSubmitted && isDirty) {
+      const endDate = getValues('frecuency.endDate');
+      if (endDate) {
+        trigger('frecuency.endDate');
+      }
     }
-  }, [watchedStartDate, watchedEndDate, watchedMonthDay, freqType, getValues, trigger]);
+  }, [watchedMonthDay, watchedStartDate, freqType, getValues, trigger, isSubmitted, isDirty]);
+
+  useEffect(() => {
+    if (isSubmitted && isDirty) {
+      const time = getValues('frecuency.time');
+      if (time) {
+        trigger('frecuency.time');
+      }
+    }
+  }, [
+    watchedStartDate,
+    watchedEndDate,
+    watchedMonthDay,
+    freqType,
+    getValues,
+    trigger,
+    isSubmitted,
+    isDirty,
+  ]);
 
   useEffect(() => {
     if (!setValue) return;
 
     const time = getValues('frecuency.time');
     if (time && watchedStartDate) {
-      const timeValue = dayjs(time);
-      const refDate = dayjs(watchedStartDate);
-      const combined = refDate
-        .hour(timeValue.hour())
-        .minute(timeValue.minute())
-        .second(timeValue.second());
-      setValue('frecuency.time', combined.toISOString(), { shouldDirty: true });
+      const combined = combineTimeWithDate(time, watchedStartDate);
+      setValue('frecuency.time', combined, { shouldDirty: true });
     }
   }, [watchedStartDate, setValue, getValues]);
 
@@ -181,62 +148,60 @@ function ReportsFormFrequency({
     validate: (val: unknown) => {
       const timeVal = val as string | null;
       const startDate = getValues('frecuency.startDate');
-
-      if (!startDate || !dayjs(startDate).isSame(dayjs(), 'day')) {
-        return true;
-      }
-
-      if (validateTimeNotInPast(timeVal, startDate)) {
-        return true;
-      }
-
       const endDate = getValues('frecuency.endDate');
       const daysOfWeek = getValues('frecuency.daysOfWeek');
       const monthDay = getValues('frecuency.monthDay');
 
-      return validateRecurringTimeExecution(freqType, daysOfWeek, monthDay, endDate, t);
+      return validateTimePickerValue(
+        timeVal,
+        startDate,
+        freqType,
+        daysOfWeek,
+        monthDay,
+        endDate,
+        isDirty,
+        t,
+      );
     },
   };
 
-  const startDateRules = { required: t('common.required_field') };
+  const startDateRules = {
+    required: t('common.required_field'),
+    validate: (val: unknown) => {
+      if (!isDirty) {
+        return true;
+      }
+
+      const selectedDate = val as string | null;
+      if (!selectedDate) {
+        return true;
+      }
+      const isBeforeToday = dayjs(selectedDate).isBefore(dayjs(), 'day');
+      if (isBeforeToday) {
+        return t('domains.reports.errors.timeInPast');
+      }
+      return true;
+    },
+  };
 
   const getEndDateRules = (isRequired = true) => ({
     ...(isRequired && { required: t('common.required_field') }),
     validate: (val: unknown) => {
       const endDate = val as string | null;
-
-      if (!endDate) {
-        return true;
-      }
-
       const startDate = getValues('frecuency.startDate');
+      const monthlyStrategy = getValues('frecuency.monthlyStrategy');
+      const daysOfWeek = getValues('frecuency.daysOfWeek');
 
-      if (!startDate) {
-        return true;
-      }
-
-      if (freqType === 'MONTHLY') {
-        const monthlyStrategy = getValues('frecuency.monthlyStrategy');
-        return validateMonthlyEndDate(
-          startDate,
-          endDate,
-          Number(watchedMonthDay),
-          monthlyStrategy,
-          t,
-        );
-      }
-
-      if (freqType === 'WEEKLY') {
-        const daysOfWeek = getValues('frecuency.daysOfWeek');
-        return validateWeeklyEndDate(startDate, endDate, daysOfWeek, t);
-      }
-
-      if (freqType === 'CUSTOM') {
-        const daysOfWeek = getValues('frecuency.daysOfWeek');
-        return validateCustomEndDate(startDate, endDate, daysOfWeek, t);
-      }
-
-      return true;
+      return validateEndDateValue(
+        endDate,
+        startDate,
+        freqType,
+        monthDayValue,
+        monthlyStrategy,
+        daysOfWeek,
+        isDirty,
+        t,
+      );
     },
   });
 
@@ -252,7 +217,7 @@ function ReportsFormFrequency({
     fieldState: { error?: { message?: string } },
     isMultiple: boolean = true,
   ) {
-    const helperKey = isMultiple ? 'selectDays' : 'selectDay';
+    const helperKey = getHelperTextKey(isMultiple);
     return (
       <FormHelperText error={!!fieldState.error}>
         {fieldState.error
@@ -312,10 +277,10 @@ function ReportsFormFrequency({
   }
 
   useEffect(() => {
-    if (isSubmitted) {
+    if (isSubmitted && isDirty) {
       trigger();
     }
-  }, [freqType, isSubmitted, trigger]);
+  }, [freqType, isSubmitted, trigger, isDirty]);
 
   return (
     <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
@@ -382,7 +347,7 @@ function ReportsFormFrequency({
                   name="frecuency.startDate"
                   control={control}
                   label={t(`${TRANSLATION_PREFIX}.fields.startDate`) + ' *'}
-                  rules={{ required: t('common.required_field') }}
+                  rules={startDateRules}
                   minDate={dayjs()}
                   trigger={trigger}
                   disabled={isReadOnly}

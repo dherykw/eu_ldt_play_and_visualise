@@ -257,6 +257,7 @@ function ReportsForm({
           watchedMonthDay={watchedMonthDay}
           watchedEndDate={watchedEndDate}
           isReadOnly={isReadOnly}
+          dirtyFields={dirtyFields}
         />
       )}
     </Box>

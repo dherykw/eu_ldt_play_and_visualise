@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import React from 'react';
 import {
@@ -48,38 +49,49 @@ function PVDatePicker<T extends FieldValues>({
         name={name}
         control={control}
         rules={rules}
-        render={({ field: { onChange, value, ref, ...fieldProps }, fieldState: { error } }) => (
-          <DatePicker
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...fieldProps}
-            label={label}
-            value={value ? dayjs(value) : null}
-            onChange={(newValue: Dayjs | null) => {
-              onChange(newValue ? newValue.toISOString() : null);
-              if (trigger) {
-                trigger(name);
-              }
-            }}
-            minDate={minDate}
-            maxDate={maxDate}
-            disabled={disabled}
-            slotProps={{
-              textField: {
-                error: !!error,
-                helperText: error?.message,
-                fullWidth: true,
-                inputRef: ref,
-                variant: 'outlined',
-              },
-              actionBar: {
-                actions: ['clear'],
-              },
-            }}
-            localeText={{
-              clearButtonLabel: t('common.clear'),
-            }}
-          />
-        )}
+        render={({
+          field: { onChange, value, ref, onBlur, ...fieldProps },
+          fieldState: { error },
+        }) => {
+          return (
+            <DatePicker
+              // eslint-disable-next-line react/jsx-props-no-spreading
+              {...fieldProps}
+              label={label}
+              value={value ? dayjs(value) : null}
+              onChange={(newValue: Dayjs | null) => {
+                onChange(newValue ? newValue.toISOString() : null);
+              }}
+              onClose={() => {
+                onBlur();
+                if (trigger) {
+                  trigger(name);
+                }
+              }}
+              minDate={minDate}
+              maxDate={maxDate}
+              disabled={disabled}
+              slotProps={{
+                textField: {
+                  error: !!error,
+                  helperText: error?.message,
+                  fullWidth: true,
+                  inputRef: ref,
+                  variant: 'outlined',
+                  onBlur: () => {
+                    onBlur();
+                  },
+                },
+                actionBar: {
+                  actions: ['clear'],
+                },
+              }}
+              localeText={{
+                clearButtonLabel: t('common.clear'),
+              }}
+            />
+          );
+        }}
       />
     </LocalizationProvider>
   );

@@ -47,7 +47,10 @@ function PVTimePicker<T extends FieldValues>({
         name={name}
         control={control}
         rules={rules}
-        render={({ field: { onChange, value, ref, ...fieldProps }, fieldState: { error } }) => {
+        render={({
+          field: { onChange, value, ref, onBlur, ...fieldProps },
+          fieldState: { error },
+        }) => {
           const getTimeValue = () => {
             if (!value) return null;
             const timeValue = dayjs(value);
@@ -78,6 +81,9 @@ function PVTimePicker<T extends FieldValues>({
                 } else {
                   onChange(null);
                 }
+              }}
+              onClose={() => {
+                onBlur();
                 if (trigger) {
                   trigger(name);
                 }
@@ -91,6 +97,9 @@ function PVTimePicker<T extends FieldValues>({
                   fullWidth: true,
                   inputRef: ref,
                   variant: 'outlined',
+                  onBlur: () => {
+                    onBlur();
+                  },
                 },
               }}
             />

@@ -3,9 +3,8 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
-/* eslint-disable function-paren-newline */
-/* eslint-disable implicit-arrow-linebreak */
 import { fireEvent, render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { Control, Controller, UseFormTrigger } from 'react-hook-form';
@@ -27,12 +26,14 @@ jest.mock('@mui/x-date-pickers/DatePicker', () => ({
       label,
       value,
       onChange,
+      onClose,
       disabled,
       slotProps,
     }: {
       label: string;
       value: dayjs.Dayjs | null;
       onChange: (val: dayjs.Dayjs | null) => void;
+      onClose?: () => void;
       disabled?: boolean;
       slotProps?: { textField: { error: boolean; helperText: string } };
     }) => (
@@ -44,11 +45,21 @@ jest.mock('@mui/x-date-pickers/DatePicker', () => ({
         <button
           type="button"
           data-testid="trigger-change"
-          onClick={() => onChange(dayjs('2025-01-02T00:00:00.000Z'))}
+          onClick={() => {
+            onChange(dayjs('2025-01-02T00:00:00.000Z'));
+            if (onClose) onClose();
+          }}
         >
           Change Date
         </button>
-        <button type="button" data-testid="trigger-clear" onClick={() => onChange(null)}>
+        <button
+          type="button"
+          data-testid="trigger-clear"
+          onClick={() => {
+            onChange(null);
+            if (onClose) onClose();
+          }}
+        >
           Clear Date
         </button>
       </div>
@@ -68,6 +79,7 @@ describe('PVDatePicker', () => {
   const mockControl = {} as Control<FormValues>;
   const mockTrigger = jest.fn() as unknown as UseFormTrigger<FormValues>;
   const mockOnChange = jest.fn();
+  const mockOnBlur = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -75,6 +87,7 @@ describe('PVDatePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: '2025-01-01T00:00:00.000Z',
           ref: jest.fn(),
         },
@@ -98,6 +111,7 @@ describe('PVDatePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: null,
           ref: jest.fn(),
         },
@@ -153,6 +167,7 @@ describe('PVDatePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: null,
           ref: jest.fn(),
         },

@@ -7,11 +7,16 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { NotificationsService } from '../services/notifications.service.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
+
+const FILE = 'notifications.controller.ts';
 
 export async function createNotification(
   request: FastifyRequest,
   reply: FastifyReply
 ) {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'createNotification';
   const { DATALAYER_ID, API_KEY } = request.params as {
     DATALAYER_ID: string;
     API_KEY: string;
@@ -29,10 +34,7 @@ export async function createNotification(
       .code(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Notification received' });
   } catch (error) {
-    request.log.error(
-      { message: (error as Error).message },
-      'Error saving notification:'
-    );
+    serializeErrorForLogging(request, error);
     return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error saving notification',
     });

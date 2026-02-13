@@ -15,12 +15,20 @@ vi.mock('../../../src/services/cookies.service', () => ({
   findCookiesService: vi.fn(),
 }));
 
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
 const mockReply = {
   status: vi.fn().mockReturnThis(),
   send: vi.fn().mockReturnThis(),
 } as unknown as FastifyReply;
 
-const mockRequest = {} as FastifyRequest;
+const mockRequest = {
+  raw: {
+    context: {},
+  } as any,
+} as FastifyRequest;
 
 describe('CookiesController', () => {
   beforeEach(() => {

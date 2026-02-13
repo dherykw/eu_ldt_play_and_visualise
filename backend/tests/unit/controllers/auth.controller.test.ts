@@ -51,6 +51,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
 describe('Auth Controller', () => {
   let mockRequest: Partial<CustomFastifyRequest>;
   let mockReply: Partial<CustomFastifyReply>;
@@ -82,6 +86,13 @@ describe('Auth Controller', () => {
         silent: vi.fn(),
         msgPrefix: '',
       } as FastifyBaseLogger,
+      raw: {
+        context: {
+          file: '',
+          function: '',
+          errorMessage: '',
+        },
+      } as any,
     };
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
@@ -160,9 +171,7 @@ describe('Auth Controller', () => {
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Internal Server Error',
-        message: 'An unexpected error occurred while retrieving user info',
-        detail: 'Provider error',
+        error: 'An unexpected error occurred while retrieving user info',
       });
     });
   });
@@ -192,7 +201,6 @@ describe('Auth Controller', () => {
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to generate login URL',
-        detail: 'Login URL error',
       });
     });
   });
@@ -1099,10 +1107,9 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to refresh token',
-        detail: 'Refresh error',
       });
     });
 
@@ -1525,9 +1532,7 @@ describe('Auth Controller', () => {
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Internal Server Error',
-        message: 'An unexpected error occurred while logging out',
-        detail: 'Logout error',
+        error: 'An unexpected error occurred while logging out',
       });
     });
 
@@ -1545,7 +1550,6 @@ describe('Auth Controller', () => {
       expect(mockReply.code).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to logout',
-        detail: 'Failed to logout',
       });
     });
 

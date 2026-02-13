@@ -4,10 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
-import { FastifyRequest, FastifyReply } from 'fastify';
 import '@fastify/cookie';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const TEST_API_KEY = `api-key-${Date.now()}`;
 
@@ -16,6 +16,10 @@ vi.doMock('../../../src/services/notifications.service.js', () => ({
   NotificationsService: {
     createNotification: mockNotificationsServiceCreateNotification,
   },
+}));
+
+vi.doMock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
 }));
 
 describe('Notifications Controller', () => {
@@ -47,6 +51,9 @@ describe('Notifications Controller', () => {
       },
       cookies: {},
       headers: {},
+      raw: {
+        context: {},
+      } as any,
     };
     vi.clearAllMocks();
     mockNotificationsServiceCreateNotification.mockReset();

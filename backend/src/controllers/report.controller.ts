@@ -24,9 +24,12 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { ReportBody, ReportResponseData } from '../types/report.types.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+
+const FILE = 'report.controller.ts';
 
 function validateMapId(mapId: string): string | null {
   if (!mapId) return 'Map ID is required';
@@ -45,6 +48,7 @@ function validateRequestBody(body: any): string | null {
 }
 
 function validateMapAndReportIds(
+  req: FastifyRequest,
   mapId: string,
   reportId: string,
   res: FastifyReply,
@@ -52,6 +56,7 @@ function validateMapAndReportIds(
 ): boolean {
   const mapIdError = validateMapId(mapId);
   if (mapIdError) {
+    req.raw.context!.errorMessage = mapIdError;
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: `Error ${operation} report`,
       details: mapIdError,
@@ -61,6 +66,7 @@ function validateMapAndReportIds(
 
   const reportIdError = validateReportId(reportId);
   if (reportIdError) {
+    req.raw.context!.errorMessage = reportIdError;
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: `Error ${operation} report`,
       details: reportIdError,
@@ -79,7 +85,7 @@ async function validateReportAccessWithAuth(
   try {
     const { mapId, reportId } = req.params;
 
-    if (!validateMapAndReportIds(mapId, reportId, res, operation)) {
+    if (!validateMapAndReportIds(req, mapId, reportId, res, operation)) {
       return { success: false };
     }
 
@@ -90,6 +96,7 @@ async function validateReportAccessWithAuth(
     const { report, map } = await getReportDataById(mapId, reportId);
 
     if (!validateMapAccess(map, userInfo.sub, roles)) {
+      req.raw.context!.errorMessage = 'Forbidden access to map report';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: `Error ${operation} report`,
         details: 'Forbidden access to map report',
@@ -98,6 +105,7 @@ async function validateReportAccessWithAuth(
     }
 
     if (!validateReportAccess(report, userInfo.sub, roles)) {
+      req.raw.context!.errorMessage = 'Forbidden access to report';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: `Error ${operation} report`,
         details: 'Forbidden access to report',
@@ -118,11 +126,14 @@ export const createReport = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'createReport';
   try {
     const { mapId } = req.params;
 
     const mapIdError = validateMapId(mapId);
     if (mapIdError) {
+      req.raw.context!.errorMessage = mapIdError;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
         details: mapIdError,
@@ -132,6 +143,7 @@ export const createReport = async (
 
     const bodyError = validateRequestBody(req.body);
     if (bodyError) {
+      req.raw.context!.errorMessage = bodyError;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
         details: bodyError,
@@ -144,6 +156,7 @@ export const createReport = async (
       !Array.isArray(req.body.layers) ||
       req.body.layers.length === 0
     ) {
+      req.raw.context!.errorMessage = 'At least one layer is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
         details: 'At least one layer is required',
@@ -164,7 +177,8 @@ export const createReport = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(response));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating report',
     });
@@ -175,10 +189,13 @@ export const getReportByName = async (
   req: FastifyRequest<{ Params: { mapId: string; name: string } }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getReportByName';
   try {
     const { mapId, name } = req.params;
 
     if (!mapId) {
+      req.raw.context!.errorMessage = 'Map ID is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report',
         details: 'Map ID is required',
@@ -187,6 +204,7 @@ export const getReportByName = async (
     }
 
     if (!name) {
+      req.raw.context!.errorMessage = 'Name is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report',
         details: 'Name is required',
@@ -212,13 +230,15 @@ export const getReportByName = async (
       error instanceof Error ? error.message : 'Unknown error';
 
     if (errorMessage.includes('Name and Map ID are required')) {
+      req.raw.context!.errorMessage = errorMessage;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching report by name',
-        details: errorMessage,
+        details: 'Name and Map ID are required',
       });
       return;
     }
 
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error retrieving report by name',
     });
@@ -229,12 +249,15 @@ export const listReports = async (
   req: FastifyRequest<FilterRoute>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'listReports';
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
     if (!userInfo.sub) {
+      req.raw.context!.errorMessage = 'UserId is required';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching reports',
         details: 'UserId is required',
@@ -247,6 +270,7 @@ export const listReports = async (
       try {
         filters = JSON.parse(req.query.filters);
       } catch {
+        req.raw.context!.errorMessage = 'Invalid filters format';
         res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error fetching reports',
           details: 'Invalid filters format',
@@ -257,7 +281,8 @@ export const listReports = async (
 
     const responses = await listReportsService(filters, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(responses));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching reports',
     });
@@ -270,11 +295,14 @@ export const getReports = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getReports';
   try {
     const { mapId } = req.params;
 
     const mapIdError = validateMapId(mapId);
     if (mapIdError) {
+      req.raw.context!.errorMessage = mapIdError;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching reports',
         details: mapIdError,
@@ -287,6 +315,7 @@ export const getReports = async (
     );
 
     if (!userInfo.sub) {
+      req.raw.context!.errorMessage = 'UserId is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching reports',
         details: 'UserId is required',
@@ -297,6 +326,7 @@ export const getReports = async (
     const { map } = await getAllReportsData(mapId);
 
     if (!validateMapAccess(map, userInfo.sub, roles)) {
+      req.raw.context!.errorMessage = 'Forbidden access to map reports';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error fetching reports',
         details: 'Forbidden access to map reports',
@@ -306,7 +336,8 @@ export const getReports = async (
 
     const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching reports',
     });
@@ -319,6 +350,8 @@ export const getReportById = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getReportById';
   try {
     const validation = await validateReportAccessWithAuth(req, res, 'fetching');
     if (!validation.success) return;
@@ -328,7 +361,8 @@ export const getReportById = async (
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(reportResponse));
-  } catch {
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching report by Id',
     });
@@ -342,6 +376,8 @@ export const updateReport = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'updateReport';
   const transaction = await Report.sequelize!.transaction();
 
   try {
@@ -354,6 +390,7 @@ export const updateReport = async (
     const bodyError = validateRequestBody(req.body);
     if (bodyError) {
       await transaction.rollback();
+      req.raw.context!.errorMessage = bodyError;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating report',
         details: bodyError,
@@ -367,6 +404,7 @@ export const updateReport = async (
       req.body.layers.length === 0
     ) {
       await transaction.rollback();
+      req.raw.context!.errorMessage = 'At least one layer is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating report',
         details: 'At least one layer is required',
@@ -390,8 +428,9 @@ export const updateReport = async (
     const response = toReportResponse(updatedReport);
 
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(response));
-  } catch {
+  } catch (error: unknown) {
     await transaction.rollback();
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating report',
     });
@@ -404,10 +443,13 @@ export const getReportFile = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getReportFile';
   try {
     const { mapId, reportId } = req.params;
 
     if (!mapId || !reportId) {
+      req.raw.context!.errorMessage = 'Map ID and Report ID are required';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error generating report file',
         details: 'Map ID and Report ID are required',
@@ -434,16 +476,24 @@ export const getReportFile = async (
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : 'Unknown error';
-    if (
-      errorMessage.includes('is required') ||
-      errorMessage.includes('not found')
-    ) {
+
+    if (errorMessage.includes('is required')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error generating report file',
-        details: errorMessage,
+        details: 'Required parameters are missing',
       });
     }
 
+    if (errorMessage.includes('not found')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error generating report file',
+        details: 'Report or map not found',
+      });
+    }
+
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error generating report file',
     });
@@ -456,6 +506,8 @@ export const deleteReport = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'deleteReport';
   const transaction = await Report.sequelize!.transaction();
 
   try {
@@ -474,6 +526,7 @@ export const deleteReport = async (
 
     if (!result) {
       await transaction.rollback();
+      req.raw.context!.errorMessage = 'Report not found';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting report',
         details: 'Report not found',
@@ -484,8 +537,9 @@ export const deleteReport = async (
     await transaction.commit();
 
     res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
-  } catch {
+  } catch (error: unknown) {
     await transaction.rollback();
+    serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting report',
     });

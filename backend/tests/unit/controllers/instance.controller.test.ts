@@ -7,8 +7,8 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listInstances } from '../../../src/controllers/instance.controller';
-import { listInstancesService } from '../../../src/services/instance.service';
 import { authProvider } from '../../../src/providers/provider-resolver';
+import { listInstancesService } from '../../../src/services/instance.service';
 
 vi.mock('../../../src/services/instance.service', async () => {
   return {
@@ -21,6 +21,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
     getUserInfo: vi.fn(),
   },
+}));
+
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
 }));
 
 const FAKE_BEARER_TOKEN = `Bearer fake-jwt-token-${Date.now()}`;
@@ -46,6 +50,9 @@ describe('instance.controller', () => {
       },
       query: {},
       cookies: {},
+      raw: {
+        context: {},
+      } as any,
     } as unknown as FastifyRequest<{
       Params: { instanceId: string };
       Querystring: { filters?: string };

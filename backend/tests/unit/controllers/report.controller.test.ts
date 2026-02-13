@@ -45,6 +45,9 @@ const FAKE_NOW = 1762870601001;
 vi.mock('../../../src/utils/report.utils.js', () => ({
   getFileReportName: vi.fn(() => `report_${FAKE_NOW}.pdf`),
 }));
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
@@ -97,6 +100,9 @@ describe('Report Controller', () => {
       ip: '127.0.0.1',
       hostname: 'localhost',
       protocol: 'http',
+      raw: {
+        context: {},
+      },
       log: {
         info: vi.fn(),
         error: vi.fn(),
@@ -1720,7 +1726,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'not found',
+        details: 'Report or map not found',
       });
     });
 

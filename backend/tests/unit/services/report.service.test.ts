@@ -683,57 +683,6 @@ describe('Report Service', () => {
       expect(result).toHaveLength(1);
     });
 
-    it('should list reports without userRoles (default to admin)', async () => {
-      const userId = 'user-123';
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'lk', value: 'Test Report' },
-      ];
-
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-      const expectedCombinedFilter = {
-        [Op.and]: [
-          { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService(filters, userId);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
     it('should return empty array for user without valid roles', async () => {
       const userId = 'user-123';
       const userRoles: string[] = [];

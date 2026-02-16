@@ -60,8 +60,7 @@ export const createMap = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdMap));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (
       errorMessage.includes('already exists') ||
@@ -130,8 +129,7 @@ export const getMapById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(mapData));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('MapId is required')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -229,8 +227,7 @@ export const updateMap = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedMap));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('Forbidden access to private map')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -291,8 +288,7 @@ export const deleteMap = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await t?.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('Forbidden access to private map')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -419,8 +415,7 @@ export const exportMapImage = async (
       details: 'exportData query parameter is required.',
     });
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -492,8 +487,7 @@ export const exportMapData = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(geoJson);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;

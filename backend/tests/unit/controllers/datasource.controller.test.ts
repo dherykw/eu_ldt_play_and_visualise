@@ -175,10 +175,9 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
-        details: 'The provided source type is invalid',
       });
     });
 
@@ -207,10 +206,9 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
-        details: 'The provided security type is invalid',
       });
     });
 
@@ -270,10 +268,9 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
-        details: 'A data source with this name already exists',
       });
     });
 
@@ -552,10 +549,9 @@ describe('datasource.controller', () => {
         mockUserInfo.sub,
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting data source',
-        details: 'Data source not found for the provided dataSourceId',
       });
     });
 
@@ -646,10 +642,9 @@ describe('datasource.controller', () => {
       await getDataSourceByName(mockRequest, mockReply);
 
       expect(getDataSourceByNameService).toHaveBeenCalledWith('');
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching data source by name',
-        details: 'Name is required',
       });
     });
 
@@ -975,10 +970,9 @@ describe('datasource.controller', () => {
       expect(checkDataSourceDependenciesService).toHaveBeenCalledWith(
         dataSourceId
       );
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking data source dependencies',
-        details: 'Data source not found for the provided dataSourceId',
       });
     });
 

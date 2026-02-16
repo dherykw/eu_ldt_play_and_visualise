@@ -66,8 +66,7 @@ export const createDataLayer = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdLayer));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (
       errorMessage.includes('DataSource not found') ||
@@ -219,8 +218,7 @@ export const updateDataLayer = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (
       errorMessage.includes('not found') ||
@@ -283,8 +281,7 @@ export const deleteDataLayer = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await transaction?.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -420,8 +417,7 @@ export const getDataLayerData = async (
       .send({ data, properties, errors, bounds });
     return undefined;
   } catch (error: any) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (streamer) {
       // If SSE headers were sent, send an SSE error event

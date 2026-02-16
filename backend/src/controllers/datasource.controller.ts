@@ -40,8 +40,7 @@ export const createDataSource = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (
       errorMessage === 'Invalid source type' ||
@@ -152,8 +151,7 @@ export const getDataSourceById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage === 'Data source not found') {
       req.raw.context!.errorMessage = errorMessage;
@@ -197,8 +195,7 @@ export const deleteDataSource = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
     await transaction?.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage === 'dataSource not found') {
       req.raw.context!.errorMessage = errorMessage;
@@ -230,8 +227,7 @@ export const getDataSourceByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(dataSource ? [dataSource] : []);
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage === 'Name is required') {
       req.raw.context!.errorMessage = errorMessage;
@@ -319,8 +315,7 @@ export const checkDataSourceDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage === 'Data source not found') {
       req.raw.context!.errorMessage = errorMessage;

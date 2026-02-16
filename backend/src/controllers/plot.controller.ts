@@ -69,8 +69,7 @@ export const createPlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdPlot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -138,8 +137,7 @@ export const listPlots = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plotList));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -179,8 +177,7 @@ export const listPlotById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
     if (errorMessage.includes('Plot not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -233,8 +230,7 @@ export const findDataLayerByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send([{ id: sanitizedPlot.id, name: sanitizedPlot.name }]);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -283,8 +279,7 @@ export const updatePlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedPlot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -331,8 +326,7 @@ export const deletePlot = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await transaction.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -414,8 +408,7 @@ export const exportPlotAsDataFile = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(responseData);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;

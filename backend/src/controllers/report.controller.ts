@@ -226,8 +226,7 @@ export const getReportByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send([{ id: sanitizedResponse.id, name: sanitizedResponse.name }]);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('Name and Map ID are required')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -474,8 +473,7 @@ export const getReportFile = async (
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('is required')) {
       req.raw.context!.errorMessage = errorMessage;

@@ -198,7 +198,7 @@ describe('getDataLayerData', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
-      details: 'Data fetch error',
+      details: 'Error: Data fetch error',
     });
   });
 
@@ -377,7 +377,7 @@ describe('getDataLayerData', () => {
     });
     expect(sseMock).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
-      details: 'SSE streaming error',
+      details: 'Error: SSE streaming error',
     });
     expect(endMock).toHaveBeenCalled();
     expect(mockReply.status).not.toHaveBeenCalled();

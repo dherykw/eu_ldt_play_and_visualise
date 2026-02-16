@@ -58,8 +58,7 @@ export const createUserCookiesPolicy = async (
       data: result,
     });
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('Cookie policy already accepted')) {
       req.raw.context!.errorMessage = errorMessage;
@@ -128,8 +127,7 @@ export const findCookiePolicyByUserId = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('User ID is required')) {
       request.raw.context!.errorMessage = errorMessage;
@@ -181,8 +179,7 @@ export const updateUserCookiesPolicy = async (
       data: result,
     });
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('Invalid data')) {
       req.raw.context!.errorMessage = errorMessage;

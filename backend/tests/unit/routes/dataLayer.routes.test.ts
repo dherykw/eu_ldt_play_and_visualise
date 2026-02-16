@@ -5,13 +5,17 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import Fastify from 'fastify';
+import Fastify, { FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/dataLayer.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
+
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
 
 const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
 
@@ -126,6 +130,12 @@ describe('dataLayerRoutes', () => {
     });
 
     await server.register(authPlugin);
+
+    // Add hook to initialize req.raw.context for all requests
+    server.addHook('onRequest', async (request: FastifyRequest) => {
+      (request.raw as any).context ??= {};
+    });
+
     await dataLayerRoutes(server);
     await server.ready();
   });
@@ -376,9 +386,14 @@ describe('dataLayerRoutes', () => {
     beforeEach(() => {
       vi.spyOn(controller, 'getDataLayerData').mockImplementation(
         async (req, reply) => {
+          (req.raw as any).context ??= {};
           reply.send({
-            id: req.params.dataLayerId,
-            data: { some: 'data' },
+            bounds: [0, 1, 2, 3],
+            data: {
+              some: 'data',
+            },
+            errors: [],
+            properties: ['some', 'properties'],
           });
         }
       );

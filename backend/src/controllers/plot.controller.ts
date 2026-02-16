@@ -30,21 +30,29 @@ import {
   PlotParams,
   PlotRoute,
 } from '../types/plots.type.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
 
+const FILE = 'plot.controller.ts';
+
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'createPlot';
   try {
     const { dataLayerId } = req.params;
     if (!dataLayerId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId is required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "dataLayerId" is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating plot',
+        details: 'DataLayerId is required',
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -61,16 +69,17 @@ export const createPlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdPlot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating plot',
-        details: errorMessage,
+        details: 'DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating plot',
     });
@@ -81,9 +90,13 @@ export const listPlots = async (
   req: FastifyRequest<PlotListRoute>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'listPlots';
   try {
     const { dataLayerId } = req.params;
     if (!dataLayerId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "dataLayerId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plots',
         details: 'DataLayerId is required',
@@ -95,6 +108,8 @@ export const listPlots = async (
     );
 
     if (!userInfo.sub) {
+      req.raw.context!.errorMessage =
+        'Authorization failed: userId (sub) is missing from user info';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error listing plots',
         details: 'UserId is required',
@@ -107,6 +122,8 @@ export const listPlots = async (
       try {
         filters = JSON.parse(req.query.filters);
       } catch {
+        req.raw.context!.errorMessage =
+          'Request validation failed: filters parameter is not valid JSON format';
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error fetching plots',
           details: 'Invalid filters format',
@@ -120,16 +137,17 @@ export const listPlots = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plotList));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plots',
-        details: errorMessage,
+        details: 'DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing plots',
     });
@@ -140,9 +158,13 @@ export const listPlotById = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'listPlotById';
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plot by Id',
         details: 'dataLayerId and plotId are required',
@@ -155,22 +177,24 @@ export const listPlotById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
     if (errorMessage.includes('Plot not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plot by Id',
-        details: errorMessage,
+        details: 'Plot not found',
       });
     }
 
     if (errorMessage.includes('DataLayer not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plot by Id',
-        details: errorMessage,
+        details: 'DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching plot by Id',
     });
@@ -181,10 +205,14 @@ export const findDataLayerByName = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'findDataLayerByName';
   const ERROR_MSG = 'Error fetching plot by name';
   try {
     const { dataLayerId, plotName } = req.params;
     if (!dataLayerId || !plotName) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotName" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: ERROR_MSG,
         details: 'dataLayerId and plotName are required',
@@ -202,16 +230,17 @@ export const findDataLayerByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send([{ id: sanitizedPlot.id, name: sanitizedPlot.name }]);
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('DataLayer not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: ERROR_MSG,
-        details: errorMessage,
+        details: 'DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: ERROR_MSG,
     });
@@ -222,9 +251,13 @@ export const updatePlot = async (
   req: FastifyRequest<PlotRoute>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'updatePlot';
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating plot',
         details: 'dataLayerId and plotId are required',
@@ -246,16 +279,17 @@ export const updatePlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedPlot));
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating plot',
-        details: errorMessage,
+        details: 'Plot or DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating plot',
     });
@@ -266,11 +300,15 @@ export const deletePlot = async (
   req: FastifyRequest<{ Params: PlotParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'deletePlot';
   const transaction = await DataLayer.sequelize!.transaction();
 
   try {
     const { dataLayerId, plotId } = req.params;
     if (!dataLayerId || !plotId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting plot',
         details: 'dataLayerId and plotId are required',
@@ -288,16 +326,17 @@ export const deletePlot = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await transaction.rollback();
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting plot',
-        details: errorMessage,
+        details: 'Plot or DataLayer not found',
       });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting plot',
     });
@@ -312,11 +351,15 @@ export const exportPlotAsDataFile = async (
   req: FastifyRequest<{ Params: PlotParams; Querystring: { format?: string } }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'exportPlotAsDataFile';
   try {
     const { dataLayerId, plotId } = req.params;
     const { format } = req.query;
 
     if (!dataLayerId || !plotId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error exporting plot data',
         details: 'dataLayerId and plotId are required',
@@ -330,6 +373,7 @@ export const exportPlotAsDataFile = async (
         .replaceAll('<', '&lt;')
         .replaceAll('>', '&gt;');
 
+      req.raw.context!.errorMessage = `Request validation failed: invalid export format provided. Expected one of: ${Object.values(ExportFormat).join(', ')}, got: ${safeFormat}`;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Invalid format',
         details: `Format must be one of: ${Object.values(ExportFormat).join(', ')}. Got: ${safeFormat}`,
@@ -364,20 +408,19 @@ export const exportPlotAsDataFile = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(responseData);
   } catch (error) {
-    req.log.error(error);
-
-    const errorMessage =
-      error instanceof Error ? error.message : 'Unknown error';
+    const errorMessage = String(error);
 
     if (errorMessage.includes('not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send(
         sanitizeResponse({
           error: 'Not Found',
-          details: errorMessage,
+          details: 'Plot or DataLayer not found',
         })
       );
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting plot data',
     });
@@ -395,11 +438,15 @@ export const exportPlotAsImage = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'exportPlotAsImage';
   try {
     const { dataLayerId, plotId } = req.params;
     const { format, width, height } = req.query;
 
     if (!dataLayerId || !plotId) {
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error exporting plot as image',
         details: 'dataLayerId and plotId are required',
@@ -409,6 +456,7 @@ export const exportPlotAsImage = async (
     const normalizedFormat = format!.toLowerCase();
 
     if (!validateImageFormat(normalizedFormat)) {
+      req.raw.context!.errorMessage = `Request validation failed: invalid image format provided. Expected one of: ${Object.values(ExportImageFormat).join(', ')}, got: ${format}`;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Invalid format',
         details: `Format must be one of: ${Object.values(ExportImageFormat).join(', ')}. Got: ${format}`,
@@ -445,7 +493,7 @@ export const exportPlotAsImage = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(plotImageBuffer);
   } catch (error) {
-    req.log.error(error);
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error exporting plot as image',
     });
@@ -458,13 +506,18 @@ export const checkPlotDependencies = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'checkPlotDependencies';
   try {
     const { dataLayerId, plotId } = req.params;
 
     if (!dataLayerId || !plotId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId and plotId are required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error checking plot dependencies',
+        details: 'dataLayerId and plotId are required',
+      });
     }
 
     const dependencies = await checkPlotDependenciesService(
@@ -483,17 +536,22 @@ export const checkPlotDependencies = async (
         error.message === 'Plot not found' ||
         error.message === 'DataLayer not found'
       ) {
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: error.message });
+        req.raw.context!.errorMessage = error.message;
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+          error: 'Error checking Plot dependencies',
+          details: 'Plot or DataLayer not found',
+        });
       }
       if (error.message.includes('is required')) {
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: error.message });
+        req.raw.context!.errorMessage = error.message;
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking Plot dependencies',
+          details: 'Id is required',
+        });
       }
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error checking plot dependencies',
     });

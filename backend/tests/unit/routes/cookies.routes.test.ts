@@ -23,6 +23,11 @@ describe('CookiesRoutes', () => {
       () => (request: any, reply: any, done: any) => done()
     );
 
+    server.addHook('onRequest', (request: any, reply: any, done: any) => {
+      request.raw.context ??= {};
+      done();
+    });
+
     await server.register(CookiesRoutes);
     await server.ready();
   });
@@ -73,9 +78,8 @@ describe('CookiesRoutes', () => {
     expect(response.statusCode).toBe(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(response.json()).toEqual({
-      error: 'Error finding cookies',
-    });
+    const responseBody = response.json();
+    expect(responseBody.error).toBe('Error finding cookies');
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 
@@ -92,9 +96,8 @@ describe('CookiesRoutes', () => {
     expect(response.statusCode).toBe(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(response.json()).toEqual({
-      error: 'Error finding cookies',
-    });
+    const responseBody = response.json();
+    expect(responseBody.error).toBe('Error finding cookies');
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 
@@ -111,9 +114,8 @@ describe('CookiesRoutes', () => {
     expect(response.statusCode).toBe(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(response.json()).toEqual({
-      error: 'Error finding cookies',
-    });
+    const responseBody = response.json();
+    expect(responseBody.error).toBe('Error finding cookies');
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 
@@ -130,9 +132,8 @@ describe('CookiesRoutes', () => {
     expect(response.statusCode).toBe(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(response.json()).toEqual({
-      error: 'Error finding cookies',
-    });
+    const responseBody = response.json();
+    expect(responseBody.error).toBe('Error finding cookies');
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 
@@ -149,9 +150,8 @@ describe('CookiesRoutes', () => {
     expect(response.statusCode).toBe(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
-    expect(response.json()).toEqual({
-      error: 'Error finding cookies',
-    });
+    const responseBody = response.json();
+    expect(responseBody.error).toBe('Error finding cookies');
     expect(Cookie.findAll).toHaveBeenCalled();
   });
 });

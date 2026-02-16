@@ -65,6 +65,11 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
+const createMockRequest = () => ({
+  raw: { context: {} },
+  cookies: { access_token: fakeToken },
+});
+
 describe('municipalityController', () => {
   test('should return the municipality inserted', async () => {
     const requestBody: MunicipalityBody = {
@@ -96,10 +101,8 @@ describe('municipalityController', () => {
     };
 
     const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
+      ...createMockRequest(),
       body: requestBody,
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -130,7 +133,10 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    await insertMunicipality({ body: invalidRequestBody } as any, reply);
+    await insertMunicipality(
+      { ...createMockRequest(), body: invalidRequestBody } as any,
+      reply
+    );
 
     expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
@@ -158,10 +164,8 @@ describe('municipalityController', () => {
     } as unknown as FastifyReply;
 
     const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
+      ...createMockRequest(),
       body: requestBody,
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -216,10 +220,8 @@ describe('municipalityController', () => {
     } as any;
 
     const request = {
+      ...createMockRequest(),
       query: {},
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     await getAllMunicipalities(request, reply);
@@ -248,7 +250,10 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    await getAllMunicipalities({ query: {} } as any, reply);
+    await getAllMunicipalities(
+      { ...createMockRequest(), query: {} } as any,
+      reply
+    );
 
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
@@ -263,6 +268,7 @@ describe('municipalityController', () => {
     } as any;
 
     const mockRequest = {
+      ...createMockRequest(),
       query: {
         filters: 'not-a-json',
       },
@@ -291,10 +297,8 @@ describe('municipalityController', () => {
     };
 
     const request: FastifyRequest<{ Params: MunicipalityParams }> = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     const reply = {
@@ -325,6 +329,7 @@ describe('municipalityController', () => {
 
   test('should return 400 if no id param', async () => {
     const request = {
+      ...createMockRequest(),
       params: {},
     } as any;
 
@@ -336,11 +341,15 @@ describe('municipalityController', () => {
     await getMunicipalityById(request, reply);
 
     expect(reply.status).toHaveBeenCalledWith(400);
-    expect(reply.send).toHaveBeenCalledWith({ error: 'ID is required' });
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Error fetching municipality',
+      details: 'ID is required',
+    });
   });
 
   test('should return 404 if municipality not found', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: 'notfound' },
     } as any;
 
@@ -362,6 +371,7 @@ describe('municipalityController', () => {
 
   test('should return 500 on service error when fetching municipality by ID', async () => {
     const request: FastifyRequest<{ Params: MunicipalityParams }> = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
     } as any;
 
@@ -382,10 +392,8 @@ describe('municipalityController', () => {
 
   test('should return status 204 if delete the municipality', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     const reply = {
@@ -412,6 +420,7 @@ describe('municipalityController', () => {
 
   test('should return 400 if service deleteMunicipalityById not have id param', async () => {
     const request = {
+      ...createMockRequest(),
       params: {},
     } as any;
 
@@ -433,10 +442,8 @@ describe('municipalityController', () => {
 
   test('should return 400 if service deleteMunicipalityById not found municipality', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     const reply = {
@@ -461,10 +468,8 @@ describe('municipalityController', () => {
 
   test('should return 500 on service error when deleting municipality', async () => {
     const request: FastifyRequest<{ Params: MunicipalityParams }> = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
-      cookies: {
-        access_token: fakeToken,
-      },
     } as any;
 
     const reply = {
@@ -490,6 +495,7 @@ describe('municipalityController', () => {
       Body: MunicipalityBody;
       Params: MunicipalityParams;
     }> = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
         name: 'Test Municipality',
@@ -500,9 +506,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-      },
-      cookies: {
-        access_token: fakeToken,
       },
     } as any;
 
@@ -551,6 +554,7 @@ describe('municipalityController', () => {
 
   test('should return status 400 if service updateMunicipalityById not have id param', async () => {
     const request = {
+      ...createMockRequest(),
       params: {},
       body: {
         name: 'Test Municipality',
@@ -580,6 +584,7 @@ describe('municipalityController', () => {
 
   test('should return 400 if body is invalid in updateMunicipalityById', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
         name: 'Test',
@@ -608,6 +613,7 @@ describe('municipalityController', () => {
 
   test('should return 500 when municipality is not found in updateMunicipalityById', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
         name: 'Test Municipality',
@@ -618,9 +624,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-      },
-      cookies: {
-        access_token: fakeToken,
       },
     } as any;
 
@@ -650,6 +653,7 @@ describe('municipalityController', () => {
 
   test('should return 500 when update operation fails in updateMunicipalityById', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
         name: 'Test Municipality',
@@ -660,9 +664,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-      },
-      cookies: {
-        access_token: fakeToken,
       },
     } as any;
 
@@ -692,6 +693,7 @@ describe('municipalityController', () => {
 
   test('should return 500 on service error when updating municipality', async () => {
     const request = {
+      ...createMockRequest(),
       params: { id: '550e8400-e29b-41d4-a716-446655440000' },
       body: {
         name: 'Test Municipality',
@@ -702,9 +704,6 @@ describe('municipalityController', () => {
           maxLatitude: 30,
           maxLongitude: 40,
         },
-      },
-      cookies: {
-        access_token: fakeToken,
       },
     } as any;
 
@@ -741,8 +740,9 @@ describe('getMunicipalityByName', () => {
     } as unknown as FastifyReply;
 
     mockRequest = {
+      ...createMockRequest(),
       params: { name: '' },
-    } as FastifyRequest<{ Params: { name: string } }>;
+    } as any;
   });
 
   test('should return municipality with status 200 if found', async () => {
@@ -856,6 +856,7 @@ describe('checkMunicipalityDependencies', () => {
     const mockRequest: FastifyRequest<{
       Params: { id: string };
     }> = {
+      ...createMockRequest(),
       params: { id: municipalityId },
     } as any;
 
@@ -888,6 +889,7 @@ describe('checkMunicipalityDependencies', () => {
     const mockRequest: FastifyRequest<{
       Params: { id: string };
     }> = {
+      ...createMockRequest(),
       params: { id: municipalityId },
     } as any;
 
@@ -907,6 +909,7 @@ describe('checkMunicipalityDependencies', () => {
     const mockRequest: FastifyRequest<{
       Params: { id: string };
     }> = {
+      ...createMockRequest(),
       params: {} as any,
     } as any;
 
@@ -914,7 +917,8 @@ describe('checkMunicipalityDependencies', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'id is required',
+      error: 'Error checking municipality dependencies',
+      details: 'ID is required',
     });
     expect(checkMunicipalityDependenciesService).not.toHaveBeenCalled();
   });
@@ -929,6 +933,7 @@ describe('checkMunicipalityDependencies', () => {
     const mockRequest: FastifyRequest<{
       Params: { id: string };
     }> = {
+      ...createMockRequest(),
       params: { id: municipalityId },
     } as any;
 
@@ -936,7 +941,8 @@ describe('checkMunicipalityDependencies', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(404);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Municipality not found',
+      error: 'Error checking municipality dependencies',
+      details: 'Municipality not found',
     });
   });
 
@@ -950,6 +956,7 @@ describe('checkMunicipalityDependencies', () => {
     const mockRequest: FastifyRequest<{
       Params: { id: string };
     }> = {
+      ...createMockRequest(),
       params: { id: municipalityId },
     } as any;
 

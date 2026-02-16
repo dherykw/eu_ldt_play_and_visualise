@@ -17,14 +17,17 @@ import {
   memoryLoadCheck,
 } from '../services/health-check.service.js';
 import { HealthResult } from '../types/health-result.model.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
+
+const FILE = 'health-check.controller.ts';
 
 export async function healthCheck(
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<HealthResult> {
+  request.raw.context!.file = FILE;
+  request.raw.context!.function = 'healthCheck';
   try {
-    request.log.info('Health check');
-
     const [databaseResult, diskResult] = await Promise.all([
       databaseCheck(),
       diskCheck(),
@@ -44,8 +47,8 @@ export async function healthCheck(
       status: evaluateStatus(checks),
       checks,
     });
-  } catch (e) {
-    request.log.error(e);
+  } catch (error) {
+    serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Unexpected error during health check',
     });

@@ -4,12 +4,13 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { getDataLayerData } from '../../../src/controllers/dataLayer.controller';
 import {
   fetchDataLayerData,
-  getDataFromDB,
   getDataFromAPI,
+  getDataFromDB,
 } from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import {
@@ -18,7 +19,7 @@ import {
 } from '../../../src/types/dataLayer.types';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
-import { getDataLayerData } from '../../../src/controllers/dataLayer.controller';
+import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 
 vi.mock('../../../src/services/dataLayerData.service', () => ({
   fetchDataLayerData: vi.fn(),
@@ -27,6 +28,9 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
 }));
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
   streamDataLayerData: vi.fn(),
+}));
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
 }));
 
 function createMockFastifyRequest({
@@ -47,7 +51,7 @@ function createMockFastifyRequest({
     params,
     headers,
     query,
-    raw,
+    raw: raw ?? { context: {} },
     // Add socket property for SSE disconnect logic
     socket: raw?.socket,
   } as unknown as FastifyRequest<{
@@ -63,8 +67,10 @@ describe('getDataLayerData', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('FRONTEND_URL', FAKE_FRONTEND_URL);
+    vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
     mockSocketOn = vi.fn();
     mockRaw = {
+      context: {},
       writeHead: vi.fn(),
       write: vi.fn(),
       end: vi.fn(),
@@ -74,6 +80,7 @@ describe('getDataLayerData', () => {
         setNoDelay: vi.fn(),
       },
     };
+    vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
   });
 
   test('should return status 200 and data layer data on success', async () => {
@@ -113,6 +120,7 @@ describe('getDataLayerData', () => {
     const mockRequest = {
       params: {},
       query: {},
+      raw: { context: {} },
     };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -121,7 +129,8 @@ describe('getDataLayerData', () => {
     await getDataLayerData(mockRequest as any, mockReply as any);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error retrieving data layer data',
+      details: 'dataLayerId is required',
     });
     expect(fetchDataLayerData).not.toHaveBeenCalled();
   });
@@ -132,6 +141,7 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
       query: { type: DataLayerDataType.BASE },
+      raw: { context: {} },
     };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -165,6 +175,7 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
       query: { type: DataLayerDataType.GEO },
+      raw: { context: {} },
     };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -187,7 +198,8 @@ describe('getDataLayerData', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
-      details: 'Data fetch error',
+      details:
+        'The requested resource was not found or an error occurred while fetching the data',
     });
   });
 
@@ -197,6 +209,7 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
       query: {},
+      raw: { context: {} },
     };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -230,6 +243,7 @@ describe('getDataLayerData', () => {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
       query: { type: 'invalid_type' },
+      raw: { context: {} },
     };
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -320,7 +334,8 @@ describe('getDataLayerData', () => {
     await getDataLayerData(mockRequest as any, mockReply as any);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error retrieving data layer data',
+      details: 'dataLayerId is required',
     });
     expect(mockReply.raw.writeHead).not.toHaveBeenCalled();
     expect(
@@ -363,7 +378,7 @@ describe('getDataLayerData', () => {
     });
     expect(sseMock).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
-      details: 'SSE streaming error',
+      details: 'Error: SSE streaming error',
     });
     expect(endMock).toHaveBeenCalled();
     expect(mockReply.status).not.toHaveBeenCalled();

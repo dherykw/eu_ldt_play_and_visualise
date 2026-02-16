@@ -9,7 +9,12 @@
 import { TokenIndexer } from 'morgan';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { v4 as uuidv4 } from 'uuid';
-import { LogEntry, LogEventDetails } from '../../types/logger.types.js';
+import {
+  LogEntry,
+  LogEventDetails,
+  LogLevel,
+  LogSourceDetails,
+} from '../../types/logger.types.js';
 import { extractUserIdFromToken } from '../../utils/tokenDecoder.js';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
@@ -23,6 +28,12 @@ const filterLogBySeverityLevel = (level: string): boolean => {
   );
 };
 
+const getLogLevel = (statusCode: number): LogLevel => {
+  if (statusCode >= 500) return LogLevel.ERROR;
+  if (statusCode >= 400) return LogLevel.WARN;
+  return LogLevel.INFO;
+};
+
 export const generateLogEntry = (
   tokens: TokenIndexer,
   req: IncomingMessage & {
@@ -32,6 +43,7 @@ export const generateLogEntry = (
     function?: string;
     oauth?: any;
     cookies?: any;
+    context?: Record<string, string>;
   },
   res: ServerResponse
 ) => {
@@ -42,7 +54,7 @@ export const generateLogEntry = (
     req.headers?.cookie
   );
 
-  const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';
+  const level = getLogLevel(res.statusCode);
 
   const logEvent: LogEventDetails = {
     http_verb: tokens.method(req, res),
@@ -52,6 +64,12 @@ export const generateLogEntry = (
       oauth_server: req.oauth?.server,
       oauth_scope: req.oauth?.scope,
     },
+  };
+
+  const sourceDetails: LogSourceDetails = {
+    environment: process.env.ENVIRONMENT,
+    file: req.context?.file,
+    function: req.context?.function,
   };
 
   const baseLogEntry: LogEntry = {
@@ -64,6 +82,7 @@ export const generateLogEntry = (
     request_id: requestId,
     response_status: res.statusCode,
     event: logEvent,
+    source: sourceDetails,
   };
 
   if (!filterLogBySeverityLevel(level)) {
@@ -77,8 +96,8 @@ export const generateLogEntry = (
   if (res.statusCode >= 400) {
     return `${JSON.stringify({
       ...cleanLogEntry,
-      level: 'ERROR',
-      message: res.statusMessage ?? 'Unknown Error',
+      error_id: `ERR${res.statusCode}`,
+      error_message: req.context?.errorMessage ?? 'Unknown Error',
     })}\n`;
   }
 

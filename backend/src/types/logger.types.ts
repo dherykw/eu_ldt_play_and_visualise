@@ -24,9 +24,16 @@ interface LogMetrics {
   response_time_ms?: number;
 }
 
+export enum LogLevel {
+  FATAL = 'FATAL',
+  ERROR = 'ERROR',
+  WARN = 'WARN',
+  INFO = 'INFO',
+}
+
 export interface LogEntry {
   timestamp: string;
-  level: 'INFO' | 'ERROR';
+  level: LogLevel;
   tool_name?: string;
   service_name?: string;
   tool_version?: string;
@@ -37,4 +44,5 @@ export interface LogEntry {
   metrics?: LogMetrics;
   error_id?: string;
   error_message?: string;
+  source?: LogSourceDetails;
 }

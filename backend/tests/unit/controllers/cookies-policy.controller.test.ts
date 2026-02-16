@@ -27,6 +27,9 @@ import { ACCESS_TOKEN_MOCK } from '../../constants';
 vi.mock('../../../src/services/cookies-policy.service');
 vi.mock('../../../src/providers/provider-resolver');
 vi.mock('../../../src/utils/sanitizeResponse');
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
 
 describe('createUserCookiesPolicy', () => {
   let mockRequest: FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
@@ -47,6 +50,9 @@ describe('createUserCookiesPolicy', () => {
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
       },
+      raw: {
+        context: {},
+      } as any,
     } as unknown as FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
 
     mockReply = {
@@ -101,7 +107,8 @@ describe('createUserCookiesPolicy', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Body is required',
+      error: 'Error creating cookie policy',
+      details: 'Body is required',
     });
   });
 
@@ -118,7 +125,8 @@ describe('createUserCookiesPolicy', () => {
       HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'User ID is required',
+      error: 'Error creating cookie policy',
+      details: 'User ID is required',
     });
   });
 
@@ -177,7 +185,7 @@ describe('createUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating cookie policy',
-      details: 'Invalid data',
+      details: 'Invalid data provided',
     });
   });
 
@@ -254,6 +262,9 @@ describe('findCookiePolicyByUserId', () => {
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
       },
+      raw: {
+        context: {},
+      } as any,
     } as unknown as FastifyRequest<{ Params: { userId: string } }>;
 
     mockReply = {
@@ -326,7 +337,8 @@ describe('findCookiePolicyByUserId', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'UserId is required',
+      error: 'Error finding user cookies policy',
+      details: 'UserId is required',
     });
   });
 
@@ -343,7 +355,8 @@ describe('findCookiePolicyByUserId', () => {
       HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Unauthorized access to user cookies policy',
+      error: 'Error finding user cookies policy',
+      details: 'Unauthorized access to user cookies policy',
     });
   });
 
@@ -379,7 +392,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
@@ -399,7 +412,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
@@ -422,6 +435,9 @@ describe('updateUserCookiesPolicy', () => {
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
       },
+      raw: {
+        context: {},
+      } as any,
     } as unknown as FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
 
     mockReply = {
@@ -471,7 +487,8 @@ describe('updateUserCookiesPolicy', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Body is required',
+      error: 'Error updating cookie policy',
+      details: 'Body is required',
     });
   });
 
@@ -488,7 +505,8 @@ describe('updateUserCookiesPolicy', () => {
       HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
     );
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'User ID is required',
+      error: 'Error updating cookie policy',
+      details: 'User ID is required',
     });
   });
 
@@ -508,7 +526,7 @@ describe('updateUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating cookie policy',
-      details: 'Invalid data',
+      details: 'Invalid data provided',
     });
   });
 
@@ -564,7 +582,7 @@ describe('updateUserCookiesPolicy', () => {
     await updateUserCookiesPolicy(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating cookie policy',
@@ -582,7 +600,7 @@ describe('updateUserCookiesPolicy', () => {
     await updateUserCookiesPolicy(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating cookie policy',

@@ -35,7 +35,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.post<DataLayerRoute>(
     '/dataLayers',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createDataLayerSchema,
     },
     createDataLayer
@@ -44,7 +44,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getDataLayerByIdSchema,
     },
     getDataLayerById
@@ -53,7 +53,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/dataLayers',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listDataLayerSchema,
     },
     listDataLayers
@@ -62,7 +62,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.put<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateDataLayerSchema,
     },
     updateDataLayer
@@ -71,7 +71,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.delete<DataLayerRoute>(
     '/dataLayers/:dataLayerId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: deleteDataLayerSchema,
     },
     deleteDataLayer
@@ -80,7 +80,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/dataLayers/name/:name',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getDataLayerByNameSchema,
     },
     getDataLayerByName
@@ -89,7 +89,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<DataLayerRoute>(
     '/dataLayers/:dataLayerId/check-dependencies',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkDataLayerDependenciesSchema,
     },
     checkDataLayerDependencies
@@ -98,7 +98,7 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<DataLayerRoute>(
     '/dataLayers/:dataLayerId/updateLayer',
     {
-      preHandler: [
+      preValidation: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
       ],
       schema: getDataLayerDataSchema,

@@ -39,7 +39,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.post<PlotRoute>(
     '/dataLayers/:dataLayerId/plots',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createPlotSchema,
     },
     createPlot
@@ -48,7 +48,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotListRoute>(
     '/dataLayers/:dataLayerId/plots',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listPlotsSchema,
     },
     listPlots
@@ -57,7 +57,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listPlotByIdSchema,
     },
     listPlotById
@@ -66,7 +66,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/name/:plotName',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: findPlotByNameSchema,
     },
     findDataLayerByName
@@ -75,7 +75,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.put<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updatePlotSchema,
     },
     updatePlot
@@ -84,7 +84,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.delete<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: deletePlotSchema,
     },
     deletePlot
@@ -93,7 +93,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotExportRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId/export',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: exportPlotDataSchema,
     },
     exportPlotAsDataFile
@@ -102,7 +102,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotImageExportRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId/export/image',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: exportPlotImageSchema,
     },
     exportPlotAsImage
@@ -111,7 +111,7 @@ export async function plotRoutes(server: FastifyInstance) {
   server.get<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId/check-dependencies',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkPlotDependenciesSchema,
     },
     checkPlotDependencies

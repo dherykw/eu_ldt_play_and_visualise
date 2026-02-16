@@ -6,12 +6,26 @@
  *   Luis Aviles
  *   Diego Urseira
  */
-import Fastify from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import Fastify, { FastifyInstance } from 'fastify';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/municipality.controller';
+import {
+  checkMunicipalityDependencies,
+  deleteMunicipalityById,
+  getAllMunicipalities,
+  getMunicipalityById,
+  getMunicipalityByName,
+  insertMunicipality,
+  updateMunicipalityById,
+} from '../../../src/controllers/municipality.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { municipalitiesRoutes } from '../../../src/routes/municipality.routes';
+import { Roles } from '../../../src/types/roles.enum';
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
 
@@ -410,5 +424,86 @@ describe('municipalityRoutes', () => {
       });
       expect(controller.checkMunicipalityDependencies).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('municipalitiesRoutes - Route Registration', () => {
+  it('should register all municipality routes with correct configurations', async () => {
+    const mockPost = vi.fn();
+    const mockGet = vi.fn();
+    const mockDelete = vi.fn();
+    const mockPut = vi.fn();
+    const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+    const mockServer = {
+      post: mockPost,
+      get: mockGet,
+      delete: mockDelete,
+      put: mockPut,
+      authorizeRoles: mockAuthorizeRoles,
+    } as unknown as FastifyInstanceWithAuth;
+
+    await municipalitiesRoutes(mockServer);
+
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledTimes(4);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    expect(mockPut).toHaveBeenCalledTimes(1);
+
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/municipalities');
+    expect(postCall[1]).toHaveProperty('preValidation');
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[2]).toBe(insertMunicipality);
+
+    const getCall0 = mockGet.mock.calls[0];
+    expect(getCall0[0]).toBe('/municipalities');
+    expect(getCall0[1]).toHaveProperty('preValidation');
+    expect(getCall0[1].preValidation).toHaveLength(1);
+    expect(getCall0[1]).toHaveProperty('schema');
+    expect(getCall0[2]).toBe(getAllMunicipalities);
+
+    const getCall1 = mockGet.mock.calls[1];
+    expect(getCall1[0]).toBe('/municipalities/:id');
+    expect(getCall1[1]).toHaveProperty('preValidation');
+    expect(getCall1[1].preValidation).toHaveLength(1);
+    expect(getCall1[1]).toHaveProperty('schema');
+    expect(getCall1[2]).toBe(getMunicipalityById);
+
+    const deleteCall = mockDelete.mock.calls[0];
+    expect(deleteCall[0]).toBe('/municipalities/:id');
+    expect(deleteCall[1]).toHaveProperty('preValidation');
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1]).toHaveProperty('schema');
+    expect(deleteCall[2]).toBe(deleteMunicipalityById);
+
+    const putCall = mockPut.mock.calls[0];
+    expect(putCall[0]).toBe('/municipalities/:id');
+    expect(putCall[1]).toHaveProperty('preValidation');
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1]).toHaveProperty('schema');
+    expect(putCall[2]).toBe(updateMunicipalityById);
+
+    const getCall2 = mockGet.mock.calls[2];
+    expect(getCall2[0]).toBe('/municipalities/name/:name');
+    expect(getCall2[1]).toHaveProperty('preValidation');
+    expect(getCall2[1].preValidation).toHaveLength(1);
+    expect(getCall2[1]).toHaveProperty('schema');
+    expect(getCall2[2]).toBe(getMunicipalityByName);
+
+    const getCall3 = mockGet.mock.calls[3];
+    expect(getCall3[0]).toBe('/municipalities/:id/check-dependencies');
+    expect(getCall3[1]).toHaveProperty('preValidation');
+    expect(getCall3[1].preValidation).toHaveLength(1);
+    expect(getCall3[1]).toHaveProperty('schema');
+    expect(getCall3[2]).toBe(checkMunicipalityDependencies);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([Roles.ADMIN]);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
   });
 });

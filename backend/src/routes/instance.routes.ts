@@ -14,7 +14,7 @@ export async function instanceRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/instances',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listInstanceSchema,
     },
     listInstances

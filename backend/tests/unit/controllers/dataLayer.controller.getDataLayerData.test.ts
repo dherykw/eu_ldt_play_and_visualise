@@ -198,7 +198,8 @@ describe('getDataLayerData', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
-      details: 'Error: Data fetch error',
+      details:
+        'The requested resource was not found or an error occurred while fetching the data',
     });
   });
 

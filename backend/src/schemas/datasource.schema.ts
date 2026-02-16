@@ -120,6 +120,7 @@ export const dataSourceItemSchema = {
   properties: {
     id: { type: 'string', format: 'uuid' },
     name: { type: 'string' },
+    attribution: { type: 'string', nullable: true },
     sourceConfiguration: sourceConfigurationSchema,
     securityConfiguration: {
       ...securityConfigurationSchema,
@@ -218,6 +219,11 @@ export const DataSourceSchema: FastifySchema = {
         type: 'string',
         minLength: 1,
         description: 'Name of the data source',
+      },
+      attribution: {
+        type: 'string',
+        description: 'Attribution text for the data source',
+        nullable: true,
       },
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
@@ -357,6 +363,11 @@ export const updateDataSourceSchema: FastifySchema = {
         type: 'string',
         minLength: 1,
         description: 'Name of the data source',
+      },
+      attribution: {
+        type: 'string',
+        description: 'Attribution text for the data source',
+        nullable: true,
       },
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,

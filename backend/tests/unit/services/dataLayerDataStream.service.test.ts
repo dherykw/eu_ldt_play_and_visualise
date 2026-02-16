@@ -4,7 +4,11 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, afterEach, describe, expect, it, vi, Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import {
+  getDataFromAPI,
+  getDataFromDB,
+} from '../../../src/services/dataLayerData.service';
 import {
   sseFormat,
   streamDataLayerData,
@@ -12,14 +16,10 @@ import {
   StreamerWrapper,
 } from '../../../src/services/dataLayerDataStream.service';
 import { DataLayerType } from '../../../src/types/dataLayer.types';
-import {
-  getDataFromDB,
-  getDataFromAPI,
-} from '../../../src/services/dataLayerData.service';
 import { SecurityType } from '../../../src/types/dataSource.types';
-import { sharedEventEmitter } from '../../../src/utils/notifications/sharedEventEmitter';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
+import { sharedEventEmitter } from '../../../src/utils/notifications/sharedEventEmitter';
 
 const mockGetDataFromDB: Mock<typeof getDataFromDB> = vi.fn();
 const mockGetAPIAuthInfo: Mock<typeof getAPIAuthInfo> = vi.fn();
@@ -176,7 +176,11 @@ describe('streamDataLayerData', () => {
         { Authorization: TEST_BEARER_TOKEN }
       );
       expect(mockStreamer.write).toHaveBeenCalledWith(
-        sseFormat({ data: apiData, properties: expectedProperties })
+        sseFormat({
+          data: apiData,
+          properties: expectedProperties,
+          attribution: null,
+        })
       );
       expect(mockStreamer.write).toHaveBeenCalledWith(
         sseFormat({ message: 'done' })
@@ -187,7 +191,11 @@ describe('streamDataLayerData', () => {
       const writeCalls = (mockStreamer.write as Mock).mock.calls;
       expect(writeCalls.length).toBe(2);
       expect(writeCalls[0][0]).toStrictEqual(
-        sseFormat({ data: apiData, properties: expectedProperties })
+        sseFormat({
+          data: apiData,
+          properties: expectedProperties,
+          attribution: null,
+        })
       );
       expect(writeCalls[1][0]).toStrictEqual(sseFormat({ message: 'done' }));
     }
@@ -284,7 +292,11 @@ describe('streamDataLayerData', () => {
       { Authorization: mockAccessToken }
     );
     expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ data: mockData, properties: ['name', 'value'] })
+      sseFormat({
+        data: mockData,
+        properties: ['name', 'value'],
+        attribution: null,
+      })
     );
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(1);
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
@@ -328,7 +340,11 @@ describe('streamDataLayerData', () => {
     );
 
     expect(mockStreamer.write).toHaveBeenCalledWith(
-      sseFormat({ data: mockData, properties: ['name', 'value'] })
+      sseFormat({
+        data: mockData,
+        properties: ['name', 'value'],
+        attribution: null,
+      })
     );
     expect(mockStreamer.close).not.toHaveBeenCalled();
     expect(mockStreamer.onClientDisconnect).toHaveBeenCalledTimes(1);
@@ -421,7 +437,11 @@ describe('streamDataLayerData', () => {
     expect(mockGetDataFromAPI).toHaveBeenCalledTimes(2);
     expect(mockStreamer.write).toHaveBeenCalledTimes(2);
     expect(mockStreamer.write).toHaveBeenLastCalledWith(
-      sseFormat({ data: mockData, properties: ['name', 'value'] })
+      sseFormat({
+        data: mockData,
+        properties: ['name', 'value'],
+        attribution: null,
+      })
     );
     sharedEventEmitterOnSpy.mockRestore();
   });

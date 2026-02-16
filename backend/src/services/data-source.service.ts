@@ -104,7 +104,10 @@ export async function createDataSourceService(
       throw new Error('Data source name already exists');
     }
 
-    const dataSource = await DataSource.create({ name }, { transaction: t });
+    const dataSource = await DataSource.create(
+      { name, attribution: body.attribution },
+      { transaction: t }
+    );
     if (!dataSource?.dataValues?.id) {
       throw new Error('Failed to create data source');
     }
@@ -156,6 +159,7 @@ export async function createDataSourceService(
     return {
       id: dataSource.dataValues.id,
       name: dataSource.dataValues.name,
+      attribution: dataSource.dataValues.attribution,
       sourceConfiguration: {
         type: sourceConfig.source_type_id,
         url: sourceConfig.url,
@@ -321,11 +325,16 @@ export async function updateDataSourceService(
       }
     }
 
-    if (body.name) {
-      await DataSource.update(
-        { name: body.name },
-        { where: { id: dataSourceId }, transaction: t }
-      );
+    if (body.name || body.attribution !== undefined) {
+      const updateData: any = {};
+      if (body.name) updateData.name = body.name;
+      if (body.attribution !== undefined)
+        updateData.attribution = body.attribution;
+
+      await DataSource.update(updateData, {
+        where: { id: dataSourceId },
+        transaction: t,
+      });
     }
 
     if (body.sourceConfiguration) {

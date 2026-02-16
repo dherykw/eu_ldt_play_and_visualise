@@ -1366,6 +1366,9 @@ paths:
                   format: uuid
                 name:
                   type: string
+                attribution:
+                  type: string
+                  nullable: true
                 sourceConfiguration:
                   type: object
                   required:
@@ -1456,6 +1459,7 @@ paths:
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform
+                attribution: Example attribution text
                 sourceConfiguration:
                   type: EU_LDT_DATA_PLATFORM
                   url: https://data.platform.eu
@@ -1523,6 +1527,10 @@ paths:
                 type: string
                 minLength: 1
                 description: Name of the data source
+              attribution:
+                type: string
+                description: Attribution text for the data source
+                nullable: true
               sourceConfiguration:
                 type: object
                 required:
@@ -1617,6 +1625,9 @@ paths:
                   format: uuid
                 name:
                   type: string
+                attribution:
+                  type: string
+                  nullable: true
                 sourceConfiguration:
                   type: object
                   required:
@@ -1707,6 +1718,7 @@ paths:
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform
+                attribution: Example attribution text
                 sourceConfiguration:
                   type: EU_LDT_DATA_PLATFORM
                   url: https://data.platform.eu
@@ -1727,6 +1739,9 @@ paths:
                 format: uuid
               name:
                 type: string
+              attribution:
+                type: string
+                nullable: true
               sourceConfiguration:
                 type: object
                 required:
@@ -1817,6 +1832,7 @@ paths:
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform
+                attribution: Example attribution text
                 sourceConfiguration:
                   type: EU_LDT_DATA_PLATFORM
                   url: https://data.platform.eu
@@ -1901,6 +1917,9 @@ paths:
                 format: uuid
               name:
                 type: string
+              attribution:
+                type: string
+                nullable: true
               sourceConfiguration:
                 type: object
                 required:
@@ -2128,6 +2147,10 @@ paths:
                 type: string
                 minLength: 1
                 description: Name of the data source
+              attribution:
+                type: string
+                description: Attribution text for the data source
+                nullable: true
               sourceConfiguration:
                 type: object
                 required:
@@ -2226,6 +2249,9 @@ paths:
                 format: uuid
               name:
                 type: string
+              attribution:
+                type: string
+                nullable: true
               sourceConfiguration:
                 type: object
                 required:
@@ -2316,6 +2342,7 @@ paths:
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform Updated
+                attribution: Example attribution text
                 sourceConfiguration:
                   type: EU_LDT_DATA_PLATFORM
                   url: https://data.platform.eu

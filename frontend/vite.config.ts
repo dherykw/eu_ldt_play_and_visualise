@@ -37,5 +37,30 @@ export default defineConfig({
   plugins: [react(), localConfig404()],
   build: {
     target: browserslistToEsbuild(),
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id.includes('node_modules')) {
+            if (id.includes('chart.js') || id.includes('react-chartjs-2')) {
+              return 'charts';
+            }
+
+            if (id.includes('@mui/x')) {
+              return 'mui-x';
+            }
+
+            if (id.includes('@mui/') || id.includes('@emotion/')) {
+              return 'mui';
+            }
+
+            if (id.includes('maplibre-gl') || id.includes('@babylonjs')) {
+              return;
+            }
+
+            return 'core';
+          }
+        },
+      },
+    },
   }
 });

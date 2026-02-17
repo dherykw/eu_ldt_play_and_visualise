@@ -64,7 +64,8 @@
           "clientId": "Client ID",
           "clientSecret": "Client secret",
           "headers": "Headers"
-        }
+        },
+        "attribution": "Attribution"
       },
       "sourceType": {
         "EU_LDT_DATA_PLATFORM": "EU LDT Data Platform",

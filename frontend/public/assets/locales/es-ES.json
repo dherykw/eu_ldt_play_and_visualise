@@ -64,7 +64,8 @@
           "clientId": "ID de cliente",
           "clientSecret": "Secreto de cliente",
           "headers": "Encabezados"
-        }
+        },
+        "attribution": "Atribución"
       },
       "sourceType": {
         "EU_LDT_DATA_PLATFORM": "Plataforma de Datos EU LDT",

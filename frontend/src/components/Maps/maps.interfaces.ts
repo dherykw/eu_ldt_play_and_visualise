@@ -9,8 +9,8 @@
 import { FieldArrayWithId } from 'react-hook-form';
 import { LayerProps } from 'react-map-gl/maplibre';
 import { MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
-import { CustomError } from '../../services/api';
 import { GeographicalBoundary } from '../../models/municipalities.model';
+import { CustomError } from '../../services/api';
 
 export interface MapStyleInfo {
   fonts: string[];
@@ -42,6 +42,7 @@ export interface MapSource {
   id: string;
   type: 'geojson';
   data: unknown;
+  attribution?: string | null;
 }
 
 export interface LayerResponse {

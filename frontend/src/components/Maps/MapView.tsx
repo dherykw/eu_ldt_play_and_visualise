@@ -96,6 +96,7 @@ function MapView({
   onFeatureClick,
   combineBoundary,
 }: MapViewProps) {
+  console.log('Rendering MapView with sources:', sources);
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);
@@ -237,6 +238,7 @@ function MapView({
             id={source.id}
             type={source.type}
             data={source.data as GeoJSON.GeoJSON}
+            attribution={source.attribution ?? undefined}
           />
         ))}
         {orderedLayers.map((layer: LayerWithOrdering) => {

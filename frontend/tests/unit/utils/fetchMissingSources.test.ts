@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { CustomError, IApiService } from '../../../src/services/api';
 import fetchMissingSources from '../../../src/utils/fetchMissingSources';
-import { IApiService, CustomError } from '../../../src/services/api';
 
 describe('fetchMissingSources', () => {
   let mockApiService: IApiService;
@@ -60,8 +60,8 @@ describe('fetchMissingSources', () => {
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id2/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
-      { id: 'id2', type: 'geojson', data: mockData2 },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
+      { id: 'id2', type: 'geojson', data: mockData2, attribution: null },
     ]);
     expect(errors).toEqual([]);
   });
@@ -86,8 +86,8 @@ describe('fetchMissingSources', () => {
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id1/updateLayer', 'GET');
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/id3/updateLayer', 'GET');
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
-      { id: 'id3', type: 'geojson', data: mockData3 },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
+      { id: 'id3', type: 'geojson', data: mockData3, attribution: null },
     ]);
     expect(errors).toEqual([]);
   });
@@ -188,7 +188,7 @@ describe('fetchMissingSources', () => {
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
       {
         status: 'rejected',
         reason: {
@@ -197,7 +197,7 @@ describe('fetchMissingSources', () => {
           error: error2,
         },
       },
-      { id: 'id3', type: 'geojson', data: mockData3 },
+      { id: 'id3', type: 'geojson', data: mockData3, attribution: null },
     ]);
     expect(errors).toEqual([]);
   });
@@ -231,7 +231,9 @@ describe('fetchMissingSources', () => {
     );
 
     expect(mockApiService.request).toHaveBeenCalledTimes(1);
-    expect(fetchedSources).toEqual([{ id: 'id1', type: 'geojson', data: mockData1 }]);
+    expect(fetchedSources).toEqual([
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
+    ]);
     expect(errors).toEqual([]);
   });
 
@@ -283,7 +285,7 @@ describe('fetchMissingSources', () => {
 
     expect(mockApiService.request).toHaveBeenCalledTimes(3);
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1 },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
       {
         status: 'rejected',
         reason: {

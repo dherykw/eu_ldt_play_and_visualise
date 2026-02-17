@@ -497,4 +497,83 @@ describe('FirstPersonView', () => {
       expect(mockSetPosition).toHaveBeenCalledWith(100, 0, 200);
     });
   });
+
+  it('successfully locks orientation to landscape for AR mode when viewport transitions from portrait to landscape', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+
+    let isPortrait = true;
+    const mockLock = jest.fn(async () => {
+      isPortrait = false;
+    });
+
+    const mockOrientation = {
+      lock: mockLock,
+      type: 'portrait-primary',
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    };
+
+    Object.defineProperty(window.screen, 'orientation', {
+      value: mockOrientation,
+      configurable: true,
+      writable: true,
+    });
+
+    Object.defineProperty(window, 'visualViewport', {
+      value: {
+        get height() {
+          return isPortrait ? 800 : 400;
+        },
+        get width() {
+          return isPortrait ? 400 : 800;
+        },
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          onXRSessionEnded: {
+            add: jest.fn(),
+          },
+        },
+        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-ar"
+          ref={ref}
+        />,
+      );
+    });
+
+    await act(async () => {
+      await ref.current?.initXR();
+    });
+
+    expect(mockLock).toHaveBeenCalledWith('landscape');
+
+    await waitFor(() => {
+      expect(mockXRHelper.baseExperience.enterXRAsync).toHaveBeenCalledWith(
+        'immersive-ar',
+        'local-floor',
+      );
+    });
+  });
 });

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createErrorDetails,
   isDbConnectionError,
+  fastifyConsoleLogFormat,
 } from '../../../src/utils/error-handler';
 import { AggregateError, NetError } from '../../../src/types/log-err.types';
 
@@ -127,6 +128,68 @@ describe('error-handler', () => {
       expect(result.error.stack).toBeUndefined();
       expect(result.error.code).toBeUndefined();
       expect(result.error.aggregateErrors).toBeUndefined();
+    });
+  });
+
+  describe('fastifyConsoleLogFormat', () => {
+    it('should remove stack trace from error objects', () => {
+      const logObject = {
+        level: 30,
+        time: 1234567890,
+        err: {
+          message: 'Something went wrong',
+          stack:
+            'Error: Something went wrong\n    at Object.<anonymous> (/app/index.js:10:15)',
+          statusCode: 500,
+        },
+      };
+
+      const result = fastifyConsoleLogFormat(logObject);
+
+      expect(result.err).toBeDefined();
+      expect(result.err.message).toBe('Something went wrong');
+      expect(result.err.statusCode).toBe(500);
+      expect(result.err.stack).toBeUndefined();
+    });
+
+    it('should format validation errors into readable strings', () => {
+      const logObject = {
+        level: 40,
+        time: 1234567890,
+        err: {
+          message: 'Validation failed',
+          stack: 'Error: Validation failed\n    at validate.js:20:10',
+          validation: [
+            { instancePath: '/email', message: 'must be a valid email' },
+            { instancePath: '/age', message: 'must be greater than 0' },
+            { instancePath: '', message: 'must have required property name' },
+          ],
+        },
+      };
+
+      const result = fastifyConsoleLogFormat(logObject);
+
+      expect(result.err).toBeDefined();
+      expect(result.err.validation).toEqual([
+        '/email: must be a valid email',
+        '/age: must be greater than 0',
+        'must have required property name',
+      ]);
+      expect(result.err.stack).toBeUndefined();
+    });
+
+    it('should return unchanged object when there is no error', () => {
+      const logObject = {
+        level: 30,
+        time: 1234567890,
+        msg: 'Request completed',
+        reqId: 'req-123',
+        statusCode: 200,
+      };
+
+      const result = fastifyConsoleLogFormat(logObject);
+
+      expect(result).toEqual(logObject);
     });
   });
 });

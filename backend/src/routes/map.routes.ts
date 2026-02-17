@@ -45,7 +45,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.post<MapRoute>(
     '/maps',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: createMapSchema,
       bodyLimit,
     },
@@ -55,7 +55,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByIdSchema,
     },
     getMapById
@@ -64,7 +64,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/maps',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listMapSchema,
     },
     listMaps
@@ -73,7 +73,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.put<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: updateMapSchema,
       bodyLimit,
     },
@@ -83,7 +83,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.delete<MapRoute>(
     '/maps/:mapId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: deleteMapSchema,
     },
     deleteMap
@@ -92,7 +92,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/maps/name/:name',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByNameSchema,
     },
     getMapByName
@@ -101,7 +101,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<ExportRoute>(
     '/maps/:mapId/image',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: exportMapImageSchema,
     },
     exportMapImage
@@ -110,7 +110,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<ExportRoute>(
     '/maps/:mapId/data',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: exportMapDataSchema,
     },
     exportMapData
@@ -121,7 +121,7 @@ export async function mapRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getInstanceFileSchema,
     },
     getInstanceFile
@@ -130,7 +130,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId/check-dependencies',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkMapDependenciesSchema,
     },
     checkMapDependencies
@@ -141,7 +141,7 @@ export async function mapRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/check-layer-dependencies/:layerKey',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkMapLayerDependenciesSchema,
     },
     checkMapLayerDependencies
@@ -152,7 +152,7 @@ export async function mapRoutes(server: FastifyInstance) {
   }>(
     '/maps/:mapId/check-plot-dependencies/:plotId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkMapPlotDependenciesSchema,
     },
     checkMapPlotDependencies

@@ -14,7 +14,7 @@ export async function CookiesRoutes(server: FastifyInstance) {
   server.get(
     '/cookies',
     {
-      preHandler: [
+      preValidation: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
       ],
       schema: getCookiesSchema,

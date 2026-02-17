@@ -470,7 +470,7 @@ export async function listReportsService(
     throw new Error('UserId is required');
   }
 
-  const roles = userRoles ?? [Roles.ADMIN];
+  const roles = userRoles ?? [];
 
   const filter = buildQuery(filters, Report);
   const permissionFilter = buildReportPermissionFilter(userId, roles);
@@ -721,16 +721,12 @@ export async function generateReportFileService(
     throw new Error('Report not found');
   }
 
-  const layerKeys = report.map.layers
-    .map((layer: any) => layer.layerId)
-    .filter(Boolean);
-
   const exportMapData: ExportParams = {
     format: 'png',
     width: MAIN_IMAGE_DIMENSIONS.width,
     height: MAIN_IMAGE_DIMENSIONS.height,
     legend: true,
-    layers: layerKeys,
+    layers: report.layers,
   };
 
   const mapImage = await exportMapAsImage(mapData, exportMapData);

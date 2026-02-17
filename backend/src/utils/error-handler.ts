@@ -39,3 +39,22 @@ export function createErrorDetails(err: unknown) {
     },
   };
 }
+
+export function fastifyConsoleLogFormat(obj: any) {
+  if (obj.err) {
+    const { stack, ...errWithoutStack } = obj.err;
+
+    if (
+      errWithoutStack.validation &&
+      Array.isArray(errWithoutStack.validation)
+    ) {
+      errWithoutStack.validation = errWithoutStack.validation.map((v: any) => {
+        const path = v.instancePath === '' ? undefined : v.instancePath;
+        return path ? `${path}: ${v.message}` : v.message;
+      });
+    }
+
+    return { ...obj, err: errWithoutStack };
+  }
+  return obj;
+}

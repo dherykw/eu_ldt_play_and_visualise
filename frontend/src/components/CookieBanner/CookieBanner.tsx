@@ -19,7 +19,6 @@ import { logout, redirectToLogin } from '../../services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
-  getCookiesPolicybyUserId,
   getUserAcceptedCookies,
   updateCookiesPolicy,
 } from '../../services/cookies.service';
@@ -50,21 +49,28 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
         setCookies(data);
 
         if (user) {
-          const hasPolicy = await getCookiesPolicybyUserId(apiService, user.sub);
+          const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
+          const hasPolicy = userAcceptedCookies.length > 0;
+          setHasExistingPolicy(hasPolicy);
+          setShowBanner(!hasPolicy);
+
           if (hasPolicy) {
-            const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
             setAcceptedCookies(userAcceptedCookies);
           } else {
             const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
             setAcceptedCookies(defaultAcceptedCookies);
           }
         } else {
+          setShowBanner(false);
           const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
           setAcceptedCookies(defaultAcceptedCookies);
         }
       } catch {
         const defaultAcceptedCookies: string[] = [];
         setAcceptedCookies(defaultAcceptedCookies);
+        if (user) {
+          setShowBanner(true);
+        }
       }
     };
 
@@ -72,25 +78,8 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
   }, [apiService, user]);
 
   useEffect(() => {
-    const checkCookiesPolicy = async () => {
-      if (!user) {
-        setShowBanner(false);
-        return;
-      }
-      try {
-        const hasAcceptedCookies = await getCookiesPolicybyUserId(apiService, user.sub);
-        setHasExistingPolicy(hasAcceptedCookies);
-        setShowBanner(!hasAcceptedCookies);
-      } catch {
-        setShowBanner(true);
-      }
-    };
-    checkCookiesPolicy();
-  }, [user, apiService]);
-
-  useEffect(() => {
     const loadAcceptedCookies = async () => {
-      if (open && user && cookies.length > 0) {
+      if (open && user) {
         const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
         if (userAcceptedCookies.length > 0) {
           setAcceptedCookies(userAcceptedCookies);
@@ -98,7 +87,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
       }
     };
     loadAcceptedCookies();
-  }, [open, user, apiService, cookies]);
+  }, [open]);
 
   const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation();

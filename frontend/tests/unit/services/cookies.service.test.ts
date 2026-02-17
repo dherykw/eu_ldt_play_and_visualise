@@ -7,11 +7,10 @@
  *   Pablo Bruixola
  */
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
-import { CustomError, IApiService } from '../../../src/services/api/IApiService';
+import { IApiService } from '../../../src/services/api/IApiService';
 import {
   createCookiesPolicy,
   getCookies,
-  getCookiesPolicybyUserId,
   getUserAcceptedCookies,
   updateCookiesPolicy,
 } from '../../../src/services/cookies.service';
@@ -62,57 +61,6 @@ describe('Cookie Service', () => {
 
       await expect(getCookies(mockApiService)).rejects.toThrow('HTTP error: 500');
       expect(mockApiService.request).toHaveBeenCalledWith('cookies', 'GET');
-    });
-  });
-
-  describe('getCookiesPolicybyUserId', () => {
-    it('should return true if policy exists (status 200)', async () => {
-      (mockApiService.request as jest.Mock).mockResolvedValueOnce({ data: [mockCookiePolicy] });
-
-      const result = await getCookiesPolicybyUserId(mockApiService, '123');
-
-      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
-      expect(result).toBe(true);
-    });
-
-    it('should return false if policy is an empty array', async () => {
-      (mockApiService.request as jest.Mock).mockResolvedValueOnce([]);
-
-      const result = await getCookiesPolicybyUserId(mockApiService, '123');
-
-      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
-      expect(result).toBe(false);
-    });
-
-    it('should return false if policy does not exist (status 404)', async () => {
-      (mockApiService.request as jest.Mock).mockRejectedValueOnce(
-        new CustomError('Not Found', '404'),
-      );
-
-      const result = await getCookiesPolicybyUserId(mockApiService, '123');
-
-      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
-      expect(result).toBe(false);
-    });
-
-    it('should return false for unexpected status codes', async () => {
-      (mockApiService.request as jest.Mock).mockRejectedValueOnce(
-        new CustomError('HTTP error: 500', '500'),
-      );
-
-      const result = await getCookiesPolicybyUserId(mockApiService, '123');
-
-      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
-      expect(result).toBe(false);
-    });
-
-    it('should return false on network error', async () => {
-      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
-
-      const result = await getCookiesPolicybyUserId(mockApiService, '123');
-
-      expect(mockApiService.request).toHaveBeenCalledWith('cookies/cookiePolicy/123', 'GET');
-      expect(result).toBe(false);
     });
   });
 

@@ -21,25 +21,6 @@ export async function getCookies(apiService: IApiService) {
   return data;
 }
 
-export const getCookiesPolicybyUserId = async (
-  apiService: IApiService,
-  userId: string,
-): Promise<boolean> => {
-  try {
-    const cookiePolicy = await apiService.request<CookiePolicy[]>(
-      `cookies/cookiePolicy/${userId}`,
-      'GET',
-    );
-
-    if (!cookiePolicy || cookiePolicy.length === 0) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 export const getUserAcceptedCookies = async (
   apiService: IApiService,
   userId: string,

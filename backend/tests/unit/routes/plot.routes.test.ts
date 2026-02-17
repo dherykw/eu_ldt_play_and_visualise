@@ -5,13 +5,29 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
-import Fastify from 'fastify';
+import Fastify, { FastifyInstance } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/plot.controller';
+import {
+  checkPlotDependencies,
+  createPlot,
+  deletePlot,
+  exportPlotAsDataFile,
+  exportPlotAsImage,
+  findDataLayerByName,
+  listPlotById,
+  listPlots,
+  updatePlot,
+} from '../../../src/controllers/plot.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { plotRoutes } from '../../../src/routes/plot.routes';
+import { Roles } from '../../../src/types/roles.enum';
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
 
@@ -35,7 +51,6 @@ describe('plotRoutes', () => {
           id: '123e4567-e89b-12d3-a456-426614174001',
           name: req.body.name,
           configuration: req.body.configuration,
-          associationType: req.body.associationType,
           dataLayerId: req.params.dataLayerId,
           plotType: req.body.plotType,
         });
@@ -123,7 +138,6 @@ describe('plotRoutes', () => {
           id: req.params.plotId,
           name: req.body.name,
           configuration: req.body.configuration,
-          associationType: req.body.associationType,
           plotType: req.body.plotType,
         });
       }
@@ -922,5 +936,103 @@ describe('plotRoutes', () => {
       expect(data.dependencies).not.toBeNull();
       expect(controller.checkPlotDependencies).toHaveBeenCalled();
     });
+  });
+});
+
+describe('plotRoutes - Route Registration', () => {
+  it('should register all plot routes with correct configurations', async () => {
+    const mockPost = vi.fn();
+    const mockGet = vi.fn();
+    const mockPut = vi.fn();
+    const mockDelete = vi.fn();
+    const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+    const mockServer = {
+      post: mockPost,
+      get: mockGet,
+      put: mockPut,
+      delete: mockDelete,
+      authorizeRoles: mockAuthorizeRoles,
+    } as unknown as FastifyInstanceWithAuth;
+
+    await plotRoutes(mockServer);
+
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledTimes(6);
+    expect(mockPut).toHaveBeenCalledTimes(1);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/dataLayers/:dataLayerId/plots');
+    expect(postCall[1]).toHaveProperty('preValidation');
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[2]).toBe(createPlot);
+
+    const getCall0 = mockGet.mock.calls[0];
+    expect(getCall0[0]).toBe('/dataLayers/:dataLayerId/plots');
+    expect(getCall0[1]).toHaveProperty('preValidation');
+    expect(getCall0[1].preValidation).toHaveLength(1);
+    expect(getCall0[1]).toHaveProperty('schema');
+    expect(getCall0[2]).toBe(listPlots);
+
+    const getCall1 = mockGet.mock.calls[1];
+    expect(getCall1[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId');
+    expect(getCall1[1]).toHaveProperty('preValidation');
+    expect(getCall1[1].preValidation).toHaveLength(1);
+    expect(getCall1[1]).toHaveProperty('schema');
+    expect(getCall1[2]).toBe(listPlotById);
+
+    const getCall2 = mockGet.mock.calls[2];
+    expect(getCall2[0]).toBe('/dataLayers/:dataLayerId/plots/name/:plotName');
+    expect(getCall2[1]).toHaveProperty('preValidation');
+    expect(getCall2[1].preValidation).toHaveLength(1);
+    expect(getCall2[1]).toHaveProperty('schema');
+    expect(getCall2[2]).toBe(findDataLayerByName);
+
+    const putCall = mockPut.mock.calls[0];
+    expect(putCall[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId');
+    expect(putCall[1]).toHaveProperty('preValidation');
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1]).toHaveProperty('schema');
+    expect(putCall[2]).toBe(updatePlot);
+
+    const deleteCall = mockDelete.mock.calls[0];
+    expect(deleteCall[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId');
+    expect(deleteCall[1]).toHaveProperty('preValidation');
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1]).toHaveProperty('schema');
+    expect(deleteCall[2]).toBe(deletePlot);
+
+    const getCall3 = mockGet.mock.calls[3];
+    expect(getCall3[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId/export');
+    expect(getCall3[1]).toHaveProperty('preValidation');
+    expect(getCall3[1].preValidation).toHaveLength(1);
+    expect(getCall3[1]).toHaveProperty('schema');
+    expect(getCall3[2]).toBe(exportPlotAsDataFile);
+
+    const getCall4 = mockGet.mock.calls[4];
+    expect(getCall4[0]).toBe(
+      '/dataLayers/:dataLayerId/plots/:plotId/export/image'
+    );
+    expect(getCall4[1]).toHaveProperty('preValidation');
+    expect(getCall4[1].preValidation).toHaveLength(1);
+    expect(getCall4[1]).toHaveProperty('schema');
+    expect(getCall4[2]).toBe(exportPlotAsImage);
+
+    const getCall5 = mockGet.mock.calls[5];
+    expect(getCall5[0]).toBe(
+      '/dataLayers/:dataLayerId/plots/:plotId/check-dependencies'
+    );
+    expect(getCall5[1]).toHaveProperty('preValidation');
+    expect(getCall5[1].preValidation).toHaveLength(1);
+    expect(getCall5[1]).toHaveProperty('schema');
+    expect(getCall5[2]).toBe(checkPlotDependencies);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
   });
 });

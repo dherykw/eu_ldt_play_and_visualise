@@ -81,12 +81,13 @@ export const reportBodySchema = {
   properties: {
     name: {
       type: 'string',
-      maxLength: 100,
+      maxLength: 50,
       minLength: 1,
       description: 'Name of the report',
     },
     description: {
       type: 'string',
+      maxLength: 160,
       description: 'Description of the report',
     },
     scope: scopeSchema,

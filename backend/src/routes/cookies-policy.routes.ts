@@ -24,7 +24,7 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.post<CookiePolicyRoute>(
     '/cookies/cookiePolicy',
     {
-      preHandler: [
+      preValidation: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
       ],
       schema: CreateUserCookiesPolicySchema,
@@ -35,9 +35,9 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.get<CookiePolicyRoute>(
     '/cookies/cookiePolicy/:userId',
     {
-      // preHandler: [
-      //   server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-      // ],
+      preValidation: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: GetUserCookiesPolicySchema,
     },
     findCookiePolicyByUserId
@@ -46,7 +46,7 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.put<CookiePolicyRoute>(
     '/cookies/cookiePolicy',
     {
-      preHandler: [
+      preValidation: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
       ],
       schema: UpdateUserCookiesPolicySchema,

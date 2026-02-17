@@ -5,13 +5,31 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  */
-import Fastify from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import Fastify, { FastifyInstance } from 'fastify';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/map.controller';
+import {
+  checkMapDependencies,
+  checkMapLayerDependencies,
+  checkMapPlotDependencies,
+  createMap,
+  deleteMap,
+  exportMapData,
+  exportMapImage,
+  getInstanceFile,
+  getMapById,
+  getMapByName,
+  listMaps,
+  updateMap,
+} from '../../../src/controllers/map.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { mapRoutes } from '../../../src/routes/map.routes';
 import { Roles } from '../../../src/types/roles.enum';
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 vi.mock('@maplibre/maplibre-gl-native', () => {
   const mockMapInstance = {
@@ -763,5 +781,122 @@ describe('mapRoutes', () => {
         error: 'Missing token',
       });
     });
+  });
+});
+
+describe('mapRoutes - Route Registration', () => {
+  it('should register all map routes with correct configurations', async () => {
+    const mockPost = vi.fn();
+    const mockGet = vi.fn();
+    const mockPut = vi.fn();
+    const mockDelete = vi.fn();
+    const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+    const mockServer = {
+      post: mockPost,
+      get: mockGet,
+      put: mockPut,
+      delete: mockDelete,
+      authorizeRoles: mockAuthorizeRoles,
+    } as unknown as FastifyInstanceWithAuth;
+
+    await mapRoutes(mockServer);
+
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledTimes(9);
+    expect(mockPut).toHaveBeenCalledTimes(1);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/maps');
+    expect(postCall[1]).toHaveProperty('preValidation');
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[2]).toBe(createMap);
+
+    const getCall0 = mockGet.mock.calls[0];
+    expect(getCall0[0]).toBe('/maps/:mapId');
+    expect(getCall0[1]).toHaveProperty('preValidation');
+    expect(getCall0[1].preValidation).toHaveLength(1);
+    expect(getCall0[1]).toHaveProperty('schema');
+    expect(getCall0[2]).toBe(getMapById);
+
+    const getCall1 = mockGet.mock.calls[1];
+    expect(getCall1[0]).toBe('/maps');
+    expect(getCall1[1]).toHaveProperty('preValidation');
+    expect(getCall1[1].preValidation).toHaveLength(1);
+    expect(getCall1[1]).toHaveProperty('schema');
+    expect(getCall1[2]).toBe(listMaps);
+
+    const putCall = mockPut.mock.calls[0];
+    expect(putCall[0]).toBe('/maps/:mapId');
+    expect(putCall[1]).toHaveProperty('preValidation');
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1]).toHaveProperty('schema');
+    expect(putCall[2]).toBe(updateMap);
+
+    const deleteCall = mockDelete.mock.calls[0];
+    expect(deleteCall[0]).toBe('/maps/:mapId');
+    expect(deleteCall[1]).toHaveProperty('preValidation');
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1]).toHaveProperty('schema');
+    expect(deleteCall[2]).toBe(deleteMap);
+
+    const getCall2 = mockGet.mock.calls[2];
+    expect(getCall2[0]).toBe('/maps/name/:name');
+    expect(getCall2[1]).toHaveProperty('preValidation');
+    expect(getCall2[1].preValidation).toHaveLength(1);
+    expect(getCall2[1]).toHaveProperty('schema');
+    expect(getCall2[2]).toBe(getMapByName);
+
+    const getCall3 = mockGet.mock.calls[3];
+    expect(getCall3[0]).toBe('/maps/:mapId/image');
+    expect(getCall3[1]).toHaveProperty('preValidation');
+    expect(getCall3[1].preValidation).toHaveLength(1);
+    expect(getCall3[1]).toHaveProperty('schema');
+    expect(getCall3[2]).toBe(exportMapImage);
+
+    const getCall4 = mockGet.mock.calls[4];
+    expect(getCall4[0]).toBe('/maps/:mapId/data');
+    expect(getCall4[1]).toHaveProperty('preValidation');
+    expect(getCall4[1].preValidation).toHaveLength(1);
+    expect(getCall4[1]).toHaveProperty('schema');
+    expect(getCall4[2]).toBe(exportMapData);
+
+    const getCall5 = mockGet.mock.calls[5];
+    expect(getCall5[0]).toBe(
+      '/maps/:mapId/reports/:reportId/instances/:instanceId/file'
+    );
+    expect(getCall5[1]).toHaveProperty('preValidation');
+    expect(getCall5[1].preValidation).toHaveLength(1);
+    expect(getCall5[1]).toHaveProperty('schema');
+    expect(getCall5[2]).toBe(getInstanceFile);
+
+    const getCall6 = mockGet.mock.calls[6];
+    expect(getCall6[0]).toBe('/maps/:mapId/check-dependencies');
+    expect(getCall6[1]).toHaveProperty('preValidation');
+    expect(getCall6[1].preValidation).toHaveLength(1);
+    expect(getCall6[1]).toHaveProperty('schema');
+    expect(getCall6[2]).toBe(checkMapDependencies);
+
+    const getCall7 = mockGet.mock.calls[7];
+    expect(getCall7[0]).toBe('/maps/:mapId/check-layer-dependencies/:layerKey');
+    expect(getCall7[1]).toHaveProperty('preValidation');
+    expect(getCall7[1].preValidation).toHaveLength(1);
+    expect(getCall7[1]).toHaveProperty('schema');
+    expect(getCall7[2]).toBe(checkMapLayerDependencies);
+
+    const getCall8 = mockGet.mock.calls[8];
+    expect(getCall8[0]).toBe('/maps/:mapId/check-plot-dependencies/:plotId');
+    expect(getCall8[1]).toHaveProperty('preValidation');
+    expect(getCall8[1].preValidation).toHaveLength(1);
+    expect(getCall8[1]).toHaveProperty('schema');
+    expect(getCall8[2]).toBe(checkMapPlotDependencies);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(12);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
   });
 });

@@ -4,12 +4,18 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import Fastify from 'fastify';
+import Fastify, { FastifyInstance } from 'fastify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as controller from '../../../src/controllers/instance.controller';
+import { listInstances } from '../../../src/controllers/instance.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { instanceRoutes } from '../../../src/routes/instance.routes';
+import { Roles } from '../../../src/types/roles.enum';
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 const FAKE_BEARER_TOKEN = `Bearer fake-jwt-token-${Date.now()}`;
 
@@ -78,5 +84,34 @@ describe('instanceRoutes', () => {
 
       expect(response.statusCode).toBe(403);
     });
+  });
+});
+
+describe('instanceRoutes - Route Registration', () => {
+  it('should register all instance routes with correct configurations', async () => {
+    const mockGet = vi.fn();
+    const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+    const mockServer = {
+      get: mockGet,
+      authorizeRoles: mockAuthorizeRoles,
+    } as unknown as FastifyInstanceWithAuth;
+
+    await instanceRoutes(mockServer);
+
+    expect(mockGet).toHaveBeenCalledTimes(1);
+
+    const getCall = mockGet.mock.calls[0];
+    expect(getCall[0]).toBe('/instances');
+    expect(getCall[1]).toHaveProperty('preValidation');
+    expect(getCall[1].preValidation).toHaveLength(1);
+    expect(getCall[1]).toHaveProperty('schema');
+    expect(getCall[2]).toBe(listInstances);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(1);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+    ]);
   });
 });

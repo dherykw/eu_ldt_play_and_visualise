@@ -223,6 +223,7 @@ export const DataSourceSchema: FastifySchema = {
       attribution: {
         type: 'string',
         description: 'Attribution text for the data source',
+        maxLength: 150,
         nullable: true,
       },
       sourceConfiguration: sourceConfigurationSchema,
@@ -367,6 +368,7 @@ export const updateDataSourceSchema: FastifySchema = {
       attribution: {
         type: 'string',
         description: 'Attribution text for the data source',
+        maxLength: 150,
         nullable: true,
       },
       sourceConfiguration: sourceConfigurationSchema,

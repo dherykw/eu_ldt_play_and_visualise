@@ -299,6 +299,12 @@ function DataSourceForm({
               control={control as Control<DataSourceFormData>}
               label={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
               placeholder={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
+              rules={{
+                maxLength: {
+                  value: 150,
+                  message: t('common.max_length_field', { value: 150 }),
+                },
+              }}
               muiProps={{
                 InputProps: {
                   className: 'input-style',

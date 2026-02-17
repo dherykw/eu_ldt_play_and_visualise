@@ -1530,6 +1530,7 @@ paths:
               attribution:
                 type: string
                 description: Attribution text for the data source
+                maxLength: 150
                 nullable: true
               sourceConfiguration:
                 type: object
@@ -2150,6 +2151,7 @@ paths:
               attribution:
                 type: string
                 description: Attribution text for the data source
+                maxLength: 150
                 nullable: true
               sourceConfiguration:
                 type: object

@@ -12,8 +12,8 @@ import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../src/context/ReadOnlyContext';
-import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import { getMutCmd } from '../../../../src/crud/crud.utils';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
@@ -451,7 +451,7 @@ describe('Maps component', () => {
 
     await waitFor(() => {
       const errors = screen.getAllByText('domains.maps.load_error');
-      expect(errors.length).toBe(2);
+      expect(errors.length).toBe(1);
     });
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();

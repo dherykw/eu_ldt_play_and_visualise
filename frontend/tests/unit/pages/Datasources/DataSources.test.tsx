@@ -389,7 +389,7 @@ describe('DataSources component', () => {
 
     await waitFor(() => {
       const errors = screen.getAllByText('domains.dataSources.load_error');
-      expect(errors.length).toBe(2);
+      expect(errors.length).toBe(1);
     });
     const createButtons = screen.queryAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(0);

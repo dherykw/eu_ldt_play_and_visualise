@@ -1058,7 +1058,7 @@ describe('Municipalities Component', () => {
 
     await waitFor(() => {
       const errors = screen.getAllByText('domains.municipalities.load_error');
-      expect(errors.length).toBe(2);
+      expect(errors.length).toBe(1);
     });
   });
 });

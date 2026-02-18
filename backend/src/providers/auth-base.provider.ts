@@ -46,24 +46,57 @@ export abstract class BaseAuthProvider implements AuthProvider {
     this.realm = process.env.OAUTH2_REALM!;
   }
 
-  async getUserInfo(accessToken: string): Promise<any> {
-    const introspectUrl = `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}/protocol/openid-connect/token/introspect`;
+  protected async tryFetchUserInfo(accessToken: string): Promise<boolean> {
+    const userInfoUrl = `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/userinfo`;
+
+    try {
+      const response = await fetch(userInfoUrl, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  protected async tryFetchIntrospect(accessToken: string): Promise<boolean> {
+    const introspectUrl = `${this.baseUrl}/realms/${this.realm}/protocol/openid-connect/token/introspect`;
 
     const params = new URLSearchParams({
       token: accessToken,
-      client_id: process.env.OAUTH2_CLIENT_ID ?? '',
-      client_secret: process.env.OAUTH2_CLIENT_SECRET ?? '',
+      client_id: this.clientId,
+      client_secret: this.clientSecret,
     });
 
-    const response = await fetch(introspectUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: params.toString(),
-    });
+    try {
+      const response = await fetch(introspectUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: params.toString(),
+      });
 
-    if (!response.ok) {
+      const data = await response.json();
+
+      return response.ok && data?.active;
+    } catch {
+      return false;
+    }
+  }
+
+  async getUserInfo(accessToken: string): Promise<any> {
+    let isValid = await this.tryFetchUserInfo(accessToken);
+
+    if (!isValid) {
+      isValid = await this.tryFetchIntrospect(accessToken);
+    }
+
+    if (!isValid) {
       throw new Error(`Failed to fetch user info`);
     }
 
@@ -75,7 +108,7 @@ export abstract class BaseAuthProvider implements AuthProvider {
       this.pathRole
         .split('.')
         .reduce((acc, key) => acc?.[key], decodedPayload) ?? [];
-    return { userInfo: await response.json(), roles: getBestRole(roles) };
+    return { userInfo: decodedPayload, roles: getBestRole(roles) };
   }
 
   abstract getLoginUrl(): Promise<string>;

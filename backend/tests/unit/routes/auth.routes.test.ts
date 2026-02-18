@@ -133,8 +133,9 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(500);
-    // Controller sends error without 'detail' field, causing serialization issues
-    // Just verify we get a 500 status code
+    expect(response.json()).toEqual({
+      error: 'Failed to generate login URL',
+    });
   });
 
   test('GET /auth/callback redirects and sets cookies on success', async () => {
@@ -170,12 +171,9 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ error: 'Bad Request' });
   });
 
-  test('GET /auth/callback redirects to /auth/login-url on authProvider.exchangeCodeForTokens error', async () => {
-    vi.spyOn(authProvider, 'exchangeCodeForTokens').mockRejectedValue(
+  test('GET /auth/callback returns 500 on authProvider.exchangeCodeForTokens error', async () => {
+    vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
       new Error('Exchange error')
-    );
-    vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
-      'http://localhost:3000/api/auth/login-url'
     );
 
     const response = await server.inject({
@@ -183,10 +181,10 @@ describe('authRoutes', () => {
       url: '/auth/callback?code=mock_code',
     });
 
-    expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe(
-      'http://localhost:3000/api/auth/login-url'
-    );
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      error: 'Invalid auth configuration',
+    });
   });
 
   test('GET /auth/callback redirects to /403 when user has insufficient permissions', async () => {

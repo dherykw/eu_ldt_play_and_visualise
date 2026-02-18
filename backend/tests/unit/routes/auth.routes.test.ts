@@ -276,7 +276,7 @@ describe('authRoutes', () => {
     expect(response.json()).toEqual({ error: 'Refresh token is missing' });
   });
 
-  test('POST /auth/refresh-token returns 401 on authProvider.refreshToken error', async () => {
+  test('POST /auth/refresh-token returns 400 on authProvider.refreshToken error', async () => {
     vi.spyOn(authProvider, 'refreshToken').mockRejectedValue(
       new Error('Refresh error')
     );
@@ -287,7 +287,7 @@ describe('authRoutes', () => {
       cookies: { refresh_token: 'invalid_refresh_token' },
     });
 
-    expect(response.statusCode).toBe(500);
+    expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
       error: 'Failed to refresh token',
     });

@@ -11,6 +11,7 @@ import {
   useImperativeHandle,
   Ref,
   useState,
+  useReducer,
   useMemo,
   useCallback,
 } from 'react';
@@ -105,6 +106,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     const [arOverlayCollapsed, setArOverlayCollapsed] = useState(false);
     const [arOverlayItemsPerPage, setArOverlayItemsPerPage] = useState(10);
     const [arOverlayMaxHeight, setArOverlayMaxHeight] = useState<number | null>(null);
+    const [xrManagerInitVersion, bumpXrManagerInitVersion] = useReducer((v: number) => v + 1, 0);
     const { t } = useTranslation();
     const arOverlayPanelRef = useRef<HTMLDivElement | null>(null);
     const isARSessionActiveRef = useRef(isARSessionActive);
@@ -324,119 +326,132 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     const handleCanvasClickRef = useRef<((event: MouseEvent) => void) | null>(null);
 
     useEffect(() => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
+      let cleanup: (() => void) | null = null;
+      let cancelled = false;
 
-      try {
-        Logger.LogLevels = Logger.NoneLogLevel;
+      const frameId = requestAnimationFrame(() => {
+        if (cancelled) return;
 
-        const antialiasValue = antialiasRef.current;
-        const engine = new Engine(canvas, antialiasValue, {
-          preserveDrawingBuffer: true,
-          stencil: true,
-          alpha: true,
-        });
-        const scene = new Scene(engine);
+        const canvas = canvasRef.current;
+        if (!canvas) return;
 
-        engineRef.current = engine;
-        sceneRef.current = scene;
+        try {
+          Logger.LogLevels = Logger.NoneLogLevel;
 
-        xrManagerRef.current = new XRManager(scene);
-        if (overlayRootRef.current) {
-          xrManagerRef.current.setARDomOverlayElement(overlayRootRef.current);
-        } else {
-          xrManagerRef.current.setARDomOverlayElement(containerRef.current);
-        }
+          const antialiasValue = antialiasRef.current;
+          const engine = new Engine(canvas, antialiasValue, {
+            preserveDrawingBuffer: true,
+            stencil: true,
+            alpha: true,
+          });
+          const scene = new Scene(engine);
 
-        perfMonitorRef.current = null;
+          engineRef.current = engine;
+          sceneRef.current = scene;
 
-        removeDefaultXRButtons();
-
-        engine.runRenderLoop(() => {
-          scene.render();
-          xrManagerRef.current?.updateCulling();
-          xrManagerRef.current?.updateUIPanel();
-
-          const deltaTime = engine.getDeltaTime() / 1000;
-          xrManagerRef.current?.updateCamera(deltaTime);
-        });
-
-        const handleResize = (): void => {
-          engine.resize();
-        };
-
-        const clickDebounceMs = 150;
-
-        const clickHandler = (event: MouseEvent): void => {
-          const canvas = canvasRef.current;
-          if (!canvas) return;
-
-          if (xrHelperRef.current?.baseExperience?.sessionManager?.session) {
-            return;
+          xrManagerRef.current = new XRManager(scene);
+          bumpXrManagerInitVersion();
+          if (overlayRootRef.current) {
+            xrManagerRef.current.setARDomOverlayElement(overlayRootRef.current);
+          } else {
+            xrManagerRef.current.setARDomOverlayElement(containerRef.current);
           }
 
-          const rect = canvas.getBoundingClientRect();
-          const x = event.clientX - rect.left;
-          const y = event.clientY - rect.top;
-
-          const xrManager = xrManagerRef.current;
-          if (!xrManager) return;
-
-          const mesh = xrManager.pickInteractiveMeshFromScreenPoint(x, y);
-          if (mesh) {
-            const isSameMesh = mesh === lastSelectedMeshRef.current;
-            const now = Date.now();
-            const timeSinceLastClick = now - lastClickTimeRef.current;
-
-            if (isSameMesh && timeSinceLastClick < clickDebounceMs) {
-              return;
-            }
-
-            lastClickTimeRef.current = now;
-            lastSelectedMeshRef.current = mesh;
-            xrManager.clearSelection();
-
-            const metadata = mesh.metadata as unknown;
-            const featureProperties = getFeatureProperties(metadata);
-
-            if (onFeatureClickRef.current && featureProperties && !isARSessionActiveRef.current) {
-              onFeatureClickRef.current(featureProperties);
-            }
-          }
-        };
-
-        handleCanvasClickRef.current = clickHandler;
-
-        window.addEventListener('resize', handleResize);
-        if (handleCanvasClickRef.current) {
-          canvas?.addEventListener('click', handleCanvasClickRef.current);
-        }
-
-        return () => {
-          window.removeEventListener('resize', handleResize);
-          if (handleCanvasClickRef.current) {
-            canvas?.removeEventListener('click', handleCanvasClickRef.current);
-          }
-
-          xrHelperRef.current?.dispose();
-          xrHelperRef.current = null;
+          perfMonitorRef.current = null;
 
           removeDefaultXRButtons();
 
-          xrManagerRef.current?.onXRReady(null, null);
-          xrManagerRef.current?.dispose();
-          xrManagerRef.current = null;
+          engine.runRenderLoop(() => {
+            scene.render();
+            xrManagerRef.current?.updateCulling();
+            xrManagerRef.current?.updateUIPanel();
 
-          scene.dispose();
-          engine.dispose();
+            const deltaTime = engine.getDeltaTime() / 1000;
+            xrManagerRef.current?.updateCamera(deltaTime);
+          });
 
-          sceneRef.current = null;
-          engineRef.current = null;
-        };
-      } catch (error) {
-        onErrorRef.current?.(error);
-        return undefined;
-      }
+          const handleResize = (): void => {
+            engine.resize();
+          };
+
+          const clickDebounceMs = 150;
+
+          const clickHandler = (event: MouseEvent): void => {
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+
+            if (xrHelperRef.current?.baseExperience?.sessionManager?.session) {
+              return;
+            }
+
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const xrManager = xrManagerRef.current;
+            if (!xrManager) return;
+
+            const mesh = xrManager.pickInteractiveMeshFromScreenPoint(x, y);
+            if (mesh) {
+              const isSameMesh = mesh === lastSelectedMeshRef.current;
+              const now = Date.now();
+              const timeSinceLastClick = now - lastClickTimeRef.current;
+
+              if (isSameMesh && timeSinceLastClick < clickDebounceMs) {
+                return;
+              }
+
+              lastClickTimeRef.current = now;
+              lastSelectedMeshRef.current = mesh;
+              xrManager.clearSelection();
+
+              const metadata = mesh.metadata as unknown;
+              const featureProperties = getFeatureProperties(metadata);
+
+              if (onFeatureClickRef.current && featureProperties && !isARSessionActiveRef.current) {
+                onFeatureClickRef.current(featureProperties);
+              }
+            }
+          };
+
+          handleCanvasClickRef.current = clickHandler;
+
+          window.addEventListener('resize', handleResize);
+          if (handleCanvasClickRef.current) {
+            canvas.addEventListener('click', handleCanvasClickRef.current);
+          }
+
+          cleanup = () => {
+            window.removeEventListener('resize', handleResize);
+            if (handleCanvasClickRef.current) {
+              canvas.removeEventListener('click', handleCanvasClickRef.current);
+            }
+
+            xrHelperRef.current?.dispose();
+            xrHelperRef.current = null;
+
+            removeDefaultXRButtons();
+
+            xrManagerRef.current?.onXRReady(null, null);
+            xrManagerRef.current?.dispose();
+            xrManagerRef.current = null;
+
+            scene.dispose();
+            engine.dispose();
+
+            sceneRef.current = null;
+            engineRef.current = null;
+          };
+        } catch (error) {
+          onErrorRef.current?.(error);
+        }
+      });
+
+      return () => {
+        cancelled = true;
+        cancelAnimationFrame(frameId);
+        cleanup?.();
+      };
     }, []);
 
     const finishLoading = (): void => {
@@ -486,7 +501,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       };
 
       void run();
-    }, [geoData]);
+    }, [geoData, xrManagerInitVersion]);
 
     useEffect(() => {
       if (typeof document === 'undefined') return;
@@ -652,12 +667,21 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         }
 
         xrHelperRef.current = xr;
-        xrManagerRef.current?.onXRReady(xr, sessionMode);
         registerXREndHandlers(xr);
 
         await xr.baseExperience.enterXRAsync(sessionMode, 'local-floor');
         applySessionModeSetup(xr, sessionMode);
       } catch (xrError) {
+        setIsARSessionActive(false);
+        setArOverlayProperties(null);
+        xrManagerRef.current?.onXRReady(null, null);
+        try {
+          xrHelperRef.current?.dispose();
+        } catch {
+          // ignore
+        }
+        xrHelperRef.current = null;
+        xrInitializedRef.current = false;
         onErrorRef.current?.(xrError);
       }
     };

@@ -233,6 +233,7 @@ describe('asset.service', () => {
       expect(Asset.findAll).toHaveBeenCalledWith({
         where: {},
         include: [{ model: AssetChange }, { model: AssetLineage }],
+        order: [['last_modified', 'DESC']],
       });
     });
   });

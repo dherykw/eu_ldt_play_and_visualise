@@ -481,6 +481,7 @@ describe('data-source.service', () => {
           expect.objectContaining({ model: SourceConfigModel }),
           expect.objectContaining({ model: SecurityConfigModel }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
       expect(result).toEqual([mockTechnicianResponse]);
     });
@@ -561,6 +562,7 @@ describe('data-source.service', () => {
             required: true,
           }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
     });
 
@@ -600,6 +602,7 @@ describe('data-source.service', () => {
             required: true,
           }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
     });
   });

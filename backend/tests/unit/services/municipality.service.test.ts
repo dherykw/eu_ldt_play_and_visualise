@@ -252,6 +252,7 @@ describe('municipalityService', () => {
 
       expect(Municipality.findAll).toHaveBeenCalledWith({
         where: {},
+        order: [['updated_at', 'DESC']],
       });
       expect(result).toEqual(mockMunicipalities);
     });
@@ -274,6 +275,7 @@ describe('municipalityService', () => {
 
       expect(findAllSpy).toHaveBeenCalledWith({
         where: expectedWhere,
+        order: [['updated_at', 'DESC']],
       });
       expect(result).toEqual(mockMunicipalities);
     });

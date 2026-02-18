@@ -120,6 +120,7 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
 
     const plots = await Plot.findAll({
       where: { data_layer_id: dataLayerId, ...filter },
+      order: [['updated_at', 'DESC']],
     });
 
     return plots.map((plot) => toPlotResponse(plot.dataValues));

@@ -572,7 +572,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(2);
@@ -626,7 +626,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -677,7 +677,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -704,7 +704,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toEqual([]);
@@ -750,7 +750,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -795,7 +795,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -840,7 +840,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);

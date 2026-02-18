@@ -481,7 +481,7 @@ export async function listReportsService(
 
   const reports = await Report.findAll({
     where: combinedFilter,
-    order: [['created_at', 'DESC']],
+    order: [['updated_at', 'DESC']],
   });
 
   const reportIds = reports.map((report) => report.dataValues.id);

@@ -236,6 +236,7 @@ export async function listDataSourcesService(params: any, token: any) {
   const dataSources = await DataSource.findAll({
     where: mainWhere,
     include: includes,
+    order: [['updated_at', 'DESC']],
   });
 
   const { roles } = await authProvider.getUserInfo(token);

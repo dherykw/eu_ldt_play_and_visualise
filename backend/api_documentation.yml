@@ -120,14 +120,10 @@ paths:
             properties:
               error:
                 type: string
-              detail:
-                type: string
             required:
               - error
-              - detail
             example:
               - error: Failed to generate login URL
-                detail: Internal server error
   /api/auth/callback:
     get:
       summary: OAuth2 Callback
@@ -186,15 +182,11 @@ paths:
             properties:
               error:
                 type: string
-              detail:
-                type: string
             required:
               - error
-              - detail
             description: Failed to exchange authorization code or internal error.
             example:
-              - error: Failed to exchange authorization code
-                detail: Invalid code
+              - error: Invalid auth configuration
   /api/auth/refresh-token:
     post:
       summary: Refresh User Session

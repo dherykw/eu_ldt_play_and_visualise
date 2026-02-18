@@ -10,10 +10,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import {
-  BaseErrorSchemaPart,
-  DetailedErrorSchemaPart,
-} from './common.schemas.js';
+import { BaseErrorSchemaPart } from './common.schemas.js';
 
 export const AuthCallbackSchema: FastifySchema = {
   tags: ['Auth'],
@@ -65,14 +62,9 @@ export const AuthCallbackSchema: FastifySchema = {
       example: [{ error: 'Missing authorization code' }],
     },
     500: {
-      ...DetailedErrorSchemaPart,
+      ...BaseErrorSchemaPart,
       description: 'Failed to exchange authorization code or internal error.',
-      example: [
-        {
-          error: 'Failed to exchange authorization code',
-          detail: 'Invalid code',
-        },
-      ],
+      example: [{ error: 'Invalid auth configuration' }],
     },
   },
 };

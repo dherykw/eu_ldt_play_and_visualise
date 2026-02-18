@@ -3,7 +3,9 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
+import { validate as isValidUUID } from 'uuid';
 import { getAssetByDataId } from '@services/asset.service.js';
 import {
   ActionType,
@@ -108,7 +110,10 @@ export const createAssetHandler = async (
   typeS: AssetsType
 ): Promise<AssetBody> => {
   try {
-    if (!body || !relationConfigs || !userId) {
+    if (!isValidUUID(userId)) {
+      throw new Error('UserId is required');
+    }
+    if (!body || !relationConfigs) {
       throw new Error('Invalid input parameters');
     }
 
@@ -143,7 +148,10 @@ export const updateAssetHandler = async (
   assetLineage: AssetLineageType[];
 }> => {
   try {
-    if (!body || !dataId || !userId) {
+    if (!isValidUUID(userId)) {
+      throw new Error('UserId is required');
+    }
+    if (!body || !dataId) {
       throw new Error('Invalid input parameters');
     }
 
@@ -175,7 +183,10 @@ export const deleteAssetHandler = async (
   assetLineage: AssetLineageType[];
 }> => {
   try {
-    if (!dataId || !userId) {
+    if (!isValidUUID(userId)) {
+      throw new Error('UserId is required');
+    }
+    if (!dataId) {
       throw new Error('Invalid input parameters');
     }
 

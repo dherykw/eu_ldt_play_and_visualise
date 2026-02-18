@@ -48,13 +48,12 @@ describe('KeycloakAuthProvider', () => {
 
   describe('getUserInfo', () => {
     it('returns user info correctly', async () => {
-      const fakeUserInfo = { name: 'John Doe', active: true };
       vi.stubGlobal(
         'fetch',
         vi.fn(() =>
           Promise.resolve({
             ok: true,
-            json: () => Promise.resolve(fakeUserInfo),
+            json: () => Promise.resolve({ name: 'John Doe', active: true }),
           })
         )
       );
@@ -71,17 +70,16 @@ describe('KeycloakAuthProvider', () => {
       const result = await provider.getUserInfo(token);
 
       expect(fetch).toHaveBeenCalledWith(
-        'https://auth.example.com/realms/myrealm/protocol/openid-connect/token/introspect',
+        'https://auth.example.com/realms/myrealm/protocol/openid-connect/userinfo',
         {
-          method: 'POST',
+          method: 'GET',
           headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: `Bearer ${token}`,
           },
-          body: `token=${token}&client_id=my-client-id&client_secret=${FAKE_CLIENT_SECRET}`,
         }
       );
       expect(result).toEqual({
-        userInfo: fakeUserInfo,
+        userInfo: payload,
         roles: [],
       });
     });

@@ -11,62 +11,16 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
-import { Roles } from '../types/roles.enum.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { getRefreshInterval } from '../utils/jwt.utils.js';
 import {
-  getLocaleFromAccessToken,
-  getRefreshInterval,
-} from '../utils/jwt.utils.js';
+  extractTokensFromRequest,
+  getUserPermission,
+  performLogout,
+  setAuthCookies,
+} from '../services/auth-back.service.js';
 
 const FILE = 'auth.controller.ts';
-
-export async function getUserPermission(accessToken: string): Promise<boolean> {
-  if (!accessToken) {
-    throw new Error('Access token is required for permission check');
-  }
-
-  try {
-    const { roles } = await authProvider.getUserInfo(accessToken);
-
-    const allowedRoles = Object.values(Roles);
-
-    const hasAllowedRole = roles.some((role: string) =>
-      allowedRoles.includes(role as Roles)
-    );
-
-    if (!hasAllowedRole) {
-      return false;
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const getCookieOptions = (httpOnly = true) => {
-  const options: Partial<
-    FastifyReply['setCookie'] extends (
-      name: string,
-      value: string,
-      cookieOptions: infer O
-    ) => any
-      ? O
-      : never
-  > = {
-    path: '/',
-    httpOnly,
-    secure: !process.env.ENABLE_INSECURE_COOKIE,
-    sameSite: 'lax' as const,
-    priority: 'high',
-  };
-
-  if (process.env.COOKIE_DOMAIN) {
-    options.domain = process.env.COOKIE_DOMAIN;
-  }
-
-  return options;
-};
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
@@ -135,8 +89,10 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   try {
     tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
-    request.log.error('Error exchanging authorization code for tokens: ', err);
-    return getLoginUrl(request, reply);
+    serializeErrorForLogging(request, err);
+    return reply
+      .code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
+      .send({ error: 'Invalid auth configuration' });
   }
 
   let authorizedUser;
@@ -151,7 +107,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
 
   if (!authorizedUser && tokens?.idToken) {
     try {
-      await authProvider.logout(tokens.idToken);
+      await performLogout(tokens.idToken);
     } catch (err: any) {
       request.log.error('Error during logout after unauthorized user:', err);
     }
@@ -159,17 +115,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
   }
 
   try {
-    if (tokens?.idToken) {
-      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
-    }
-    if (tokens?.accessToken) {
-      reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
-    }
-    if (tokens?.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
-    }
-    const userLocale = getLocaleFromAccessToken(tokens.accessToken);
-    reply.setCookie('i18next', userLocale, getCookieOptions(false));
+    setAuthCookies(reply, tokens, process.env.COOKIE_DOMAIN);
   } catch (err: any) {
     request.log.error('Error setting cookies: ', err);
     return getLoginUrl(request, reply);
@@ -185,14 +131,9 @@ export async function refreshToken(
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'refreshToken';
   try {
-    let refreshTokenReceived = request.cookies.refresh_token;
-    const authHeader = request.headers?.authorization;
-    if (authHeader) {
-      const refreshTokenMatch = /refresh_token=([^;]+)/.exec(authHeader);
-      if (refreshTokenMatch?.[1]) {
-        refreshTokenReceived = refreshTokenMatch[1];
-      }
-    }
+    const { refreshToken: refreshTokenReceived } =
+      extractTokensFromRequest(request);
+
     if (!refreshTokenReceived) {
       request.raw.context!.errorMessage = 'Refresh token is missing';
       return reply
@@ -202,15 +143,7 @@ export async function refreshToken(
 
     const tokens = await authProvider.refreshToken(refreshTokenReceived);
 
-    reply.setCookie('access_token', tokens.accessToken, getCookieOptions());
-
-    if (tokens.refreshToken) {
-      reply.setCookie('refresh_token', tokens.refreshToken, getCookieOptions());
-    }
-
-    if (tokens.idToken) {
-      reply.setCookie('id_token', tokens.idToken, getCookieOptions());
-    }
+    setAuthCookies(reply, tokens, process.env.COOKIE_DOMAIN);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       message: getRefreshInterval(tokens.accessToken),
@@ -228,14 +161,7 @@ export async function refreshToken(
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'logout';
-  let idToken = request.cookies.id_token;
-  const authHeader = request.headers?.authorization;
-  if (authHeader) {
-    const idTokenMatch = /id_token=([^;]+)/.exec(authHeader);
-    if (idTokenMatch?.[1]) {
-      idToken = idTokenMatch[1];
-    }
-  }
+  const { idToken } = extractTokensFromRequest(request);
 
   if (!idToken) {
     request.raw.context!.errorMessage = 'ID token is missing';
@@ -245,15 +171,7 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
   }
 
   try {
-    await authProvider.logout(idToken);
-
-    reply.clearCookie('access_token', getCookieOptions());
-
-    reply.clearCookie('refresh_token', getCookieOptions());
-
-    reply.clearCookie('id_token', getCookieOptions());
-
-    reply.clearCookie('i18next', getCookieOptions(false));
+    await performLogout(idToken, reply, process.env.COOKIE_DOMAIN);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

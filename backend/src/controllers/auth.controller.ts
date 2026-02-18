@@ -18,7 +18,7 @@ import {
   getUserPermission,
   performLogout,
   setAuthCookies,
-} from '../services/auth.service.js';
+} from '../services/auth-back.service.js';
 
 const FILE = 'auth.controller.ts';
 

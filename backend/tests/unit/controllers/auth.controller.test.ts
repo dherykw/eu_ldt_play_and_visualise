@@ -18,7 +18,7 @@ import {
   refreshToken,
 } from '../../../src/controllers/auth.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
-import * as authService from '../../../src/services/auth.service';
+import * as authService from '../../../src/services/auth-back.service';
 import { Roles } from '../../../src/types/roles.enum';
 import {
   ACCESS_TOKEN_MOCK,

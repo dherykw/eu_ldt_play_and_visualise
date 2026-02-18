@@ -16,7 +16,7 @@ import {
   clearAuthCookies,
   processAuthCallback,
   performLogout,
-} from '../../../src/services/auth.service';
+} from '../../../src/services/auth-back.service';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { Roles } from '../../../src/types/roles.enum';
 import {

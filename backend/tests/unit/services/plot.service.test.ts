@@ -785,6 +785,7 @@ describe('listPlotsService', () => {
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findAll).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, ...{} },
+      order: [['updated_at', 'DESC']],
     });
     expect(toPlotResponse).toHaveBeenCalledTimes(2);
     expect(toPlotResponse).toHaveBeenNthCalledWith(1, mockPlots[0].dataValues);
@@ -821,6 +822,7 @@ describe('listPlotsService', () => {
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findAll).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, ...{} },
+      order: [['updated_at', 'DESC']],
     });
   });
 });

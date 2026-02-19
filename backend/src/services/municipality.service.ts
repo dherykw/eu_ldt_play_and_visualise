@@ -93,6 +93,7 @@ export async function listMunicipalities(params: any): Promise<Municipality[]> {
   const filter = buildQuery(params, Municipality);
   const municipalities = await Municipality.findAll({
     where: filter,
+    order: [['updated_at', 'DESC']],
   });
   return municipalities;
 }

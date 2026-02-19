@@ -169,6 +169,7 @@ export async function listAssetsService(params: any) {
   const assets = await Asset.findAll({
     where: filter,
     include: [{ model: AssetChange }, { model: AssetLineage }],
+    order: [['last_modified', 'DESC']],
   });
   return toAssetsListResponse(assets);
 }

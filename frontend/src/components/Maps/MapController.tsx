@@ -7,7 +7,7 @@
  *   Luis Aviles
  */
 import { Alert, Box, Typography } from '@mui/material';
-import React, { CSSProperties, useEffect, useMemo, useState, useCallback } from 'react';
+import React, { CSSProperties, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
 import useNewMapSources from '../../hooks/useNewMapSources';
@@ -76,6 +76,35 @@ const fetchMapStyleSSE = (
   });
 };
 
+const getErrorAlertSx = (mode: string) => {
+  const isCompareMode = mode === MAP_MODES.COMPARE;
+
+  const baseStyles = {
+    zIndex: 1000,
+    maxWidth: 'calc(100% - 32px)',
+    minWidth: 300,
+  };
+
+  const positioningStyles = isCompareMode
+    ? {
+        position: 'relative' as const,
+        margin: '0 auto',
+        marginBottom: 2,
+        width: 'fit-content',
+      }
+    : {
+        position: 'absolute' as const,
+        top: 16,
+        left: '50%',
+        transform: 'translateX(-50%)',
+      };
+
+  return {
+    ...baseStyles,
+    ...positioningStyles,
+  };
+};
+
 function MapController({
   apiService,
   initialViewState,
@@ -106,6 +135,7 @@ function MapController({
   const [retryKey, setRetryKey] = useState(0);
   const { t } = useTranslation();
   const [is3DEnabled, setIs3DEnabled] = useState(false);
+  const isFirstRender = useRef(true);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);
@@ -177,6 +207,15 @@ function MapController({
     }
   }, [resolvedMapStyleData, onMapStyleData]);
 
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    setMapViewErrors([]);
+    setRetryKey((prevKey) => prevKey + 1);
+  }, [currentMapMode]);
+
   useNewMapSources({
     apiService,
     layers,
@@ -204,7 +243,10 @@ function MapController({
     onErrors(errorsToPropagate);
   }, [errorsToPropagate, onErrors]);
 
-  const mapKey = useMemo(() => JSON.stringify(initialViewState), [initialViewState]);
+  const mapKey = useMemo(
+    () => JSON.stringify({ ...initialViewState, retryKey }),
+    [initialViewState, retryKey],
+  );
 
   const combinedSources = useMemo(() => {
     const sourcesMap = new Map<string, MapSource>();
@@ -216,17 +258,21 @@ function MapController({
   const processedSources = useProcessedMapSources(combinedSources, layers);
 
   return (
-    <>
+    <Box
+      sx={{
+        ...style,
+        position: 'relative',
+      }}
+    >
       {errorsDisplayedInternally.length > 0 && (
-        <Box sx={{ margin: 2 }} data-testid="map-errors-list">
+        <Box sx={getErrorAlertSx(currentMapMode)} data-testid="map-errors-list">
           {errorsDisplayedInternally.map((error) => (
             <Alert
-              key={error.id}
+              key={`${error.type}${error.domain}`}
               severity="error"
               sx={{ mb: 1, alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}
               data-testid="map-error"
               action={
-                // eslint-disable-next-line react/jsx-wrap-multilines
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <PVButton
                     onClick={handleClearInternalErrors}
@@ -237,7 +283,9 @@ function MapController({
                 </Box>
               }
             >
-              <Typography variant="body2">{error.message}</Typography>
+              <Typography variant="body2">
+                {t(`domains.maps.errors.${error.type}`)} {error.domain ? `(${error.domain})` : ''}
+              </Typography>
             </Alert>
           ))}
         </Box>
@@ -265,7 +313,7 @@ function MapController({
         mapKey={mapKey}
         combineBoundary={combineBoundary}
       />
-    </>
+    </Box>
   );
 }
 

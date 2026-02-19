@@ -215,7 +215,13 @@
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
-        "noBaseDatalayers": "Aucune couche de base disponible"
+        "noBaseDatalayers": "Aucune couche de base disponible",
+        "fetchError": "Erreur lors du chargement de la carte",
+        "sourceError": "Erreur lors de l'obtention des informations de la carte",
+        "corsError": "Accès refusé par CORS",
+        "styleError": "Erreur dans la visualisation de la carte",
+        "webGLError": "L'accélération WebGL n'est pas supportée",
+        "unknownError": "Erreur lors de l'affichage de la carte"
       },
       "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {

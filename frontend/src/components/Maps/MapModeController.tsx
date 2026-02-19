@@ -86,6 +86,7 @@ function MapModeController({
     <Box sx={{ display: 'flex', gap: 1, height: '100%', width: '100%' }}>
       {currentMapMode === MAP_MODES.COMPARE && (
         <MapCompare
+          key={mapKey}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}

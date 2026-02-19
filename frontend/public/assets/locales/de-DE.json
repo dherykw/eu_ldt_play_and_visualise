@@ -215,7 +215,13 @@
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
-        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar"
+        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar",
+        "fetchError": "Fehler beim Laden der Karte",
+        "sourceError": "Fehler beim Abrufen von Karteninformationen",
+        "corsError": "Zugriff von CORS verweigert",
+        "styleError": "Fehler bei der Kartenvisualisierung",
+        "webGLError": "WebGL-Beschleunigung wird nicht unterstützt",
+        "unknownError": "Fehler beim Anzeigen der Karte"
       },
       "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {

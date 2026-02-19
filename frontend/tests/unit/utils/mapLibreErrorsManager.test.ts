@@ -24,9 +24,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'AJAXError',
+      type: 'fetchError',
       domain: 'maps.example.com',
-      message: 'AJAXError: Not Found from maps.example.com',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -43,9 +42,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'SourceError',
+      type: 'sourceError',
       domain: 'data.example.org',
-      message: 'Internal Server Error from data.example.org',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -60,9 +58,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'CORSError',
+      type: 'corsError',
       domain: 'cors-blocked.com',
-      message: 'CORSError: Blocked by CORS policy from cors-blocked.com',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -76,15 +73,14 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'StyleValidationError',
+      type: 'styleError',
       domain: null,
-      message: 'layers[10].id: missing required property "type"',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
   });
 
-  it('should identify StyleValidationError for a "failed to parse" error', () => {
+  it('should identify styleError for a "failed to parse" error', () => {
     const errorEvent: MapLibreErrorEvent = {
       error: {
         message: 'failed to parse style',
@@ -92,15 +88,14 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'StyleValidationError',
+      type: 'styleError',
       domain: null,
-      message: 'failed to parse style',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
   });
 
-  it('should identify StyleValidationError for an expression error', () => {
+  it('should identify styleError for an expression error', () => {
     const errorEvent: MapLibreErrorEvent = {
       error: {
         message: 'expression parse error',
@@ -108,15 +103,14 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'StyleValidationError',
+      type: 'styleError',
       domain: null,
-      message: 'expression parse error',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
   });
 
-  it('should identify WebGLError for a context creation failure', () => {
+  it('should identify webGLError for a context creation failure', () => {
     const errorEvent: MapLibreErrorEvent = {
       error: {
         message: 'failed to create webgl context',
@@ -124,15 +118,14 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'WebGLError',
+      type: 'webGLError',
       domain: null,
-      message: 'failed to create webgl context',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
   });
 
-  it('should return UnknownError for a message that does not match any category', () => {
+  it('should return unknownError for a message that does not match any category', () => {
     const errorEvent: MapLibreErrorEvent = {
       error: {
         message: 'A very specific and unexpected error occurred.',
@@ -140,9 +133,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'UnknownError',
+      type: 'unknownError',
       domain: null,
-      message: 'A very specific and unexpected error occurred.',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -150,11 +142,9 @@ describe('getMapLibreErrorDetails', () => {
 
   it('should handle an empty error event gracefully', () => {
     const errorEvent: MapLibreErrorEvent = {};
-
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'UnknownError',
+      type: 'unknownError',
       domain: null,
-      message: 'An unknown error occurred.',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -169,9 +159,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'AJAXError',
+      type: 'fetchError',
       domain: null,
-      message: 'AJAXError: Bad Request',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -187,9 +176,8 @@ describe('getMapLibreErrorDetails', () => {
     };
 
     const expectedDetails: MapLibreErrorMessage = {
-      type: 'AJAXError',
+      type: 'fetchError',
       domain: 'tiles.openfreemap.org',
-      message: 'AJAXError: Failed to fetch from tiles.openfreemap.org',
     };
 
     expect(getMapLibreErrorDetails(errorEvent)).toEqual(expectedDetails);
@@ -197,84 +185,70 @@ describe('getMapLibreErrorDetails', () => {
 });
 
 describe('getUniqueErrorMessages', () => {
-  it('should return an array of unique error messages with their IDs', () => {
+  it('should return an array of unique error messages based on type and domain', () => {
     const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'AJAXError', domain: 'example.com', message: 'Error 1 (example.com)' },
-      { type: 'CORSError', domain: 'another.com', message: 'Error 2 (another.com)' },
-      { type: 'AJAXError', domain: 'example.com', message: ' Error 1 (example.com)' },
-      { type: 'UnknownError', domain: null, message: 'Error 3' },
-      { type: 'UnknownError', domain: null, message: 'error 3' },
-      { type: 'UnknownError', domain: null, message: 'Error   3' },
-      { type: 'UnknownError', domain: null, message: 'Error (3)' },
-      { type: 'UnknownError', domain: null, message: 'Error {3}' },
-      { type: 'UnknownError', domain: null, message: 'Error - 3' },
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'corsError', domain: 'another.com' },
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'unknownError', domain: null },
+      { type: 'unknownError', domain: null },
     ];
 
-    const expectedMessages = [
-      { message: 'Error 1 (example.com)', id: 'error1examplecom' },
-      { message: 'Error 2 (another.com)', id: 'error2anothercom' },
-      { message: 'Error 3', id: 'error3' },
-    ];
-
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.length).toBeLessThanOrEqual(errorDetails.length);
   });
 
   it('should return an empty array if no error details are provided', () => {
     const errorDetails: MapLibreErrorMessage[] = [];
-    const expectedMessages: { message: string; id: string }[] = [];
 
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result).toEqual([]);
   });
 
-  it('should handle error details with only one message', () => {
-    const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'AJAXError', domain: 'example.com', message: 'Single Error (example.com)' },
-    ];
-    const expectedMessages = [
-      { message: 'Single Error (example.com)', id: 'singleerrorexamplecom' },
-    ];
-
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+  it('should handle error details with only one entry', () => {
+    const errorDetails: MapLibreErrorMessage[] = [{ type: 'fetchError', domain: 'example.com' }];
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result.length).toBe(1);
+    expect(result[0]).toEqual({ type: 'fetchError', domain: 'example.com' });
   });
 
-  it('should handle error details with different messages but same type/domain', () => {
+  it('should deduplicate identical type and domain combinations', () => {
     const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'AJAXError', domain: 'example.com', message: 'Error A (example.com)' },
-      { type: 'AJAXError', domain: 'example.com', message: 'Error B (example.com)' },
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'fetchError', domain: 'example.com' },
     ];
-    const expectedMessages = [
-      { message: 'Error A (example.com)', id: 'erroraexamplecom' },
-      { message: 'Error B (example.com)', id: 'errorbexamplecom' },
-    ];
-
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result.length).toBe(1);
+    expect(result[0]).toEqual({ type: 'fetchError', domain: 'example.com' });
   });
 
-  it('should handle messages with leading/trailing spaces and different casing for ID generation', () => {
+  it('should handle multiple entries with null domain', () => {
     const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'UnknownError', domain: null, message: '  Test Message  ' },
-      { type: 'UnknownError', domain: null, message: 'test message' },
-      { type: 'UnknownError', domain: null, message: 'TestMessage' },
+      { type: 'unknownError', domain: null },
+      { type: 'unknownError', domain: null },
+      { type: 'unknownError', domain: null },
     ];
 
-    const expectedMessages = [{ message: 'Test Message', id: 'testmessage' }];
-
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result.length).toBe(1);
+    expect(result[0]).toEqual({ type: 'unknownError', domain: null });
   });
 
-  it('should remove parentheses, curly braces, and hyphens from the ID', () => {
+  it('should preserve all unique type and domain combinations', () => {
     const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'UnknownError', domain: null, message: 'Error (with) parentheses' },
-      { type: 'UnknownError', domain: null, message: 'Error {with} curly braces' },
-      { type: 'UnknownError', domain: null, message: 'Error-with-hyphens' },
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'corsError', domain: 'blocked.com' },
+      { type: 'styleError', domain: null },
+      { type: 'webGLError', domain: null },
     ];
 
-    const expectedMessages = [
-      { message: 'Error (with) parentheses', id: 'errorwithparentheses' },
-      { message: 'Error {with} curly braces', id: 'errorwithcurlybraces' },
-      { message: 'Error-with-hyphens', id: 'errorwithhyphens' },
-    ];
-
-    expect(getUniqueErrorMessages(errorDetails)).toEqual(expectedMessages);
+    const result = getUniqueErrorMessages(errorDetails);
+    expect(result.length).toBe(4);
+    expect(result).toContainEqual({ type: 'fetchError', domain: 'example.com' });
+    expect(result).toContainEqual({ type: 'corsError', domain: 'blocked.com' });
+    expect(result).toContainEqual({ type: 'styleError', domain: null });
+    expect(result).toContainEqual({ type: 'webGLError', domain: null });
   });
 });

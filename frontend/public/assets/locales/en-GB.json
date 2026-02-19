@@ -215,7 +215,13 @@
         "nameExists": "The map name already exists",
         "layerNameExists": "Layer name already exists",
         "invalidJsonConfiguration": "The configuration must be a valid JSON object",
-        "noBaseDatalayers": "No base datalayers available"
+        "noBaseDatalayers": "No base datalayers available",
+        "fetchError": "Map loading error",
+        "sourceError": "Error getting map information",
+        "corsError": "Access denied by CORS",
+        "styleError": "Error in map visualization",
+        "webGLError": "WebGL acceleration not supported",
+        "unknownError": "Error displaying map"
       },
       "noAdditionalDataLayers": "No additional data layers available",
       "sections": {

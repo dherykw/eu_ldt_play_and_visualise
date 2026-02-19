@@ -12,10 +12,11 @@ import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
 import { DataLayerModel } from '../../models/dataLayers.model';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { getDefaultLayerColor } from '../../utils/getFeatureColor';
 import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
+import { LayerColorCell } from '../LayerColorCell/LayerColorCell';
 import PVButton from '../PVButton/PVButton';
 import PVDataGrid from '../PVDataGrid/PVDataGrid';
-import { getDefaultLayerColor } from '../../utils/getFeatureColor';
 
 interface MapSummaryContentProps {
   readonly isLoading: boolean;
@@ -45,6 +46,8 @@ export default function MapSummaryContent({
   onClose,
 }: MapSummaryContentProps): React.ReactElement {
   const theme = useTheme();
+
+  console.log('Layers in summary:', layers);
 
   if (isLoading) {
     return (
@@ -203,6 +206,129 @@ export default function MapSummaryContent({
         );
       },
     },
+    // {
+    //   field: 'color',
+    //   headerName: translation('domains.maps.layers.color'),
+    //   flex: 0.4,
+    //   sortable: false,
+    //   disableColumnMenu: true,
+    //   align: 'center',
+    //   headerAlign: 'center',
+    //   renderCell: (params) => {
+    //     const color = getDefaultLayerColor(params.row.configuration?.color);
+    //     if (!color) return 'N/A';
+    //     const byCategoryColors = params.row.configuration?.color_catColors;
+    //     const byValueColors = params.row.configuration?.color_maxColor;
+    //     const defaultColor = getDefaultLayerColor(params.row.configuration?.color);
+    //     const tooltipContent = (
+    //       <Box>
+    //         {defaultColor && (
+    //           <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //             <Typography sx={{ ...theme.typography.bodyMediumBold }}>Default Color: </Typography>
+    //             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //               <Box
+    //                 sx={{
+    //                   width: '20px',
+    //                   height: '20px',
+    //                   backgroundColor: defaultColor,
+    //                   border: '1px solid #ccc',
+    //                   borderRadius: '4px',
+    //                 }}
+    //               />
+    //               <p>{defaultColor}</p>
+    //             </Box>
+    //           </Box>
+    //         )}
+    //         {byCategoryColors && (
+    //           <Box>
+    //             <Box>
+    //               <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+    //                 Category Colors:
+    //               </Typography>
+    //               <Box
+    //                 sx={{
+    //                   padding: '8px',
+    //                   borderRadius: '4px',
+    //                   fontSize: '0.75rem',
+    //                   fontFamily: 'monospace',
+    //                   whiteSpace: 'pre-wrap',
+    //                   wordBreak: 'break-word',
+    //                 }}
+    //               >
+    //                 {(() => {
+    //                   const jsonStr =
+    //                     typeof byCategoryColors === 'string'
+    //                       ? byCategoryColors
+    //                       : JSON.stringify(byCategoryColors, null, 2);
+    //                   if (jsonStr.length > 150) {
+    //                     const truncated = jsonStr.substring(0, 150);
+    //                     const isObject = truncated.trimStart().startsWith('{');
+    //                     const closingChar = isObject ? '}' : '\n]';
+    //                     return `${truncated}...\n${closingChar}`;
+    //                   }
+    //                   return jsonStr;
+    //                 })()}
+    //               </Box>
+    //             </Box>
+    //             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //               <Typography sx={{ ...theme.typography.bodyMediumBold }}>Field Property:</Typography>
+    //               <Box>{params.row.configuration?.color_propField}</Box>
+    //             </Box>
+    //           </Box>
+    //         )}
+    //         {byValueColors && (
+    //           <Box>
+    //             <Typography sx={{ ...theme.typography.bodyMediumBold }}>Value Colors: </Typography>
+    //             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //               <Typography sx={{ ...theme.typography.bodyMedium }}>Min - Max Colors:</Typography>
+    //               <Box>
+    //                 {params.row.configuration?.color_default} -{' '}
+    //                 {params.row.configuration?.color_maxColor}
+    //               </Box>
+    //             </Box>
+    //             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //               <Typography sx={{ ...theme.typography.bodyMedium }}>Min - Max Value:</Typography>
+    //               <Box>
+    //                 {params.row.configuration?.color_minValue} -{' '}
+    //                 {params.row.configuration?.color_maxValue}
+    //               </Box>
+    //             </Box>
+    //             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+    //               <Typography sx={{ ...theme.typography.bodyMedium }}>Field Property:</Typography>
+    //               <Box>{params.row.configuration?.color_propField}</Box>
+    //             </Box>
+    //           </Box>
+    //         )}
+    //       </Box>
+    //     );
+    //     return (
+    //       <Tooltip
+    //         title={tooltipContent}
+    //         slotProps={{
+    //           tooltip: {
+    //             sx: {
+    //               bgcolor: 'grey.700',
+    //               color: 'white',
+    //               fontSize: '0.875rem',
+    //             },
+    //           },
+    //         }}
+    //       >
+    //         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+    //           <div
+    //             style={{
+    //               width: '20px',
+    //               height: '20px',
+    //               backgroundColor: color,
+    //               border: '1px solid #ccc',
+    //               borderRadius: '4px',
+    //             }}
+    //           />
+    //         </div>
+    //       </Tooltip>
+    //     );
+    //   },
+    // },
     {
       field: 'color',
       headerName: translation('domains.maps.layers.color'),
@@ -214,19 +340,7 @@ export default function MapSummaryContent({
       renderCell: (params) => {
         const color = getDefaultLayerColor(params.row.configuration?.color);
         if (!color) return 'N/A';
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '20px',
-                height: '20px',
-                backgroundColor: color,
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-              }}
-            />
-          </div>
-        );
+        return <LayerColorCell color={color} configuration={params.row.configuration} />;
       },
     },
     {
@@ -268,7 +382,10 @@ export default function MapSummaryContent({
       flex: 0.5,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => row.configuration?.propField ?? 'N/A',
+      valueGetter: (_value, row) =>
+        row.configuration?.type === 'fill-extrusion'
+          ? row.configuration?.height
+          : (row.configuration?.propField ?? 'N/A'),
     },
     {
       field: 'interactive',

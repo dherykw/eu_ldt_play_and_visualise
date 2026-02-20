@@ -15,15 +15,18 @@ import { ColorSwatch } from '../ColorSwatch/ColorSwatch';
 interface DefaultColorSectionProps {
   readonly color: string;
   readonly colorType: string;
+  readonly translation: (key: string) => string;
 }
 
 interface CategoryColorsSectionProps {
   readonly colors: unknown;
   readonly propField?: string;
+  readonly translation: (key: string) => string;
 }
 
 interface ValueColorsSectionProps {
   readonly colorProperties: FeatureColor;
+  readonly translation: (key: string) => string;
 }
 
 interface ColorTooltipContentProps {
@@ -33,22 +36,26 @@ interface ColorTooltipContentProps {
 const DefaultColorSection = ({
   color,
   colorType,
+  translation,
 }: DefaultColorSectionProps): React.ReactElement => {
   const theme = useTheme();
-  const { t } = useTranslation();
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Default Color:</Typography>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.layers.defaultColor') + ':'}
+        </Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <ColorSwatch color={color} />
           <Typography sx={{ ...theme.typography.bodyMedium }}>{color}</Typography>
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Color Type:</Typography>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.layers.type') + ':'}
+        </Typography>
         <Typography sx={{ ...theme.typography.bodyMedium }}>
-          {t(`domains.maps.colorTypes.${colorType}`)}
+          {translation(`domains.maps.colorTypes.${colorType}`)}
         </Typography>
       </Box>
     </Box>
@@ -58,11 +65,11 @@ const DefaultColorSection = ({
 const CategoryColorsSection = ({
   colors,
   propField,
+  translation,
 }: CategoryColorsSectionProps): React.ReactElement => {
   const theme = useTheme();
   return (
     <Box>
-      <Typography sx={{ ...theme.typography.bodyMediumBold }}>Category Colors:</Typography>
       <Box
         sx={{
           padding: '8px',
@@ -76,33 +83,50 @@ const CategoryColorsSection = ({
         {truncateJson(colors)}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Field Property:</Typography>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.fields.propField') + ':'}
+        </Typography>
         <Box>{propField}</Box>
       </Box>
     </Box>
   );
 };
 
-const ValueColorsSection = ({ colorProperties }: ValueColorsSectionProps): React.ReactElement => {
+const ValueColorsSection = ({
+  colorProperties,
+  translation,
+}: ValueColorsSectionProps): React.ReactElement => {
   const theme = useTheme();
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Min - Max Colors:</Typography>
-        <ColorSwatch color={colorProperties.default} />
-        <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.default}</Typography>
+      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', mb: 1 }}>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.fields.minValue') + ':'}
+        </Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.minValue}</Typography>
         <Typography sx={{ ...theme.typography.bodyMedium }}>-</Typography>
-        <ColorSwatch color={colorProperties.maxColor!} />
-        <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.maxColor}</Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+          <ColorSwatch color={colorProperties.default} />
+          <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.default}</Typography>
+        </Box>
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Min - Max Value:</Typography>
-        <Box>
-          {colorProperties.minValue} - {colorProperties.maxValue}
+      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', mb: 1 }}>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.fields.maxValue') + ':'}
+        </Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.maxValue}</Typography>
+        <Typography sx={{ ...theme.typography.bodyMedium }}>-</Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+          <ColorSwatch color={colorProperties.maxColor!} />
+          <Typography sx={{ ...theme.typography.bodyMedium }}>
+            {colorProperties.maxColor}
+          </Typography>
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Typography sx={{ ...theme.typography.bodyMediumBold }}>Field Property:</Typography>
+        <Typography sx={{ ...theme.typography.bodyMediumBold }}>
+          {translation('domains.maps.fields.propField') + ':'}
+        </Typography>
         <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.propField}</Typography>
       </Box>
     </Box>
@@ -112,6 +136,7 @@ const ValueColorsSection = ({ colorProperties }: ValueColorsSectionProps): React
 export const ColorTooltipContent = ({
   configuration,
 }: ColorTooltipContentProps): React.ReactElement => {
+  const { t } = useTranslation();
   const colorProperties = parseColorConfig(configuration.color);
   const defaultColor = getDefaultLayerColor(configuration?.color);
   const colorType = colorProperties.type;
@@ -120,11 +145,17 @@ export const ColorTooltipContent = ({
 
   return (
     <Box>
-      {defaultColor && <DefaultColorSection color={defaultColor} colorType={colorType} />}
-      {byCategoryColors && (
-        <CategoryColorsSection colors={byCategoryColors} propField={colorProperties.propField} />
+      {defaultColor && (
+        <DefaultColorSection color={defaultColor} colorType={colorType} translation={t} />
       )}
-      {byValueColors && <ValueColorsSection colorProperties={colorProperties} />}
+      {byCategoryColors && (
+        <CategoryColorsSection
+          colors={byCategoryColors}
+          propField={colorProperties.propField}
+          translation={t}
+        />
+      )}
+      {byValueColors && <ValueColorsSection colorProperties={colorProperties} translation={t} />}
     </Box>
   );
 };

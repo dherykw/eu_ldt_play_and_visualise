@@ -96,7 +96,6 @@ function MapView({
   onFeatureClick,
   combineBoundary,
 }: MapViewProps) {
-  console.log('Rendering MapView with sources:', sources);
   const internalMapRef = useRef<MapRef | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(initialViewState.zoom);

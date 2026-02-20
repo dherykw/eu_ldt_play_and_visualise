@@ -191,8 +191,6 @@ export const fetchDataLayerData = async (
 
     attribution = dataLayerWithConfigs.datasource.attribution ?? null;
 
-    console.log('Attribution for data layer:', attribution);
-
     const { headers: authHeaders, errors: authErrors } =
       await getAPIAuthInfoImpl(
         dataLayerWithConfigs.datasource.SecurityConfiguration

@@ -189,14 +189,21 @@ describe('getUniqueErrorMessages', () => {
     const errorDetails: MapLibreErrorMessage[] = [
       { type: 'fetchError', domain: 'example.com' },
       { type: 'corsError', domain: 'another.com' },
-      { type: 'fetchError', domain: 'example.com' },
+      { type: 'fetchError', domain: 'another.com' },
       { type: 'unknownError', domain: null },
       { type: 'unknownError', domain: null },
     ];
 
+    const expected: MapLibreErrorMessage[] = [
+      { type: 'fetchError', domain: 'example.com' },
+      { type: 'corsError', domain: 'another.com' },
+      { type: 'fetchError', domain: 'another.com' },
+      { type: 'unknownError', domain: null },
+    ];
+
     const result = getUniqueErrorMessages(errorDetails);
-    expect(result.length).toBeGreaterThan(0);
-    expect(result.length).toBeLessThanOrEqual(errorDetails.length);
+
+    expect(result).toEqual(expected);
   });
 
   it('should return an empty array if no error details are provided', () => {
@@ -217,7 +224,6 @@ describe('getUniqueErrorMessages', () => {
     const errorDetails: MapLibreErrorMessage[] = [
       { type: 'fetchError', domain: 'example.com' },
       { type: 'fetchError', domain: 'example.com' },
-      { type: 'fetchError', domain: 'example.com' },
     ];
     const result = getUniqueErrorMessages(errorDetails);
     expect(result.length).toBe(1);
@@ -226,7 +232,6 @@ describe('getUniqueErrorMessages', () => {
 
   it('should handle multiple entries with null domain', () => {
     const errorDetails: MapLibreErrorMessage[] = [
-      { type: 'unknownError', domain: null },
       { type: 'unknownError', domain: null },
       { type: 'unknownError', domain: null },
     ];
@@ -245,10 +250,7 @@ describe('getUniqueErrorMessages', () => {
     ];
 
     const result = getUniqueErrorMessages(errorDetails);
-    expect(result.length).toBe(4);
-    expect(result).toContainEqual({ type: 'fetchError', domain: 'example.com' });
-    expect(result).toContainEqual({ type: 'corsError', domain: 'blocked.com' });
-    expect(result).toContainEqual({ type: 'styleError', domain: null });
-    expect(result).toContainEqual({ type: 'webGLError', domain: null });
+
+    expect(result).toEqual(errorDetails);
   });
 });

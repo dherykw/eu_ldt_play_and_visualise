@@ -35,6 +35,7 @@ jest.mock('../../../../../src/components/Forms/PVTextField', () => ({
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),
   useForm: jest.fn(),
+  useWatch: jest.fn().mockReturnValue(''),
   Controller: ({ render }: { render: (props: { field: unknown }) => React.ReactElement }) =>
     render({
       field: {
@@ -127,6 +128,36 @@ describe('ReportsFormGeneral', () => {
     expect(descField).toBeInTheDocument();
     expect(descField).toHaveAttribute('data-label', 'domains.reports.fields.description *');
     expect(descField).toHaveAttribute('data-maxlength', '161');
+  });
+
+  it('renders the description character counter with initial value 0/160', () => {
+    const { useWatch } = jest.requireMock('react-hook-form');
+    useWatch.mockReturnValue('');
+    render(
+      <ReportsFormGeneral
+        control={defaultProps.control}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
+        mapImage={defaultProps.mapImage}
+        isLoadingMap={defaultProps.isLoadingMap}
+      />,
+    );
+    expect(screen.getByText('0/160')).toBeInTheDocument();
+  });
+
+  it('renders the description character counter reflecting current character count', () => {
+    const { useWatch } = jest.requireMock('react-hook-form');
+    useWatch.mockReturnValue('Hello world');
+    render(
+      <ReportsFormGeneral
+        control={defaultProps.control}
+        validator={defaultProps.validator}
+        currentErrorMessage={defaultProps.currentErrorMessage}
+        mapImage={defaultProps.mapImage}
+        isLoadingMap={defaultProps.isLoadingMap}
+      />,
+    );
+    expect(screen.getByText('11/160')).toBeInTheDocument();
   });
 
   it('renders the Scope radio group with all options', () => {

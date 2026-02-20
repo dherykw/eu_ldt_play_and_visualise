@@ -1024,4 +1024,117 @@ describe('MapsFormGeneral', () => {
     fireEvent.click(layersButton);
     expect(onClickShowLayersPlots).toHaveBeenCalledTimes(1);
   });
+
+  describe('Edit button (view mode)', () => {
+    it('should NOT render the edit button when isReadOnly is false', () => {
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly={false}
+          disableExportButton={defaultProps.disableExportButton}
+        />,
+      );
+      expect(screen.queryByTestId('edit-map-button')).not.toBeInTheDocument();
+    });
+
+    it('should render the edit button when isReadOnly is true', () => {
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly
+          disableExportButton={defaultProps.disableExportButton}
+        />,
+      );
+      expect(screen.getByTestId('edit-map-button')).toBeInTheDocument();
+    });
+
+    it('should call onEdit when the edit button is clicked in read-only mode', () => {
+      const onEdit = jest.fn();
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly
+          onEdit={onEdit}
+          disableExportButton={defaultProps.disableExportButton}
+        />,
+      );
+      fireEvent.click(screen.getByTestId('edit-map-button'));
+      expect(onEdit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT call onEdit when onEdit is not provided', () => {
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly
+          disableExportButton={defaultProps.disableExportButton}
+        />,
+      );
+      expect(() => fireEvent.click(screen.getByTestId('edit-map-button'))).not.toThrow();
+    });
+  });
 });

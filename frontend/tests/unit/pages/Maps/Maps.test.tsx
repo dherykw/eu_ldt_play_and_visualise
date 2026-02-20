@@ -12,13 +12,22 @@ import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../src/context/ReadOnlyContext';
-import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import { getMutCmd } from '../../../../src/crud/crud.utils';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
 import Maps from '../../../../src/pages/Maps/Maps';
 import { IApiService } from '../../../../src/services/api/IApiService';
+
+const mockNavigateGlobal = jest.fn();
+let mockParamsId: string | undefined = undefined;
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigateGlobal,
+  useParams: () => ({ id: mockParamsId }),
+}));
 
 jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   __esModule: true,
@@ -1063,6 +1072,130 @@ describe('Maps component', () => {
 
       const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
       fireEvent.click(cancelButton);
+    });
+  });
+
+  describe('Navigation after save from direct :id URL', () => {
+    beforeEach(() => {
+      mockNavigateGlobal.mockClear();
+      mockParamsId = 'test-map-id';
+    });
+
+    afterEach(() => {
+      mockParamsId = undefined;
+    });
+
+    const mockMapItem: MapsModel = {
+      id: 'test-map-id',
+      name: 'Test Map',
+      scope: 'PRIVATE',
+      style_url: 'positron',
+      description: '',
+      map_image: '',
+      layers: [],
+      plots: [],
+      municipalities: [],
+    };
+
+    function renderWithIdContext(component: React.ReactElement) {
+      return render(
+        <MemoryRouter>
+          <BreadcrumbProvider>
+            <ReadOnlyProvider>
+              <ApiServiceContext.Provider value={mockApiService}>
+                {component}
+              </ApiServiceContext.Provider>
+            </ReadOnlyProvider>
+          </BreadcrumbProvider>
+        </MemoryRouter>,
+      );
+    }
+
+    it('should NOT navigate after saving when NOT opened via direct :id URL', async () => {
+      mockParamsId = undefined;
+
+      const mockUpdate = jest.fn().mockResolvedValue(mockMapItem);
+
+      (getMutCmd as jest.Mock).mockImplementation((status: string) => {
+        if (status === CS.SAVING_EDIT) {
+          return {
+            type: 'edit',
+            args: ['test-map-id', { name: 'Test Map', scope: 'PRIVATE', style_url: 'positron' }],
+            opKey: 'edit',
+          };
+        }
+        return null;
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_EDIT,
+        items: [mockMapItem],
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: mockMapItem,
+        targetId: 'test-map-id',
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      const { rerender } = renderWithIdContext(<Maps />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'save-map' }));
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: true,
+        error: null,
+      });
+      await act(async () => {
+        rerender(
+          <MemoryRouter>
+            <BreadcrumbProvider>
+              <ReadOnlyProvider>
+                <ApiServiceContext.Provider value={mockApiService}>
+                  <Maps />
+                </ApiServiceContext.Provider>
+              </ReadOnlyProvider>
+            </BreadcrumbProvider>
+          </MemoryRouter>,
+        );
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+      await act(async () => {
+        rerender(
+          <MemoryRouter>
+            <BreadcrumbProvider>
+              <ReadOnlyProvider>
+                <ApiServiceContext.Provider value={mockApiService}>
+                  <Maps />
+                </ApiServiceContext.Provider>
+              </ReadOnlyProvider>
+            </BreadcrumbProvider>
+          </MemoryRouter>,
+        );
+      });
+
+      expect(mockNavigateGlobal).not.toHaveBeenCalledWith('/maps_visualisation');
     });
   });
 });

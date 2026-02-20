@@ -16,7 +16,6 @@ import { useNavigate } from 'react-router-dom';
 import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../../../components/Forms/PVConfirmDeleteWrapper';
-import { getDeleteConfirmationContent } from '../../../crud/crudDelete.utils';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import {
@@ -31,6 +30,7 @@ import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
+import { getDeleteConfirmationContent } from '../../../crud/crudDelete.utils';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import {
@@ -101,7 +101,7 @@ function MapsForm({
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const { isReadOnly } = useReadOnly();
+  const { isReadOnly, setIsReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
 
@@ -240,6 +240,10 @@ function MapsForm({
   const onShowCancel = () => {
     navigate(APP_ROUTES.MAPS_VISUALISATION);
   };
+
+  const handleSwitchToEdit = useCallback(() => {
+    setIsReadOnly(false);
+  }, [setIsReadOnly]);
 
   const handleMapControllerErrors = useCallback(
     (errors: MapError[]) => {
@@ -531,6 +535,7 @@ function MapsForm({
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
+      onEdit={handleSwitchToEdit}
       disableExportButton={disableExportButton}
     />
   );

@@ -82,11 +82,6 @@ describe('assetsRoutes', () => {
     return res;
   };
 
-  const expectAccessDenied = async (url: string) => {
-    const res = await makeRequest(url);
-    expect(res.statusCode).toBe(403);
-  };
-
   const setUserRoles = (roles: string[]) => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({ roles });
   };
@@ -156,11 +151,13 @@ describe('assetsRoutes', () => {
     beforeEach(() => setUserRoles([Roles.USER]));
 
     it('GET /assets denies access', async () => {
-      await expectAccessDenied(ASSETS_URL);
+      const res = await makeRequest(ASSETS_URL);
+      expect(res.statusCode).toBe(403);
     });
 
     it('GET /assets/:id denies access', async () => {
-      await expectAccessDenied(ASSET_BY_ID_URL);
+      const res = await makeRequest(ASSET_BY_ID_URL);
+      expect(res.statusCode).toBe(403);
     });
   });
 
@@ -168,11 +165,13 @@ describe('assetsRoutes', () => {
     beforeEach(() => setUserRoles([]));
 
     it('GET /assets denies access', async () => {
-      await expectAccessDenied(ASSETS_URL);
+      const res = await makeRequest(ASSETS_URL);
+      expect(res.statusCode).toBe(403);
     });
 
     it('GET /assets/:id denies access', async () => {
-      await expectAccessDenied(ASSET_BY_ID_URL);
+      const res = await makeRequest(ASSET_BY_ID_URL);
+      expect(res.statusCode).toBe(403);
     });
   });
 });

@@ -63,15 +63,21 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   const { t } = useTranslation();
   const { variant, size, color, disabled, multiline, rows, InputProps, sx } = muiProps ?? {};
 
-  const defaultSx = { margin: 0, ...sx };
+  const containerHeight = (size ?? 'small') === 'small' ? 56 : 72;
+  const defaultSx = {
+    margin: 0,
+    ...sx,
+    minHeight: containerHeight,
+    maxHeight: containerHeight,
+  };
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [draft, setDraft] = React.useState<string>(String(defVal ?? '#000000ff'));
-  const fieldHeight = (size ?? 'small') === 'small' ? 40 : 56;
+  const inputHeight = (size ?? 'small') === 'small' ? 40 : 56;
 
   const mergedInputProps: Partial<MuiInputProps> = {
     readOnly: true,
     sx: {
-      '& .MuiInputBase-root': { position: 'relative', minHeight: fieldHeight },
+      '& .MuiInputBase-root': { position: 'relative', minHeight: inputHeight },
       '& .MuiInputAdornment-root': { margin: 0 },
     },
     ...InputProps,

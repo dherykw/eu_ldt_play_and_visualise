@@ -8,8 +8,8 @@ import { Box, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { FeatureColor, LayerConfiguration } from '../../models/maps.model';
+import { truncateJson } from '../../utils/formatString';
 import { getDefaultLayerColor, parseColorConfig } from '../../utils/getFeatureColor';
-import { truncateJson } from '../../utils/truncateJson';
 import { ColorSwatch } from '../ColorSwatch/ColorSwatch';
 
 interface DefaultColorSectionProps {

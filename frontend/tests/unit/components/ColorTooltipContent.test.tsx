@@ -24,55 +24,12 @@ jest.mock('@mui/material/styles', () => ({
   }),
 }));
 
-jest.mock('../../../src/components/ColorSwatch/ColorSwatch', () => ({
-  ColorSwatch: ({ color }: { readonly color: string }) => (
-    <div data-testid="color-swatch">{color}</div>
-  ),
-}));
-
-jest.mock('../../../src/utils/getFeatureColor', () => ({
-  getDefaultLayerColor: jest.fn((color) => {
-    if (typeof color === 'string' && color.includes('default')) {
-      return '#FF0000';
-    }
-    return null;
-  }),
-  parseColorConfig: jest.fn((color) => {
-    if (typeof color === 'string' && color.includes('category')) {
-      return {
-        type: 'category',
-        catColors: { category1: '#FF0000', category2: '#00FF00' },
-        propField: 'categoryField',
-        default: '#0000FF',
-      };
-    }
-    if (typeof color === 'string' && color.includes('value')) {
-      return {
-        type: 'value',
-        maxColor: '#FF0000',
-        minValue: 0,
-        maxValue: 100,
-        default: '#FFFF00',
-        propField: 'valueField',
-      };
-    }
-    return {
-      type: 'default',
-      default: '#FF0000',
-    };
-  }),
-}));
-
-jest.mock('../../../src/utils/truncateJson', () => ({
-  truncateJson: jest.fn((obj) => JSON.stringify(obj)),
-}));
-
 describe('ColorTooltipContent', () => {
   it('renders default color section when default color exists', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'default-color-config',
+      color: { type: 'FIX', default: '#FF0000' },
       visible: true,
     } as unknown as LayerConfiguration;
 
@@ -80,14 +37,19 @@ describe('ColorTooltipContent', () => {
 
     expect(screen.getByText('domains.maps.layers.defaultColor:')).toBeInTheDocument();
     expect(screen.getByText('domains.maps.layers.type:')).toBeInTheDocument();
-    expect(screen.getByText('domains.maps.colorTypes.default')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.colorTypes.FIX')).toBeInTheDocument();
   });
 
   it('renders category colors section when category colors exist', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'category-color-config',
+      color: {
+        type: 'CAT',
+        catColors: { category1: '#FF0000', category2: '#00FF00' },
+        propField: 'categoryField',
+        default: '#0000FF',
+      },
       visible: true,
     } as unknown as LayerConfiguration;
 
@@ -101,7 +63,14 @@ describe('ColorTooltipContent', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'value-color-config',
+      color: {
+        type: 'NUM',
+        maxColor: '#FF0000',
+        minValue: 0,
+        maxValue: 100,
+        default: '#FFFF00',
+        propField: 'valueField',
+      },
       visible: true,
     } as unknown as LayerConfiguration;
 
@@ -114,32 +83,38 @@ describe('ColorTooltipContent', () => {
     expect(screen.getByText('100')).toBeInTheDocument();
   });
 
-  it('renders color swatch for default color', () => {
+  it('renders color text for default color', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'default-color-config',
+      color: { type: 'FIX', default: '#FF0000' },
       visible: true,
     } as unknown as LayerConfiguration;
 
     render(<ColorTooltipContent configuration={mockConfiguration} />);
 
-    expect(screen.getAllByTestId('color-swatch')).toHaveLength(1);
-    expect(screen.getAllByText('#FF0000')).toHaveLength(2);
+    expect(screen.getByText('#FF0000')).toBeInTheDocument();
   });
 
-  it('renders color swatches for value colors', () => {
+  it('renders color texts for value colors', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'value-color-config',
+      color: {
+        type: 'NUM',
+        maxColor: '#FF0000',
+        minValue: 0,
+        maxValue: 100,
+        default: '#FFFF00',
+        propField: 'valueField',
+      },
       visible: true,
     } as unknown as LayerConfiguration;
 
     render(<ColorTooltipContent configuration={mockConfiguration} />);
 
-    const swatches = screen.getAllByTestId('color-swatch');
-    expect(swatches.length).toBeGreaterThan(0);
+    expect(screen.getAllByText('#FFFF00')).toHaveLength(2);
+    expect(screen.getByText('#FF0000')).toBeInTheDocument();
   });
 
   it('does not render sections when colors are not configured', () => {
@@ -159,7 +134,7 @@ describe('ColorTooltipContent', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'default-color-config',
+      color: { type: 'FIX', default: '#FF0000' },
       visible: true,
     } as unknown as LayerConfiguration;
 
@@ -173,7 +148,12 @@ describe('ColorTooltipContent', () => {
     const mockConfiguration = {
       id: '1',
       name: 'Test Layer',
-      color: 'category-color-config',
+      color: {
+        type: 'CAT',
+        catColors: { category1: '#FF0000', category2: '#00FF00' },
+        propField: 'categoryField',
+        default: '#0000FF',
+      },
       visible: true,
     } as unknown as LayerConfiguration;
 

@@ -215,7 +215,13 @@
         "nameExists": "El nombre del mapa ya existe",
         "layerNameExists": "El nombre de la capa ya existe",
         "invalidJsonConfiguration": "La configuración debe ser un objeto JSON válido",
-        "noBaseDatalayers": "No hay capas base disponibles"
+        "noBaseDatalayers": "No hay capas base disponibles",
+        "fetchError": "Error al cargar el mapa",
+        "sourceError": "Error al obtener la información del mapa",
+        "corsError": "Acceso denegado por CORS",
+        "styleError": "Error en la visualización del mapa",
+        "webGLError": "Aceleración WebGL no soportada",
+        "unknownError": "Error al visualizar el mapa"
       },
       "noAdditionalDataLayers": "No hay capas de datos adicionales disponibles",
       "sections": {

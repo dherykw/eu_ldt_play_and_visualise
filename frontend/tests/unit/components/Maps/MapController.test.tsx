@@ -29,16 +29,17 @@ jest.mock('../../../../src/hooks/useNewMapSources', () => ({
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let capturedOnFeatureClick: any;
+let shouldTriggerMapError = false;
 
 jest.mock('../../../../src/components/Maps/MapModeController', () => ({
   __esModule: true,
   default: jest.fn((props: Record<string, unknown>) => {
     const onMapError = props.onMapError as ((error: unknown) => void) | undefined;
-    if (onMapError) {
+    if (onMapError && shouldTriggerMapError) {
       setTimeout(() => {
         onMapError({
-          type: 'error',
-          message: 'AJAXError: Not Found (maps.example.com)',
+          type: 'fetchError',
+          domain: 'maps.example.com',
         });
       }, 0);
     }
@@ -85,6 +86,7 @@ describe('MapController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    shouldTriggerMapError = false;
     jest.spyOn(useMapData, 'default').mockReturnValue({
       mapSources: [],
       isLoadingMapData: false,
@@ -178,7 +180,6 @@ describe('MapController', () => {
         expect.any(Function),
         expect.any(Function),
       );
-      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
       expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
       expect(screen.queryByText('Error map (map-style-fetch-error):')).not.toBeInTheDocument();
     });
@@ -229,6 +230,7 @@ describe('MapController', () => {
 
   test('should handle map view errors and display an alert', async () => {
     const onErrorsMock = jest.fn();
+    shouldTriggerMapError = true;
 
     await act(async () => {
       render(
@@ -253,7 +255,7 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'AJAXError: Not Found (maps.example.com)',
+        'domains.maps.errors.fetchError (maps.example.com)',
       );
       expect(onErrorsMock).toHaveBeenCalledWith([]);
     });
@@ -261,6 +263,7 @@ describe('MapController', () => {
 
   test('should clear internal errors and retry map style loading when handleClearInternalErrors is called', async () => {
     const onErrorsMock = jest.fn();
+    shouldTriggerMapError = true;
 
     await act(async () => {
       render(
@@ -285,11 +288,13 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'AJAXError: Not Found (maps.example.com)',
+        'domains.maps.errors.fetchError (maps.example.com)',
       );
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
     });
 
     await act(async () => {
+      shouldTriggerMapError = false;
       screen.getByRole('button', { name: 'errorBoundary.retryButton' }).click();
       jest.runAllTimers();
     });
@@ -492,15 +497,16 @@ describe('MapController', () => {
 
     await waitFor(() => {
       expect(onErrorsMock).toHaveBeenCalled();
-      const lastCallArgs = onErrorsMock.mock.calls.at(-1)!;
+      const lastCallArgs = onErrorsMock.mock.calls.at(-1)![0];
       expect(lastCallArgs.length).toBeGreaterThan(0);
-      expect(lastCallArgs[0][0]).toEqual(
+      expect(lastCallArgs[0]).toEqual(
         expect.objectContaining({
           type: 'map',
           id: 'map-style-fetch-error',
+          error: expect.any(CustomError),
         }),
       );
-      const { error } = lastCallArgs[0][0];
+      const { error } = lastCallArgs[0];
       expect(error.message).toContain('Failed to parse SSE data');
     });
   });

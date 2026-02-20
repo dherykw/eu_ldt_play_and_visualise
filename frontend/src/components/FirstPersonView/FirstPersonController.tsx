@@ -113,9 +113,8 @@ export function FirstPersonController({
     checkXRSupport();
   }, []);
 
-  const handleError = (error: unknown): void => {
+  const handleError = (): void => {
     onError({
-      message: String(error),
       type: 'map',
       domain: 'FirstPersonView',
     });
@@ -126,8 +125,8 @@ export function FirstPersonController({
       if (!firstPersonRef.current) return;
       await firstPersonRef.current.initXR?.();
       await firstPersonRef.current.toggleXRSession?.();
-    } catch (error) {
-      handleError(error);
+    } catch {
+      handleError();
     }
   };
 

@@ -102,7 +102,6 @@ export interface MapLibreErrorEvent {
 export interface MapLibreErrorMessage {
   type: string;
   domain: string | null;
-  message: string;
 }
 
 export interface MapPosition extends GeographicalBoundary {

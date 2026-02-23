@@ -12,6 +12,7 @@ import {
   HttpMethod,
   RequestOptions,
   ErrorCategory,
+  PaginatedResponse,
 } from './IApiService';
 import { redirectToLogin } from '../auth.service';
 
@@ -31,7 +32,10 @@ class FetchApiService implements IApiService {
     this.baseURL = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL;
   }
 
-  async getAll<T>(resourceName: string, params?: GetAllParams): Promise<T[]> {
+  async getAll<T>(
+    resourceName: string,
+    params?: GetAllParams,
+  ): Promise<T[] | PaginatedResponse<T>> {
     const cleanedResourceName = resourceName.startsWith('/') ? resourceName.slice(1) : resourceName;
     const url = new URL(`${this.baseURL}/${cleanedResourceName}`);
     if (params) {
@@ -57,7 +61,7 @@ class FetchApiService implements IApiService {
       throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
     }
 
-    const responseBody = await this.handleResponse<T[]>(response);
+    const responseBody = await this.handleResponse<T[] | PaginatedResponse<T>>(response);
     if (responseBody === undefined) {
       throw new CustomError('Expected response body but received none', 'NO_CONTENT_ERROR');
     }

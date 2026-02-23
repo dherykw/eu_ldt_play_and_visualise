@@ -2708,5 +2708,58 @@ describe('MapsForm', () => {
 
       expect(generalMock).toHaveBeenCalled();
     });
+
+    it('should call setIsReadOnly(false) when onEdit is called', async () => {
+      (MapsFormGeneral as unknown as jest.Mock).mockImplementation(({ onEdit, isReadOnly }) => (
+        <div data-testid="maps-form-general" data-is-readonly={isReadOnly}>
+          <button type="button" onClick={onEdit} data-testid="trigger-on-edit">
+            Edit
+          </button>
+        </div>
+      ));
+
+      await act(async () => {
+        render(
+          <MemoryRouter>
+            <ApiServiceContext.Provider value={mockApiService}>
+              <ReadOnlyProvider initialIsReadOnly>
+                <MapsForm
+                  onSubmit={mockSubmit}
+                  onCancel={mockCancel}
+                  isLoading={false}
+                  onMapStyleData={jest.fn()}
+                  mapStyleInfo={mockMapStyleInfo}
+                />
+              </ReadOnlyProvider>
+            </ApiServiceContext.Provider>
+          </MemoryRouter>,
+        );
+      });
+
+      const openSidebarButton = screen.getByTestId('open-sidebar-button');
+      await act(async () => {
+        fireEvent.click(openSidebarButton);
+      });
+
+      const generalMock = MapsFormGeneral as unknown as jest.Mock;
+
+      await waitFor(() => {
+        expect(generalMock).toHaveBeenCalled();
+      });
+
+      const initialProps = generalMock.mock.calls.at(-1)?.[0];
+      expect(initialProps?.isReadOnly).toBe(true);
+
+      const triggerButton = screen.getByTestId('trigger-on-edit');
+
+      await act(async () => {
+        fireEvent.click(triggerButton);
+      });
+
+      await waitFor(() => {
+        const updatedProps = generalMock.mock.calls.at(-1)?.[0];
+        expect(updatedProps?.isReadOnly).toBe(false);
+      });
+    });
   });
 });

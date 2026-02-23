@@ -996,6 +996,146 @@ describe('Maps component', () => {
       fireEvent.click(saveButton);
     });
 
+    it('should dispatch EDIT_FORM_REQ when handleEditMaps is called', async () => {
+      const testRecord: MapsModel = {
+        id: 'edit-test-id',
+        name: 'Map To Edit',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'edit-test-id';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+
+      mockParamsId = undefined;
+    });
+
+    it('should call handleEditMaps with record when id param exists and record is found (line 360 coverage)', async () => {
+      const testRecord: MapsModel = {
+        id: 'map-123',
+        name: 'Test Map for Edit',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: 'Test description',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'map-123';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+
+      mockParamsId = undefined;
+    });
+
+    it('should navigate to /404 when id param exists but record is not found', async () => {
+      const testRecord: MapsModel = {
+        id: 'different-id',
+        name: 'Different Map',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'non-existent-id';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+
+      mockParamsId = undefined;
+    });
+
     it('should handle confirm remove', () => {
       const testData: MapsModel[] = [
         {

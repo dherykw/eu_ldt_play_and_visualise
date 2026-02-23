@@ -121,15 +121,35 @@ export const getAllMunicipalities = async (
       });
     }
 
-    const municipalities = await listMunicipalities(filters);
+    const page = request.query.page
+      ? Math.max(1, parseInt(request.query.page, 10) || 1)
+      : undefined;
+    const pageSize = request.query.pageSize
+      ? Math.min(50, Math.max(1, parseInt(request.query.pageSize, 10) || 10))
+      : undefined;
 
-    const response = municipalities.map((municipality) =>
-      toMunicipalityResponse(municipality)
-    );
+    const result = await listMunicipalities(filters, page, pageSize);
+
+    const municipalities = Array.isArray(result)
+      ? result
+      : result.municipalities;
+    const response = municipalities.map(toMunicipalityResponse);
+
+    const responseData = Array.isArray(result)
+      ? response
+      : {
+          data: response,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(response));
+      .send(sanitizeResponse(responseData));
   } catch (error: unknown) {
     serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

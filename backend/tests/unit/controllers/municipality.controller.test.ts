@@ -182,7 +182,80 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return all municipalities with status 200', async () => {
+  test('should return all municipalities with pagination when page and pageSize provided', async () => {
+    const mockMunicipalities = [
+      {
+        dataValues: {
+          id: '550e8400-e29b-41d4-a716-446655440000',
+          name: 'Test Municipality1',
+          region: 'Test Region1',
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+      },
+      {
+        dataValues: {
+          id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+          name: 'Test Municipality2',
+          region: 'Test Region2',
+          minLatitude: 11,
+          minLongitude: 21,
+          maxLatitude: 31,
+          maxLongitude: 41,
+        },
+      },
+    ];
+
+    vi.mocked(listMunicipalities).mockResolvedValue({
+      municipalities: mockMunicipalities,
+      total: 2,
+      page: 1,
+      pageSize: 10,
+    });
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+      roles: ['Admin'],
+    });
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as any;
+
+    const request = {
+      ...createMockRequest(),
+      query: { page: '1', pageSize: '10' },
+    } as any;
+
+    await getAllMunicipalities(request, reply);
+
+    const expectedData = mockMunicipalities.map((m) => ({
+      id: m.dataValues.id,
+      name: m.dataValues.name,
+      region: m.dataValues.region,
+      geographicalBoundary: {
+        minLatitude: m.dataValues.minLatitude,
+        minLongitude: m.dataValues.minLongitude,
+        maxLatitude: m.dataValues.maxLatitude,
+        maxLongitude: m.dataValues.maxLongitude,
+      },
+    }));
+
+    expect(reply.status).toHaveBeenCalledWith(200);
+    expect(reply.send).toHaveBeenCalledWith({
+      data: expectedData,
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    });
+  });
+
+  test('should return all municipalities without pagination when page and pageSize not provided', async () => {
     const mockMunicipalities = [
       {
         dataValues: {
@@ -226,7 +299,7 @@ describe('municipalityController', () => {
 
     await getAllMunicipalities(request, reply);
 
-    const result = mockMunicipalities.map((m) => ({
+    const expectedData = mockMunicipalities.map((m) => ({
       id: m.dataValues.id,
       name: m.dataValues.name,
       region: m.dataValues.region,
@@ -239,7 +312,7 @@ describe('municipalityController', () => {
     }));
 
     expect(reply.status).toHaveBeenCalledWith(200);
-    expect(reply.send).toHaveBeenCalledWith(result);
+    expect(reply.send).toHaveBeenCalledWith(expectedData);
   });
 
   test('should return status 500 on service error when fetching municipalities', async () => {

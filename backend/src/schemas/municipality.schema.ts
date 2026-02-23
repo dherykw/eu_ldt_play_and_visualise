@@ -8,6 +8,7 @@
  */
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, municipalityExample } from './common-examples.js';
+import { paginationSchema } from './common-schemas.js';
 
 export const municipalityItemSchema = {
   type: 'object',
@@ -155,28 +156,72 @@ export const getMunicipalitySchema: FastifySchema = {
 export const getAllMunicipalitiesSchema: FastifySchema = {
   tags: ['Municipalities'],
   summary: 'Get municipalities by filter',
-  description: 'Returns all municipalities with the filter',
+  description:
+    'Returns all municipalities with the filter. Include page and pageSize query parameters for paginated results.',
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
     },
   },
   response: {
     200: {
-      ...listMunicipalitiesItems,
-      example: [
-        municipalityExample,
+      oneOf: [
         {
-          ...municipalityExample,
-          id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
-          name: 'Madrid',
-          region: 'Community of Madrid',
-          geographicalBoundary: {
-            minLatitude: 40.383,
-            minLongitude: -3.834,
-            maxLatitude: 40.478,
-            maxLongitude: -3.525,
+          ...listMunicipalitiesItems,
+          example: [
+            municipalityExample,
+            {
+              ...municipalityExample,
+              id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+              name: 'Madrid',
+              region: 'Community of Madrid',
+              geographicalBoundary: {
+                minLatitude: 40.383,
+                minLongitude: -3.834,
+                maxLatitude: 40.478,
+                maxLongitude: -3.525,
+              },
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: municipalityItemSchema,
+            },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              municipalityExample,
+              {
+                ...municipalityExample,
+                id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+                name: 'Madrid',
+                region: 'Community of Madrid',
+                geographicalBoundary: {
+                  minLatitude: 40.383,
+                  minLongitude: -3.834,
+                  maxLatitude: 40.478,
+                  maxLongitude: -3.525,
+                },
+              },
+            ],
+            pagination: {
+              total: 2,
+              page: 1,
+              pageSize: 10,
+              totalPages: 1,
+            },
           },
         },
       ],

@@ -495,7 +495,9 @@ paths:
                 details: An unexpected error occurred
     get:
       summary: Get municipalities by filter
-      description: Returns all municipalities with the filter
+      description: >-
+        Returns all municipalities with the filter. Include page and pageSize
+        query parameters for paginated results.
       tags:
         - Municipalities
       parameters:
@@ -503,50 +505,129 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              description: Municipality information
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                region:
-                  type: string
-                geographicalBoundary:
+            oneOf:
+              - type: array
+                items:
                   type: object
+                  description: Municipality information
                   properties:
-                    minLatitude:
-                      type: number
-                    minLongitude:
-                      type: number
-                    maxLatitude:
-                      type: number
-                    maxLongitude:
-                      type: number
-            example:
-              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                name: Barcelona
-                region: Catalonia
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
-              - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
-                name: Madrid
-                region: Community of Madrid
-                geographicalBoundary:
-                  minLatitude: 40.383
-                  minLongitude: -3.834
-                  maxLatitude: 40.478
-                  maxLongitude: -3.525
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
+                    region:
+                      type: string
+                    geographicalBoundary:
+                      type: object
+                      properties:
+                        minLatitude:
+                          type: number
+                        minLongitude:
+                          type: number
+                        maxLatitude:
+                          type: number
+                        maxLongitude:
+                          type: number
+                example:
+                  - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                    name: Barcelona
+                    region: Catalonia
+                    geographicalBoundary:
+                      minLatitude: 41.32
+                      minLongitude: 2.052
+                      maxLatitude: 41.469
+                      maxLongitude: 2.228
+                  - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                    name: Madrid
+                    region: Community of Madrid
+                    geographicalBoundary:
+                      minLatitude: 40.383
+                      minLongitude: -3.834
+                      maxLatitude: 40.478
+                      maxLongitude: -3.525
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      description: Municipality information
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        region:
+                          type: string
+                        geographicalBoundary:
+                          type: object
+                          properties:
+                            minLatitude:
+                              type: number
+                            minLongitude:
+                              type: number
+                            maxLatitude:
+                              type: number
+                            maxLongitude:
+                              type: number
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Catalonia
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
+                    - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                      name: Madrid
+                      region: Community of Madrid
+                      geographicalBoundary:
+                        minLatitude: 40.383
+                        minLongitude: -3.834
+                        maxLatitude: 40.478
+                        maxLongitude: -3.525
+                  pagination:
+                    total: 2
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
         '400':
           description: Default Response
           schema:

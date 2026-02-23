@@ -48,12 +48,20 @@ describe('municipalityRoutes', () => {
 
     vi.spyOn(controller, 'getAllMunicipalities').mockImplementation(
       async (req, reply) => {
-        reply.send([
-          {
-            id: '550e8400-e29b-41d4-a716-446655440000',
-            name: 'Mock Municipality',
+        reply.send({
+          data: [
+            {
+              id: '550e8400-e29b-41d4-a716-446655440000',
+              name: 'Mock Municipality',
+            },
+          ],
+          pagination: {
+            total: 1,
+            page: 1,
+            pageSize: 10,
+            totalPages: 1,
           },
-        ]);
+        });
       }
     );
 
@@ -170,9 +178,20 @@ describe('municipalityRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual([
-      { id: '550e8400-e29b-41d4-a716-446655440000', name: 'Mock Municipality' },
-    ]);
+    expect(response.json()).toEqual({
+      data: [
+        {
+          id: '550e8400-e29b-41d4-a716-446655440000',
+          name: 'Mock Municipality',
+        },
+      ],
+      pagination: {
+        total: 1,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    });
     expect(controller.getAllMunicipalities).toHaveBeenCalled();
   });
 

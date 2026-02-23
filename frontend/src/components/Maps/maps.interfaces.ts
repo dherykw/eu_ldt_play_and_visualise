@@ -42,7 +42,7 @@ export interface MapSource {
   id: string;
   type: 'geojson';
   data: unknown;
-  attribution?: string | null;
+  attribution?: string;
 }
 
 export interface LayerResponse {

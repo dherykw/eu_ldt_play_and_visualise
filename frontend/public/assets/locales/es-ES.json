@@ -661,7 +661,7 @@
     "invalid_uuid": "UUID no válido",
     "invalid": "Valor no válido",
     "invalid_characters": "Caracteres no válidos introducidos. Solo se permiten letras, números y símbolos permitidos.",
-    "max_must_be_greater_than_min": "Máximo debe ser mayor que mínimo",
+    "max_must_be_greater_than_min": "El valor máximo debe ser mayor que el valor mínimo",
     "positive_number_required": "El valor debe ser un número positivo",
     "allSelected": "Todas las opciones seleccionadas",
     "noOptions": "No hay más opciones",

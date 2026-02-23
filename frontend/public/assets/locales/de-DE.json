@@ -660,7 +660,7 @@
     "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
     "invalid_characters": "Ungültige Zeichen eingegeben. Nur Buchstaben, Zahlen und zulässige Symbole sind erlaubt.",
-    "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
+    "max_must_be_greater_than_min": "Maximalwert muss größer sein als Minimalwert",
     "positive_number_required": "Wert muss eine positive Zahl sein",
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",

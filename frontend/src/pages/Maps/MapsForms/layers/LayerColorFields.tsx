@@ -13,6 +13,7 @@ import {
   Path,
   PathValue,
   RegisterOptions as RHFRO,
+  UseFormSetValue,
   useFormState,
   useWatch,
 } from 'react-hook-form';
@@ -32,6 +33,7 @@ interface LayerColorFieldsConfigurationProps<
 > {
   readonly name: TN;
   readonly control: Control<TF>;
+  readonly setValue: UseFormSetValue<TF>;
   readonly label: string;
   readonly rules?: CtrlR<TF, TN>;
   readonly defaultValue?: FeatureColor;
@@ -41,6 +43,10 @@ const createAuxiliaryRules = <TF extends FieldValues, TN extends Path<TF>>(
   rules: CtrlR<TF, TN> | undefined,
 ): RHFRO<TF, Path<TF>> | undefined => {
   return rules as RHFRO<TF, Path<TF>> | undefined;
+};
+
+const disableDefaultColor = (catColors: unknown): boolean => {
+  return !!(catColors && typeof catColors === 'object' && 'default' in catColors);
 };
 
 const buildFeatureColorJson = (
@@ -87,6 +93,7 @@ const buildFeatureColorJson = (
 function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   name,
   control,
+  setValue,
   rules,
   label,
   defaultValue,
@@ -144,15 +151,20 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
     watchedMaxColor,
   ] = watchedFields;
 
-  const hasCatColorsDefault = useMemo(() => {
-    if (!watchedCatColors) return false;
+  useEffect(() => {
+    if (!watchedCatColors) return;
     try {
       const parsed = JSON.parse(watchedCatColors as string);
-      return typeof parsed === 'object' && parsed !== null && 'default' in parsed;
+      if (parsed?.default && parsed.default !== watchedDefault) {
+        setValue(`${String(name)}_default` as Path<TF>, parsed.default as PathValue<TF, Path<TF>>, {
+          shouldValidate: true,
+          shouldDirty: false,
+        });
+      }
     } catch {
-      return false;
+      return;
     }
-  }, [watchedCatColors]);
+  }, [watchedCatColors, watchedDefault, name, setValue]);
 
   useEffect(() => {
     if (isFirstRenderRef.current) {
@@ -160,7 +172,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
       return;
     }
 
-    if (!onChangeRef.current || watchedType === undefined || watchedDefault === undefined) {
+    if (!onChangeRef.current || watchedType === undefined) {
       return;
     }
 
@@ -173,9 +185,11 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
       }
     }
 
+    const effectiveDefault = catColors?.default ?? watchedDefault ?? '#000000ff';
+
     const json = buildFeatureColorJson(
       watchedType,
-      watchedDefault,
+      effectiveDefault,
       watchedPropField,
       catColors,
       watchedMinValue,
@@ -203,7 +217,6 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
         onChangeRef.current = field.onChange;
         fieldValueRef.current = field.value;
         const config = parseColorConfig(field.value);
-
         const propFieldComponent = (
           <Box sx={{ flex: '1 1 100%' }}>
             <PVTextField
@@ -283,7 +296,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     rules={createAuxiliaryRules(rules)}
                     muiProps={{
                       InputProps: { className: 'input-style pv-color-root' },
-                      disabled: hasCatColorsDefault,
+                      disabled: disableDefaultColor(config.catColors),
                     }}
                   />
                 </Box>

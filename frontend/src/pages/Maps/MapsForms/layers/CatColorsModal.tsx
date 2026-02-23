@@ -35,10 +35,10 @@ function CatColorsModal<TF extends FieldValues>({
 
   useEffect(() => {
     if (isOpen) {
-      setJsonValue(fieldValue || '');
+      setJsonValue(fieldValue ?? defaultValue ?? '');
       setJsonError(null);
     }
-  }, [isOpen, fieldValue]);
+  }, [isOpen, fieldValue, defaultValue]);
 
   const handleClose = () => {
     onClose();

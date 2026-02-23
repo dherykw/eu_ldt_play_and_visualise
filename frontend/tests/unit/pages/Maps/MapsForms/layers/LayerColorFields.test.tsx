@@ -5,9 +5,9 @@
  *   Fernando Navarro Páez
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, FieldValues } from 'react-hook-form';
+import { useForm, FieldValues, UseFormSetValue, Path } from 'react-hook-form';
 import LayerColorFields from '../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields';
 import { FeatureColor } from '../../../../../../src/models/maps.model';
 
@@ -20,6 +20,22 @@ jest.mock('@uiw/react-color', () => ({
       onChange={(e) => onChange({ hex: e.target.value, hexa: e.target.value })}
     />
   )),
+}));
+
+let mockOnClose: (() => void) | null = null;
+
+jest.mock('../../../../../../src/pages/Maps/MapsForms/layers/CatColorsModal', () => ({
+  __esModule: true,
+  default: jest.fn(({ isOpen, onClose }) => {
+    mockOnClose = onClose;
+    return isOpen ? (
+      <div data-testid="cat-colors-modal">
+        <button onClick={onClose} data-testid="modal-close-button">
+          Close
+        </button>
+      </div>
+    ) : null;
+  }),
 }));
 
 interface TestFormValues extends FieldValues {
@@ -249,15 +265,72 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const setCategoryButton = screen.getByRole('button', {
-          name: /setCategoryColors|category/i,
+          name: 'domains.maps.layers.setCategoryColors',
         });
         expect(setCategoryButton).not.toBeDisabled();
       });
 
       const setCategoryButton = screen.getByRole('button', {
-        name: /setCategoryColors|category/i,
+        name: 'domains.maps.layers.setCategoryColors',
       });
       await user.click(setCategoryButton);
+    });
+
+    it('should close modal when onClose is called', async () => {
+      const user = userEvent.setup();
+      const defaultConfig: FeatureColor = {
+        default: '#FF0000ff',
+        type: 'CAT',
+        propField: 'category',
+        catColors: {},
+      };
+
+      render(
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
+          {({ control, setValue }) => (
+            <LayerColorFields
+              name="color"
+              control={control}
+              label="Layer Color"
+              setValue={setValue}
+              defaultValue={defaultConfig}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      await user.click(typeSelect);
+
+      const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
+      await user.click(catOption);
+
+      await waitFor(() => {
+        const setCategoryButton = screen.getByRole('button', {
+          name: 'domains.maps.layers.setCategoryColors',
+        });
+        expect(setCategoryButton).not.toBeDisabled();
+      });
+
+      const setCategoryButton = screen.getByRole('button', {
+        name: 'domains.maps.layers.setCategoryColors',
+      });
+      await user.click(setCategoryButton);
+
+      await waitFor(() => {
+        const modal = screen.getByTestId('cat-colors-modal');
+        expect(modal).toBeInTheDocument();
+      });
+
+      const closeButton = screen.getByTestId('modal-close-button');
+      await user.click(closeButton);
+
+      await waitFor(() => {
+        const modal = screen.queryByTestId('cat-colors-modal');
+        expect(modal).not.toBeInTheDocument();
+      });
+
+      expect(mockOnClose).toBeDefined();
     });
 
     it('should output valid CAT color configuration JSON', async () => {
@@ -294,6 +367,66 @@ describe('LayerColorFields', () => {
         expect(config.catColors).toEqual({});
         expect(config.default).toBe('#00FF00ff');
       });
+    });
+
+    it('should update default color from catColors default property without marking form as dirty', async () => {
+      const setValueSpy = jest.fn();
+      let formSetValue: UseFormSetValue<TestFormValues> | null = null;
+
+      const defaultConfig: FeatureColor = {
+        default: '#FF0000ff',
+        type: 'CAT',
+        propField: 'category',
+        catColors: {},
+      };
+
+      render(
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
+          {({ control, setValue }) => {
+            formSetValue = setValue;
+            setValueSpy.mockImplementation((name, value, options) => {
+              setValue(name, value, options);
+            });
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                setValue={setValueSpy}
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
+        </TestWrapper>,
+      );
+
+      await waitFor(() => {
+        const defaultColor = screen.getByLabelText('domains.maps.layers.defaultColor*');
+        expect(defaultColor).toBeInTheDocument();
+      });
+
+      const catColorsWithDefault = JSON.stringify({
+        default: '#0000FFff',
+        A: '#FF0000ff',
+        B: '#00FF00ff',
+      });
+
+      act(() => {
+        formSetValue!('color_catColors' as Path<TestFormValues>, catColorsWithDefault, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      });
+
+      await waitFor(
+        () => {
+          const calls = setValueSpy.mock.calls.filter(
+            (call) => call[0] === 'color_default' && call[2]?.shouldDirty === false,
+          );
+          expect(calls.length).toBeGreaterThan(0);
+        },
+        { timeout: 3000 },
+      );
     });
   });
 

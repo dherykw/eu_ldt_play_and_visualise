@@ -14,7 +14,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import MapGrid from '../../components/KanbanView/MapGrid';
 import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../../config/interfaces';
-import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
+import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
@@ -44,6 +44,7 @@ import useMutate from '../../hooks/useMutate';
 import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { MapLayer, MapPlot, MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
 import { IMapDependencies } from '../../types/dependencies.types';
+import { useNavigateAfterLoading } from './hooks/useNavigateAfterLoading';
 import MapsFilter from './MapsFilter';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
 import DataList from './MapsList';
@@ -113,15 +114,13 @@ const Maps = function MapsComponent(): ReactElement {
     error: mutateHookError,
   } = useMutate<MapsFormData, MPModel>(apiService, DOMAIN);
 
-  useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
-      setListTrigger(Date.now());
-    }
-    if (state.status === CS.LOADING && state.isLoadingList && navigateAfterSaveRef.current) {
-      navigateAfterSaveRef.current = false;
-      navigate(APP_ROUTES.MAPS_VISUALISATION);
-    }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters, navigate]);
+  useNavigateAfterLoading({
+    status: state.status,
+    isLoadingList: state.isLoadingList,
+    navigateAfterSaveRef,
+    setListTrigger,
+    navigate,
+  });
 
   useEffect(() => {
     const act = getListAct<MPModel, MapsFormData>(

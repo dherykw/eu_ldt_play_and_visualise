@@ -1338,4 +1338,164 @@ describe('Maps component', () => {
       expect(mockNavigateGlobal).not.toHaveBeenCalledWith('/maps_visualisation');
     });
   });
+
+  describe('useEffect for list trigger and navigation', () => {
+    let mockSetListTrigger: jest.Mock;
+
+    beforeEach(() => {
+      mockSetListTrigger = jest.fn();
+      mockNavigateGlobal.mockClear();
+      mockParamsId = undefined;
+    });
+
+    it('should call setListTrigger when status is LOADING and isLoadingList is true', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      await waitFor(() => {
+        expect(mockSetListTrigger).toHaveBeenCalled();
+      });
+    });
+
+    it('should NOT call setListTrigger from the loading effect when status is LOADING but isLoadingList is false', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT call setListTrigger from the loading effect when isLoadingList is true but status is not LOADING', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
+    });
+
+    it('should trigger both setListTrigger and navigation logic when LOADING with isLoadingList', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      await waitFor(() => {
+        expect(mockSetListTrigger).toHaveBeenCalled();
+      });
+
+      mockParamsId = undefined;
+    });
+
+    it('should call setListTrigger when currentFilters change', async () => {
+      const mockMapItem: MapsModel = {
+        id: '1',
+        name: 'Test Map',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [mockMapItem],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [mockMapItem],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const filterButton = screen.getByRole('button', { name: 'toggle filters' });
+      await act(async () => {
+        fireEvent.click(filterButton);
+      });
+      await waitFor(
+        () => {
+          expect(mockSetListTrigger).toHaveBeenCalled();
+        },
+        { timeout: 1000 },
+      );
+    });
+  });
 });

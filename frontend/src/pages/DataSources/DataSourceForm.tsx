@@ -38,6 +38,7 @@ export interface DataSourceFormData {
     clientSecret?: string;
     headers?: { key: string; value: string }[];
   };
+  attribution?: string;
 }
 
 interface DataSourceFormProps {
@@ -107,6 +108,7 @@ function DataSourceForm({
         clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
+      attribution: initialData?.attribution ?? '',
     },
   });
 
@@ -147,6 +149,7 @@ function DataSourceForm({
         clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
+      attribution: initialData?.attribution ?? '',
     });
   }, [initialData, reset]);
 
@@ -177,6 +180,7 @@ function DataSourceForm({
         headers: data.sourceConfiguration.headers,
       },
       securityConfiguration,
+      attribution: data.attribution,
     };
     onSubmit(transformedData);
   };
@@ -189,7 +193,7 @@ function DataSourceForm({
   const accordionContentStyles = {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 1,
+    gap: '16px',
     paddingLeft: '16px',
     paddingRight: '16px',
     paddingBottom: '16px',
@@ -286,6 +290,25 @@ function DataSourceForm({
               }}
               muiProps={{
                 InputProps: { className: 'input-style' },
+              }}
+            />
+          </Box>
+          <Box sx={{ maxWidth: '619px', width: '100%' }}>
+            <PVTextField
+              name="attribution"
+              control={control as Control<DataSourceFormData>}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
+              placeholder={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
+              rules={{
+                maxLength: {
+                  value: 150,
+                  message: t('common.max_length_field', { value: 150 }),
+                },
+              }}
+              muiProps={{
+                InputProps: {
+                  className: 'input-style',
+                },
               }}
             />
           </Box>
@@ -392,6 +415,7 @@ DataSourceForm.defaultProps = {
       type: '' as SecurityType,
       headers: [],
     },
+    attribution: '',
   },
   onChange: () => {},
 };

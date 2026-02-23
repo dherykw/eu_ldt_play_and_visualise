@@ -53,6 +53,10 @@ describe('DataSource Model', () => {
           type: DataTypes.STRING,
           allowNull: false,
         },
+        attribution: {
+          type: DataTypes.STRING,
+          allowNull: true,
+        },
         created_at: {
           type: DataTypes.DATE,
           field: 'created_at',

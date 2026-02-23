@@ -15,6 +15,7 @@ const { DataTypes } = SequelizePkg;
 export interface DataSourceAttributes {
   id: string;
   name: string;
+  attribution?: string;
   created_at?: Date;
   updated_at?: Date;
   Municipalities?: any[];
@@ -44,6 +45,10 @@ export class DataSource extends BaseModel<
         name: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        attribution: {
+          type: DataTypes.STRING,
+          allowNull: true,
         },
         created_at: {
           type: DataTypes.DATE,

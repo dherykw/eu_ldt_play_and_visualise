@@ -4,10 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { renderHook, waitFor, act } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { LayerConfig, MapError, MapSource } from '../../../src/components/Maps/maps.interfaces';
 import useNewMapSources from '../../../src/hooks/useNewMapSources';
-import { IApiService, CustomError } from '../../../src/services/api/IApiService';
-import { MapSource, MapError, LayerConfig } from '../../../src/components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 
 describe('useNewMapSources', () => {
   let mockApiService: IApiService;
@@ -46,6 +46,7 @@ describe('useNewMapSources', () => {
       id: layerId,
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
+      attribution: null,
     };
 
     renderHook(() => {
@@ -191,7 +192,7 @@ describe('useNewMapSources', () => {
 
   it('should merge new sources with existing allMapSources', async () => {
     const layerId = 'newSource';
-    const newSource: MapSource = { id: layerId, type: 'geojson', data: {} };
+    const newSource: MapSource = { id: layerId, type: 'geojson', data: {}, attribution: null };
     const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
 
     renderHook(() => {

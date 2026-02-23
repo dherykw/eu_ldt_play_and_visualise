@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { IApiService, CustomError } from '../services/api';
-import { MapSource, MapError } from '../components/Maps/maps.interfaces';
+import { MapError, MapSource } from '../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../services/api';
 
 function handleApiResponseErrors(sourceId: string, errors: string[]): MapError[] {
   return errors.map((errMsg) => {
@@ -89,7 +89,12 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
             const apiErrors = handleApiResponseErrors(sourceId, responseData.errors);
             resolveOnce({ status: 'api_error', errors: apiErrors });
           } else {
-            const mapSource: MapSource = { id: sourceId, type: 'geojson', data: responseData.data };
+            const mapSource: MapSource = {
+              id: sourceId,
+              type: 'geojson',
+              data: responseData.data,
+              attribution: responseData.attribution ?? null,
+            };
             resolveOnce(mapSource);
           }
         } catch (error: unknown) {

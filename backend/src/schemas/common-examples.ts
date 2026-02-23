@@ -59,6 +59,7 @@ export const commonUUIDs = {
 export const dataSourceExample = {
   id: commonUUIDs.dataSource,
   name: 'EU LDT Platform',
+  attribution: 'Example attribution text',
   sourceConfiguration: {
     type: 'EU_LDT_DATA_PLATFORM',
     url: 'https://data.platform.eu',

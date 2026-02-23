@@ -87,7 +87,7 @@ async function fetchAndStreamData(
 ): Promise<void> {
   const allErrors: string[] = [];
   try {
-    const { data, properties, errors } = await fetchDataLayerData(
+    const { data, properties, errors, attribution } = await fetchDataLayerData(
       dataLayer.id,
       dependencies,
       dataLayer.type === DataLayerType.BASE
@@ -99,7 +99,7 @@ async function fetchAndStreamData(
     if (allErrors.length > 0) {
       streamer.write(sseFormat({ errors: allErrors }, 'error'));
     } else {
-      streamer.write(sseFormat({ data, properties }));
+      streamer.write(sseFormat({ data, properties, attribution }));
     }
   } catch (error: any) {
     allErrors.push(`An unexpected error occurred: ${error.message}`);

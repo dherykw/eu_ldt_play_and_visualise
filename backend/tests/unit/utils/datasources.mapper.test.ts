@@ -5,11 +5,11 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it } from 'vitest';
+import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import {
   toDataSourceResponse,
   toDataSourceTechnicianResponse,
 } from '../../../src/utils/datasources.mapper';
-import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 
 const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
 
@@ -20,6 +20,7 @@ describe('datasources.mapper', () => {
         dataValues: {
           id: 'ds-123',
           name: 'Test DataSource',
+          attribution: 'Test Attribution',
           Municipalities: [{ id: 'mun1', name: 'Municipality 1' }],
           DataLayers: [{ id: 'dl1', name: 'Data Layer 1' }],
         },
@@ -46,6 +47,7 @@ describe('datasources.mapper', () => {
       expect(result).toEqual({
         id: 'ds-123',
         name: 'Test DataSource',
+        attribution: 'Test Attribution',
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
           url: 'https://example.com',
@@ -89,6 +91,7 @@ describe('datasources.mapper', () => {
       expect(result).toEqual({
         id: 'ds-123',
         name: 'Test DataSource',
+        attribution: undefined,
         sourceConfiguration: {
           type: undefined,
           url: '',
@@ -131,6 +134,7 @@ describe('datasources.mapper', () => {
       expect(result).toEqual({
         id: 'ds-123',
         name: 'Test DataSource',
+        attribution: undefined,
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
           url: 'https://example.com',
@@ -176,6 +180,7 @@ describe('datasources.mapper', () => {
       expect(result).toEqual({
         id: 'ds-123',
         name: 'Test DataSource',
+        attribution: undefined,
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
           url: 'https://example.com',
@@ -200,6 +205,7 @@ describe('datasources.mapper', () => {
         dataValues: {
           id: 'ds-456',
           name: 'Technician DataSource',
+          attribution: 'Some attribution',
         },
       };
 
@@ -208,6 +214,7 @@ describe('datasources.mapper', () => {
       expect(result).toEqual({
         id: 'ds-456',
         name: 'Technician DataSource',
+        attribution: 'Some attribution',
       });
     });
   });

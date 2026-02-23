@@ -6,10 +6,10 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { DataSource } from '@models/dataSource.model.js';
-import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
 import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
-import { SourceType } from '../types/dataSource.types.js';
+import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
+import { SourceType } from '../types/dataSource.types.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
 import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
 import { IGetUCSToken } from '../utils/dataLayerData/getUCSToken.js';
@@ -148,6 +148,7 @@ export const fetchDataLayerData = async (
   properties: string[];
   errors: string[];
   bounds: BoundingBox | null;
+  attribution?: string | null;
 }> => {
   const {
     getDataFromDB: getDataFromDBImpl,
@@ -159,6 +160,7 @@ export const fetchDataLayerData = async (
   let data: unknown = null;
   const properties: string[] = [];
   let bounds: BoundingBox | null = null;
+  let attribution: string | null = null;
 
   try {
     const { dataLayer: dataLayerWithConfigs, error: dbError } =
@@ -166,14 +168,28 @@ export const fetchDataLayerData = async (
 
     if (dbError) {
       allErrors.push(dbError.message);
-      return { data: null, properties: [], errors: allErrors, bounds: null };
+      return {
+        data: null,
+        properties: [],
+        errors: allErrors,
+        bounds: null,
+        attribution: null,
+      };
     }
 
     if (!dataLayerWithConfigs?.datasource) {
       const errorMessage = `DataLayer with ID ${dataLayerId} has no associated DataSource.`;
       allErrors.push(errorMessage);
-      return { data: null, properties: [], errors: allErrors, bounds: null };
+      return {
+        data: null,
+        properties: [],
+        errors: allErrors,
+        bounds: null,
+        attribution: null,
+      };
     }
+
+    attribution = dataLayerWithConfigs.datasource.attribution ?? null;
 
     const { headers: authHeaders, errors: authErrors } =
       await getAPIAuthInfoImpl(
@@ -207,7 +223,13 @@ export const fetchDataLayerData = async (
         });
       } else {
         allErrors.push('CSRF token or Cookie are null after handshake');
-        return { data: null, properties: [], errors: allErrors, bounds: null };
+        return {
+          data: null,
+          properties: [],
+          errors: allErrors,
+          bounds: null,
+          attribution,
+        };
       }
     }
 
@@ -240,5 +262,5 @@ export const fetchDataLayerData = async (
     allErrors.push(errorMessage);
   }
 
-  return { data, properties, errors: allErrors, bounds };
+  return { data, properties, errors: allErrors, bounds, attribution };
 };

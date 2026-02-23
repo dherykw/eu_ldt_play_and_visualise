@@ -10,6 +10,7 @@ import { SecurityType, SourceType } from '../types/dataSource.types.js';
 export interface DataSourceResponse {
   id: string;
   name: string;
+  attribution?: string;
   sourceConfiguration: {
     type: SourceType;
     url: string;
@@ -29,6 +30,7 @@ export interface DataSourceResponse {
 export interface DataSourceTechnicianResponse {
   id: string;
   name: string;
+  attribution?: string;
 }
 
 export function toDataSourceResponse(
@@ -39,6 +41,7 @@ export function toDataSourceResponse(
   return {
     id: dataSource.dataValues.id,
     name: dataSource.dataValues.name,
+    attribution: dataSource.dataValues.attribution,
     sourceConfiguration: {
       type: sourceConfig?.source_type_id as SourceType,
       url: sourceConfig?.url ?? '',
@@ -71,5 +74,6 @@ export function toDataSourceTechnicianResponse(
   return {
     id: dataSource.dataValues.id,
     name: dataSource.dataValues.name,
+    attribution: dataSource.dataValues.attribution,
   };
 }

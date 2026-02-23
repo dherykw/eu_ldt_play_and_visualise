@@ -401,20 +401,21 @@ export const getDataLayerData = async (
     }
 
     // REST logic if not SSE
-    const { data, properties, errors, bounds } = await fetchDataLayerData(
-      dataLayerId,
-      {
-        getDataFromDB,
-        getAPIAuthInfo,
-        getDataFromAPI,
-        getUCSToken,
-      },
-      type
-    );
+    const { data, properties, errors, bounds, attribution } =
+      await fetchDataLayerData(
+        dataLayerId,
+        {
+          getDataFromDB,
+          getAPIAuthInfo,
+          getDataFromAPI,
+          getUCSToken,
+        },
+        type
+      );
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, properties, errors, bounds });
+      .send({ data, properties, errors, bounds, attribution });
     return undefined;
   } catch (error: any) {
     const errorMessage = String(error);

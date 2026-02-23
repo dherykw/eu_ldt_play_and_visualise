@@ -96,6 +96,7 @@ describe('DataSourceForm Component', () => {
         clientSecret: undefined,
         headers: [],
       },
+      attribution: '',
     });
   });
 
@@ -134,6 +135,7 @@ describe('DataSourceForm Component', () => {
         clientSecret: undefined,
         headers: [],
       },
+      attribution: '',
     });
   });
 
@@ -247,6 +249,7 @@ describe('DataSourceForm Component', () => {
         clientSecret: undefined,
         headers: [{ key: 'Auth-Key', value: 'Auth-Value' }],
       },
+      attribution: '',
     });
   });
 

@@ -1061,4 +1061,77 @@ describe('Municipalities Component', () => {
       expect(errors.length).toBe(1);
     });
   });
+
+  it('should call API with correct pagination parameters and update on page change', async () => {
+    jest.useRealTimers();
+
+    const createMunicipality = (id: number, letter: string) => ({
+      id: String(id),
+      name: `Municipality ${letter}`,
+      region: `Region ${id}`,
+      geographicalBoundary: {
+        minLatitude: 40.0,
+        minLongitude: -4.0,
+        maxLatitude: 41.0,
+        maxLongitude: -3.0,
+      },
+      createdAt: `2025-01-0${id}T00:00:00Z`,
+      updatedAt: `2025-01-0${id}T00:00:00Z`,
+    });
+
+    const mockMunicipalitiesPage1 = Array.from({ length: 10 }, (_, i) =>
+      createMunicipality(i + 1, String.fromCharCode(65 + i)),
+    );
+    const mockMunicipalitiesPage2 = Array.from({ length: 10 }, (_, i) =>
+      createMunicipality(i + 11, String.fromCharCode(75 + i)),
+    );
+
+    const createPaginatedResponse = (data: typeof mockMunicipalitiesPage1, page: number) => ({
+      data,
+      pagination: {
+        total: 25,
+        page,
+        pageSize: 10,
+        totalPages: 3,
+      },
+    });
+
+    (mockApiService.getAll as jest.Mock)
+      .mockResolvedValueOnce(createPaginatedResponse(mockMunicipalitiesPage1, 1))
+      .mockResolvedValueOnce(createPaginatedResponse(mockMunicipalitiesPage2, 2));
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <Municipalities />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+      });
+      expect(screen.getByText('Municipality A')).toBeInTheDocument();
+      expect(screen.getByText('Municipality J')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    await act(async () => {
+      fireEvent.click(nextPageButton);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(2);
+      expect(mockApiService.getAll).toHaveBeenLastCalledWith('municipalities', {
+        filters: [],
+        page: 2,
+        pageSize: 10,
+      });
+      expect(screen.getByText('Municipality K')).toBeInTheDocument();
+      expect(screen.getByText('Municipality T')).toBeInTheDocument();
+    });
+  });
 });

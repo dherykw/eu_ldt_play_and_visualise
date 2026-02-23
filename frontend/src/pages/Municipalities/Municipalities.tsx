@@ -83,10 +83,19 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<MUModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<MUModel>(
+    apiService,
+    DOMAIN,
+    { filters: currentFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   const {
     create,
@@ -388,6 +397,8 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
     isMutating: state.isMutating,
     dependencies: state.dependencies,
     activeView: state.viewMode,
+    pagination,
+    currentPageSize,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
@@ -397,6 +408,8 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
       listActions: {
         onEdit: handleEditMunicipalities,
         onRemove: (record: MUModel): void => {
@@ -427,6 +440,8 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       isMutating={crudViewProps.isMutating}
       dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
+      pagination={crudViewProps.pagination}
+      currentPageSize={crudViewProps.currentPageSize}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}

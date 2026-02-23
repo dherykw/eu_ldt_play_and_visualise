@@ -72,7 +72,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByLabelText('domains.maps.fields.type*');
+      const typeSelector = screen.getByLabelText('domains.maps.fields.type *');
       expect(typeSelector).toHaveDisplayValue('domains.maps.colorTypes.FIX');
     });
 
@@ -96,10 +96,10 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
-      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(defaultColorField).toHaveValue('#FF0000ff');
     });
 
@@ -128,13 +128,13 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const fixOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.FIX' });
       await user.click(fixOption);
 
-      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(defaultColorField).not.toBeDisabled();
 
       await user.click(defaultColorField);
@@ -172,7 +172,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
@@ -180,7 +180,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const propFieldInput = screen.getByLabelText(
-          'domains.maps.fields.propField*',
+          'domains.maps.fields.propField *',
         ) as unknown as HTMLInputElement;
         expect(propFieldInput).toBeInTheDocument();
         expect(propFieldInput.value).toBe('category');
@@ -214,14 +214,14 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
       await user.click(catOption);
 
       const propFieldInput = (await screen.findByLabelText(
-        'domains.maps.fields.propField*',
+        'domains.maps.fields.propField *',
       )) as unknown as HTMLInputElement;
       await user.clear(propFieldInput);
       await user.type(propFieldInput, 'severity');
@@ -257,7 +257,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
@@ -299,7 +299,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
@@ -401,7 +401,7 @@ describe('LayerColorFields', () => {
       );
 
       await waitFor(() => {
-        const defaultColor = screen.getByLabelText('domains.maps.layers.defaultColor*');
+        const defaultColor = screen.getByLabelText('domains.maps.layers.defaultColor *');
         expect(defaultColor).toBeInTheDocument();
       });
 
@@ -456,7 +456,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -464,7 +464,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const propFieldInput = screen.getByLabelText(
-          'domains.maps.fields.propField*',
+          'domains.maps.fields.propField *',
         ) as unknown as HTMLInputElement;
         expect(propFieldInput).not.toBeDisabled();
         expect(propFieldInput.value).toBe('population');
@@ -503,7 +503,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -553,7 +553,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -598,7 +598,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -653,7 +653,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -696,7 +696,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
 
       expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
@@ -706,7 +706,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         expect(typeSelect).toHaveValue('domains.maps.colorTypes.CAT');
-        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField*');
+        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField *');
         expect(propFieldInput).toBeInTheDocument();
         expect(propFieldInput).not.toBeDisabled();
       });
@@ -747,14 +747,14 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
 
       if (typeSelect instanceof HTMLSelectElement) {
         expect(typeSelect.value).toBe('domains.maps.colorTypes.CAT');
       } else {
         expect((typeSelect as HTMLInputElement).value).toContain('CAT');
       }
-      expect(screen.getByLabelText('domains.maps.fields.propField*')).toBeInTheDocument();
+      expect(screen.getByLabelText('domains.maps.fields.propField *')).toBeInTheDocument();
 
       await user.click(typeSelect);
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -796,10 +796,10 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toHaveValue('#FF5733ff');
     });
 
@@ -817,7 +817,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toBeInTheDocument();
       expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
     });
@@ -852,10 +852,10 @@ describe('LayerColorFields', () => {
 
       render(<TestFormWithSubmit onSubmitForm={onSubmit} />);
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toBeInTheDocument();
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toHaveValue('#FF5733ff');
 
       const submitButton = screen.getByRole('button', { name: /submit/i });
@@ -901,7 +901,7 @@ describe('LayerColorFields', () => {
         expect(config.default).toBe('#FF5733ff');
       });
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toBeInTheDocument();
       expect(colorField).toHaveValue('#FF5733ff');
     });

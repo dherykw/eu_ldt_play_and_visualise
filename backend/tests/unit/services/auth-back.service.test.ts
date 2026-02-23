@@ -103,41 +103,6 @@ describe('auth.service', () => {
       });
     });
 
-    test('should extract tokens from authorization header', () => {
-      const mockRequest = {
-        cookies: {},
-        headers: {
-          authorization: `Bearer token; refresh_token=${REFRESH_TOKEN_MOCK}; id_token=${ID_TOKEN_MOCK}`,
-        },
-      } as unknown as FastifyRequest;
-
-      const result = extractTokensFromRequest(mockRequest);
-
-      expect(result).toEqual({
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      });
-    });
-
-    test('should prioritize authorization header over cookies', () => {
-      const mockRequest = {
-        cookies: {
-          refresh_token: 'cookie_refresh_token',
-          id_token: 'cookie_id_token',
-        },
-        headers: {
-          authorization: `Bearer token; refresh_token=${REFRESH_TOKEN_MOCK}; id_token=${ID_TOKEN_MOCK}`,
-        },
-      } as unknown as FastifyRequest;
-
-      const result = extractTokensFromRequest(mockRequest);
-
-      expect(result).toEqual({
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
-      });
-    });
-
     test('should return undefined values when no tokens found', () => {
       const mockRequest = {
         cookies: {},
@@ -149,25 +114,6 @@ describe('auth.service', () => {
       expect(result).toEqual({
         refreshToken: undefined,
         idToken: undefined,
-      });
-    });
-
-    test('should keep cookie values when authorization header has no valid token values', () => {
-      const mockRequest = {
-        cookies: {
-          refresh_token: REFRESH_TOKEN_MOCK,
-          id_token: ID_TOKEN_MOCK,
-        },
-        headers: {
-          authorization: 'Bearer token; refresh_token=; id_token=',
-        },
-      } as unknown as FastifyRequest;
-
-      const result = extractTokensFromRequest(mockRequest);
-
-      expect(result).toEqual({
-        refreshToken: REFRESH_TOKEN_MOCK,
-        idToken: ID_TOKEN_MOCK,
       });
     });
   });

@@ -250,8 +250,6 @@ describe('authRoutes', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       message: '300000',
-      refresh_token: NEW_MOCK_REFRESH_TOKEN,
-      id_token: NEW_MOCK_ID_TOKEN,
     });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
@@ -350,13 +348,13 @@ describe('authRoutes', () => {
     expect(response.headers.location).toBe('http://localhost:3000');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
-      `id_token=${MOCK_ID_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
-    );
-    expect(response.headers['set-cookie']).toContain(
       `access_token=${MOCK_ACCESS_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(response.headers['set-cookie']).toContain(
-      `refresh_token=${MOCK_REFRESH_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
+      `refresh_token=${MOCK_REFRESH_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
+    );
+    expect(response.headers['set-cookie']).toContain(
+      `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
     );
     expect(authProvider.exchangeCodeForTokens).toHaveBeenCalledWith(
       'mock_code'
@@ -400,8 +398,6 @@ describe('authRoutes', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       message: '300000',
-      refresh_token: NEW_MOCK_REFRESH_TOKEN,
-      id_token: NEW_MOCK_ID_TOKEN,
     });
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(

@@ -55,7 +55,11 @@ function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterP
   useEffect(() => {
     const fetchDataSources = async () => {
       const response = await apiService.getAll<DataSourceOption>('dataSources');
-      setDataSources(response ?? []);
+      if (response && typeof response === 'object' && 'data' in response) {
+        setDataSources(response.data ?? []);
+      } else {
+        setDataSources(response ?? []);
+      }
     };
     void fetchDataSources();
   }, [apiService]);

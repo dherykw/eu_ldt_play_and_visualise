@@ -54,9 +54,13 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
       const response = await apiService.getAll<DataLayerModel>('dataLayers', {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
-      setDataLayers(response || []);
+      const dataLayersArray =
+        response && typeof response === 'object' && 'data' in response
+          ? response.data
+          : response || [];
+      setDataLayers(dataLayersArray);
       const map: Record<string, string> = {};
-      response?.forEach((dl) => {
+      dataLayersArray?.forEach((dl) => {
         map[dl.id] = dl.name;
       });
       setDataLayersMap(map);

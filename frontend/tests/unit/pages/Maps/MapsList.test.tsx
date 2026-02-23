@@ -524,4 +524,56 @@ describe('MapsList', () => {
     const dashElements = screen.getAllByText('-');
     expect(dashElements.length).toBeGreaterThan(0);
   });
+
+  it('handles paginated response when fetching data layers', async () => {
+    const mockPaginatedResponse = {
+      data: [
+        { id: 'layer-1', name: 'Layer 1' },
+        { id: 'layer-2', name: 'Layer 2' },
+      ],
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    };
+
+    const mockApiServiceWithPagination: IApiService = {
+      ...mockApiService,
+      getAll: jest.fn().mockResolvedValue(mockPaginatedResponse),
+    };
+
+    const mapsWithLayers: MapsModel[] = [
+      {
+        id: '1',
+        name: 'Test Map',
+        scope: 'PUBLIC',
+        style_url: 'layer-1',
+        description: 'Test',
+        map_image: 'b64image',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      },
+    ];
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithPagination}>
+          <MapsList
+            data={mapsWithLayers}
+            actions={{ onEdit: mockOnEdit }}
+            checkboxSelection={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockApiServiceWithPagination.getAll).toHaveBeenCalledWith('dataLayers');
+    });
+
+    expect(screen.getByText('Layer 1')).toBeInTheDocument();
+  });
 });

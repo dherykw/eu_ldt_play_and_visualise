@@ -12,10 +12,11 @@ import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
 import { DataLayerModel } from '../../models/dataLayers.model';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { getDefaultLayerColor } from '../../utils/getFeatureColor';
 import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
+import { LayerColorCell } from '../LayerColorCell/LayerColorCell';
 import PVButton from '../PVButton/PVButton';
 import PVDataGrid from '../PVDataGrid/PVDataGrid';
-import { getDefaultLayerColor } from '../../utils/getFeatureColor';
 
 interface MapSummaryContentProps {
   readonly isLoading: boolean;
@@ -214,19 +215,7 @@ export default function MapSummaryContent({
       renderCell: (params) => {
         const color = getDefaultLayerColor(params.row.configuration?.color);
         if (!color) return 'N/A';
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '20px',
-                height: '20px',
-                backgroundColor: color,
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-              }}
-            />
-          </div>
-        );
+        return <LayerColorCell color={color} configuration={params.row.configuration} />;
       },
     },
     {
@@ -268,7 +257,10 @@ export default function MapSummaryContent({
       flex: 0.5,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => row.configuration?.propField ?? 'N/A',
+      valueGetter: (_value, row) =>
+        row.configuration?.type === 'fill-extrusion'
+          ? row.configuration?.height
+          : (row.configuration?.propField ?? 'N/A'),
     },
     {
       field: 'interactive',

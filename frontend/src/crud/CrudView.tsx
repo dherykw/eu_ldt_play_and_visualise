@@ -7,8 +7,9 @@
  *   Pablo Bruixola
  */
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
-import { Alert, Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import React, { ReactElement } from 'react';
+import ErrorDisplay from '../components/ErrorDisplay/ErrorDisplay';
 import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 import FormManager from '../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../components/Forms/PVConfirmDeleteWrapper';
@@ -136,9 +137,10 @@ function CrudView<TModel, TFormData>({
             }}
           />
         )}
-        {activeSnackbars.map((snackbar) => (
-          <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
-        ))}
+        {!listHookError &&
+          activeSnackbars.map((snackbar) => (
+            <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
+          ))}
 
         {uiFlags.showFilters && (
           <Filters onFiltersChange={handlers.onFiltersChange} currentFilters={currentFilters} />
@@ -146,11 +148,7 @@ function CrudView<TModel, TFormData>({
 
         {uiFlags.showLoadError && listHookError && (
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
-            <Alert severity="error" sx={{ borderRadius: '8px' }}>
-              <Typography variant="body1">
-                {loadErrorMessage ?? `Error: ${listHookError?.message}`}
-              </Typography>
-            </Alert>
+            <ErrorDisplay errorMessage={loadErrorMessage ?? `Error: ${listHookError?.message}`} />
           </Box>
         )}
 

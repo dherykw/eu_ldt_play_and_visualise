@@ -470,7 +470,7 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       const errors = screen.getAllByText('domains.dataLayers.load_error');
-      expect(errors.length).toBe(2);
+      expect(errors.length).toBe(1);
     });
   });
 

@@ -7,7 +7,8 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import IosShareIcon from '@mui/icons-material/IosShare';
+import CreateOutlinedIcon from '@mui/icons-material/CreateOutlined';
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import { Box, IconButton, Typography, useTheme } from '@mui/material';
@@ -28,6 +29,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
   readonly onExport?: () => void;
+  readonly onEdit?: () => void;
   readonly disableExportButton: boolean;
 }
 
@@ -55,6 +57,7 @@ function MapsFormGeneral({
   onClickShowMapInformation,
   onClickShowLayersPlots,
   onExport,
+  onEdit,
   disableExportButton,
   onEditPlot,
   onDeletePlot,
@@ -95,13 +98,19 @@ function MapsFormGeneral({
         >
           {mapName}
         </Typography>
+        {isReadOnly && (
+          <IconButton aria-label="Edit map" onClick={onEdit} data-testid="edit-map-button">
+            <CreateOutlinedIcon sx={{ color: '#21272A' }} />
+          </IconButton>
+        )}
         <IconButton
           aria-label="Export map"
           onClick={onExport}
           data-testid="export-map-button"
           disabled={disableExportButton}
+          sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
         >
-          <IosShareIcon />
+          <FileUploadOutlinedIcon />
         </IconButton>
       </Box>
       <Box
@@ -203,6 +212,7 @@ MapsFormGeneral.defaultProps = {
   mapStyleError: undefined,
   onReorderLayers: undefined,
   onExport: undefined,
+  onEdit: undefined,
 };
 
 export default MapsFormGeneral;

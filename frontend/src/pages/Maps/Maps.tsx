@@ -19,14 +19,14 @@ import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
 import {
+  buildErrorMessage,
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
   getMutCmd,
   getNotifications,
   shouldReload,
-  createPageActionButton,
-  buildErrorMessage,
 } from '../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -39,12 +39,13 @@ import {
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import MapsFilter from './MapsFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { MapLayer, MapPlot, MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
 import { IMapDependencies } from '../../types/dependencies.types';
+import { useNavigateAfterLoading } from './hooks/useNavigateAfterLoading';
+import MapsFilter from './MapsFilter';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
 import DataList from './MapsList';
 
@@ -96,6 +97,7 @@ const Maps = function MapsComponent(): ReactElement {
   const mutationTriggeredRef = useRef(false);
   const latestFormDataRef = useRef<MapsFormData | undefined>(undefined);
   const lastProcessedErrorRef = useRef<unknown>(null);
+  const navigateAfterSaveRef = useRef(false);
 
   const {
     data: listHookData,
@@ -112,11 +114,13 @@ const Maps = function MapsComponent(): ReactElement {
     error: mutateHookError,
   } = useMutate<MapsFormData, MPModel>(apiService, DOMAIN);
 
-  useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
-      setListTrigger(Date.now());
-    }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
+  useNavigateAfterLoading({
+    status: state.status,
+    isLoadingList: state.isLoadingList,
+    navigateAfterSaveRef,
+    setListTrigger,
+    navigate,
+  });
 
   useEffect(() => {
     const act = getListAct<MPModel, MapsFormData>(
@@ -283,6 +287,9 @@ const Maps = function MapsComponent(): ReactElement {
       const formUpdateAction: MPAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current?.id) {
+        if (id) {
+          navigateAfterSaveRef.current = true;
+        }
         const saveEditAction: MPAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -290,7 +297,7 @@ const Maps = function MapsComponent(): ReactElement {
         dispatch(saveNewAction);
       }
     },
-    [dispatch, state.current],
+    [dispatch, state.current, id],
   );
 
   const handleFormChange = useCallback(

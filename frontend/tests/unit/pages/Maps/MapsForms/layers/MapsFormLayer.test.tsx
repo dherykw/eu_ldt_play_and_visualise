@@ -203,6 +203,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );
@@ -228,6 +229,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );
@@ -247,6 +249,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );
@@ -288,6 +291,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );
@@ -311,6 +315,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );
@@ -329,6 +334,7 @@ describe('MapsFormLayer Component', () => {
           validateName={mockValidateName}
           validateKey={mockValidateKey}
           mapStyleInfo={mockMapStyleInfo}
+          setValue={mockSetValue}
         />
       </ApiServiceContext.Provider>,
     );

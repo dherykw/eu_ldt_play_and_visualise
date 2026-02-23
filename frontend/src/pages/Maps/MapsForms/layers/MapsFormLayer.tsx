@@ -8,7 +8,7 @@
  */
 import { Box } from '@mui/material';
 import React from 'react';
-import { Control, useWatch } from 'react-hook-form';
+import { Control, UseFormSetValue, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import LayerColorFields from './LayerColorFields';
 import PVSelect from '../../../../components/Forms/PVSelect';
@@ -25,6 +25,7 @@ import { LAYER_TYPES } from '../../../../utils/mapUtils';
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
   readonly control: Control<LayerFormData>;
+  readonly setValue: UseFormSetValue<LayerFormData>;
   readonly onSubmit: () => void;
   readonly validateName: (value: string) => true | string;
   readonly validateKey: (
@@ -38,6 +39,7 @@ export interface MapsFormLayerProps {
 function MapsFormLayer({
   onCancel,
   control,
+  setValue,
   onSubmit,
   validateName,
   validateKey,
@@ -221,6 +223,7 @@ function MapsFormLayer({
         <LayerColorFields
           name="configuration.color"
           control={control}
+          setValue={setValue}
           label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}
           defaultValue={{ default: '#000000ff', type: 'FIX' }}
           rules={{

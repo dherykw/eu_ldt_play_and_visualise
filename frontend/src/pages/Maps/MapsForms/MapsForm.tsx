@@ -50,6 +50,7 @@ import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/ma
 import {
   deleteMapLayer,
   editMapLayer,
+  getFormLayersToDB,
   handleActualLayerSubmit,
   toBool,
   toggleMapLayerVisibility,
@@ -173,6 +174,7 @@ function MapsForm({
     control: layerControl,
     handleSubmit: handleLayerSubmit,
     reset: resetLayerForm,
+    setValue: setLayerValue,
   } = useForm<LayerFormData>({
     mode: 'onBlur',
     defaultValues: {
@@ -306,6 +308,7 @@ function MapsForm({
         setEditLayerIndex(null);
       }}
       control={layerControl}
+      setValue={setLayerValue}
       onSubmit={handleLayerSubmit((layerData) =>
         // eslint-disable-next-line implicit-arrow-linebreak
         handleActualLayerSubmit(layerData, {
@@ -379,9 +382,12 @@ function MapsForm({
   } | null>(null);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
+    const rawLayers = (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer);
+    const cleanLayers = getFormLayersToDB(rawLayers);
+
     const updatedFormData = {
       ...formData,
-      layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
+      layers: cleanLayers,
       plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
       municipalities: getValues('municipalities'),
     };

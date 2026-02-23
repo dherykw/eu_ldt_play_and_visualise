@@ -41,11 +41,12 @@ describe('LayerColorFields', () => {
     it('should render color type selector with FIX selected by default', () => {
       render(
         <TestWrapper>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={{
                 default: '#FF5733ff',
                 type: 'FIX',
@@ -67,11 +68,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
@@ -95,13 +97,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -141,11 +144,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
@@ -179,13 +183,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -224,11 +229,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
@@ -265,13 +271,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -304,11 +311,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
@@ -347,13 +355,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -396,13 +405,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -440,13 +450,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -487,13 +498,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: '' }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={{
                   default: '#FF0000ff',
                   type: 'NUM',
@@ -533,13 +545,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: '' }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={{
                   default: '#FF5733ff',
                   type: 'FIX',
@@ -586,13 +599,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultValue) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultValue}
               />
             );
@@ -637,11 +651,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(colorConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={colorConfig}
             />
           )}
@@ -658,7 +673,14 @@ describe('LayerColorFields', () => {
     it('should initialize with empty state when no defaultValue provided', () => {
       render(
         <TestWrapper defaultValues={{ color: undefined }}>
-          {({ control }) => <LayerColorFields name="color" control={control} label="Layer Color" />}
+          {({ control, setValue }) => (
+            <LayerColorFields
+              name="color"
+              control={control}
+              label="Layer Color"
+              setValue={setValue}
+            />
+          )}
         </TestWrapper>,
       );
 
@@ -683,6 +705,7 @@ describe('LayerColorFields', () => {
               name="color"
               control={methods.control}
               label="Layer Color"
+              setValue={methods.setValue}
               rules={{ required: 'Color is required' }}
               defaultValue={{
                 default: '#FF5733ff',
@@ -724,11 +747,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}

@@ -84,6 +84,7 @@ function PVColor<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   };
 
   const openPicker = (value: string) => (e: React.MouseEvent<HTMLElement>) => {
+    if (disabled) return;
     setDraft(value || String(defVal ?? '#000000ff'));
     setAnchorEl(e.currentTarget);
   };

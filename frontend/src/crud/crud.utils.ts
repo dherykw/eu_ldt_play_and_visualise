@@ -5,8 +5,26 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { CRUD_STATE as CS, CrudStateType, CrudAction, Identifiable } from './crudReducer';
+import type { TFunction } from 'i18next';
 import type { ActionButtonProps } from '../components/Pages/PageHeader';
+import { CustomError, ErrorCategory } from '../services/api/IApiService';
+import { CRUD_STATE as CS, CrudAction, CrudStateType, Identifiable } from './crudReducer';
+
+const ERROR_PREFIXES: Record<ErrorCategory, string> = {
+  network: 'common.fetchError',
+  client: 'common.requestError',
+  server: 'common.serverError',
+  other: '',
+};
+
+export function buildErrorMessage(error: unknown, baseMessage: string, t: TFunction): string {
+  if (!(error instanceof CustomError) || !error.category || error.category === 'other') {
+    return baseMessage;
+  }
+
+  const prefixKey = ERROR_PREFIXES[error.category];
+  return prefixKey ? `${t(prefixKey)}. ${baseMessage}` : baseMessage;
+}
 
 export function needsReload(status: CrudStateType): boolean {
   return status === CS.DEL_ERROR;
@@ -26,11 +44,11 @@ export function getCrumbCfg(
   const crumbs: Array<{ label: string; path?: string }> = [base];
 
   if (overrideCrumb) {
-    crumbs.push({ label: overrideCrumb, path: base.path });
+    crumbs.push({ label: overrideCrumb });
   } else if (status === CS.FORM_NEW) {
-    crumbs.push({ label: createLabel, path: base.path });
+    crumbs.push({ label: createLabel });
   } else if (status === CS.FORM_EDIT) {
-    crumbs.push({ label: editLabel, path: base.path });
+    crumbs.push({ label: editLabel });
   }
 
   return crumbs;
@@ -67,8 +85,8 @@ export function getErrSnack(
   deleteErrorMessage: string,
   loadErrorMessage: string,
 ): { message: string; severity: 'error' } | null {
-  const isDelError = status === CS.DEL_ERROR;
   const hasOpError = opError;
+  const isDelError = status === CS.DEL_ERROR || (status === CS.CONFIRM_DEL && hasOpError);
 
   if (hasOpError) {
     let message = mutateErrorMessage;

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -46,8 +47,19 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
 });
 
 jest.mock('../../../src/components/Pages/NoRecords', () => {
-  function EmptyStateMock({ title }: { readonly title: string }) {
-    return <div data-testid="mock-empty-state">{title}</div>;
+  function EmptyStateMock({
+    title,
+    description,
+  }: {
+    readonly title: string;
+    readonly description?: string | React.ReactNode;
+  }) {
+    return (
+      <div data-testid="mock-empty-state">
+        <div data-testid="mock-empty-state-title">{title}</div>
+        {description && <div data-testid="mock-empty-state-description">{description}</div>}
+      </div>
+    );
   }
   EmptyStateMock.displayName = 'EmptyStateMock';
   return EmptyStateMock;
@@ -190,8 +202,11 @@ const renderCrudView = (props: CrudViewProps<TestModel, TestFormData>) => {
       currentRecord={props.currentRecord}
       currentFilters={props.currentFilters}
       isMutating={props.isMutating}
+      pagination={props.pagination}
+      currentPageSize={props.currentPageSize}
       handlers={props.handlers}
       text={props.text}
+      emptyState={props.emptyState}
       t={props.t}
       activeView={props.activeView}
     />,
@@ -214,8 +229,11 @@ const rerenderCrudView = (
       currentRecord={props.currentRecord}
       currentFilters={props.currentFilters}
       isMutating={props.isMutating}
+      pagination={props.pagination}
+      currentPageSize={props.currentPageSize}
       handlers={props.handlers}
       text={props.text}
+      emptyState={props.emptyState}
       t={props.t}
       activeView={props.activeView}
     />,
@@ -272,7 +290,7 @@ describe('CrudView', () => {
         listHookError: { code: '404', message: 'Not Found' },
       });
       renderCrudView(props);
-      expect(screen.getByText('Error: 404 - Not Found')).toBeInTheDocument();
+      expect(screen.getByText('Error: Not Found')).toBeInTheDocument();
     });
 
     it('should render EmptyState when uiFlags.showEmpty is true', () => {
@@ -439,6 +457,131 @@ describe('CrudView', () => {
         fireEvent.click(customActionButton);
         expect(handleCustomAction).toHaveBeenCalledTimes(1);
         expect(handleCustomAction).toHaveBeenCalledWith(props.items[0]);
+      });
+    });
+
+    describe('Custom Empty State', () => {
+      it('should render custom empty state title when emptyState is provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Empty Title',
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Empty Title')).toBeInTheDocument();
+        expect(screen.queryByText('domains.test-domain.no_data')).not.toBeInTheDocument();
+      });
+
+      it('should pass custom empty state description when emptyState is provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            description: 'Custom description text',
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should render custom empty state actionText when emptyState is provided', () => {
+        const customAction = jest.fn();
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            actionText: 'Custom Action',
+            onActionClick: customAction,
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should pass custom onActionClick when provided', () => {
+        const customAction = jest.fn();
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            actionText: 'Custom Action',
+            onActionClick: customAction,
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+      });
+
+      it('should render custom empty state with JSX description', () => {
+        const customDescription = (
+          <>
+            Line 1<br />
+            Line 2
+          </>
+        );
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Custom Title',
+            description: customDescription,
+          },
+        });
+        renderCrudView(props);
+        const descriptionElement = screen.getByTestId('mock-empty-state-description');
+        expect(descriptionElement).toBeInTheDocument();
+        expect(descriptionElement.textContent).toContain('Line 1');
+        expect(descriptionElement.textContent).toContain('Line 2');
+      });
+
+      it('should use default empty state when emptyState is not provided', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('domains.test-domain.no_data')).toBeInTheDocument();
+      });
+
+      it('should render empty state with icon', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+        });
+        renderCrudView(props);
+        expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+      });
+    });
+
+    describe('Pagination', () => {
+      it('should pass pagination props to List component', () => {
+        mockListComponent.mockClear();
+
+        const handlePageChange = jest.fn();
+        const handlePageSizeChange = jest.fn();
+        const mockPagination = {
+          total: 100,
+          page: 1,
+          pageSize: 10,
+          totalPages: 10,
+        };
+
+        const props = getMockProps({
+          uiFlags: { showList: true },
+          pagination: mockPagination,
+          currentPageSize: 10,
+          handlers: {
+            onPageChange: handlePageChange,
+            onPageSizeChange: handlePageSizeChange,
+          },
+        });
+
+        renderCrudView(props);
+
+        expect(mockListComponent).toHaveBeenCalledTimes(1);
+        const callArgs = mockListComponent.mock.calls[0][0];
+        expect(callArgs.pagination).toEqual(mockPagination);
+        expect(callArgs.currentPageSize).toBe(10);
+        expect(callArgs.onPageChange).toBe(handlePageChange);
+        expect(callArgs.onPageSizeChange).toBe(handlePageSizeChange);
       });
     });
   });

@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -26,6 +27,8 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true),
     isValidating: false,
+    ErrorUniqueSnackbar: () => null,
+    currentErrorMessage: '',
   })),
 }));
 
@@ -340,7 +343,9 @@ describe('Plots Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.plots.delete_title')).toBeInTheDocument();
-      expect(screen.getByText('domains.plots.delete_body')).toBeInTheDocument();
+      const deleteWrapper = screen.getByTestId('mock-pv-confirm-delete-wrapper');
+      expect(deleteWrapper).toHaveTextContent('domains.plots.delete_body');
+      expect(deleteWrapper).toHaveTextContent('domains.plots.delete_body_warning');
     });
   });
 
@@ -460,6 +465,20 @@ describe('Plots Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.plots.home')).toBeInTheDocument();
+    });
+  });
+
+  it('should handle list fetch error', async () => {
+    const mockError = new Error('Failed to fetch');
+    (mockApiService.getAll as jest.Mock).mockRejectedValueOnce(mockError);
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+    });
+
+    await waitFor(() => {
+      const errors = screen.getAllByText('domains.plots.load_error');
+      expect(errors.length).toBe(1);
     });
   });
 });

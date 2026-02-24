@@ -22,7 +22,10 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+
+const FILE = 'asset.controller.ts';
 
 function validateAssetBody(body: AssetBody): boolean {
   if (!body?.name || !body?.owner || !body?.type) {
@@ -61,16 +64,19 @@ export const listAssets = async (
   req: FastifyRequest<FilterRoute>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'listAssets';
   try {
     let filters: FilterParams[] = [];
 
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
-      } catch (error) {
+      } catch {
+        req.raw.context!.errorMessage = 'Invalid filters format';
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
-          details: error instanceof Error ? error.message : 'Unknown error',
+          error: 'Error listing assets',
+          details: 'Invalid filters format',
         });
       }
     }
@@ -80,9 +86,9 @@ export const listAssets = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch (error) {
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing assets',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -132,20 +138,26 @@ export const getAssetById = async (
   req: FastifyRequest<{ Params: AssetParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getAssetById';
   try {
     const { id } = req.params;
 
     if (!id) {
+      req.raw.context!.errorMessage = 'ID is required';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'ID is required',
+        error: 'Error fetching asset',
+        details: 'ID is required',
       });
     }
 
     const asset = await getAssetByIdService(id);
 
     if (!asset) {
+      req.raw.context!.errorMessage = 'Asset not found';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
-        error: 'Asset not found',
+        error: 'Error fetching asset',
+        details: 'Asset not found',
       });
     }
 
@@ -153,9 +165,9 @@ export const getAssetById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching asset',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };

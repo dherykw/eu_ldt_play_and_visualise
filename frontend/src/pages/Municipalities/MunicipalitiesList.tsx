@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
@@ -13,15 +14,39 @@ import PVActionsMenu, { createDefaultPVActions } from '../../components/PVDataGr
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
+import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface MunicipalitiesListProps {
   readonly data: MunicipalitiesModel[];
   readonly actions: ListActions<MunicipalitiesModel>;
   readonly checkboxSelection: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
-function MunicipalitiesList({ data, actions, checkboxSelection }: MunicipalitiesListProps) {
+function MunicipalitiesList({
+  data,
+  actions,
+  checkboxSelection,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: MunicipalitiesListProps) {
   const { t } = useTranslation();
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   const getActions = useCallback(
     (record: MunicipalitiesModel) => {
@@ -39,6 +64,7 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'region',
@@ -46,6 +72,7 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
+      renderCell: renderCellWithEllipsis,
     },
     {
       field: 'actions',
@@ -72,6 +99,12 @@ function MunicipalitiesList({ data, actions, checkboxSelection }: Municipalities
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

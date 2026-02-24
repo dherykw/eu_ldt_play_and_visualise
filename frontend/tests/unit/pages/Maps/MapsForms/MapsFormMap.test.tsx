@@ -126,4 +126,23 @@ describe('MapsFormMap Component', () => {
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description *`)).toBeDisabled();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`)).toBeDisabled();
   });
+
+  it('should render the description character counter with initial value 0/160', async () => {
+    await act(async () => {
+      render(<TestWrapper />);
+    });
+
+    expect(screen.getByText('0/160')).toBeInTheDocument();
+  });
+
+  it('should update the description character counter as the user types', async () => {
+    await act(async () => {
+      render(<TestWrapper />);
+    });
+
+    const descriptionField = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.description *`);
+    await user.type(descriptionField, 'Hello');
+
+    expect(screen.getByText('5/160')).toBeInTheDocument();
+  });
 });

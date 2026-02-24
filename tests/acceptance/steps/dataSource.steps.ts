@@ -87,7 +87,7 @@ Given('data source {string} exists', async ({page}, name: string) => {
         "Security Configuration Type": "EU LDT IDENTITY MANAGEMENT",
         "Auth Server": "http://localhost.eu",
         "Client ID": "string",
-        "Client Secret": "string"
+        "Client secret": "string"
     };
 
     await dataSourcePage.sidebarNavigateTo("Data Sources");

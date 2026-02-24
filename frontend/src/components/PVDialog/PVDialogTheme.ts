@@ -48,7 +48,11 @@ export default function PVDialogTheme(theme: Theme) {
             width: '400px',
           },
         },
-        cookies: {},
+        cookies: {
+          '& .MuiDialog-paper': {
+            minWidth: '560px',
+          },
+        },
         confirm: {
           '& .MuiDialog-paper': {
             width: '400px',

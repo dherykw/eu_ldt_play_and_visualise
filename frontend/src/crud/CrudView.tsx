@@ -6,8 +6,10 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { Alert, Box, Typography } from '@mui/material';
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import { Box } from '@mui/material';
 import React, { ReactElement } from 'react';
+import ErrorDisplay from '../components/ErrorDisplay/ErrorDisplay';
 import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 import FormManager from '../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../components/Forms/PVConfirmDeleteWrapper';
@@ -32,6 +34,15 @@ export interface ListProps<TModel> {
   data: TModel[];
   checkboxSelection: boolean;
   actions: ListActions<TModel>;
+  pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  currentPageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export interface CrudViewProps<TModel, TFormData> {
@@ -54,11 +65,19 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly pageActions: ActionButtonProps[];
   readonly activeSnackbars: (PVSnackbarProps & { id: string })[];
   readonly listHookError: ApiError | null;
+  readonly loadErrorMessage?: string;
   readonly items: TModel[];
   readonly currentRecord: TModel | null;
   readonly currentFilters: IFilter[];
   readonly isMutating: boolean;
   readonly dependencies?: DependencyResponse | null;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
   readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
@@ -69,12 +88,20 @@ export interface CrudViewProps<TModel, TFormData> {
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
     listActions: ListActions<TModel>;
   };
   readonly text: {
     domain: string;
     deleteTitle: string;
     deleteBody: string | React.ReactNode;
+  };
+  readonly emptyState?: {
+    title?: string;
+    description?: string | React.ReactNode;
+    actionText?: string;
+    onActionClick?: () => void;
   };
   readonly t: (key: string) => string;
   readonly activeView: 'list' | 'kanban';
@@ -88,13 +115,17 @@ function CrudView<TModel, TFormData>({
   pageActions,
   activeSnackbars,
   listHookError,
+  loadErrorMessage,
   items,
   currentRecord,
   currentFilters,
   isMutating,
   dependencies,
+  pagination,
+  currentPageSize,
   handlers,
   text,
+  emptyState,
   t,
   activeView,
   showFormTitle = true,
@@ -126,9 +157,10 @@ function CrudView<TModel, TFormData>({
             }}
           />
         )}
-        {activeSnackbars.map((snackbar) => (
-          <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
-        ))}
+        {!listHookError &&
+          activeSnackbars.map((snackbar) => (
+            <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
+          ))}
 
         {uiFlags.showFilters && (
           <Filters onFiltersChange={handlers.onFiltersChange} currentFilters={currentFilters} />
@@ -136,25 +168,39 @@ function CrudView<TModel, TFormData>({
 
         {uiFlags.showLoadError && listHookError && (
           <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%', mt: 2 }}>
-            <Alert severity="error" sx={{ borderRadius: '8px' }}>
-              <Typography variant="body1">
-                Error: {listHookError?.code} - {listHookError?.message}
-              </Typography>
-            </Alert>
+            <ErrorDisplay errorMessage={loadErrorMessage ?? `Error: ${listHookError?.message}`} />
           </Box>
         )}
 
         {uiFlags.showEmpty && (
           <EmptyState
-            title={t(`domains.${text.domain}.no_data`)}
-            description={t(`domains.${text.domain}.click_new`)}
-            actionText={t(`domains.${text.domain}.create_button`)}
-            onActionClick={handlers.onNew}
+            icon={
+              <ErrorOutlineOutlinedIcon
+                sx={{
+                  fontSize: '24px',
+                  color: '#7F8589',
+                }}
+              />
+            }
+            title={emptyState?.title ?? t(`domains.${text.domain}.no_data`)}
+            description={emptyState?.description ?? t(`domains.${text.domain}.click_new`)}
+            actionText={emptyState?.actionText ?? t(`domains.${text.domain}.create`)}
+            onActionClick={emptyState?.onActionClick ?? handlers.onNew}
             minHeight="50vh"
           />
         )}
 
-        {uiFlags.showList && <List data={items} checkboxSelection actions={handlers.listActions} />}
+        {uiFlags.showList && (
+          <List
+            data={items}
+            checkboxSelection
+            actions={handlers.listActions}
+            pagination={pagination}
+            currentPageSize={currentPageSize}
+            onPageChange={handlers.onPageChange}
+            onPageSizeChange={handlers.onPageSizeChange}
+          />
+        )}
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}

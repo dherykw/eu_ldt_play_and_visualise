@@ -10,6 +10,7 @@
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon |NUNSYS
  *   Elena Mengual Mesa
+ *   Pablo Bruixola
  */
 import ajvErrors from 'ajv-errors';
 import fastify from 'fastify';
@@ -19,7 +20,10 @@ import { ClientConfig } from 'pg';
 import { setupDB } from '@config/db.js';
 import { registerPlugins } from './plugins/index.js';
 import { registerRoutes } from './routes/index.js';
-import { createErrorDetails } from './utils/error-handler.js';
+import {
+  createErrorDetails,
+  fastifyConsoleLogFormat,
+} from './utils/error-handler.js';
 import { createLogger } from './utils/tasks-manager/createLogger.js';
 import { LeaderElector } from './utils/tasks-manager/LeaderElector.js';
 import {
@@ -42,6 +46,9 @@ import {
 
 const server = fastify({
   logger: {
+    formatters: {
+      log: fastifyConsoleLogFormat,
+    },
     transport: {
       target: 'pino-pretty',
       options: {
@@ -56,7 +63,7 @@ const server = fastify({
       allErrors: true,
       strict: false,
     },
-    plugins: [ajvErrors],
+    plugins: [ajvErrors as any],
   },
 });
 
@@ -85,7 +92,7 @@ try {
     dbConfig
   );
 
-  startNotificationService(
+  await startNotificationService(
     {
       logger,
       postgresNotificationListener: createPostgresNotificationListener,

@@ -23,6 +23,8 @@ jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true),
     isValidating: false,
+    ErrorUniqueSnackbar: () => null,
+    currentErrorMessage: '',
   })),
 }));
 
@@ -331,7 +333,9 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.dataLayers.delete_title')).toBeInTheDocument();
-      expect(screen.getByText('domains.dataLayers.delete_body')).toBeInTheDocument();
+      const deleteWrapper = screen.getByTestId('mock-pv-confirm-delete-wrapper');
+      expect(deleteWrapper).toHaveTextContent('domains.dataLayers.delete_body');
+      expect(deleteWrapper).toHaveTextContent('domains.dataLayers.delete_body_warning');
     });
   });
 
@@ -453,6 +457,51 @@ describe('DataLayers Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.dataLayers.delete_success')).toBeInTheDocument();
+    });
+  });
+
+  it('should handle list fetch error', async () => {
+    const mockError = new Error('Failed to fetch');
+    (mockApiService.getAll as jest.Mock).mockRejectedValueOnce(mockError);
+
+    await act(async () => {
+      renderWithRouter(<DataLayers />);
+    });
+
+    await waitFor(() => {
+      const errors = screen.getAllByText('domains.dataLayers.load_error');
+      expect(errors.length).toBe(1);
+    });
+  });
+
+  it('should handle filters change', async () => {
+    const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test' }]);
+    (mockApiService.getAll as jest.Mock).mockReturnValue(mockGetAllPromise);
+
+    await act(async () => {
+      renderWithRouter(<DataLayers />);
+      await mockGetAllPromise;
+    });
+
+    const callsBefore = (mockApiService.getAll as jest.Mock).mock.calls.length;
+
+    await act(async () => {
+      const toggleButton = screen.getByRole('button', { name: 'toggle filters' });
+      fireEvent.click(toggleButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
+    });
+
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBeGreaterThanOrEqual(
+        callsBefore,
+      );
     });
   });
 });

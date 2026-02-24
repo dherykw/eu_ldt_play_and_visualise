@@ -132,6 +132,7 @@ export async function listDataLayersService(filters: any) {
         as: 'datasource',
       },
     ],
+    order: [['updated_at', 'DESC']],
   });
 
   if (!dataLayers || dataLayers.length === 0) {

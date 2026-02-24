@@ -3,36 +3,38 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
-import { useCallback, useEffect, useReducer } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import {
-  getListAct,
-  getMutCmd,
-  getMutOut,
-  shouldReload,
-  getNotifications,
-  getErrSnack,
-} from '../../../crud/crud.utils';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../../crud/crudReducer';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
+import {
+  buildErrorMessage,
+  getErrSnack,
+  getListAct,
+  getMutCmd,
+  getMutOut,
+  getNotifications,
+  shouldReload,
+} from '../../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../../crud/crudReducer';
+import { useCrudState } from '../../../hooks/useCrudState';
 import useList from '../../../hooks/useList';
 import useMutate from '../../../hooks/useMutate';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
-import { useCrudState } from '../../../hooks/useCrudState';
-import { generateRRULE } from '../utils/reportsUtils';
-import useReportExport from './useReportExport';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
 import { sanitizeId } from '../../../utils/securityUtils';
+import { generateRRULE } from '../utils/reportsRules';
+import useReportExport from './useReportExport';
 
 type DSModel = ReportsModel;
 type DSFormData = ReportsFormData;
@@ -75,6 +77,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     prevMutateHookLoading,
     mutationTriggeredRef,
   } = useCrudState();
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
+  const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
     data: listHookData,
@@ -179,13 +183,20 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         dispatch(out.dispatchAct);
       }
       if (out.snack) setSuccessNotification(out.snack);
-      if (out.error) setOperationError(out.error);
+      if (out.error) {
+        setOperationError(out.error);
+        lastProcessedErrorRef.current = mutateHookError;
+      }
     }
     mutationTriggeredRef.current = false;
   }, [state.status, mutateHookLoading, mutateHookError, mutateHookData, t, domainKey]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
+
+    if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
       handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;
@@ -198,15 +209,23 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   }, [successNotification, operationError, listFetchError]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -316,7 +335,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     [navigate, safeMapId],
   );
 
-  const { exportReport } = useReportExport({
+  const { exportReport, isExporting } = useReportExport({
     domainKey,
     setSuccessNotification,
     setOperationError,
@@ -338,6 +357,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     showFilters,
     activeSnackbars,
     listHookError,
+    formattedLoadError,
+    isExporting,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,

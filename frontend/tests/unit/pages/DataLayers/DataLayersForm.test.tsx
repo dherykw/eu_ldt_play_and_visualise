@@ -27,6 +27,17 @@ jest.mock('../../../../src/hooks/useAppConfig', () => ({
   }),
 }));
 
+Object.defineProperty(globalThis, 'crypto', {
+  value: {
+    getRandomValues: (arr: Uint8Array) => {
+      for (let i = 0; i < arr.length; i++) {
+        arr[i] = Math.floor(Math.random() * 256);
+      }
+      return arr;
+    },
+  },
+});
+
 jest.mock('../../../../src/pages/Plots/Plots', () => {
   function MockPlots() {
     return <div data-testid="plots-component">Plots Component</div>;
@@ -73,6 +84,8 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true), // Always valid
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
   });
 
@@ -245,6 +258,8 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     render(
@@ -278,6 +293,8 @@ describe('DataLayersForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')), // Simulate API error
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: 'API Error',
     });
 
     render(
@@ -296,7 +313,36 @@ describe('DataLayersForm Component', () => {
     fireEvent.blur(nameInput);
 
     await waitFor(() => {
-      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+      expect(nameInput).toHaveAccessibleDescription('API Error');
+    });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue('Non-Error exception'),
+      isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
     });
   });
 
@@ -465,6 +511,44 @@ describe('DataLayersForm Component', () => {
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).not.toBeDisabled();
   });
+
+  it('should auto-generate API key when switching to REAL_TIME type without existing key', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
+    await user.click(typeSelect);
+
+    const realTimeOption = await screen.findByRole('option', {
+      name: `${TRANSLATION_PREFIX}.dataLayerTypes.REAL_TIME`,
+    });
+    await user.click(realTimeOption);
+
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalled();
+      const lastCall = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      expect(lastCall.type).toBe('REAL_TIME');
+      expect(lastCall.configuration?.api_key).toBeDefined();
+      expect(lastCall.configuration?.api_key).toMatch(/^[0-9a-f]{64}$/);
+    });
+  });
 });
 
 describe('DataLayersFormAdapter', () => {
@@ -486,6 +570,8 @@ describe('DataLayersFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true), // Always valid
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
   });
 

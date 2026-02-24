@@ -15,12 +15,20 @@ vi.mock('../../../src/services/cookies.service', () => ({
   findCookiesService: vi.fn(),
 }));
 
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
 const mockReply = {
   status: vi.fn().mockReturnThis(),
   send: vi.fn().mockReturnThis(),
 } as unknown as FastifyReply;
 
-const mockRequest = {} as FastifyRequest;
+const mockRequest = {
+  raw: {
+    context: {},
+  } as any,
+} as FastifyRequest;
 
 describe('CookiesController', () => {
   beforeEach(() => {
@@ -44,7 +52,7 @@ describe('CookiesController', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockCookies);
     });
 
-    it('should handle database connection errors and return status 400', async () => {
+    it('should handle database connection errors and return status 500', async () => {
       const connectionError = new Error('Connection refused to database');
       vi.mocked(findCookiesService).mockRejectedValue(connectionError);
 
@@ -52,14 +60,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
       });
     });
 
-    it('should handle timeout errors and return status 400', async () => {
+    it('should handle timeout errors and return status 500', async () => {
       const timeoutError = new Error('Query timeout exceeded');
       vi.mocked(findCookiesService).mockRejectedValue(timeoutError);
 
@@ -67,14 +75,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
       });
     });
 
-    it('should handle Sequelize validation errors and return status 400', async () => {
+    it('should handle validation errors and return status 500', async () => {
       const validationError = new Error(
         'SequelizeValidationError: Invalid data'
       );
@@ -84,14 +92,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
       });
     });
 
-    it('should handle unknown errors and return status 400', async () => {
+    it('should handle unexpected errors and return status 500', async () => {
       const unknownError = new Error('Some unexpected error');
       vi.mocked(findCookiesService).mockRejectedValue(unknownError);
 
@@ -99,14 +107,14 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',
       });
     });
 
-    it('should handle non-Error objects and return status 400', async () => {
+    it('should handle non-Error rejections and return status 500', async () => {
       const nonErrorObject = 'String error';
       vi.mocked(findCookiesService).mockRejectedValue(nonErrorObject);
 
@@ -114,7 +122,7 @@ describe('CookiesController', () => {
 
       expect(findCookiesService).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error finding cookies',

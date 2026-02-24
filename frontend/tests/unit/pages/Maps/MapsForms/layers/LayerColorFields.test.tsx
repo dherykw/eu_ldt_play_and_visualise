@@ -5,9 +5,9 @@
  *   Fernando Navarro Páez
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, FieldValues } from 'react-hook-form';
+import { useForm, FieldValues, UseFormSetValue, Path } from 'react-hook-form';
 import LayerColorFields from '../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields';
 import { FeatureColor } from '../../../../../../src/models/maps.model';
 
@@ -20,6 +20,22 @@ jest.mock('@uiw/react-color', () => ({
       onChange={(e) => onChange({ hex: e.target.value, hexa: e.target.value })}
     />
   )),
+}));
+
+let mockOnClose: (() => void) | null = null;
+
+jest.mock('../../../../../../src/pages/Maps/MapsForms/layers/CatColorsModal', () => ({
+  __esModule: true,
+  default: jest.fn(({ isOpen, onClose }) => {
+    mockOnClose = onClose;
+    return isOpen ? (
+      <div data-testid="cat-colors-modal">
+        <button onClick={onClose} data-testid="modal-close-button">
+          Close
+        </button>
+      </div>
+    ) : null;
+  }),
 }));
 
 interface TestFormValues extends FieldValues {
@@ -41,11 +57,12 @@ describe('LayerColorFields', () => {
     it('should render color type selector with FIX selected by default', () => {
       render(
         <TestWrapper>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={{
                 default: '#FF5733ff',
                 type: 'FIX',
@@ -55,7 +72,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByLabelText('domains.maps.fields.type*');
+      const typeSelector = screen.getByLabelText('domains.maps.fields.type *');
       expect(typeSelector).toHaveDisplayValue('domains.maps.colorTypes.FIX');
     });
 
@@ -67,21 +84,22 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
-      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(defaultColorField).toHaveValue('#FF0000ff');
     });
 
@@ -95,13 +113,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -109,13 +128,13 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const fixOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.FIX' });
       await user.click(fixOption);
 
-      const defaultColorField = screen.getByLabelText('domains.maps.fields.color*');
+      const defaultColorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(defaultColorField).not.toBeDisabled();
 
       await user.click(defaultColorField);
@@ -141,18 +160,19 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
@@ -160,7 +180,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const propFieldInput = screen.getByLabelText(
-          'domains.maps.fields.propField*',
+          'domains.maps.fields.propField *',
         ) as unknown as HTMLInputElement;
         expect(propFieldInput).toBeInTheDocument();
         expect(propFieldInput.value).toBe('category');
@@ -179,13 +199,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -193,14 +214,14 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
       await user.click(catOption);
 
       const propFieldInput = (await screen.findByLabelText(
-        'domains.maps.fields.propField*',
+        'domains.maps.fields.propField *',
       )) as unknown as HTMLInputElement;
       await user.clear(propFieldInput);
       await user.type(propFieldInput, 'severity');
@@ -224,18 +245,19 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
@@ -243,15 +265,72 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const setCategoryButton = screen.getByRole('button', {
-          name: /setCategoryColors|category/i,
+          name: 'domains.maps.layers.setCategoryColors',
         });
         expect(setCategoryButton).not.toBeDisabled();
       });
 
       const setCategoryButton = screen.getByRole('button', {
-        name: /setCategoryColors|category/i,
+        name: 'domains.maps.layers.setCategoryColors',
       });
       await user.click(setCategoryButton);
+    });
+
+    it('should close modal when onClose is called', async () => {
+      const user = userEvent.setup();
+      const defaultConfig: FeatureColor = {
+        default: '#FF0000ff',
+        type: 'CAT',
+        propField: 'category',
+        catColors: {},
+      };
+
+      render(
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
+          {({ control, setValue }) => (
+            <LayerColorFields
+              name="color"
+              control={control}
+              label="Layer Color"
+              setValue={setValue}
+              defaultValue={defaultConfig}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
+      await user.click(typeSelect);
+
+      const catOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.CAT' });
+      await user.click(catOption);
+
+      await waitFor(() => {
+        const setCategoryButton = screen.getByRole('button', {
+          name: 'domains.maps.layers.setCategoryColors',
+        });
+        expect(setCategoryButton).not.toBeDisabled();
+      });
+
+      const setCategoryButton = screen.getByRole('button', {
+        name: 'domains.maps.layers.setCategoryColors',
+      });
+      await user.click(setCategoryButton);
+
+      await waitFor(() => {
+        const modal = screen.getByTestId('cat-colors-modal');
+        expect(modal).toBeInTheDocument();
+      });
+
+      const closeButton = screen.getByTestId('modal-close-button');
+      await user.click(closeButton);
+
+      await waitFor(() => {
+        const modal = screen.queryByTestId('cat-colors-modal');
+        expect(modal).not.toBeInTheDocument();
+      });
+
+      expect(mockOnClose).toBeDefined();
     });
 
     it('should output valid CAT color configuration JSON', async () => {
@@ -265,13 +344,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -287,6 +367,66 @@ describe('LayerColorFields', () => {
         expect(config.catColors).toEqual({});
         expect(config.default).toBe('#00FF00ff');
       });
+    });
+
+    it('should update default color from catColors default property without marking form as dirty', async () => {
+      const setValueSpy = jest.fn();
+      let formSetValue: UseFormSetValue<TestFormValues> | null = null;
+
+      const defaultConfig: FeatureColor = {
+        default: '#FF0000ff',
+        type: 'CAT',
+        propField: 'category',
+        catColors: {},
+      };
+
+      render(
+        <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
+          {({ control, setValue }) => {
+            formSetValue = setValue;
+            setValueSpy.mockImplementation((name, value, options) => {
+              setValue(name, value, options);
+            });
+            return (
+              <LayerColorFields
+                name="color"
+                control={control}
+                label="Layer Color"
+                setValue={setValueSpy}
+                defaultValue={defaultConfig}
+              />
+            );
+          }}
+        </TestWrapper>,
+      );
+
+      await waitFor(() => {
+        const defaultColor = screen.getByLabelText('domains.maps.layers.defaultColor *');
+        expect(defaultColor).toBeInTheDocument();
+      });
+
+      const catColorsWithDefault = JSON.stringify({
+        default: '#0000FFff',
+        A: '#FF0000ff',
+        B: '#00FF00ff',
+      });
+
+      act(() => {
+        formSetValue!('color_catColors' as Path<TestFormValues>, catColorsWithDefault, {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
+      });
+
+      await waitFor(
+        () => {
+          const calls = setValueSpy.mock.calls.filter(
+            (call) => call[0] === 'color_default' && call[2]?.shouldDirty === false,
+          );
+          expect(calls.length).toBeGreaterThan(0);
+        },
+        { timeout: 3000 },
+      );
     });
   });
 
@@ -304,18 +444,19 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -323,7 +464,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         const propFieldInput = screen.getByLabelText(
-          'domains.maps.fields.propField*',
+          'domains.maps.fields.propField *',
         ) as unknown as HTMLInputElement;
         expect(propFieldInput).not.toBeDisabled();
         expect(propFieldInput.value).toBe('population');
@@ -347,13 +488,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -361,7 +503,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -396,13 +538,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -410,7 +553,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -440,13 +583,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultConfig}
               />
             );
@@ -454,7 +598,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -487,13 +631,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: '' }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={{
                   default: '#FF0000ff',
                   type: 'NUM',
@@ -508,7 +653,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       await user.click(typeSelect);
 
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -533,13 +678,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: '' }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={{
                   default: '#FF5733ff',
                   type: 'FIX',
@@ -550,7 +696,7 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
 
       expect(typeSelect).toHaveValue('domains.maps.colorTypes.FIX');
 
@@ -560,7 +706,7 @@ describe('LayerColorFields', () => {
 
       await waitFor(() => {
         expect(typeSelect).toHaveValue('domains.maps.colorTypes.CAT');
-        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField*');
+        const propFieldInput = screen.getByLabelText('domains.maps.fields.propField *');
         expect(propFieldInput).toBeInTheDocument();
         expect(propFieldInput).not.toBeDisabled();
       });
@@ -586,13 +732,14 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultValue) }}>
-          {({ control, watch }) => {
+          {({ control, watch, setValue }) => {
             finalValue = watch('color');
             return (
               <LayerColorFields
                 name="color"
                 control={control}
                 label="Layer Color"
+                setValue={setValue}
                 defaultValue={defaultValue}
               />
             );
@@ -600,14 +747,14 @@ describe('LayerColorFields', () => {
         </TestWrapper>,
       );
 
-      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelect = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
 
       if (typeSelect instanceof HTMLSelectElement) {
         expect(typeSelect.value).toBe('domains.maps.colorTypes.CAT');
       } else {
         expect((typeSelect as HTMLInputElement).value).toContain('CAT');
       }
-      expect(screen.getByLabelText('domains.maps.fields.propField*')).toBeInTheDocument();
+      expect(screen.getByLabelText('domains.maps.fields.propField *')).toBeInTheDocument();
 
       await user.click(typeSelect);
       const numOption = screen.getByRole('option', { name: 'domains.maps.colorTypes.NUM' });
@@ -637,32 +784,40 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(colorConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={colorConfig}
             />
           )}
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toHaveValue('#FF5733ff');
     });
 
     it('should initialize with empty state when no defaultValue provided', () => {
       render(
         <TestWrapper defaultValues={{ color: undefined }}>
-          {({ control }) => <LayerColorFields name="color" control={control} label="Layer Color" />}
+          {({ control, setValue }) => (
+            <LayerColorFields
+              name="color"
+              control={control}
+              label="Layer Color"
+              setValue={setValue}
+            />
+          )}
         </TestWrapper>,
       );
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toBeInTheDocument();
       expect(typeSelector).toHaveValue('domains.maps.colorTypes.FIX');
     });
@@ -683,6 +838,7 @@ describe('LayerColorFields', () => {
               name="color"
               control={methods.control}
               label="Layer Color"
+              setValue={methods.setValue}
               rules={{ required: 'Color is required' }}
               defaultValue={{
                 default: '#FF5733ff',
@@ -696,10 +852,10 @@ describe('LayerColorFields', () => {
 
       render(<TestFormWithSubmit onSubmitForm={onSubmit} />);
 
-      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type*' });
+      const typeSelector = screen.getByRole('combobox', { name: 'domains.maps.fields.type *' });
       expect(typeSelector).toBeInTheDocument();
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toHaveValue('#FF5733ff');
 
       const submitButton = screen.getByRole('button', { name: /submit/i });
@@ -724,11 +880,12 @@ describe('LayerColorFields', () => {
 
       render(
         <TestWrapper defaultValues={{ color: JSON.stringify(defaultConfig) }}>
-          {({ control }) => (
+          {({ control, setValue }) => (
             <LayerColorFields
               name="color"
               control={control}
               label="Layer Color"
+              setValue={setValue}
               defaultValue={defaultConfig}
             />
           )}
@@ -744,7 +901,7 @@ describe('LayerColorFields', () => {
         expect(config.default).toBe('#FF5733ff');
       });
 
-      const colorField = screen.getByLabelText('domains.maps.fields.color*');
+      const colorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(colorField).toBeInTheDocument();
       expect(colorField).toHaveValue('#FF5733ff');
     });

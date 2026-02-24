@@ -19,14 +19,14 @@ import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
 import {
+  buildErrorMessage,
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
   getMutCmd,
-  getMutOut,
   getNotifications,
   shouldReload,
-  createPageActionButton,
 } from '../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -39,11 +39,13 @@ import {
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import MapsFilter from './MapsFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
+import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { MapLayer, MapPlot, MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
 import { IMapDependencies } from '../../types/dependencies.types';
+import { useNavigateAfterLoading } from './hooks/useNavigateAfterLoading';
+import MapsFilter from './MapsFilter';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
 import DataList from './MapsList';
 
@@ -88,11 +90,14 @@ const Maps = function MapsComponent(): ReactElement {
   } | null>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
   const latestFormDataRef = useRef<MapsFormData | undefined>(undefined);
+  const lastProcessedErrorRef = useRef<unknown>(null);
+  const navigateAfterSaveRef = useRef(false);
 
   const {
     data: listHookData,
@@ -109,11 +114,13 @@ const Maps = function MapsComponent(): ReactElement {
     error: mutateHookError,
   } = useMutate<MapsFormData, MPModel>(apiService, DOMAIN);
 
-  useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
-      setListTrigger(Date.now());
-    }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
+  useNavigateAfterLoading({
+    status: state.status,
+    isLoadingList: state.isLoadingList,
+    navigateAfterSaveRef,
+    setListTrigger,
+    navigate,
+  });
 
   useEffect(() => {
     const act = getListAct<MPModel, MapsFormData>(
@@ -168,43 +175,42 @@ const Maps = function MapsComponent(): ReactElement {
     remove,
   ]);
 
-  useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
-      const out = getMutOut<MPModel, MapsFormData>(
-        state.status,
-        mutateHookLoading,
-        mutateHookError,
-        t(`${domainKey}.create_success`),
-        t(`${domainKey}.edit_success`),
-        t(`${domainKey}.delete_success`),
-      );
+  useMutationCompletion<MPModel, MapsFormData>({
+    isMutating: state.isMutating,
+    status: state.status,
+    mutateLoading: mutateHookLoading,
+    mutateError: mutateHookError,
+    dispatch,
+    setSuccessNotification,
+    setOperationError,
+    prevLoadingRef: prevMutateHookLoading,
+    mutationTriggeredRef,
+    lastProcessedErrorRef,
+    successMessages: {
+      create: t(`${domainKey}.create_success`),
+      edit: t(`${domainKey}.edit_success`),
+      delete: t(`${domainKey}.delete_success`),
+    },
+  });
 
-      if (out) {
-        if (out.dispatchAct) {
-          dispatch(out.dispatchAct);
-        }
-        if (out.snack) {
-          setSuccessNotification(out.snack);
-        }
-        if (out.error) {
-          setOperationError(out.error);
-        }
-      }
-      mutationTriggeredRef.current = false; // Reset the flag after mutation completes
+  useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
     }
-    prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, state.status, mutateHookLoading, mutateHookError, dispatch, t]);
 
-  useEffect(() => {
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -281,6 +287,9 @@ const Maps = function MapsComponent(): ReactElement {
       const formUpdateAction: MPAction = { type: CAT.FORM_UPDATE, payload: formData };
       dispatch(formUpdateAction);
       if (state.current?.id) {
+        if (id) {
+          navigateAfterSaveRef.current = true;
+        }
         const saveEditAction: MPAction = { type: CAT.SAVE_EDIT_REQ };
         dispatch(saveEditAction);
       } else {
@@ -288,7 +297,7 @@ const Maps = function MapsComponent(): ReactElement {
         dispatch(saveNewAction);
       }
     },
-    [dispatch, state.current],
+    [dispatch, state.current, id],
   );
 
   const handleFormChange = useCallback(
@@ -306,22 +315,30 @@ const Maps = function MapsComponent(): ReactElement {
 
   const handleRemoveMaps = useCallback(
     async (record: MPModel): Promise<void> => {
-      const result = await apiService.request<{
-        hasDependencies: boolean;
-        dependencies: IMapDependencies | null;
-      }>(`maps/${record.id}/check-dependencies`, 'GET');
+      try {
+        const result = await apiService.request<{
+          hasDependencies: boolean;
+          dependencies: IMapDependencies | null;
+        }>(`maps/${record.id}/check-dependencies`, 'GET');
 
-      const action: MPAction = {
-        type: CAT.DELETE_CONFIRM_REQ,
-        payload: {
-          id: record.id,
-          record,
-          dependencies: result.dependencies,
-        },
-      };
-      dispatch(action);
+        const action: MPAction = {
+          type: CAT.DELETE_CONFIRM_REQ,
+          payload: {
+            id: record.id,
+            record,
+            dependencies: result.dependencies,
+          },
+        };
+        dispatch(action);
+      } catch (error) {
+        const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
+        setActiveSnackbars((prevSnackbars) => [
+          ...prevSnackbars,
+          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+        ]);
+      }
     },
-    [apiService, dispatch],
+    [apiService, dispatch, t],
   );
 
   const handleConfirmRemove = useCallback((): void => {
@@ -474,6 +491,7 @@ const Maps = function MapsComponent(): ReactElement {
       pageActions={crudViewProps.pageActions}
       activeSnackbars={crudViewProps.activeSnackbars}
       listHookError={crudViewProps.listHookError}
+      loadErrorMessage={formattedLoadError}
       items={crudViewProps.items}
       currentRecord={crudViewProps.currentRecord}
       currentFilters={crudViewProps.currentFilters}

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import React from 'react';
 import {
@@ -18,6 +19,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import 'dayjs/locale/es';
+import { useTranslation } from 'react-i18next';
 
 interface PVDatePickerProps<T extends FieldValues> {
   readonly name: Path<T>;
@@ -40,38 +42,56 @@ function PVDatePicker<T extends FieldValues>({
   disabled,
   trigger,
 }: PVDatePickerProps<T>): React.ReactElement {
+  const { t } = useTranslation();
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
       <Controller
         name={name}
         control={control}
         rules={rules}
-        render={({ field: { onChange, value, ref, ...fieldProps }, fieldState: { error } }) => (
-          <DatePicker
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...fieldProps}
-            label={label}
-            value={value ? dayjs(value) : null}
-            onChange={(newValue: Dayjs | null) => {
-              onChange(newValue ? newValue.toISOString() : null);
-              if (trigger) {
-                trigger(name);
-              }
-            }}
-            minDate={minDate}
-            maxDate={maxDate}
-            disabled={disabled}
-            slotProps={{
-              textField: {
-                error: !!error,
-                helperText: error?.message,
-                fullWidth: true,
-                inputRef: ref,
-                variant: 'outlined',
-              },
-            }}
-          />
-        )}
+        render={({
+          field: { onChange, value, ref, onBlur, ...fieldProps },
+          fieldState: { error },
+        }) => {
+          return (
+            <DatePicker
+              // eslint-disable-next-line react/jsx-props-no-spreading
+              {...fieldProps}
+              label={label}
+              value={value ? dayjs(value) : null}
+              onChange={(newValue: Dayjs | null) => {
+                onChange(newValue ? newValue.toISOString() : null);
+              }}
+              onClose={() => {
+                onBlur();
+                if (trigger) {
+                  trigger(name);
+                }
+              }}
+              minDate={minDate}
+              maxDate={maxDate}
+              disabled={disabled}
+              slotProps={{
+                textField: {
+                  error: !!error,
+                  helperText: error?.message,
+                  fullWidth: true,
+                  inputRef: ref,
+                  variant: 'outlined',
+                  onBlur: () => {
+                    onBlur();
+                  },
+                },
+                actionBar: {
+                  actions: ['clear'],
+                },
+              }}
+              localeText={{
+                clearButtonLabel: t('common.clear'),
+              }}
+            />
+          );
+        }}
       />
     </LocalizationProvider>
   );

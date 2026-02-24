@@ -16,7 +16,6 @@ import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import {
   ExportFormat,
   ExportImageFormat,
-  PlotAssociationType,
   PlotType,
 } from '../../../src/types/plots.type';
 import {
@@ -37,7 +36,6 @@ describe('exportPlotAsDataFileService', () => {
     id: 'plot-456',
     name: 'Test Plot',
     owner: 'user-123',
-    associationType: PlotAssociationType.LAYER,
     plotType: PlotType.BAR_DIAGRAM,
     configuration: {},
   };
@@ -354,7 +352,6 @@ describe('exportPlotAsImageService', () => {
     id: 'plot-456',
     name: 'Test Plot',
     owner: 'user-123',
-    associationType: PlotAssociationType.LAYER,
     plotType: PlotType.BAR_DIAGRAM,
     configuration: {
       x: 'column1',

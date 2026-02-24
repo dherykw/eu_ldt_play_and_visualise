@@ -6,10 +6,16 @@
  *   Victor J. Ruiperez
  *   Luis Aviles
  */
-import { IncomingMessage, ServerResponse } from 'node:http';
 import { TokenIndexer } from 'morgan';
+import { IncomingMessage, ServerResponse } from 'node:http';
 import { v4 as uuidv4 } from 'uuid';
-import { LogEntry, LogEventDetails } from '../../types/logger.types.js';
+import {
+  LogEntry,
+  LogEventDetails,
+  LogLevel,
+  LogSourceDetails,
+} from '../../types/logger.types.js';
+import { extractUserIdFromToken } from '../../utils/tokenDecoder.js';
 
 const allowedSeverityLogLevels = process.env.LOG_LEVEL
   ? process.env.LOG_LEVEL.split(',').map((level) => level.trim().toUpperCase())
@@ -22,6 +28,12 @@ const filterLogBySeverityLevel = (level: string): boolean => {
   );
 };
 
+const getLogLevel = (statusCode: number): LogLevel => {
+  if (statusCode >= 500) return LogLevel.ERROR;
+  if (statusCode >= 400) return LogLevel.WARN;
+  return LogLevel.INFO;
+};
+
 export const generateLogEntry = (
   tokens: TokenIndexer,
   req: IncomingMessage & {
@@ -30,12 +42,19 @@ export const generateLogEntry = (
     file?: string;
     function?: string;
     oauth?: any;
+    cookies?: any;
+    context?: Record<string, string>;
   },
   res: ServerResponse
 ) => {
   const requestId = uuidv4();
 
-  const level = res.statusCode >= 400 ? 'ERROR' : 'INFO';
+  const userId = extractUserIdFromToken(
+    req.headers?.authorization,
+    req.headers?.cookie
+  );
+
+  const level = getLogLevel(res.statusCode);
 
   const logEvent: LogEventDetails = {
     http_verb: tokens.method(req, res),
@@ -47,33 +66,40 @@ export const generateLogEntry = (
     },
   };
 
+  const sourceDetails: LogSourceDetails = {
+    environment: process.env.ENVIRONMENT,
+    file: req.context?.file,
+    function: req.context?.function,
+  };
+
   const baseLogEntry: LogEntry = {
     timestamp: new Date().toISOString(),
     level,
-    tool_name: process.env.TOOL_NAME,
+    tool_name: process.env.APP_NAME,
     service_name: process.env.SERVICE_NAME,
-    tool_version: process.env.TOOL_VERSION,
-    user_id: req.user?.id,
+    tool_version: process.env.APP_VERSION,
+    user_id: userId ?? req.user?.id,
     request_id: requestId,
     response_status: res.statusCode,
     event: logEvent,
+    source: sourceDetails,
   };
 
   if (!filterLogBySeverityLevel(level)) {
     return '';
   }
 
+  const cleanLogEntry = Object.fromEntries(
+    Object.entries(baseLogEntry).filter(([_, value]) => value !== undefined)
+  );
+
   if (res.statusCode >= 400) {
-    return `${JSON.stringify(
-      {
-        ...baseLogEntry,
-        level: 'ERROR',
-        message: res.statusMessage ?? 'Unknown Error',
-      },
-      null,
-      2 // JSON format
-    )}\n`;
+    return `${JSON.stringify({
+      ...cleanLogEntry,
+      error_id: `ERR${res.statusCode}`,
+      error_message: req.context?.errorMessage ?? 'Unknown Error',
+    })}\n`;
   }
 
-  return `${JSON.stringify(baseLogEntry, null, 2)}\n`;
+  return `${JSON.stringify(cleanLogEntry)}\n`;
 };

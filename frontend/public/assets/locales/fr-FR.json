@@ -26,12 +26,13 @@
       "edit_success": "Source de données mise à jour avec succès",
       "delete_success": "Source de données supprimée avec succès",
       "no_data": "Aucune source de données trouvée.",
-      "click_new": "Cliquez sur 'Nouvelle source de données' pour commencer.",
+      "click_new": "Cliquez sur 'Créer une Source de Données' pour commencer.",
       "load_error": "Erreur lors du chargement des sources de données",
       "mutate_error": "Erreur lors de l'enregistrement de la source de données",
       "delete_error": "Erreur lors de la suppression de la source de données",
-      "delete_title": "Supprimer la source de données",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette source de données ?",
+      "delete_title": "Supprimer la source de données ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cela ?",
+      "delete_body_warning": "Cette action est irréversible.",
       "errors": {
         "nameExists": "Le nom de la source de données existe déjà"
       },
@@ -63,7 +64,8 @@
           "clientId": "Identifiant client",
           "clientSecret": "Secret du client",
           "headers": "En-têtes"
-        }
+        },
+        "attribution": "Attribution"
       },
       "sourceType": {
         "EU_LDT_DATA_PLATFORM": "Plateforme de Données EU LDT",
@@ -85,12 +87,13 @@
       "edit_success": "Municipalité mise à jour avec succès",
       "delete_success": "Municipalité supprimée avec succès",
       "no_data": "Aucune municipalité trouvée.",
-      "click_new": "Cliquez sur 'Nouvelle Municipalité' pour commencer.",
+      "click_new": "Cliquez sur 'Créer une Municipalité' pour commencer.",
       "load_error": "Erreur lors du chargement des Municipalités",
       "mutate_error": "Erreur lors de l'enregistrement de la Municipalité",
       "delete_error": "Erreur lors de la suppression de la Municipalité",
-      "delete_title": "Supprimer la Municipalité",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette Municipalité ?",
+      "delete_title": "Supprimer la municipalité ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer ceci ?",
+      "delete_body_warning": "Cette action est irréversible et supprimera définitivement la municipalité sélectionnée et sa configuration.",
       "errors": {
         "nameExists": "Le nom de la municipalité existe déjà"
       },
@@ -135,12 +138,13 @@
       "edit_success": "Couche de données mise à jour avec succès",
       "delete_success": "Couche de données supprimée avec succès",
       "no_data": "Aucune couche de données trouvée.",
-      "click_new": "Cliquez sur 'Nouvelle couche de données' pour commencer.",
+      "click_new": "Cliquez sur 'Créer une Couche de Données' pour commencer.",
       "load_error": "Erreur lors du chargement des couches de données",
       "mutate_error": "Erreur lors de l'enregistrement de la couche de données",
       "delete_error": "Erreur lors de la suppression de la couche de données",
-      "delete_title": "Supprimer la couche de données",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette couche de données ?",
+      "delete_title": "Supprimer la couche de données ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer ?",
+      "delete_body_warning": "Cette action est irréversible.",
       "errors": {
         "nameExists": "Le nom de la couche de données existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide"
@@ -193,16 +197,18 @@
       "edit_success": "Carte mise à jour avec succès",
       "delete_success": "Carte supprimée avec succès",
       "no_data": "Aucune carte trouvée.",
-      "click_new": "Cliquez sur 'Nouvelle Carte' pour commencer.",
+      "click_new": "Cliquez sur 'Créer une Carte' pour commencer.",
       "load_error": "Erreur lors du chargement de la carte",
       "mutate_error": "Erreur lors de l'enregistrement de la carte",
       "delete_error": "Erreur lors de la suppression de la carte",
-      "delete_title": "Supprimer la Carte",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte?",
-      "delete_title_layer": "Supprimer le calque",
-      "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ce calque?",
-      "delete_title_plot": "Supprimer le tracé",
+      "delete_title": "Supprimer la carte ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "delete_title_layer": "Supprimer la couche ?",
+      "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ?",
+      "delete_body_warning_layer": "Cette action est irréversible.",
+      "delete_title_plot": "Supprimer le graphique ?",
       "delete_body_plot": "Êtes-vous sûr de vouloir supprimer ce graphique?",
+      "delete_body_warning_plot": "Cette action est irréversible.",
       "close": "Fermer",
       "open": "Ouvrir",
       "selectMunicipalities": "Sélectionner les municipalités associées",
@@ -210,7 +216,13 @@
         "nameExists": "Le nom de la carte existe déjà",
         "layerNameExists": "Le nom de la couche existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
-        "noBaseDatalayers": "Aucune couche de base disponible"
+        "noBaseDatalayers": "Aucune couche de base disponible",
+        "fetchError": "Erreur lors du chargement de la carte",
+        "sourceError": "Erreur lors de l'obtention des informations de la carte",
+        "corsError": "Accès refusé par CORS",
+        "styleError": "Erreur dans la visualisation de la carte",
+        "webGLError": "L'accélération WebGL n'est pas supportée",
+        "unknownError": "Erreur lors de l'affichage de la carte"
       },
       "noAdditionalDataLayers": "Aucune couche de données supplémentaire disponible",
       "sections": {
@@ -280,14 +292,15 @@
       "buttons": {
         "layer": "Ajouter Couche",
         "plot": "Ajouter Parcelle",
-        "summary": "Résumé de la Carte",
+        "summary": "Résumé",
         "compare": "Comparer",
+        "exitCompare": "Quitter la Comparaison",
         "mapSettings": "Paramètres de la Carte",
         "3Dview": "Vue 3D",
         "2Dview": "Vue 2D",
-        "1stPersonView": "Vue à la première personne",
-        "report": "Rapport",
-        "tracking": "GPS"
+        "1stPersonView": "1re personne",
+        "reports": "Rapports",
+        "location": "Localisation"
       },
       "layers": {
         "types": {
@@ -373,10 +386,14 @@
       "export_dialog_confirm": "Oui, exporter",
       "no_data": "Aucun rapport trouvé pour cette carte.",
       "click_new": "Cliquez sur 'Créer un Rapport' pour commencer.",
+      "all_reports_no_data": "Aucun rapport trouvé.",
+      "all_reports_description": "Les rapports sont générés à partir des cartes.",
+      "all_reports_action_hint": "Sélectionnez une carte et créez un nouveau rapport.",
+      "all_reports_button": "Aller aux Cartes",
       "load_error": "Erreur lors du chargement des rapports",
       "mutate_error": "Erreur lors de l'enregistrement du rapport",
       "delete_error": "Erreur lors de la suppression du rapport",
-      "delete_title": "Confirmer la Suppression",
+      "delete_title": "Supprimer le rapport ?",
       "delete_body": "Êtes-vous sûr de vouloir supprimer le rapport ?",
       "delete_body_warning": "Cette action est irréversible.",
       "delete_body_warning_instances": "Cette action est irréversible et supprimera également toutes les instances associées.",
@@ -452,11 +469,15 @@
       },
       "banner": {
         "title": "Gérer les Préférences de Cookies",
-        "content": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic du site et fournir un contenu personnalisé. Vous pouvez gérer vos préférences en matière de cookies ci-dessous. Pour plus de détails, consultez notre [document sur la Politique de Confidentialité]."
+        "content": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic du site et fournir un contenu personnalisé. Vous pouvez gérer vos préférences en matière de cookies ci-dessous. Pour plus de détails, consultez notre"
       },
       "buttons": {
         "accept": "Accepter et continuer",
-        "reject": "Quitter l'application"
+        "reject": "Quitter l'Application",
+        "preferences": "Préférences de Cookies"
+      },
+      "links": {
+        "cookiesPolicy": "document sur la Politique de Cookies"
       }
     },
     "plots": {
@@ -468,12 +489,13 @@
       "edit_success": "Graphique mis à jour avec succès",
       "delete_success": "Graphique supprimé avec succès",
       "no_data": "Aucun graphique trouvé.",
-      "click_new": "Cliquez sur 'Nouveau Graphique' pour commencer.",
+      "click_new": "Cliquez sur 'Créer un Graphique' pour commencer.",
       "load_error": "Erreur lors du chargement des graphiques",
       "mutate_error": "Erreur lors de l'enregistrement du graphique",
       "delete_error": "Erreur lors de la suppression du graphique",
-      "delete_title": "Supprimer le Graphique",
-      "delete_body": "Êtes-vous sûr de vouloir supprimer ce graphique ?",
+      "delete_title": "Supprimer le graphique ?",
+      "delete_body": "Êtes-vous sûr de vouloir supprimer ceci ?",
+      "delete_body_warning": "Cette action est irréversible et supprimera définitivement le graphique sélectionné et sa configuration.",
       "loading": "Chargement des graphiques...",
       "noPlotsAvailable": "Aucun graphique disponible",
       "export": {
@@ -493,7 +515,10 @@
         "nameExists": "Le nom du graphique existe déjà",
         "invalidJsonConfiguration": "La configuration doit être un objet JSON valide",
         "errorLoading": "Erreur lors du chargement des graphiques : {{message}}",
-        "noVisiblePlots": "Aucun graphique visible disponible"
+        "noVisiblePlots": "Aucun graphique visible disponible",
+        "fetchingError": "Erreur lors de la récupération des données : ",
+        "noData": "Aucune donnée disponible. Veuillez sélectionner une autre couche de données ou vérifier la source des données.",
+        "plotPreview" : "Impossible d'afficher l'aperçu du graphique"
       },
       "sections": {
         "plotInformation": "Informations de Base",
@@ -586,6 +611,8 @@
       "confirm": "Oui, supprimer"
     },
     "dependenciesTable" :{
+      "collapse": "Réduire les données associées",
+      "expand": "Développer les données associées",
       "headers": {
         "name": "Nom",
         "type": "Type",
@@ -623,6 +650,7 @@
   "common": {
     "search": "Recherche",
     "cancel": "Annuler",
+    "clear": "Effacer",
     "save": "Sauvegarder",
     "close": "Fermer",
     "saving": "Sauvegarde...",
@@ -633,11 +661,13 @@
     "invalid_uuid": "UUID invalide",
     "invalid": "Valeur invalide",
     "invalid_characters": "Caractères non valides saisis. Seuls les lettres, chiffres et symboles autorisés sont permis.",
-    "max_must_be_greater_than_min": "Le maximum doit être supérieur au minimum",
+    "max_must_be_greater_than_min": "La valeur maximale doit être supérieure à la valeur minimale",
     "positive_number_required": "La valeur doit être un nombre positif",
     "allSelected": "Toutes les options sélectionnées",
     "noOptions": "Plus d'options",
-    "apiError": "Une erreur d'API s'est produite. Veuillez réessayer plus tard.",
+    "fetchError": "Il y a un problème avec la connexion au serveur. Veuillez réessayer plus tard",
+    "requestError": "Demande invalide. Veuillez réessayer plus tard",
+    "serverError": "Erreur lors du traitement de la demande sur le serveur. Veuillez réessayer plus tard",
     "confirmation": "Confirmation",
     "submit": "Soumettre",
     "information": "Information",

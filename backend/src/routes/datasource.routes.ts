@@ -40,7 +40,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/dataSources',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
         tags: ['DataSources'],
         summary: 'List all data sources',
@@ -69,7 +69,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
         tags: ['DataSources'],
         summary: 'Get a data source by ID',
@@ -89,7 +89,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<DataSourceRoute>(
     '/dataSources/:dataSourceId/check-dependencies',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: {
         tags: ['DataSources'],
         summary: 'Check data source dependencies',
@@ -111,7 +111,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.post<DataSourceRoute>(
     '/dataSources',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: {
         ...DataSourceSchema,
         summary: 'Create a new data source',
@@ -136,7 +136,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   }>(
     '/dataSources/:dataSourceId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: deleteDataSourceSchema,
     },
     deleteDataSource
@@ -145,7 +145,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/dataSources/name/:name',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: {
         ...getDataSourceByNameSchema,
         response: {
@@ -162,7 +162,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
   server.put<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: updateDataSourceSchema,
     },
     updateDataSource

@@ -6,6 +6,7 @@
  *   Luis Aviles
  *   Victor J. Ruiperez
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import {
   checkMunicipalityDependencies,
@@ -25,7 +26,7 @@ import {
   getMunicipalitySchema,
   municipalitySchema,
   updateMunicipalitySchema,
-} from '../schemas/municipality/municipality.schema.js';
+} from '../schemas/municipality.schema.js';
 import { FilterRoute } from '../types/filter.type';
 import { MunicipalityRoute } from '../types/municipality.types';
 import { Roles } from '../types/roles.enum.js';
@@ -34,7 +35,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.post<MunicipalityRoute>(
     '/municipalities',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: municipalitySchema,
     },
     insertMunicipality
@@ -43,7 +44,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/municipalities',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getAllMunicipalitiesSchema,
     },
     getAllMunicipalities
@@ -52,7 +53,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMunicipalitySchema,
     },
     getMunicipalityById
@@ -61,7 +62,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.delete<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: deleteMunicipalitySchema,
     },
     deleteMunicipalityById
@@ -70,7 +71,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.put<MunicipalityRoute>(
     '/municipalities/:id',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: updateMunicipalitySchema,
     },
     updateMunicipalityById
@@ -79,7 +80,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<{ Params: { name: string } }>(
     '/municipalities/name/:name',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN])],
       schema: getMunicipalityByNameSchema,
     },
     getMunicipalityByName
@@ -88,7 +89,7 @@ export async function municipalitiesRoutes(server: FastifyInstance) {
   server.get<MunicipalityRoute>(
     '/municipalities/:id/check-dependencies',
     {
-      preHandler: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkMunicipalityDependenciesSchema,
     },
     checkMunicipalityDependencies

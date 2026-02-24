@@ -22,11 +22,16 @@ import {
 } from '../services/data-source.service.js';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
 import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
+
+const FILE = 'datasource.controller.ts';
 
 export const createDataSource = async (
   req: FastifyRequest<{ Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'createDataSource';
   try {
     const response = await createDataSourceService(
       req.body,
@@ -35,18 +40,30 @@ export const createDataSource = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Invalid source type' ||
-        error.message === 'Invalid security type' ||
-        error.message === 'Data source name already exists'
-      ) {
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: error.message });
+    const errorMessage = String(error);
+
+    if (
+      errorMessage === 'Invalid source type' ||
+      errorMessage === 'Invalid security type' ||
+      errorMessage === 'Data source name already exists'
+    ) {
+      req.raw.context!.errorMessage = errorMessage;
+
+      let details = '';
+      if (errorMessage === 'Invalid source type') {
+        details = 'The provided source type is invalid';
+      } else if (errorMessage === 'Invalid security type') {
+        details = 'The provided security type is invalid';
+      } else if (errorMessage === 'Data source name already exists') {
+        details = 'A data source with this name already exists';
       }
+
+      return res
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Error creating data source', details: details });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data source',
     });
@@ -57,13 +74,30 @@ export const listDataSources = async (
   req: FastifyRequest<FilterRoute>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'listDataSources';
   try {
+    const { userInfo } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!userInfo.sub) {
+      req.raw.context!.errorMessage =
+        'User authentication validation failed: UserId is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+        error: 'Error listing data sources',
+        details: 'UserId is required',
+      });
+    }
+
     let filters: FilterParams[] = [];
 
     if (req.query.filters) {
       try {
         filters = JSON.parse(req.query.filters);
       } catch {
+        req.raw.context!.errorMessage =
+          'Request parsing failed: invalid filters format provided';
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Invalid filters format',
         });
@@ -75,8 +109,9 @@ export const listDataSources = async (
       req.cookies.access_token
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
-  } catch {
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error listing data sources',
     });
   }
@@ -86,13 +121,18 @@ export const getDataSourceById = async (
   req: FastifyRequest<{ Params: DataSourceParams }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getDataSourceById';
   try {
     const { dataSourceId } = req.params;
 
     if (!dataSourceId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataSourceId is required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "dataSourceId" is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching data source by id',
+        details: 'dataSourceId is required',
+      });
     }
 
     const response = await getDataSourceByIdService(
@@ -101,20 +141,28 @@ export const getDataSourceById = async (
     );
 
     if (!response) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Data source not found' });
+      req.raw.context!.errorMessage =
+        'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching data source by id',
+        details: 'No data source found for the provided dataSourceId',
+      });
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Data source not found') {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching data source', details: error.message });
+    const errorMessage = String(error);
+
+    if (errorMessage === 'Data source not found') {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching data source',
+        details: 'Data source not found for the provided dataSourceId',
+      });
     }
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+    serializeErrorForLogging(req, error);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching data source',
     });
   }
@@ -126,6 +174,8 @@ export const deleteDataSource = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'deleteDataSource';
   const transaction = await DataSource.sequelize?.transaction();
 
   try {
@@ -145,15 +195,19 @@ export const deleteDataSource = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
     await transaction?.rollback();
-    console.error('Delete data source error:', error);
-    if (error instanceof Error && error.message === 'dataSource not found') {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error deleting data source', details: error.message });
+    const errorMessage = String(error);
+
+    if (errorMessage === 'dataSource not found') {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error deleting data source',
+        details: 'Data source not found for the provided dataSourceId',
+      });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+
+    serializeErrorForLogging(req, error);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting data source',
-      details: error instanceof Error ? error.message : 'Unknown error',
     });
   }
 };
@@ -162,6 +216,8 @@ export const getDataSourceByName = async (
   req: FastifyRequest<{ Params: { name: string } }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'getDataSourceByName';
   try {
     const { name } = req.params;
 
@@ -171,12 +227,18 @@ export const getDataSourceByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(dataSource ? [dataSource] : []);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Name is required') {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: error.message });
+    const errorMessage = String(error);
+
+    if (errorMessage === 'Name is required') {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching data source by name',
+        details: 'Name is required',
+      });
     }
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+
+    serializeErrorForLogging(req, error);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching data source by name',
     });
   }
@@ -186,13 +248,18 @@ export const updateDataSource = async (
   req: FastifyRequest<{ Params: DataSourceParams; Body: DataSourceBody }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'updateDataSource';
   try {
     const { dataSourceId } = req.params;
 
     if (!dataSourceId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataSourceId is required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "dataSourceId" is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error updating data source',
+        details: 'dataSourceId is required',
+      });
     }
 
     const updated = await updateDataSourceService(
@@ -202,16 +269,19 @@ export const updateDataSource = async (
     );
 
     if (!updated) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-        .send({ error: 'Data source not found' });
+      req.raw.context!.errorMessage =
+        'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        error: 'Error updating data source',
+        details: 'Data source not found for the provided dataSourceId',
+      });
     }
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
-  } catch (error) {
+  } catch (error: unknown) {
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',
-      details: (error as Error).message,
     });
   }
 };
@@ -222,13 +292,18 @@ export const checkDataSourceDependencies = async (
   }>,
   res: FastifyReply
 ): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'checkDataSourceDependencies';
   try {
     const { dataSourceId } = req.params;
 
     if (!dataSourceId) {
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataSourceId is required' });
+      req.raw.context!.errorMessage =
+        'Request validation failed: required path parameter "dataSourceId" is missing';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error checking data source dependencies',
+        details: 'dataSourceId is required',
+      });
     }
 
     const dependencies = await checkDataSourceDependenciesService(dataSourceId);
@@ -240,18 +315,19 @@ export const checkDataSourceDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    console.error('Check data source dependencies error:', error);
-    if (error instanceof Error) {
-      if (error.message === 'Data source not found') {
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: error.message });
-      }
+    const errorMessage = String(error);
+
+    if (errorMessage === 'Data source not found') {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error checking data source dependencies',
+        details: 'Data source not found for the provided dataSourceId',
+      });
     }
 
+    serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error checking data source dependencies',
-      details: (error as Error).message,
     });
   }
 };

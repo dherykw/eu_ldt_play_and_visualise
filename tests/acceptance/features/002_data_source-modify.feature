@@ -61,7 +61,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I open more "AT_Airports" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
-      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
+      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     Then error message "This field is required" appear for required field
 
@@ -80,7 +80,7 @@ Feature: [P&V-DAT02] Modify a data source
     And I open more "AT_Airports" data source
     And I click "Edit" menu item
     When I fill required fields for data source:
-      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client Secret  |
+      | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
     And I click "Save" button
     Then error message "Invalid URL" appear for required field

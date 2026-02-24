@@ -8,8 +8,6 @@ export interface ConfigurationModel {
   [key: string]: string;
 }
 
-export type AssociationType = 'ELEMENT' | 'LAYER' | 'SCENARIO';
-
 export type PlotType =
   | 'BAR_DIAGRAM'
   | 'PIE_CHART'
@@ -21,7 +19,6 @@ export interface PlotsModel {
   id: string;
   name: string;
   owner?: string;
-  associationType: AssociationType;
   plotType: PlotType;
   configuration: ConfigurationModel;
 }
@@ -29,7 +26,6 @@ export interface PlotsModel {
 export interface PlotsForm {
   name: string;
   owner?: string;
-  associationType: AssociationType;
   plotType: PlotType;
   configuration: ConfigurationModel;
 }
@@ -40,7 +36,6 @@ export interface PlotsFilters {
 
 export interface PlotsFormData {
   name: string;
-  associationType: AssociationType;
   plotType: PlotType;
   configuration: ConfigurationModel;
 }

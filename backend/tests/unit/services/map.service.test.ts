@@ -499,27 +499,33 @@ describe('map.service', () => {
 
       const result = await listMapsService([], userId);
 
-      expect(Map.findAll).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            [Op.and]: [
-              {},
-              {
-                [Op.or]: [
-                  { scope_type: MapScope.PUBLIC },
-                  { scope_type: MapScope.RESTRICTED },
-                  {
-                    [Op.and]: [
-                      { scope_type: MapScope.PRIVATE },
-                      { owner_id: userId },
-                    ],
-                  },
-                ],
-              },
-            ],
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
           },
-        })
-      );
+        ],
+      });
       expect(result).toEqual(
         mockMaps.map((map) => ({
           id: map.dataValues.id,
@@ -544,27 +550,33 @@ describe('map.service', () => {
 
       const result = await listMapsService([], userId);
 
-      expect(Map.findAll).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            [Op.and]: [
-              {},
-              {
-                [Op.or]: [
-                  { scope_type: MapScope.PUBLIC },
-                  { scope_type: MapScope.RESTRICTED },
-                  {
-                    [Op.and]: [
-                      { scope_type: MapScope.PRIVATE },
-                      { owner_id: userId },
-                    ],
-                  },
-                ],
-              },
-            ],
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
           },
-        })
-      );
+        ],
+      });
       expect(result).toEqual(
         [mockPublicMap, mockRestrictedMap].map((map) => ({
           id: map.dataValues.id,
@@ -588,7 +600,33 @@ describe('map.service', () => {
 
       const result = await listMapsService(params, userId);
 
-      expect(Map.findAll).toHaveBeenCalled();
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+        ],
+      });
       expect(result).toEqual([]);
     });
 
@@ -599,27 +637,33 @@ describe('map.service', () => {
 
       const result = await listMapsService([], userId);
 
-      expect(Map.findAll).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            [Op.and]: [
-              {},
-              {
-                [Op.or]: [
-                  { scope_type: MapScope.PUBLIC },
-                  { scope_type: MapScope.RESTRICTED },
-                  {
-                    [Op.and]: [
-                      { scope_type: MapScope.PRIVATE },
-                      { owner_id: userId },
-                    ],
-                  },
-                ],
-              },
-            ],
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
           },
-        })
-      );
+        ],
+      });
       expect(result).toEqual(
         mockMaps.map((map) => ({
           id: map.dataValues.id,
@@ -642,27 +686,33 @@ describe('map.service', () => {
       const result = await listMapsService([], userId);
 
       expect(Map.findAll).toHaveBeenCalledTimes(1);
-      expect(Map.findAll).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            [Op.and]: [
-              {},
-              {
-                [Op.or]: [
-                  { scope_type: MapScope.PUBLIC },
-                  { scope_type: MapScope.RESTRICTED },
-                  {
-                    [Op.and]: [
-                      { scope_type: MapScope.PRIVATE },
-                      { owner_id: userId },
-                    ],
-                  },
-                ],
-              },
-            ],
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
           },
-        })
-      );
+        ],
+      });
       expect(result).toEqual([]);
     });
   });
@@ -1773,9 +1823,7 @@ describe('map.service', () => {
         municipalityId
       );
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(mockMap.removeMunicipality).toHaveBeenCalledWith(municipalityId, {
         transaction: mockTransaction,
       });
@@ -1796,9 +1844,7 @@ describe('map.service', () => {
 
       await dissasociateMapMunicipalityService(mapId, mockTransaction);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(mockMap.setMunicipalities).toHaveBeenCalledWith([], {
         transaction: mockTransaction,
       });
@@ -1834,9 +1880,7 @@ describe('map.service', () => {
         )
       ).rejects.toThrow('Map not found');
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId, {
-        transaction: mockTransaction,
-      });
+      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
     });
   });
 

@@ -266,6 +266,7 @@ describe('data-source.service', () => {
   describe('createDataSourceService', () => {
     const mockBodyBase = {
       name: 'Test DataSource',
+      attribution: 'Test Attribution',
       sourceConfiguration: {
         type: SourceType.EXTERNAL,
         url: 'https://example.com/wms',
@@ -284,6 +285,7 @@ describe('data-source.service', () => {
         dataValues: {
           id: 'ds-123',
           name: 'Test DataSource',
+          attribution: 'Test Attribution',
         },
         setDataLayers: vi.fn(),
       };
@@ -326,7 +328,7 @@ describe('data-source.service', () => {
       const result = await createDataSourceService(mockBodyBase, 'token123');
 
       expect(DataSource.create).toHaveBeenCalledWith(
-        { name: 'Test DataSource' },
+        { name: 'Test DataSource', attribution: 'Test Attribution' },
         { transaction: mockTransaction }
       );
       expect(SourceConfigModel.create).toHaveBeenCalledWith(
@@ -350,6 +352,7 @@ describe('data-source.service', () => {
       expect(result).toEqual({
         id: 'ds-123',
         name: 'Test DataSource',
+        attribution: 'Test Attribution',
         sourceConfiguration: {
           type: SourceType.EXTERNAL,
           url: 'https://example.com/wms',
@@ -422,6 +425,7 @@ describe('data-source.service', () => {
         dataValues: {
           id: 'ds-123',
           name: 'Test DataSource',
+          attribution: 'Test Attribution',
         },
         setDataLayers: vi.fn(),
       };
@@ -481,6 +485,7 @@ describe('data-source.service', () => {
           expect.objectContaining({ model: SourceConfigModel }),
           expect.objectContaining({ model: SecurityConfigModel }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
       expect(result).toEqual([mockTechnicianResponse]);
     });
@@ -561,6 +566,7 @@ describe('data-source.service', () => {
             required: true,
           }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
     });
 
@@ -600,6 +606,7 @@ describe('data-source.service', () => {
             required: true,
           }),
         ]),
+        order: [['updated_at', 'DESC']],
       });
     });
   });
@@ -678,6 +685,7 @@ describe('data-source.service', () => {
   describe('updateDataSourceService', () => {
     const mockBody = {
       name: 'Updated DataSource',
+      attribution: 'Updated Attribution',
       sourceConfiguration: {
         type: SourceType.EU_LDT_DATA_PLATFORM,
         url: 'https://updated.com/wfs',
@@ -787,7 +795,7 @@ describe('data-source.service', () => {
       );
 
       expect(DataSource.update).toHaveBeenCalledWith(
-        { name: 'Updated DataSource' },
+        { name: 'Updated DataSource', attribution: 'Updated Attribution' },
         { where: { id: 'ds-123' }, transaction: mockTransaction }
       );
       expect(SourceConfigModel.update).toHaveBeenCalledWith(

@@ -44,6 +44,10 @@ vi.mock('../../../src/models/asset.model', () => ({
   },
 }));
 
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
 describe('asset.controller', () => {
   let mockReply: FastifyReply;
   let mockTransaction: {
@@ -64,7 +68,9 @@ describe('asset.controller', () => {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
     };
-    vi.mocked(Asset.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked(Asset.sequelize!.transaction).mockResolvedValue(
+      mockTransaction as any
+    );
   });
 
   afterEach(() => {
@@ -183,6 +189,13 @@ describe('asset.controller', () => {
       ];
       const mockRequest = {
         query: {},
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest;
 
       vi.mocked(listAssetsService).mockResolvedValue(mockResponse);
@@ -197,6 +210,13 @@ describe('asset.controller', () => {
     it('should return 500 for unexpected errors', async () => {
       const mockRequest = {
         query: {},
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest;
 
       vi.mocked(listAssetsService).mockRejectedValue(
@@ -209,7 +229,6 @@ describe('asset.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error listing assets',
-        details: 'Database error',
       });
     });
 
@@ -218,14 +237,21 @@ describe('asset.controller', () => {
         query: {
           filters: 'not-a-valid-json',
         },
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest;
 
       await listAssets(mockRequest as any, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Invalid filters format',
-        details: expect.stringContaining('Unexpected token'),
+        error: 'Error listing assets',
+        details: 'Invalid filters format',
       });
     });
   });
@@ -260,6 +286,13 @@ describe('asset.controller', () => {
       } as any;
       const mockRequest: FastifyRequest<{ Params: AssetParams }> = {
         params: { id: '123e4567-e89b-12d3-a456-426614174000' },
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest<{ Params: AssetParams }>;
       const expectedResponse = {
         id: '123e4567-e89b-12d3-a456-426614174000',
@@ -300,13 +333,21 @@ describe('asset.controller', () => {
     it('should return 400 if id is missing', async () => {
       const mockRequest: FastifyRequest<{ Params: AssetParams }> = {
         params: {} as AssetParams,
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest<{ Params: AssetParams }>;
 
       await getAssetById(mockRequest, mockReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'ID is required',
+        error: 'Error fetching asset',
+        details: 'ID is required',
       });
       expect(getAssetByIdService).not.toHaveBeenCalled();
     });
@@ -314,6 +355,13 @@ describe('asset.controller', () => {
     it('should return 404 if asset is not found', async () => {
       const mockRequest: FastifyRequest<{ Params: AssetParams }> = {
         params: { id: '123e4567-e89b-12d3-a456-426614174000' },
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest<{ Params: AssetParams }>;
 
       vi.mocked(getAssetByIdService).mockResolvedValue(null);
@@ -325,13 +373,21 @@ describe('asset.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(404);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Asset not found',
+        error: 'Error fetching asset',
+        details: 'Asset not found',
       });
     });
 
     it('should return 500 for unexpected errors', async () => {
       const mockRequest: FastifyRequest<{ Params: AssetParams }> = {
         params: { id: '123e4567-e89b-12d3-a456-426614174000' },
+        raw: {
+          context: {
+            file: '',
+            function: '',
+            errorMessage: '',
+          },
+        } as any,
       } as FastifyRequest<{ Params: AssetParams }>;
 
       vi.mocked(getAssetByIdService).mockRejectedValue(
@@ -346,7 +402,6 @@ describe('asset.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching asset',
-        details: 'Database error',
       });
     });
   });

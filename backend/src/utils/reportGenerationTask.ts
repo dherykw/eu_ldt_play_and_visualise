@@ -7,6 +7,7 @@
 import { Op, Transaction } from 'sequelize';
 import { sequelize } from '@config/db.js';
 import { Report } from '../models/report.model.js';
+import { Instance } from '../models/instance.model.js';
 import { ILogger } from './tasks-manager/createLogger.js';
 import { getMapByIdService } from '../services/map.service.js';
 import { createInstanceService } from '../services/instance.service.js';
@@ -41,7 +42,22 @@ export async function updateReportNextRun(
   nextRunDateUtc: Date,
   transaction?: Transaction
 ): Promise<void> {
-  const nextRun = calculateNextRun(frequency, currentDateUtc, nextRunDateUtc);
+  const lastInstance = await Instance.findOne({
+    where: { report_id: reportId },
+    order: [['created_at', 'DESC']],
+    attributes: ['created_at'],
+    limit: 1,
+    transaction,
+  });
+
+  const lastRunDateUtc = lastInstance?.created_at ?? null;
+
+  const nextRun = calculateNextRun(
+    frequency,
+    currentDateUtc,
+    nextRunDateUtc,
+    lastRunDateUtc
+  );
 
   await Report.update(
     { next_run: nextRun },

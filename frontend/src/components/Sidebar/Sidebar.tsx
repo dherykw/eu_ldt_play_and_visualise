@@ -7,16 +7,23 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import { Box, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ACCESS_PERMISSIONS, APP_ROUTES } from '../../config/routes.const';
 import { useActiveSession } from '../../context/ActiveSessionContext';
-import './Sidebar.scss';
+import {
+  sidebarIconContainerSx,
+  sidebarItemSx,
+  sidebarLabelMultiwordSx,
+  sidebarLabelSinglewordSx,
+  sidebarNavSx,
+} from './SidebarStyles';
 
 interface SidebarItem {
   to: string;
@@ -77,7 +84,7 @@ const Sidebar = function Sidebar() {
   };
 
   return (
-    <nav className="sidebar">
+    <Box component="nav" sx={sidebarNavSx}>
       {sidebarItems.map((item) => {
         if (userHasRequiredRole(item.requiredRoles)) {
           const isMapsParent =
@@ -86,24 +93,48 @@ const Sidebar = function Sidebar() {
               location.pathname === APP_ROUTES.DATALAYERS ||
               location.pathname === APP_ROUTES.PLOTS ||
               (location.pathname.includes('/maps/') && location.pathname.includes('/reports')));
+
           return (
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => (isActive || isMapsParent ? 'active-link' : '')}
+              style={{ textDecoration: 'none', color: 'inherit' }}
             >
-              <div className="item" data-testid={item.testId}>
-                <div className="icon-container">
-                  <item.icon />
-                </div>
-                <span>{t(item.translationKey)}</span>
-              </div>
+              {({ isActive }) => {
+                const active = isActive || isMapsParent;
+                const label = t(item.translationKey);
+                const isMultiword = label.includes(' ');
+                const isTooLong = label.length >= 14;
+
+                return (
+                  <Box
+                    data-testid={item.testId}
+                    data-active={active ? 'true' : undefined}
+                    sx={sidebarItemSx(active)}
+                  >
+                    <Box sx={sidebarIconContainerSx(active)}>
+                      <item.icon />
+                    </Box>
+                    {isMultiword ? (
+                      <Box component="span" sx={sidebarLabelMultiwordSx}>
+                        {label}
+                      </Box>
+                    ) : (
+                      <Tooltip title={isTooLong ? label : ''} placement="right">
+                        <Box component="span" sx={sidebarLabelSinglewordSx}>
+                          {label}
+                        </Box>
+                      </Tooltip>
+                    )}
+                  </Box>
+                );
+              }}
             </NavLink>
           );
         }
         return null;
       })}
-    </nav>
+    </Box>
   );
 };
 

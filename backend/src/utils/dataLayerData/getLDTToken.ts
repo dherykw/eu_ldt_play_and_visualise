@@ -16,8 +16,8 @@ export async function getLDTToken(
   if (
     !process.env.OAUTH2_BASE_URL ||
     !process.env.OAUTH2_REALM ||
-    !process.env.OAUTH2_SERVICE_CLIENT_ID ||
-    !process.env.OAUTH2_SERVICE_CLIENT_SECRET
+    !process.env.OAUTH2_CLIENT_ID ||
+    !process.env.OAUTH2_CLIENT_SECRET
   ) {
     errors.push(
       'Missing authServer, realm, clientId, or clientSecret for EU_LDT_IDENTITY_MANAGEMENT authentication.'
@@ -27,9 +27,10 @@ export async function getLDTToken(
   try {
     const token = await BaseAuthProvider.getClientCredentialsToken(
       `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
-      process.env.OAUTH2_SERVICE_CLIENT_ID,
-      process.env.OAUTH2_SERVICE_CLIENT_SECRET,
-      setupHeaders
+      process.env.OAUTH2_CLIENT_ID,
+      process.env.OAUTH2_CLIENT_SECRET,
+      setupHeaders,
+      'openid'
     );
     resultHeaders = {
       Authorization: `Bearer ${token}`,

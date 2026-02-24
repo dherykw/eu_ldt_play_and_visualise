@@ -30,6 +30,8 @@ import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
+import { getDeleteConfirmationContent } from '../../../crud/crudDelete.utils';
+import { useMapExport } from '../../../hooks/useMapExport';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
 import {
   LayerFormData,
@@ -41,14 +43,14 @@ import {
 } from '../../../models/maps.model';
 import { GeographicalBoundary, MunicipalitiesModel } from '../../../models/municipalities.model';
 import { PlotsModel } from '../../../models/plots.model';
-import { CustomError, IApiService } from '../../../services/api/IApiService';
+import { IApiService } from '../../../services/api/IApiService';
 import { IMapLayerDependencies, IMapPlotDependencies } from '../../../types/dependencies.types';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { calculateBoundaryFromPoint, combineBoundaries } from '../../../utils/mapBoundaries';
-import { applyResolutionMultiplier, calculateBaseDimensions } from '../../../utils/mapExportUtils';
 import {
   deleteMapLayer,
   editMapLayer,
+  getFormLayersToDB,
   handleActualLayerSubmit,
   toBool,
   toggleMapLayerVisibility,
@@ -61,12 +63,6 @@ import {
   handleActualPlotSubmit,
   toggleMapPlotVisibility,
 } from '../../../utils/mapPlotsUtils';
-import {
-  DATA_TYPE,
-  MapsExportFormData,
-  RATIO_TYPE,
-  RESOLUTION_TYPE,
-} from '../../../utils/mapsExportConst';
 import { handleReorderLayers } from '../../../utils/mapUtils';
 import MapsExport from '../MapsExport/MapsExport';
 import MapsFormLayer from './layers/MapsFormLayer';
@@ -103,15 +99,12 @@ function MapsForm({
     plots: true,
   });
   const apiService: IApiService = useContext(ApiServiceContext)!;
-  const isEditContext: boolean = !!initialData && 'name' in initialData;
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const { isReadOnly } = useReadOnly();
+  const { isReadOnly, setIsReadOnly } = useReadOnly();
   const [isSidebarOpen, setIsSidebarOpen] = useState(!isReadOnly);
   const [currentMapMode, setCurrentMapMode] = useState(MAP_MODES.TWO_D_VIEW);
-  const [isExporting, setIsExporting] = useState(false);
-  const [exportError, setExportError] = useState<CustomError | null>(null);
 
   const navigate = useNavigate();
 
@@ -120,14 +113,6 @@ function MapsForm({
   const handleFeatureClick = (featureProperties: GeoJSON.GeoJsonProperties | null) => {
     setProperties(featureProperties ?? undefined);
   };
-
-  const { validator, isValidating } = useValidateUnique<MapsModel>({
-    apiService,
-    resourceName: 'maps',
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
 
   const {
     control,
@@ -152,6 +137,34 @@ function MapsForm({
     },
   });
 
+  const {
+    isExporting,
+    exportError,
+    isExportModalOpen,
+    onlyLayers,
+    handleExportSubmit,
+    openExportModal: handleOpenExportModal,
+    closeExportModal: handleCloseExportModal,
+  } = useMapExport({
+    mapId: initialData?.id,
+    apiService,
+    getVisibleLayers: () => getValues('layers'),
+  });
+
+  const isEditContext: boolean = !!initialData?.id;
+  const disableExportButton: boolean = !isReadOnly || onlyLayers.length === 0;
+
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
+    useValidateUnique<MapsModel>({
+      apiService,
+      resourceName: 'maps',
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
+
   const handleValidateBeforeSave = async (): Promise<boolean> => {
     const isValid = await trigger();
     return isValid;
@@ -161,6 +174,7 @@ function MapsForm({
     control: layerControl,
     handleSubmit: handleLayerSubmit,
     reset: resetLayerForm,
+    setValue: setLayerValue,
   } = useForm<LayerFormData>({
     mode: 'onBlur',
     defaultValues: {
@@ -175,8 +189,10 @@ function MapsForm({
     control: plotControl,
     handleSubmit: handlePlotSubmit,
     reset: resetPlotForm,
+    formState: { dirtyFields: plotDirtyFields, isValid: isPlotFormValid },
   } = useForm<PlotFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
+    reValidateMode: 'onBlur',
     defaultValues: {
       id: '',
       configuration: {},
@@ -198,7 +214,7 @@ function MapsForm({
   const validateName = createUniqueNameValidator(
     validator,
     t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-    t('common.apiError'),
+    () => currentErrorMessage,
   );
 
   const toggleSection = (section: string) => {
@@ -226,6 +242,10 @@ function MapsForm({
   const onShowCancel = () => {
     navigate(APP_ROUTES.MAPS_VISUALISATION);
   };
+
+  const handleSwitchToEdit = useCallback(() => {
+    setIsReadOnly(false);
+  }, [setIsReadOnly]);
 
   const handleMapControllerErrors = useCallback(
     (errors: MapError[]) => {
@@ -274,16 +294,7 @@ function MapsForm({
     },
   });
 
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isSummaryDialogOpen, setIsSummaryDialogOpen] = useState(false);
-
-  const handleOpenExportModal = () => {
-    setIsExportModalOpen(true);
-  };
-
-  const handleCloseExportModal = () => {
-    setIsExportModalOpen(false);
-  };
 
   const handleOpenSummaryDialog = () => {
     setIsSummaryDialogOpen(true);
@@ -291,86 +302,6 @@ function MapsForm({
 
   const handleCloseSummaryDialog = () => {
     setIsSummaryDialogOpen(false);
-  };
-
-  const handleExportSubmit = async (data: MapsExportFormData) => {
-    setIsExporting(true);
-    setExportError(null);
-
-    try {
-      const mapId = initialData?.id;
-
-      let url: string;
-      let fileName: string;
-
-      if (data.format === DATA_TYPE.GEOJSON) {
-        url = `/maps/${mapId}/data`;
-        fileName = 'data.json';
-      } else {
-        // eslint-disable-next-line operator-linebreak
-        const baseDimensions =
-          data.width && data.height
-            ? { width: data.width, height: data.height }
-            : calculateBaseDimensions(data.ratio ?? RATIO_TYPE.ORIGINAL, {
-                width: window.innerWidth,
-                height: window.innerHeight,
-              });
-        const finalDimensions = applyResolutionMultiplier(
-          baseDimensions,
-          data.resolution ?? RESOLUTION_TYPE.ONEX,
-        );
-
-        const exportParams = {
-          format: data.format.toLowerCase(),
-          width: finalDimensions.width,
-          height: finalDimensions.height,
-          legend: data.addLegend,
-        };
-
-        const encodedExportData = JSON.stringify(exportParams);
-        url = `/maps/${mapId}/image?exportData=${encodedExportData}`;
-        fileName = `map-export.${exportParams.format}`;
-      }
-      const responseData = await apiService.request<Blob>(url, 'GET', {
-        responseFormat: 'blob',
-      });
-
-      if (data.format === DATA_TYPE.GEOJSON) {
-        if (!responseData.type.includes('application/json')) {
-          throw new CustomError(
-            `Expected application/json but received: ${responseData.type}`,
-            'INVALID_FILE_TYPE',
-          );
-        }
-      } else if (!responseData.type.startsWith('image/')) {
-        throw new CustomError(
-          `Expected an image but received: ${responseData.type}`,
-          'INVALID_FILE_TYPE',
-        );
-      }
-
-      const downloadUrl = globalThis.URL.createObjectURL(responseData);
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.setAttribute('download', fileName);
-      const container = document.createDocumentFragment();
-      container.appendChild(link);
-      link.click();
-
-      link.remove();
-      globalThis.URL.revokeObjectURL(downloadUrl);
-      handleCloseExportModal();
-    } catch (error) {
-      let errorMessage: CustomError;
-      if (error instanceof Error) {
-        errorMessage = new CustomError(t('domains.maps.export.errorImage'), 'API_CALL_ERROR');
-      } else {
-        errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
-      }
-      setExportError(errorMessage);
-    } finally {
-      setIsExporting(false);
-    }
   };
 
   const layerForm = showLayerForm ? (
@@ -381,6 +312,7 @@ function MapsForm({
         setEditLayerIndex(null);
       }}
       control={layerControl}
+      setValue={setLayerValue}
       onSubmit={handleLayerSubmit((layerData) =>
         // eslint-disable-next-line implicit-arrow-linebreak
         handleActualLayerSubmit(layerData, {
@@ -401,10 +333,12 @@ function MapsForm({
   const plotForm = showPlotForm ? (
     <MapsFormPlot
       onCancel={() => {
-        resetPlotForm();
+        resetPlotForm({ id: '', configuration: {} });
         setShowPlotForm(false);
       }}
       control={plotControl}
+      hasChanges={Object.keys(plotDirtyFields).length > 0}
+      isValid={isPlotFormValid}
       onSubmit={handlePlotSubmit(async (plotData) => {
         let selectedPlot: PlotsModel | null = null;
         try {
@@ -419,12 +353,17 @@ function MapsForm({
             resetPlotForm,
             setShowPlotForm,
             selectedPlot,
+            setEditPlotIndex,
           });
         } catch (error) {
           console.error('Error getting plot:', error);
         }
       })}
-      selectedPlotIds={plotFields.map((plot) => plot.id)}
+      selectedPlotIds={plotFields
+        .map((plot, index) =>
+          typeof editPlotIndex === 'number' && index === editPlotIndex ? null : plot.id,
+        )
+        .filter((id): id is string => id !== null)}
     />
   ) : null;
 
@@ -447,9 +386,12 @@ function MapsForm({
   } | null>(null);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
+    const rawLayers = (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer);
+    const cleanLayers = getFormLayersToDB(rawLayers);
+
     const updatedFormData = {
       ...formData,
-      layers: (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer),
+      layers: cleanLayers,
       plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
       municipalities: getValues('municipalities'),
     };
@@ -573,7 +515,10 @@ function MapsForm({
         setShowLayerForm(true);
         resetLayerForm(getEmptyLayer());
       }}
-      onAddPlot={() => setShowPlotForm(true)}
+      onAddPlot={() => {
+        setShowPlotForm(true);
+        resetPlotForm({ id: '', configuration: {} });
+      }}
       layerForm={layerForm}
       plotForm={plotForm}
       layers={layerFields}
@@ -596,7 +541,8 @@ function MapsForm({
         // eslint-disable-next-line implicit-arrow-linebreak, prettier/prettier
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
-      isEditContext={isEditContext}
+      onEdit={handleSwitchToEdit}
+      disableExportButton={disableExportButton}
     />
   );
 
@@ -716,6 +662,7 @@ function MapsForm({
 
   return (
     <Box>
+      <ErrorUniqueSnackbar />
       <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}
@@ -740,10 +687,10 @@ function MapsForm({
               ? 'domains.maps.delete_title_layer'
               : 'domains.maps.delete_title_plot',
           )}
-          content={t(
-            itemToDelete.type === 'layer'
-              ? 'domains.maps.delete_body_layer'
-              : 'domains.maps.delete_body_plot',
+          content={getDeleteConfirmationContent(
+            t,
+            'domains.maps',
+            itemToDelete.type === 'layer' ? '_layer' : '_plot',
           )}
           onCancel={() => setItemToDelete(null)}
           onConfirm={() => {

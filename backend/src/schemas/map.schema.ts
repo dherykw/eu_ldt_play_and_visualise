@@ -4,8 +4,16 @@
  * Authors:
  *   Diego Urseira
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import {
+  commonErrorExamples,
+  commonForbiddenExamples,
+  commonUUIDs,
+  mapLayerExample,
+  mapExample,
+} from './common-examples.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -147,9 +155,24 @@ export const listMapSchema: FastifySchema = {
     200: {
       type: 'array',
       items: mapItemSchema,
+      example: [
+        {
+          ...mapExample,
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -199,9 +222,31 @@ export const createMapSchema: FastifySchema = {
     },
   },
   response: {
-    201: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [mapLayerExample],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -222,9 +267,31 @@ export const getMapByIdSchema: FastifySchema = {
   },
 
   response: {
-    200: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [mapLayerExample],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -273,9 +340,40 @@ export const updateMapSchema: FastifySchema = {
     },
   },
   response: {
-    200: mapItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map Updated',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'RESTRICTED',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic-v2.json',
+          map_image: 'https://example.com/images/traffic-map-v2.png',
+          municipalities: [],
+          layers: [
+            {
+              id: commonUUIDs.layer,
+              layerId: commonUUIDs.dataLayer,
+              configuration: {
+                visibility: 'visible',
+                opacity: '0.8',
+              },
+            },
+          ],
+          plots: [],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -299,9 +397,26 @@ export const deleteMapSchema: FastifySchema = {
       type: 'null',
       description: 'map deleted successfully',
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete map',
+          details: 'Map has active dependencies',
+          dependencies: {
+            reports: ['report-id-1'],
+          },
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -326,14 +441,35 @@ export const getMapByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: mapItemSchema,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          description: 'Real-time traffic monitoring map',
+          style_url: 'https://example.com/styles/traffic.json',
+          map_image: 'https://example.com/images/traffic-map.png',
+          municipalities: [],
+          layers: [mapLayerExample],
+          plots: [],
+        },
+      ],
     },
-    400: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
     404: {
       type: 'array',
       items: mapItemSchema,
       description: 'Returns empty array when no map is found',
+      example: [[]],
     },
-    500: errorResponseSchema,
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -392,11 +528,24 @@ export const exportMapImageSchema: FastifySchema = {
           },
         },
       },
+      example: ['<binary image data>'],
     },
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [commonForbiddenExamples.exportMap],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -416,11 +565,43 @@ export const exportMapDataSchema: FastifySchema = {
     },
   },
   response: {
-    200: geoJsonFeatureCollectionSchema,
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...geoJsonFeatureCollectionSchema,
+      example: [
+        {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [2.1734, 41.3851],
+              },
+              properties: {
+                name: 'Madrid',
+                traffic: 'high',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [commonForbiddenExamples.exportMap],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -442,10 +623,20 @@ export const getInstanceFileSchema: FastifySchema = {
       description: 'File content',
       type: 'string',
       format: 'binary',
+      example: ['<binary file data>'],
     },
-    404: errorResponseSchema,
-    403: errorResponseSchema,
-    500: errorResponseSchema,
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [commonForbiddenExamples.accessFile],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -473,11 +664,41 @@ export const checkMapDependenciesSchema: FastifySchema = {
   description:
     'Checks if a map has dependencies (reports, plots, and data layers associated with it)',
   response: {
-    200: checkMapDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkMapDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            reports: [
+              {
+                id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+                name: 'Monthly Traffic Report',
+              },
+            ],
+            plots: [],
+            dataLayers: [],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [commonErrorExamples.unauthorized],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -495,11 +716,40 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     required: ['mapId', 'layerKey'],
   },
   response: {
-    200: { type: 'object', additionalProperties: true },
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      type: 'object',
+      additionalProperties: true,
+      example: [
+        {
+          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          name: 'City Traffic Map',
+          layers: [
+            {
+              id: commonUUIDs.layer,
+              layerId: commonUUIDs.dataLayer,
+              configuration: {},
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [commonErrorExamples.unauthorized],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -517,10 +767,37 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
     required: ['mapId', 'plotId'],
   },
   response: {
-    200: { type: 'object', additionalProperties: true },
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      type: 'object',
+      additionalProperties: true,
+      example: [
+        {
+          hasDependencies: true,
+          reports: [
+            {
+              id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+              name: 'Monthly Traffic Report',
+            },
+          ],
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [commonErrorExamples.unauthorized],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };

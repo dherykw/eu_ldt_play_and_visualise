@@ -38,6 +38,7 @@ export interface DataSourceFormData {
     clientSecret?: string;
     headers?: { key: string; value: string }[];
   };
+  attribution?: string;
 }
 
 interface DataSourceFormProps {
@@ -73,12 +74,14 @@ function DataSourceForm({
     value,
   }));
 
-  const { validator, isValidating } = useValidateUnique({
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } = useValidateUnique({
     apiService,
     resourceName: 'dataSources',
     fieldName: 'name',
     initialValue: initialData?.name,
     isEditContext,
+    serverErrorMessage: t('common.serverError'),
+    connectionErrorMessage: t('common.fetchError'),
   });
 
   const {
@@ -105,6 +108,7 @@ function DataSourceForm({
         clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
+      attribution: initialData?.attribution ?? '',
     },
   });
 
@@ -115,6 +119,9 @@ function DataSourceForm({
       setValue('securityConfiguration.authServer', undefined);
       setValue('securityConfiguration.clientId', undefined);
       setValue('securityConfiguration.clientSecret', undefined);
+    }
+    if (securityType === SecurityType.OTHER) {
+      setValue('securityConfiguration.headers', []);
     }
   }, [securityType, setValue]);
 
@@ -142,6 +149,7 @@ function DataSourceForm({
         clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
+      attribution: initialData?.attribution ?? '',
     });
   }, [initialData, reset]);
 
@@ -152,12 +160,16 @@ function DataSourceForm({
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
     const securityConfiguration: DataSourceFormData['securityConfiguration'] = {
       type: data.securityConfiguration.type,
-      headers: data.securityConfiguration.headers,
     };
+
     if (data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
       securityConfiguration.authServer = data.securityConfiguration.authServer;
       securityConfiguration.clientId = data.securityConfiguration.clientId;
       securityConfiguration.clientSecret = data.securityConfiguration.clientSecret;
+    }
+
+    if (data.securityConfiguration.type !== SecurityType.OTHER) {
+      securityConfiguration.headers = data.securityConfiguration.headers;
     }
 
     const transformedData = {
@@ -168,6 +180,7 @@ function DataSourceForm({
         headers: data.sourceConfiguration.headers,
       },
       securityConfiguration,
+      attribution: data.attribution,
     };
     onSubmit(transformedData);
   };
@@ -180,7 +193,7 @@ function DataSourceForm({
   const accordionContentStyles = {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: 1,
+    gap: '16px',
     paddingLeft: '16px',
     paddingRight: '16px',
     paddingBottom: '16px',
@@ -188,6 +201,7 @@ function DataSourceForm({
 
   return (
     <Box component="form" data-testid="data-source-form">
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
@@ -224,7 +238,7 @@ function DataSourceForm({
               validate: createUniqueNameValidator(
                 validator,
                 t(`${DATA_SOURCES_PREFIX}.errors.nameExists`),
-                t('common.apiError'),
+                () => currentErrorMessage,
               ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
@@ -276,6 +290,25 @@ function DataSourceForm({
               }}
               muiProps={{
                 InputProps: { className: 'input-style' },
+              }}
+            />
+          </Box>
+          <Box sx={{ maxWidth: '619px', width: '100%' }}>
+            <PVTextField
+              name="attribution"
+              control={control as Control<DataSourceFormData>}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
+              placeholder={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
+              rules={{
+                maxLength: {
+                  value: 150,
+                  message: t('common.max_length_field', { value: 150 }),
+                },
+              }}
+              muiProps={{
+                InputProps: {
+                  className: 'input-style',
+                },
               }}
             />
           </Box>
@@ -359,13 +392,15 @@ function DataSourceForm({
               </Box>
             </>
           )}
-          <Box sx={{ flex: '1 1 100%' }}>
-            <KeyValueArrayField
-              name="securityConfiguration.headers"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
-            />
-          </Box>
+          {securityType !== SecurityType.OTHER && (
+            <Box sx={{ flex: '1 1 100%' }}>
+              <KeyValueArrayField
+                name="securityConfiguration.headers"
+                control={control as Control<DataSourceFormData>}
+                label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
+              />
+            </Box>
+          )}
         </Box>
       </Accordion>
     </Box>
@@ -380,6 +415,7 @@ DataSourceForm.defaultProps = {
       type: '' as SecurityType,
       headers: [],
     },
+    attribution: '',
   },
   onChange: () => {},
 };

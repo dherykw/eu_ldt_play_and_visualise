@@ -42,7 +42,9 @@ function MapsFormBaseLayerSelect({
         const response = await apiService.getAll<DataLayerModel>('dataLayers', {
           filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
         });
-        if (response.length === 0) {
+        const dataLayersArray =
+          response && typeof response === 'object' && 'data' in response ? response.data : response;
+        if (dataLayersArray.length === 0) {
           setLocalBaseLayerErrors([
             {
               id: 'noBaseDatalayers',
@@ -55,7 +57,7 @@ function MapsFormBaseLayerSelect({
           ]);
           setBaseDatalayers([]);
         } else {
-          setBaseDatalayers(response);
+          setBaseDatalayers(dataLayersArray);
           setLocalBaseLayerErrors([]);
         }
       } catch (error: unknown) {
@@ -92,7 +94,7 @@ function MapsFormBaseLayerSelect({
       </Typography>
     ),
     baseDatalayersFetch: (
-      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.apiError')} />
+      <ErrorMessageInline errors={localBaseLayerErrors} displayMessage={t('common.fetchError')} />
     ),
   };
 

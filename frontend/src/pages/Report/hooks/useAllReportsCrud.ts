@@ -3,33 +3,35 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import {
-  getListAct,
-  getMutCmd,
-  getMutOut,
-  shouldReload,
-  getNotifications,
-  getErrSnack,
-} from '../../../crud/crud.utils';
-import {
-  crudReducer,
-  getInitialState,
-  CRUD_STATE as CS,
-  CRUD_ACTION_TYPE as CAT,
-  CrudAction,
-  CrudState,
-} from '../../../crud/crudReducer';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
-import useList from '../../../hooks/useList';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
+import {
+  buildErrorMessage,
+  getErrSnack,
+  getListAct,
+  getMutCmd,
+  getMutOut,
+  getNotifications,
+  shouldReload,
+} from '../../../crud/crud.utils';
+import {
+  CRUD_ACTION_TYPE as CAT,
+  CrudAction,
+  crudReducer,
+  CrudState,
+  CRUD_STATE as CS,
+  getInitialState,
+} from '../../../crud/crudReducer';
 import { useCrudState } from '../../../hooks/useCrudState';
-import { generateRRULE } from '../utils/reportsUtils';
+import useList from '../../../hooks/useList';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
+import { generateRRULE } from '../utils/reportsRules';
 import useReportExport from './useReportExport';
 
 type DSModel = ReportsModel;
@@ -70,6 +72,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     prevMutateHookLoading,
     mutationTriggeredRef,
   } = useCrudState();
+  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
 
   const {
     data: listHookData,
@@ -243,7 +246,10 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   }, [state.status, mutateHookLoading, mutateHookError, t, domainKey]);
 
   useEffect(() => {
-    if (state.isMutating && !mutateHookLoading && prevMutateHookLoading.current === true) {
+    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
+
+    if (state.isMutating && (loadingFinished || hasError)) {
       handleMutationOutput();
     }
     prevMutateHookLoading.current = mutateHookLoading;
@@ -256,15 +262,23 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   }, [successNotification, operationError, listFetchError]);
 
   useEffect(() => {
+    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
+    if (listFetchError) {
+      setFormattedLoadError(loadErrorMsg);
+    }
+
+    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
+    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+
     const newNotif = getNotifications({
       status: state.status,
       successInfo: successNotification,
       operationError,
       listFetchError,
       errorMessages: {
-        mutateErrorMsg: t(`${domainKey}.mutate_error`),
-        deleteErrorMsg: t(`${domainKey}.delete_error`),
-        loadErrorMsg: t(`${domainKey}.load_error`),
+        mutateErrorMsg,
+        deleteErrorMsg,
+        loadErrorMsg,
       },
       getErrSnackFunc: getErrSnack,
     });
@@ -367,7 +381,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     [navigate],
   );
 
-  const { exportReport } = useReportExport({
+  const { exportReport, isExporting } = useReportExport({
     domainKey,
     setSuccessNotification,
     setOperationError,
@@ -390,6 +404,8 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     showFilters,
     activeSnackbars,
     listHookError,
+    formattedLoadError,
+    isExporting,
     handlers: {
       onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,

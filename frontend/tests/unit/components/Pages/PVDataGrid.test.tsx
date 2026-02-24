@@ -202,4 +202,215 @@ describe('PVDataGrid', () => {
     const gridElement = screen.getByRole('grid');
     expect(gridElement).toHaveAttribute('aria-rowcount', '3'); // 2 rows + 1 header
   });
+
+  describe('Server-side pagination', () => {
+    it('displays all provided rows without client-side slicing', () => {
+      const pageRows = generateMockRows(10);
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={45}
+          currentPage={0}
+          currentPageSize={10}
+          variants={{}}
+        />,
+      );
+
+      const dataRows = screen.getAllByRole('row').filter((row) => {
+        const isColumnHeader = row.querySelector('[role="columnheader"]');
+        return !isColumnHeader;
+      });
+      expect(dataRows).toHaveLength(10);
+      expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 10')).toBeInTheDocument();
+    });
+
+    it('uses totalRows for pagination count instead of rows.length', () => {
+      const pageRows = generateMockRows(10);
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={45}
+          currentPage={0}
+          currentPageSize={10}
+          variants={{}}
+        />,
+      );
+
+      expect(screen.getByText('1–10 common.of 45')).toBeInTheDocument();
+      expect(screen.queryByText('1–10 common.of 10')).not.toBeInTheDocument();
+    });
+
+    it('respects controlled currentPage and currentPageSize props', () => {
+      const pageRows = generateMockRows(20);
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={100}
+          currentPage={2}
+          currentPageSize={20}
+          variants={{}}
+        />,
+      );
+
+      expect(screen.getByText('41–60 common.of 100')).toBeInTheDocument();
+    });
+
+    it('calls onPageChange callback with new page number', async () => {
+      const user = userEvent.setup();
+      const onPageChange = jest.fn();
+      const pageRows = generateMockRows(10);
+
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={45}
+          currentPage={0}
+          currentPageSize={10}
+          onPageChange={onPageChange}
+          variants={{}}
+        />,
+      );
+
+      const nextPageButton = screen.getByLabelText('Go to next page');
+      await user.click(nextPageButton);
+
+      expect(onPageChange).toHaveBeenCalledTimes(1);
+      expect(onPageChange).toHaveBeenCalledWith(1);
+    });
+
+    it('calls onPageSizeChange callback with new page size', async () => {
+      const user = userEvent.setup();
+      const onPageSizeChange = jest.fn();
+      const pageRows = generateMockRows(10);
+
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={45}
+          currentPage={0}
+          currentPageSize={10}
+          onPageSizeChange={onPageSizeChange}
+          variants={{}}
+        />,
+      );
+
+      const rowsPerPageSelect = screen.getByRole('combobox');
+      await user.click(rowsPerPageSelect);
+
+      const option20 = screen.getByRole('option', { name: '20' });
+      await user.click(option20);
+
+      expect(onPageSizeChange).toHaveBeenCalledTimes(1);
+      expect(onPageSizeChange).toHaveBeenCalledWith(20);
+    });
+
+    it('maintains client-side pagination when serverPagination=false', async () => {
+      const user = userEvent.setup();
+      const allRows = generateMockRows(25);
+
+      render(
+        <PVDataGrid
+          rows={allRows}
+          columns={mockColumns}
+          serverPagination={false}
+          pageSize={10}
+          variants={{}}
+        />,
+      );
+
+      expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 10')).toBeInTheDocument();
+      expect(screen.queryByText('Column 1 Row 11')).not.toBeInTheDocument();
+      expect(screen.getByText('1–10 common.of 25')).toBeInTheDocument();
+
+      const nextPageButton = screen.getByLabelText('Go to next page');
+      await user.click(nextPageButton);
+
+      expect(screen.getByText('Column 1 Row 11')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 20')).toBeInTheDocument();
+      expect(screen.queryByText('Column 1 Row 1')).not.toBeInTheDocument();
+      expect(screen.getByText('11–20 common.of 25')).toBeInTheDocument();
+    });
+
+    it('defaults to 10 when currentPageSize is not provided', () => {
+      const pageRows = generateMockRows(10);
+      render(
+        <PVDataGrid
+          rows={pageRows}
+          columns={mockColumns}
+          serverPagination={true}
+          totalRows={45}
+          currentPage={0}
+          variants={{}}
+        />,
+      );
+
+      expect(screen.getByText('1–10 common.of 45')).toBeInTheDocument();
+    });
+
+    it('does not call onPageChange in client-side pagination mode', async () => {
+      const user = userEvent.setup();
+      const onPageChange = jest.fn();
+      const allRows = generateMockRows(25);
+
+      render(
+        <PVDataGrid
+          rows={allRows}
+          columns={mockColumns}
+          serverPagination={false}
+          pageSize={10}
+          onPageChange={onPageChange}
+          variants={{}}
+        />,
+      );
+
+      const nextPageButton = screen.getByLabelText('Go to next page');
+      await user.click(nextPageButton);
+
+      expect(onPageChange).not.toHaveBeenCalled();
+      expect(screen.getByText('Column 1 Row 11')).toBeInTheDocument();
+    });
+
+    it('resets to page 0 when page size changes in client-side pagination', async () => {
+      const user = userEvent.setup();
+      const allRows = generateMockRows(50);
+
+      render(
+        <PVDataGrid
+          rows={allRows}
+          columns={mockColumns}
+          serverPagination={false}
+          pageSize={10}
+          variants={{}}
+        />,
+      );
+
+      const nextPageButton = screen.getByLabelText('Go to next page');
+      await user.click(nextPageButton);
+      await user.click(nextPageButton);
+
+      expect(screen.getByText('21–30 common.of 50')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 21')).toBeInTheDocument();
+
+      const rowsPerPageSelect = screen.getByRole('combobox');
+      await user.click(rowsPerPageSelect);
+      const option20 = screen.getByRole('option', { name: '20' });
+      await user.click(option20);
+
+      expect(screen.getByText('1–20 common.of 50')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+      expect(screen.queryByText('Column 1 Row 21')).not.toBeInTheDocument();
+    });
+  });
 });

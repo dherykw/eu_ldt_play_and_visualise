@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { DragEndEvent } from '@dnd-kit/core';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -59,7 +60,7 @@ describe('MapsFormListItem', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    expect(screen.getByText('Test Title')).toBeInTheDocument();
+    expect(screen.getByText('Test Title (0)')).toBeInTheDocument();
   });
 
   it('should render the add button and menu icon when expanded is true', () => {
@@ -123,7 +124,7 @@ describe('MapsFormListItem', () => {
         isReadOnly={defaultProps.isReadOnly}
       />,
     );
-    fireEvent.click(screen.getByText('Test Title'));
+    fireEvent.click(screen.getByText('Test Title (0)'));
     expect(defaultProps.onToggle).toHaveBeenCalledTimes(1);
   });
 
@@ -397,12 +398,22 @@ describe('MapsFormListItem', () => {
       {
         id: item1Id,
         type: 'layer',
-        error: { name: 'Error 1', message: 'Error for Item 1', code: 'CODE_1' },
+        error: {
+          name: 'Error 1',
+          message: 'Error for Item 1',
+          code: 'CODE_1',
+          category: 'other' as const,
+        },
       },
       {
         id: 'some-other-id',
         type: 'layer',
-        error: { name: 'Error 2', message: 'Error for another item', code: 'CODE_2' },
+        error: {
+          name: 'Error 2',
+          message: 'Error for another item',
+          code: 'CODE_2',
+          category: 'other' as const,
+        },
       },
     ];
 
@@ -479,6 +490,85 @@ describe('MapsFormListItem', () => {
       } as DragEndEvent;
 
       expect(() => onDragEndHandler(event)).not.toThrow();
+    });
+  });
+
+  describe('Callback handling', () => {
+    it('should not pass edit/delete callbacks to actions when handlers are undefined', () => {
+      const items = [
+        {
+          id: 'item1',
+          rhfId: 'rhfId1',
+          configuration: {
+            key: 'item1',
+            name: 'Item 1',
+            type: 'circle' as LayerType,
+            color: '#FF0000',
+            opacity: 1,
+            visibility: true,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: '',
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Layers"
+          titleButton="Add Layer"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+          onEditItem={undefined}
+          onDeleteItem={undefined}
+          onToggleVisibility={undefined}
+        />,
+      );
+
+      expect(screen.getByText('Item 1')).toBeInTheDocument();
+    });
+
+    it('should call onToggleVisibility when visibility icon is clicked', () => {
+      const mockOnToggleVisibility = jest.fn();
+      const items = [
+        {
+          id: 'item1',
+          rhfId: 'rhfId1',
+          configuration: {
+            key: 'item1',
+            name: 'Item 1',
+            type: 'circle' as LayerType,
+            color: '#FF0000',
+            opacity: 1,
+            visibility: true,
+            beforeKey: null,
+            interactive: false,
+            height: 0,
+            unit: '',
+          },
+        },
+      ];
+
+      render(
+        <MapsFormListItem
+          title="Layers"
+          titleButton="Add Layer"
+          items={items}
+          expanded
+          onToggle={jest.fn()}
+          errors={[]}
+          isReadOnly={false}
+          onToggleVisibility={mockOnToggleVisibility}
+        />,
+      );
+
+      const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+      fireEvent.click(visibilityButtons[0]);
+      expect(mockOnToggleVisibility).toHaveBeenCalledWith(items[0]);
     });
   });
 });

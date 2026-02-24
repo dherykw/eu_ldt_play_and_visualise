@@ -139,6 +139,7 @@ export async function listInstancesService(
         attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
       },
     ],
+    order: [['created_at', 'DESC']],
   });
 
   return instances.map((i) => toReportInstance(i));

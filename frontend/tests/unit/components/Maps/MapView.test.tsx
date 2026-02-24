@@ -107,12 +107,9 @@ jest.mock('react-map-gl/maplibre', () => ({
     globalCapturedOnMouseEnterProp = onMouseEnter;
     globalCapturedOnMouseLeaveProp = onMouseLeave;
     globalCapturedOnClickProp = onClick;
-    if (ref) {
-      // eslint-disable-next-line no-param-reassign
-      ref.current = {
-        getMap: () => mockMapInstance as unknown as MaplibreMap,
-      } as MapRef;
-    }
+    ref.current = {
+      getMap: () => mockMapInstance as unknown as MaplibreMap,
+    } as MapRef;
     return (
       <div data-testid="mock-map" style={style} tabIndex={-1}>
         {children}
@@ -134,12 +131,9 @@ jest.mock('react-map-gl/maplibre', () => ({
     globalCapturedOnMouseEnterProp = onMouseEnter;
     globalCapturedOnMouseLeaveProp = onMouseLeave;
     globalCapturedOnClickProp = onClick;
-    if (ref) {
-      // eslint-disable-next-line no-param-reassign
-      ref.current = {
-        getMap: () => mockMapInstance as unknown as MaplibreMap,
-      } as MapRef;
-    }
+    ref.current = {
+      getMap: () => mockMapInstance as unknown as MaplibreMap,
+    } as MapRef;
     return (
       <div data-testid="mock-map" style={style} tabIndex={-1}>
         {children}
@@ -436,21 +430,17 @@ describe('MapView', () => {
       />,
     );
 
-    if (globalCapturedOnLoadProp) {
-      act(() => {
-        globalCapturedOnLoadProp!({
-          target: mockMapInstance as unknown as MaplibreMap,
-          type: 'load',
-          originalEvent: undefined, // Add originalEvent to satisfy MapLibreEvent
-        });
-      });
-    } else {
-      throw new Error('onLoad prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnLoadProp).toBeDefined();
 
-    // Since setMapLoaded is an internal state, we can't directly assert it.
-    // However, we can check if the loading message is gone.
-    expect(screen.queryByText('Loading map...')).not.toBeInTheDocument();
+    act(() => {
+      globalCapturedOnLoadProp!({
+        target: mockMapInstance as unknown as MaplibreMap,
+        type: 'load',
+        originalEvent: undefined,
+      });
+    });
+
+    expect(mockOnMapError).not.toHaveBeenCalled();
   });
 
   it('should set cursor to pointer on mouse enter if features exist', () => {
@@ -470,20 +460,18 @@ describe('MapView', () => {
       />,
     );
 
-    if (globalCapturedOnMouseEnterProp) {
-      act(() => {
-        globalCapturedOnMouseEnterProp!({
-          type: 'mouseenter',
-          target: mockMapInstance as unknown as MaplibreMap,
-          features: [{ properties: { name: 'feature1' } }],
-          point: { x: 0, y: 0 },
-          lngLat: { lng: 0, lat: 0 },
-          originalEvent: new MouseEvent('mouseenter'),
-        } as unknown as MapLayerMouseEvent);
-      });
-    } else {
-      throw new Error('onMouseEnter prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnMouseEnterProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnMouseEnterProp!({
+        type: 'mouseenter',
+        target: mockMapInstance as unknown as MaplibreMap,
+        features: [{ properties: { name: 'feature1' } }],
+        point: { x: 0, y: 0 },
+        lngLat: { lng: 0, lat: 0 },
+        originalEvent: new MouseEvent('mouseenter'),
+      } as unknown as MapLayerMouseEvent);
+    });
 
     expect(mockMapInstance.getCanvas().style.cursor).toBe('pointer');
   });
@@ -505,19 +493,17 @@ describe('MapView', () => {
       />,
     );
 
-    if (globalCapturedOnMouseLeaveProp) {
-      act(() => {
-        globalCapturedOnMouseLeaveProp!({
-          type: 'mouseleave',
-          target: mockMapInstance as unknown as MaplibreMap,
-          point: { x: 0, y: 0 },
-          lngLat: { lng: 0, lat: 0 },
-          originalEvent: new MouseEvent('mouseleave'),
-        } as unknown as MapLayerMouseEvent);
-      });
-    } else {
-      throw new Error('onMouseLeave prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnMouseLeaveProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnMouseLeaveProp!({
+        type: 'mouseleave',
+        target: mockMapInstance as unknown as MaplibreMap,
+        point: { x: 0, y: 0 },
+        lngLat: { lng: 0, lat: 0 },
+        originalEvent: new MouseEvent('mouseleave'),
+      } as unknown as MapLayerMouseEvent);
+    });
 
     expect(mockMapInstance.getCanvas().style.cursor).toBe('');
   });
@@ -543,20 +529,18 @@ describe('MapView', () => {
       />,
     );
 
-    if (globalCapturedOnClickProp) {
-      act(() => {
-        globalCapturedOnClickProp!({
-          type: 'click',
-          target: mockMapInstance as unknown as MaplibreMap,
-          features: [{ properties: mockFeatureProperties }],
-          point: { x: 0, y: 0 },
-          lngLat: { lng: 0, lat: 0 },
-          originalEvent: new MouseEvent('click'),
-        } as unknown as MapLayerMouseEvent);
-      });
-    } else {
-      throw new Error('onClick prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnClickProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnClickProp!({
+        type: 'click',
+        target: mockMapInstance as unknown as MaplibreMap,
+        features: [{ properties: mockFeatureProperties }],
+        point: { x: 0, y: 0 },
+        lngLat: { lng: 0, lat: 0 },
+        originalEvent: new MouseEvent('click'),
+      } as unknown as MapLayerMouseEvent);
+    });
 
     expect(mockOnFeatureClick).toHaveBeenCalledWith(mockFeatureProperties);
   });
@@ -581,20 +565,18 @@ describe('MapView', () => {
       />,
     );
 
-    if (globalCapturedOnClickProp) {
-      act(() => {
-        globalCapturedOnClickProp!({
-          type: 'click',
-          target: mockMapInstance as unknown as MaplibreMap,
-          features: [],
-          point: { x: 0, y: 0 },
-          lngLat: { lng: 0, lat: 0 },
-          originalEvent: new MouseEvent('click'),
-        } as unknown as MapLayerMouseEvent);
-      });
-    } else {
-      throw new Error('onClick prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnClickProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnClickProp!({
+        type: 'click',
+        target: mockMapInstance as unknown as MaplibreMap,
+        features: [],
+        point: { x: 0, y: 0 },
+        lngLat: { lng: 0, lat: 0 },
+        originalEvent: new MouseEvent('click'),
+      } as unknown as MapLayerMouseEvent);
+    });
 
     expect(mockOnFeatureClick).not.toHaveBeenCalled();
   });
@@ -690,18 +672,16 @@ describe('MapView keyboard pan behavior', () => {
       zoom: mockInitialViewState.zoom,
     };
 
-    if (globalCapturedOnMoveProp) {
-      act(() => {
-        globalCapturedOnMoveProp!({
-          viewState: pannedRightViewState,
-          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight' }),
-          type: 'move',
-          target: mockMapInstance as unknown as MaplibreMap,
-        } as unknown as ViewStateChangeEvent);
-      });
-    } else {
-      throw new Error('onMove prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnMoveProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnMoveProp!({
+        viewState: pannedRightViewState,
+        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight' }),
+        type: 'move',
+        target: mockMapInstance as unknown as MaplibreMap,
+      } as unknown as ViewStateChangeEvent);
+    });
 
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
 
@@ -712,18 +692,14 @@ describe('MapView keyboard pan behavior', () => {
       zoom: mockInitialViewState.zoom,
     };
 
-    if (globalCapturedOnMoveProp) {
-      act(() => {
-        globalCapturedOnMoveProp!({
-          viewState: pannedUpViewState,
-          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowUp' }),
-          type: 'move',
-          target: mockMapInstance as unknown as MaplibreMap,
-        } as unknown as ViewStateChangeEvent);
-      });
-    } else {
-      throw new Error('onMove prop was not captured by the mock Map component.');
-    }
+    act(() => {
+      globalCapturedOnMoveProp!({
+        viewState: pannedUpViewState,
+        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowUp' }),
+        type: 'move',
+        target: mockMapInstance as unknown as MaplibreMap,
+      } as unknown as ViewStateChangeEvent);
+    });
 
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
   });
@@ -763,18 +739,16 @@ describe('MapView keyboard pan behavior', () => {
         : rotateAmount,
     };
 
-    if (globalCapturedOnMoveProp) {
-      act(() => {
-        globalCapturedOnMoveProp!({
-          viewState: rotatedViewState,
-          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }),
-          type: 'rotate',
-          target: mockMapInstance as unknown as MaplibreMap,
-        } as unknown as ViewStateChangeEvent);
-      });
-    } else {
-      throw new Error('onMove prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnMoveProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnMoveProp!({
+        viewState: rotatedViewState,
+        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }),
+        type: 'rotate',
+        target: mockMapInstance as unknown as MaplibreMap,
+      } as unknown as ViewStateChangeEvent);
+    });
 
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
   });
@@ -813,18 +787,16 @@ describe('MapView keyboard pan behavior', () => {
       pitch: mockInitialViewState.pitch ? mockInitialViewState.pitch + pitchAmount : pitchAmount,
     };
 
-    if (globalCapturedOnMoveProp) {
-      act(() => {
-        globalCapturedOnMoveProp!({
-          viewState: pitchedViewState,
-          originalEvent: new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true }),
-          type: 'pitch',
-          target: mockMapInstance as unknown as MaplibreMap,
-        } as unknown as ViewStateChangeEvent);
-      });
-    } else {
-      throw new Error('onMove prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnMoveProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnMoveProp!({
+        viewState: pitchedViewState,
+        originalEvent: new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true }),
+        type: 'pitch',
+        target: mockMapInstance as unknown as MaplibreMap,
+      } as unknown as ViewStateChangeEvent);
+    });
 
     expect(screen.getByText(`Zoom: ${mockInitialViewState.zoom.toFixed(2)}`)).toBeInTheDocument();
   });
@@ -853,18 +825,15 @@ describe('MapView keyboard pan behavior', () => {
       error: new Error('Map loading failed'),
     };
 
-    if (globalCapturedOnErrorProp) {
-      act(() => {
-        globalCapturedOnErrorProp!(maplibreErrorEvent);
-      });
-    } else {
-      throw new Error('onError prop was not captured by the mock Map component.');
-    }
+    expect(globalCapturedOnErrorProp).toBeDefined();
+
+    act(() => {
+      globalCapturedOnErrorProp!(maplibreErrorEvent);
+    });
 
     const expectedErrorObject: MapLibreErrorMessage = {
-      type: 'UnknownError',
+      type: 'unknownError',
       domain: null,
-      message: 'Map loading failed',
     };
 
     expect(mockOnMapError).toHaveBeenCalledWith(expectedErrorObject);

@@ -23,7 +23,7 @@ import {
   updatePlotService,
 } from '../../../src/services/plot.service';
 import { AssetsType, RelationType } from '../../../src/types/asset.type';
-import { PlotAssociationType, PlotType } from '../../../src/types/plots.type';
+import { PlotType } from '../../../src/types/plots.type';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -53,7 +53,6 @@ describe('createPlotService', () => {
 
     mockBody = {
       name: 'Test Plot',
-      associationType: 'direct',
       plotType: 'scatter',
       configuration: {
         x: 'column1',
@@ -83,7 +82,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'plot-id',
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: {
@@ -100,7 +98,6 @@ describe('createPlotService', () => {
       id: 'plot-id',
       name: 'Test Plot',
       owner: 'user-123',
-      associationType: 'direct',
       plotType: 'scatter',
       configuration: {
         x: 'column1',
@@ -128,7 +125,6 @@ describe('createPlotService', () => {
     expect(Plot.create).toHaveBeenCalledWith(
       {
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: {
@@ -212,7 +208,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'plot-id',
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: mockBody.configuration,
@@ -240,7 +235,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'plot-id',
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: mockBody.configuration,
@@ -268,7 +262,6 @@ describe('createPlotService', () => {
   it('should handle BAR_DIAGRAM with ELEMENT association', async () => {
     const specificBody = {
       name: 'BAR_DIAGRAM Plot',
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.BAR_DIAGRAM,
       configuration: { data: 'test' },
     };
@@ -278,7 +271,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'BAR_DIAGRAM-plot-id',
         name: 'BAR_DIAGRAM Plot',
-        association_type: PlotAssociationType.ELEMENT,
         plot_type: PlotType.BAR_DIAGRAM,
         owner_id: mockUserId,
         configuration: specificBody.configuration,
@@ -290,7 +282,6 @@ describe('createPlotService', () => {
       id: 'BAR_DIAGRAM-plot-id',
       name: 'BAR_DIAGRAM Plot',
       owner: mockUserId,
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.BAR_DIAGRAM,
       configuration: specificBody.configuration,
     };
@@ -310,7 +301,6 @@ describe('createPlotService', () => {
     expect(Plot.create).toHaveBeenCalledWith(
       expect.objectContaining({
         plot_type: PlotType.BAR_DIAGRAM,
-        association_type: PlotAssociationType.ELEMENT,
         name: 'BAR_DIAGRAM Plot',
       }),
       { transaction: mockTransaction }
@@ -322,7 +312,6 @@ describe('createPlotService', () => {
   it('should handle TIME_SERIES_PLOT with LAYER association', async () => {
     const specificBody = {
       name: 'TIME_SERIES_PLOT Plot',
-      associationType: PlotAssociationType.LAYER,
       plotType: PlotType.TIME_SERIES_PLOT,
       configuration: { data: 'test' },
     };
@@ -332,7 +321,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'TIME_SERIES_PLOT-plot-id',
         name: 'TIME_SERIES_PLOT Plot',
-        association_type: PlotAssociationType.LAYER,
         plot_type: PlotType.TIME_SERIES_PLOT,
         owner_id: mockUserId,
         configuration: specificBody.configuration,
@@ -344,7 +332,6 @@ describe('createPlotService', () => {
       id: 'TIME_SERIES_PLOT-plot-id',
       name: 'TIME_SERIES_PLOT Plot',
       owner: mockUserId,
-      associationType: PlotAssociationType.LAYER,
       plotType: PlotType.TIME_SERIES_PLOT,
       configuration: specificBody.configuration,
     };
@@ -364,7 +351,6 @@ describe('createPlotService', () => {
     expect(Plot.create).toHaveBeenCalledWith(
       expect.objectContaining({
         plot_type: PlotType.TIME_SERIES_PLOT,
-        association_type: PlotAssociationType.LAYER,
         name: 'TIME_SERIES_PLOT Plot',
       }),
       { transaction: mockTransaction }
@@ -376,7 +362,6 @@ describe('createPlotService', () => {
   it('should handle HISTOGRAM with SCENARIO association', async () => {
     const specificBody = {
       name: 'HISTOGRAM Plot',
-      associationType: PlotAssociationType.SCENARIO,
       plotType: PlotType.HISTOGRAM,
       configuration: { data: 'test' },
     };
@@ -386,7 +371,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'HISTOGRAM-plot-id',
         name: 'HISTOGRAM Plot',
-        association_type: PlotAssociationType.SCENARIO,
         plot_type: PlotType.HISTOGRAM,
         owner_id: mockUserId,
         configuration: specificBody.configuration,
@@ -398,7 +382,6 @@ describe('createPlotService', () => {
       id: 'HISTOGRAM-plot-id',
       name: 'HISTOGRAM Plot',
       owner: mockUserId,
-      associationType: PlotAssociationType.SCENARIO,
       plotType: PlotType.HISTOGRAM,
       configuration: specificBody.configuration,
     };
@@ -418,7 +401,6 @@ describe('createPlotService', () => {
     expect(Plot.create).toHaveBeenCalledWith(
       expect.objectContaining({
         plot_type: PlotType.HISTOGRAM,
-        association_type: PlotAssociationType.SCENARIO,
         name: 'HISTOGRAM Plot',
       }),
       { transaction: mockTransaction }
@@ -430,7 +412,6 @@ describe('createPlotService', () => {
   it('should handle SCATTERPLOT with ELEMENT association', async () => {
     const specificBody = {
       name: 'SCATTERPLOT Plot',
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.SCATTERPLOT,
       configuration: { data: 'test' },
     };
@@ -440,7 +421,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'SCATTERPLOT-plot-id',
         name: 'SCATTERPLOT Plot',
-        association_type: PlotAssociationType.ELEMENT,
         plot_type: PlotType.SCATTERPLOT,
         owner_id: mockUserId,
         configuration: specificBody.configuration,
@@ -452,7 +432,6 @@ describe('createPlotService', () => {
       id: 'SCATTERPLOT-plot-id',
       name: 'SCATTERPLOT Plot',
       owner: mockUserId,
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.SCATTERPLOT,
       configuration: specificBody.configuration,
     };
@@ -472,7 +451,6 @@ describe('createPlotService', () => {
     expect(Plot.create).toHaveBeenCalledWith(
       expect.objectContaining({
         plot_type: PlotType.SCATTERPLOT,
-        association_type: PlotAssociationType.ELEMENT,
         name: 'SCATTERPLOT Plot',
       }),
       { transaction: mockTransaction }
@@ -484,7 +462,6 @@ describe('createPlotService', () => {
   it('should handle complex configuration objects', async () => {
     const complexBody = {
       name: 'Complex Configuration Plot',
-      associationType: PlotAssociationType.LAYER,
       plotType: PlotType.TIME_SERIES_PLOT,
       configuration: {
         plotConfig:
@@ -497,7 +474,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'complex-plot-id',
         name: 'Complex Configuration Plot',
-        association_type: 'advanced',
         plot_type: 'multi-layer',
         owner_id: mockUserId,
         configuration: complexBody.configuration,
@@ -509,7 +485,6 @@ describe('createPlotService', () => {
       id: 'complex-plot-id',
       name: 'Complex Configuration Plot',
       owner: mockUserId,
-      associationType: 'advanced',
       plotType: 'multi-layer',
       configuration: complexBody.configuration,
     };
@@ -539,7 +514,6 @@ describe('createPlotService', () => {
   it('should handle empty configuration object', async () => {
     const bodyWithEmptyConfig = {
       name: 'Minimal Plot',
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.BAR_DIAGRAM,
       configuration: {},
     };
@@ -549,7 +523,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'minimal-plot-id',
         name: 'Minimal Plot',
-        association_type: 'simple',
         plot_type: 'basic',
         owner_id: mockUserId,
         configuration: {},
@@ -561,7 +534,6 @@ describe('createPlotService', () => {
       id: 'minimal-plot-id',
       name: 'Minimal Plot',
       owner: mockUserId,
-      associationType: 'simple',
       plotType: 'basic',
       configuration: {},
     };
@@ -591,7 +563,6 @@ describe('createPlotService', () => {
   it('should handle null configuration', async () => {
     const bodyWithNullConfig = {
       name: 'Null Config Plot',
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.BAR_DIAGRAM,
       configuration: {},
     };
@@ -601,7 +572,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'null-config-plot-id',
         name: 'Null Config Plot',
-        association_type: PlotAssociationType.ELEMENT,
         plot_type: PlotType.BAR_DIAGRAM,
         owner_id: mockUserId,
         configuration: {},
@@ -613,7 +583,6 @@ describe('createPlotService', () => {
       id: 'null-config-plot-id',
       name: 'Null Config Plot',
       owner: mockUserId,
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.BAR_DIAGRAM,
       configuration: {},
     };
@@ -648,7 +617,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'plot-id',
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: mockBody.configuration,
@@ -677,7 +645,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'plot-id',
         name: 'Test Plot',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: 'user-123',
         configuration: mockBody.configuration,
@@ -689,7 +656,6 @@ describe('createPlotService', () => {
       id: 'plot-id',
       name: 'Test Plot',
       owner: 'user-123',
-      associationType: 'direct',
       plotType: 'scatter',
       configuration: mockBody.configuration,
     };
@@ -715,7 +681,6 @@ describe('createPlotService', () => {
   it('should handle special characters in plot name', async () => {
     const specialNameBody = {
       name: 'Test Plot (2024) - Analysis #1 @special chars!',
-      associationType: PlotAssociationType.ELEMENT,
       plotType: PlotType.SCATTERPLOT,
       configuration: { x: 'column1', y: 'column2' },
     };
@@ -725,7 +690,6 @@ describe('createPlotService', () => {
       dataValues: {
         id: 'special-plot-id',
         name: 'Test Plot (2024) - Analysis #1 @special chars!',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: mockUserId,
         configuration: specialNameBody.configuration,
@@ -737,7 +701,6 @@ describe('createPlotService', () => {
       id: 'special-plot-id',
       name: 'Test Plot (2024) - Analysis #1 @special chars!',
       owner: mockUserId,
-      associationType: 'direct',
       plotType: 'scatter',
       configuration: specialNameBody.configuration,
     };
@@ -779,7 +742,6 @@ describe('listPlotsService', () => {
           id: 'plot-1',
           name: 'Plot 1',
           owner_id: 'owner-1',
-          association_type: 'ELEMENT',
           plot_type: 'BAR_DIAGRAM',
           configuration: {},
         },
@@ -789,7 +751,6 @@ describe('listPlotsService', () => {
           id: 'plot-2',
           name: 'Plot 2',
           owner_id: 'owner-2',
-          association_type: 'LAYER',
           plot_type: 'PIE_CHART',
           configuration: {},
         },
@@ -801,7 +762,6 @@ describe('listPlotsService', () => {
         id: 'plot-1',
         name: 'Plot 1',
         owner: 'owner-1',
-        associationType: 'ELEMENT',
         plotType: 'BAR_DIAGRAM',
         configuration: {},
       },
@@ -809,7 +769,6 @@ describe('listPlotsService', () => {
         id: 'plot-2',
         name: 'Plot 2',
         owner: 'owner-2',
-        associationType: 'LAYER',
         plotType: 'PIE_CHART',
         configuration: {},
       },
@@ -826,6 +785,7 @@ describe('listPlotsService', () => {
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findAll).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, ...{} },
+      order: [['updated_at', 'DESC']],
     });
     expect(toPlotResponse).toHaveBeenCalledTimes(2);
     expect(toPlotResponse).toHaveBeenNthCalledWith(1, mockPlots[0].dataValues);
@@ -862,6 +822,7 @@ describe('listPlotsService', () => {
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findAll).toHaveBeenCalledWith({
       where: { data_layer_id: mockDataLayerId, ...{} },
+      order: [['updated_at', 'DESC']],
     });
   });
 });
@@ -880,7 +841,6 @@ describe('listPlotByIdService', () => {
         id: mockPlotId,
         name: 'Test Plot',
         owner_id: 'owner-123',
-        association_type: 'ELEMENT',
         plot_type: 'BAR_DIAGRAM',
         configuration: {},
       },
@@ -890,7 +850,6 @@ describe('listPlotByIdService', () => {
       id: mockPlotId,
       name: 'Test Plot',
       owner: 'owner-123',
-      associationType: 'ELEMENT',
       plotType: 'BAR_DIAGRAM',
       configuration: {},
     };
@@ -968,7 +927,6 @@ describe('findPlotByNameService', () => {
         name: mockPlotName,
         data_layer_id: mockDataLayerId,
         owner_id: 'owner-123',
-        association_type: 'ELEMENT',
         plot_type: 'BAR_DIAGRAM',
         configuration: {},
       },
@@ -978,7 +936,6 @@ describe('findPlotByNameService', () => {
       id: 'plot-id-1',
       name: mockPlotName,
       owner: 'owner-123',
-      associationType: 'ELEMENT',
       plotType: 'BAR_DIAGRAM',
       configuration: {},
     };
@@ -1066,7 +1023,6 @@ describe('updatePlotService', () => {
 
     mockBody = {
       name: 'Updated Plot',
-      associationType: 'element',
       plotType: 'bar',
       configuration: {
         x: 'new_column1',
@@ -1091,7 +1047,6 @@ describe('updatePlotService', () => {
       dataValues: {
         id: mockPlotId,
         name: 'Old Plot Name',
-        association_type: 'direct',
         plot_type: 'scatter',
         owner_id: mockUserId,
         configuration: {},
@@ -1101,7 +1056,6 @@ describe('updatePlotService', () => {
         dataValues: {
           id: mockPlotId,
           name: mockBody.name,
-          association_type: mockBody.associationType,
           plot_type: mockBody.plotType,
           owner_id: mockUserId,
           configuration: mockBody.configuration,
@@ -1114,7 +1068,6 @@ describe('updatePlotService', () => {
       id: mockPlotId,
       name: 'Old Plot Name',
       owner: mockUserId,
-      associationType: 'direct',
       plotType: 'scatter',
       configuration: {},
     };
@@ -1145,7 +1098,6 @@ describe('updatePlotService', () => {
     expect(mockPlot.update).toHaveBeenCalledWith(
       {
         name: mockBody.name,
-        association_type: mockBody.associationType,
         plot_type: mockBody.plotType,
         owner_id: mockUserId,
         configuration: mockBody.configuration,
@@ -1365,9 +1317,7 @@ describe('deletePlotService', () => {
 
     expect(result).toBe(true);
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
-    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
-      transaction: mockTransaction,
-    });
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId);
     expect(mockPlot.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
     });
@@ -1425,9 +1375,7 @@ describe('deletePlotService', () => {
       )
     ).rejects.toThrow('Plot not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
-    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId, {
-      transaction: mockTransaction,
-    });
+    expect(Plot.findByPk).toHaveBeenCalledWith(mockPlotId);
   });
 
   it('should rollback transaction on plot.destroy error', async () => {

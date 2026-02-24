@@ -6,11 +6,11 @@
  *   Luis Aviles
  *   Anthony Leon
  */
-import { beforeEach, expect, test, vi, describe } from 'vitest';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { healthCheck } from '../../../src/controllers/health-check.controller';
-import { HealthStatus } from '../../../src/types/health-status.enum';
 import * as healthCheckService from '../../../src/services/health-check.service';
+import { HealthStatus } from '../../../src/types/health-status.enum';
 
 import {
   cpuLoadCheckMockData,
@@ -18,6 +18,10 @@ import {
   diskCheckMockData,
   memoryLoadCheckMockData,
 } from '../../health-check-data.mock';
+
+vi.mock('../../../src/utils/errorUtils.js', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
 
 const mockRequest = (): Partial<FastifyRequest> => {
   return {
@@ -33,6 +37,9 @@ const mockRequest = (): Partial<FastifyRequest> => {
       silent: vi.fn().mockReturnValue(false),
       msgPrefix: '',
     },
+    raw: {
+      context: {},
+    } as any,
   };
 };
 
@@ -139,8 +146,7 @@ describe('healthCheckController', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
 
     expect(reply.send).toHaveBeenCalledWith({
-      error: 'Internal Server Error',
-      message: 'Unexpected error during health check',
+      error: 'Unexpected error during health check',
     });
   });
 });

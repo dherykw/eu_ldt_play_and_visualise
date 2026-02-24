@@ -14,11 +14,12 @@ const i18nConfig: InitOptions = {
   load: 'currentOnly',
   fallbackLng: LANGUAGE_FALLBACKS,
   debug: process.env.NODE_ENV === 'development',
+  showSupportNotice: false,
   interpolation: {
     escapeValue: false,
   },
   backend: {
-    loadPath: `${import.meta.env.BASE_URL}assets/locales/{{lng}}.json`,
+    loadPath: `/assets/locales/{{lng}}.json`,
     requestOptions: { Cache: 'no-cache' },
   },
   detection: {

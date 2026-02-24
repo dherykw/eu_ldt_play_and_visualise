@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 import {
@@ -34,13 +35,13 @@ export const AuthLogoutSchema: FastifySchema = {
           description: 'Confirmation of successful logout',
         },
       },
-      examples: [{ message: 'Logged out successfully' }],
+      example: [{ message: 'Logged out successfully' }],
       headers: {
         'set-cookie': {
           type: 'string',
           description:
             'Clears cookies for access_token, refresh_token, and id_token',
-          examples: [
+          example: [
             'access_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
             'refresh_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
             'id_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
@@ -51,12 +52,12 @@ export const AuthLogoutSchema: FastifySchema = {
     400: {
       ...BaseErrorSchemaPart,
       description: 'Missing ID token cookie.',
-      examples: [{ error: 'ID token is missing, cannot log out' }],
+      example: [{ error: 'ID token is missing, cannot log out' }],
     },
     500: {
       ...DetailedErrorSchemaPart,
       description: 'Error during logout or token revocation.',
-      examples: [
+      example: [
         {
           error: 'Failed to log out',
           detail: 'Invalid ID token',

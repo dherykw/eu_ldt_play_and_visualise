@@ -5,25 +5,123 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import { TFunction } from 'i18next';
+import { BREADCRUMBS } from '../../../src/config/routes.const';
 import {
-  needsReload,
+  buildErrorMessage,
   canLoad,
+  createPageActionButton,
   getCrumbCfg,
-  getListAct,
   getErrSnack,
+  GetErrSnackFn,
+  getListAct,
   getMutCmd,
   getMutOut,
   getNotifications,
   GetNotificationsParams,
-  GetErrSnackFn,
+  needsReload,
   shouldReload,
-  createPageActionButton,
 } from '../../../src/crud/crud.utils';
 import { CRUD_STATE as CS, Identifiable } from '../../../src/crud/crudReducer';
-import { BREADCRUMBS } from '../../../src/config/routes.const';
-import { CustomError } from '../../../src/services/api/IApiService';
+import { CustomError, ErrorCategory } from '../../../src/services/api/IApiService';
+
+const mockT = jest.fn();
 
 describe('crud.utils', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('buildErrorMessage', () => {
+    it('should return base message when error is not a CustomError', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new Error('Generic error');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return base message when error category is "other"', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new CustomError('Test error', 'ERR_TEST', 'other');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return base message when error has no category', () => {
+      const baseMessage = 'Something went wrong';
+      const error = new CustomError('Test error', 'ERR_TEST');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should prepend network error prefix when category is "network"', () => {
+      mockT.mockReturnValue('Network Error');
+      const baseMessage = 'Failed to fetch data';
+      const error = new CustomError('Network issue', 'ERR_NETWORK', 'network');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.fetchError');
+      expect(result).toBe('Network Error. Failed to fetch data');
+    });
+
+    it('should prepend client error prefix when category is "client"', () => {
+      mockT.mockReturnValue('Request Error');
+      const baseMessage = 'Invalid request';
+      const error = new CustomError('Bad request', 'ERR_CLIENT', 'client');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.requestError');
+      expect(result).toBe('Request Error. Invalid request');
+    });
+
+    it('should prepend server error prefix when category is "server"', () => {
+      mockT.mockReturnValue('Server Error');
+      const baseMessage = 'Internal server error';
+      const error = new CustomError('Server crashed', 'ERR_SERVER', 'server');
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(mockT).toHaveBeenCalledWith('common.serverError');
+      expect(result).toBe('Server Error. Internal server error');
+    });
+
+    it('should handle unknown error types gracefully', () => {
+      const baseMessage = 'Unknown error occurred';
+      const error = { unknown: 'object' };
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should handle null error', () => {
+      const baseMessage = 'Null error occurred';
+      const error = null;
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should handle undefined error', () => {
+      const baseMessage = 'Undefined error occurred';
+      const error = undefined;
+      const result = buildErrorMessage(error, baseMessage, mockT as unknown as TFunction);
+      expect(result).toBe(baseMessage);
+      expect(mockT).not.toHaveBeenCalled();
+    });
+
+    it('should return formatted message when translation key does not exist', () => {
+      const baseMessage = 'Custom error';
+      const customCategory: ErrorCategory = 'network';
+      const error = new CustomError('Error', 'ERR_CODE', customCategory);
+      const mockTNoTranslationFn = jest.fn((key: string) => key);
+      const mockTNoTranslation = mockTNoTranslationFn as unknown as TFunction<
+        'translation',
+        undefined
+      >;
+      const result = buildErrorMessage(error, baseMessage, mockTNoTranslation);
+      expect(result).toBe('common.fetchError. Custom error');
+    });
+  });
+
   describe('needsReload', () => {
     it('should return true if status is DEL_ERROR', () => {
       expect(needsReload(CS.DEL_ERROR)).toBe(true);
@@ -71,12 +169,12 @@ describe('crud.utils', () => {
     const editKey = 'domains.dataSources.edit';
 
     it('should return base and create crumb for FORM_NEW status', () => {
-      const expected = [base, { label: createKey, path: base.path }];
+      const expected = [base, { label: createKey }];
       expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey)).toEqual(expected);
     });
 
     it('should return base and edit crumb for FORM_EDIT status', () => {
-      const expected = [base, { label: editKey, path: base.path }];
+      const expected = [base, { label: editKey }];
       expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey)).toEqual(expected);
     });
 
@@ -88,7 +186,7 @@ describe('crud.utils', () => {
 
     it('should return base and override crumb when overrideCrumb is provided', () => {
       const overrideCrumb = 'maps.view';
-      const expected = [base, { label: overrideCrumb, path: base.path }];
+      const expected = [base, { label: overrideCrumb }];
       expect(getCrumbCfg(CS.FORM_NEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);
       expect(getCrumbCfg(CS.FORM_EDIT, base, createKey, editKey, overrideCrumb)).toEqual(expected);
       expect(getCrumbCfg(CS.LIST_VIEW, base, createKey, editKey, overrideCrumb)).toEqual(expected);

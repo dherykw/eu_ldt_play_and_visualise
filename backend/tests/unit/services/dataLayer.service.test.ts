@@ -475,6 +475,7 @@ describe('listDataLayersService', () => {
           as: 'datasource',
         },
       ],
+      order: [['updated_at', 'DESC']],
     });
     expect(result).toEqual([]);
   });
@@ -558,6 +559,7 @@ describe('listDataLayersService', () => {
           as: 'datasource',
         },
       ],
+      order: [['updated_at', 'DESC']],
     });
     expect(listPlotsService).toHaveBeenCalledTimes(2);
     expect(listPlotsService).toHaveBeenNthCalledWith(1, 'layer-1', []);
@@ -637,6 +639,7 @@ describe('listDataLayersService', () => {
           as: 'datasource',
         },
       ],
+      order: [['updated_at', 'DESC']],
     });
     expect(result).toEqual([{ ...mockMappedResponse, plotsCount: 1 }]);
   });
@@ -662,6 +665,7 @@ describe('listDataLayersService', () => {
           as: 'datasource',
         },
       ],
+      order: [['updated_at', 'DESC']],
     });
     expect(toDataLayerResponse).not.toHaveBeenCalled();
   });

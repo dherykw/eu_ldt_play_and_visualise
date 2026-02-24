@@ -572,7 +572,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(2);
@@ -626,7 +626,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -677,58 +677,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should list reports without userRoles (default to admin)', async () => {
-      const userId = 'user-123';
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'lk', value: 'Test Report' },
-      ];
-
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-      const expectedCombinedFilter = {
-        [Op.and]: [
-          { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService(filters, userId);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -755,7 +704,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toEqual([]);
@@ -801,7 +750,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -846,7 +795,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -891,7 +840,7 @@ describe('Report Service', () => {
         where: {
           [Op.and]: [{}, expectedPermissionFilter],
         },
-        order: [['created_at', 'DESC']],
+        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
@@ -949,6 +898,7 @@ describe('Report Service', () => {
           frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
+          next_run: new Date('2025-12-17T10:00:00Z'),
         },
         update: vi.fn().mockResolvedValue(undefined),
         reload: vi.fn().mockResolvedValue(undefined),
@@ -968,6 +918,9 @@ describe('Report Service', () => {
         mockMapDataLayers as any
       );
       vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',
         assetChange: {},
@@ -1006,6 +959,13 @@ describe('Report Service', () => {
             through: { attributes: [] },
           },
         ],
+      });
+      expect(Instance.findOne).toHaveBeenCalledWith({
+        where: { report_id: reportId },
+        order: [['created_at', 'DESC']],
+        attributes: ['created_at'],
+        limit: 1,
+        transaction: mockTransaction,
       });
       expect(existingReport.update).toHaveBeenCalledWith(
         {
@@ -1062,6 +1022,7 @@ describe('Report Service', () => {
           frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
+          next_run: new Date('2025-12-17T10:00:00Z'),
         },
         update: vi.fn().mockResolvedValue(undefined),
         reload: vi.fn().mockResolvedValue(undefined),
@@ -1079,6 +1040,9 @@ describe('Report Service', () => {
         mockMapDataLayers as any
       );
       vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots as any);
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',
         assetChange: {},
@@ -1244,6 +1208,7 @@ describe('Report Service', () => {
           frecuency: TEST_REPORT_FREQUENCY,
           map_id: mapId,
           owner_id: userId,
+          next_run: new Date('2025-12-17T10:00:00Z'),
         },
         update: vi.fn().mockRejectedValue(new Error('Database error')),
       };
@@ -1286,6 +1251,7 @@ describe('Report Service', () => {
           name: 'Original Report',
           map_id: mapId,
           owner_id: userId,
+          next_run: new Date('2025-12-17T10:00:00Z'),
         },
         update: vi.fn().mockResolvedValue(undefined),
         reload: vi.fn().mockResolvedValue(undefined),
@@ -1300,6 +1266,10 @@ describe('Report Service', () => {
       vi.mocked(MapDatalayer.findAll).mockResolvedValue(
         mockMapDataLayers as any
       );
+
+      vi.mocked(Instance.findOne).mockResolvedValue({
+        created_at: new Date('2025-01-01'),
+      } as any);
 
       vi.mocked(updateAssetHandler).mockResolvedValue({
         assetId: 'asset-123',

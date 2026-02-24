@@ -89,12 +89,44 @@ export async function insertMunicipalityBBDD(
   }
 }
 
-export async function listMunicipalities(params: any): Promise<Municipality[]> {
+export async function listMunicipalities(
+  params: any,
+  page?: number,
+  pageSize?: number
+): Promise<
+  | Municipality[]
+  | {
+      municipalities: Municipality[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   const filter = buildQuery(params, Municipality);
-  const municipalities = await Municipality.findAll({
+
+  if (page === undefined || pageSize === undefined) {
+    const municipalities = await Municipality.findAll({
+      where: filter,
+      order: [['updated_at', 'DESC']],
+    });
+    return municipalities;
+  }
+
+  const offset = (page - 1) * pageSize;
+
+  const { rows, count } = await Municipality.findAndCountAll({
     where: filter,
+    order: [['updated_at', 'DESC']],
+    limit: pageSize,
+    offset: offset,
   });
-  return municipalities;
+
+  return {
+    municipalities: rows,
+    total: count,
+    page,
+    pageSize,
+  };
 }
 
 export async function findMunicipalityById(

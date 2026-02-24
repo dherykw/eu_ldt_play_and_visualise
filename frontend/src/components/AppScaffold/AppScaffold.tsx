@@ -6,6 +6,7 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { useMediaQuery } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
@@ -21,6 +22,10 @@ function AppScaffold() {
   const location = useLocation();
   const isLargeScreen = useMediaQuery('(min-width: 1025px)');
   const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
+
+  const outletKey = location.state?.resetTimestamp
+    ? `${location.pathname}-${location.state.resetTimestamp}`
+    : location.pathname;
 
   useEffect(() => setupFocusTimer(mainContentRef), [location.pathname]);
 
@@ -40,13 +45,13 @@ function AppScaffold() {
         className="wrapper"
         style={{
           paddingLeft: isSideBarOpen ? '0' : '16px',
+          paddingBottom: '49px',
         }}
       >
         {isSideBarOpen && <Sidebar />}
         <div className="app-container">
           <div className="app-content">
-            {/* Outlet key is important for focus */}
-            <Outlet key={location.pathname} />
+            <Outlet key={outletKey} />
           </div>
         </div>
       </div>

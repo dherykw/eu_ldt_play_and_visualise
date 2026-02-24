@@ -9,7 +9,7 @@ import React from 'react';
 import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
-import { getMapLayerData } from './mapUtils';
+import { getMapLayerData, removeAuxiliaryColorFields } from './mapUtils';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -179,11 +179,15 @@ const normalizeLayerColor = (color: unknown): string => {
 };
 
 export const getFormLayersToDB = (layers: MapLayer[]): MapLayer[] => {
-  return layers.map((layer) => ({
-    id: layer.id,
-    configuration: {
-      ...layer.configuration,
-      color: normalizeLayerColor(layer.configuration.color),
-    },
-  }));
+  return layers.map((layer) => {
+    const config = removeAuxiliaryColorFields({ ...layer.configuration });
+
+    return {
+      id: layer.id,
+      configuration: {
+        ...config,
+        color: normalizeLayerColor(layer.configuration.color),
+      },
+    };
+  });
 };

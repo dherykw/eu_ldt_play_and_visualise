@@ -7,7 +7,6 @@
  *   Diego Urseira
  *   Pablo Bruixola
  */
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import {
   Box,
   Card,
@@ -22,10 +21,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListActions } from '../../crud/CrudView';
 import PVButton from '../PVButton/PVButton';
-import PVActionsMenu, {
-  createDefaultPVActions,
-  PVActionsMenuItem,
-} from '../PVDataGrid/PVActionsMenu';
+import PVActionsMenu from '../PVDataGrid/PVActionsMenu';
+import { createMapsPVActions } from '../PVDataGrid/createMapsPVActions';
 
 interface ListCardItem {
   id: string | number;
@@ -47,23 +44,15 @@ export default function ListCard<TModel extends ListCardItem>({
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
 
-  const actions = useMemo(() => {
-    const editAction = () => newActions?.onEdit?.(card);
-    const removeAction = () => newActions?.onRemove?.(card);
-    const defaultActions = createDefaultPVActions(t, editAction, removeAction);
-
-    const customActions: PVActionsMenuItem<TModel>[] = [];
-
-    if (newActions?.onReports) {
-      customActions.push({
-        label: t('common.reports', 'Reports'),
-        icon: AssignmentOutlinedIcon,
-        onClick: (record) => newActions.onReports?.(record),
-      });
-    }
-
-    return [...defaultActions, ...customActions];
-  }, [t, newActions, card]);
+  const actions = useMemo(
+    () =>
+      createMapsPVActions(t, {
+        onEdit: newActions?.onEdit ? () => newActions.onEdit?.(card) : undefined,
+        onReports: newActions?.onReports ? () => newActions.onReports?.(card) : undefined,
+        onRemove: newActions?.onRemove ? () => newActions.onRemove?.(card) : undefined,
+      }),
+    [t, newActions, card],
+  );
 
   return (
     <Card

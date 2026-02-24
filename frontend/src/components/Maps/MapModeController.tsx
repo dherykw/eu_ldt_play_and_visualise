@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { LayerProps, MapRef, StyleSpecification } from 'react-map-gl/maplibre';
-import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@mui/material';
 import {
   LayerConfig,
@@ -19,7 +19,12 @@ import { MAP_MODES } from '../../config/config.const';
 import { mapLayerConfigToLayerProps } from '../../utils/mapUtils';
 import { GeographicalBoundary } from '../../models/municipalities.model';
 import MapView from './MapView';
-import { FirstPersonController } from '../FirstPersonView/FirstPersonController';
+
+const FirstPersonController = lazy(() =>
+  import('../FirstPersonView/FirstPersonController').then((module) => ({
+    default: module.FirstPersonController,
+  })),
+);
 
 export interface MapModeControllerProps {
   readonly sources: MapSource[];
@@ -81,6 +86,7 @@ function MapModeController({
     <Box sx={{ display: 'flex', gap: 1, height: '100%', width: '100%' }}>
       {currentMapMode === MAP_MODES.COMPARE && (
         <MapCompare
+          key={mapKey}
           sources={sources}
           layers={layers}
           interactiveLayers={interactiveLayers ?? []}
@@ -126,13 +132,15 @@ function MapModeController({
             width: '100%',
           }}
         >
-          <FirstPersonController
-            layers={layers}
-            sources={sources}
-            onError={onMapError}
-            onFeatureClick={onFeatureClick}
-            combineBoundary={combineBoundary}
-          />
+          <Suspense fallback={<></>}>
+            <FirstPersonController
+              layers={layers}
+              sources={sources}
+              onError={onMapError}
+              onFeatureClick={onFeatureClick}
+              combineBoundary={combineBoundary}
+            />
+          </Suspense>
         </Box>
       )}
     </Box>

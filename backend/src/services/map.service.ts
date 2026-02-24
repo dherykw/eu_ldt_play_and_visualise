@@ -295,6 +295,7 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
 
   const maps = (await Map.findAll({
     where: combinedFilter,
+    order: [['updated_at', 'DESC']],
     include: [
       {
         model: Municipality,
@@ -372,6 +373,7 @@ export async function buildUpdateData(
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
   updateData.map_image = await generateMapImage(mapData);
+  updateData.updated_at = new Date();
 
   return updateData;
 }
@@ -761,7 +763,7 @@ export async function dissasociateMapMunicipalityService(
     throw new Error('mapId is required');
   }
 
-  const map = await Map.findByPk(mapId, { transaction: t });
+  const map = await Map.findByPk(mapId);
   if (!map) {
     throw new Error('Map not found');
   }

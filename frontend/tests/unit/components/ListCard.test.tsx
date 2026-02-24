@@ -222,4 +222,54 @@ describe('ListCard', () => {
 
     expect(screen.queryByText('This is a test description.')).not.toBeInTheDocument();
   });
+
+  it('renders with only onEdit action when other actions are not provided', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    expect(screen.getByTestId('edit-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('reports-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
+  });
+
+  it('renders with only onReports action when other actions are not provided', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onReports: mockOnReports }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    expect(screen.getByTestId('reports-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
+  });
+
+  it('renders with only onRemove action when other actions are not provided', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onRemove: mockOnRemove }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+      />,
+    );
+
+    expect(screen.getByTestId('remove-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('reports-button')).not.toBeInTheDocument();
+  });
+
+  it('renders without any action buttons when actions object is empty', () => {
+    render(<ListCard card={mockCard} actions={{}} handleOpenShowMap={mockHandleOpenShowMap} />);
+
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('reports-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
+  });
 });

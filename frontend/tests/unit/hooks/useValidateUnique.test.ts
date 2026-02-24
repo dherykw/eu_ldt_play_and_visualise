@@ -24,7 +24,9 @@ describe('useValidateUnique', () => {
   });
 
   afterEach(() => {
-    jest.runOnlyPendingTimers();
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
     jest.useRealTimers();
   });
 
@@ -36,6 +38,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(createModeConfig));
 
@@ -63,6 +67,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(duplicateValueConfig));
 
@@ -88,6 +94,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(createModeConfig));
 
@@ -118,6 +126,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(duplicateValueConfig));
 
@@ -147,6 +157,8 @@ describe('useValidateUnique', () => {
       fieldName: 'name',
       initialValue: 'initialName',
       isEditContext: true,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(editModeInitialValueConfig));
 
@@ -173,6 +185,8 @@ describe('useValidateUnique', () => {
       fieldName: 'name',
       initialValue: 'initialName',
       isEditContext: true,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(editModeDuplicateValueConfig));
 
@@ -200,6 +214,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(debounceConfig));
 
@@ -226,6 +242,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(apiErrorConfig));
 
@@ -241,7 +259,7 @@ describe('useValidateUnique', () => {
     });
 
     await waitFor(() => {
-      expect(caughtError).toEqual(new Error('API_CONNECTION_ERROR'));
+      expect(caughtError).toEqual(new Error('Connection error'));
       expect(mockApiService.request).toHaveBeenCalledWith('dataSources/name/someName', 'GET');
       expect(result.current.isValidating).toBe(false);
     });
@@ -253,6 +271,8 @@ describe('useValidateUnique', () => {
       resourceName: 'dataSources',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => useValidateUnique(emptyValueConfig));
 
@@ -284,6 +304,8 @@ describe('useValidateUnique', () => {
       resourceName: 'municipalities',
       fieldName: 'name',
       isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
     };
     const { result } = renderHook(() => {
       const hook = useValidateUnique<MunicipalitiesModel>(municipalitiesConfig);
@@ -341,11 +363,75 @@ describe('useValidateUnique', () => {
     });
 
     await waitFor(() => {
-      expect(caughtErrorMunicipality).toEqual(new Error('API_CONNECTION_ERROR'));
+      expect(caughtErrorMunicipality).toEqual(new Error('Connection error'));
       expect(mockApiService.request).toHaveBeenCalledWith(
         'municipalities/name/someMunicipality',
         'GET',
       );
+      expect(result.current.isValidating).toBe(false);
+    });
+  });
+
+  it('should render ErrorUniqueSnackbar when there is an error', async () => {
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
+
+    const ErrorUniqueSnackbarConfig = {
+      apiService: mockApiService,
+      resourceName: 'dataSources',
+      fieldName: 'name',
+      isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
+    };
+    const { result } = renderHook(() => useValidateUnique(ErrorUniqueSnackbarConfig));
+
+    await act(async () => {
+      const validationPromise = result.current.validator('testValue');
+      jest.runAllTimers();
+      try {
+        await validationPromise;
+      } catch {
+        // Expected error
+      }
+    });
+
+    await waitFor(() => {
+      const ErrorUniqueSnackbar = result.current.ErrorUniqueSnackbar;
+      const snackbarElement = ErrorUniqueSnackbar();
+      expect(snackbarElement).not.toBeNull();
+      expect(result.current.currentErrorMessage).toBe('Connection error');
+    });
+  });
+
+  it('should handle server error with code 500', async () => {
+    const serverError = { code: '500', message: 'Internal Server Error' };
+    (mockApiService.request as jest.Mock).mockRejectedValueOnce(serverError);
+
+    const serverErrorConfig = {
+      apiService: mockApiService,
+      resourceName: 'dataSources',
+      fieldName: 'name',
+      isEditContext: false,
+      serverErrorMessage: 'Server error',
+      connectionErrorMessage: 'Connection error',
+    };
+    const { result } = renderHook(() => useValidateUnique(serverErrorConfig));
+
+    let caughtError: Error;
+    await act(async () => {
+      const validationPromise = result.current.validator('testValue');
+      jest.runAllTimers();
+      try {
+        await validationPromise;
+      } catch (error: unknown) {
+        caughtError = error as Error;
+      }
+    });
+
+    await waitFor(() => {
+      expect(caughtError).toEqual(new Error('Server error'));
+      expect(result.current.currentErrorMessage).toBe('Server error');
+      expect(mockApiService.request).toHaveBeenCalledWith('dataSources/name/testValue', 'GET');
       expect(result.current.isValidating).toBe(false);
     });
   });

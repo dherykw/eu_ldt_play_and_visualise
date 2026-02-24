@@ -27,6 +27,7 @@ import { ExpandMore } from '@mui/icons-material';
 import { IFilter } from '../../config/interfaces';
 import { useApiService } from '../../context/ApiServiceContext';
 import useList from '../../hooks/useList';
+import { renderTextWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface Option {
   id: string | number;
@@ -148,6 +149,24 @@ export default function PVDataSelectLayers<
                 onSelectionChange?.(stringIds);
               }}
               isOptionEqualToValue={isOptionEqualToValue}
+              renderOption={(renderProps, option) => {
+                const { key, ...restProps } = renderProps;
+                return (
+                  <Box
+                    key={key}
+                    component="li"
+                    // eslint-disable-next-line react/jsx-props-no-spreading
+                    {...restProps}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    {renderTextWithEllipsis(String(option[getOptionLabelKey]))}
+                  </Box>
+                );
+              }}
               noOptionsText={getNoOptionsText()}
               renderInput={(params) => (
                 <TextField

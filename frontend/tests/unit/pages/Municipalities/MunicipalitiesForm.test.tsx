@@ -49,6 +49,8 @@ describe('MunicipalitiesForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
   });
 
@@ -229,6 +231,8 @@ describe('MunicipalitiesForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false), // Simulate non-unique name
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     render(
@@ -255,6 +259,35 @@ describe('MunicipalitiesForm Component', () => {
 
     await waitFor(() => {
       expect(mockOnSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue('Non-Error exception'),
+      isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MunicipalitiesForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create Municipality"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
     });
   });
 

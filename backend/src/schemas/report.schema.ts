@@ -81,12 +81,13 @@ export const reportBodySchema = {
   properties: {
     name: {
       type: 'string',
-      maxLength: 100,
+      maxLength: 50,
       minLength: 1,
       description: 'Name of the report',
     },
     description: {
       type: 'string',
+      maxLength: 160,
       description: 'Description of the report',
     },
     scope: scopeSchema,
@@ -143,9 +144,40 @@ export const getReportByNameSchema: FastifySchema = {
       items: reportItemSchema,
       description:
         'Returns array with report if found, empty array if not found',
+      example: [
+        [
+          {
+            id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+            name: 'Monthly Traffic Report',
+            description: 'Monthly summary of traffic data',
+            map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+            scope: 'PUBLIC',
+            layers: ['traffic_flow', 'congestion'],
+            plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+            frecuency:
+              'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+            instances: 5,
+            next_run: '2025-02-01T09:00:00Z',
+            createdAt: '2025-01-01T10:00:00Z',
+            updatedAt: '2025-01-15T14:30:00Z',
+          },
+        ],
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid name parameter' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to search report',
+        },
+      ],
+    },
   },
 };
 
@@ -163,9 +195,38 @@ export const listReportsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: reportItemSchema,
+      example: [
+        {
+          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+          name: 'Monthly Traffic Report',
+          description: 'Monthly summary of traffic data',
+          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          layers: ['traffic_flow'],
+          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+          frecuency:
+            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+          instances: 5,
+          next_run: '2025-02-01T09:00:00Z',
+          createdAt: '2025-01-01T10:00:00Z',
+          updatedAt: '2025-01-15T14:30:00Z',
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve reports',
+        },
+      ],
+    },
   },
 };
 
@@ -187,10 +248,44 @@ export const createReportSchema: FastifySchema = {
   },
   body: reportBodySchema,
   response: {
-    201: reportItemSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...reportItemSchema,
+      example: [
+        {
+          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+          name: 'Monthly Traffic Report',
+          description: 'Monthly summary of traffic data',
+          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          layers: ['traffic_flow'],
+          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+          frecuency:
+            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+          instances: 0,
+          next_run: '2025-02-01T09:00:00Z',
+          createdAt: '2025-01-01T10:00:00Z',
+          updatedAt: '2025-01-01T10:00:00Z',
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Validation error', details: 'Invalid RRULE format' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to create report',
+        },
+      ],
+    },
   },
 };
 
@@ -213,10 +308,44 @@ export const getReportsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: reportItemSchema,
+      example: [
+        [
+          {
+            id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+            name: 'Monthly Traffic Report',
+            description: 'Monthly summary of traffic data',
+            map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+            scope: 'PUBLIC',
+            layers: ['traffic_flow'],
+            plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+            frecuency:
+              'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+            instances: 5,
+            next_run: '2025-02-01T09:00:00Z',
+            createdAt: '2025-01-01T10:00:00Z',
+            updatedAt: '2025-01-15T14:30:00Z',
+          },
+        ],
+      ],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid map ID format' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Map not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve reports',
+        },
+      ],
+    },
   },
 };
 
@@ -241,10 +370,44 @@ export const getReportByIdSchema: FastifySchema = {
     },
   },
   response: {
-    200: reportItemSchema,
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...reportItemSchema,
+      example: [
+        {
+          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+          name: 'Monthly Traffic Report',
+          description: 'Monthly summary of traffic data',
+          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'PUBLIC',
+          layers: ['traffic_flow'],
+          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+          frecuency:
+            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+          instances: 5,
+          next_run: '2025-02-01T09:00:00Z',
+          createdAt: '2025-01-01T10:00:00Z',
+          updatedAt: '2025-01-15T14:30:00Z',
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid report or map ID' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Report not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve report',
+        },
+      ],
+    },
   },
 };
 
@@ -271,11 +434,54 @@ export const updateReportSchema: FastifySchema = {
   },
   body: reportBodySchema,
   response: {
-    200: reportItemSchema,
-    400: errorResponseSchema,
-    401: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...reportItemSchema,
+      example: [
+        {
+          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+          name: 'Monthly Traffic Report Updated',
+          description: 'Updated monthly summary of traffic data',
+          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          scope: 'RESTRICTED',
+          layers: ['traffic_flow', 'congestion'],
+          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+          frecuency: 'DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO',
+          instances: 5,
+          next_run: '2025-02-03T09:00:00Z',
+          createdAt: '2025-01-01T10:00:00Z',
+          updatedAt: '2025-01-20T16:45:00Z',
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Validation error', details: 'Invalid update parameters' },
+      ],
+    },
+    401: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Unauthorized',
+          details: 'Not authorized to update this report',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Report not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to update report',
+        },
+      ],
+    },
   },
 };
 
@@ -305,10 +511,37 @@ export const deleteReportSchema: FastifySchema = {
       type: 'null',
       description: 'Report deleted successfully',
     },
-    400: errorResponseSchema,
-    401: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete report',
+          details: 'Report has active dependencies',
+        },
+      ],
+    },
+    401: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Unauthorized',
+          details: 'Not authorized to delete this report',
+        },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Report not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to delete report',
+        },
+      ],
+    },
   },
 };
 
@@ -337,9 +570,24 @@ export const getReportFileSchema: FastifySchema = {
       type: 'string',
       format: 'binary',
       description: 'PDF report file',
+      example: ['<binary PDF data>'],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [{ error: 'Bad request', details: 'Invalid report or map ID' }],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Report file not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve report file',
+        },
+      ],
+    },
   },
 };

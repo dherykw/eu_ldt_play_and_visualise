@@ -4,21 +4,23 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Paez
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KeycloakAuthProvider } from '../../../src/providers/keycloak-local.provider';
 
 describe('KeycloakAuthProvider', () => {
   let provider: KeycloakAuthProvider;
+  const FAKE_CLIENT_SECRET = `my-secret-${Date.now()}`;
 
   beforeEach(() => {
-    provider = new KeycloakAuthProvider();
+    vi.stubEnv('OAUTH2_BASE_URL', 'https://auth.example.com');
+    vi.stubEnv('OAUTH2_CLIENT_ID', 'my-client-id');
+    vi.stubEnv('OAUTH2_CLIENT_SECRET', FAKE_CLIENT_SECRET);
+    vi.stubEnv('OAUTH2_CALLBACK_URL', 'https://myapp.com/callback');
+    vi.stubEnv('OAUTH2_REALM', 'myrealm');
 
-    (provider as any).baseUrl = 'https://auth.example.com';
-    (provider as any).clientId = 'my-client-id';
-    (provider as any).clientSecret = 'my-secret';
-    (provider as any).redirectUri = 'https://myapp.com/callback';
-    (provider as any).realm = 'myrealm';
+    provider = new KeycloakAuthProvider();
   });
 
   it('should generate a correct login URL with required params', async () => {
@@ -46,13 +48,12 @@ describe('KeycloakAuthProvider', () => {
 
   describe('getUserInfo', () => {
     it('returns user info correctly', async () => {
-      const fakeUserInfo = { name: 'John Doe' };
       vi.stubGlobal(
         'fetch',
         vi.fn(() =>
           Promise.resolve({
             ok: true,
-            json: () => Promise.resolve(fakeUserInfo),
+            json: () => Promise.resolve({ name: 'John Doe', active: true }),
           })
         )
       );
@@ -74,12 +75,11 @@ describe('KeycloakAuthProvider', () => {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
           },
         }
       );
       expect(result).toEqual({
-        userInfo: fakeUserInfo,
+        userInfo: payload,
         roles: [],
       });
     });

@@ -26,12 +26,13 @@
       "edit_success": "Datenquelle erfolgreich aktualisiert",
       "delete_success": "Datenquelle erfolgreich gelöscht",
       "no_data": "Keine Datenquellen gefunden.",
-      "click_new": "Klicken Sie auf 'Neue Datenquelle', um zu beginnen.",
+      "click_new": "Klicken Sie auf 'Datenquelle Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Datenquellen",
       "mutate_error": "Fehler beim Speichern der Datenquelle",
       "delete_error": "Fehler beim Löschen der Datenquelle",
-      "delete_title": "Datenquelle löschen",
-      "delete_body": "Sind Sie sicher, dass Sie diese Datenquelle löschen möchten?",
+      "delete_title": "Datenquelle löschen?",
+      "delete_body": "Sind Sie sicher, dass Sie dies löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unumkehrbar.",
       "errors": {
         "nameExists": "Datenquellenname existiert bereits"
       },
@@ -63,7 +64,8 @@
           "clientId": "Client-Kennung",
           "clientSecret": "Client-Geheimnis",
           "headers": "Kopfzeilen"
-        }
+        },
+        "attribution": "Attribution"
       },
       "sourceType": {
         "EU_LDT_DATA_PLATFORM": "EU LDT Datenplattform",
@@ -85,12 +87,13 @@
       "edit_success": "Gemeinde erfolgreich aktualisiert",
       "delete_success": "Gemeinde erfolgreich gelöscht",
       "no_data": "Keine Gemeinden gefunden.",
-      "click_new": "Klicken Sie auf 'Neue Gemeinde', um zu beginnen.",
+      "click_new": "Klicken Sie auf 'Gemeinde Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Gemeinden",
       "mutate_error": "Fehler beim Speichern der Gemeinde",
       "delete_error": "Fehler beim Löschen der Gemeinde",
-      "delete_title": "Gemeinde löschen",
-      "delete_body": "Sind Sie sicher, dass Sie diese Gemeinde löschen möchten?",
+      "delete_title": "Gemeinde löschen?",
+      "delete_body": "Sind Sie sicher, dass Sie dies löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unwiderruflich und entfernt dauerhaft die ausgewählte Gemeinde und ihre Konfiguration.",
       "errors": {
         "nameExists": "Gemeindename existiert bereits"
       },
@@ -135,12 +138,13 @@
       "edit_success": "Datenebene erfolgreich aktualisiert",
       "delete_success": "Datenebene erfolgreich gelöscht",
       "no_data": "Keine Datenebenen gefunden.",
-      "click_new": "Klicken Sie auf 'Neue Datenebene', um zu beginnen.",
+      "click_new": "Klicken Sie auf 'Datenebene Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Datenebenen",
       "mutate_error": "Fehler beim Speichern der Datenebene",
       "delete_error": "Fehler beim Löschen der Datenebene",
-      "delete_title": "Datenebene löschen",
-      "delete_body": "Sind Sie sicher, dass Sie diese Datenebene löschen möchten?",
+      "delete_title": "Datenebene löschen?",
+      "delete_body": "Sind Sie sicher, dass Sie dies löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unwiderruflich.",
       "errors": {
         "nameExists": "Datenebenenname existiert bereits",
         "invalidJsonConfiguration": "Konfiguration muss ein gültiges JSON-Objekt sein"
@@ -193,16 +197,18 @@
       "edit_success": "Karte erfolgreich aktualisiert",
       "delete_success": "Karte erfolgreich gelöscht",
       "no_data": "Keine Karten gefunden.",
-      "click_new": "Klicken Sie auf 'Neue Karte', um zu beginnen.",
+      "click_new": "Klicken Sie auf 'Karte Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Karte",
       "mutate_error": "Fehler beim Speichern der Karte",
       "delete_error": "Fehler beim Löschen der Karte",
-      "delete_title": "Karte löschen",
+      "delete_title": "Karte löschen?",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
-      "delete_title_layer": "Ebene löschen",
-      "delete_body_layer": "Sind Sie sicher, dass Sie diese Ebene löschen möchten?",
-      "delete_title_plot": "Handlung löschen",
+      "delete_title_layer": "Schicht löschen?",
+      "delete_body_layer": "Sind Sie sicher, dass Sie löschen möchten?",
+      "delete_body_warning_layer": "Diese Aktion ist unumkehrbar.",
+      "delete_title_plot": "Diagramm löschen?",
       "delete_body_plot": "Sind Sie sicher, dass Sie diesen Plot löschen möchten?",
+      "delete_body_warning_plot": "Diese Aktion ist unumkehrbar.",
       "close": "Schließen",
       "open": "Öffnen",
       "selectMunicipalities": "Wählen Sie die zugehörigen Gemeinden aus",
@@ -210,7 +216,13 @@
         "nameExists": "Der Kartenname existiert bereits",
         "layerNameExists": "Ebenenname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
-        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar"
+        "noBaseDatalayers": "Keine Basisdatenschichten verfügbar",
+        "fetchError": "Fehler beim Laden der Karte",
+        "sourceError": "Fehler beim Abrufen von Karteninformationen",
+        "corsError": "Zugriff von CORS verweigert",
+        "styleError": "Fehler bei der Kartenvisualisierung",
+        "webGLError": "WebGL-Beschleunigung wird nicht unterstützt",
+        "unknownError": "Fehler beim Anzeigen der Karte"
       },
       "noAdditionalDataLayers": "Keine zusätzlichen Datenschichten verfügbar",
       "sections": {
@@ -280,14 +292,15 @@
       "buttons": {
         "layer": "Ebene Hinzufügen",
         "plot": "Plot Hinzufügen",
-        "summary": "Kartenübersicht",
+        "summary": "Zusammenfassung",
         "compare": "Vergleichen",
+        "exitCompare": "Vergleich Beenden",
         "mapSettings": "Karteneinstellungen",
-        "3Dview": "3D Ansicht",
-        "2Dview": "2D Ansicht",
-        "1stPersonView": "1st Person Ansicht",
-        "report": "Bericht",
-        "tracking": "GPS"
+        "3Dview": "3D ansicht",
+        "2Dview": "2D ansicht",
+        "1stPersonView": "1. person",
+        "reports": "Berichte",
+        "location": "Standort"
       },
       "layers": {
         "types": {
@@ -373,10 +386,14 @@
       "export_dialog_confirm": "Ja, exportieren",
       "no_data": "Keine Berichte für diese Karte gefunden.",
       "click_new": "Klicken Sie auf 'Bericht Erstellen', um zu beginnen.",
+      "all_reports_no_data": "Keine Berichte gefunden.",
+      "all_reports_description": "Berichte werden aus Karten generiert.",
+      "all_reports_action_hint": "Wählen Sie eine Karte aus und erstellen Sie einen neuen Bericht.",
+      "all_reports_button": "Zu Karten gehen",
       "load_error": "Fehler beim Laden der Berichte",
       "mutate_error": "Fehler beim Speichern des Berichts",
       "delete_error": "Fehler beim Löschen des Berichts",
-      "delete_title": "Löschen Bestätigen",
+      "delete_title": "Bericht löschen?",
       "delete_body": "Sind Sie sicher, dass Sie den Bericht löschen möchten?",
       "delete_body_warning": "Diese Aktion ist unwiderruflich.",
       "delete_body_warning_instances": "Diese Aktion ist unwiderruflich und löscht auch alle zugehörigen Instanzen.",
@@ -452,11 +469,15 @@
       },
       "banner": {
         "title": "Cookie-Einstellungen",
-        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem [Dokument zur Datenschutzrichtlinie]."
+        "content": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr auf der Website zu analysieren und maßgeschneiderte Inhalte bereitzustellen. Sie können Ihre Cookie-Präferenzen unten verwalten. Weitere Informationen finden Sie in unserem"
       },
       "buttons": {
         "accept": "Akzeptieren und fortfahren",
-        "reject": "Anwendung beenden"
+        "reject": "Anwendung beenden",
+        "preferences": "Cookie-Präferenzen"
+      },
+      "links": {
+        "cookiesPolicy": "Cookie-Richtlinien-Dokument"
       }
     },
     "plots": {
@@ -468,12 +489,13 @@
       "edit_success": "Diagramm erfolgreich aktualisiert",
       "delete_success": "Diagramm erfolgreich gelöscht",
       "no_data": "Keine Diagramme gefunden.",
-      "click_new": "Klicken Sie auf 'Neues Diagramm', um zu beginnen.",
+      "click_new": "Klicken Sie auf 'Diagramm Erstellen', um zu beginnen.",
       "load_error": "Fehler beim Laden der Diagramme",
       "mutate_error": "Fehler beim Speichern des Diagramms",
       "delete_error": "Fehler beim Löschen des Diagramms",
-      "delete_title": "Diagramm löschen",
-      "delete_body": "Sind Sie sicher, dass Sie dieses Diagramm löschen möchten?",
+      "delete_title": "Diagramm löschen?",
+      "delete_body": "Sind Sie sicher, dass Sie dies löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unwiderruflich und entfernt dauerhaft das ausgewählte Diagramm und seine Konfiguration.",
       "loading": "Lade Diagramme...",
       "noPlotsAvailable": "Keine Diagramme verfügbar",
       "export": {
@@ -493,7 +515,10 @@
         "nameExists": "Der Diagrammname existiert bereits",
         "invalidJsonConfiguration": "Die Konfiguration muss ein gültiges JSON-Objekt sein",
         "errorLoading": "Fehler beim Laden der Diagramme: {{message}}",
-        "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar"
+        "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar",
+        "fetchingError": "Fehler beim Abrufen der Daten: ",
+        "noData": "Keine Daten verfügbar. Bitte wählen Sie eine andere Datenebene oder überprüfen Sie die Datenquelle.",
+        "plotPreview" : "Vorschau des Diagramms kann nicht angezeigt werden"
       },
       "sections": {
         "plotInformation": "Grundlegende Informationen",
@@ -586,6 +611,8 @@
       "confirm": "Ja, löschen"
     },
     "dependenciesTable" :{
+      "collapse": "Zugehörige Daten reduzieren",
+      "expand": "Zugehörige Daten erweitern",
       "headers": {
         "name": "Name",
         "type": "Typ",
@@ -623,6 +650,7 @@
   "common": {
     "search": "Suche",
     "cancel": "Abbrechen",
+    "clear": "Löschen",
     "save": "Speichern",
     "close": "Schlieben",
     "saving": "Speichern...",
@@ -633,11 +661,13 @@
     "invalid_uuid": "Ungültige UUID",
     "invalid": "Ungültiger Wert",
     "invalid_characters": "Ungültige Zeichen eingegeben. Nur Buchstaben, Zahlen und zulässige Symbole sind erlaubt.",
-    "max_must_be_greater_than_min": "Maximum muss größer sein als Minimum",
+    "max_must_be_greater_than_min": "Maximalwert muss größer sein als Minimalwert",
     "positive_number_required": "Wert muss eine positive Zahl sein",
     "allSelected": "Alle Optionen ausgewählt",
     "noOptions": "Keine weiteren Optionen",
-    "apiError": "Ein API-Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
+    "fetchError": "Es gibt ein Problem mit der Verbindung zum Server. Bitte versuchen Sie es später erneut",
+    "requestError": "Ungültige Anfrage. Bitte versuchen Sie es später erneut",
+    "serverError": "Fehler bei der Verarbeitung der Anfrage auf dem Server. Bitte versuchen Sie es später erneut",
     "confirmation": "Bestätigung",
     "submit": "Senden",
     "information": "Informationen",

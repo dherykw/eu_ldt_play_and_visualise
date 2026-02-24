@@ -80,10 +80,11 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I navigate to "Maps"
     And I open more "LAY_01-FTC01" in maps
     And I click "Edit" menu item
+    And I wait for zoom to not change
     And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
-    And I click "Cancel" button
+    And I click "Cancel" button in dialog
     Then layer with name "Pinkie" is visible in map layers list
 
   @TC12736 @tech
@@ -254,15 +255,15 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "LAY_01-FTC01" map
-    Then I see button "Map summary" is disabled in maps actions
+    Then I see button "Summary" is disabled in maps actions
 
   @TC12852
   Scenario: P&V-VIZ06-FTC01 - The system successfully displays the map summary details for a map without associated plots.
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "PLOT_01" map
-    Then I see button "Map summary" is enabled in maps actions
-    When I click "Map summary" button
+    Then I see button "Summary" is enabled in maps actions
+    When I click "Summary" button
     Then I see Map summary details:
       | Map Name | Map Scope | Map Style |
       | PLOT_01  | Public    | BaseLayer |

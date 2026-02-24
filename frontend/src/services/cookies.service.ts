@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { Cookie } from '../models/cookie.model';
 import { CookiePolicy } from '../models/cookiePolicy.model';
@@ -20,10 +21,10 @@ export async function getCookies(apiService: IApiService) {
   return data;
 }
 
-export const getCookiesPolicybyUserId = async (
+export const getUserAcceptedCookies = async (
   apiService: IApiService,
   userId: string,
-): Promise<boolean> => {
+): Promise<string[]> => {
   try {
     const cookiePolicy = await apiService.request<CookiePolicy[]>(
       `cookies/cookiePolicy/${userId}`,
@@ -31,18 +32,23 @@ export const getCookiesPolicybyUserId = async (
     );
 
     if (!cookiePolicy || cookiePolicy.length === 0) {
-      return false;
+      return [];
     }
-    return true;
-  } catch (error: unknown) {
-    // eslint-disable-next-line no-console
-    console.error('Error checking cookies policy:', error);
-    return false;
+    return cookiePolicy.map((policy) => policy.cookie_id);
+  } catch {
+    return [];
   }
 };
 
 export async function createCookiesPolicy(apiService: IApiService, cookiesPolicy: CookiePolicy[]) {
   const data = await apiService.request<CookiePolicyResponse>('cookies/cookiePolicy', 'POST', {
+    body: JSON.stringify(cookiesPolicy),
+  });
+  return data.data;
+}
+
+export async function updateCookiesPolicy(apiService: IApiService, cookiesPolicy: CookiePolicy[]) {
+  const data = await apiService.request<CookiePolicyResponse>('cookies/cookiePolicy', 'PUT', {
     body: JSON.stringify(cookiesPolicy),
   });
   return data.data;

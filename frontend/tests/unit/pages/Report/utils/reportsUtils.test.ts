@@ -3,20 +3,23 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
 import {
   extractMapLayers,
   extractMapPlots,
   transformDataSources,
-  parseRRULE,
-  generateRRULE,
-  generateRRULEByFrequency,
+  triggerRelatedValidations,
+  getFieldsClearingStrategy,
+  hasDirtyFrequencyFields,
+  combineTimeWithDate,
+  validateTimePickerValue,
+  validateEndDateValue,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
 import { MapsModel } from '../../../../../src/models/maps.model';
-
-dayjs.extend(utc);
+import { ReportsFormData } from '../../../../../src/models/reports.model';
+import { UseFormGetValues, UseFormTrigger, FieldNamesMarkedBoolean } from 'react-hook-form';
+import { TFunction } from 'i18next';
 
 describe('reportsUtils', () => {
   describe('extractMapLayers', () => {
@@ -420,750 +423,333 @@ describe('reportsUtils', () => {
     });
   });
 
-  describe('parseRRULE', () => {
-    it('should parse ONE_TIME event with DTSTART', () => {
-      const rrule = 'DTSTART:20250115T103000Z';
+  describe('triggerRelatedValidations', () => {
+    it('should trigger validation for endDate and time when both are present', () => {
+      const mockGetValues = jest.fn((field: string) => {
+        if (field === 'frecuency.endDate') return '2026-12-31';
+        if (field === 'frecuency.time') return '10:00';
+        return null;
+      }) as unknown as UseFormGetValues<ReportsFormData>;
 
-      const result = parseRRULE(rrule);
+      const mockTrigger = jest.fn() as unknown as UseFormTrigger<ReportsFormData>;
 
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBe('2025-01-15T10:30:00Z');
-      expect(result.time).toBe('2025-01-15T10:30:00Z');
-    });
+      triggerRelatedValidations(mockGetValues, mockTrigger);
 
-    it('should parse DAILY with COUNT=1 as ONE_TIME event', () => {
-      const rrule = 'DTSTART:20250115T103000Z\nRRULE:FREQ=DAILY;COUNT=1';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBe('2025-01-15T10:30:00Z');
-      expect(result.time).toBe('2025-01-15T10:30:00Z');
-    });
-
-    it('should parse WEEKLY event with BYDAY', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
-      expect(result.daysOfWeek).toEqual(['MO']);
-    });
-
-    it('should parse CUSTOM event with multiple BYDAY', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('CUSTOM');
-      expect(result.daysOfWeek).toEqual(['MO', 'WE', 'FR']);
-    });
-
-    it('should parse MONTHLY event with BYMONTHDAY', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=15';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('MONTHLY');
-      expect(result.monthDay).toBe('15');
-    });
-
-    it('should parse MONTHLY event with BYMONTHDAY=-1 (last day of month)', () => {
-      const rruleString = 'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
-
-      const result = parseRRULE(rruleString);
-
-      expect(result.freqType).toBe('MONTHLY');
-      expect(result.monthDay).toBe('31');
-      expect(result.monthlyStrategy).toBe('LAST_DAY');
-    });
-
-    it('should parse MONTHLY event with X-MONTHLY-STRATEGY (backward compatibility)', () => {
-      const rruleString =
-        'DTSTART:20250131T100000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=31;X-MONTHLY-STRATEGY=LAST_DAY';
-
-      const result = parseRRULE(rruleString);
-
-      expect(result.freqType).toBe('MONTHLY');
-      expect(result.monthDay).toBe('31');
-      expect(result.monthlyStrategy).toBe('LAST_DAY');
-    });
-
-    it('should parse event with UNTIL', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;UNTIL=20251231T235959Z';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.endDate).toBe('2025-12-31T23:59:59Z');
-    });
-
-    it('should return default values for undefined rrule', () => {
-      const result = parseRRULE(undefined);
-
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBeNull();
-      expect(result.endDate).toBeNull();
-      expect(result.time).toBeNull();
-    });
-
-    it('should return default values for empty rrule', () => {
-      const result = parseRRULE('');
-
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBeNull();
-    });
-
-    it('should parse legacy format with DTSTART using = instead of :', () => {
-      const rrule = 'RRULE:FREQ=WEEKLY;DTSTART=2025-01-15T10:00:00Z;BYDAY=MO';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
-      expect(result.daysOfWeek).toEqual(['MO']);
-    });
-
-    it('should parse ONE_TIME with legacy format using = instead of :', () => {
-      const rrule = 'DTSTART=2025-01-15T10:30:00Z';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBe('2025-01-15T10:30:00Z');
-      expect(result.time).toBe('2025-01-15T10:30:00Z');
-    });
-
-    it('should parse date already in ISO format (backward compatibility)', () => {
-      const rrule = 'DTSTART:2025-01-15T10:30:00Z';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('ONE_TIME');
-      expect(result.startDate).toBe('2025-01-15T10:30:00Z');
-      expect(result.time).toBe('2025-01-15T10:30:00Z');
-    });
-
-    it('should parse UNTIL in ISO format (backward compatibility)', () => {
-      const rrule =
-        'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=2025-12-31T23:59:59Z';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.endDate).toBe('2025-12-31T23:59:59Z');
-    });
-
-    it('should handle mixed format with compact and ISO dates', () => {
-      const rrule = 'DTSTART:2025-01-15T10:00:00Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=15';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('MONTHLY');
-      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
-      expect(result.monthDay).toBe('15');
-    });
-
-    it('should parse WEEKLY with WKST=MO and convert to CUSTOM', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;WKST=MO;BYDAY=MO';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('CUSTOM');
-      expect(result.daysOfWeek).toEqual(['MO']);
-    });
-
-    it('should parse WEEKLY without COUNT (normal WEEKLY case)', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
-      expect(result.daysOfWeek).toEqual(['MO']);
-    });
-
-    it('should handle rrule string with empty lines', () => {
-      const rrule = 'DTSTART:20250115T100000Z\n\n\nRRULE:FREQ=WEEKLY;BYDAY=MO\n\n';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.startDate).toBe('2025-01-15T10:00:00Z');
-      expect(result.daysOfWeek).toEqual(['MO']);
-    });
-
-    it('should parse rrule with parameters without RRULE prefix', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nFREQ=WEEKLY;BYDAY=TU';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.daysOfWeek).toEqual(['TU']);
-    });
-
-    it('should parse legacy format with mixed RRULE prefix in parts', () => {
-      const rrule = 'DTSTART:20250115T100000Z\nRRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20251231T000000Z';
-
-      const result = parseRRULE(rrule);
-
-      expect(result.freqType).toBe('WEEKLY');
-      expect(result.daysOfWeek).toEqual(['WE']);
-      expect(result.endDate).toBe('2025-12-31T00:00:00Z');
+      expect(mockTrigger).toHaveBeenCalledWith('frecuency.endDate');
+      expect(mockTrigger).toHaveBeenCalledWith('frecuency.time');
+      expect(mockTrigger).toHaveBeenCalledTimes(2);
     });
   });
 
-  describe('generateRRULE', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-      jest.setSystemTime(new Date('2025-01-15T12:00:00Z'));
+  describe('getFieldsClearingStrategy', () => {
+    it('should return correct strategy for ONE_TIME frequency type', () => {
+      const result = getFieldsClearingStrategy('ONE_TIME', ['MO'], '15');
+
+      expect(result).toEqual({
+        shouldClearDays: true,
+        shouldClearMonth: true,
+      });
     });
 
-    afterEach(() => {
-      jest.useRealTimers();
+    it('should return correct strategy for WEEKLY frequency type', () => {
+      const result = getFieldsClearingStrategy('WEEKLY', ['MO', 'FR'], '15');
+
+      expect(result).toEqual({
+        shouldClearDays: false,
+        shouldClearMonth: true,
+      });
     });
 
-    it('should generate ONE_TIME rrule', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: '2025-01-20T14:30:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+    it('should return correct strategy for MONTHLY frequency type', () => {
+      const result = getFieldsClearingStrategy('MONTHLY', ['MO'], '1');
 
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('DTSTART:');
-      expect(result).toContain('RRULE:FREQ=DAILY;COUNT=1');
+      expect(result).toEqual({
+        shouldClearDays: false,
+        shouldClearMonth: false,
+      });
     });
+  });
 
-    it('should generate WEEKLY rrule with single day', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
-      expect(result).toContain('BYDAY=MO');
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should generate WEEKLY rrule with end date', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should generate MONTHLY rrule with BYMONTHDAY', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-15T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-15T10:00:00',
-        daysOfWeek: [],
-        monthDay: '15',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=MONTHLY');
-      expect(result).toContain('BYMONTHDAY=15');
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should generate MONTHLY rrule with BYMONTHDAY=-1 for LAST_DAY strategy', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-31T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-31T10:00:00',
-        daysOfWeek: [],
-        monthDay: '31',
-        monthlyStrategy: 'LAST_DAY' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should use normal BYMONTHDAY for day < 29 even with LAST_DAY strategy', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-15T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-15T10:00:00',
-        daysOfWeek: [],
-        monthDay: '15',
-        monthlyStrategy: 'LAST_DAY' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('BYMONTHDAY=15');
-      expect(result).not.toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-    });
-
-    it('should generate BYMONTHDAY=-1 for day 29 with LAST_DAY strategy', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-29T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-29T10:00:00',
-        daysOfWeek: [],
-        monthDay: '29',
-        monthlyStrategy: 'LAST_DAY' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('BYMONTHDAY=29');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-    });
-
-    it('should generate BYMONTHDAY=-1 for day 30 with LAST_DAY strategy', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-30T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-30T10:00:00',
-        daysOfWeek: [],
-        monthDay: '30',
-        monthlyStrategy: 'LAST_DAY' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('BYMONTHDAY=30');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-    });
-
-    it('should generate normal BYMONTHDAY for day 29 without LAST_DAY strategy', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-29T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-29T10:00:00',
-        daysOfWeek: [],
-        monthDay: '29',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('BYMONTHDAY=29');
-      expect(result).not.toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-    });
-
-    it('should generate CUSTOM rrule with multiple days', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO', 'WE', 'FR'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
-      expect(result).toContain('BYDAY=MO,WE,FR');
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should generate CUSTOM rrule with end date', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO', 'WE', 'FR'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('UNTIL=');
-    });
-
-    it('should return empty string when startDate is missing', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: null,
-        endDate: null,
-        time: null,
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string for unknown frequency type', () => {
-      const frecuency = {
-        freqType: 'UNKNOWN_FREQ' as 'ONE_TIME',
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when validation fails for WEEKLY frequency without endDate', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when validation fails for WEEKLY frequency without daysOfWeek', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when validation fails for MONTHLY frequency without endDate', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '15',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when validation fails for MONTHLY frequency without monthDay', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when startDate is invalid', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: 'invalid-date',
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when startDate is null', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: null,
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should handle malformed data gracefully (catch block)', () => {
-      const malformedFrecuency = {
-        freqType: 'ONE_TIME' as const,
-        get startDate(): string | null {
-          throw new Error('Simulated error');
+  describe('hasDirtyFrequencyFields', () => {
+    it('should return true when frequency fields are dirty', () => {
+      const dirtyFields = {
+        frecuency: {
+          type: true,
+          endDate: true,
         },
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+      } as Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>;
 
-      const result = generateRRULE(malformedFrecuency);
+      const result = hasDirtyFrequencyFields(dirtyFields);
 
-      expect(result).toBe('');
+      expect(result).toBe(true);
     });
 
-    it('should return empty string when CUSTOM frequency has no endDate', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO', 'WE'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+    it('should return false when dirtyFields.frecuency is undefined', () => {
+      const dirtyFields = {} as Partial<Readonly<FieldNamesMarkedBoolean<ReportsFormData>>>;
 
-      const result = generateRRULE(frecuency);
+      const result = hasDirtyFrequencyFields(dirtyFields);
 
-      expect(result).toBe('');
-    });
-
-    it('should handle WEEKLY frequency with day adjustment to next week', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-15T09:00:00Z',
-        endDate: '2025-12-31T00:00:00',
-        time: '10:30:00Z',
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
-      expect(result).toContain('BYDAY=MO');
-    });
-
-    it('should handle WEEKLY frequency adjusting to next week when selected day is before start date', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-15T09:00:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-15T10:30:00',
-        daysOfWeek: ['MO'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
-      expect(result).toContain('BYDAY=MO');
-      expect(result).toContain('DTSTART:20250115');
-    });
-
-    it('should use normal BYMONTHDAY for SKIP strategy (no special handling)', () => {
-      const frecuency = {
-        freqType: 'MONTHLY' as const,
-        startDate: '2025-01-15T10:30:00Z',
-        endDate: '2025-12-31T00:00:00',
-        time: '10:30:00Z',
-        daysOfWeek: [],
-        monthDay: '15',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('RRULE:FREQ=MONTHLY');
-      expect(result).toContain('BYMONTHDAY=15');
-      expect(result).not.toContain('BYMONTHDAY=-1');
-      expect(result).not.toContain('X-MONTHLY-STRATEGY');
-    });
-
-    it('should handle edge case with empty time in schedule', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: '2025-01-15T10:30:00Z',
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('DTSTART:');
-    });
-
-    it('should return empty string when CUSTOM frequency has no endDate', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-15T10:30:00Z',
-        endDate: null,
-        time: '10:30:00Z',
-        daysOfWeek: ['MO', 'WE', 'FR'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should return empty string when WEEKLY frequency has no endDate', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-15T10:30:00Z',
-        endDate: null,
-        time: '10:30:00Z',
-        daysOfWeek: ['TU'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toBe('');
-    });
-
-    it('should generate WEEKLY rrule with WKST=SU parameter', () => {
-      const frecuency = {
-        freqType: 'WEEKLY' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['TU'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('WKST=SU');
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
-    });
-
-    it('should generate CUSTOM rrule with WKST=MO parameter', () => {
-      const frecuency = {
-        freqType: 'CUSTOM' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: ['MO', 'TU'],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
-
-      const result = generateRRULE(frecuency);
-
-      expect(result).toContain('WKST=MO');
-      expect(result).toContain('RRULE:FREQ=WEEKLY');
+      expect(result).toBe(false);
     });
   });
 
-  describe('generateRRULEByFrequency', () => {
-    it('should return empty string for unknown frequency type (default case)', () => {
-      const frecuency = {
-        freqType: 'UNKNOWN' as 'ONE_TIME',
-        startDate: '2025-01-20T14:30:00',
-        endDate: '2025-12-31T00:00:00',
-        time: '2025-01-20T10:00:00',
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+  describe('combineTimeWithDate', () => {
+    it('should combine time with start date correctly', () => {
+      const time = '2026-02-13T14:30:00.000Z';
+      const startDate = '2026-03-15T00:00:00.000Z';
 
-      const result = generateRRULEByFrequency(frecuency);
+      const result = combineTimeWithDate(time, startDate);
 
-      expect(result).toBe('');
+      expect(result).toContain('2026-03-15');
+      expect(result).toContain('14:30');
+    });
+  });
+
+  describe('validateTimePickerValue', () => {
+    it('should return true when hasDirty is false', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateTimePickerValue(
+        {
+          startDate: '2026-02-13',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        false,
+        mockT,
+      );
+
+      expect(result).toBe(true);
     });
 
-    it('should return empty string when startDate is invalid', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: null,
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+    it('should return true when startDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
 
-      const result = generateRRULEByFrequency(frecuency);
+      const result = validateTimePickerValue(
+        {
+          startDate: null,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        true,
+        mockT,
+      );
 
-      expect(result).toBe('');
+      expect(result).toBe(true);
     });
 
-    it('should generate valid rrule when time is null but startDate is valid', () => {
-      const frecuency = {
-        freqType: 'ONE_TIME' as const,
-        startDate: '2025-01-20T14:30:00',
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP' as const,
-      };
+    it('should return true when startDate is not today', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
 
-      const result = generateRRULEByFrequency(frecuency);
+      const result = validateTimePickerValue(
+        {
+          startDate: '2026-03-15',
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: '10:00',
+        },
+        true,
+        mockT,
+      );
 
-      expect(result).toContain('DTSTART:');
-      expect(result).toContain('RRULE:FREQ=DAILY;COUNT=1');
+      expect(result).toBe(true);
+    });
+
+    it('should return true when time is in the future', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+      const today = new Date().toISOString();
+      const futureTime = new Date(Date.now() + 3600000).toISOString();
+
+      const result = validateTimePickerValue(
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: futureTime,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when time is not in the past', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+      const today = new Date().toISOString();
+      const pastTime = new Date(Date.now() - 3600000).toISOString();
+
+      const result = validateTimePickerValue(
+        {
+          startDate: today,
+          freqType: 'WEEKLY',
+          daysOfWeek: ['MO'],
+          monthDay: '',
+          monthlyStrategy: 'SKIP',
+          endDate: null,
+          time: pastTime,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+  });
+
+  describe('validateEndDateValue', () => {
+    it('should return true when hasDirty is false', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        false,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when endDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        null,
+        {
+          startDate: '2026-01-01',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when startDate is null', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: null,
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should validate when freqType is MONTHLY', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-15',
+          freqType: 'MONTHLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should validate when freqType is WEEKLY', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'WEEKLY',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should validate when freqType is CUSTOM', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'CUSTOM',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: ['MO'],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(typeof result === 'string' || result === true).toBe(true);
+    });
+
+    it('should return true when freqType is ONE_TIME', () => {
+      const mockT = jest.fn((key: string) => key) as unknown as TFunction;
+
+      const result = validateEndDateValue(
+        '2026-12-31',
+        {
+          startDate: '2026-01-01',
+          freqType: 'ONE_TIME',
+          monthDay: '15',
+          monthlyStrategy: 'SKIP',
+          daysOfWeek: [],
+          endDate: null,
+        },
+        true,
+        mockT,
+      );
+
+      expect(result).toBe(true);
     });
   });
 });

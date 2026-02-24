@@ -3,8 +3,13 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import {
+  commonErrorExamples,
+  commonForbiddenExamples,
+} from './common-examples.js';
 
 export const plotItemSchema = {
   type: 'object',
@@ -21,11 +26,6 @@ export const plotItemSchema = {
     owner: {
       type: 'string',
       description: 'Owner of the plot',
-    },
-    associationType: {
-      type: 'string',
-      enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-      description: 'Type of association for the plot',
     },
     plotType: {
       type: 'string',
@@ -61,18 +61,13 @@ export const createPlotSchema: FastifySchema = {
   description: 'Creates a new plot associated with a specific data layer.',
   body: {
     type: 'object',
-    required: ['name', 'associationType', 'plotType', 'configuration'],
+    required: ['name', 'plotType', 'configuration'],
     properties: {
       name: {
         type: 'string',
         maxLength: 50,
         minLength: 1,
         description: 'Name of the plot',
-      },
-      associationType: {
-        type: 'string',
-        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-        description: 'Type of association for the plot',
       },
       plotType: {
         type: 'string',
@@ -104,9 +99,30 @@ export const createPlotSchema: FastifySchema = {
     required: ['dataLayerId'],
   },
   response: {
-    201: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    201: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -135,9 +151,28 @@ export const listPlotsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -162,9 +197,30 @@ export const listPlotByIdSchema: FastifySchema = {
     required: ['plotId', 'dataLayerId'],
   },
   response: {
-    200: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: {
+            xAxis: 'timestamp',
+            yAxis: 'vehicle_count',
+            color: '#3366cc',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -191,9 +247,29 @@ export const findPlotByNameSchema: FastifySchema = {
     200: {
       type: 'array',
       items: plotItemSchema,
+      example: [
+        [
+          {
+            id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+            name: 'Traffic Flow Chart',
+            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+            plotType: 'TIME_SERIES_PLOT',
+            configuration: {
+              xAxis: 'timestamp',
+              yAxis: 'vehicle_count',
+            },
+          },
+        ],
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -222,10 +298,6 @@ export const updatePlotSchema: FastifySchema = {
     type: 'object',
     properties: {
       name: { type: 'string', maxLength: 50, minLength: 1 },
-      associationType: {
-        type: 'string',
-        enum: ['ELEMENT', 'LAYER', 'SCENARIO'],
-      },
       plotType: {
         type: 'string',
         enum: [
@@ -241,12 +313,33 @@ export const updatePlotSchema: FastifySchema = {
         additionalProperties: true,
       },
     },
-    required: ['name', 'associationType', 'plotType', 'configuration'],
+    required: ['name', 'plotType', 'configuration'],
   },
   response: {
-    200: plotItemSchema,
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...plotItemSchema,
+      example: [
+        {
+          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+          name: 'Traffic Flow Chart Updated',
+          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+          plotType: 'BAR_DIAGRAM',
+          configuration: {
+            xAxis: 'hour',
+            yAxis: 'vehicle_count',
+            color: '#ff6600',
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.validation],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -272,8 +365,22 @@ export const deletePlotSchema: FastifySchema = {
   },
   response: {
     204: {},
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Cannot delete plot',
+          details: 'Plot has active dependencies',
+          dependencies: {
+            maps: ['map-id-1'],
+          },
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -312,11 +419,26 @@ export const exportPlotDataSchema: FastifySchema = {
       description: 'Plot data exported successfully',
       type: 'string',
       produces: ['text/csv', 'application/json', 'application/xml'],
+      example: [
+        'timestamp,vehicle_count\n2025-01-01T00:00:00Z,150\n2025-01-01T01:00:00Z,120',
+      ],
     },
-    400: errorResponseSchema,
-    403: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    403: {
+      ...errorResponseSchema,
+      example: [commonForbiddenExamples.exportPlot],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -368,10 +490,20 @@ export const exportPlotImageSchema: FastifySchema = {
       description: 'Plot image exported successfully',
       type: 'string',
       format: 'binary',
+      example: ['<binary image data>'],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };
 
@@ -413,10 +545,38 @@ export const checkPlotDependenciesSchema: FastifySchema = {
     required: ['dataLayerId', 'plotId'],
   },
   response: {
-    200: checkPlotDependenciesResponseSchema,
-    400: errorResponseSchema,
-    401: { type: 'object', additionalProperties: true },
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    200: {
+      ...checkPlotDependenciesResponseSchema,
+      example: [
+        {
+          hasDependencies: true,
+          dependencies: {
+            maps: [
+              {
+                id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+                name: 'City Traffic Map',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    400: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.badRequest],
+    },
+    401: {
+      type: 'object',
+      additionalProperties: true,
+      example: [commonErrorExamples.unauthorized],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.notFound],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [commonErrorExamples.internalError],
+    },
   },
 };

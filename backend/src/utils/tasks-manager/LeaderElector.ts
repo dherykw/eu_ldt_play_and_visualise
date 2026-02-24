@@ -65,7 +65,8 @@ export class LeaderElector {
   private async attemptToBecomeLeader(): Promise<void> {
     if (this.isStopped || this.role === Role.LEADER) return;
 
-    this.deps.logger.info('Attempting to acquire lock...');
+    const wasFollower = this.role === Role.FOLLOWER;
+
     const lock = await this.deps.lockProvider.tryAcquire(this.config.lockKey);
     if (this.isStopped) {
       await lock?.release();
@@ -77,15 +78,27 @@ export class LeaderElector {
       this.deps.logger.info('Role is now LEADER.');
     } else {
       this.becomeFollower();
-      this.deps.logger.info(
-        `Role is now FOLLOWER. Will retry in ${this.config.followerIntervalMs}ms.`
-      );
+      if (!wasFollower) {
+        this.deps.logger.info(
+          `Role is now FOLLOWER. Will retry in ${this.config.followerIntervalMs}ms.`
+        );
+      }
     }
   }
 
   private becomeLeader(lock: ILock): void {
     this.role = Role.LEADER;
     this.activeLock = lock;
+
+    if ('setConnectionLostCallback' in lock) {
+      (lock as any).setConnectionLostCallback(() => {
+        this.deps.logger.info(
+          'Lost database connection. Transitioning from LEADER to FOLLOWER.'
+        );
+        this.activeLock = null;
+        this.becomeFollower();
+      });
+    }
   }
 
   private becomeFollower(): void {

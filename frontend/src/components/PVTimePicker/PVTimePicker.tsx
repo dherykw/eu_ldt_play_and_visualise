@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import React from 'react';
 import {
@@ -27,6 +28,7 @@ interface PVTimePickerProps<T extends FieldValues> {
   readonly disabled?: boolean;
   readonly ampm?: boolean;
   readonly trigger?: UseFormTrigger<T>;
+  readonly referenceDate?: string | null;
 }
 
 function PVTimePicker<T extends FieldValues>({
@@ -37,6 +39,7 @@ function PVTimePicker<T extends FieldValues>({
   disabled,
   ampm,
   trigger,
+  referenceDate,
 }: PVTimePickerProps<T>): React.ReactElement {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
@@ -44,31 +47,64 @@ function PVTimePicker<T extends FieldValues>({
         name={name}
         control={control}
         rules={rules}
-        render={({ field: { onChange, value, ref, ...fieldProps }, fieldState: { error } }) => (
-          <TimePicker
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...fieldProps}
-            label={label}
-            value={value ? dayjs(value) : null}
-            onChange={(newValue: Dayjs | null) => {
-              onChange(newValue ? newValue.toISOString() : null);
-              if (trigger) {
-                trigger(name);
-              }
-            }}
-            disabled={disabled}
-            ampm={ampm}
-            slotProps={{
-              textField: {
-                error: !!error,
-                helperText: error?.message,
-                fullWidth: true,
-                inputRef: ref,
-                variant: 'outlined',
-              },
-            }}
-          />
-        )}
+        render={({
+          field: { onChange, value, ref, onBlur, ...fieldProps },
+          fieldState: { error },
+        }) => {
+          const getTimeValue = () => {
+            if (!value) return null;
+            const timeValue = dayjs(value);
+            if (referenceDate) {
+              const refDate = dayjs(referenceDate);
+              return refDate
+                .hour(timeValue.hour())
+                .minute(timeValue.minute())
+                .second(timeValue.second());
+            }
+            return timeValue;
+          };
+
+          return (
+            <TimePicker
+              // eslint-disable-next-line react/jsx-props-no-spreading
+              {...fieldProps}
+              label={label}
+              value={getTimeValue()}
+              onChange={(newValue: Dayjs | null) => {
+                if (newValue) {
+                  const baseDate = referenceDate ? dayjs(referenceDate) : dayjs();
+                  const combined = baseDate
+                    .hour(newValue.hour())
+                    .minute(newValue.minute())
+                    .second(newValue.second());
+                  onChange(combined.toISOString());
+                } else {
+                  onChange(null);
+                }
+              }}
+              onClose={() => {
+                onBlur();
+                if (trigger) {
+                  trigger(name);
+                }
+              }}
+              disabled={disabled}
+              ampm={ampm}
+              slotProps={{
+                textField: {
+                  error: !!error,
+                  helperText: error?.message,
+                  fullWidth: true,
+                  inputRef: ref,
+                  variant: 'outlined',
+                  onBlur: () => {
+                    onBlur();
+                  },
+                },
+              }}
+            />
+          );
+        }}
       />
     </LocalizationProvider>
   );
@@ -79,6 +115,7 @@ PVTimePicker.defaultProps = {
   disabled: false,
   ampm: false,
   trigger: undefined,
+  referenceDate: undefined,
 };
 
 export default PVTimePicker;

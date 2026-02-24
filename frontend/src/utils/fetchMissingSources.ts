@@ -32,6 +32,7 @@ async function fetchMissingSources(
         data: GeoJSON.GeoJSON | null;
         features: string[];
         errors?: string[];
+        attribution?: string;
       }>(`dataLayers/${sourceId}/updateLayer`, 'GET');
 
       if (responseData.errors && responseData.errors.length > 0) {
@@ -42,8 +43,8 @@ async function fetchMissingSources(
         };
       }
 
-      const { data } = responseData;
-      return { id: sourceId, type: 'geojson', data };
+      const { data, attribution } = responseData;
+      return { id: sourceId, type: 'geojson', data, attribution: attribution ?? '' };
     } catch (error: unknown) {
       let customError: CustomError;
       if (error instanceof CustomError) {

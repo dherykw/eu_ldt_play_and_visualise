@@ -14,11 +14,11 @@ import {
   callback,
   getLoginUrl,
   getUser,
-  getUserPermission,
   logout,
   refreshToken,
 } from '../../../src/controllers/auth.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
+import * as authService from '../../../src/services/auth-back.service';
 import { Roles } from '../../../src/types/roles.enum';
 import {
   ACCESS_TOKEN_MOCK,
@@ -49,6 +49,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
     refreshToken: vi.fn(),
     logout: vi.fn(),
   },
+}));
+
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
 }));
 
 describe('Auth Controller', () => {
@@ -82,13 +86,19 @@ describe('Auth Controller', () => {
         silent: vi.fn(),
         msgPrefix: '',
       } as FastifyBaseLogger,
+      raw: {
+        context: {
+          file: '',
+          function: '',
+          errorMessage: '',
+        },
+      } as any,
     };
 
     vi.stubEnv('FRONTEND_URL', 'http://localhost:3000');
   });
   afterEach(() => {
-    delete process.env.COOKIE_DOMAIN;
-    delete process.env.ENABLE_INSECURE_COOKIE;
+    vi.unstubAllEnvs();
   });
 
   describe('getUser', () => {
@@ -160,9 +170,7 @@ describe('Auth Controller', () => {
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Internal Server Error',
-        message: 'An unexpected error occurred while retrieving user info',
-        detail: 'Provider error',
+        error: 'An unexpected error occurred while retrieving user info',
       });
     });
   });
@@ -192,7 +200,6 @@ describe('Auth Controller', () => {
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to generate login URL',
-        detail: 'Login URL error',
       });
     });
   });
@@ -238,6 +245,10 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
+      const accessTokenCalls = (mockReply.setCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(1);
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'refresh_token',
         'refresh_token',
@@ -351,13 +362,10 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should redirect to /auth/login-url when exchangeCodeForTokens throws error', async () => {
+    test('should return 500 when exchangeCodeForTokens throws error', async () => {
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
         new Error('Exchange error')
-      );
-      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
-        'http://localhost:3000/api/auth/login-url'
       );
 
       await callback(
@@ -365,18 +373,16 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        'http://localhost:3000/api/auth/login-url'
-      );
+      expect(mockReply.code).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Invalid auth configuration',
+      });
     });
 
-    test('should redirect to /auth/login-url when exchangeCodeForTokens throws error', async () => {
+    test('should return 500 when exchangeCodeForTokens throws error (duplicate test)', async () => {
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
         new Error('Exchange error')
-      );
-      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(
-        'http://localhost:3000/api/auth/login-url'
       );
 
       await callback(
@@ -384,13 +390,10 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockRequest.log!.error).toHaveBeenCalledWith(
-        'Error exchanging authorization code for tokens: ',
-        expect.any(Error)
-      );
-      expect(mockReply.redirect).toHaveBeenCalledWith(
-        'http://localhost:3000/api/auth/login-url'
-      );
+      expect(mockReply.code).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Invalid auth configuration',
+      });
     });
 
     test('should log error and redirect to 403 when logout throws error after unauthorized user', async () => {
@@ -473,7 +476,7 @@ describe('Auth Controller', () => {
       };
       const mockRoles = [Roles.USER];
 
-      delete process.env.FRONTEND_URL;
+      vi.stubEnv('FRONTEND_URL', undefined);
 
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
@@ -585,10 +588,25 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'access_token',
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
           domain: testCookieDomain,
           priority: 'high',
         }
       );
+      const accessTokenCalls = (mockReply.setCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(2);
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'refresh_token',
         'refresh_token',
@@ -724,7 +742,7 @@ describe('Auth Controller', () => {
       };
       const mockRoles = [Roles.USER];
 
-      delete process.env.ENABLE_INSECURE_COOKIE;
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
 
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
@@ -902,56 +920,35 @@ describe('Auth Controller', () => {
         'http://localhost:3000/403'
       );
     });
-  });
 
-  describe('getUserPermission', () => {
-    test('should return false when access token is empty string', async () => {
-      try {
-        await getUserPermission('');
-      } catch (error: any) {
-        expect(error.message).toBe(
-          'Access token is required for permission check'
-        );
-      }
-    });
+    test('should call getLoginUrl when getUserPermission throws an error', async () => {
+      const mockTokens = {
+        accessToken: ACCESS_TOKEN_MOCK,
+        refreshToken: REFRESH_TOKEN_MOCK,
+        idToken: ID_TOKEN_MOCK,
+      };
+      const mockError = new Error('Permission check failed');
+      const mockLoginUrl = 'https://auth.provider.com/login';
 
-    test('should return false when user has no allowed roles', async () => {
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user123' },
-        roles: ['INVALID_ROLE'],
-      });
+      const getUserPermissionSpy = vi
+        .spyOn(authService, 'getUserPermission')
+        .mockRejectedValueOnce(mockError);
 
-      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
-      expect(result).toBe(false);
-    });
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockResolvedValue(
+        mockTokens
+      );
+      vi.mocked(authProvider.getLoginUrl).mockResolvedValue(mockLoginUrl);
 
-    test('should return true when user has allowed role ADMIN', async () => {
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user123' },
-        roles: [Roles.ADMIN],
-      });
-
-      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
-      expect(result).toBe(true);
-    });
-
-    test('should return true when user has allowed role TECHNICIAN', async () => {
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user123' },
-        roles: [Roles.TECHNICIAN],
-      });
-
-      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
-      expect(result).toBe(true);
-    });
-
-    test('should return false when authProvider throws error', async () => {
-      vi.mocked(authProvider.getUserInfo).mockRejectedValue(
-        new Error('Provider error')
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
       );
 
-      const result = await getUserPermission(ACCESS_TOKEN_MOCK);
-      expect(result).toBe(false);
+      expect(authProvider.getLoginUrl).toHaveBeenCalled();
+      expect(mockReply.redirect).toHaveBeenCalledWith(mockLoginUrl);
+
+      getUserPermissionSpy.mockRestore();
     });
   });
 
@@ -982,6 +979,10 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
+      const accessTokenCalls = (mockReply.setCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(1);
       expect(mockReply.setCookie).toHaveBeenCalledWith(
         'refresh_token',
         REFRESH_TOKEN_MOCK,
@@ -1038,6 +1039,17 @@ describe('Auth Controller', () => {
           httpOnly: true,
           secure: true,
           sameSite: 'lax',
+          priority: 'high',
+        }
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        ACCESS_TOKEN_MOCK,
+        {
+          path: '/',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
           domain: testCookieDomain,
           priority: 'high',
         }
@@ -1066,6 +1078,10 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
+      const accessTokenCalls = (mockReply.setCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(2);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 300000,
@@ -1088,7 +1104,7 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should return 401 when authProvider throws error', async () => {
+    test('should return 400 when authProvider throws error', async () => {
       mockRequest.cookies = { refresh_token: 'invalid_refresh_token' };
       vi.mocked(authProvider.refreshToken).mockRejectedValue(
         new Error('Refresh error')
@@ -1099,10 +1115,9 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to refresh token',
-        detail: 'Refresh error',
       });
     });
 
@@ -1171,7 +1186,7 @@ describe('Auth Controller', () => {
         idToken: ID_TOKEN_MOCK,
       };
 
-      delete process.env.ENABLE_INSECURE_COOKIE;
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
 
       mockRequest.cookies = { refresh_token: 'old_refresh_token' };
       vi.mocked(authProvider.refreshToken).mockResolvedValue(mockNewTokens);
@@ -1318,6 +1333,10 @@ describe('Auth Controller', () => {
         sameSite: 'lax',
         priority: 'high',
       });
+      const accessTokenCalls = (mockReply.clearCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(1);
       expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/',
         httpOnly: true,
@@ -1356,6 +1375,13 @@ describe('Auth Controller', () => {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
+        priority: 'high',
+      });
+      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
+        path: '/',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
         domain: testCookieDomain,
         priority: 'high',
       });
@@ -1375,6 +1401,10 @@ describe('Auth Controller', () => {
         domain: testCookieDomain,
         priority: 'high',
       });
+      const accessTokenCalls = (mockReply.clearCookie as any).mock.calls.filter(
+        (call: any) => call[0] === 'access_token'
+      );
+      expect(accessTokenCalls).toHaveLength(2);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 'Logged out successfully',
@@ -1460,7 +1490,7 @@ describe('Auth Controller', () => {
     });
 
     test('should clear secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
-      delete process.env.ENABLE_INSECURE_COOKIE;
+      vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
 
       mockRequest.cookies = { id_token: 'valid_id_token' };
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
@@ -1525,9 +1555,7 @@ describe('Auth Controller', () => {
 
       expect(mockReply.code).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Internal Server Error',
-        message: 'An unexpected error occurred while logging out',
-        detail: 'Logout error',
+        error: 'An unexpected error occurred while logging out',
       });
     });
 
@@ -1545,7 +1573,6 @@ describe('Auth Controller', () => {
       expect(mockReply.code).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to logout',
-        detail: 'Failed to logout',
       });
     });
 

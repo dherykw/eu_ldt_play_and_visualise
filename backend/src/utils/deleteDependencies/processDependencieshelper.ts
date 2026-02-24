@@ -198,6 +198,7 @@ function processDisassociateMapDependencies(
     ).map(
       (mapDatalayer): MapDatalayerWithActions => ({
         key: mapDatalayer.key,
+        id: mapDatalayer.id,
         datalayer_id: mapDatalayer.datalayer_id,
         configuration: mapDatalayer.configuration,
         actions: DeleteActions.DISASSOCIATE,
@@ -207,8 +208,12 @@ function processDisassociateMapDependencies(
 
   if (map.Reports && map.Reports.length > 0) {
     mapWithActions.Reports = map.Reports.filter((report) => {
-      return report.layers?.some((layer: string) => {
-        return layer.startsWith(`${dataLayerId}-`);
+      return report.layers?.some((layerId: string) => {
+        return map.MapDatalayers?.some(
+          (mapDatalayer) =>
+            mapDatalayer.id === layerId &&
+            mapDatalayer.datalayer_id === dataLayerId
+        );
       });
     }).map((report) => ({
       id: report.id,
@@ -276,10 +281,18 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
   }
 
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
+    const seenIds = new Set();
+
     processedMap.DataLayers = map.MapDatalayers.map((mapDatalayer: any) => ({
       ...mapDatalayer.DataLayer,
-      actions: mapAction,
-    })).filter((dataLayer) => Boolean(dataLayer.id));
+      actions: DeleteActions.DISASSOCIATE,
+    })).filter((dataLayer) => {
+      if (!dataLayer.id || seenIds.has(dataLayer.id)) {
+        return false;
+      }
+      seenIds.add(dataLayer.id);
+      return true;
+    });
   }
 
   return { Map: processedMap };

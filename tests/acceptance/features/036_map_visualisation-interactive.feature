@@ -31,8 +31,8 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
   @TC12851
   Scenario: P&V-VIZ06-FTC01 - The system successfully displays the map summary details for a map without associated plots.
     When I click Open on "UCS_test_true" map
-    Then I see button "Map summary" is enabled in maps actions
-    When I click "Map summary" button
+    Then I see button "Summary" is enabled in maps actions
+    When I click "Summary" button
     Then I see Map summary details:
       | Map Name      | Map Scope | Map Style     |
       | UCS_test_true | Public   | Liberty_layer |
@@ -50,26 +50,30 @@ Feature: [P&V-VIZ05] Display map element details (ID: 12844)
   @TC12845
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots.
     And I click Open on "UCS_test_true" map
-    When I click on map positon x:848 y:265
+    When I click on map positon x:851 y:261
     Then I should see map details
 
 
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element.
     And I click Open on "UCS_test_false" map
-    When I click on map positon x:848 y:265
+    When I click on map positon x:851 y:261
     Then I should not see map details
 
 
   @TC12845
   Scenario: P&V-VIZ05-FTC01 - The system successfully displays the map element details for a selected element without associated element-type plots. - 3D view
     And I click Open on "UCS_test_true" map
-    And I click "3D View" button
-    When I click on map positon x:856 y:377
+    When I click "2D View" button
+    And I click "3D View" menu item
+#    Then I should see maps in 3D view
+    When I click on map positon x:859 y:367
     Then I should see map details
 
 
   Scenario: P&V-VIZ05-FTC0x - The system does not displays the map element details for a selected element - 3D view
     And I click Open on "UCS_test_false" map
-    And I click "3D View" button
-    When I click on map positon x:856 y:377
+    When I click "2D View" button
+    And I click "3D View" menu item
+#    Then I should see maps in 3D view
+    When I click on map positon x:859 y:367
     Then I should not see map details

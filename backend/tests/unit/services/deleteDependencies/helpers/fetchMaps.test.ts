@@ -37,6 +37,7 @@ describe('fetchMaps helpers', () => {
       expect(mapDatalayerInclude?.as).toBe('MapDatalayers');
       expect(mapDatalayerInclude?.attributes).toEqual([
         'key',
+        'id',
         'datalayer_id',
         'configuration',
       ]);

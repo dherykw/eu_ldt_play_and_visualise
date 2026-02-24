@@ -80,7 +80,6 @@ describe('calculateNextRun', () => {
         nextRunDateUtc
       );
 
-      // Should return null because currentDateUtc is after UNTIL date
       expect(result).toBeNull();
     });
 
@@ -158,7 +157,7 @@ describe('calculateNextRun', () => {
       );
 
       expect(result).not.toBeNull();
-      expect(result!.toISOString()).toBe('2025-07-01T10:00:00.000Z');
+      expect(result!.toISOString()).toBe('2025-06-01T10:00:00.000Z');
     });
 
     it('should calculate next occurrence in future when previous run is in the past', () => {
@@ -276,6 +275,67 @@ describe('calculateNextRun', () => {
 
       expect(result).toBeNull();
     });
+
+    it('should return null when lastRunDateUtc equals dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null when lastRunDateUtc is greater than dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-23T07:30:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).toBeNull();
+    });
+
+    it('should return next run when lastRunDateUtc is less than dtstart', () => {
+      const currentDateUtc = new Date('2026-01-20T10:00:00Z');
+      const nextRunDateUtc = new Date('2026-01-23T07:00:00.000Z');
+      const lastRunDateUtc = new Date('2026-01-22T07:00:00.000Z');
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result).not.toBeNull();
+      expect(result?.toISOString()).toBe('2026-01-23T07:00:00.000Z');
+    });
+
+    it('should handle null lastRunDateUtc correctly', () => {
+      const currentDateUtc = new Date('2025-02-02T10:00:00Z');
+      const nextRunDateUtc = null;
+      const lastRunDateUtc = null;
+
+      const result = calculateNextRun(
+        rruleString,
+        currentDateUtc,
+        nextRunDateUtc,
+        lastRunDateUtc
+      );
+
+      expect(result?.toISOString()).toBe('2026-01-23T07:00:00.000Z');
+    });
   });
 
   describe('Weekly', () => {
@@ -321,6 +381,22 @@ describe('calculateNextRun', () => {
       );
 
       expect(result).toBeNull();
+    });
+
+    it('should calculate next run date correctly on the same week', () => {
+      const testRruleString =
+        'DTSTART:20260212T131400Z\nRRULE:FREQ=WEEKLY;WKST=SU;BYDAY=SA';
+      const currentDateUtc = new Date('2026-02-12T10:00:00Z');
+      const nextRunDateUtc = null;
+
+      const result = calculateNextRun(
+        testRruleString,
+        currentDateUtc,
+        nextRunDateUtc
+      );
+
+      expect(result).not.toBeNull();
+      expect(result!.toISOString()).toBe('2026-02-14T13:14:00.000Z');
     });
   });
 
@@ -385,7 +461,41 @@ describe('calculateNextRun', () => {
       );
 
       expect(result).not.toBeNull();
-      expect(result!.toISOString()).toBe('2026-02-01T23:00:00.000Z');
+      expect(result!.toISOString()).toBe('2026-02-02T23:00:00.000Z');
+    });
+
+    it('should calculate next run date correctly on the same week', () => {
+      const testRruleString =
+        'DTSTART:20260212T131400Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=14;UNTIL=20260228T225959Z';
+      const currentDateUtc = new Date('2026-02-12T10:00:00Z');
+      const nextRunDateUtc = null;
+
+      const result = calculateNextRun(
+        testRruleString,
+        currentDateUtc,
+        nextRunDateUtc
+      );
+
+      expect(result).not.toBeNull();
+      expect(result!.toISOString()).toBe('2026-02-14T13:14:00.000Z');
+    });
+  });
+
+  describe('Custom', () => {
+    it('should calculate next run date correctly on the same week', () => {
+      const testRruleString =
+        'DTSTART:20260212T131400Z\nRRULE:FREQ=WEEKLY;WKST=MO;BYDAY=SA,SU';
+      const currentDateUtc = new Date('2026-02-12T10:00:00Z');
+      const nextRunDateUtc = null;
+
+      const result = calculateNextRun(
+        testRruleString,
+        currentDateUtc,
+        nextRunDateUtc
+      );
+
+      expect(result).not.toBeNull();
+      expect(result!.toISOString()).toBe('2026-02-14T13:14:00.000Z');
     });
   });
 });

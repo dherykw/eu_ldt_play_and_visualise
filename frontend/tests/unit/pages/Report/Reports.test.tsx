@@ -361,7 +361,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByText(/500/)).toBeInTheDocument();
+      expect(screen.getByText('Error: Load error')).toBeInTheDocument();
     });
   });
 

@@ -7,7 +7,15 @@
  *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +26,7 @@ import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useDataLayerId } from '../../context/DataLayerIdContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
@@ -56,25 +65,30 @@ function PlotsForm({
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
-  const { validator, isValidating } = useValidateUnique<PlotsModel>({
-    apiService,
-    resourceName: `dataLayers/${dataLayerId}/plots`,
-    fieldName: 'name',
-    initialValue: initialData?.name,
-    isEditContext,
-  });
+  const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1200px)');
+
+  const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
+    useValidateUnique<PlotsModel>({
+      apiService,
+      resourceName: `dataLayers/${dataLayerId}/plots`,
+      fieldName: 'name',
+      initialValue: initialData?.name,
+      isEditContext,
+      serverErrorMessage: t('common.serverError'),
+      connectionErrorMessage: t('common.fetchError'),
+    });
 
   const {
     control,
     handleSubmit,
     reset,
     watch,
+    trigger,
     formState: { isSubmitting, dirtyFields },
   } = useForm<PlotsFormData>({
     mode: 'onBlur',
     defaultValues: {
       name: initialData?.name ?? '',
-      associationType: initialData?.associationType ?? 'ELEMENT',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
       configuration: {
         ...initialData?.configuration,
@@ -99,7 +113,6 @@ function PlotsForm({
   useEffect(() => {
     reset({
       name: initialData?.name ?? '',
-      associationType: initialData?.associationType ?? 'ELEMENT',
       plotType: initialData?.plotType,
       configuration: initialData?.configuration ?? {},
     });
@@ -109,10 +122,14 @@ function PlotsForm({
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
   const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
 
+  const handleValidateBeforeSave = async (): Promise<boolean> => {
+    const isValid = await trigger();
+    return isValid;
+  };
+
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
     const transformedData = {
       name: data.name,
-      associationType: data.associationType,
       plotType: data.plotType,
       configuration: data.configuration,
     };
@@ -123,6 +140,7 @@ function PlotsForm({
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);
   const [properties, setProperties] = useState<string[]>([]);
+  const [plotErrors, setPlotErrors] = useState<string[]>([]);
 
   useEffect(() => {
     if (dataLayerId) {
@@ -131,6 +149,7 @@ function PlotsForm({
           const result = await fetchLayersData(apiService, dataLayerId);
           setPlotData(result.data);
           setProperties(result.properties);
+          setPlotErrors(result.errors);
         } catch {
           console.error('Error fetching layers data');
         }
@@ -184,23 +203,43 @@ function PlotsForm({
     headerAlign: 'center' as const,
   }));
 
+  const hasErrors = plotErrors && plotErrors.length > 0;
+  const isEmpty = plotData?.length === 0;
+
   return (
     <Box
       component="form"
-      sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
       data-testid="plot-form"
     >
+      <ErrorUniqueSnackbar />
       <FormHeader
         formTitle={formTitle}
         onCancel={onCancel}
         onSave={handleSubmit(handleActualSubmit)}
         isLoading={actualIsSubmitting}
         isSubmitDisabled={isSubmitDisabled}
+        onValidate={handleValidateBeforeSave}
       />
 
-      <Box sx={{ display: 'flex', width: '100%', gap: 4 }}>
+      <Box
+        key={isTablet ? 'tablet' : 'desktop'}
+        sx={{
+          display: 'flex',
+          flexDirection: isTablet ? 'column' : 'row',
+          width: '100%',
+          gap: '24px',
+        }}
+      >
         {/* Left Side - Form Fields */}
-        <Box sx={{ flex: '1 1 50%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <Box
+          sx={{
+            flex: isTablet ? '1 1 100%' : '1 1 50%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '24px',
+          }}
+        >
           <Box>
             <Accordion
               className="accordion-style"
@@ -212,54 +251,32 @@ function PlotsForm({
                   {t(`${TRANSLATION_PREFIX}.sections.plotInformation`)}
                 </Typography>
               </AccordionSummary>
-
-              <Box
-                sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, padding: '0px 16px 16px 16px' }}
-              >
-                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                  <PVTextField
-                    name="name"
-                    control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-                    placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
-                    validateSpecialCharacters
-                    rules={{
-                      required: t('common.required_field'),
-                      validate: createUniqueNameValidator(
-                        validator,
-                        t(`${TRANSLATION_PREFIX}.errors.nameExists`),
-                        t('common.apiError'),
-                      ),
-                    }}
-                    muiProps={{
-                      InputProps: { className: 'input-style' },
-                    }}
-                  />
-                </Box>
-                <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                  <PVSelect
-                    name="associationType"
-                    control={control as Control<PlotsFormData>}
-                    label={t(`${TRANSLATION_PREFIX}.fields.associationType`) + ' *'}
-                    options={[
-                      {
-                        label: t(`${TRANSLATION_PREFIX}.associationTypes.ELEMENT`),
-                        value: 'ELEMENT',
-                      },
-                      { label: t(`${TRANSLATION_PREFIX}.associationTypes.LAYER`), value: 'LAYER' },
-                      {
-                        label: t(`${TRANSLATION_PREFIX}.associationTypes.SCENARIO`),
-                        value: 'SCENARIO',
-                      },
-                    ]}
-                    rules={{ required: t('common.required_field') }}
-                    textFieldProps={{
-                      fullWidth: true,
-                      InputProps: { className: 'input-style' },
-                      placeholder: t(`${TRANSLATION_PREFIX}.placeholders.associationType`),
-                    }}
-                  />
-                </Box>
+              <Box sx={{ padding: '0px 16px 16px 16px' }}>
+                <PVTextField
+                  name="name"
+                  control={control as Control<PlotsFormData>}
+                  label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
+                  placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+                  validateSpecialCharacters
+                  rules={{
+                    required: t('common.required_field'),
+                    validate: createUniqueNameValidator(
+                      validator,
+                      t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                      () => currentErrorMessage,
+                    ),
+                    maxLength: {
+                      value: MAX_LENGTH_FIELDS.MEDIUM,
+                      message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+                    },
+                  }}
+                  muiProps={{
+                    InputProps: {
+                      className: 'input-style',
+                      inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+                    },
+                  }}
+                />
               </Box>
             </Accordion>
           </Box>
@@ -325,7 +342,7 @@ function PlotsForm({
 
                   {/* --- Specific Configuration Form part for each Plot Type --- */}
                   <Box data-testid="plot-specific-configuration">
-                    {renderPlotForm(plotType, control, t, properties)}
+                    {renderPlotForm(plotType, control, t, properties, plotData)}
                   </Box>
                 </Box>
               </Box>
@@ -335,18 +352,40 @@ function PlotsForm({
         {/* Right Side - Plot Preview */}
         <Box
           sx={{
-            flex: '1 1 50%',
+            flex: isTablet ? '1 1 100%' : '1 1 50%',
+            minWidth: 0,
             backgroundColor: '#f6f8fa',
             borderRadius: '8px',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
+            marginBottom: isTablet ? 2 : 0,
+            padding: '20px',
+            minHeight: '400px',
           }}
           data-testid="plot-preview-container"
         >
-          {plotData && plotType && (
-            <PlotPreview data={plotData} configuration={configuration} plotType={plotType} />
-          )}{' '}
+          {hasErrors ||
+            (isEmpty && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+                <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+                <Typography
+                  sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+                >
+                  {t(`${TRANSLATION_PREFIX}.errors.plotPreview`)}
+                </Typography>
+              </Box>
+            ))}
+          {!hasErrors && !isEmpty && plotData && plotType && (
+            <Box sx={{ width: '100%', maxWidth: '100%', height: '100%', minHeight: '360px' }}>
+              <PlotPreview
+                data={plotData}
+                configuration={configuration}
+                plotType={plotType}
+                height={isTablet ? 500 : undefined}
+              />
+            </Box>
+          )}
         </Box>
       </Box>
 
@@ -366,18 +405,36 @@ function PlotsForm({
           </Typography>
         </AccordionSummary>
         <Box sx={{ paddingRight: '16px', paddingLeft: '16px' }}>
-          <PVDataGrid
-            variants={{ scope: 'crud' }}
-            rows={
-              plotData && Array.isArray(plotData)
-                ? plotData.map((row, index) => ({ id: index, ...row }))
-                : []
-            }
-            columns={customAlignedColumns}
-            checkboxSelection={false}
-            disableRowSelectionOnClick
-            testId="plot-data-grid"
-          />
+          {hasErrors && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+              <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+              <Typography
+                sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+              >
+                {t(`${TRANSLATION_PREFIX}.errors.fetchingError`)} {plotErrors[0]}
+              </Typography>
+            </Box>
+          )}
+          {!hasErrors && isEmpty && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+              <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }}></InfoOutlinedIcon>
+              <Typography
+                sx={{ ...theme.typography.labelLarge, color: '#D32F2F', fontSize: '12px' }}
+              >
+                {t(`${TRANSLATION_PREFIX}.errors.noData`)}
+              </Typography>
+            </Box>
+          )}
+          {!hasErrors && !isEmpty && (
+            <PVDataGrid
+              variants={{ scope: 'crud' }}
+              rows={plotData?.map((row, index) => ({ id: index, ...row })) ?? []}
+              columns={customAlignedColumns}
+              checkboxSelection={false}
+              disableRowSelectionOnClick
+              testId="plot-data-grid"
+            />
+          )}
         </Box>
       </Accordion>
     </Box>

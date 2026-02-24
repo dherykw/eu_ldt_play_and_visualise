@@ -48,6 +48,7 @@ import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
+import { ExportParams } from '../types/export.type.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -469,7 +470,7 @@ export async function listReportsService(
     throw new Error('UserId is required');
   }
 
-  const roles = userRoles ?? [Roles.ADMIN];
+  const roles = userRoles ?? [];
 
   const filter = buildQuery(filters, Report);
   const permissionFilter = buildReportPermissionFilter(userId, roles);
@@ -480,7 +481,7 @@ export async function listReportsService(
 
   const reports = await Report.findAll({
     where: combinedFilter,
-    order: [['created_at', 'DESC']],
+    order: [['updated_at', 'DESC']],
   });
 
   const reportIds = reports.map((report) => report.dataValues.id);
@@ -578,9 +579,24 @@ export async function updateReportService(
 
     await validateLayersAndPlots(mapId, body);
 
+    const lastInstance = await Instance.findOne({
+      where: { report_id: reportId },
+      order: [['created_at', 'DESC']],
+      attributes: ['created_at'],
+      limit: 1,
+      transaction,
+    });
+
+    const lastRunDateUtc = lastInstance?.created_at ?? null;
+
     const nextRunValue = disableNextRun
       ? null
-      : calculateNextRun(body.frecuency, new Date(), null);
+      : calculateNextRun(
+          body.frecuency,
+          new Date(),
+          existingReport.dataValues.next_run,
+          lastRunDateUtc
+        );
 
     const updateData = {
       name: body.name,
@@ -705,18 +721,15 @@ export async function generateReportFileService(
     throw new Error('Report not found');
   }
 
-  const exportMapData = {
+  const exportMapData: ExportParams = {
     format: 'png',
     width: MAIN_IMAGE_DIMENSIONS.width,
     height: MAIN_IMAGE_DIMENSIONS.height,
     legend: true,
+    layers: report.layers,
   };
 
-  const layerKeys = report.map.layers
-    .map((layer: any) => layer.configuration?.key)
-    .filter(Boolean);
-
-  const mapImage = await exportMapAsImage(mapData, exportMapData, layerKeys);
+  const mapImage = await exportMapAsImage(mapData, exportMapData);
 
   const plotConfigurations = preparePlotConfigurations(report);
   const plotImages: ReportImageInput[] = await generatePlotImages(

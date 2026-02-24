@@ -41,6 +41,11 @@ describe('FetchApiService', () => {
   beforeEach(() => {
     apiService = new FetchApiService(baseURL);
     global.fetch = jest.fn();
+    Object.defineProperty(globalThis, 'location', {
+      value: { href: '' },
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
@@ -697,6 +702,166 @@ describe('FetchApiService', () => {
       expect(eventSource.onmessage).toBe(onMessageMock);
       expect(eventSource.onerror).toBe(onErrorMock);
       expect(eventSource.onopen).toBeNull();
+    });
+  });
+
+  describe('Server-Side Pagination', () => {
+    const TOTAL_ITEMS = 50;
+    const DEFAULT_PAGE_SIZE = 10;
+    const LARGE_PAGE_SIZE = 20;
+    const FILTERED_TOTAL = 25;
+
+    const generateMunicipalities = (start: number, count: number, prefix = 'Municipality') => {
+      return Array.from({ length: count }, (_, i) => ({
+        id: String(start + i),
+        name: `${prefix} ${start + i}`,
+      }));
+    };
+
+    const createPaginatedResponse = (
+      data: { id: string; name: string }[],
+      page: number,
+      pageSize: number,
+      total: number,
+    ) => ({
+      data,
+      pagination: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    });
+
+    it('should return paginated response with data and pagination properties', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateMunicipalities(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('municipalities', { page: 1, pageSize: 10 });
+
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/municipalities?page=1&pageSize=10`, {
+        credentials: 'include',
+      });
+    });
+
+    it('should fetch second page with correct pagination metadata', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateMunicipalities(11, DEFAULT_PAGE_SIZE),
+        2,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('municipalities', { page: 2, pageSize: 10 });
+
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/municipalities?page=2&pageSize=10`, {
+        credentials: 'include',
+      });
+    });
+
+    it('should fetch last page with remaining items', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateMunicipalities(41, DEFAULT_PAGE_SIZE),
+        5,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('municipalities', { page: 5, pageSize: 10 });
+
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/municipalities?page=5&pageSize=10`, {
+        credentials: 'include',
+      });
+    });
+
+    it('should handle different page size', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateMunicipalities(1, LARGE_PAGE_SIZE),
+        1,
+        LARGE_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('municipalities', { page: 1, pageSize: 20 });
+
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/municipalities?page=1&pageSize=20`, {
+        credentials: 'include',
+      });
+    });
+
+    it('should include filters with pagination parameters', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateMunicipalities(1, DEFAULT_PAGE_SIZE, 'Test Municipality'),
+        1,
+        DEFAULT_PAGE_SIZE,
+        FILTERED_TOTAL,
+      );
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const filters: IFilter[] = [{ field: 'name', op: IFilterOperator.LK, value: 'test' }];
+      const result = await apiService.getAll('municipalities', { filters, page: 1, pageSize: 10 });
+
+      const encodedFilters = encodeURIComponent(JSON.stringify(filters));
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(
+        `${baseURL}/municipalities?filters=${encodedFilters}&page=1&pageSize=10`,
+        { credentials: 'include' },
+      );
+    });
+
+    it('should handle empty result set with pagination', async () => {
+      const mockPaginatedResponse = createPaginatedResponse([], 1, DEFAULT_PAGE_SIZE, 0);
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('municipalities', { page: 1, pageSize: 10 });
+
+      expect(result).toEqual(mockPaginatedResponse);
+      expect(global.fetch).toHaveBeenCalledWith(`${baseURL}/municipalities?page=1&pageSize=10`, {
+        credentials: 'include',
+      });
+    });
+
+    it('should work with non-paginated responses', async () => {
+      const mockNonPaginatedResponse = generateMunicipalities(1, 3, 'Item');
+
+      (global.fetch as jest.Mock).mockResolvedValueOnce(
+        createMockResponse(true, 200, async () => mockNonPaginatedResponse),
+      );
+
+      const result = await apiService.getAll('items');
+
+      expect(result).toEqual(mockNonPaginatedResponse);
+      expect(Array.isArray(result)).toBe(true);
     });
   });
 });

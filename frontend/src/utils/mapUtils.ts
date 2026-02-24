@@ -19,6 +19,12 @@ import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 import { getFeatureColor } from './getFeatureColor';
 
+export const removeAuxiliaryColorFields = <T extends Record<string, unknown>>(config: T): T => {
+  return Object.fromEntries(
+    Object.entries(config).filter(([key]) => !key.startsWith('color_')),
+  ) as T;
+};
+
 export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol', 'fill-extrusion']; // 'raster', 'background'];
 export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol', 'fill-extrusion'];
 
@@ -131,11 +137,17 @@ export const mapFillExtrusionLayerProps = (layer: LayerConfig): LayerProps => {
   const divisor = conversionFactors[unit] || 1;
   let heightExpression;
 
+  const heightAsNumber = Number.parseFloat(configuration.height);
+  const isNumeric = !Number.isNaN(heightAsNumber);
+
   if (divisor === 1) {
-    heightExpression = ['get', configuration.height];
+    heightExpression = isNumeric ? heightAsNumber : ['get', configuration.height];
   } else {
-    heightExpression = ['/', ['get', configuration.height], divisor];
+    heightExpression = isNumeric
+      ? heightAsNumber / divisor
+      : ['/', ['get', configuration.height], divisor];
   }
+
   const result: LayerProps = {
     id: layer.configuration.key,
     type: 'fill-extrusion',
@@ -234,12 +246,14 @@ export const mapLayerConfigToLayerProps = (layer: LayerConfig): LayerProps => {
 };
 
 export const getMapLayerData = (layerData: LayerFormData): MapLayer => {
-  const newConfiguration = { ...layerData.configuration };
+  let newConfiguration = { ...layerData.configuration };
 
   if (!LAYER_TYPES_WITH_TEXT_FIELD.includes(layerData.configuration.type)) {
     delete newConfiguration.propField;
     delete newConfiguration.mapFonts;
   }
+
+  newConfiguration = removeAuxiliaryColorFields(newConfiguration);
 
   const newLayer: MapLayer = {
     id: layerData.id || '',

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 export const errorResponseSchema = {
   type: 'object',
@@ -30,8 +31,40 @@ export const getCookiesSchema = {
           updated_at: { type: 'string', format: 'date-time' },
         },
       },
+      example: [
+        [
+          {
+            id: 'f5g6h7i8-j9k0-1234-lmno-p56789012345',
+            name: 'analytics_cookie',
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'g6h7i8j9-k0l1-2345-mnop-q67890123456',
+            name: 'marketing_cookie',
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      ],
     },
-    400: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Bad request',
+          details: 'Invalid request',
+        },
+      ],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve cookies',
+        },
+      ],
+    },
   },
 };

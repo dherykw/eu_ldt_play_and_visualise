@@ -7,12 +7,10 @@
  *   Luis Aviles
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import {
-  BaseErrorSchemaPart,
-  DetailedErrorSchemaPart,
-} from './common.schemas.js';
+import { BaseErrorSchemaPart } from './common.schemas.js';
 
 export const AuthCallbackSchema: FastifySchema = {
   tags: ['Auth'],
@@ -45,7 +43,7 @@ export const AuthCallbackSchema: FastifySchema = {
           type: 'string',
           description:
             'Sets cookies for id_token, access_token, and refresh_token',
-          examples: [
+          example: [
             'id_token=...; Path=/; HttpOnly; Secure; SameSite=Lax',
             'access_token=...; Path=/; HttpOnly; Secure; SameSite=Lax',
             'refresh_token=...; Path=/; HttpOnly; Secure; SameSite=Lax',
@@ -54,24 +52,19 @@ export const AuthCallbackSchema: FastifySchema = {
         location: {
           type: 'string',
           description: 'Redirect URL to the frontend',
-          examples: ['https://frontend.com', '/'],
+          example: ['https://frontend.com', '/'],
         },
       },
     },
     400: {
       ...BaseErrorSchemaPart,
       description: 'Missing or invalid "code" parameter.',
-      examples: [{ error: 'Missing authorization code' }],
+      example: [{ error: 'Missing authorization code' }],
     },
     500: {
-      ...DetailedErrorSchemaPart,
+      ...BaseErrorSchemaPart,
       description: 'Failed to exchange authorization code or internal error.',
-      examples: [
-        {
-          error: 'Failed to exchange authorization code',
-          detail: 'Invalid code',
-        },
-      ],
+      example: [{ error: 'Invalid auth configuration' }],
     },
   },
 };

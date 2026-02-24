@@ -31,6 +31,8 @@ vi.mock('../../../src/controllers/asset.controller', () => ({
   updateAsset: vi.fn(),
 }));
 
+const VALID_USER_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+
 describe('assetHelper', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -272,7 +274,6 @@ describe('assetHelper', () => {
   describe('createAssetHandler', () => {
     it('should create an AssetBody with valid inputs', async () => {
       const body = { name: 'Test Municipality' };
-      const userId = 'user123';
       const dataId = 'muni123';
       const entity = {
         dataSources: [{ id: 'source1' }],
@@ -288,7 +289,7 @@ describe('assetHelper', () => {
       const result = await createAssetHandler(
         body,
         relationConfigs,
-        userId,
+        VALID_USER_ID,
         entity,
         dataId,
         AssetsType.MUNICIPALITY
@@ -297,7 +298,7 @@ describe('assetHelper', () => {
       expect(result).toEqual({
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
-        owner: userId,
+        owner: VALID_USER_ID,
         data_id: dataId,
         lineage: [
           {
@@ -307,7 +308,7 @@ describe('assetHelper', () => {
           },
         ],
         change: {
-          user_id: userId,
+          user_id: VALID_USER_ID,
           action: ActionType.CREATE,
           fields: ['Test Municipality'],
         },
@@ -321,7 +322,7 @@ describe('assetHelper', () => {
         createAssetHandler(
           null,
           [],
-          'user123',
+          VALID_USER_ID,
           {},
           'muni123',
           AssetsType.MUNICIPALITY
@@ -339,7 +340,7 @@ describe('assetHelper', () => {
           'muni123',
           AssetsType.MUNICIPALITY
         )
-      ).rejects.toThrow('Invalid input parameters');
+      ).rejects.toThrow('UserId is required');
     });
 
     it('should handle errors from extractPrimitiveValues', async () => {
@@ -351,7 +352,7 @@ describe('assetHelper', () => {
         createAssetHandler(
           { name: 'Test' },
           [],
-          'user123',
+          VALID_USER_ID,
           {},
           'muni123',
           AssetsType.MUNICIPALITY
@@ -361,7 +362,6 @@ describe('assetHelper', () => {
 
     it('should handle empty relationConfigs gracefully', async () => {
       const body = { name: 'Test Municipality' };
-      const userId = 'user123';
       const dataId = 'muni123';
       const entity = {};
       vi.mocked(extractPrimitiveValues).mockReturnValue(['Test Municipality']);
@@ -369,7 +369,7 @@ describe('assetHelper', () => {
       const result = await createAssetHandler(
         body,
         [],
-        userId,
+        VALID_USER_ID,
         entity,
         dataId,
         AssetsType.MUNICIPALITY
@@ -378,11 +378,11 @@ describe('assetHelper', () => {
       expect(result).toEqual({
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
-        owner: userId,
+        owner: VALID_USER_ID,
         data_id: dataId,
         lineage: [],
         change: {
-          user_id: userId,
+          user_id: VALID_USER_ID,
           action: ActionType.CREATE,
           fields: ['Test Municipality'],
         },
@@ -396,7 +396,6 @@ describe('assetHelper', () => {
     it('should return update data with valid inputs', async () => {
       const body = { name: 'Updated Municipality' };
       const dataId = 'muni123';
-      const userId = 'user123';
       const entity = {
         dataSources: [{ id: 'source1' }],
       };
@@ -417,7 +416,7 @@ describe('assetHelper', () => {
       const result = await updateAssetHandler(
         body,
         dataId,
-        userId,
+        VALID_USER_ID,
         entity,
         relationConfigs
       );
@@ -425,7 +424,7 @@ describe('assetHelper', () => {
       expect(result).toEqual({
         assetId: 'asset123',
         assetChange: {
-          user_id: userId,
+          user_id: VALID_USER_ID,
           action: ActionType.UPDATE,
           fields: ['Updated Municipality'],
         },
@@ -445,44 +444,43 @@ describe('assetHelper', () => {
       vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
       await expect(
-        updateAssetHandler({ name: 'Test' }, 'muni123', 'user123', {}, [])
+        updateAssetHandler({ name: 'Test' }, 'muni123', VALID_USER_ID, {}, [])
       ).rejects.toThrow('Asset not found');
     });
 
     it('should throw an error if body is missing', async () => {
       await expect(
-        updateAssetHandler(null, 'muni123', 'user123', {}, [])
+        updateAssetHandler(null, 'muni123', VALID_USER_ID, {}, [])
       ).rejects.toThrow('Invalid input parameters');
     });
 
     it('should throw an error if dataId is missing', async () => {
       await expect(
-        updateAssetHandler({ name: 'Test' }, '', 'user123', {}, [])
+        updateAssetHandler({ name: 'Test' }, '', VALID_USER_ID, {}, [])
       ).rejects.toThrow('Invalid input parameters');
     });
 
     it('should throw an error if userId is missing', async () => {
       await expect(
         updateAssetHandler({ name: 'Test' }, 'muni123', '', {}, [])
-      ).rejects.toThrow('Invalid input parameters');
+      ).rejects.toThrow('UserId is required');
     });
   });
 
   describe('deleteAssetHandler', () => {
     it('should return delete data with valid inputs', async () => {
       const dataId = 'muni123';
-      const userId = 'user123';
 
       vi.mocked(getAssetByDataId).mockResolvedValue({
         dataValues: { id: 'asset123' },
       });
 
-      const result = await deleteAssetHandler(dataId, userId);
+      const result = await deleteAssetHandler(dataId, VALID_USER_ID);
 
       expect(result).toEqual({
         assetId: 'asset123',
         assetChange: {
-          user_id: userId,
+          user_id: VALID_USER_ID,
           action: ActionType.DELETE,
         },
         assetLineage: [],
@@ -493,20 +491,20 @@ describe('assetHelper', () => {
     it('should throw an error if asset is not found', async () => {
       vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
-      await expect(deleteAssetHandler('muni123', 'user123')).rejects.toThrow(
-        'Asset not found'
-      );
+      await expect(
+        deleteAssetHandler('muni123', VALID_USER_ID)
+      ).rejects.toThrow('Asset not found');
     });
 
     it('should throw an error if dataId is missing', async () => {
-      await expect(deleteAssetHandler('', 'user123')).rejects.toThrow(
+      await expect(deleteAssetHandler('', VALID_USER_ID)).rejects.toThrow(
         'Invalid input parameters'
       );
     });
 
     it('should throw an error if userId is missing', async () => {
       await expect(deleteAssetHandler('muni123', '')).rejects.toThrow(
-        'Invalid input parameters'
+        'UserId is required'
       );
     });
   });

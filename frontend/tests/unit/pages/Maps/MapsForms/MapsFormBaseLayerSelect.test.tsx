@@ -119,7 +119,7 @@ describe('MapsFormBaseLayerSelect', () => {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-    expect(await screen.findByText('common.apiError')).toBeInTheDocument();
+    expect(await screen.findByText('common.fetchError')).toBeInTheDocument();
   });
 
   it('handles generic fetch error', async () => {
@@ -140,7 +140,7 @@ describe('MapsFormBaseLayerSelect', () => {
         filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
       });
     });
-    expect(await screen.findByText('common.apiError')).toBeInTheDocument();
+    expect(await screen.findByText('common.fetchError')).toBeInTheDocument();
   });
 
   it('disables the select when isReadOnly is true', async () => {
@@ -181,5 +181,46 @@ describe('MapsFormBaseLayerSelect', () => {
       screen.getByText('domains.maps.layers.errors.layerCannotBeDisplayed'),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('domains.maps.fields.style *')).toBeInTheDocument();
+  });
+
+  it('handles paginated response when fetching base dataLayers', async () => {
+    const mockPaginatedResponse = {
+      data: [
+        { id: 'layer1', name: 'Layer 1' },
+        { id: 'layer2', name: 'Layer 2' },
+      ],
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    };
+
+    (mockApiService.getAll as jest.Mock).mockResolvedValueOnce(mockPaginatedResponse);
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiService}>
+          <TestComponent isReadOnly={false} />
+        </ApiServiceContext.Provider>,
+      );
+    });
+    await act(async () => {});
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
+        filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
+      });
+    });
+
+    act(() => {
+      userEvent.click(screen.getByLabelText('domains.maps.fields.style *'));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Layer 1')).toBeInTheDocument();
+      expect(screen.getByText('Layer 2')).toBeInTheDocument();
+    });
   });
 });

@@ -5,13 +5,32 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import Fastify from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import Fastify, { FastifyInstance, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import * as controller from '../../../src/controllers/dataLayer.controller';
+import {
+  checkDataLayerDependencies,
+  createDataLayer,
+  deleteDataLayer,
+  getDataLayerById,
+  getDataLayerByName,
+  getDataLayerData,
+  listDataLayers,
+  updateDataLayer,
+} from '../../../src/controllers/dataLayer.controller';
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
+import { Roles } from '../../../src/types/roles.enum';
+
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 const FAKE_TOKEN = `Bearer fake-token-${Date.now()}`;
 
@@ -126,6 +145,12 @@ describe('dataLayerRoutes', () => {
     });
 
     await server.register(authPlugin);
+
+    // Add hook to initialize req.raw.context for all requests
+    server.addHook('onRequest', async (request: FastifyRequest) => {
+      (request.raw as any).context ??= {};
+    });
+
     await dataLayerRoutes(server);
     await server.ready();
   });
@@ -376,9 +401,14 @@ describe('dataLayerRoutes', () => {
     beforeEach(() => {
       vi.spyOn(controller, 'getDataLayerData').mockImplementation(
         async (req, reply) => {
+          (req.raw as any).context ??= {};
           reply.send({
-            id: req.params.dataLayerId,
-            data: { some: 'data' },
+            bounds: [0, 1, 2, 3],
+            data: {
+              some: 'data',
+            },
+            errors: [],
+            properties: ['some', 'properties'],
           });
         }
       );
@@ -524,6 +554,98 @@ describe('dataLayerRoutes', () => {
       });
 
       expect(response.statusCode).toBe(200);
+    });
+  });
+
+  describe('dataLayerRoutes - Route Registration', () => {
+    it('should register all data layer routes with correct configurations', async () => {
+      const mockPost = vi.fn();
+      const mockGet = vi.fn();
+      const mockPut = vi.fn();
+      const mockDelete = vi.fn();
+      const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+      const mockServer = {
+        post: mockPost,
+        get: mockGet,
+        put: mockPut,
+        delete: mockDelete,
+        authorizeRoles: mockAuthorizeRoles,
+      } as unknown as FastifyInstanceWithAuth;
+
+      await dataLayerRoutes(mockServer);
+
+      expect(mockPost).toHaveBeenCalledTimes(1);
+      expect(mockGet).toHaveBeenCalledTimes(5);
+      expect(mockPut).toHaveBeenCalledTimes(1);
+      expect(mockDelete).toHaveBeenCalledTimes(1);
+
+      const postCall = mockPost.mock.calls[0];
+      expect(postCall[0]).toBe('/dataLayers');
+      expect(postCall[1]).toHaveProperty('preValidation');
+      expect(postCall[1].preValidation).toHaveLength(1);
+      expect(postCall[1]).toHaveProperty('schema');
+      expect(postCall[2]).toBe(createDataLayer);
+
+      const getCall0 = mockGet.mock.calls[0];
+      expect(getCall0[0]).toBe('/dataLayers/:dataLayerId');
+      expect(getCall0[1]).toHaveProperty('preValidation');
+      expect(getCall0[1].preValidation).toHaveLength(1);
+      expect(getCall0[1]).toHaveProperty('schema');
+      expect(getCall0[2]).toBe(getDataLayerById);
+
+      const getCall1 = mockGet.mock.calls[1];
+      expect(getCall1[0]).toBe('/dataLayers');
+      expect(getCall1[1]).toHaveProperty('preValidation');
+      expect(getCall1[1].preValidation).toHaveLength(1);
+      expect(getCall1[1]).toHaveProperty('schema');
+      expect(getCall1[2]).toBe(listDataLayers);
+
+      const putCall = mockPut.mock.calls[0];
+      expect(putCall[0]).toBe('/dataLayers/:dataLayerId');
+      expect(putCall[1]).toHaveProperty('preValidation');
+      expect(putCall[1].preValidation).toHaveLength(1);
+      expect(putCall[1]).toHaveProperty('schema');
+      expect(putCall[2]).toBe(updateDataLayer);
+
+      const deleteCall = mockDelete.mock.calls[0];
+      expect(deleteCall[0]).toBe('/dataLayers/:dataLayerId');
+      expect(deleteCall[1]).toHaveProperty('preValidation');
+      expect(deleteCall[1].preValidation).toHaveLength(1);
+      expect(deleteCall[1]).toHaveProperty('schema');
+      expect(deleteCall[2]).toBe(deleteDataLayer);
+
+      const getCall2 = mockGet.mock.calls[2];
+      expect(getCall2[0]).toBe('/dataLayers/name/:name');
+      expect(getCall2[1]).toHaveProperty('preValidation');
+      expect(getCall2[1].preValidation).toHaveLength(1);
+      expect(getCall2[1]).toHaveProperty('schema');
+      expect(getCall2[2]).toBe(getDataLayerByName);
+
+      const getCall3 = mockGet.mock.calls[3];
+      expect(getCall3[0]).toBe('/dataLayers/:dataLayerId/check-dependencies');
+      expect(getCall3[1]).toHaveProperty('preValidation');
+      expect(getCall3[1].preValidation).toHaveLength(1);
+      expect(getCall3[1]).toHaveProperty('schema');
+      expect(getCall3[2]).toBe(checkDataLayerDependencies);
+
+      const getCall4 = mockGet.mock.calls[4];
+      expect(getCall4[0]).toBe('/dataLayers/:dataLayerId/updateLayer');
+      expect(getCall4[1]).toHaveProperty('preValidation');
+      expect(getCall4[1].preValidation).toHaveLength(1);
+      expect(getCall4[1]).toHaveProperty('schema');
+      expect(getCall4[2]).toBe(getDataLayerData);
+
+      expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+      expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+        Roles.ADMIN,
+        Roles.TECHNICIAN,
+      ]);
+      expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+        Roles.ADMIN,
+        Roles.TECHNICIAN,
+        Roles.USER,
+      ]);
     });
   });
 });

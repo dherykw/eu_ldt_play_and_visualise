@@ -4,24 +4,35 @@
  * Authors:
  *   Pablo Bruixola
  */
-import Box from '@mui/material/Box';
-import { GridColDef } from '@mui/x-data-grid';
-import { useTranslation } from 'react-i18next';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import { IconButton } from '@mui/material';
+import Box from '@mui/material/Box';
+import { GridColDef } from '@mui/x-data-grid';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
-import { InstanceModel } from '../../models/instances.model';
-import { formatDateTime } from '../../utils/dateUtils';
+import type { PVSnackbarProps } from '../../components/PVSnackbar/PVSnackbar';
+import PVSnackbar from '../../components/PVSnackbar/PVSnackbar';
 import useFileDownload from '../../hooks/useFileDownload';
+import { InstanceModel } from '../../models/instances.model';
+import { CustomError } from '../../services/api';
+import { formatDateTime } from '../../utils/dateUtils';
 
 interface InstancesListProps {
   readonly data: InstanceModel[];
   readonly checkboxSelection: boolean;
 }
 
+interface SnackbarState {
+  id: string;
+  severity: PVSnackbarProps['severity'];
+  message: string;
+}
+
 function InstancesList({ data, checkboxSelection }: InstancesListProps) {
   const { t } = useTranslation();
   const { downloadFile } = useFileDownload();
+  const [activeSnackbars, setActiveSnackbars] = useState<SnackbarState[]>([]);
 
   const handleDownload = async (instance: InstanceModel) => {
     const mapId = instance.report?.map_id;
@@ -33,9 +44,30 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
     }
 
     const url = `/maps/${mapId}/reports/${reportId}/instances/${instanceId}/file`;
-    await downloadFile(url, {
-      filename: `report-${instanceId}.pdf`,
-    });
+
+    try {
+      await downloadFile(url, {
+        filename: `report-${instanceId}.pdf`,
+      });
+    } catch (error) {
+      let errorMessage = t('common.fetchError');
+
+      if (error instanceof CustomError) {
+        const statusCode = Number(error.code);
+        if (statusCode >= 500) {
+          errorMessage = t('common.serverError');
+        }
+      }
+
+      setActiveSnackbars((prev) => [
+        ...prev,
+        {
+          id: `download-error-${Date.now()}`,
+          severity: 'error' as const,
+          message: errorMessage,
+        },
+      ]);
+    }
   };
 
   const columns: GridColDef<InstanceModel>[] = [
@@ -73,14 +105,19 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
   ];
 
   return (
-    <GenericDataGrid
-      variants={{ scope: 'crud' }}
-      rows={data}
-      columns={columns}
-      checkboxSelection={checkboxSelection}
-      disableRowSelectionOnClick
-      testId="instances-list"
-    />
+    <>
+      <GenericDataGrid
+        variants={{ scope: 'crud' }}
+        rows={data}
+        columns={columns}
+        checkboxSelection={checkboxSelection}
+        disableRowSelectionOnClick
+        testId="instances-list"
+      />
+      {activeSnackbars.map((snackbar) => (
+        <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />
+      ))}
+    </>
   );
 }
 

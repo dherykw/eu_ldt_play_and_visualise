@@ -5,10 +5,29 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  *   Victor J. Ruiperez
+ *   Pablo Bruixola
  */
 import { Cookie } from '@models/cookie.model.js';
 import { CookiePolicy } from '@models/cookiePolicy.model.js';
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';
+
+async function validateCookieIds(cookieIds: string[]): Promise<void> {
+  const existingCookies = await Cookie.findAll({
+    where: { id: cookieIds },
+    attributes: ['id'],
+  });
+
+  const existingCookieIds = new Set(
+    existingCookies.map((cookie) => cookie?.dataValues?.id)
+  );
+  const invalidCookieIds = cookieIds.filter(
+    (cookieId) => !existingCookieIds.has(cookieId)
+  );
+
+  if (invalidCookieIds.length > 0) {
+    throw new Error('Cookie not found');
+  }
+}
 
 export async function createUserCookiesPolicyService(
   body: CreateUserCookiesPolicyBody[],
@@ -27,21 +46,7 @@ export async function createUserCookiesPolicyService(
   }
 
   const cookieIds = body.map((policy) => policy.cookie_id);
-  const existingCookies = await Cookie.findAll({
-    where: { id: cookieIds },
-    attributes: ['id'],
-  });
-
-  const existingCookieIds = new Set(
-    existingCookies.map((cookie) => cookie?.dataValues?.id)
-  );
-  const invalidCookieIds = cookieIds.filter(
-    (cookieId) => !existingCookieIds.has(cookieId)
-  );
-
-  if (invalidCookieIds.length > 0) {
-    throw new Error('Cookie not found');
-  }
+  await validateCookieIds(cookieIds);
 
   const cookiePolicies = body.map((policy) => ({
     ...policy,
@@ -61,13 +66,41 @@ export async function findCookiePolicyByUserIdService(userId: string) {
     throw new Error('User ID is required');
   }
 
-  const cookiePolicy = await CookiePolicy.findOne({
+  const cookiePolicies = await CookiePolicy.findAll({
     where: { user_id: userId },
   });
 
-  if (!cookiePolicy) {
-    return null;
+  if (!cookiePolicies || cookiePolicies.length === 0) {
+    return [];
   }
 
-  return cookiePolicy.dataValues;
+  return cookiePolicies.map((policy) => policy.dataValues);
+}
+
+export async function updateUserCookiesPolicyService(
+  body: CreateUserCookiesPolicyBody[],
+  userId: string
+) {
+  if (!userId || body.length === 0) {
+    throw new Error('Invalid data');
+  }
+
+  const cookieIds = body.map((policy) => policy.cookie_id);
+  await validateCookieIds(cookieIds);
+
+  await CookiePolicy.destroy({
+    where: { user_id: userId },
+  });
+
+  const cookiePolicies = body.map((policy) => ({
+    ...policy,
+    user_id: userId,
+  }));
+
+  try {
+    await CookiePolicy.bulkCreate(cookiePolicies);
+    return cookiePolicies;
+  } catch (error) {
+    throw new Error(`Error updating cookie policies: ${error}`);
+  }
 }

@@ -13,6 +13,7 @@ import {
   Path,
   PathValue,
   RegisterOptions as RHFRO,
+  UseFormSetValue,
   useFormState,
   useWatch,
 } from 'react-hook-form';
@@ -32,6 +33,7 @@ interface LayerColorFieldsConfigurationProps<
 > {
   readonly name: TN;
   readonly control: Control<TF>;
+  readonly setValue: UseFormSetValue<TF>;
   readonly label: string;
   readonly rules?: CtrlR<TF, TN>;
   readonly defaultValue?: FeatureColor;
@@ -41,6 +43,10 @@ const createAuxiliaryRules = <TF extends FieldValues, TN extends Path<TF>>(
   rules: CtrlR<TF, TN> | undefined,
 ): RHFRO<TF, Path<TF>> | undefined => {
   return rules as RHFRO<TF, Path<TF>> | undefined;
+};
+
+const disableDefaultColor = (catColors: unknown): boolean => {
+  return !!(catColors && typeof catColors === 'object' && 'default' in catColors);
 };
 
 const buildFeatureColorJson = (
@@ -87,6 +93,7 @@ const buildFeatureColorJson = (
 function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>>({
   name,
   control,
+  setValue,
   rules,
   label,
   defaultValue,
@@ -144,15 +151,20 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
     watchedMaxColor,
   ] = watchedFields;
 
-  const hasCatColorsDefault = useMemo(() => {
-    if (!watchedCatColors) return false;
+  useEffect(() => {
+    if (!watchedCatColors) return;
     try {
       const parsed = JSON.parse(watchedCatColors as string);
-      return typeof parsed === 'object' && parsed !== null && 'default' in parsed;
+      if (parsed?.default && parsed.default !== watchedDefault) {
+        setValue(`${String(name)}_default` as Path<TF>, parsed.default as PathValue<TF, Path<TF>>, {
+          shouldValidate: true,
+          shouldDirty: false,
+        });
+      }
     } catch {
-      return false;
+      return;
     }
-  }, [watchedCatColors]);
+  }, [watchedCatColors, watchedDefault, name, setValue]);
 
   useEffect(() => {
     if (isFirstRenderRef.current) {
@@ -160,7 +172,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
       return;
     }
 
-    if (!onChangeRef.current || watchedType === undefined || watchedDefault === undefined) {
+    if (!onChangeRef.current || watchedType === undefined) {
       return;
     }
 
@@ -173,9 +185,11 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
       }
     }
 
+    const effectiveDefault = catColors?.default ?? watchedDefault ?? '#000000ff';
+
     const json = buildFeatureColorJson(
       watchedType,
-      watchedDefault,
+      effectiveDefault,
       watchedPropField,
       catColors,
       watchedMinValue,
@@ -203,13 +217,12 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
         onChangeRef.current = field.onChange;
         fieldValueRef.current = field.value;
         const config = parseColorConfig(field.value);
-
         const propFieldComponent = (
           <Box sx={{ flex: '1 1 100%' }}>
             <PVTextField
               name={`${String(name)}_propField` as Path<TF>}
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.propField`) + '*'}
+              label={t(`${TRANSLATION_PREFIX}.fields.propField`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.placeholders.propField`)}
               defVal={config.propField as PathValue<TF, Path<TF>>}
               rules={createAuxiliaryRules(rules)}
@@ -244,7 +257,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
               <PVSelect
                 name={`${String(name)}_type` as Path<TF>}
                 control={control}
-                label={t(`${TRANSLATION_PREFIX}.fields.type`) + '*'}
+                label={t(`${TRANSLATION_PREFIX}.fields.type`) + ' *'}
                 options={colorTypeOptions}
                 defaultValue={config.type as PathValue<TF, Path<TF>>}
                 rules={createAuxiliaryRules(rules)}
@@ -260,7 +273,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                 <PVColor
                   name={`${String(name)}_default` as Path<TF>}
                   control={control}
-                  label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}
+                  label={t(`${TRANSLATION_PREFIX}.fields.color`) + ' *'}
                   defVal={config.default as PathValue<TF, Path<TF>>}
                   rules={createAuxiliaryRules(rules)}
                   muiProps={{
@@ -278,12 +291,12 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                   <PVColor
                     name={`${String(name)}_default` as Path<TF>}
                     control={control}
-                    label={t(`${TRANSLATION_PREFIX}.layers.defaultColor`) + '*'}
+                    label={t(`${TRANSLATION_PREFIX}.layers.defaultColor`) + ' *'}
                     defVal={config.default as PathValue<TF, Path<TF>>}
                     rules={createAuxiliaryRules(rules)}
                     muiProps={{
                       InputProps: { className: 'input-style pv-color-root' },
-                      disabled: hasCatColorsDefault,
+                      disabled: disableDefaultColor(config.catColors),
                     }}
                   />
                 </Box>
@@ -329,7 +342,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                         <PVTextField
                           name={field.name as Path<TF>}
                           control={control}
-                          label={t(`${TRANSLATION_PREFIX}.fields.minValue`) + '*'}
+                          label={t(`${TRANSLATION_PREFIX}.fields.minValue`) + ' *'}
                           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.minValue`)}
                           defVal={field.value as PathValue<TF, Path<TF>>}
                           type="number"
@@ -347,7 +360,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     <PVColor
                       name={`${String(name)}_default` as Path<TF>}
                       control={control}
-                      label={t(`${TRANSLATION_PREFIX}.fields.minColor`) + '*'}
+                      label={t(`${TRANSLATION_PREFIX}.fields.minColor`) + ' *'}
                       defVal={config.default as PathValue<TF, Path<TF>>}
                       rules={createAuxiliaryRules(rules)}
                       muiProps={{
@@ -386,7 +399,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                         <PVTextField
                           name={field.name as Path<TF>}
                           control={control}
-                          label={t(`${TRANSLATION_PREFIX}.fields.maxValue`) + '*'}
+                          label={t(`${TRANSLATION_PREFIX}.fields.maxValue`) + ' *'}
                           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.maxValue`)}
                           defVal={field.value as PathValue<TF, Path<TF>>}
                           type="number"
@@ -404,7 +417,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     <PVColor
                       name={`${String(name)}_maxColor` as Path<TF>}
                       control={control}
-                      label={t(`${TRANSLATION_PREFIX}.fields.maxColor`) + '*'}
+                      label={t(`${TRANSLATION_PREFIX}.fields.maxColor`) + ' *'}
                       defVal={config.maxColor as PathValue<TF, Path<TF>>}
                       rules={createAuxiliaryRules(rules)}
                       muiProps={{

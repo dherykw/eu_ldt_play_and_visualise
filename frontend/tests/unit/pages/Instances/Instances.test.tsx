@@ -4,7 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Instances from '../../../../src/pages/Instances/Instances';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
@@ -144,6 +144,7 @@ describe('Instances Component', () => {
       message: 'Failed to load instances',
       code: '500',
       name: 'ServerError',
+      category: 'server' as const,
     };
 
     mockUseList.mockReturnValue({
@@ -265,6 +266,7 @@ describe('Instances Component', () => {
   });
 
   it('should handle filter changes through InstancesFilter', async () => {
+    jest.useFakeTimers();
     renderComponent();
 
     const filterButton = screen.getByLabelText('toggle filters');
@@ -278,6 +280,16 @@ describe('Instances Component', () => {
     fireEvent.change(searchInput, { target: { value: 'test search' } });
 
     expect(searchInput).toHaveValue('test search');
+
+    act(() => {
+      jest.advanceTimersByTime(300);
+    });
+
+    await waitFor(() => {
+      expect(mockSetTrigger).toHaveBeenCalled();
+    });
+
+    jest.useRealTimers();
   });
 
   it('should handle date filters when date panel is opened and closed', async () => {
@@ -409,5 +421,94 @@ describe('Instances Component', () => {
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toContain('Test Map');
     });
+  });
+
+  it('should render ErrorOutlineOutlinedIcon in empty state', () => {
+    mockUseList.mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    const { container } = renderComponent();
+    const icon = container.querySelector('svg[data-testid="ErrorOutlineOutlinedIcon"]');
+    expect(icon).toBeInTheDocument();
+  });
+
+  it('should not show filter icon when no instances are available', () => {
+    mockUseList.mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+    const filterButton = screen.queryByLabelText('toggle filters');
+    expect(filterButton).not.toBeInTheDocument();
+  });
+
+  it('should show filter icon when instances are available', () => {
+    renderComponent();
+    const filterButton = screen.getByLabelText('toggle filters');
+    expect(filterButton).toBeInTheDocument();
+  });
+
+  it('should render with error message as string', () => {
+    mockUseList.mockReturnValue({
+      data: [],
+      loading: false,
+      error: {
+        message: 'Test error message',
+        code: 'TEST_ERROR',
+        name: 'TestError',
+        category: 'other' as const,
+      },
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+    expect(screen.getByText(/Test error message/i)).toBeInTheDocument();
+  });
+
+  it('should render with error as non-Error object', () => {
+    mockUseList.mockReturnValue({
+      data: [],
+      loading: false,
+      error: {
+        code: 'SERVER_ERROR',
+        message: 'Server error',
+        name: 'ServerError',
+        category: 'server' as const,
+      },
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+    expect(screen.getByText(/domains.reports.load_error/i)).toBeInTheDocument();
+  });
+
+  it('should render error when it is an instance of Error', () => {
+    const error = Object.assign(new Error('Network error'), {
+      code: 'NETWORK_ERROR',
+      name: 'NetworkError',
+      category: 'network' as const,
+    });
+
+    mockUseList.mockReturnValue({
+      data: [],
+      loading: false,
+      error,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+    expect(screen.getByText(/Network error/i)).toBeInTheDocument();
   });
 });

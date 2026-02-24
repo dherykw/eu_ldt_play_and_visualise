@@ -4,15 +4,18 @@
  * Authors:
  *   Luis Aviles
  *   Victor J. Ruiperez
+ *   Pablo Bruixola
  */
 import { FastifyInstance } from 'fastify';
 import {
   createUserCookiesPolicy,
   findCookiePolicyByUserId,
+  updateUserCookiesPolicy,
 } from '../controllers/cookies-policy.controller.js';
 import {
   CreateUserCookiesPolicySchema,
   GetUserCookiesPolicySchema,
+  UpdateUserCookiesPolicySchema,
 } from '../schemas/cookies-policy.schema.js';
 import { CookiePolicyRoute } from '../types/cookie.types.js';
 import { Roles } from '../types/roles.enum.js';
@@ -21,7 +24,7 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.post<CookiePolicyRoute>(
     '/cookies/cookiePolicy',
     {
-      preHandler: [
+      preValidation: [
         server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
       ],
       schema: CreateUserCookiesPolicySchema,
@@ -32,11 +35,22 @@ export async function CookiesPolicyRoutes(server: FastifyInstance) {
   server.get<CookiePolicyRoute>(
     '/cookies/cookiePolicy/:userId',
     {
-      // preHandler: [
-      //   server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-      // ],
+      preValidation: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
       schema: GetUserCookiesPolicySchema,
     },
     findCookiePolicyByUserId
+  );
+
+  server.put<CookiePolicyRoute>(
+    '/cookies/cookiePolicy',
+    {
+      preValidation: [
+        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
+      ],
+      schema: UpdateUserCookiesPolicySchema,
+    },
+    updateUserCookiesPolicy
   );
 }

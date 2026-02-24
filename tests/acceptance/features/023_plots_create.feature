@@ -153,8 +153,6 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Values       | <Values>     |
       | Bar style    | <BarType>    |
     And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -185,9 +183,7 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Values     | Pop Other |
     And plots are unavailable
     And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
-    Then error message "An API error has occurred. Please try again later." appear for field
+    Then error message "Error processing the request on the server. Please try again later" appear for field
 
 
   @TC12691
@@ -225,6 +221,4 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Categories | Capin     |
       | Values     | Pop Other |
     And I click "Save" button
-    Then warning dialog "Save" appear
-    When I click "Save" button
     Then error message "Plot name already exists" appear for field

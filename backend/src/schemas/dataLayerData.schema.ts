@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
 
@@ -72,9 +73,36 @@ export const getDataLayerDataSchema: FastifySchema = {
         },
       },
       required: ['data', 'properties', 'errors', 'bounds'],
+      example: [
+        {
+          data: [
+            { id: 1, location: 'Barcelona', traffic: 'high' },
+            { id: 2, location: 'Madrid', traffic: 'medium' },
+          ],
+          properties: ['id', 'location', 'traffic'],
+          errors: [],
+          bounds: [2.05, 41.32, 2.23, 41.47],
+        },
+      ],
     },
-    400: errorResponseSchema,
-    404: errorResponseSchema,
-    500: errorResponseSchema,
+    400: {
+      ...errorResponseSchema,
+      example: [
+        { error: 'Bad request', details: 'Invalid data layer ID format' },
+      ],
+    },
+    404: {
+      ...errorResponseSchema,
+      example: [{ error: 'Not found', details: 'Data layer not found' }],
+    },
+    500: {
+      ...errorResponseSchema,
+      example: [
+        {
+          error: 'Internal server error',
+          details: 'Failed to retrieve data layer data',
+        },
+      ],
+    },
   },
 };

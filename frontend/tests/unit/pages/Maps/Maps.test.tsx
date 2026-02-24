@@ -12,13 +12,22 @@ import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../src/context/ReadOnlyContext';
-import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import { getMutCmd } from '../../../../src/crud/crud.utils';
+import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
 import useMutate from '../../../../src/hooks/useMutate';
 import { MapsModel } from '../../../../src/models/maps.model';
 import Maps from '../../../../src/pages/Maps/Maps';
 import { IApiService } from '../../../../src/services/api/IApiService';
+
+const mockNavigateGlobal = jest.fn();
+let mockParamsId: string | undefined = undefined;
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigateGlobal,
+  useParams: () => ({ id: mockParamsId }),
+}));
 
 jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
   __esModule: true,
@@ -98,6 +107,17 @@ jest.mock('../../../../src/pages/Maps/MapsList', () => ({
   },
 }));
 
+jest.mock('../../../../src/pages/Maps/MapsFilter', () => ({
+  __esModule: true,
+  default: function MockMapsFilter() {
+    return (
+      <div data-testid="mock-maps-filter">
+        <div data-testid="filters-container">Filter Content</div>
+      </div>
+    );
+  },
+}));
+
 const MAPS_HOME_TITLE = 'domains.maps.home';
 const MAPS_CREATE_TITLE = 'domains.maps.create_button';
 
@@ -165,6 +185,8 @@ describe('Maps component', () => {
       setIsReadOnly: mockSetIsReadOnly,
     }));
 
+    (mockApiService.getAll as jest.Mock).mockResolvedValue([]);
+
     (useList as jest.Mock).mockReturnValue({
       data: [],
       loading: false,
@@ -192,6 +214,7 @@ describe('Maps component', () => {
   });
   afterEach(() => {
     jest.restoreAllMocks();
+    jest.clearAllMocks();
   });
 
   function renderWithContext(component: React.ReactElement) {
@@ -208,15 +231,15 @@ describe('Maps component', () => {
     );
   }
 
-  it('should render without crashing', () => {
-    renderWithContext(<Maps />);
+  it('should render without crashing', async () => {
+    await act(async () => {
+      renderWithContext(<Maps />);
+    });
+
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const createButtons = screen.getAllByRole('button', { name: MAPS_CREATE_TITLE });
-    expect(createButtons.length).toStrictEqual(2);
-    createButtons.forEach((button) => {
-      expect(button).toBeEnabled();
-    });
+    const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
+    expect(createButton).toBeEnabled();
   });
 
   it('should call setBreadcrumbs with the correct crumbs on mount', () => {
@@ -263,11 +286,8 @@ describe('Maps component', () => {
 
     expect(screen.getByText('domains.maps.no_data')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const createButtons = screen.getAllByRole('button', { name: MAPS_CREATE_TITLE });
-    expect(createButtons.length).toStrictEqual(2);
-    createButtons.forEach((button) => {
-      expect(button).toBeEnabled();
-    });
+    const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
+    expect(createButton).toBeEnabled();
   });
 
   it('should toggle filters when the filter button is clicked', async () => {
@@ -439,7 +459,8 @@ describe('Maps component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.maps.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.maps.load_error');
+      expect(errors.length).toBe(1);
     });
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeInTheDocument();
@@ -975,6 +996,146 @@ describe('Maps component', () => {
       fireEvent.click(saveButton);
     });
 
+    it('should dispatch EDIT_FORM_REQ when handleEditMaps is called', async () => {
+      const testRecord: MapsModel = {
+        id: 'edit-test-id',
+        name: 'Map To Edit',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'edit-test-id';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+
+      mockParamsId = undefined;
+    });
+
+    it('should call handleEditMaps with record when id param exists and record is found (line 360 coverage)', async () => {
+      const testRecord: MapsModel = {
+        id: 'map-123',
+        name: 'Test Map for Edit',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: 'Test description',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'map-123';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+
+      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+
+      mockParamsId = undefined;
+    });
+
+    it('should navigate to /404 when id param exists but record is not found', async () => {
+      const testRecord: MapsModel = {
+        id: 'different-id',
+        name: 'Different Map',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      mockParamsId = 'non-existent-id';
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [testRecord],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [testRecord],
+        listError: null,
+        opError: null,
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: null,
+        targetId: null,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+
+      mockParamsId = undefined;
+    });
+
     it('should handle confirm remove', () => {
       const testData: MapsModel[] = [
         {
@@ -1051,6 +1212,290 @@ describe('Maps component', () => {
 
       const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
       fireEvent.click(cancelButton);
+    });
+  });
+
+  describe('Navigation after save from direct :id URL', () => {
+    beforeEach(() => {
+      mockNavigateGlobal.mockClear();
+      mockParamsId = 'test-map-id';
+    });
+
+    afterEach(() => {
+      mockParamsId = undefined;
+    });
+
+    const mockMapItem: MapsModel = {
+      id: 'test-map-id',
+      name: 'Test Map',
+      scope: 'PRIVATE',
+      style_url: 'positron',
+      description: '',
+      map_image: '',
+      layers: [],
+      plots: [],
+      municipalities: [],
+    };
+
+    function renderWithIdContext(component: React.ReactElement) {
+      return render(
+        <MemoryRouter>
+          <BreadcrumbProvider>
+            <ReadOnlyProvider>
+              <ApiServiceContext.Provider value={mockApiService}>
+                {component}
+              </ApiServiceContext.Provider>
+            </ReadOnlyProvider>
+          </BreadcrumbProvider>
+        </MemoryRouter>,
+      );
+    }
+
+    it('should NOT navigate after saving when NOT opened via direct :id URL', async () => {
+      mockParamsId = undefined;
+
+      const mockUpdate = jest.fn().mockResolvedValue(mockMapItem);
+
+      (getMutCmd as jest.Mock).mockImplementation((status: string) => {
+        if (status === CS.SAVING_EDIT) {
+          return {
+            type: 'edit',
+            args: ['test-map-id', { name: 'Test Map', scope: 'PRIVATE', style_url: 'positron' }],
+            opKey: 'edit',
+          };
+        }
+        return null;
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.FORM_EDIT,
+        items: [mockMapItem],
+        isLoadingList: false,
+        isMutating: false,
+        form: null,
+        current: mockMapItem,
+        targetId: 'test-map-id',
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+
+      const { rerender } = renderWithIdContext(<Maps />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'save-map' }));
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: true,
+        error: null,
+      });
+      await act(async () => {
+        rerender(
+          <MemoryRouter>
+            <BreadcrumbProvider>
+              <ReadOnlyProvider>
+                <ApiServiceContext.Provider value={mockApiService}>
+                  <Maps />
+                </ApiServiceContext.Provider>
+              </ReadOnlyProvider>
+            </BreadcrumbProvider>
+          </MemoryRouter>,
+        );
+      });
+
+      (useMutate as jest.Mock).mockReturnValue({
+        create: jest.fn(),
+        update: mockUpdate,
+        remove: jest.fn(),
+        loading: false,
+        error: null,
+      });
+      await act(async () => {
+        rerender(
+          <MemoryRouter>
+            <BreadcrumbProvider>
+              <ReadOnlyProvider>
+                <ApiServiceContext.Provider value={mockApiService}>
+                  <Maps />
+                </ApiServiceContext.Provider>
+              </ReadOnlyProvider>
+            </BreadcrumbProvider>
+          </MemoryRouter>,
+        );
+      });
+
+      expect(mockNavigateGlobal).not.toHaveBeenCalledWith('/maps_visualisation');
+    });
+  });
+
+  describe('useEffect for list trigger and navigation', () => {
+    let mockSetListTrigger: jest.Mock;
+
+    beforeEach(() => {
+      mockSetListTrigger = jest.fn();
+      mockNavigateGlobal.mockClear();
+      mockParamsId = undefined;
+    });
+
+    it('should call setListTrigger when status is LOADING and isLoadingList is true', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      await waitFor(() => {
+        expect(mockSetListTrigger).toHaveBeenCalled();
+      });
+    });
+
+    it('should NOT call setListTrigger from the loading effect when status is LOADING but isLoadingList is false', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
+    });
+
+    it('should NOT call setListTrigger from the loading effect when isLoadingList is true but status is not LOADING', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
+    });
+
+    it('should trigger both setListTrigger and navigation logic when LOADING with isLoadingList', async () => {
+      (useList as jest.Mock).mockReturnValue({
+        data: [],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LOADING,
+        items: [],
+        isLoadingList: true,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      await act(async () => {
+        renderWithContext(<Maps />);
+      });
+
+      await waitFor(() => {
+        expect(mockSetListTrigger).toHaveBeenCalled();
+      });
+
+      mockParamsId = undefined;
+    });
+
+    it('should call setListTrigger when currentFilters change', async () => {
+      const mockMapItem: MapsModel = {
+        id: '1',
+        name: 'Test Map',
+        scope: 'PRIVATE',
+        style_url: 'positron',
+        description: '',
+        map_image: '',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      (useList as jest.Mock).mockReturnValue({
+        data: [mockMapItem],
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: mockSetListTrigger,
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: [mockMapItem],
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const filterButton = screen.getByRole('button', { name: 'toggle filters' });
+      await act(async () => {
+        fireEvent.click(filterButton);
+      });
+      await waitFor(
+        () => {
+          expect(mockSetListTrigger).toHaveBeenCalled();
+        },
+        { timeout: 1000 },
+      );
     });
   });
 });

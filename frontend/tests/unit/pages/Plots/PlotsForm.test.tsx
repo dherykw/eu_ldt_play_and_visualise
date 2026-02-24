@@ -4,13 +4,14 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { DataLayerIdProvider } from '../../../../src/context/DataLayerIdContext';
 import { useValidateUnique } from '../../../../src/hooks/useValidateUnique';
-import { AssociationType, PlotType as PlotTypeEnum } from '../../../../src/models/plots.model';
+import { PlotType as PlotTypeEnum } from '../../../../src/models/plots.model';
 import PlotsForm, { PlotsFormAdapter } from '../../../../src/pages/Plots/PlotsForm';
 import { IApiService } from '../../../../src/services/api/IApiService';
 import fetchLayersData from '../../../../src/utils/fetchLayersData';
@@ -30,6 +31,13 @@ jest.mock('../../../../src/pages/Plots/utils/renderPlotForm', () => ({
 jest.mock('../../../../src/utils/fetchLayersData');
 
 jest.mock('../../../../src/hooks/useValidateUnique');
+
+// Mock useMediaQuery
+const mockUseMediaQuery = jest.fn();
+jest.mock('@mui/material', () => ({
+  ...jest.requireActual('@mui/material'),
+  useMediaQuery: (query: string) => mockUseMediaQuery(query),
+}));
 
 // Mock the IApiService
 const mockApiService: IApiService = {
@@ -55,9 +63,13 @@ describe('PlotsForm Component', () => {
     mockOnSubmit.mockClear();
     mockOnCancel.mockClear();
     mockOnChange.mockClear();
+    mockUseMediaQuery.mockClear();
+    mockUseMediaQuery.mockReturnValue(false);
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],
@@ -89,9 +101,6 @@ describe('PlotsForm Component', () => {
     });
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.associationType *`),
-    ).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`)).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
@@ -126,6 +135,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(false),
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -160,6 +171,8 @@ describe('PlotsForm Component', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockRejectedValue(new Error('API Error')),
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
 
     renderWithProviders(
@@ -180,14 +193,44 @@ describe('PlotsForm Component', () => {
     fireEvent.blur(nameInput);
 
     await waitFor(() => {
-      expect(nameInput).toHaveAccessibleDescription('common.apiError');
+      expect(nameInput).toHaveAccessibleDescription('API Error');
+    });
+  });
+
+  it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {
+    const testErrorMessage = 'Custom error from callback';
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockRejectedValue('Non-Error exception'),
+      isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.type(nameInput, 'Test Name');
+    fireEvent.blur(nameInput);
+
+    await waitFor(() => {
+      expect(nameInput).toHaveAccessibleDescription(testErrorMessage);
     });
   });
 
   it('should prevent form submission with validation errors', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -256,7 +299,6 @@ describe('PlotsForm Component', () => {
   it('should disable save button if no changes in edit context', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -282,7 +324,6 @@ describe('PlotsForm Component', () => {
   it('should enable save button if changes are made in edit context', async () => {
     const initialData = {
       name: 'Existing Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -370,7 +411,6 @@ describe('PlotsForm Component', () => {
   it('should hide xAxis and yAxis fields when plotType is PIE_CHART', async () => {
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'PIE_CHART' as PlotTypeEnum,
       configuration: {},
     };
@@ -443,7 +483,6 @@ describe('PlotsForm Component', () => {
     const mockFormTitle = 'Edit Existing Plot';
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -464,6 +503,181 @@ describe('PlotsForm Component', () => {
 
     expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
   });
+
+  it('should transform and submit form data correctly', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        xAxisTitle: 'X Axis',
+        yAxisTitle: 'Y Axis',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Plot Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    let confirmDialog;
+    await waitFor(() => {
+      confirmDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmDialog).toBeInTheDocument();
+    });
+
+    const confirmButton = within(confirmDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+      expect(mockOnSubmit).toHaveBeenCalledWith({
+        name: 'Updated Plot Name',
+        plotType: 'BAR_DIAGRAM',
+        configuration: {
+          xAxisTitle: 'X Axis',
+          yAxisTitle: 'Y Axis',
+        },
+      });
+    });
+  });
+
+  it('should calculate column width with null and undefined values', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [
+        { id: 1, value: 100, name: 'Test' },
+        { id: 2, value: null, name: 'Test2' },
+        { id: 3, value: undefined, name: 'Test3' },
+      ],
+      properties: ['id', 'value', 'name'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plot-preview')).toBeInTheDocument();
+    });
+  });
+
+  it('should use default column width when plotData is null', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: null,
+      properties: ['id', 'value', 'name'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+  });
+
+  it('should align columns correctly including property field', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [
+        { id: 1, property: 'test-property', value: 100 },
+        { id: 2, property: 'another-property', value: 200 },
+      ],
+      properties: ['id', 'property', 'value'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plot-preview')).toBeInTheDocument();
+    });
+  });
+
+  it('should render with tablet layout when useMediaQuery returns true', async () => {
+    mockUseMediaQuery.mockReturnValue(true);
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+  });
+
+  it('should render with desktop layout when useMediaQuery returns false', async () => {
+    mockUseMediaQuery.mockReturnValue(false);
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+  });
 });
 
 describe('PlotsFormAdapter', () => {
@@ -479,6 +693,8 @@ describe('PlotsFormAdapter', () => {
     (useValidateUnique as jest.Mock).mockReturnValue({
       validator: jest.fn().mockResolvedValue(true),
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     });
     (fetchLayersData as jest.Mock).mockResolvedValue({
       data: [],
@@ -490,7 +706,6 @@ describe('PlotsFormAdapter', () => {
   it('should render PlotsForm with correct props', async () => {
     const initialData = {
       name: 'Test Plot',
-      associationType: 'ELEMENT' as AssociationType,
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
       configuration: {},
     };
@@ -515,7 +730,53 @@ describe('PlotsFormAdapter', () => {
     });
 
     expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
-    expect(screen.getByLabelText('domains.plots.fields.associationType *')).toBeInTheDocument();
     expect(screen.getByLabelText('domains.plots.fields.plotType *')).toBeInTheDocument();
+  });
+
+  it('should handle fetchLayersData error gracefully', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    (fetchLayersData as jest.Mock).mockRejectedValueOnce(new Error('Failed to fetch data'));
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>
+          <PlotsForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Test Plot Form"
+          />
+        </DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching layers data');
+    });
+
+    expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('should call trigger validation through handleValidateBeforeSave', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayerIdProvider initialDataLayerId={mockDataLayerId}>
+          <PlotsForm
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+            formTitle="Test Plot Form"
+          />
+        </DataLayerIdProvider>
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
   });
 });

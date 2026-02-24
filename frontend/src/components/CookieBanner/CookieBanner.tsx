@@ -19,20 +19,24 @@ import { logout, redirectToLogin } from '../../services/auth.service';
 import {
   createCookiesPolicy,
   getCookies,
-  getCookiesPolicybyUserId,
+  getUserAcceptedCookies,
+  updateCookiesPolicy,
 } from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface CookieBannerProps {
   readonly apiService: IApiService;
+  readonly open?: boolean;
+  readonly onManualClose?: () => void;
 }
 
-export default function CookieBanner({ apiService }: CookieBannerProps) {
+export default function CookieBanner({ apiService, open, onManualClose }: CookieBannerProps) {
   const [cookies, setCookies] = useState<Cookie[]>([]);
   const [acceptedCookies, setAcceptedCookies] = useState<string[]>([]);
   const { user } = useActiveSession();
   const [showBanner, setShowBanner] = useState(false);
+  const [hasExistingPolicy, setHasExistingPolicy] = useState(false);
   const { config } = useAppConfigContext();
   const { t } = useTranslation();
 
@@ -44,33 +48,46 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
         const data = await getCookies(apiService);
         setCookies(data);
 
-        const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
+        if (user) {
+          const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
+          const hasPolicy = userAcceptedCookies.length > 0;
+          setHasExistingPolicy(hasPolicy);
+          setShowBanner(!hasPolicy);
+
+          if (hasPolicy) {
+            setAcceptedCookies(userAcceptedCookies);
+          } else {
+            const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
+            setAcceptedCookies(defaultAcceptedCookies);
+          }
+        } else {
+          setShowBanner(false);
+          const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
+          setAcceptedCookies(defaultAcceptedCookies);
+        }
+      } catch {
+        const defaultAcceptedCookies: string[] = [];
         setAcceptedCookies(defaultAcceptedCookies);
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Error fetching cookies:', error);
+        if (user) {
+          setShowBanner(true);
+        }
       }
     };
 
     fetchCookies();
-  }, [apiService]);
+  }, [apiService, user]);
 
   useEffect(() => {
-    const checkCookiesPolicy = async () => {
-      if (!user) {
-        setShowBanner(false);
-        return;
-      }
-      try {
-        const hasAcceptedCookies = await getCookiesPolicybyUserId(apiService, user.sub);
-        setShowBanner(!hasAcceptedCookies);
-      } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Error checking cookies policy:', error);
+    const loadAcceptedCookies = async () => {
+      if (open && user) {
+        const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
+        if (userAcceptedCookies.length > 0) {
+          setAcceptedCookies(userAcceptedCookies);
+        }
       }
     };
-    checkCookiesPolicy();
-  }, [user, apiService]);
+    loadAcceptedCookies();
+  }, [open]);
 
   const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation();
@@ -89,26 +106,24 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
       cookie_id: cookieId,
     }));
 
-    createCookiesPolicy(apiService, cookiesPolicy)
-      .then(() => {
-        setShowBanner(false);
-      })
-      .catch((error) => {
-        // eslint-disable-next-line no-console
-        console.error('Error creating cookies policy:', error);
-      });
+    const apiCall =
+      hasExistingPolicy || open
+        ? updateCookiesPolicy(apiService, cookiesPolicy)
+        : createCookiesPolicy(apiService, cookiesPolicy);
+
+    apiCall.then(() => {
+      setShowBanner(false);
+      if (onManualClose) {
+        onManualClose();
+      }
+    });
   };
 
   const handleLogout = () => {
     if (config && apiService) {
-      logout(apiService)
-        .then(() => {
-          redirectToLogin(config.apiBaseUrl);
-        })
-        .catch((error) => {
-          // eslint-disable-next-line no-console
-          console.error('Error during logout:', error);
-        });
+      logout(apiService).then(() => {
+        redirectToLogin(config.apiBaseUrl);
+      });
     }
   };
 
@@ -119,7 +134,19 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
           marginBottom: '16px',
         }}
       >
-        {t(`${TRANSLATION_PREFIX}.banner.content`)}
+        {t(`${TRANSLATION_PREFIX}.banner.content`)}{' '}
+        <a
+          href="https://ldttoolbox.eu"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            color: '#1976d2',
+            textDecoration: 'none',
+          }}
+        >
+          {t(`${TRANSLATION_PREFIX}.links.cookiesPolicy`)}
+        </a>
+        {'. '}
       </Typography>
       {cookies.map((cookie, index) => (
         <Accordion
@@ -154,7 +181,7 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
               </Typography>
               <Box sx={{ marginRight: '16px' }}>
                 <CustomSwitch
-                  defaultChecked
+                  checked={acceptedCookies.includes(cookie.id)}
                   disabled={cookie.name.toLowerCase() === 'essential'}
                   className="cookie-banner-switch"
                   onClick={(e) => e.stopPropagation()}
@@ -186,11 +213,11 @@ export default function CookieBanner({ apiService }: CookieBannerProps) {
 
   return (
     <PVDialog
-      open={showBanner}
+      open={open ?? showBanner}
       title={t(`${TRANSLATION_PREFIX}.banner.title`)}
       content={cookieContent}
       buttons={buttons}
-      onClose={handleLogout}
+      onClose={onManualClose ?? handleLogout}
       variants={{ scope: 'cookies' }}
     />
   );

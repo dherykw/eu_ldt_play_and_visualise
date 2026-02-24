@@ -4,16 +4,23 @@
  * Authors:
  *   Fernando Navarro Páez
  *   Luis Aviles
+ *   Pablo Bruixola
  */
 import Fastify, { FastifyInstance } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import {
   createUserCookiesPolicy,
   findCookiePolicyByUserId,
+  updateUserCookiesPolicy,
 } from '../../../src/controllers/cookies-policy.controller';
 import { CookiesPolicyRoutes } from '../../../src/routes/cookies-policy.routes';
+import { Roles } from '../../../src/types/roles.enum';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
+
+interface FastifyInstanceWithAuth extends FastifyInstance {
+  authorizeRoles: (roles: Roles[]) => any;
+}
 
 vi.mock('../../../src/controllers/cookies-policy.controller');
 
@@ -251,8 +258,58 @@ describe('CookiesPolicyRoutes', () => {
   describe('Route configuration', () => {
     test('should have correct route paths and methods', () => {
       const routes = server.printRoutes();
-      expect(routes).toContain('cookies/cookiePolicy (POST)');
+      expect(routes).toContain('cookies/cookiePolicy (POST, PUT)');
       expect(routes).toContain(':userId (GET, HEAD)');
     });
+  });
+});
+
+describe('CookiesPolicyRoutes - Route Registration', () => {
+  it('should register all cookies policy routes with correct configurations', async () => {
+    const mockPost = vi.fn();
+    const mockGet = vi.fn();
+    const mockPut = vi.fn();
+    const mockAuthorizeRoles = vi.fn().mockReturnValue(() => {});
+
+    const mockServer = {
+      post: mockPost,
+      get: mockGet,
+      put: mockPut,
+      authorizeRoles: mockAuthorizeRoles,
+    } as unknown as FastifyInstanceWithAuth;
+
+    await CookiesPolicyRoutes(mockServer);
+
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockPut).toHaveBeenCalledTimes(1);
+
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/cookies/cookiePolicy');
+    expect(postCall[1]).toHaveProperty('preValidation');
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[2]).toBe(createUserCookiesPolicy);
+
+    const getCall = mockGet.mock.calls[0];
+    expect(getCall[0]).toBe('/cookies/cookiePolicy/:userId');
+    expect(getCall[1]).toHaveProperty('preValidation');
+    expect(getCall[1].preValidation).toHaveLength(1);
+    expect(getCall[1]).toHaveProperty('schema');
+    expect(getCall[2]).toBe(findCookiePolicyByUserId);
+
+    const putCall = mockPut.mock.calls[0];
+    expect(putCall[0]).toBe('/cookies/cookiePolicy');
+    expect(putCall[1]).toHaveProperty('preValidation');
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1]).toHaveProperty('schema');
+    expect(putCall[2]).toBe(updateUserCookiesPolicy);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(3);
+    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
+      Roles.ADMIN,
+      Roles.TECHNICIAN,
+      Roles.USER,
+    ]);
   });
 });

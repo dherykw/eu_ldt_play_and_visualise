@@ -207,7 +207,7 @@ function PlotPreview({
     width: width ? `${width}px` : '100%',
     height: height ? `${height}px` : '100%',
     backgroundColor: color ?? '#f8f9fa',
-    padding: compactMode ? '10px' : '20px',
+    padding: compactMode ? '10px' : '0px',
   };
 
   return (

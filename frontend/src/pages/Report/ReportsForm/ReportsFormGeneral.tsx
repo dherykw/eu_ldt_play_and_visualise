@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -17,16 +18,18 @@ import {
   Typography,
 } from '@mui/material';
 import React from 'react';
-import { Control, Controller } from 'react-hook-form';
+import { Control, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
 import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
 
 interface ReportsFormGeneralProps {
   readonly control: Control<ReportsFormData>;
-  readonly validateName: (value: string) => Promise<boolean | string>;
+  readonly validator: (value: string) => Promise<boolean>;
+  readonly currentErrorMessage: string;
   readonly mapImage: string | null;
   readonly isLoadingMap: boolean;
   readonly isReadOnly?: boolean;
@@ -35,7 +38,8 @@ interface ReportsFormGeneralProps {
 
 function ReportsFormGeneral({
   control,
-  validateName,
+  validator,
+  currentErrorMessage,
   mapImage,
   isLoadingMap,
   isReadOnly = false,
@@ -43,6 +47,8 @@ function ReportsFormGeneral({
 }: ReportsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
+  const descriptionValue = useWatch({ control, name: 'description' }) ?? '';
+  const descriptionCharCount = String(descriptionValue).length;
 
   if (isReadOnly) {
     return (
@@ -77,7 +83,11 @@ function ReportsFormGeneral({
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
-              validate: validateName,
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${TRANSLATION_PREFIX}.errors.nameExists`),
+                () => currentErrorMessage,
+              ),
               maxLength: {
                 value: MAX_LENGTH_FIELDS.MEDIUM,
                 message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
@@ -91,28 +101,41 @@ function ReportsFormGeneral({
               },
             }}
           />
-          <PVTextField
-            name="description"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.description`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.description`)}
-            rules={{
-              required: t('common.required_field'),
-              maxLength: {
-                value: MAX_LENGTH_FIELDS.LONG,
-                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
-              },
-            }}
-            muiProps={{
-              disabled: isReadOnly,
-              multiline: true,
-              rows: 4,
-              InputProps: {
-                className: 'input-style',
-                inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
-              },
-            }}
-          />
+          <Box sx={{ position: 'relative' }}>
+            <PVTextField
+              name="description"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.description`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.description`)}
+              rules={{
+                required: t('common.required_field'),
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.LONG,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
+                },
+              }}
+              muiProps={{
+                disabled: isReadOnly,
+                multiline: true,
+                rows: 4,
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
+                },
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                textAlign: 'right',
+                color:
+                  descriptionCharCount > MAX_LENGTH_FIELDS.LONG ? 'error.main' : 'text.secondary',
+              }}
+            >
+              {descriptionCharCount}/{MAX_LENGTH_FIELDS.LONG}
+            </Typography>
+          </Box>
           <FormControl component="fieldset">
             <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.scope`)}</FormLabel>
             <Controller

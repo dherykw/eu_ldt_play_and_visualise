@@ -9,8 +9,8 @@
 import { FieldArrayWithId } from 'react-hook-form';
 import { LayerProps } from 'react-map-gl/maplibre';
 import { MapLayer, MapPlot, MapsFormData } from '../../models/maps.model';
-import { CustomError } from '../../services/api';
 import { GeographicalBoundary } from '../../models/municipalities.model';
+import { CustomError } from '../../services/api';
 
 export interface MapStyleInfo {
   fonts: string[];
@@ -42,6 +42,7 @@ export interface MapSource {
   id: string;
   type: 'geojson';
   data: unknown;
+  attribution?: string;
 }
 
 export interface LayerResponse {
@@ -81,7 +82,7 @@ export interface BaseMapFormProps {
   readonly showLayerForm: boolean;
   readonly showPlotForm: boolean;
   readonly isReadOnly: boolean;
-  readonly isEditContext: boolean;
+  readonly disableExportButton: boolean;
   readonly onEditPlot?: (plot: MapPlot) => void;
   readonly onDeletePlot?: (plot: MapPlot) => void;
   readonly onTogglePlotVisibility?: (plot: MapPlot) => void;
@@ -102,7 +103,6 @@ export interface MapLibreErrorEvent {
 export interface MapLibreErrorMessage {
   type: string;
   domain: string | null;
-  message: string;
 }
 
 export interface MapPosition extends GeographicalBoundary {

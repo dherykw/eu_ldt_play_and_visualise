@@ -356,4 +356,44 @@ describe('DataLayersFilter Component', () => {
       expect(applyButton).not.toBeDisabled();
     });
   });
+
+  it('handles paginated response when fetching data sources', async () => {
+    const mockPaginatedResponse = {
+      data: [
+        { id: '1', name: 'Source 1' },
+        { id: '2', name: 'Source 2' },
+      ],
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    };
+    mockGetAll.mockResolvedValue(mockPaginatedResponse);
+
+    const user = userEvent.setup();
+    render(<DataLayersFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+
+    await waitFor(() => {
+      expect(mockGetAll).toHaveBeenCalledWith('dataSources');
+    });
+
+    const filterIcon = screen.getByRole('button', { name: 'filter icon' });
+    await user.click(filterIcon);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('domains.dataLayers.fields.dataSource')).toBeInTheDocument();
+    });
+
+    const datasourceInput = screen.getByRole('combobox', {
+      name: 'domains.dataLayers.fields.dataSource',
+    });
+    await user.click(datasourceInput);
+
+    await waitFor(() => {
+      expect(screen.getByText('Source 1')).toBeInTheDocument();
+      expect(screen.getByText('Source 2')).toBeInTheDocument();
+    });
+  });
 });

@@ -5,12 +5,12 @@
  *   Pablo Bruixola
  */
 import AddIcon from '@mui/icons-material/Add';
-import { createPageActionButton } from '../../crud/crud.utils';
 import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
+import { createPageActionButton } from '../../crud/crud.utils';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import type { CrudViewProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
@@ -20,8 +20,8 @@ import { sanitizeId } from '../../utils/securityUtils';
 import ReportsViewContainer from './components/ReportsViewContainer';
 import useReportsCrud from './hooks/useReportsCrud';
 import DataList from './ReportsList';
-import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -69,6 +69,7 @@ const getReportsBreadcrumbs = (
     },
     {
       label: mapName,
+      path: `${APP_ROUTES.MAPS_VISUALISATION}/${mapId}`,
     },
     {
       label: `${t('domains.reports.home')} ${mapName}`,
@@ -101,7 +102,15 @@ const Reports = function ReportsComponent(): ReactElement {
     mapId: sanitizedMapId,
     domainKey,
   });
-  const { state, currentFilters, showFilters, activeSnackbars, listHookError, handlers } = crudData;
+  const {
+    state,
+    currentFilters,
+    showFilters,
+    activeSnackbars,
+    listHookError,
+    handlers,
+    isExporting,
+  } = crudData;
 
   useEffect(() => {
     if (mapId && !isLoadingMap) {
@@ -176,6 +185,7 @@ const Reports = function ReportsComponent(): ReactElement {
         onConfirmRemove: handlers.onConfirmRemove,
         onExport: handlers.onExport,
       }}
+      isExporting={isExporting}
       t={t}
       ListComponent={DataList}
       showMapFilter={false}

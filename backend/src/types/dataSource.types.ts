@@ -37,6 +37,7 @@ export interface SecurityConfiguration {
 
 export interface DataSourceBody {
   name: string;
+  attribution?: string;
   sourceConfiguration: SourceConfiguration;
   securityConfiguration: SecurityConfiguration;
   dataLayers?: string[];

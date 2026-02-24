@@ -626,4 +626,48 @@ describe('ReportsFilter Component', () => {
       );
     });
   });
+
+  it('handles paginated response when fetching maps', async () => {
+    const mockPaginatedResponse = {
+      data: [
+        { id: 'map-1', name: 'Map 1' },
+        { id: 'map-2', name: 'Map 2' },
+      ],
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    };
+    mockGetAll.mockResolvedValue(mockPaginatedResponse);
+
+    const user = userEvent.setup();
+    render(
+      <ReportsFilter
+        onFiltersChange={mockOnFiltersChange}
+        currentFilters={[]}
+        showMapFilter={true}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(mockGetAll).toHaveBeenCalledWith('maps');
+    });
+
+    const filterIcon = screen.getByRole('button', { name: 'filter icon' });
+    await user.click(filterIcon);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('domains.reports.fields.map')).toBeInTheDocument();
+    });
+
+    const mapInput = screen.getByRole('combobox', { name: 'domains.reports.fields.map' });
+    await user.click(mapInput);
+
+    await waitFor(() => {
+      expect(screen.getByText('Map 1')).toBeInTheDocument();
+      expect(screen.getByText('Map 2')).toBeInTheDocument();
+    });
+  });
 });

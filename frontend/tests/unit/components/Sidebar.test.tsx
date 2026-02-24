@@ -9,10 +9,17 @@
  */
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import { useTranslation } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import Sidebar, { sidebarItems } from '../../../src/components/Sidebar/Sidebar';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { User } from '../../../src/models/user.model';
+
+const mockUseTranslation = useTranslation as jest.Mock;
+
+jest.mock('react-i18next', () => ({
+  useTranslation: jest.fn(),
+}));
 
 jest.mock('../../../src/config/routes.const', () => ({
   APP_ROUTES: {
@@ -38,6 +45,10 @@ const mockUseActiveSession = useActiveSession as jest.Mock;
 
 describe('Sidebar', () => {
   beforeEach(() => {
+    mockUseTranslation.mockReturnValue({
+      t: (key: string) => key,
+      i18n: { changeLanguage: () => new Promise(() => {}) },
+    });
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -93,17 +104,15 @@ describe('Sidebar', () => {
     expect(links).toHaveLength(0);
   });
 
-  it('applies active-link class to active NavLink', () => {
+  it('marks active item with data-active attribute', () => {
     sidebarItems.forEach((activeLink) => {
       const { unmount } = render(
         <MemoryRouter initialEntries={[activeLink.to]}>
           <Sidebar />
         </MemoryRouter>,
       );
-      const activeNavLinkElement = screen.getByRole('link', {
-        name: activeLink.translationKey,
-      });
-      expect(activeNavLinkElement).toHaveClass('active-link');
+
+      expect(screen.getByTestId(activeLink.testId)).toHaveAttribute('data-active', 'true');
 
       const inactiveLinks = sidebarItems.filter((link) => link.to !== activeLink.to);
 
@@ -116,43 +125,37 @@ describe('Sidebar', () => {
           return;
         }
 
-        const elements = screen.queryAllByRole('link', { name: link.translationKey });
-        elements.forEach((element) => {
-          expect(element).not.toHaveClass('active-link');
-        });
+        expect(screen.getByTestId(link.testId)).not.toHaveAttribute('data-active', 'true');
       });
       unmount();
     });
   });
 
-  it('applies active-link class to Maps link when navigating to PLOTS route', () => {
+  it('marks Maps item as active when navigating to PLOTS route', () => {
     render(
       <MemoryRouter initialEntries={['/plots']}>
         <Sidebar />
       </MemoryRouter>,
     );
-    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
-    expect(mapsLink).toHaveClass('active-link');
+    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
   });
 
-  it('applies active-link class to Maps link via fallback logic (includes maps & reports) when startsWith fails', () => {
+  it('marks Maps item as active via fallback logic (includes maps & reports) when startsWith fails', () => {
     render(
       <MemoryRouter initialEntries={['/legacy/maps/123/reports']}>
         <Sidebar />
       </MemoryRouter>,
     );
-    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
-    expect(mapsLink).toHaveClass('active-link');
+    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
   });
 
-  it('applies active-link class to Maps link when navigating to a standard report sub-route', () => {
+  it('marks Maps item as active when navigating to a standard report sub-route', () => {
     render(
       <MemoryRouter initialEntries={['/custom-maps-path/123/reports']}>
         <Sidebar />
       </MemoryRouter>,
     );
-    const mapsLink = screen.getByRole('link', { name: 'sidebar.maps' });
-    expect(mapsLink).toHaveClass('active-link');
+    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
   });
 
   it('No User sees no links', () => {
@@ -215,5 +218,55 @@ describe('Sidebar', () => {
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(3);
+  });
+
+  it('renders multiword labels with line-clamp span', () => {
+    mockUseTranslation.mockReturnValueOnce({
+      t: (key: string) => (key === 'sidebar.maps' ? 'Data Maps' : key),
+      i18n: { changeLanguage: () => new Promise(() => {}) },
+    });
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    const multiwordSpan = screen.getByText('Data Maps');
+    expect(multiwordSpan).toHaveStyle({ display: '-webkit-box' });
+  });
+
+  it('does not wrap short single-word labels in a multiword span', () => {
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    const mapsSpan = screen.getByText('sidebar.maps');
+    expect(mapsSpan).not.toHaveStyle({ display: '-webkit-box' });
+  });
+
+  it('renders a Tooltip for long single-word labels (>=14 chars)', () => {
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    const municipalitiesSpan = screen.getByText('sidebar.municipalities');
+    expect(municipalitiesSpan).toBeInTheDocument();
+    expect(municipalitiesSpan).toHaveStyle({ whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
+  });
+
+  it('does not apply tooltip to short single-word labels (<14 chars)', () => {
+    render(
+      <MemoryRouter>
+        <Sidebar />
+      </MemoryRouter>,
+    );
+
+    const mapsSpan = screen.getByText('sidebar.maps');
+    expect(mapsSpan).toBeInTheDocument();
+    expect(mapsSpan).toHaveStyle({ whiteSpace: 'nowrap', textOverflow: 'ellipsis' });
   });
 });

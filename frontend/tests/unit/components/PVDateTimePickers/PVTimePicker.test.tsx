@@ -3,9 +3,8 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Paez
  */
-/* eslint-disable function-paren-newline */
-/* eslint-disable implicit-arrow-linebreak */
 import { fireEvent, render, screen } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { Control, Controller, UseFormTrigger } from 'react-hook-form';
@@ -27,6 +26,7 @@ jest.mock('@mui/x-date-pickers/TimePicker', () => ({
       label,
       value,
       onChange,
+      onClose,
       disabled,
       ampm,
       slotProps,
@@ -34,6 +34,7 @@ jest.mock('@mui/x-date-pickers/TimePicker', () => ({
       label: string;
       value: dayjs.Dayjs | null;
       onChange: (val: dayjs.Dayjs | null) => void;
+      onClose?: () => void;
       disabled?: boolean;
       ampm?: boolean;
       slotProps?: { textField: { error: boolean; helperText: string } };
@@ -47,11 +48,21 @@ jest.mock('@mui/x-date-pickers/TimePicker', () => ({
         <button
           type="button"
           data-testid="trigger-change"
-          onClick={() => onChange(dayjs('2025-01-02T12:30:00.000Z'))}
+          onClick={() => {
+            onChange(dayjs('2025-01-02T12:30:00.000Z'));
+            if (onClose) onClose();
+          }}
         >
           Change Time
         </button>
-        <button type="button" data-testid="trigger-clear" onClick={() => onChange(null)}>
+        <button
+          type="button"
+          data-testid="trigger-clear"
+          onClick={() => {
+            onChange(null);
+            if (onClose) onClose();
+          }}
+        >
           Clear Time
         </button>
       </div>
@@ -71,6 +82,7 @@ describe('PVTimePicker', () => {
   const mockControl = {} as Control<FormValues>;
   const mockTrigger = jest.fn() as unknown as UseFormTrigger<FormValues>;
   const mockOnChange = jest.fn();
+  const mockOnBlur = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -78,6 +90,7 @@ describe('PVTimePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: '2025-01-01T10:00:00.000Z',
           ref: jest.fn(),
         },
@@ -102,6 +115,7 @@ describe('PVTimePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: null,
           ref: jest.fn(),
         },
@@ -120,7 +134,14 @@ describe('PVTimePicker', () => {
   });
 
   it('calls onChange with ISO string when time changes', () => {
-    render(<PVTimePicker name="testTime" control={mockControl} label="Test Time" />);
+    render(
+      <PVTimePicker
+        name="testTime"
+        control={mockControl}
+        label="Test Time"
+        referenceDate="2025-01-02T00:00:00.000Z"
+      />,
+    );
 
     const btn = screen.getByTestId('trigger-change');
     fireEvent.click(btn);
@@ -158,6 +179,7 @@ describe('PVTimePicker', () => {
       renderProp({
         field: {
           onChange: mockOnChange,
+          onBlur: mockOnBlur,
           value: null,
           ref: jest.fn(),
         },

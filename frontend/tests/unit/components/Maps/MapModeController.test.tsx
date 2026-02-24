@@ -51,22 +51,27 @@ jest.mock('../../../../src/components/FirstPersonView/processLayersToGeoJSON', (
   filterGeoJSONByBoundary: jest.fn((data) => data),
 }));
 
-import { render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { LayerProps } from 'react-map-gl/maplibre';
 import MapModeController from '../../../../src/components/Maps/MapModeController';
 import MapCompare from '../../../../src/components/Maps/Compare/MapCompare';
 import { MAP_MODES } from '../../../../src/config/config.const';
 import { LayerConfig, MapSource } from '../../../../src/components/Maps/maps.interfaces';
 import MapView, { MapViewProps } from '../../../../src/components/Maps/MapView';
+import type { FirstPersonControllerProps } from '../../../../src/components/FirstPersonView/FirstPersonController';
 
 jest.mock('../../../../src/components/Maps/Compare/MapCompare');
 jest.mock('../../../../src/components/Maps/MapView');
-jest.mock('../../../../src/components/FirstPersonView/FirstPersonController');
+const MockedFirstPersonController = jest.fn<
+  React.ReactElement | null,
+  [FirstPersonControllerProps]
+>(() => null);
+
+jest.mock('../../../../src/components/FirstPersonView/FirstPersonController', () => ({
+  FirstPersonController: MockedFirstPersonController,
+}));
 
 const MockedMapCompare = MapCompare as unknown as jest.Mock;
-const MockedFirstPersonController = jest.requireMock(
-  '../../../../src/components/FirstPersonView/FirstPersonController',
-).FirstPersonController;
 
 // This interface is specific to the props MapCompare receives, solving the type error.
 interface CapturedMapCompareProps {
@@ -94,6 +99,7 @@ describe('MapModeController', () => {
   beforeEach(() => {
     lastReceivedMapCompareProps = null;
     lastReceivedMapViewProps = null;
+    MockedFirstPersonController.mockClear();
     MockedMapCompare.mockImplementation((props: CapturedMapCompareProps) => {
       lastReceivedMapCompareProps = props;
       return <div data-testid="map-compare-component" />;
@@ -226,7 +232,7 @@ describe('MapModeController', () => {
     expect(lastReceivedMapCompareProps).toBeNull();
   });
 
-  it('should render FirstPersonController when in FIRST_PERSON_VIEW mode', () => {
+  it('should render FirstPersonController when in FIRST_PERSON_VIEW mode', async () => {
     const mockOnFeatureClick = jest.fn();
     const mockOnMapError = jest.fn();
 
@@ -255,8 +261,13 @@ describe('MapModeController', () => {
       />,
     );
 
-    expect(MockedFirstPersonController).toHaveBeenCalled();
-    const callArgs = MockedFirstPersonController.mock.calls[0][0];
+    await waitFor(() => {
+      expect(MockedFirstPersonController).toHaveBeenCalled();
+    });
+
+    expect(MockedFirstPersonController.mock.calls.length).toBeGreaterThan(0);
+    const [callArgs] = MockedFirstPersonController.mock.calls[0];
+    expect(callArgs).toBeDefined();
     expect(callArgs.layers).toEqual(mockLayersBBDD);
     expect(callArgs.sources).toEqual([]);
     expect(callArgs.combineBoundary).toEqual({
@@ -267,5 +278,77 @@ describe('MapModeController', () => {
     });
     expect(callArgs.onError).toBe(mockOnMapError);
     expect(callArgs.onFeatureClick).toBe(mockOnFeatureClick);
+  });
+
+  it('should call onApplyCompareResult and reset compared layers when switching from COMPARE to TWO_D_VIEW mode', () => {
+    const mockOnApplyCompareResult = jest.fn();
+    let capturedOnComparedLayersChange: ((layers: LayerConfig[] | null) => void) | null = null;
+
+    MockedMapCompare.mockImplementation((props) => {
+      capturedOnComparedLayersChange = props.onComparedLayersChange;
+      return <div data-testid="map-compare-mock" />;
+    });
+
+    const { rerender } = render(
+      <MapModeController
+        sources={[]}
+        layers={mockLayersBBDD}
+        interactiveLayers={['interactive-layer']}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
+        style={{ width: '100%', height: '100%' }}
+        mapRef={{ current: null }}
+        onMapError={jest.fn()}
+        isLoadingMapData={false}
+        currentMapMode={MAP_MODES.COMPARE}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
+        onApplyCompareResult={mockOnApplyCompareResult}
+      />,
+    );
+
+    expect(capturedOnComparedLayersChange).toBeDefined();
+
+    const comparedLayers: LayerConfig[] = [
+      { id: 'compared-layer', rhfId: 'rhf-compared', configuration: { type: 'raster' } },
+    ];
+
+    act(() => {
+      capturedOnComparedLayersChange!(comparedLayers);
+    });
+
+    rerender(
+      <MapModeController
+        sources={[]}
+        layers={mockLayersBBDD}
+        interactiveLayers={['interactive-layer']}
+        initialViewState={{
+          bounds: [
+            [0, 1],
+            [1, 2],
+          ],
+          zoom: 1,
+        }}
+        style={{ width: '100%', height: '100%' }}
+        mapRef={{ current: null }}
+        onMapError={jest.fn()}
+        isLoadingMapData={false}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        is3DEnabled={false}
+        combineBoundary={{ minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 }}
+        maxPitch={0}
+        mapKey=""
+        onApplyCompareResult={mockOnApplyCompareResult}
+      />,
+    );
+
+    expect(mockOnApplyCompareResult).toHaveBeenCalledWith(comparedLayers);
   });
 });

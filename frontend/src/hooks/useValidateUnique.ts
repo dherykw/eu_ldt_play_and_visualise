@@ -4,8 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { IApiService } from '../services/api';
+import PVSnackbar from '../components/PVSnackbar/PVSnackbar';
 
 interface UseValidateUniqueProps {
   apiService: IApiService;
@@ -13,6 +14,8 @@ interface UseValidateUniqueProps {
   fieldName: string;
   initialValue?: string;
   isEditContext: boolean;
+  serverErrorMessage: string;
+  connectionErrorMessage: string;
 }
 
 export const useValidateUnique = <T extends { id: string | number }>({
@@ -21,8 +24,13 @@ export const useValidateUnique = <T extends { id: string | number }>({
   fieldName,
   initialValue,
   isEditContext,
+  serverErrorMessage,
+  connectionErrorMessage,
 }: UseValidateUniqueProps) => {
   const [isValidating, setIsValidating] = useState(false);
+  const [lastError, setLastError] = useState<unknown>(null);
+  const [showErrorSnackbar, setShowErrorSnackbar] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
 
   const performValidation = useCallback(
@@ -58,18 +66,26 @@ export const useValidateUnique = <T extends { id: string | number }>({
       return new Promise<boolean>((resolve, reject) => {
         debounceTimer.current = setTimeout(async () => {
           setIsValidating(true);
+          setLastError(null);
           try {
             const result = await performValidation(value);
             resolve(result);
-          } catch {
-            reject(new Error('API_CONNECTION_ERROR'));
+          } catch (error) {
+            const isServerError =
+              error && typeof error === 'object' && 'code' in error && error.code === '500';
+            const errorMsg = isServerError ? serverErrorMessage : connectionErrorMessage;
+            setErrorMessage(errorMsg);
+            setLastError(error);
+            const apiError = new Error(errorMsg);
+            (apiError as Error & { originalError: unknown }).originalError = error;
+            reject(apiError);
           } finally {
             setIsValidating(false);
           }
         }, 500);
       });
     },
-    [performValidation],
+    [performValidation, serverErrorMessage, connectionErrorMessage],
   );
 
   useEffect(
@@ -81,7 +97,28 @@ export const useValidateUnique = <T extends { id: string | number }>({
     [],
   );
 
-  return { validator, isValidating };
+  useEffect(() => {
+    if (lastError) {
+      setShowErrorSnackbar(true);
+      const timer = setTimeout(() => setShowErrorSnackbar(false), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [lastError]);
+
+  const ErrorUniqueSnackbar = useCallback(
+    () =>
+      showErrorSnackbar
+        ? React.createElement(PVSnackbar, { severity: 'error', message: errorMessage })
+        : null,
+    [showErrorSnackbar, errorMessage],
+  );
+
+  return {
+    validator,
+    isValidating,
+    ErrorUniqueSnackbar,
+    currentErrorMessage: errorMessage,
+  };
 };
 
 export default useValidateUnique;

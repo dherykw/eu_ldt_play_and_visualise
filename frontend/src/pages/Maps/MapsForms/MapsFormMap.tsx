@@ -9,7 +9,8 @@
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
-import { Control } from 'react-hook-form';
+import React from 'react';
+import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
@@ -34,6 +35,8 @@ function MapsFormMap({
 }: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
+  const descriptionValue = useWatch({ control, name: 'description' }) ?? '';
+  const descriptionCharCount = String(descriptionValue).length;
 
   return (
     <Box display="flex" flexDirection="column">
@@ -111,6 +114,17 @@ function MapsFormMap({
                 disabled: isReadOnly,
               }}
             />
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                textAlign: 'right',
+                color:
+                  descriptionCharCount > MAX_LENGTH_FIELDS.LONG ? 'error.main' : 'text.secondary',
+              }}
+            >
+              {descriptionCharCount}/{MAX_LENGTH_FIELDS.LONG}
+            </Typography>
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
             <PVSelect

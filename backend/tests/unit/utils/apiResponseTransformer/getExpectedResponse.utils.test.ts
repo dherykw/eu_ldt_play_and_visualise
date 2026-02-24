@@ -169,7 +169,7 @@ describe('handleGeoOrPlot', () => {
 
       expect(result).not.toBeNull();
       expect(result?.data).toBeNull();
-      expect(result?.errors).toEqual(['Invalid GeoJSON']);
+      expect(result?.errors).toEqual(['Invalid GeoJSON features']);
       expect(result?.properties).toEqual([]);
       expect(result?.bounds).toBeNull();
     });

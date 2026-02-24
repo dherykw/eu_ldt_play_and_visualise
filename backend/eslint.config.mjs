@@ -24,6 +24,7 @@ export default [
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
+        tsconfigRootDir: __dirname,
         project: ['./tsconfig.json', './tsconfig-tests.json'],
       },
     },

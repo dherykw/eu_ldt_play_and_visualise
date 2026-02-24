@@ -35,7 +35,6 @@ describe('mapPlotsUtils', () => {
       id: 'plot-1',
       name: 'Test Plot',
       plotType: 'BAR_DIAGRAM',
-      associationType: 'LAYER',
       configuration: {},
     };
 
@@ -153,6 +152,51 @@ describe('mapPlotsUtils', () => {
       expect(setValue).toHaveBeenCalledWith('plots', [expect.objectContaining({ id: 'plot-1' })], {
         shouldDirty: true,
       });
+    });
+
+    it('should clear editPlotIndex when setEditPlotIndex is provided', async () => {
+      const getValues = jest.fn().mockReturnValue([]);
+      const setValue = jest.fn();
+      const resetPlotForm = jest.fn();
+      const setShowPlotForm = jest.fn();
+      const setEditPlotIndex = jest.fn();
+
+      const dependencies = {
+        getValues: getValues as unknown as UseFormGetValues<MapsFormData>,
+        setValue: setValue as unknown as UseFormSetValue<MapsFormData>,
+        resetPlotForm,
+        setShowPlotForm,
+        selectedPlot: mockSelectedPlot,
+        editPlotIndex: 0,
+        setEditPlotIndex,
+      };
+
+      await handleActualPlotSubmit(mockPlotData, dependencies);
+
+      expect(setEditPlotIndex).toHaveBeenCalledWith(null);
+      expect(resetPlotForm).toHaveBeenCalled();
+      expect(setShowPlotForm).toHaveBeenCalledWith(false);
+    });
+
+    it('should reset plot form and hide form on success', async () => {
+      const getValues = jest.fn().mockReturnValue([]);
+      const setValue = jest.fn();
+      const resetPlotForm = jest.fn();
+      const setShowPlotForm = jest.fn();
+
+      const dependencies = {
+        getValues: getValues as unknown as UseFormGetValues<MapsFormData>,
+        setValue: setValue as unknown as UseFormSetValue<MapsFormData>,
+        resetPlotForm,
+        setShowPlotForm,
+        selectedPlot: mockSelectedPlot,
+        editPlotIndex: null,
+      };
+
+      await handleActualPlotSubmit(mockPlotData, dependencies);
+
+      expect(resetPlotForm).toHaveBeenCalled();
+      expect(setShowPlotForm).toHaveBeenCalledWith(false);
     });
   });
 

@@ -5,7 +5,7 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, type Mock } from 'vitest';
 import { FastifyInstance } from 'fastify';
 import { reportRoutes } from '../../../src/routes/report.routes.js';
 import {
@@ -37,12 +37,12 @@ vi.mock('../../../src/schemas/report.schema.js', () => ({
 }));
 
 describe('Report Routes', () => {
-  let mockServer: Partial<FastifyInstanceWithAuth>;
+  let mockServer: FastifyInstanceWithAuth;
   let mockPost: ReturnType<typeof vi.fn>;
   let mockGet: ReturnType<typeof vi.fn>;
   let mockPut: ReturnType<typeof vi.fn>;
   let mockDelete: ReturnType<typeof vi.fn>;
-  let mockAuthorizeRoles: ReturnType<typeof vi.fn>;
+  let mockAuthorizeRoles: Mock;
 
   beforeEach(() => {
     mockPost = vi.fn();
@@ -57,13 +57,13 @@ describe('Report Routes', () => {
       put: mockPut,
       delete: mockDelete,
       authorizeRoles: mockAuthorizeRoles,
-    };
+    } as unknown as FastifyInstanceWithAuth;
 
     vi.clearAllMocks();
   });
 
   it('should register all report routes with correct configurations', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     expect(mockPost).toHaveBeenCalledTimes(1);
     expect(mockGet).toHaveBeenCalledTimes(5);
@@ -73,7 +73,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportByIdSchema',
       },
       getReportById
@@ -82,7 +82,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/name/:name',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportByNameSchema',
       },
       getReportByName
@@ -91,7 +91,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/reports',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'listReportsSchema',
       },
       listReports
@@ -100,7 +100,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportsSchema',
       },
       getReports
@@ -109,7 +109,7 @@ describe('Report Routes', () => {
     expect(mockPost).toHaveBeenCalledWith(
       '/maps/:mapId/reports',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'createReportSchema',
       },
       createReport
@@ -118,7 +118,7 @@ describe('Report Routes', () => {
     expect(mockPut).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'updateReportSchema',
       },
       updateReport
@@ -127,7 +127,7 @@ describe('Report Routes', () => {
     expect(mockDelete).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'deleteReportSchema',
       },
       deleteReport
@@ -136,7 +136,7 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/maps/:mapId/reports/:reportId/file',
       {
-        preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'getReportFileSchema',
       },
       getReportFile
@@ -144,7 +144,7 @@ describe('Report Routes', () => {
   });
 
   it('should use correct roles authorization for ALL routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
@@ -154,7 +154,7 @@ describe('Report Routes', () => {
   });
 
   it('should use correct schemas for all routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
@@ -191,7 +191,7 @@ describe('Report Routes', () => {
   });
 
   it('should register routes with correct paths and order', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const getCalls = mockGet.mock.calls;
 
@@ -221,7 +221,7 @@ describe('Report Routes', () => {
   });
 
   it('should use correct handlers for all routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
@@ -238,53 +238,53 @@ describe('Report Routes', () => {
     expect(getCalls[4][2]).toBe(getReportFile);
   });
 
-  it('should include preHandler with authorization for ALL routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+  it('should include preValidation with authorization for ALL routes', async () => {
+    await reportRoutes(mockServer);
 
     const postCall = mockPost.mock.calls[0];
     const getCalls = mockGet.mock.calls;
     const putCall = mockPut.mock.calls[0];
     const deleteCall = mockDelete.mock.calls[0];
 
-    expect(postCall[1].preHandler).toHaveLength(1);
+    expect(postCall[1].preValidation).toHaveLength(1);
 
-    expect(getCalls[0][1].preHandler).toHaveLength(1);
-    expect(getCalls[1][1].preHandler).toHaveLength(1);
-    expect(getCalls[2][1].preHandler).toHaveLength(1);
-    expect(getCalls[3][1].preHandler).toHaveLength(1);
-    expect(putCall[1].preHandler).toHaveLength(1);
-    expect(deleteCall[1].preHandler).toHaveLength(1);
-    expect(getCalls[4][1].preHandler).toHaveLength(1);
+    expect(getCalls[0][1].preValidation).toHaveLength(1);
+    expect(getCalls[1][1].preValidation).toHaveLength(1);
+    expect(getCalls[2][1].preValidation).toHaveLength(1);
+    expect(getCalls[3][1].preValidation).toHaveLength(1);
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(getCalls[4][1].preValidation).toHaveLength(1);
   });
 
-  it('should have POST, PUT and DELETE routes WITH authorization preHandler', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+  it('should have POST, PUT and DELETE routes WITH authorization preValidation', async () => {
+    await reportRoutes(mockServer);
 
     const postCall = mockPost.mock.calls[0];
     const putCall = mockPut.mock.calls[0];
     const deleteCall = mockDelete.mock.calls[0];
 
-    expect(postCall[1].preHandler).toHaveLength(1);
-    expect(postCall[1].preHandler[0]).toBe(
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1].preValidation[0]).toBe(
       mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
     );
     expect(postCall[1].schema).toBe('createReportSchema');
 
-    expect(putCall[1].preHandler).toHaveLength(1);
-    expect(putCall[1].preHandler[0]).toBe(
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1].preValidation[0]).toBe(
       mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
     );
     expect(putCall[1].schema).toBe('updateReportSchema');
 
-    expect(deleteCall[1].preHandler).toHaveLength(1);
-    expect(deleteCall[1].preHandler[0]).toBe(
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1].preValidation[0]).toBe(
       mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
     );
     expect(deleteCall[1].schema).toBe('deleteReportSchema');
   });
 
   it('should register routes in correct order', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const calls = [
       ...mockGet.mock.calls,
@@ -304,24 +304,24 @@ describe('Report Routes', () => {
   });
 
   it('should register DELETE route with correct configuration', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const deleteCall = mockDelete.mock.calls[0];
 
     expect(deleteCall[0]).toBe('/maps/:mapId/reports/:reportId');
     expect(deleteCall[1]).toMatchObject({
-      preHandler: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: 'deleteReportSchema',
     });
     expect(deleteCall[2]).toBe(deleteReport);
   });
 
   it('should have consistent authorization across all GET routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const getCalls = mockGet.mock.calls;
 
-    const allGetPreHandlers = getCalls.map((call) => call[1].preHandler[0]);
+    const allGetPreHandlers = getCalls.map((call) => call[1].preValidation[0]);
     const expectedAuthorization = mockAuthorizeRoles([
       Roles.ADMIN,
       Roles.TECHNICIAN,
@@ -333,7 +333,7 @@ describe('Report Routes', () => {
   });
 
   it('should have consistent authorization across all mutation routes', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const postCall = mockPost.mock.calls[0];
     const putCall = mockPut.mock.calls[0];
@@ -344,13 +344,13 @@ describe('Report Routes', () => {
       Roles.TECHNICIAN,
     ]);
 
-    expect(postCall[1].preHandler[0]).toBe(expectedAuthorization);
-    expect(putCall[1].preHandler[0]).toBe(expectedAuthorization);
-    expect(deleteCall[1].preHandler[0]).toBe(expectedAuthorization);
+    expect(postCall[1].preValidation[0]).toBe(expectedAuthorization);
+    expect(putCall[1].preValidation[0]).toBe(expectedAuthorization);
+    expect(deleteCall[1].preValidation[0]).toBe(expectedAuthorization);
   });
 
   it('should NEVER use Roles.USER in any route authorization', async () => {
-    await reportRoutes(mockServer as FastifyInstanceWithAuth);
+    await reportRoutes(mockServer);
 
     const allCalls = mockAuthorizeRoles.mock.calls;
 

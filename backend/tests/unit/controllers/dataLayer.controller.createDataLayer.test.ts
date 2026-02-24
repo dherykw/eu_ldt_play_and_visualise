@@ -4,18 +4,19 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { FastifyReply } from 'fastify';
 import { Transaction } from 'sequelize';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createDataLayer } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { createDataLayerService } from '../../../src/services/dataLayer.service';
-import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import {
   DataLayerBody,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
+import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
+import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
@@ -42,16 +43,26 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
+vi.mock('../../../src/utils/errorUtils', () => ({
+  serializeErrorForLogging: vi.fn(),
+}));
+
 const mockTransaction: Transaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
 } as unknown as Transaction;
+
+const createMockRequest = (overrides: any = {}): any => ({
+  raw: { context: {} },
+  ...overrides,
+});
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
     mockTransaction
   );
+  vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
 });
 
 describe('createDataLayer', () => {
@@ -62,10 +73,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -93,9 +104,9 @@ describe('createDataLayer', () => {
   });
 
   test('should return status 400 if request body is missing', async () => {
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: undefined,
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -111,17 +122,17 @@ describe('createDataLayer', () => {
     expect(createDataLayerService).not.toHaveBeenCalled();
   });
 
-  test('should return status 400 if authProvider.getUserInfo fails', async () => {
+  test('should return status 500 if authProvider.getUserInfo fails', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -135,7 +146,7 @@ describe('createDataLayer', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
     expect(createDataLayerService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
@@ -148,10 +159,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -169,23 +180,23 @@ describe('createDataLayer', () => {
       requestBody,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
   });
 
-  test('should return status 400 if createDataLayerService throws a generic error', async () => {
+  test('should return status 500 if createDataLayerService throws a generic error', async () => {
     const requestBody: DataLayerBody = {
       name: 'Test DataLayer',
       dataSource: 'test-data-source',
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -205,7 +216,7 @@ describe('createDataLayer', () => {
       requestBody,
       'user-id-123'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
     });
@@ -218,10 +229,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -244,7 +255,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'DataSource not found',
+      details: 'The referenced resource was not found',
     });
   });
   test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
@@ -254,10 +265,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -280,7 +291,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Municipality not found',
+      details: 'The referenced resource was not found',
     });
   });
 
@@ -291,10 +302,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -317,7 +328,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Municipality not found',
+      details: 'The referenced resource was not found',
     });
   });
   test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
@@ -327,10 +338,10 @@ describe('createDataLayer', () => {
       type: DataLayerType.BASE,
       configuration: {},
     };
-    const mockRequest: FastifyRequest<{ Body: DataLayerBody }> = {
+    const mockRequest = createMockRequest({
       body: requestBody,
       cookies: { access_token: fakeToken },
-    } as any;
+    });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
       send: vi.fn(),
@@ -353,7 +364,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Municipality not found',
+      details: 'The referenced resource was not found',
     });
   });
 });

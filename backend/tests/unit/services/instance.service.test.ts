@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Op } from 'sequelize';
 import { Instance } from '../../../src/models/instance.model';
 import {
   createInstanceService,
@@ -514,7 +515,28 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -552,7 +574,28 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -589,7 +632,28 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -625,7 +689,33 @@ describe('InstanceService', () => {
 
       await listInstancesService(filters, mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.and]: [
+            { 'report.name': { [Op.iLike]: '%Report%' } },
+            {
+              [Op.or]: [
+                { '$report.scope$': 'PUBLIC' },
+                { '$report.scope$': 'RESTRICTED' },
+                {
+                  [Op.and]: [
+                    { '$report.scope$': 'PRIVATE' },
+                    { '$report.owner_id$': mockUserId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      });
       const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
       expect(callArgs).toBeDefined();
     });
@@ -637,7 +727,33 @@ describe('InstanceService', () => {
 
       await listInstancesService(filters, mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.and]: [
+            { created_at: { [Op.gte]: new Date('2024-01-01') } },
+            {
+              [Op.or]: [
+                { '$report.scope$': 'PUBLIC' },
+                { '$report.scope$': 'RESTRICTED' },
+                {
+                  [Op.and]: [
+                    { '$report.scope$': 'PRIVATE' },
+                    { '$report.owner_id$': mockUserId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      });
       const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
       expect(callArgs).toBeDefined();
       expect(callArgs?.[0]?.include).toBeDefined();
@@ -648,6 +764,28 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId);
 
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       expect(result).toEqual([]);
     });
 
@@ -656,6 +794,28 @@ describe('InstanceService', () => {
 
       await listInstancesService([], mockUserId);
 
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
       expect(callArgs?.[0]?.include).toBeDefined();
       expect((callArgs?.[0]?.include as any)?.[0]).toHaveProperty(
@@ -684,7 +844,28 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService(undefined as any, mockUserId);
 
-      expect(Instance.findAll).toHaveBeenCalled();
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+      });
       expect(result).toEqual([
         {
           id: mockInstanceId,

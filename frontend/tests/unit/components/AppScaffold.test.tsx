@@ -4,9 +4,11 @@
  * Authors:
  *   Luis Aviles
  *   Fernando Navarro Páez
+ *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AppScaffold from '../../../src/components/AppScaffold/AppScaffold';
 import { AppConfigProvider } from '../../../src/context/AppConfigContext';
@@ -24,8 +26,12 @@ jest.mock('../../../src/components/Toolbar/Toolbar', () => {
 });
 
 jest.mock('../../../src/components/Breadcrumb/Breadcrumb', () => {
-  function BreadcrumbMock() {
-    return <div>Breadcrumb Mock</div>;
+  function BreadcrumbMock({ onToggleSidebar }: { readonly onToggleSidebar: () => void }) {
+    return (
+      <div>
+        Breadcrumb Mock <button onClick={onToggleSidebar}>Toggle Sidebar</button>
+      </div>
+    );
   }
   return BreadcrumbMock;
 });
@@ -50,7 +56,7 @@ describe('AppScaffold component', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
-    setTimeoutSpy = jest.spyOn(window, 'setTimeout');
+    setTimeoutSpy = jest.spyOn(globalThis, 'setTimeout');
   });
 
   afterEach(() => {
@@ -122,5 +128,70 @@ describe('AppScaffold component', () => {
     expect(appScaffoldContainer).toBeInstanceOf(HTMLElement);
 
     expect(setTimeoutSpy).toHaveBeenCalled();
+  });
+
+  it('toggles sidebar visibility when onToggleSidebar is called', async () => {
+    const user = userEvent.setup({ delay: null });
+
+    render(
+      <MemoryRouter>
+        <AppConfigProvider>
+          <AppScaffold />
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Sidebar Mock')).toBeInTheDocument();
+
+    const toggleButton = screen.getByText('Toggle Sidebar');
+    await user.click(toggleButton);
+
+    expect(screen.queryByText('Sidebar Mock')).not.toBeInTheDocument();
+
+    await user.click(toggleButton);
+
+    expect(screen.getByText('Sidebar Mock')).toBeInTheDocument();
+  });
+
+  it('uses location.pathname as outletKey when resetTimestamp is not present', () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={['/test-path']}>
+        <AppConfigProvider>
+          <Routes>
+            <Route path="/test-path" element={<AppScaffold />}>
+              <Route index element={<div>Test Content</div>} />
+            </Route>
+          </Routes>
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container).toBeInTheDocument();
+    expect(screen.getByText('Test Content')).toBeInTheDocument();
+  });
+
+  it('uses pathname with resetTimestamp as outletKey when resetTimestamp is present', () => {
+    const resetTimestamp = Date.now();
+    const { container } = render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/test-path',
+            state: { resetTimestamp },
+          },
+        ]}
+      >
+        <AppConfigProvider>
+          <Routes>
+            <Route path="/test-path" element={<AppScaffold />}>
+              <Route index element={<div>Test Content with Timestamp</div>} />
+            </Route>
+          </Routes>
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(container).toBeInTheDocument();
+    expect(screen.getByText('Test Content with Timestamp')).toBeInTheDocument();
   });
 });

@@ -19,6 +19,8 @@ interface MapsFormPlotProps {
   readonly control: Control<PlotFormData>;
   readonly onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
   readonly selectedPlotIds?: string[];
+  readonly hasChanges?: boolean;
+  readonly isValid?: boolean;
 }
 
 function MapsFormPlot({
@@ -26,6 +28,8 @@ function MapsFormPlot({
   control,
   onSubmit,
   selectedPlotIds,
+  hasChanges,
+  isValid,
 }: MapsFormPlotProps): React.ReactElement {
   const TRANSLATION_PREFIX = 'domains.maps';
 
@@ -47,6 +51,7 @@ function MapsFormPlot({
           multiple={false}
           noDataMessage={t('domains.maps.noAdditionalDataLayers')}
           filters={[{ field: 'type', op: IFilterOperator.NE, value: 'BASE' }]}
+          rules={{ required: true }}
         />
       </Box>
 
@@ -54,7 +59,6 @@ function MapsFormPlot({
         <Box sx={{ width: '100%', maxWidth: '402px' }}>
           <PVDataSelect
             name="plotId"
-            key={selectedDataLayerId}
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.plots`) + ' *'}
             DOMAIN={`dataLayers/${selectedDataLayerId}/plots`}
@@ -64,6 +68,7 @@ function MapsFormPlot({
             noDataMessage={t('domains.plots.noPlotsAvailable')}
             disabled={!selectedDataLayerId}
             excludeIds={selectedPlotIds}
+            rules={{ required: true }}
           />
         </Box>
       )}
@@ -72,7 +77,11 @@ function MapsFormPlot({
         <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
         </PVButton>
-        <PVButton onClick={onSubmit} variants={{ type: 'primary', scope: 'crud' }}>
+        <PVButton
+          onClick={onSubmit}
+          variants={{ type: 'primary', scope: 'crud' }}
+          modifiers={{ disabled: !hasChanges || !isValid }}
+        >
           {t('common.confirm')}
         </PVButton>
       </Box>
@@ -84,4 +93,6 @@ export default MapsFormPlot;
 
 MapsFormPlot.defaultProps = {
   selectedPlotIds: [],
+  hasChanges: false,
+  isValid: false,
 };

@@ -388,7 +388,8 @@ describe('DataSources component', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('domains.dataSources.load_error')).toBeInTheDocument();
+      const errors = screen.getAllByText('domains.dataSources.load_error');
+      expect(errors.length).toBe(1);
     });
     const createButtons = screen.queryAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(0);
@@ -463,6 +464,12 @@ describe('DataSources component', () => {
         'dataSources/test-id-1/check-dependencies',
         'GET',
       );
+    });
+
+    await waitFor(() => {
+      const deleteWrapper = screen.getByTestId('mock-pv-confirm-delete-wrapper');
+      expect(deleteWrapper).toHaveTextContent('domains.dataSources.delete_body');
+      expect(deleteWrapper).toHaveTextContent('domains.dataSources.delete_body_warning');
     });
   });
 
@@ -581,5 +588,203 @@ describe('DataSources component', () => {
     });
     renderWithContext(<DataSources />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+  });
+
+  it('should handle edit action when edit button is clicked', async () => {
+    const testData: DataSourceModel[] = [{ id: 'test-id-1', name: 'Test Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    const moreButton = screen.getByRole('button', { name: /more/i });
+    await act(async () => {
+      fireEvent.click(moreButton);
+    });
+
+    await waitFor(() => {
+      const editMenuItem = screen.getByText(/common.edit/i);
+      expect(editMenuItem).toBeInTheDocument();
+    });
+  });
+
+  it('should handle update mutation when editing', async () => {
+    const mockUpdate = jest.fn().mockResolvedValue({ id: 'test-id', name: 'Updated Source' });
+
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: mockUpdate,
+      remove: jest.fn(),
+      loading: false,
+      error: null,
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.SAVING_EDIT,
+      items: [],
+      current: { id: 'test-id', name: 'Original' },
+      targetId: 'test-id',
+      form: { name: 'Updated Source' },
+      isLoadingList: false,
+      isMutating: true,
+    });
+
+    renderWithContext(<DataSources />);
+
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledWith('test-id', { name: 'Updated Source' });
+    });
+  });
+
+  it('should handle cancel delete action', async () => {
+    const testData: DataSourceModel[] = [{ id: 'test-id', name: 'Test Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.CONFIRM_DEL,
+      items: testData,
+      current: testData[0],
+      targetId: 'test-id',
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    const cancelButton = screen.getByRole('button', { name: /common.cancel/i });
+    await act(async () => {
+      fireEvent.click(cancelButton);
+    });
+  });
+
+  it('should handle confirm delete action', async () => {
+    const mockRemove = jest.fn().mockResolvedValue({});
+    const testData: DataSourceModel[] = [{ id: 'test-id', name: 'Test Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (useMutate as jest.Mock).mockReturnValue({
+      create: jest.fn(),
+      update: jest.fn(),
+      remove: mockRemove,
+      loading: false,
+      error: null,
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.DELETING,
+      items: testData,
+      current: testData[0],
+      targetId: 'test-id',
+      isLoadingList: false,
+      isMutating: true,
+    });
+
+    renderWithContext(<DataSources />);
+
+    await waitFor(() => {
+      expect(mockRemove).toHaveBeenCalledWith('test-id');
+    });
+  });
+
+  it('should check dependencies when removing data source', async () => {
+    const testData: DataSourceModel[] = [{ id: 'test-id', name: 'Test Source' }];
+
+    const mockRequest = jest.fn().mockResolvedValue({
+      hasDependencies: false,
+      dependencies: null,
+    });
+
+    mockApiService.request = mockRequest;
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    const moreButton = screen.getByRole('button', { name: /more/i });
+    await act(async () => {
+      fireEvent.click(moreButton);
+    });
+
+    await waitFor(() => {
+      const removeMenuItem = screen.getByText(/common.remove/i);
+      fireEvent.click(removeMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(mockRequest).toHaveBeenCalledWith('dataSources/test-id/check-dependencies', 'GET');
+    });
+  });
+
+  it('should display delete dialog content correctly', () => {
+    const testData: DataSourceModel[] = [{ id: 'test-id', name: 'Test Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.CONFIRM_DEL,
+      items: testData,
+      current: testData[0],
+      targetId: 'test-id',
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(screen.getByTestId('mock-pv-confirm-delete-wrapper')).toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: tool1-ingress-api
+  namespace: playvisualise
   annotations:
     kubernetes.io/ingress.class: nginx
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
@@ -35,6 +36,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: tool1-ingress
+  namespace: playvisualise
   annotations:
     kubernetes.io/ingress.class: nginx
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"

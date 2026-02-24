@@ -12,8 +12,6 @@ import CompareIcon from '@mui/icons-material/Compare';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import ThreeDRotationIcon from '@mui/icons-material/ThreeDRotation';
-import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
-import ViewQuiltOutlinedIcon from '@mui/icons-material/ViewQuiltOutlined';
 import {
   Box,
   ListItemIcon,
@@ -23,8 +21,10 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import FirstPersonIcon from '../../assets/icons/FirstPersonIcon';
+import TwoDViewIcon from '../../assets/icons/TwoDViewIcon';
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
 import { MapTrackingState } from './maps.interfaces';
@@ -35,7 +35,7 @@ interface MapButtonsProps {
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
   readonly enable3D: boolean;
-  readonly enableFirstPersonView: boolean;
+  readonly enableFirstPersonView?: boolean;
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
@@ -61,6 +61,7 @@ function RenderButtonsOrMenu(props: {
   readonly TRANSLATION_PREFIX: string;
   readonly handleSetMapMode: (mode: string) => void;
   readonly onSummaryClick?: () => void;
+  readonly isDisabledByCompare?: boolean;
 }) {
   const {
     config,
@@ -76,9 +77,16 @@ function RenderButtonsOrMenu(props: {
     TRANSLATION_PREFIX,
     handleSetMapMode,
     onSummaryClick,
+    isDisabledByCompare = false,
   } = props;
 
   const openMenu = Boolean(anchorEl);
+
+  useEffect(() => {
+    if (anchorEl) {
+      setAnchorEl(null);
+    }
+  }, [isExpanded]);
 
   const handleModeChange = (mode: string) => {
     if (mode === MAP_MODES.SUMMARY && onSummaryClick) {
@@ -95,11 +103,7 @@ function RenderButtonsOrMenu(props: {
   const handleClose = () => setAnchorEl(null);
 
   const handleSelect = (mode: string) => {
-    if (mode === MAP_MODES.SUMMARY && onSummaryClick) {
-      onSummaryClick();
-    } else {
-      handleSetMapMode(mode);
-    }
+    handleModeChange(mode);
     setAnchorEl(null);
   };
 
@@ -110,13 +114,15 @@ function RenderButtonsOrMenu(props: {
     const threeDDisabled = button.mode === MAP_MODES.THREE_D_VIEW && !enable3D;
     const reportDisabled = button.mode === MAP_MODES.REPORT && !mapId;
     const modeDisabled = !enabledModes.has(button.mode);
+    const disabledByCompareMode = isDisabledByCompare && button.mode !== MAP_MODES.COMPARE;
     const isDisabled =
       isCurrent ||
       modeDisabled ||
       compareDisabled ||
       threeDDisabled ||
       reportDisabled ||
-      summaryDisabled;
+      summaryDisabled ||
+      disabledByCompareMode;
 
     return { isCurrent, isDisabled };
   };
@@ -148,18 +154,20 @@ function RenderButtonsOrMenu(props: {
   if (isExpanded) {
     return (
       <>
-        {config.map((button) => {
+        {config.map((button, index) => {
           const { isCurrent, isDisabled } = getButtonState(button);
+          const isLast = index === config.length - 1;
           return (
-            <PVButton
-              key={button.mode}
-              variants={{ type: 'primary', scope: 'map' }}
-              modifiers={{ selected: isCurrent, disabled: isDisabled }}
-              onClick={() => handleModeChange(button.mode)}
-            >
-              <button.icon />
-              {t(`${TRANSLATION_PREFIX}.${button.key}`)}
-            </PVButton>
+            <Box key={button.mode} sx={isLast ? { marginRight: '12px' } : undefined}>
+              <PVButton
+                variants={{ type: 'primary', scope: 'map' }}
+                modifiers={{ selected: isCurrent, disabled: isDisabled }}
+                onClick={() => handleModeChange(button.mode)}
+              >
+                <button.icon />
+                {t(`${TRANSLATION_PREFIX}.${button.key}`)}
+              </PVButton>
+            </Box>
           );
         })}
       </>
@@ -167,12 +175,13 @@ function RenderButtonsOrMenu(props: {
   }
 
   return (
-    <>
+    <Box sx={{ marginRight: '12px', '& button': { whiteSpace: 'nowrap' } }}>
       <PVButton
         variants={{ type: 'primary', scope: 'map' }}
         onClick={handleOpen}
         modifiers={{
           selected: config.some((b) => b.mode === currentMapMode),
+          disabled: isDisabledByCompare,
         }}
       >
         {React.createElement(getCurrentButton.icon)}
@@ -205,7 +214,7 @@ function RenderButtonsOrMenu(props: {
           );
         })}
       </Menu>
-    </>
+    </Box>
   );
 }
 
@@ -237,7 +246,6 @@ export default function MapButtons({
   const { t } = useTranslation();
 
   const isLg = useMediaQuery('(min-width:1330px)');
-  const isViewExpanded = useMediaQuery('(min-width:1500px)');
 
   const [anchorMain, setAnchorMain] = React.useState<HTMLElement | null>(null);
   const [anchorView, setAnchorView] = React.useState<HTMLElement | null>(null);
@@ -254,15 +262,14 @@ export default function MapButtons({
   ]);
 
   const mainButtonsConfig: Config[] = [
-    { mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, key: 'report' },
     { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, key: 'summary' },
-    { mode: MAP_MODES.COMPARE, icon: CompareIcon, key: 'compare' },
+    { mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, key: 'reports' },
   ];
 
   const viewButtonsConfig: Config[] = [
-    { mode: MAP_MODES.TWO_D_VIEW, icon: ViewQuiltOutlinedIcon, key: '2Dview' },
+    { mode: MAP_MODES.TWO_D_VIEW, icon: TwoDViewIcon, key: '2Dview' },
     { mode: MAP_MODES.THREE_D_VIEW, icon: ThreeDRotationIcon, key: '3Dview' },
-    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: VideocamOutlined, key: '1stPersonView' },
+    { mode: MAP_MODES.FIRST_PERSON_VIEW, icon: FirstPersonIcon, key: '1stPersonView' },
   ];
 
   return (
@@ -290,17 +297,39 @@ export default function MapButtons({
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
         onSummaryClick={onSummaryClick}
+        isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
       />
 
       <Separator />
 
-      <MapTracking onTrackingChange={onTrackingChange} />
+      <MapTracking
+        onTrackingChange={onTrackingChange}
+        disabled={currentMapMode === MAP_MODES.COMPARE}
+      />
 
-      <Separator />
+      <PVButton
+        variants={{ type: 'primary', scope: 'map' }}
+        modifiers={{
+          selected: currentMapMode === MAP_MODES.COMPARE,
+          disabled: !hasLayers,
+        }}
+        onClick={() => {
+          if (currentMapMode === MAP_MODES.COMPARE) {
+            handleSetMapMode(MAP_MODES.TWO_D_VIEW);
+          } else {
+            handleSetMapMode(MAP_MODES.COMPARE);
+          }
+        }}
+      >
+        <CompareIcon />
+        {t(
+          `${TRANSLATION_PREFIX}.${currentMapMode === MAP_MODES.COMPARE ? 'exitCompare' : 'compare'}`,
+        )}
+      </PVButton>
 
       <RenderButtonsOrMenu
         config={viewButtonsConfig}
-        isExpanded={isViewExpanded}
+        isExpanded={false}
         anchorEl={anchorView}
         setAnchorEl={setAnchorView}
         currentMapMode={currentMapMode}
@@ -311,6 +340,7 @@ export default function MapButtons({
         t={t}
         TRANSLATION_PREFIX={TRANSLATION_PREFIX}
         handleSetMapMode={handleSetMapMode}
+        isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
       />
     </Box>
   );

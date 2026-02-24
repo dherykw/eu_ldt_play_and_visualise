@@ -74,7 +74,6 @@ export async function createPlotService(
     const plot = await Plot.create(
       {
         name: body.name,
-        association_type: body.associationType,
         plot_type: body.plotType,
         owner_id: userId,
         configuration: body.configuration,
@@ -121,6 +120,7 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
 
     const plots = await Plot.findAll({
       where: { data_layer_id: dataLayerId, ...filter },
+      order: [['updated_at', 'DESC']],
     });
 
     return plots.map((plot) => toPlotResponse(plot.dataValues));
@@ -193,7 +193,6 @@ export async function updatePlotService(
 
     const updateData: Partial<PlotAttributes> = {
       name: body.name,
-      association_type: body.associationType,
       plot_type: body.plotType,
       owner_id: userId,
       configuration: body.configuration,
@@ -247,7 +246,7 @@ export async function deletePlotService(
     throw new Error('DataLayer not found');
   }
 
-  const plot = await Plot.findByPk(plotId, { transaction });
+  const plot = await Plot.findByPk(plotId);
   if (!plot) {
     throw new Error('Plot not found');
   }

@@ -20,13 +20,6 @@ import ReportsFormPlots from '../../../../../src/pages/Report/ReportsForm/plots/
 import { IApiService } from '../../../../../src/services/api/IApiService';
 import useAvailableMapItems from '../../../../../src/hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../../../src/hooks/useSelectedMapItems';
-import * as ReportsUtils from '../../../../../src/pages/Report/utils/reportsUtils';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
@@ -80,12 +73,6 @@ jest.mock('../../../../../src/hooks/useAvailableMapItems', () => ({
 jest.mock('../../../../../src/hooks/useSelectedMapItems', () => ({
   __esModule: true,
   default: jest.fn(),
-}));
-
-jest.mock('../../../../../src/pages/Report/utils/reportsUtils', () => ({
-  parseRRULE: jest.fn(),
-  generateRRULE: jest.fn(() => `RRULE:FREQ=WEEKLY`),
-  transformDataSources: jest.fn((sources) => sources as string[]),
 }));
 
 describe('ReportsForm', () => {
@@ -145,6 +132,8 @@ describe('ReportsForm', () => {
     (useValidateUniqueHook as jest.Mock).mockImplementation(() => ({
       validator: mockValidator,
       isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
     }));
 
     (useForm as jest.Mock).mockReturnValue(mockFormMethods);
@@ -172,40 +161,6 @@ describe('ReportsForm', () => {
       const [moved] = newArray.splice(from, 1);
       newArray.splice(to, 0, moved);
       return newArray;
-    });
-
-    (ReportsUtils.parseRRULE as jest.Mock).mockImplementation((rrule: string) => {
-      if (rrule?.includes('WEEKLY')) {
-        return {
-          freqType: 'WEEKLY',
-          startDate: '20250101T100000Z',
-          endDate: null,
-          time: '20250101T100000Z',
-          daysOfWeek: ['MO', 'FR'],
-          monthDay: '',
-          monthlyStrategy: 'SKIP',
-        };
-      }
-      if (rrule?.includes('DTSTART') && !rrule.includes('RRULE')) {
-        return {
-          freqType: 'ONE_TIME',
-          startDate: '20250101T100000Z',
-          endDate: null,
-          time: '20250101T100000Z',
-          daysOfWeek: [],
-          monthDay: '',
-          monthlyStrategy: 'SKIP',
-        };
-      }
-      return {
-        freqType: 'ONE_TIME',
-        startDate: null,
-        endDate: null,
-        time: null,
-        daysOfWeek: [],
-        monthDay: '',
-        monthlyStrategy: 'SKIP',
-      };
     });
   });
 
@@ -651,16 +606,6 @@ describe('ReportsForm', () => {
   });
 
   it('validates unique name successfully', async () => {
-    interface ReportsFormGeneralProps {
-      validateName: (value: string) => Promise<boolean | string>;
-    }
-    let validateName: ((value: string) => Promise<boolean | string>) | undefined;
-
-    (ReportsFormGeneral as jest.Mock).mockImplementation((props: ReportsFormGeneralProps) => {
-      validateName = props.validateName;
-      return <div data-testid="reports-form-general" />;
-    });
-
     mockValidator.mockResolvedValue(true);
 
     render(
@@ -674,26 +619,16 @@ describe('ReportsForm', () => {
       </ApiServiceContext.Provider>,
     );
 
-    let result;
-    await act(async () => {
-      if (validateName) result = await validateName('New Report Name');
-    });
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+    const { validator } = lastCallProps;
 
+    const result = await validator('New Report Name');
     expect(result).toBe(true);
     expect(mockValidator).toHaveBeenCalledWith('New Report Name');
   });
 
   it('returns error message when name is not unique', async () => {
-    interface ReportsFormGeneralProps {
-      validateName: (value: string) => Promise<boolean | string>;
-    }
-    let validateName: ((value: string) => Promise<boolean | string>) | undefined;
-
-    (ReportsFormGeneral as jest.Mock).mockImplementation((props: ReportsFormGeneralProps) => {
-      validateName = props.validateName;
-      return <div data-testid="reports-form-general" />;
-    });
-
     mockValidator.mockResolvedValue(false);
 
     render(
@@ -707,25 +642,16 @@ describe('ReportsForm', () => {
       </ApiServiceContext.Provider>,
     );
 
-    let result;
-    await act(async () => {
-      if (validateName) result = await validateName('Existing Name');
-    });
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+    const { validator } = lastCallProps;
 
-    expect(result).toBe('domains.reports.errors.nameExists');
+    const result = await validator('Existing Name');
+    expect(result).toBe(false);
+    expect(mockValidator).toHaveBeenCalledWith('Existing Name');
   });
 
   it('handles API error during name validation', async () => {
-    interface ReportsFormGeneralProps {
-      validateName: (value: string) => Promise<boolean | string>;
-    }
-    let validateName: ((value: string) => Promise<boolean | string>) | undefined;
-
-    (ReportsFormGeneral as jest.Mock).mockImplementation((props: ReportsFormGeneralProps) => {
-      validateName = props.validateName;
-      return <div data-testid="reports-form-general" />;
-    });
-
     mockValidator.mockRejectedValue(new Error('API_CONNECTION_ERROR'));
 
     render(
@@ -739,12 +665,11 @@ describe('ReportsForm', () => {
       </ApiServiceContext.Provider>,
     );
 
-    let result;
-    await act(async () => {
-      if (validateName) result = await validateName('Name');
-    });
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+    const { validator } = lastCallProps;
 
-    expect(result).toBe('common.apiError');
+    await expect(validator('Name')).rejects.toThrow('API_CONNECTION_ERROR');
   });
 
   it('calls onCancel when cancel button is triggered', () => {
@@ -786,10 +711,9 @@ describe('ReportsForm', () => {
 
     const generalMock = ReportsFormGeneral as unknown as jest.Mock;
     const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
-    const { validateName } = lastCallProps;
+    const { validator } = lastCallProps;
 
-    const result = await validateName('test-name');
-    expect(result).toBe('common.apiError');
+    await expect(validator('test-name')).rejects.toThrow('API_CONNECTION_ERROR');
   });
 
   it('handles generic API error during name validation', async () => {
@@ -808,10 +732,36 @@ describe('ReportsForm', () => {
 
     const generalMock = ReportsFormGeneral as unknown as jest.Mock;
     const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
-    const { validateName } = lastCallProps;
+    const { validator } = lastCallProps;
 
-    const result = await validateName('test-name');
-    expect(result).toBe('common.apiError');
+    await expect(validator('test-name')).rejects.toThrow('Some other error');
+  });
+
+  it('uses currentErrorMessage callback when validation throws non-Error exception', () => {
+    const testErrorMessage = 'Custom error from callback';
+    mockValidator.mockRejectedValue('Non-Error exception');
+    (useValidateUniqueHook as jest.Mock).mockReturnValue({
+      validator: mockValidator,
+      isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: testErrorMessage,
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <ReportsForm
+          formTitle="Non-Error Exception"
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    const generalMock = ReportsFormGeneral as unknown as jest.Mock;
+    const lastCallProps = generalMock.mock.calls.at(-1)?.[0];
+
+    expect(lastCallProps?.currentErrorMessage).toBe(testErrorMessage);
   });
 
   it('handles convertUuidsToIds with empty available items', () => {

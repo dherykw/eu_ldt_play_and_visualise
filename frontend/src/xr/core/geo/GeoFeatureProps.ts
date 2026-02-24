@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Javier Serra Campos
+ */
+
 import type { FeatureProperties } from './GeoTypes';
 
 const isVRSpecificDetailsKey = (key: string): boolean => key.toLowerCase().startsWith('vr_');

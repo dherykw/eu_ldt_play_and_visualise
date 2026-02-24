@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Javier Serra Campos
+ */
+
 import type { Observer, Scene, TransformNode, Vector3 } from '@babylonjs/core';
 import type { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
 import type CullingManager from '../performance/CullingManager';

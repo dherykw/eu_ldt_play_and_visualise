@@ -4,21 +4,21 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useCallback, useEffect, useState, useMemo, ReactElement } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getShowUI } from '../../crud/getShowUI';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { BREADCRUMBS } from '../../config/routes.const';
-import useList from '../../hooks/useList';
-import useAllReportsCrud from './hooks/useAllReportsCrud';
-import { ReportsModel as DSModel, ReportsFormData as DSFormData } from '../../models/reports.model';
-import { MapsModel as MapModel } from '../../models/maps.model';
-import AllReportsList from './AllReportsList';
 import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
-import { getReportsPageTitle, getReportsBreadcrumbLabel } from './utils/reportsPage.utils';
-import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import { getShowUI } from '../../crud/getShowUI';
+import useList from '../../hooks/useList';
+import { MapsModel as MapModel } from '../../models/maps.model';
+import { ReportsFormData as DSFormData, ReportsModel as DSModel } from '../../models/reports.model';
+import AllReportsList from './AllReportsList';
 import ReportsViewContainer from './components/ReportsViewContainer';
+import useAllReportsCrud from './hooks/useAllReportsCrud';
+import { getReportsCrudViewHandlers } from './utils/reportsCrudView.utils';
+import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsPage.utils';
 
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
@@ -54,7 +54,6 @@ const AllReports = function AllReportsComponent(): ReactElement {
   const {
     state,
     currentFilters,
-    showFilters,
     activeSnackbars,
     listHookError,
     formattedLoadError,
@@ -94,7 +93,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: showFilters,
+      userWantsFilters: state.items.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -103,14 +102,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
       hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [
-    state.status,
-    showFilters,
-    listHookError,
-    state.items.length,
-    state.viewMode,
-    state.hasKanbanView,
-  ]);
+  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
 
   const defaultTitle = t('domains.reports.all_reports');
   const pageTitle = getReportsPageTitle({

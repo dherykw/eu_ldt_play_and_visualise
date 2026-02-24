@@ -135,7 +135,6 @@ describe('Reports component', () => {
   ];
 
   const mockHandlers = {
-    onToggleFilters: jest.fn(),
     onFiltersChange: jest.fn(),
     onNew: jest.fn(),
     onEdit: jest.fn(),
@@ -284,34 +283,6 @@ describe('Reports component', () => {
     fireEvent.click(removeButtons[0]);
 
     expect(mockHandlers.onRemove).toHaveBeenCalledWith(testReports[0]);
-  });
-
-  it('should handle toggle filters', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValueOnce({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: testReports,
-        status: CS.LIST_VIEW,
-        isLoadingList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-      fireEvent.click(filterButton);
-    });
-
-    expect(mockHandlers.onToggleFilters).toHaveBeenCalled();
   });
 
   it('should handle filters visibility', async () => {

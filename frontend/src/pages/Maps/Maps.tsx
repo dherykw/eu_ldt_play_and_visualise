@@ -83,7 +83,6 @@ const Maps = function MapsComponent(): ReactElement {
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
     severity: 'success';
@@ -257,10 +256,6 @@ const Maps = function MapsComponent(): ReactElement {
     setCurrentFilters(filters);
   };
 
-  const handleToggleFilters = (): void => {
-    setShowFilters((prev) => !prev);
-  };
-
   const handleNewMaps = useCallback((): void => {
     const action: MPAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -368,7 +363,7 @@ const Maps = function MapsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: showFilters,
+      userWantsFilters: state.items.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -378,14 +373,7 @@ const Maps = function MapsComponent(): ReactElement {
       showFiltersInKanban: true,
     };
     return getShowUI(params);
-  }, [
-    state.status,
-    showFilters,
-    listHookError,
-    state.items.length,
-    state.viewMode,
-    state.hasKanbanView,
-  ]);
+  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
 
   const mappedItemsForKanban = useMemo((): MapGridItem[] => {
     const items: MapGridItem[] = state.items.map((item) => ({
@@ -456,7 +444,6 @@ const Maps = function MapsComponent(): ReactElement {
     dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMaps,
       onSave: handleSaveMaps,

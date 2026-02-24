@@ -15,14 +15,14 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
+  buildErrorMessage,
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
   getMutCmd,
   getNotifications,
   shouldReload,
-  createPageActionButton,
-  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -36,7 +36,6 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import DataSourcesFilter from './DataSourcesFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { useMutationCompletion } from '../../hooks/useMutationCompletion';
@@ -44,6 +43,7 @@ import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import { IDatasource } from '../../types/dependencies.types';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
 import DataList from './DataSourceList';
+import DataSourcesFilter from './DataSourcesFilter';
 
 type DSState = CrudState<DSModel, DSFormData>;
 type DSAction = CrudAction<DSModel, DSFormData>;
@@ -65,7 +65,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
     severity: 'success';
@@ -234,10 +233,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     setCurrentFilters(filters);
   };
 
-  const handleToggleFilters = (): void => {
-    setShowFilters((prev) => !prev);
-  };
-
   const handleNewDataSource = useCallback((): void => {
     const action: DSAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -323,7 +318,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: showFilters,
+      userWantsFilters: state.items.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -332,14 +327,7 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [
-    state.status,
-    showFilters,
-    listHookError,
-    state.items.length,
-    state.viewMode,
-    state.hasKanbanView,
-  ]);
+  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
 
   const pageActions = useCallback((): CrudViewProps<DSModel, DSFormData>['pageActions'] => {
     const result: CrudViewProps<DSModel, DSFormData>['pageActions'] = [];
@@ -390,7 +378,6 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataSource,
       onSave: handleSaveDataSource,

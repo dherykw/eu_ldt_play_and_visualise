@@ -17,14 +17,14 @@ import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import {
+  buildErrorMessage,
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
   getMutCmd,
   getNotifications,
   shouldReload,
-  createPageActionButton,
-  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -43,9 +43,9 @@ import useMutate from '../../hooks/useMutate';
 import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
 import { IPlotDependencies } from '../../types/dependencies.types';
-import DataList from './PlotsList';
-import { PlotsFormAdapter } from './PlotsForm';
 import PlotsFilter from './PlotsFilter';
+import { PlotsFormAdapter } from './PlotsForm';
+import DataList from './PlotsList';
 
 type PLState = CrudState<PLModel, PLFormData>;
 type PLAction = CrudAction<PLModel, PLFormData>;
@@ -74,7 +74,6 @@ const Plots = function PlotsComponent(): ReactElement {
 
   const [plotState, dispatch] = useReducer(localReducer, initialState);
   const [plotCurrentFilters, setPlotCurrentFilters] = useState<IFilter[]>([]);
-  const [plotShowFilters, setPlotShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
     severity: 'success';
@@ -264,10 +263,6 @@ const Plots = function PlotsComponent(): ReactElement {
     setPlotCurrentFilters(filters);
   };
 
-  const handleToggleFilters = (): void => {
-    setPlotShowFilters((prev) => !prev);
-  };
-
   const handleNewPlots = useCallback((): void => {
     const action: PLAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -350,7 +345,7 @@ const Plots = function PlotsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: plotState.status,
-      userWantsFilters: plotShowFilters,
+      userWantsFilters: plotState.items.length > 0,
       hasLoadError: !!listHookError,
       itemCount: plotState.items.length,
       hasFilterComponent: true,
@@ -361,7 +356,6 @@ const Plots = function PlotsComponent(): ReactElement {
     return getShowUI(params);
   }, [
     plotState.status,
-    plotShowFilters,
     listHookError,
     plotState.items.length,
     plotState.viewMode,
@@ -417,7 +411,6 @@ const Plots = function PlotsComponent(): ReactElement {
     dependencies: plotState.dependencies,
     activeView: plotState.viewMode,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewPlots,
       onSave: handleSavePlots,

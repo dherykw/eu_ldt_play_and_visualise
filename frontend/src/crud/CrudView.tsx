@@ -79,7 +79,6 @@ export interface CrudViewProps<TModel, TFormData> {
   };
   readonly currentPageSize?: number;
   readonly handlers: {
-    onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
     onNew: () => void;
     onSave: (formData: TFormData) => void;
@@ -139,8 +138,6 @@ function CrudView<TModel, TFormData>({
         {(showList || uiFlags.showEmpty) && (
           <PageHeader
             title={pageTitle}
-            onToggleFilters={handlers.onToggleFilters}
-            showFilterIcon={components.Filters && components.Filters !== undefined && showList}
             actions={pageActions}
             onToggleView={
               uiFlags.showList || uiFlags.showKanbanView ? handlers.onToggleView : undefined

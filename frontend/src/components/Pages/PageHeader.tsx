@@ -6,8 +6,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import FilterListIcon from '@mui/icons-material/FilterList';
-import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import PVButton from '../PVButton/PVButton';
@@ -26,8 +25,6 @@ interface ActionButtonProps {
 
 interface PageHeaderProps {
   readonly title: string;
-  readonly onToggleFilters?: () => void;
-  readonly showFilterIcon?: boolean;
   readonly actions?: ActionButtonProps[];
   readonly onToggleView?: () => void;
   readonly currentView?: 'list' | 'kanban';
@@ -36,8 +33,6 @@ interface PageHeaderProps {
 
 const PageHeader = function pageHeader({
   title,
-  onToggleFilters,
-  showFilterIcon,
   actions = [],
   onToggleView,
   currentView,
@@ -70,21 +65,8 @@ const PageHeader = function pageHeader({
 
       {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {((showFilterIcon ?? false) || actions.length > 0) && (
+      {actions.length > 0 && (
         <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-          {showFilterIcon && onToggleFilters && (
-            <Tooltip title="Toggle Filters">
-              <IconButton
-                onClick={onToggleFilters}
-                sx={{ backgroundColor: '#E3E9EA', borderRadius: '8px' }}
-                aria-label="toggle filters"
-                size="medium"
-              >
-                <FilterListIcon sx={{ color: '#002C5E' }} />
-              </IconButton>
-            </Tooltip>
-          )}
-
           {actions.map((action) => (
             <PVButton
               key={action.label}
@@ -102,8 +84,6 @@ const PageHeader = function pageHeader({
   );
 };
 PageHeader.defaultProps = {
-  onToggleFilters: undefined,
-  showFilterIcon: false,
   actions: [],
   onToggleView: undefined,
   currentView: 'list',

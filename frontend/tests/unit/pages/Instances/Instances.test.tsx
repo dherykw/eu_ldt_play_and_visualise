@@ -4,15 +4,15 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import Instances from '../../../../src/pages/Instances/Instances';
-import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import * as useListModule from '../../../../src/hooks/useList';
 import * as useMapNameResolverModule from '../../../../src/hooks/useMapNameResolver';
-import * as useReportNameResolverModule from '../../../../src/pages/Report/hooks/useReportNameResolver';
 import { InstanceModel } from '../../../../src/models/instances.model';
+import Instances from '../../../../src/pages/Instances/Instances';
+import * as useReportNameResolverModule from '../../../../src/pages/Report/hooks/useReportNameResolver';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 interface Breadcrumb {
@@ -116,7 +116,6 @@ describe('Instances Component', () => {
   it('should render page header with correct title', () => {
     renderComponent();
     expect(screen.getByText(/domains.reports.instances_of/i)).toBeInTheDocument();
-    expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
   });
 
   it('should render instances list when data is available', () => {
@@ -172,19 +171,6 @@ describe('Instances Component', () => {
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
   });
 
-  it('should toggle filters panel when filter icon is clicked', async () => {
-    renderComponent();
-
-    expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
-    });
-  });
-
   it('should call useList with correct filters including reportId', () => {
     renderComponent('map-1', 'report-1');
 
@@ -209,23 +195,6 @@ describe('Instances Component', () => {
     expect(mockUseReportNameResolver).toHaveBeenCalledWith('map-1', 'report-1');
   });
 
-  it('should hide filters panel when toggle is clicked again', async () => {
-    renderComponent();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
-    });
-
-    fireEvent.click(filterButton);
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
-    });
-  });
-
   it('should call setTrigger on mount', () => {
     renderComponent();
     expect(mockSetTrigger).toHaveBeenCalled();
@@ -244,9 +213,6 @@ describe('Instances Component', () => {
       }),
     );
 
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
-
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
     });
@@ -254,9 +220,6 @@ describe('Instances Component', () => {
 
   it('should call handleDateRangeChange when date filters are applied', async () => {
     renderComponent();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
 
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
@@ -268,9 +231,6 @@ describe('Instances Component', () => {
   it('should handle filter changes through InstancesFilter', async () => {
     jest.useFakeTimers();
     renderComponent();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
 
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
@@ -295,9 +255,6 @@ describe('Instances Component', () => {
   it('should handle date filters when date panel is opened and closed', async () => {
     renderComponent();
 
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
-
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
     });
@@ -314,9 +271,6 @@ describe('Instances Component', () => {
 
   it('should trigger handleCloseDateFilters when closing date panel', async () => {
     renderComponent();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
 
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
@@ -339,9 +293,6 @@ describe('Instances Component', () => {
 
   it('should apply date range filters and trigger data refresh', async () => {
     renderComponent();
-
-    const filterButton = screen.getByLabelText('toggle filters');
-    fireEvent.click(filterButton);
 
     await waitFor(() => {
       expect(screen.getByTestId('filters-container')).toBeInTheDocument();
@@ -447,14 +398,8 @@ describe('Instances Component', () => {
     });
 
     renderComponent();
-    const filterButton = screen.queryByLabelText('toggle filters');
-    expect(filterButton).not.toBeInTheDocument();
-  });
-
-  it('should show filter icon when instances are available', () => {
-    renderComponent();
-    const filterButton = screen.getByLabelText('toggle filters');
-    expect(filterButton).toBeInTheDocument();
+    const filterContainer = screen.queryByTestId('filters-container');
+    expect(filterContainer).not.toBeInTheDocument();
   });
 
   it('should render with error message as string', () => {

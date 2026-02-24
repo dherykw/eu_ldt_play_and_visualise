@@ -4,24 +4,24 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useEffect, useState, useMemo, ReactElement, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { Box, Alert } from '@mui/material';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
+import { Alert, Box } from '@mui/material';
 import { Dayjs } from 'dayjs';
-import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import { BREADCRUMBS, APP_ROUTES } from '../../config/routes.const';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useParams } from 'react-router-dom';
+import EmptyState from '../../components/Pages/NoRecords';
+import PageHeader from '../../components/Pages/PageHeader';
+import { IFilter } from '../../config/interfaces';
+import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
+import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import useList from '../../hooks/useList';
 import { useMapNameResolver } from '../../hooks/useMapNameResolver';
-import { useReportNameResolver } from '../Report/hooks/useReportNameResolver';
 import { InstanceModel } from '../../models/instances.model';
-import PageHeader from '../../components/Pages/PageHeader';
-import EmptyState from '../../components/Pages/NoRecords';
-import InstancesList from './InstancesList';
+import { useReportNameResolver } from '../Report/hooks/useReportNameResolver';
 import InstancesFilter from './InstancesFilter';
-import { IFilter } from '../../config/interfaces';
+import InstancesList from './InstancesList';
 
 const Instances = function InstancesComponent(): ReactElement {
   const { t } = useTranslation();
@@ -29,7 +29,6 @@ const Instances = function InstancesComponent(): ReactElement {
   const apiService = useApiService();
   const { mapId, reportId } = useParams<{ mapId: string; reportId: string }>();
 
-  const [showFilters, setShowFilters] = useState(false);
   const [showDatePanel, setShowDatePanel] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
   const [fromDate, setFromDate] = useState<Dayjs | null>(null);
@@ -94,10 +93,6 @@ const Instances = function InstancesComponent(): ReactElement {
     }
   }, [setBreadcrumbs, t, mapName, reportName, mapId]);
 
-  const handleToggleFilters = useCallback(() => {
-    setShowFilters((prev) => !prev);
-  }, []);
-
   const handleToggleDatePanel = useCallback(() => {
     setShowDatePanel((prev) => !prev);
   }, []);
@@ -130,10 +125,6 @@ const Instances = function InstancesComponent(): ReactElement {
 
   const pageTitle = `${t('domains.reports.instances_of')} ${reportName}`;
 
-  const shouldShowFilterIcon = useMemo(() => {
-    return enrichedInstances.length > 0;
-  }, [enrichedInstances.length]);
-
   if (instancesError) {
     return (
       <Box sx={{ p: 3 }}>
@@ -153,8 +144,6 @@ const Instances = function InstancesComponent(): ReactElement {
         <PageHeader
           title={pageTitle}
           actions={[]}
-          showFilterIcon={shouldShowFilterIcon}
-          onToggleFilters={handleToggleFilters}
           data-testid="instances-page-header"
           sx={{
             position: 'sticky',
@@ -166,7 +155,7 @@ const Instances = function InstancesComponent(): ReactElement {
           }}
         />
 
-        {showFilters && (
+        {enrichedInstances.length > 0 && (
           <InstancesFilter
             onFiltersChange={handleFiltersChange}
             currentFilters={currentFilters}

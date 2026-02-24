@@ -54,10 +54,25 @@ export async function getUserPermission(accessToken: string): Promise<boolean> {
 export function extractTokensFromRequest(
   request: FastifyRequest
 ): TokenExtractionResult {
-  return {
+  const result: TokenExtractionResult = {
     refreshToken: request.cookies.refresh_token,
     idToken: request.cookies.id_token,
   };
+
+  const authHeader = request.headers?.authorization;
+  if (authHeader) {
+    const refreshTokenMatch = /refresh_token=([^;]+)/.exec(authHeader);
+    if (refreshTokenMatch?.[1]) {
+      result.refreshToken = refreshTokenMatch[1];
+    }
+
+    const idTokenMatch = /id_token=([^;]+)/.exec(authHeader);
+    if (idTokenMatch?.[1]) {
+      result.idToken = idTokenMatch[1];
+    }
+  }
+
+  return result;
 }
 
 export function getCookieOptions(
@@ -123,7 +138,7 @@ export function setAuthCookies(
     reply.setCookie(
       'refresh_token',
       tokens.refreshToken,
-      getCookieOptions(true, undefined)
+      getCookieOptions(true, cookieDomain)
     );
   }
 
@@ -131,7 +146,7 @@ export function setAuthCookies(
     reply.setCookie(
       'id_token',
       tokens.idToken,
-      getCookieOptions(true, undefined)
+      getCookieOptions(true, cookieDomain)
     );
   }
 

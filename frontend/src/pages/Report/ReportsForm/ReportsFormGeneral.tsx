@@ -18,13 +18,13 @@ import {
   Typography,
 } from '@mui/material';
 import React from 'react';
-import { Control, Controller } from 'react-hook-form';
+import { Control, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
 import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
-import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 
 interface ReportsFormGeneralProps {
   readonly control: Control<ReportsFormData>;
@@ -47,6 +47,8 @@ function ReportsFormGeneral({
 }: ReportsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
+  const descriptionValue = useWatch({ control, name: 'description' }) ?? '';
+  const descriptionCharCount = String(descriptionValue).length;
 
   if (isReadOnly) {
     return (
@@ -99,28 +101,41 @@ function ReportsFormGeneral({
               },
             }}
           />
-          <PVTextField
-            name="description"
-            control={control}
-            label={t(`${TRANSLATION_PREFIX}.fields.description`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.description`)}
-            rules={{
-              required: t('common.required_field'),
-              maxLength: {
-                value: MAX_LENGTH_FIELDS.LONG,
-                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
-              },
-            }}
-            muiProps={{
-              disabled: isReadOnly,
-              multiline: true,
-              rows: 4,
-              InputProps: {
-                className: 'input-style',
-                inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
-              },
-            }}
-          />
+          <Box sx={{ position: 'relative' }}>
+            <PVTextField
+              name="description"
+              control={control}
+              label={t(`${TRANSLATION_PREFIX}.fields.description`) + ' *'}
+              placeholder={t(`${TRANSLATION_PREFIX}.fields.description`)}
+              rules={{
+                required: t('common.required_field'),
+                maxLength: {
+                  value: MAX_LENGTH_FIELDS.LONG,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
+                },
+              }}
+              muiProps={{
+                disabled: isReadOnly,
+                multiline: true,
+                rows: 4,
+                InputProps: {
+                  className: 'input-style',
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
+                },
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                display: 'block',
+                textAlign: 'right',
+                color:
+                  descriptionCharCount > MAX_LENGTH_FIELDS.LONG ? 'error.main' : 'text.secondary',
+              }}
+            >
+              {descriptionCharCount}/{MAX_LENGTH_FIELDS.LONG}
+            </Typography>
+          </Box>
           <FormControl component="fieldset">
             <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.scope`)}</FormLabel>
             <Controller

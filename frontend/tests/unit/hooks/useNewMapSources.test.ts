@@ -46,7 +46,7 @@ describe('useNewMapSources', () => {
       id: layerId,
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
-      attribution: null,
+      attribution: '',
     };
 
     renderHook(() => {
@@ -192,7 +192,7 @@ describe('useNewMapSources', () => {
 
   it('should merge new sources with existing allMapSources', async () => {
     const layerId = 'newSource';
-    const newSource: MapSource = { id: layerId, type: 'geojson', data: {}, attribution: null };
+    const newSource: MapSource = { id: layerId, type: 'geojson', data: {}, attribution: '' };
     const initialAllMapSources: MapSource[] = [{ id: 'existingSource', type: 'geojson', data: {} }];
 
     renderHook(() => {

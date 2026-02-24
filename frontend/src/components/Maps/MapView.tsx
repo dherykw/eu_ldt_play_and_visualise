@@ -237,7 +237,7 @@ function MapView({
             id={source.id}
             type={source.type}
             data={source.data as GeoJSON.GeoJSON}
-            attribution={source.attribution ?? undefined}
+            attribution={source.attribution ?? ''}
           />
         ))}
         {orderedLayers.map((layer: LayerWithOrdering) => {

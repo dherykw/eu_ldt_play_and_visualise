@@ -93,7 +93,7 @@ function createSsePromise(sourceId: string, apiService: IApiService): Promise<Fu
               id: sourceId,
               type: 'geojson',
               data: responseData.data,
-              attribution: responseData.attribution ?? null,
+              attribution: responseData.attribution ?? '',
             };
             resolveOnce(mapSource);
           }

@@ -103,13 +103,13 @@ describe('fetchMissingSourcesSSE', () => {
       id: 'id1',
       type: 'geojson',
       data: mockData1,
-      attribution: null,
+      attribution: '',
     });
     expect(fetchedSources).toContainEqual({
       id: 'id2',
       type: 'geojson',
       data: mockData2,
-      attribution: null,
+      attribution: '',
     });
     expect(errors).toEqual([]);
   });
@@ -141,13 +141,13 @@ describe('fetchMissingSourcesSSE', () => {
       id: 'id1',
       type: 'geojson',
       data: mockData1,
-      attribution: null,
+      attribution: '',
     });
     expect(fetchedSources).toContainEqual({
       id: 'id3',
       type: 'geojson',
       data: mockData3,
-      attribution: null,
+      attribution: '',
     });
     expect(errors).toEqual([]);
   });
@@ -277,7 +277,7 @@ describe('fetchMissingSourcesSSE', () => {
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: '' },
     ]);
     expect(errors).toHaveLength(2);
     expect(errors).toEqual(
@@ -321,7 +321,7 @@ describe('fetchMissingSourcesSSE', () => {
     const { fetchedSources, errors } = await fetchPromise;
 
     expect(fetchedSources).toEqual([
-      { id: 'id1', type: 'geojson', data: mockData1, attribution: null },
+      { id: 'id1', type: 'geojson', data: mockData1, attribution: '' },
     ]);
     expect(errors).toEqual([]);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);

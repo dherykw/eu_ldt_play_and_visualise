@@ -34,6 +34,15 @@ export interface ListProps<TModel> {
   data: TModel[];
   checkboxSelection: boolean;
   actions: ListActions<TModel>;
+  pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  currentPageSize?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export interface CrudViewProps<TModel, TFormData> {
@@ -62,6 +71,13 @@ export interface CrudViewProps<TModel, TFormData> {
   readonly currentFilters: IFilter[];
   readonly isMutating: boolean;
   readonly dependencies?: DependencyResponse | null;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
   readonly handlers: {
     onToggleFilters: () => void;
     onFiltersChange: (filters: IFilter[]) => void;
@@ -72,6 +88,8 @@ export interface CrudViewProps<TModel, TFormData> {
     onConfirmRemove: () => void;
     onCancelRemove: () => void;
     onToggleView?: () => void;
+    onPageChange?: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
     listActions: ListActions<TModel>;
   };
   readonly text: {
@@ -103,6 +121,8 @@ function CrudView<TModel, TFormData>({
   currentFilters,
   isMutating,
   dependencies,
+  pagination,
+  currentPageSize,
   handlers,
   text,
   emptyState,
@@ -170,7 +190,17 @@ function CrudView<TModel, TFormData>({
           />
         )}
 
-        {uiFlags.showList && <List data={items} checkboxSelection actions={handlers.listActions} />}
+        {uiFlags.showList && (
+          <List
+            data={items}
+            checkboxSelection
+            actions={handlers.listActions}
+            pagination={pagination}
+            currentPageSize={currentPageSize}
+            onPageChange={handlers.onPageChange}
+            onPageSizeChange={handlers.onPageSizeChange}
+          />
+        )}
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}

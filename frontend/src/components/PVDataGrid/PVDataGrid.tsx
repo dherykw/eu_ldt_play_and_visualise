@@ -30,6 +30,13 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly variants: PVDataGridProps['variants'];
   readonly hidePagination?: boolean;
   readonly getRowId?: (row: T) => string | number;
+
+  readonly serverPagination?: boolean;
+  readonly totalRows?: number;
+  readonly currentPage?: number;
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -51,13 +58,30 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     variants,
     hidePagination,
     getRowId,
+    serverPagination = false,
+    totalRows,
+    currentPage = 0,
+    currentPageSize,
+    onPageChange,
+    onPageSizeChange,
   } = props;
 
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
-  const paginatedRows = hidePagination
-    ? rows
-    : rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const [clientPage, setClientPage] = useState(0);
+  const [clientRowsPerPage, setClientRowsPerPage] = useState(pageSize ?? DEFAULT_PAGE_SIZE);
+
+  const activePage = serverPagination ? currentPage : clientPage;
+  const activeRowsPerPage = serverPagination
+    ? (currentPageSize ?? DEFAULT_PAGE_SIZE)
+    : clientRowsPerPage;
+
+  const showPagination = Boolean(hidePagination) === false;
+  const clientSidePagination = Boolean(serverPagination) === false;
+  let displayRows = rows;
+  if (showPagination && clientSidePagination) {
+    displayRows = rows.slice(activePage * activeRowsPerPage, (activePage + 1) * activeRowsPerPage);
+  }
+  const count = serverPagination ? (totalRows ?? 0) : rows.length;
+
   const rowsPerPageOptions = [5, 10, 20, 50];
   const { t } = useTranslation();
   const theme = useTheme();
@@ -70,21 +94,39 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     ...variants,
   });
 
+  const handlePageChange = (_event: unknown, newPage: number) => {
+    if (serverPagination && onPageChange) {
+      onPageChange(newPage);
+    } else {
+      setClientPage(newPage);
+    }
+  };
+
+  const handlePageSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newSize = parseInt(event.target.value, 10);
+    if (serverPagination && onPageSizeChange) {
+      onPageSizeChange(newSize);
+    } else {
+      setClientRowsPerPage(newSize);
+      setClientPage(0);
+    }
+  };
+
   return (
     <Box sx={{ height, width: '100%' }}>
       <DataGrid
         sx={dataGridStyles}
         className="data-grid-table"
-        rows={paginatedRows}
+        rows={displayRows}
         columns={columns}
         rowHeight={48}
         columnHeaderHeight={48}
         scrollbarSize={0}
         paginationModel={{
           page: 0,
-          pageSize: rowsPerPage,
+          pageSize: activeRowsPerPage,
         }}
-        pageSizeOptions={[rowsPerPage]}
+        pageSizeOptions={[activeRowsPerPage]}
         localeText={{ noRowsLabel: t('common.noRows') }}
         checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
@@ -101,14 +143,11 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         <TablePagination
           sx={tablePaginationStyles}
           component="div"
-          count={rows.length}
-          page={page}
-          onPageChange={(_, newPage) => setPage(newPage)}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(e) => {
-            setRowsPerPage(Number.parseInt(e.target.value, 10));
-            setPage(0);
-          }}
+          count={count}
+          page={activePage}
+          onPageChange={handlePageChange}
+          rowsPerPage={activeRowsPerPage}
+          onRowsPerPageChange={handlePageSizeChange}
           rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}
           labelRowsPerPage={variants.scope === 'mapDetails' ? '' : t('common.rowsPerPage')}
           labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}

@@ -388,4 +388,44 @@ describe('MapsFilter Component', () => {
       expect(styleInput).toHaveValue('Base Layer 2');
     });
   });
+
+  it('handles paginated response when fetching data layers', async () => {
+    const mockPaginatedResponse = {
+      data: [
+        { id: 'dl-1', name: 'Base Layer 1', type: 'BASE' },
+        { id: 'dl-2', name: 'Base Layer 2', type: 'BASE' },
+      ],
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    };
+    mockGetAll.mockResolvedValue(mockPaginatedResponse);
+
+    const user = userEvent.setup();
+    render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+
+    await waitFor(() => {
+      expect(mockGetAll).toHaveBeenCalledWith('dataLayers', {
+        filters: [{ field: 'type', op: IFilterOperator.EQ, value: 'BASE' }],
+      });
+    });
+
+    const filterIcon = screen.getByRole('button', { name: 'filter icon' });
+    await user.click(filterIcon);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('domains.maps.fields.style')).toBeInTheDocument();
+    });
+
+    const styleInput = screen.getByRole('combobox', { name: 'domains.maps.fields.style' });
+    await user.click(styleInput);
+
+    await waitFor(() => {
+      expect(screen.getByText('Base Layer 1')).toBeInTheDocument();
+      expect(screen.getByText('Base Layer 2')).toBeInTheDocument();
+    });
+  });
 });

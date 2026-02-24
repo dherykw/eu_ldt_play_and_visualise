@@ -9,14 +9,27 @@ import { IApiService, CustomError, GetAllParams } from '../services/api/IApiServ
 
 interface UseListProps {
   trigger?: number;
+  enableServerPagination?: boolean;
+  initialPage?: number;
+  initialPageSize?: number;
 }
 
 interface UseListResult<T> {
   data: T[];
+  pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
   loading: boolean;
   error: CustomError | null;
   getAll: (innerEndpoint: string, innerParams?: GetAllParams) => Promise<void>;
   setTrigger: (newTrigger: number) => void;
+  handlePageChange?: (newPage: number) => void;
+  handlePageSizeChange?: (newSize: number) => void;
+  currentPage?: number;
+  currentPageSize?: number;
 }
 
 function useList<T>(
@@ -30,13 +43,42 @@ function useList<T>(
   const [error, setError] = useState<CustomError | null>(null);
   const [trigger, setTrigger] = useState<number>(props?.trigger ?? 0);
 
+  const [pagination, setPagination] = useState<
+    | {
+        total: number;
+        page: number;
+        pageSize: number;
+        totalPages: number;
+      }
+    | undefined
+  >(undefined);
+
+  const [page, setPage] = useState(props?.initialPage ?? 1);
+  const [pageSize, setPageSize] = useState(props?.initialPageSize ?? 10);
+
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
       setError(null);
       setLoading(true);
       try {
-        const response = await apiService.getAll<T>(innerEndpoint, innerParams);
-        setData(response);
+        const finalParams = props?.enableServerPagination
+          ? { ...innerParams, page, pageSize }
+          : innerParams;
+
+        const response = await apiService.getAll<T>(innerEndpoint, finalParams);
+
+        if (
+          response &&
+          typeof response === 'object' &&
+          'data' in response &&
+          'pagination' in response
+        ) {
+          setData(response.data);
+          setPagination(response.pagination);
+        } else {
+          setData(response);
+          setPagination(undefined);
+        }
       } catch (err) {
         let errorMessage: CustomError;
         if (err instanceof CustomError) {
@@ -54,8 +96,19 @@ function useList<T>(
         setLoading(false);
       }
     },
-    [apiService],
+    [apiService, props?.enableServerPagination, page, pageSize],
   );
+
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage);
+    setTrigger(Date.now());
+  }, []);
+
+  const handlePageSizeChange = useCallback((newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
+    setTrigger(Date.now());
+  }, []);
 
   const previousTrigger = useRef<number>(trigger);
   useEffect(() => {
@@ -65,7 +118,22 @@ function useList<T>(
     }
   }, [getAll, endpoint, params, trigger]);
 
-  return { data, loading, error, getAll, setTrigger };
+  if (props?.enableServerPagination) {
+    return {
+      data,
+      pagination,
+      loading,
+      error,
+      getAll,
+      setTrigger,
+      handlePageChange,
+      handlePageSizeChange,
+      currentPage: page,
+      currentPageSize: pageSize,
+    };
+  }
+
+  return { data, pagination, loading, error, getAll, setTrigger };
 }
 
 export default useList;

@@ -42,6 +42,7 @@ vi.mock('../../../src/models/municipality.model', () => ({
   Municipality: {
     create: vi.fn(),
     findAll: vi.fn(),
+    findAndCountAll: vi.fn(),
     findByPk: vi.fn(),
     findOne: vi.fn(),
     getAttributes: vi.fn(),
@@ -243,18 +244,29 @@ describe('municipalityService', () => {
         },
       ];
 
-      vi.spyOn(Municipality, 'findAll').mockResolvedValue(
-        mockMunicipalities as any
-      );
+      vi.spyOn(Municipality, 'findAndCountAll').mockResolvedValue({
+        rows: mockMunicipalities as any,
+        count: 2,
+      } as any);
 
       const params: FilterParams[] = [];
-      const result = await listMunicipalities(params);
+      const result = await listMunicipalities(params, 1, 10);
 
-      expect(Municipality.findAll).toHaveBeenCalledWith({
+      expect(Municipality.findAndCountAll).toHaveBeenCalledWith({
         where: {},
         order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
       });
-      expect(result).toEqual(mockMunicipalities);
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result).toEqual({
+          municipalities: mockMunicipalities,
+          total: 2,
+          page: 1,
+          pageSize: 10,
+        });
+      }
     });
 
     test('should return filtered list of municipalities', async () => {
@@ -267,17 +279,79 @@ describe('municipalityService', () => {
       const filters = [{ field: 'name', op: 'lk', value: 'Test' }];
       const expectedWhere = { name: { [Op.iLike]: '%Test%' } };
 
-      const findAllSpy = vi
-        .spyOn(Municipality, 'findAll')
-        .mockResolvedValue(mockMunicipalities as any);
+      const findAndCountAllSpy = vi
+        .spyOn(Municipality, 'findAndCountAll')
+        .mockResolvedValue({
+          rows: mockMunicipalities as any,
+          count: 1,
+        } as any);
 
-      const result = await listMunicipalities(filters);
+      const result = await listMunicipalities(filters, 1, 10);
 
-      expect(findAllSpy).toHaveBeenCalledWith({
+      expect(findAndCountAllSpy).toHaveBeenCalledWith({
         where: expectedWhere,
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+      });
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result).toEqual({
+          municipalities: mockMunicipalities,
+          total: 1,
+          page: 1,
+          pageSize: 10,
+        });
+      }
+    });
+
+    test('should return paginated municipalities with custom page and pageSize', async () => {
+      const mockMunicipalities = [
+        { id: '3', name: 'Test Municipality3' },
+        { id: '4', name: 'Test Municipality4' },
+      ];
+
+      vi.spyOn(Municipality, 'findAndCountAll').mockResolvedValue({
+        rows: mockMunicipalities as any,
+        count: 25,
+      } as any);
+
+      const result = await listMunicipalities([], 2, 10);
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.municipalities).toEqual(mockMunicipalities);
+        expect(result.total).toBe(25);
+        expect(result.page).toBe(2);
+        expect(result.pageSize).toBe(10);
+      }
+      expect(Municipality.findAndCountAll).toHaveBeenCalledWith({
+        where: {},
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 10,
+      });
+    });
+
+    test('should return simple array when page and pageSize are not provided', async () => {
+      const mockMunicipalities = [
+        { id: '1', name: 'Test Municipality1' },
+        { id: '2', name: 'Test Municipality2' },
+        { id: '3', name: 'Test Municipality3' },
+      ];
+
+      vi.spyOn(Municipality, 'findAll').mockResolvedValue(
+        mockMunicipalities as any
+      );
+
+      const result = await listMunicipalities([]);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: {},
         order: [['updated_at', 'DESC']],
       });
       expect(result).toEqual(mockMunicipalities);
+      expect(Array.isArray(result)).toBe(true);
     });
   });
 

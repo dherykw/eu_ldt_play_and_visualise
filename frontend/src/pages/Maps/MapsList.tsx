@@ -35,9 +35,11 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
   useEffect(() => {
     const fetchDataLayers = async () => {
       try {
-        const dataLayers = await apiService.getAll<DataLayerModel>('dataLayers');
+        const response = await apiService.getAll<DataLayerModel>('dataLayers');
+        const dataLayersArray =
+          response && typeof response === 'object' && 'data' in response ? response.data : response;
         const map: Record<string, string> = {};
-        dataLayers?.forEach((dl) => {
+        dataLayersArray?.forEach((dl) => {
           map[dl.id] = dl.name;
         });
         setDataLayersMap(map);

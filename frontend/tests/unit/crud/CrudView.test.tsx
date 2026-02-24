@@ -202,6 +202,8 @@ const renderCrudView = (props: CrudViewProps<TestModel, TestFormData>) => {
       currentRecord={props.currentRecord}
       currentFilters={props.currentFilters}
       isMutating={props.isMutating}
+      pagination={props.pagination}
+      currentPageSize={props.currentPageSize}
       handlers={props.handlers}
       text={props.text}
       emptyState={props.emptyState}
@@ -227,6 +229,8 @@ const rerenderCrudView = (
       currentRecord={props.currentRecord}
       currentFilters={props.currentFilters}
       isMutating={props.isMutating}
+      pagination={props.pagination}
+      currentPageSize={props.currentPageSize}
       handlers={props.handlers}
       text={props.text}
       emptyState={props.emptyState}
@@ -544,6 +548,40 @@ describe('CrudView', () => {
         });
         renderCrudView(props);
         expect(screen.getByTestId('mock-empty-state')).toBeInTheDocument();
+      });
+    });
+
+    describe('Pagination', () => {
+      it('should pass pagination props to List component', () => {
+        mockListComponent.mockClear();
+
+        const handlePageChange = jest.fn();
+        const handlePageSizeChange = jest.fn();
+        const mockPagination = {
+          total: 100,
+          page: 1,
+          pageSize: 10,
+          totalPages: 10,
+        };
+
+        const props = getMockProps({
+          uiFlags: { showList: true },
+          pagination: mockPagination,
+          currentPageSize: 10,
+          handlers: {
+            onPageChange: handlePageChange,
+            onPageSizeChange: handlePageSizeChange,
+          },
+        });
+
+        renderCrudView(props);
+
+        expect(mockListComponent).toHaveBeenCalledTimes(1);
+        const callArgs = mockListComponent.mock.calls[0][0];
+        expect(callArgs.pagination).toEqual(mockPagination);
+        expect(callArgs.currentPageSize).toBe(10);
+        expect(callArgs.onPageChange).toBe(handlePageChange);
+        expect(callArgs.onPageSizeChange).toBe(handlePageSizeChange);
       });
     });
   });

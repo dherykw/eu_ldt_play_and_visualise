@@ -10,6 +10,7 @@ import { act } from 'react';
 import useList from '../../../src/hooks/useList';
 import { CustomError } from '../../../src/services/api/IApiService';
 import { FetchApiService } from '../../../src/services/api';
+import { IFilterOperator } from '../../../src/config/interfaces';
 
 // Mock the FetchApiService
 jest.mock('../../../src/services/api');
@@ -142,5 +143,298 @@ describe('useList Hook', () => {
 
     expect(mockApiService.getAll).toHaveBeenCalledTimes(1); // Expect one call after trigger change
     expect(result.current.data).toEqual(mockData);
+  });
+
+  describe('Server-Side Pagination', () => {
+    const TOTAL_ITEMS = 50;
+    const DEFAULT_PAGE_SIZE = 10;
+    const LARGE_PAGE_SIZE = 20;
+
+    const generateItems = (start: number, count: number) => {
+      return Array.from({ length: count }, (_, i) => ({
+        id: start + i,
+        name: `Item ${start + i}`,
+      }));
+    };
+
+    const createPaginatedResponse = (
+      data: MockDataType[],
+      page: number,
+      pageSize: number,
+      total: number,
+    ) => ({
+      data,
+      pagination: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+    });
+
+    it('should return paginated response when enableServerPagination is true', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      (mockApiService.getAll as jest.Mock).mockResolvedValue(mockPaginatedResponse);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'municipalities', undefined, {
+          enableServerPagination: true,
+          initialPage: 1,
+          initialPageSize: DEFAULT_PAGE_SIZE,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.data).toEqual(mockPaginatedResponse.data);
+      expect(result.current.pagination).toEqual(mockPaginatedResponse.pagination);
+      expect(result.current.handlePageChange).toBeDefined();
+      expect(result.current.handlePageSizeChange).toBeDefined();
+      expect(result.current.currentPage).toBe(1);
+      expect(result.current.currentPageSize).toBe(DEFAULT_PAGE_SIZE);
+    });
+
+    it('should include page and pageSize in request params', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      (mockApiService.getAll as jest.Mock).mockResolvedValue(mockPaginatedResponse);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'municipalities', undefined, {
+          enableServerPagination: true,
+          initialPage: 1,
+          initialPageSize: DEFAULT_PAGE_SIZE,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
+        page: 1,
+        pageSize: DEFAULT_PAGE_SIZE,
+      });
+    });
+
+    it('should handle page change correctly', async () => {
+      const page1Response = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      const page2Response = createPaginatedResponse(
+        generateItems(11, DEFAULT_PAGE_SIZE),
+        2,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (mockApiService.getAll as jest.Mock)
+        .mockResolvedValueOnce(page1Response)
+        .mockResolvedValueOnce(page2Response);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'municipalities', undefined, {
+          enableServerPagination: true,
+          initialPage: 1,
+          initialPageSize: DEFAULT_PAGE_SIZE,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(1);
+      expect(result.current.data).toEqual(page1Response.data);
+
+      await act(async () => {
+        result.current.handlePageChange?.(2);
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(2);
+      expect(result.current.data).toEqual(page2Response.data);
+      expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
+        page: 2,
+        pageSize: DEFAULT_PAGE_SIZE,
+      });
+    });
+
+    it('should handle page size change and reset to page 1', async () => {
+      const page1Size10Response = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      const page1Size20Response = createPaginatedResponse(
+        generateItems(1, LARGE_PAGE_SIZE),
+        1,
+        LARGE_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+
+      (mockApiService.getAll as jest.Mock)
+        .mockResolvedValueOnce(page1Size10Response)
+        .mockResolvedValueOnce(page1Size20Response);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'municipalities', undefined, {
+          enableServerPagination: true,
+          initialPage: 1,
+          initialPageSize: DEFAULT_PAGE_SIZE,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPageSize).toBe(DEFAULT_PAGE_SIZE);
+
+      await act(async () => {
+        result.current.handlePageSizeChange?.(LARGE_PAGE_SIZE);
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(1);
+      expect(result.current.currentPageSize).toBe(LARGE_PAGE_SIZE);
+      expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
+        page: 1,
+        pageSize: LARGE_PAGE_SIZE,
+      });
+    });
+
+    it('should combine filters with pagination params', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        25,
+      );
+      (mockApiService.getAll as jest.Mock).mockResolvedValue(mockPaginatedResponse);
+
+      const filters = [{ field: 'name', op: IFilterOperator.LK, value: 'test' }];
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(
+          mockApiService,
+          'municipalities',
+          { filters },
+          {
+            enableServerPagination: true,
+            initialPage: 1,
+            initialPageSize: DEFAULT_PAGE_SIZE,
+          },
+        ),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(mockApiService.getAll).toHaveBeenCalledWith('municipalities', {
+        filters,
+        page: 1,
+        pageSize: DEFAULT_PAGE_SIZE,
+      });
+    });
+
+    it('should detect paginated response and set pagination state', async () => {
+      const mockPaginatedResponse = createPaginatedResponse(
+        generateItems(11, DEFAULT_PAGE_SIZE),
+        2,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      (mockApiService.getAll as jest.Mock).mockResolvedValue(mockPaginatedResponse);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'municipalities', undefined, {
+          enableServerPagination: true,
+          initialPage: 2,
+          initialPageSize: DEFAULT_PAGE_SIZE,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.pagination).toEqual({
+        total: TOTAL_ITEMS,
+        page: 2,
+        pageSize: DEFAULT_PAGE_SIZE,
+        totalPages: 5,
+      });
+    });
+
+    it('should return pagination handlers undefined when enableServerPagination is false', async () => {
+      const mockData = generateItems(1, 5);
+      (mockApiService.getAll as jest.Mock).mockResolvedValue(mockData);
+
+      const { result } = renderHook(() =>
+        useList<MockDataType>(mockApiService, 'items', undefined, {
+          enableServerPagination: false,
+        }),
+      );
+
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.data).toEqual(mockData);
+      expect(result.current.pagination).toBeUndefined();
+      expect(result.current.handlePageChange).toBeUndefined();
+      expect(result.current.handlePageSizeChange).toBeUndefined();
+    });
   });
 });

@@ -166,4 +166,38 @@ describe('MunicipalitiesList', () => {
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockMunicipalities[1]);
   });
+
+  it('renders with server-side pagination and calls onPageChange when page changes', () => {
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    const paginationProps = {
+      total: 100,
+      page: 2,
+      pageSize: 10,
+      totalPages: 10,
+    };
+
+    render(
+      <MunicipalitiesList
+        data={mockMunicipalities}
+        actions={{ onEdit: mockOnEdit }}
+        checkboxSelection={false}
+        pagination={paginationProps}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('Municipality A')).toBeInTheDocument();
+    expect(screen.getByText('Municipality B')).toBeInTheDocument();
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockOnPageChange).toHaveBeenCalledTimes(1);
+    expect(mockOnPageChange).toHaveBeenCalledWith(3);
+  });
 });

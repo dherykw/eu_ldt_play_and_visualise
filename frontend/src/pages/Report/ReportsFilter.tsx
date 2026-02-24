@@ -80,7 +80,11 @@ function ReportsFilter({
   useEffect(() => {
     const fetchMaps = async () => {
       const response = await apiService.getAll<MapOption>('maps');
-      setMaps(response ?? []);
+      if (response && typeof response === 'object' && 'data' in response) {
+        setMaps(response.data ?? []);
+      } else {
+        setMaps(response ?? []);
+      }
     };
     void fetchMaps();
   }, [apiService]);

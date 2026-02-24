@@ -345,7 +345,7 @@ const Plots = function PlotsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: plotState.status,
-      userWantsFilters: plotState.items.length > 0,
+      userWantsFilters: plotState.items.length > 0 || plotCurrentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: plotState.items.length,
       hasFilterComponent: true,
@@ -358,6 +358,7 @@ const Plots = function PlotsComponent(): ReactElement {
     plotState.status,
     listHookError,
     plotState.items.length,
+    plotCurrentFilters.length,
     plotState.viewMode,
     plotState.hasKanbanView,
   ]);

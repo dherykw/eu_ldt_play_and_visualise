@@ -324,7 +324,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: state.items.length > 0,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -333,7 +333,14 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
+  }, [
+    state.status,
+    listHookError,
+    state.items.length,
+    currentFilters.length,
+    state.viewMode,
+    state.hasKanbanView,
+  ]);
 
   const pageActions = useCallback((): CrudViewProps<DLModel, DataLayersFormData>['pageActions'] => {
     const result: CrudViewProps<DLModel, DataLayersFormData>['pageActions'] = [];

@@ -326,7 +326,7 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: state.items.length > 0,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -335,7 +335,14 @@ const Municipalities = function MunicipalitiesComponent(): ReactElement {
       hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
+  }, [
+    state.status,
+    listHookError,
+    state.items.length,
+    currentFilters.length,
+    state.viewMode,
+    state.hasKanbanView,
+  ]);
 
   const pageActions = useCallback((): CrudViewProps<MUModel, MUFormData>['pageActions'] => {
     const result: CrudViewProps<MUModel, MUFormData>['pageActions'] = [];

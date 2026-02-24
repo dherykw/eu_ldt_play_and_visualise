@@ -363,7 +363,7 @@ const Maps = function MapsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: state.items.length > 0,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -373,7 +373,14 @@ const Maps = function MapsComponent(): ReactElement {
       showFiltersInKanban: true,
     };
     return getShowUI(params);
-  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
+  }, [
+    state.status,
+    listHookError,
+    state.items.length,
+    currentFilters.length,
+    state.viewMode,
+    state.hasKanbanView,
+  ]);
 
   const mappedItemsForKanban = useMemo((): MapGridItem[] => {
     const items: MapGridItem[] = state.items.map((item) => ({

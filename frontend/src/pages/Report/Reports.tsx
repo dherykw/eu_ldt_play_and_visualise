@@ -134,7 +134,7 @@ const Reports = function ReportsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: state.items.length > 0,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -143,7 +143,14 @@ const Reports = function ReportsComponent(): ReactElement {
       hasKanbanView: state.hasKanbanView,
     };
     return getShowUI(params);
-  }, [state.status, listHookError, state.items.length, state.viewMode, state.hasKanbanView]);
+  }, [
+    state.status,
+    listHookError,
+    state.items.length,
+    currentFilters.length,
+    state.viewMode,
+    state.hasKanbanView,
+  ]);
 
   const defaultTitle = `${t('domains.reports.home')} ${mapName ?? t('common.unknown_map')}`;
   const pageTitle = getReportsPageTitle({

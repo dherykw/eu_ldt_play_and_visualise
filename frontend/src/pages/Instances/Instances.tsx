@@ -155,7 +155,7 @@ const Instances = function InstancesComponent(): ReactElement {
           }}
         />
 
-        {enrichedInstances.length > 0 && (
+        {(enrichedInstances.length > 0 || currentFilters.length > 0) && (
           <InstancesFilter
             onFiltersChange={handleFiltersChange}
             currentFilters={currentFilters}

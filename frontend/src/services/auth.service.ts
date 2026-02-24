@@ -18,7 +18,7 @@ export function redirectToLogin(apiBaseUrl: string): void {
   globalThis.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
-export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
+export function buildAuthRequestOptions(): RequestInit {
   const requestOptions: RequestInit = {
     headers: {
       'Content-Type': 'application/json',
@@ -27,53 +27,21 @@ export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
     credentials: 'include',
   };
 
-  try {
-    const tokenData = sessionStorage.getItem('token');
-    const tokens = tokenData ? JSON.parse(tokenData) : null;
-
-    if (tokens?.refresh_token) {
-      requestOptions.headers = {
-        ...requestOptions.headers,
-        Authorization: `refresh_token=${tokens.refresh_token}; id_token=${tokens.id_token}`,
-      };
-    }
-  } catch {
-    // Ignore JSON parse errors
-  }
-
   return requestOptions;
 }
 
 export async function refreshTokens(apiService: IApiService): Promise<{ message: string }> {
-  const requestOptions = buildAuthRequestOptions(sessionStorage);
+  const requestOptions = buildAuthRequestOptions();
 
-  try {
-    const response = await apiService.request<{
-      message: string;
-      refresh_token?: string;
-      id_token?: string;
-    }>('/auth/refresh-token', 'POST', requestOptions);
+  const response = await apiService.request<{
+    message: string;
+  }>('/auth/refresh-token', 'POST', requestOptions);
 
-    if (response.refresh_token) {
-      sessionStorage.setItem(
-        'token',
-        JSON.stringify({
-          refresh_token: response.refresh_token,
-          id_token: response.id_token,
-        }),
-      );
-    }
-
-    return { message: response.message };
-  } catch (error) {
-    sessionStorage.removeItem('token');
-    throw error;
-  }
+  return { message: response.message };
 }
 
 export async function logout(apiService: IApiService): Promise<string> {
-  const requestOptions = buildAuthRequestOptions(sessionStorage);
-  sessionStorage.removeItem('token');
+  const requestOptions = buildAuthRequestOptions();
 
   const response = await apiService.request<string>('/auth/logout', 'POST', requestOptions);
   return response;

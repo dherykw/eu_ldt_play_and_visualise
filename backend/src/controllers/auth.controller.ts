@@ -147,8 +147,6 @@ export async function refreshToken(
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
       message: getRefreshInterval(tokens.accessToken),
-      refresh_token: tokens.refreshToken ?? undefined,
-      id_token: tokens.idToken ?? undefined,
     });
   } catch (error: any) {
     serializeErrorForLogging(request, error);

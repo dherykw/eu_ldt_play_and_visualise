@@ -42,44 +42,53 @@ const PageHeader = function pageHeader({
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        flexDirection: 'column',
         paddingBottom: '16px',
         gap: 2,
         ...sx,
       }}
     >
-      <Typography
-        variant="h5"
-        component="h1"
+      <Box
         sx={{
-          fontWeight: 'bold',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          minWidth: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 2,
         }}
       >
-        {title}
-      </Typography>
+        <Typography
+          variant="h5"
+          component="h1"
+          sx={{
+            fontWeight: 'bold',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            minWidth: 0,
+          }}
+        >
+          {title}
+        </Typography>
 
-      {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
+        {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {actions.length > 0 && (
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-          {actions.map((action) => (
-            <PVButton
-              key={action.label}
-              onClick={action.onClick}
-              variants={{ type: 'primary', scope: 'crud' }}
-              modifiers={{ disabled: !!action.disabled }}
-              startIcon={action.startIcon}
-            >
-              {action.label}
-            </PVButton>
-          ))}
-        </Stack>
-      )}
+        {actions.length > 0 && (
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
+            {actions.map((action) => (
+              <PVButton
+                key={action.label}
+                onClick={action.onClick}
+                variants={{ type: 'primary', scope: 'crud' }}
+                modifiers={{ disabled: !!action.disabled }}
+                startIcon={action.startIcon}
+              >
+                {action.label}
+              </PVButton>
+            ))}
+          </Stack>
+        )}
+      </Box>
+      <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
     </Box>
   );
 };

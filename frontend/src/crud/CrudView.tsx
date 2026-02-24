@@ -149,7 +149,7 @@ function CrudView<TModel, TFormData>({
               top: 0,
               background: '#fff',
               zIndex: 10,
-              padding: '24px 24px 16px 24px',
+              padding: '24px 24px 20px 24px',
               margin: '0 -24px',
             }}
           />

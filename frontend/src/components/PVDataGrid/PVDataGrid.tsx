@@ -74,11 +74,12 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     ? (currentPageSize ?? DEFAULT_PAGE_SIZE)
     : clientRowsPerPage;
 
-  const displayRows = hidePagination
-    ? rows
-    : serverPagination
-      ? rows
-      : rows.slice(activePage * activeRowsPerPage, (activePage + 1) * activeRowsPerPage);
+  const showPagination = Boolean(hidePagination) === false;
+  const clientSidePagination = Boolean(serverPagination) === false;
+  let displayRows = rows;
+  if (showPagination && clientSidePagination) {
+    displayRows = rows.slice(activePage * activeRowsPerPage, (activePage + 1) * activeRowsPerPage);
+  }
   const count = serverPagination ? (totalRows ?? 0) : rows.length;
 
   const rowsPerPageOptions = [5, 10, 20, 50];

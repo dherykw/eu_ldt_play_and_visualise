@@ -381,5 +381,36 @@ describe('PVDataGrid', () => {
       expect(onPageChange).not.toHaveBeenCalled();
       expect(screen.getByText('Column 1 Row 11')).toBeInTheDocument();
     });
+
+    it('resets to page 0 when page size changes in client-side pagination', async () => {
+      const user = userEvent.setup();
+      const allRows = generateMockRows(50);
+
+      render(
+        <PVDataGrid
+          rows={allRows}
+          columns={mockColumns}
+          serverPagination={false}
+          pageSize={10}
+          variants={{}}
+        />,
+      );
+
+      const nextPageButton = screen.getByLabelText('Go to next page');
+      await user.click(nextPageButton);
+      await user.click(nextPageButton);
+
+      expect(screen.getByText('21–30 common.of 50')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 21')).toBeInTheDocument();
+
+      const rowsPerPageSelect = screen.getByRole('combobox');
+      await user.click(rowsPerPageSelect);
+      const option20 = screen.getByRole('option', { name: '20' });
+      await user.click(option20);
+
+      expect(screen.getByText('1–20 common.of 50')).toBeInTheDocument();
+      expect(screen.getByText('Column 1 Row 1')).toBeInTheDocument();
+      expect(screen.queryByText('Column 1 Row 21')).not.toBeInTheDocument();
+    });
   });
 });

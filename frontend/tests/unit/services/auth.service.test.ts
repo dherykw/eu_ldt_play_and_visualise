@@ -18,6 +18,19 @@ import {
 import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
+const createMockJWT = (isExpired: boolean = false): string => {
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const expiresInSeconds = isExpired ? -3600 : 3600;
+  const payload = btoa(
+    JSON.stringify({
+      exp: Math.floor(Date.now() / 1000) + expiresInSeconds,
+      sub: 'test-user',
+    }),
+  );
+  const signature = btoa('mock-signature');
+  return `${header}.${payload}.${signature}`;
+};
+
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -30,6 +43,7 @@ const mockApiService: IApiService = {
 describe('Auth Service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
   });
 
   describe('isAuthenticated', () => {
@@ -64,21 +78,37 @@ describe('Auth Service', () => {
       await expect(refreshTokens(mockApiService)).rejects.toThrow('HTTP error: 401');
     });
 
-    it('should return message when request succeeds', async () => {
+    it('should remove token from sessionStorage when request fails', async () => {
+      const mockRefreshToken = createMockJWT();
+      const mockIdToken = createMockJWT();
+      sessionStorage.setItem(
+        'token',
+        JSON.stringify({ refresh_token: mockRefreshToken, id_token: mockIdToken }),
+      );
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 401'));
+
+      await expect(refreshTokens(mockApiService)).rejects.toThrow('HTTP error: 401');
+      expect(sessionStorage.getItem('token')).toBeNull();
+    });
+
+    it('should save tokens to sessionStorage when request succeeds', async () => {
+      const mockRefreshToken = createMockJWT();
+      const mockIdToken = createMockJWT();
       const mockResponse = {
         message: 'Token refreshed',
+        refresh_token: mockRefreshToken,
+        id_token: mockIdToken,
       };
       (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockResponse);
 
       const result = await refreshTokens(mockApiService);
 
       expect(result.message).toBe('Token refreshed');
-      expect(mockApiService.request).toHaveBeenCalledWith('/auth/refresh-token', 'POST', {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
+      const storedToken = sessionStorage.getItem('token');
+      expect(storedToken).not.toBeNull();
+      expect(JSON.parse(storedToken!)).toEqual({
+        refresh_token: mockRefreshToken,
+        id_token: mockIdToken,
       });
     });
   });
@@ -98,6 +128,20 @@ describe('Auth Service', () => {
         body: JSON.stringify({}),
       });
       expect(result).toBe(mockText);
+    });
+
+    it('should remove token from sessionStorage', async () => {
+      const mockText = 'Logged out successfully';
+      const mockRefreshToken = createMockJWT();
+      sessionStorage.setItem(
+        'token',
+        JSON.stringify({ access_token: createMockJWT(), refresh_token: mockRefreshToken }),
+      );
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockText);
+
+      await logout(mockApiService);
+
+      expect(sessionStorage.getItem('token')).toBeNull();
     });
 
     it('should handle request rejection', async () => {
@@ -147,16 +191,93 @@ describe('Auth Service', () => {
   });
 
   describe('buildAuthRequestOptions', () => {
-    it('should return request options with credentials', () => {
-      const result = buildAuthRequestOptions();
+    const baseHeaders = { 'Content-Type': 'application/json' };
+    const baseRequestOptions = {
+      headers: baseHeaders,
+      body: JSON.stringify({}),
+    };
+    const credentialsRequestOptions = {
+      ...baseRequestOptions,
+      credentials: 'include' as const,
+    };
+
+    const createMockStorage = (tokenData: string | null) =>
+      ({
+        getItem: jest.fn().mockReturnValue(tokenData),
+      }) as unknown as Storage;
+
+    it('should return request options with credentials when no tokens are stored', () => {
+      const mockStorage = createMockStorage(null);
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual(credentialsRequestOptions);
+      expect(mockStorage.getItem).toHaveBeenCalledWith('token');
+    });
+
+    it('should handle gracefully when sessionStorage is null or undefined', () => {
+      const result = buildAuthRequestOptions(null as unknown as Storage);
+
+      expect(result).toEqual(credentialsRequestOptions);
+    });
+
+    it('should return request options with refresh_token Authorization header when valid JWT token is stored', () => {
+      const validJWT = createMockJWT();
+      const idToken = createMockJWT();
+      const mockTokens = {
+        refresh_token: validJWT,
+        id_token: idToken,
+      };
+      const mockStorage = createMockStorage(JSON.stringify(mockTokens));
+
+      const result = buildAuthRequestOptions(mockStorage);
 
       expect(result).toEqual({
         headers: {
-          'Content-Type': 'application/json',
+          ...baseHeaders,
+          Authorization: `refresh_token=${validJWT}; id_token=${idToken}`,
         },
         body: JSON.stringify({}),
-        credentials: 'include',
+        credentials: 'include' as const,
       });
+      expect(mockStorage.getItem).toHaveBeenCalledWith('token');
+    });
+
+    it('should return credentials when token data is invalid JSON', () => {
+      const mockStorage = createMockStorage('invalid-json');
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual(credentialsRequestOptions);
+    });
+
+    it('should return credentials when only refresh_token is missing', () => {
+      const mockTokens = {
+        access_token: createMockJWT(),
+      };
+      const mockStorage = createMockStorage(JSON.stringify(mockTokens));
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result).toEqual(credentialsRequestOptions);
+    });
+
+    it('should preserve additional headers when adding Authorization header', () => {
+      const validJWT = createMockJWT();
+      const idToken = createMockJWT();
+      const mockTokens = {
+        refresh_token: validJWT,
+        id_token: idToken,
+      };
+      const mockStorage = createMockStorage(JSON.stringify(mockTokens));
+
+      const result = buildAuthRequestOptions(mockStorage);
+
+      expect(result.headers).toHaveProperty('Content-Type', 'application/json');
+      expect(result.headers).toHaveProperty(
+        'Authorization',
+        `refresh_token=${validJWT}; id_token=${idToken}`,
+      );
     });
   });
 });

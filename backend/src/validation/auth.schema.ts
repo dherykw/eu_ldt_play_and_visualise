@@ -16,10 +16,14 @@ export const RefreshTokenSchema = {
       type: 'object',
       properties: {
         message: { type: 'string' },
+        refresh_token: { type: 'string' },
+        id_token: { type: 'string' },
       },
       example: [
         {
           message: 'Token refreshed successfully',
+          refresh_token: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...',
+          id_token: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...',
         },
       ],
     },

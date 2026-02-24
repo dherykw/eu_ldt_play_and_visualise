@@ -224,7 +224,7 @@ function MapsFormLayer({
           name="configuration.color"
           control={control}
           setValue={setValue}
-          label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}
+          label={t(`${TRANSLATION_PREFIX}.fields.color`) + ' *'}
           defaultValue={{ default: '#000000ff', type: 'FIX' }}
           rules={{
             required: t('common.required_field'),

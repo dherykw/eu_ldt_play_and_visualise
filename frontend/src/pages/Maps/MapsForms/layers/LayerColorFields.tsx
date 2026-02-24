@@ -222,7 +222,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
             <PVTextField
               name={`${String(name)}_propField` as Path<TF>}
               control={control}
-              label={t(`${TRANSLATION_PREFIX}.fields.propField`) + '*'}
+              label={t(`${TRANSLATION_PREFIX}.fields.propField`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.placeholders.propField`)}
               defVal={config.propField as PathValue<TF, Path<TF>>}
               rules={createAuxiliaryRules(rules)}
@@ -257,7 +257,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
               <PVSelect
                 name={`${String(name)}_type` as Path<TF>}
                 control={control}
-                label={t(`${TRANSLATION_PREFIX}.fields.type`) + '*'}
+                label={t(`${TRANSLATION_PREFIX}.fields.type`) + ' *'}
                 options={colorTypeOptions}
                 defaultValue={config.type as PathValue<TF, Path<TF>>}
                 rules={createAuxiliaryRules(rules)}
@@ -273,7 +273,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                 <PVColor
                   name={`${String(name)}_default` as Path<TF>}
                   control={control}
-                  label={t(`${TRANSLATION_PREFIX}.fields.color`) + '*'}
+                  label={t(`${TRANSLATION_PREFIX}.fields.color`) + ' *'}
                   defVal={config.default as PathValue<TF, Path<TF>>}
                   rules={createAuxiliaryRules(rules)}
                   muiProps={{
@@ -291,7 +291,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                   <PVColor
                     name={`${String(name)}_default` as Path<TF>}
                     control={control}
-                    label={t(`${TRANSLATION_PREFIX}.layers.defaultColor`) + '*'}
+                    label={t(`${TRANSLATION_PREFIX}.layers.defaultColor`) + ' *'}
                     defVal={config.default as PathValue<TF, Path<TF>>}
                     rules={createAuxiliaryRules(rules)}
                     muiProps={{
@@ -342,7 +342,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                         <PVTextField
                           name={field.name as Path<TF>}
                           control={control}
-                          label={t(`${TRANSLATION_PREFIX}.fields.minValue`) + '*'}
+                          label={t(`${TRANSLATION_PREFIX}.fields.minValue`) + ' *'}
                           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.minValue`)}
                           defVal={field.value as PathValue<TF, Path<TF>>}
                           type="number"
@@ -360,7 +360,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     <PVColor
                       name={`${String(name)}_default` as Path<TF>}
                       control={control}
-                      label={t(`${TRANSLATION_PREFIX}.fields.minColor`) + '*'}
+                      label={t(`${TRANSLATION_PREFIX}.fields.minColor`) + ' *'}
                       defVal={config.default as PathValue<TF, Path<TF>>}
                       rules={createAuxiliaryRules(rules)}
                       muiProps={{
@@ -399,7 +399,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                         <PVTextField
                           name={field.name as Path<TF>}
                           control={control}
-                          label={t(`${TRANSLATION_PREFIX}.fields.maxValue`) + '*'}
+                          label={t(`${TRANSLATION_PREFIX}.fields.maxValue`) + ' *'}
                           placeholder={t(`${TRANSLATION_PREFIX}.placeholders.maxValue`)}
                           defVal={field.value as PathValue<TF, Path<TF>>}
                           type="number"
@@ -417,7 +417,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     <PVColor
                       name={`${String(name)}_maxColor` as Path<TF>}
                       control={control}
-                      label={t(`${TRANSLATION_PREFIX}.fields.maxColor`) + '*'}
+                      label={t(`${TRANSLATION_PREFIX}.fields.maxColor`) + ' *'}
                       defVal={config.maxColor as PathValue<TF, Path<TF>>}
                       rules={createAuxiliaryRules(rules)}
                       muiProps={{

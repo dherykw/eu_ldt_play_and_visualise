@@ -16,10 +16,9 @@ jobs:
           npm -v
           npm cache clean --force
           npm install --prefix $(System.DefaultWorkingDirectory)
-          npm install -g @cyclonedx/cdxgen@^12.0.0
           export CDXGEN_NO_CACHE=true
           export NO_PROXY="*"
-          npx cdxgen -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors
+          npx @cyclonedx/cdxgen@^12.0.0 -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors
         displayName: "Generate SBOM"
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM

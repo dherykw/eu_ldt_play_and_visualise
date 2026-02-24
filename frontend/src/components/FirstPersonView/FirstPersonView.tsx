@@ -23,6 +23,10 @@ import { useTranslation } from 'react-i18next';
 import XRManager from '../../xr/core/XRManager';
 import PerformanceMonitor from '../../xr/core/performance/PerformanceMonitor';
 import LoadingSpinner from '../../xr/components/LoadingSpinner';
+import {
+  getDetailsPanelEntries,
+  sanitizeDetailsPanelProperties,
+} from '../../xr/core/geo/GeoFeatureProps';
 
 export interface FirstPersonViewProps {
   readonly width: string | number;
@@ -160,10 +164,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
     }, []);
 
     const arOverlayEntries = useMemo(() => {
-      if (!arOverlayProperties) return [];
-      return Object.entries(arOverlayProperties).filter(
-        ([, value]) => value !== null && value !== undefined,
-      );
+      return getDetailsPanelEntries(arOverlayProperties);
     }, [arOverlayProperties]);
 
     useEffect(() => {
@@ -407,9 +408,10 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
               const metadata = mesh.metadata as unknown;
               const featureProperties = getFeatureProperties(metadata);
+              const detailsProperties = sanitizeDetailsPanelProperties(featureProperties);
 
-              if (onFeatureClickRef.current && featureProperties && !isARSessionActiveRef.current) {
-                onFeatureClickRef.current(featureProperties);
+              if (onFeatureClickRef.current && detailsProperties && !isARSessionActiveRef.current) {
+                onFeatureClickRef.current(detailsProperties);
               }
             }
           };
@@ -599,7 +601,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
         xrManager?.onXRReady(xr, sessionMode);
         xrManager?.setVRMeshSelectionCallback((properties) => {
           if (properties) {
-            setArOverlayProperties(properties);
+            setArOverlayProperties(sanitizeDetailsPanelProperties(properties));
           }
         });
         return;
@@ -623,7 +625,7 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
       xrManager.setVRMeshSelectionCallback((properties) => {
         if (properties && uiPanel) {
-          uiPanel.setFeatureProperties(properties);
+          uiPanel.setFeatureProperties(sanitizeDetailsPanelProperties(properties));
           uiPanel.setPanelVisible(true);
         }
       });

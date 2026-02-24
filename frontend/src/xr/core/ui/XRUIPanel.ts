@@ -9,6 +9,7 @@ import {
 } from '@babylonjs/core';
 import i18n from 'i18next';
 import { ButtonFactory, type ButtonResult } from './ButtonFactory';
+import { getDetailsPanelEntries, sanitizeDetailsPanelProperties } from '../geo/GeoFeatureProps';
 
 type RoundRectContext = CanvasRenderingContext2D & {
   roundRect?: (x: number, y: number, w: number, h: number, r: number) => void;
@@ -257,10 +258,10 @@ export default class XRUIPanel {
   }
 
   public setFeatureProperties(properties: GeoJSON.GeoJsonProperties | null): void {
-    this.currentProperties = properties;
+    this.currentProperties = sanitizeDetailsPanelProperties(properties);
     this.scrollIndex = 0;
 
-    if (!properties) {
+    if (!this.currentProperties) {
       this.renderEmptyPanel();
       return;
     }
@@ -376,12 +377,10 @@ export default class XRUIPanel {
     ctx.lineTo(layout.tableX + layout.tableW, layout.tableY + layout.headerHeight);
     ctx.stroke();
 
-    const entries = Object.entries(this.currentProperties)
-      .filter(([, value]) => value !== null && value !== undefined)
-      .map(([key, value]) => ({
-        key,
-        value: String(value),
-      }));
+    const entries = getDetailsPanelEntries(this.currentProperties).map(([key, value]) => ({
+      key,
+      value: String(value),
+    }));
 
     const visibleEntries = entries.slice(
       this.scrollIndex * this.itemsPerPage,
@@ -498,9 +497,7 @@ export default class XRUIPanel {
   private scrollDown(): void {
     if (!this.currentProperties) return;
 
-    const entries = Object.entries(this.currentProperties).filter(
-      ([, value]) => value !== null && value !== undefined,
-    );
+    const entries = getDetailsPanelEntries(this.currentProperties);
     const totalPages = Math.ceil(entries.length / this.itemsPerPage);
 
     if (this.scrollIndex < totalPages - 1) {

@@ -1,5 +1,25 @@
 import type { FeatureProperties } from './GeoTypes';
 
+const isVRSpecificDetailsKey = (key: string): boolean => key.toLowerCase().startsWith('vr_');
+
+export const getDetailsPanelEntries = (
+  properties?: GeoJSON.GeoJsonProperties | null,
+): Array<[string, unknown]> => {
+  if (!properties) return [];
+
+  return Object.entries(properties).filter(
+    ([key, value]) => value !== null && value !== undefined && !isVRSpecificDetailsKey(key),
+  );
+};
+
+export const sanitizeDetailsPanelProperties = (
+  properties?: GeoJSON.GeoJsonProperties | null,
+): GeoJSON.GeoJsonProperties | null => {
+  if (!properties) return null;
+
+  return Object.fromEntries(getDetailsPanelEntries(properties)) as GeoJSON.GeoJsonProperties;
+};
+
 export const resolveHeightMeters = (props?: FeatureProperties): number => {
   if (!props) return 5;
 

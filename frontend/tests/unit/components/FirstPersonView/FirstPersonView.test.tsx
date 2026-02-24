@@ -71,6 +71,20 @@ Object.defineProperty(navigator, 'xr', {
 });
 
 describe('FirstPersonView', () => {
+  const getXRManagerMockInstance = (): Record<string, jest.Mock> | undefined => {
+    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
+    const lastResult = XRManagerMock.mock.results[XRManagerMock.mock.results.length - 1];
+    return lastResult?.value as Record<string, jest.Mock> | undefined;
+  };
+
+  const waitForXRManagerReady = async (): Promise<Record<string, jest.Mock>> => {
+    await waitFor(() => {
+      expect(getXRManagerMockInstance()).toBeDefined();
+    });
+
+    return getXRManagerMockInstance() as Record<string, jest.Mock>;
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -133,13 +147,66 @@ describe('FirstPersonView', () => {
     const canvas = container.querySelector('canvas') as HTMLCanvasElement;
     expect(canvas).toBeInTheDocument();
 
+    await waitForXRManagerReady();
     fireEvent.click(canvas, { clientX: 150, clientY: 150 });
 
     expect(onFeatureClick).toHaveBeenCalledWith({ name: 'Test Feature', id: '123' });
   });
 
+  it('filters VR-specific properties before calling onFeatureClick', async () => {
+    const geoData: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [],
+    };
+
+    const onFeatureClick = jest.fn();
+
+    let container: HTMLElement = document.createElement('div');
+    await act(async () => {
+      const result = render(
+        <FirstPersonView
+          width="800px"
+          height="600px"
+          antialias
+          geoData={geoData}
+          onError={jest.fn()}
+          onFeatureClick={onFeatureClick}
+          xrSessionMode="immersive-vr"
+          ref={createRef()}
+        />,
+      );
+      container = result.container;
+    });
+
+    const mockXRManagerInstance = await waitForXRManagerReady();
+    mockXRManagerInstance.pickInteractiveMeshFromScreenPoint.mockReturnValue({
+      metadata: {
+        featureProperties: {
+          name: 'Filtered Feature',
+          id: 'abc',
+          vr_color: '#ff0000',
+          vr_height: 42,
+          height: 12,
+        },
+      },
+    });
+
+    const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+    fireEvent.click(canvas, { clientX: 150, clientY: 150 });
+
+    expect(onFeatureClick).toHaveBeenCalledWith({
+      name: 'Filtered Feature',
+      id: 'abc',
+      height: 12,
+    });
+    expect(onFeatureClick).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        vr_color: expect.anything(),
+      }),
+    );
+  });
+
   it('updates GeoJSON data on prop change and calls updateGeoData', async () => {
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
     const initialGeoData: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
       features: [
@@ -174,7 +241,7 @@ describe('FirstPersonView', () => {
         ref={ref}
       />,
     );
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
 
     await waitFor(
       () => {
@@ -247,6 +314,7 @@ describe('FirstPersonView', () => {
 
     const canvas = container.querySelector('canvas') as HTMLCanvasElement;
 
+    await waitForXRManagerReady();
     fireEvent.click(canvas, { clientX: 100, clientY: 100 });
     fireEvent.click(canvas, { clientX: 100, clientY: 100 });
     fireEvent.click(canvas, { clientX: 100, clientY: 100 });
@@ -256,8 +324,6 @@ describe('FirstPersonView', () => {
 
   it('calls clearSelection through ref handle', async () => {
     const ref = createRef<FirstPersonViewHandle>();
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
-
     await act(async () => {
       render(
         <FirstPersonView
@@ -271,7 +337,7 @@ describe('FirstPersonView', () => {
       );
     });
 
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
 
     ref.current?.clearSelection();
 
@@ -281,8 +347,6 @@ describe('FirstPersonView', () => {
   it('registers XR session ended callback when initXR is called', async () => {
     const ref = createRef<FirstPersonViewHandle>();
     const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
-
     const onXRSessionEndedAdd = jest.fn();
     const mockXRHelper = {
       baseExperience: {
@@ -312,6 +376,7 @@ describe('FirstPersonView', () => {
       );
     });
 
+    await waitForXRManagerReady();
     await act(async () => {
       await ref.current?.initXR();
     });
@@ -320,15 +385,13 @@ describe('FirstPersonView', () => {
       expect(onXRSessionEndedAdd).toHaveBeenCalled();
     });
 
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
     expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-vr');
   });
 
   it('activates AR session and sets VR mesh selection callback when sessionMode is immersive-ar', async () => {
     const ref = createRef<FirstPersonViewHandle>();
     const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
-
     const onXRSessionEndedAdd = jest.fn();
     const mockXRHelper = {
       baseExperience: {
@@ -358,8 +421,9 @@ describe('FirstPersonView', () => {
       );
     });
 
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
 
+    await waitForXRManagerReady();
     await act(async () => {
       await ref.current?.initXR();
     });
@@ -373,7 +437,6 @@ describe('FirstPersonView', () => {
   it('sets up voice command callback with teleport, turn-left, and turn-right commands in VR mode', async () => {
     const ref = createRef<FirstPersonViewHandle>();
     const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
 
     const onXRSessionEndedAdd = jest.fn();
     const mockXRHelper = {
@@ -409,8 +472,9 @@ describe('FirstPersonView', () => {
       );
     });
 
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
 
+    await waitForXRManagerReady();
     await act(async () => {
       await ref.current?.initXR();
     });
@@ -477,10 +541,10 @@ describe('FirstPersonView', () => {
       );
     });
 
-    const XRManagerMock = jest.requireMock('../../../../src/xr/core/XRManager');
-    const mockXRManagerInstance = XRManagerMock.mock.results[0]?.value;
+    const mockXRManagerInstance = await waitForXRManagerReady();
     mockXRManagerInstance.getCentroid.mockReturnValue({ x: 100, y: 0, z: 200 });
 
+    await waitForXRManagerReady();
     await act(async () => {
       await ref.current?.initXR();
     });
@@ -563,6 +627,7 @@ describe('FirstPersonView', () => {
       );
     });
 
+    await waitForXRManagerReady();
     await act(async () => {
       await ref.current?.initXR();
     });

@@ -4,13 +4,13 @@
  * Authors:
  *   Pablo Bruixola
  */
+import { ReportsModel } from '../../../../../src/models/reports.model';
 import {
   getReportsCrudViewHandlers,
   getReportsCrudViewText,
   getReportsDeleteContent,
   shouldHidePageTitle,
 } from '../../../../../src/pages/Report/utils/reportsCrudView.utils.tsx';
-import { ReportsModel } from '../../../../../src/models/reports.model';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -24,7 +24,6 @@ describe('reportsCrudView.utils', () => {
   describe('getReportsCrudViewHandlers', () => {
     it('should map all handlers correctly', () => {
       const mockHandlers = {
-        onToggleFilters: jest.fn(),
         onFiltersChange: jest.fn(),
         onNew: jest.fn(),
         onSave: jest.fn(),
@@ -40,7 +39,7 @@ describe('reportsCrudView.utils', () => {
 
       const result = getReportsCrudViewHandlers(mockHandlers);
 
-      expect(result.onToggleFilters).toBe(mockHandlers.onToggleFilters);
+      expect(result.onFiltersChange).toBe(mockHandlers.onFiltersChange);
       expect(result.onFiltersChange).toBe(mockHandlers.onFiltersChange);
       expect(result.onNew).toBe(mockHandlers.onNew);
       expect(result.onSave).toBe(mockHandlers.onSave);
@@ -56,7 +55,6 @@ describe('reportsCrudView.utils', () => {
 
     it('should create listActions object', () => {
       const mockHandlers = {
-        onToggleFilters: jest.fn(),
         onFiltersChange: jest.fn(),
         onNew: jest.fn(),
         onSave: jest.fn(),
@@ -78,7 +76,6 @@ describe('reportsCrudView.utils', () => {
 
     it('should call handlers when invoked', () => {
       const mockHandlers = {
-        onToggleFilters: jest.fn(),
         onFiltersChange: jest.fn(),
         onNew: jest.fn(),
         onSave: jest.fn(),
@@ -93,9 +90,6 @@ describe('reportsCrudView.utils', () => {
       };
 
       const result = getReportsCrudViewHandlers(mockHandlers);
-
-      result.onToggleFilters();
-      expect(mockHandlers.onToggleFilters).toHaveBeenCalled();
 
       result.onNew();
       expect(mockHandlers.onNew).toHaveBeenCalled();

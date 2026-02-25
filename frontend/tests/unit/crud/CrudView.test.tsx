@@ -5,8 +5,8 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import CrudView, {
   type CrudViewProps,
@@ -19,25 +19,14 @@ jest.mock('../../../src/components/Pages/PageHeader', () => {
     title: string;
     onToggleView?: () => void;
     currentView?: 'list' | 'kanban';
-    onToggleFilters?: () => void;
   }
-  return function MockPageHeader({
-    title,
-    onToggleView,
-    currentView,
-    onToggleFilters,
-  }: MockPageHeaderProps) {
+  return function MockPageHeader({ title, onToggleView, currentView }: MockPageHeaderProps) {
     return (
       <div data-testid="mock-page-header">
         <h1>{title}</h1>
         {onToggleView && (
           <button type="button" onClick={onToggleView} aria-label="Toggle View">
             Toggle View
-          </button>
-        )}
-        {onToggleFilters && (
-          <button type="button" onClick={onToggleFilters} aria-label="Toggle Filters">
-            Toggle Filters
           </button>
         )}
         {currentView && <span data-testid="current-view-prop">{currentView}</span>}
@@ -151,7 +140,6 @@ const getMockProps = (
     currentFilters: [],
     isMutating: false,
     handlers: {
-      onToggleFilters: jest.fn(),
       onFiltersChange: jest.fn(),
       onNew: jest.fn(),
       onSave: jest.fn(),
@@ -407,32 +395,7 @@ describe('CrudView', () => {
       expect(screen.queryByTestId('mock-kanban-view')).not.toBeInTheDocument();
     });
 
-    describe('Filter Toggle Button', () => {
-      it('should render the filter toggle button when components.Filters is provided and onToggleFilters handler exists', () => {
-        const handleToggleFilters = jest.fn();
-        const props = getMockProps({
-          uiFlags: { showList: true },
-          handlers: { onToggleFilters: handleToggleFilters },
-        });
-
-        renderCrudView(props);
-
-        const toggleButton = screen.getByRole('button', { name: /toggle filters/i });
-        expect(toggleButton).toBeInTheDocument();
-        fireEvent.click(toggleButton);
-        expect(handleToggleFilters).toHaveBeenCalledTimes(1);
-      });
-
-      it('should NOT render the filter toggle button when onToggleFilters handler is NOT provided', () => {
-        const props = getMockProps({
-          handlers: { onToggleFilters: undefined },
-        });
-
-        renderCrudView(props);
-
-        expect(screen.queryByRole('button', { name: /toggle filters/i })).not.toBeInTheDocument();
-      });
-
+    describe('List Actions', () => {
       it('should render a custom list action button and call its handler when clicked', () => {
         const handleCustomAction = jest.fn();
         const props = getMockProps({

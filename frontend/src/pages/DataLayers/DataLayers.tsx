@@ -16,14 +16,14 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import {
+  buildErrorMessage,
+  createPageActionButton,
   getCrumbCfg,
   getErrSnack,
   getListAct,
   getMutCmd,
   getNotifications,
   shouldReload,
-  createPageActionButton,
-  buildErrorMessage,
 } from '../../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../../crud/crudDelete.utils';
 import {
@@ -37,12 +37,12 @@ import {
 import type { CrudViewProps } from '../../crud/CrudView';
 import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import DataLayersFilter from './DataLayersFilter';
 import useList from '../../hooks/useList';
 import useMutate from '../../hooks/useMutate';
 import { useMutationCompletion } from '../../hooks/useMutationCompletion';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
 import { IDataLayer } from '../../types/dependencies.types';
+import DataLayersFilter from './DataLayersFilter';
 import { DataLayersFormAdapter } from './DataLayersForm';
 import DataList from './DataLayersList';
 
@@ -67,7 +67,6 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<{
     message: string;
     severity: 'success';
@@ -236,10 +235,6 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     setCurrentFilters(filters);
   };
 
-  const handleToggleFilters = (): void => {
-    setShowFilters((prev) => !prev);
-  };
-
   const handleNewDataLayers = useCallback((): void => {
     const action: DLAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -329,7 +324,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: showFilters,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -340,9 +335,9 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     return getShowUI(params);
   }, [
     state.status,
-    showFilters,
     listHookError,
     state.items.length,
+    currentFilters.length,
     state.viewMode,
     state.hasKanbanView,
   ]);
@@ -396,7 +391,6 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     dependencies: state.dependencies,
     activeView: state.viewMode,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataLayers,
       onSave: handleSaveDataLayers,

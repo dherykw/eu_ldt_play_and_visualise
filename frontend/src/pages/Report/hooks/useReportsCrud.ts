@@ -64,8 +64,6 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   const {
     currentFilters,
     setCurrentFilters,
-    showFilters,
-    setShowFilters,
     successNotification,
     setSuccessNotification,
     operationError,
@@ -255,10 +253,6 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     setCurrentFilters(filters);
   }, []);
 
-  const handleToggleFilters = useCallback((): void => {
-    setShowFilters((prev) => !prev);
-  }, []);
-
   const handleNew = useCallback((): void => {
     const action: DSAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -354,13 +348,11 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
   return {
     state,
     currentFilters,
-    showFilters,
     activeSnackbars,
     listHookError,
     formattedLoadError,
     isExporting,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNew,
       onEdit: handleEdit,

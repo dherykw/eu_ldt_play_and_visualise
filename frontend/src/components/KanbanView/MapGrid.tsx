@@ -50,7 +50,6 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
         justifyContent: 'center',
         maxWidth: 'calc(4 * 394px + 3 * 32px)',
         margin: '0 auto',
-        marginTop: '16px',
       }}
       data-testid="map-grid-container"
     >

@@ -16,9 +16,14 @@ function FilterPanelContent({ children }: FilterPanelContentProps) {
     <Box
       sx={{
         display: 'flex',
-        flexDirection: { xs: 'column', md: 'row' },
+        flexDirection: 'row',
+        flexWrap: 'wrap',
         gap: '16px',
         width: '100%',
+        '& > *': {
+          flexBasis: { xs: '100%', md: 'calc(50% - 8px)' },
+          minWidth: { xs: '100%', md: 'calc(50% - 8px)' },
+        },
       }}
     >
       {children}

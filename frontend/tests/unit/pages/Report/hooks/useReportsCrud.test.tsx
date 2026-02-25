@@ -5,16 +5,16 @@
  *   Pablo Bruixola
  *   Fernando Navarro Paez
  */
-import { renderHook, waitFor, act } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import useReportsCrud from '../../../../../src/pages/Report/hooks/useReportsCrud';
+import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
 import useList from '../../../../../src/hooks/useList';
 import useMutate from '../../../../../src/hooks/useMutate';
-import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
-import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
-import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
+import { ReportsFormData, ReportsModel } from '../../../../../src/models/reports.model';
+import useReportsCrud from '../../../../../src/pages/Report/hooks/useReportsCrud';
 
 jest.mock('../../../../../src/hooks/useList');
 jest.mock('../../../../../src/hooks/useMutate');
@@ -78,7 +78,6 @@ describe('useReportsCrud', () => {
       expect(result.current.state.items).toEqual([]);
     });
     expect(result.current.currentFilters).toEqual([]);
-    expect(result.current.showFilters).toBe(false);
   });
 
   it('should call setTrigger on mount', () => {
@@ -349,33 +348,6 @@ describe('useReportsCrud', () => {
     });
   });
 
-  it('should handle onToggleFilters action', async () => {
-    const { result } = renderHook(
-      () => useReportsCrud({ mapId: 'map1', domainKey: 'domains.reports' }),
-      {
-        wrapper,
-      },
-    );
-
-    expect(result.current.showFilters).toBe(false);
-
-    act(() => {
-      result.current.handlers.onToggleFilters();
-    });
-
-    await waitFor(() => {
-      expect(result.current.showFilters).toBe(true);
-    });
-
-    act(() => {
-      result.current.handlers.onToggleFilters();
-    });
-
-    await waitFor(() => {
-      expect(result.current.showFilters).toBe(false);
-    });
-  });
-
   it('should handle onFiltersChange action', async () => {
     const { result } = renderHook(
       () => useReportsCrud({ mapId: 'map1', domainKey: 'domains.reports' }),
@@ -455,7 +427,6 @@ describe('useReportsCrud', () => {
       },
     );
 
-    expect(result.current.handlers).toHaveProperty('onToggleFilters');
     expect(result.current.handlers).toHaveProperty('onFiltersChange');
     expect(result.current.handlers).toHaveProperty('onNew');
     expect(result.current.handlers).toHaveProperty('onEdit');

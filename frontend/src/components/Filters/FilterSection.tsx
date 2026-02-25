@@ -6,9 +6,9 @@
  */
 import { Box } from '@mui/material';
 import { ReactNode } from 'react';
+import { IFilter } from '../../config/interfaces';
 import FilterContainer from './FilterContainer';
 import SearchFilterField from './SearchFilterField';
-import { IFilter } from '../../config/interfaces';
 
 interface FilterSectionProps {
   readonly onRemoveAllFilters: () => void;
@@ -29,7 +29,7 @@ function FilterSection({
 }: FilterSectionProps) {
   return (
     <Box
-      sx={{ padding: '20px 20px 20px 0px', position: 'relative' }}
+      sx={{ padding: '0px 20px 20px 0px', position: 'relative' }}
       data-testid="filters-container"
     >
       <FilterContainer onRemoveAllFilters={onRemoveAllFilters} currentFilterValues={currentFilters}>

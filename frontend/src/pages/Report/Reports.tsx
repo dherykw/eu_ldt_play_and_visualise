@@ -102,15 +102,7 @@ const Reports = function ReportsComponent(): ReactElement {
     mapId: sanitizedMapId,
     domainKey,
   });
-  const {
-    state,
-    currentFilters,
-    showFilters,
-    activeSnackbars,
-    listHookError,
-    handlers,
-    isExporting,
-  } = crudData;
+  const { state, currentFilters, activeSnackbars, listHookError, handlers, isExporting } = crudData;
 
   useEffect(() => {
     if (mapId && !isLoadingMap) {
@@ -142,7 +134,7 @@ const Reports = function ReportsComponent(): ReactElement {
   const uiFlags = useMemo(() => {
     const params = {
       opStatus: state.status,
-      userWantsFilters: showFilters,
+      userWantsFilters: state.items.length > 0 || currentFilters.length > 0,
       hasLoadError: !!listHookError,
       itemCount: state.items.length,
       hasFilterComponent: true,
@@ -153,9 +145,9 @@ const Reports = function ReportsComponent(): ReactElement {
     return getShowUI(params);
   }, [
     state.status,
-    showFilters,
     listHookError,
     state.items.length,
+    currentFilters.length,
     state.viewMode,
     state.hasKanbanView,
   ]);

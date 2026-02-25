@@ -59,8 +59,6 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   const {
     currentFilters,
     setCurrentFilters,
-    showFilters,
-    setShowFilters,
     successNotification,
     setSuccessNotification,
     operationError,
@@ -308,10 +306,6 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     setCurrentFilters(filters);
   }, []);
 
-  const handleToggleFilters = useCallback((): void => {
-    setShowFilters((prev) => !prev);
-  }, []);
-
   const handleNew = useCallback((): void => {
     const action: DSAction = { type: CAT.NEW_FORM_REQ };
     dispatch(action);
@@ -401,13 +395,11 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   return {
     state,
     currentFilters,
-    showFilters,
     activeSnackbars,
     listHookError,
     formattedLoadError,
     isExporting,
     handlers: {
-      onToggleFilters: handleToggleFilters,
       onFiltersChange: handleFiltersChange,
       onNew: handleNew,
       onEdit: handleEdit,

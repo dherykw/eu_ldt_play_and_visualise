@@ -146,36 +146,6 @@ describe('Municipalities Component', () => {
     });
   });
 
-  it('should toggle filters visibility when handleToggleFilters is called', async () => {
-    const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test Municipality' }]);
-    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
-
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <Municipalities />
-        </ApiServiceContext.Provider>,
-      );
-      await mockGetAllPromise;
-    });
-
-    let toggleFiltersButton: HTMLElement;
-
-    await waitFor(() => {
-      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      toggleFiltersButton = screen.getByRole('button', { name: 'toggle filters' });
-      expect(toggleFiltersButton).toBeInTheDocument();
-    });
-
-    act(() => {
-      fireEvent.click(toggleFiltersButton);
-    });
-
-    await waitFor(() => {
-      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
-    });
-  });
-
   it('should transition to FORM_NEW state when handleNewMunicipalities is called', async () => {
     const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test Municipality' }]);
     (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);

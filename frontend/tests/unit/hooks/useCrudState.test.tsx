@@ -4,16 +4,15 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { renderHook, act } from '@testing-library/react';
-import { useCrudState } from '../../../src/hooks/useCrudState';
+import { act, renderHook } from '@testing-library/react';
 import { IFilter, IFilterOperator } from '../../../src/config/interfaces';
+import { useCrudState } from '../../../src/hooks/useCrudState';
 
 describe('useCrudState', () => {
   it('should initialize with correct default values', () => {
     const { result } = renderHook(() => useCrudState());
 
     expect(result.current.currentFilters).toEqual([]);
-    expect(result.current.showFilters).toBe(false);
     expect(result.current.successNotification).toBeNull();
     expect(result.current.operationError).toBeNull();
     expect(result.current.listFetchError).toBeNull();
@@ -35,24 +34,6 @@ describe('useCrudState', () => {
     });
 
     expect(result.current.currentFilters).toEqual(filters);
-  });
-
-  it('should toggle showFilters', () => {
-    const { result } = renderHook(() => useCrudState());
-
-    expect(result.current.showFilters).toBe(false);
-
-    act(() => {
-      result.current.setShowFilters(true);
-    });
-
-    expect(result.current.showFilters).toBe(true);
-
-    act(() => {
-      result.current.setShowFilters((prev) => !prev);
-    });
-
-    expect(result.current.showFilters).toBe(false);
   });
 
   it('should update successNotification', () => {
@@ -170,19 +151,6 @@ describe('useCrudState', () => {
     });
 
     expect(result.current.mutationTriggeredRef.current).toBe(false);
-  });
-
-  it('should maintain independent state between multiple hook instances', () => {
-    const { result: result1 } = renderHook(() => useCrudState());
-    const { result: result2 } = renderHook(() => useCrudState());
-
-    act(() => {
-      result1.current.setShowFilters(true);
-      result2.current.setShowFilters(false);
-    });
-
-    expect(result1.current.showFilters).toBe(true);
-    expect(result2.current.showFilters).toBe(false);
   });
 
   it('should handle complex filter updates', () => {

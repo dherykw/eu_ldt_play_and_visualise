@@ -5,12 +5,11 @@
  *   Pablo Bruixola
  */
 import { TFunction } from 'i18next';
-import { CrudViewProps } from '../../../crud/CrudView';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
 import { IFilter } from '../../../config/interfaces';
+import { CrudViewProps } from '../../../crud/CrudView';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
 
 type ReportsCrudHandlers = {
-  onToggleFilters: () => void;
   onFiltersChange: (filters: IFilter[]) => void;
   onNew: () => void;
   onSave: (data: ReportsFormData) => void;
@@ -27,7 +26,6 @@ type ReportsCrudHandlers = {
 export const getReportsCrudViewHandlers = (
   handlers: ReportsCrudHandlers,
 ): CrudViewProps<ReportsModel, ReportsFormData>['handlers'] => ({
-  onToggleFilters: handlers.onToggleFilters,
   onFiltersChange: handlers.onFiltersChange,
   onNew: handlers.onNew,
   onSave: handlers.onSave,

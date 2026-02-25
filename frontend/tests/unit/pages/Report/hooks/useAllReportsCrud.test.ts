@@ -5,16 +5,16 @@
  *   Pablo Bruixola
  *   Fernando Navarro Paez
  */
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useNavigate } from 'react-router-dom';
-import useAllReportsCrud from '../../../../../src/pages/Report/hooks/useAllReportsCrud';
-import { useApiService } from '../../../../../src/context/ApiServiceContext';
-import useList from '../../../../../src/hooks/useList';
-import { useCrudState } from '../../../../../src/hooks/useCrudState';
-import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
-import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
-import { APP_ROUTES } from '../../../../../src/config/routes.const';
 import { IFilterOperator } from '../../../../../src/config/interfaces';
+import { APP_ROUTES } from '../../../../../src/config/routes.const';
+import { useApiService } from '../../../../../src/context/ApiServiceContext';
+import { useCrudState } from '../../../../../src/hooks/useCrudState';
+import useList from '../../../../../src/hooks/useList';
+import { ReportsFormData, ReportsModel } from '../../../../../src/models/reports.model';
+import useAllReportsCrud from '../../../../../src/pages/Report/hooks/useAllReportsCrud';
+import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
 
 jest.mock('react-router-dom', () => ({
   useNavigate: jest.fn(),
@@ -47,7 +47,6 @@ describe('useAllReportsCrud', () => {
   };
   const mockSetListTrigger = jest.fn();
   const mockSetCurrentFilters = jest.fn();
-  const mockSetShowFilters = jest.fn();
   const mockSetSuccessNotification = jest.fn();
   const mockSetOperationError = jest.fn();
   const mockSetListFetchError = jest.fn();
@@ -57,8 +56,6 @@ describe('useAllReportsCrud', () => {
   const mockCrudState = {
     currentFilters: [],
     setCurrentFilters: mockSetCurrentFilters,
-    showFilters: false,
-    setShowFilters: mockSetShowFilters,
     successNotification: null,
     setSuccessNotification: mockSetSuccessNotification,
     operationError: null,
@@ -129,7 +126,6 @@ describe('useAllReportsCrud', () => {
       expect(result.current.state.hasKanbanView).toBe(false);
       expect(result.current.state.items).toEqual([]);
       expect(result.current.currentFilters).toEqual([]);
-      expect(result.current.showFilters).toBe(false);
     });
 
     it('should initialize handlers', () => {
@@ -147,7 +143,6 @@ describe('useAllReportsCrud', () => {
       expect(result.current.handlers.onSwitchToEdit).toBeDefined();
       expect(result.current.handlers.onInstanceHistory).toBeDefined();
       expect(result.current.handlers.onExport).toBeDefined();
-      expect(result.current.handlers.onToggleFilters).toBeDefined();
       expect(result.current.handlers.onFiltersChange).toBeDefined();
     });
   });
@@ -201,16 +196,6 @@ describe('useAllReportsCrud', () => {
       });
 
       expect(mockSetCurrentFilters).toHaveBeenCalledWith(newFilters);
-    });
-
-    it('should toggle filters visibility', async () => {
-      const { result } = renderHook(() => useAllReportsCrud({ domainKey: 'domains.reports' }));
-
-      await act(async () => {
-        result.current.handlers.onToggleFilters();
-      });
-
-      expect(mockSetShowFilters).toHaveBeenCalled();
     });
 
     it('should trigger list reload when filters change', () => {

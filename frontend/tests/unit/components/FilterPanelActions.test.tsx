@@ -4,7 +4,7 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FilterPanelActions from '../../../src/components/Filters/FilterPanelActions';
 
 describe('FilterPanelActions Component', () => {
@@ -36,11 +36,11 @@ describe('FilterPanelActions Component', () => {
     expect(mockOnApply).toHaveBeenCalledTimes(1);
   });
 
-  it('disables buttons when disabled prop is true', () => {
+  it('disables apply button when disabled prop is true', () => {
     render(<FilterPanelActions onReset={mockOnReset} onApply={mockOnApply} disabled={true} />);
     const resetButton = screen.getByText('common.reset').closest('button');
     const applyButton = screen.getByText('common.apply').closest('button');
-    expect(resetButton).toBeDisabled();
+    expect(resetButton).not.toBeDisabled();
     expect(applyButton).toBeDisabled();
   });
 

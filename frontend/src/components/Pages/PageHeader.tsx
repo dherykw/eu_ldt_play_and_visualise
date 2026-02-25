@@ -6,8 +6,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import FilterListIcon from '@mui/icons-material/FilterList';
-import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import PVButton from '../PVButton/PVButton';
@@ -26,8 +25,6 @@ interface ActionButtonProps {
 
 interface PageHeaderProps {
   readonly title: string;
-  readonly onToggleFilters?: () => void;
-  readonly showFilterIcon?: boolean;
   readonly actions?: ActionButtonProps[];
   readonly onToggleView?: () => void;
   readonly currentView?: 'list' | 'kanban';
@@ -36,8 +33,6 @@ interface PageHeaderProps {
 
 const PageHeader = function pageHeader({
   title,
-  onToggleFilters,
-  showFilterIcon,
   actions = [],
   onToggleView,
   currentView,
@@ -47,63 +42,57 @@ const PageHeader = function pageHeader({
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        flexDirection: 'column',
         paddingBottom: '16px',
         gap: 2,
         ...sx,
       }}
     >
-      <Typography
-        variant="h5"
-        component="h1"
+      <Box
         sx={{
-          fontWeight: 'bold',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          minWidth: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 2,
         }}
       >
-        {title}
-      </Typography>
+        <Typography
+          variant="h5"
+          component="h1"
+          sx={{
+            fontWeight: 'bold',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            minWidth: 0,
+          }}
+        >
+          {title}
+        </Typography>
 
-      {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
+        {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 
-      {((showFilterIcon ?? false) || actions.length > 0) && (
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-          {showFilterIcon && onToggleFilters && (
-            <Tooltip title="Toggle Filters">
-              <IconButton
-                onClick={onToggleFilters}
-                sx={{ backgroundColor: '#E3E9EA', borderRadius: '8px' }}
-                aria-label="toggle filters"
-                size="medium"
+        {actions.length > 0 && (
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
+            {actions.map((action) => (
+              <PVButton
+                key={action.label}
+                onClick={action.onClick}
+                variants={{ type: 'primary', scope: 'crud' }}
+                modifiers={{ disabled: !!action.disabled }}
+                startIcon={action.startIcon}
               >
-                <FilterListIcon sx={{ color: '#002C5E' }} />
-              </IconButton>
-            </Tooltip>
-          )}
-
-          {actions.map((action) => (
-            <PVButton
-              key={action.label}
-              onClick={action.onClick}
-              variants={{ type: 'primary', scope: 'crud' }}
-              modifiers={{ disabled: !!action.disabled }}
-              startIcon={action.startIcon}
-            >
-              {action.label}
-            </PVButton>
-          ))}
-        </Stack>
-      )}
+                {action.label}
+              </PVButton>
+            ))}
+          </Stack>
+        )}
+      </Box>
+      <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
     </Box>
   );
 };
 PageHeader.defaultProps = {
-  onToggleFilters: undefined,
-  showFilterIcon: false,
   actions: [],
   onToggleView: undefined,
   currentView: 'list',

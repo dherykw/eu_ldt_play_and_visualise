@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { useState, useRef } from 'react';
-import { IFilter } from '../config/interfaces';
+import { useRef, useState } from 'react';
 import type { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
+import { IFilter } from '../config/interfaces';
 
 type SuccessNotification = {
   message: string;
@@ -16,8 +16,6 @@ type SuccessNotification = {
 export interface UseCrudStateReturn {
   currentFilters: IFilter[];
   setCurrentFilters: React.Dispatch<React.SetStateAction<IFilter[]>>;
-  showFilters: boolean;
-  setShowFilters: React.Dispatch<React.SetStateAction<boolean>>;
   successNotification: SuccessNotification;
   setSuccessNotification: React.Dispatch<React.SetStateAction<SuccessNotification>>;
   operationError: unknown;
@@ -32,7 +30,6 @@ export interface UseCrudStateReturn {
 
 export const useCrudState = (): UseCrudStateReturn => {
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
   const [successNotification, setSuccessNotification] = useState<SuccessNotification>(null);
   const [operationError, setOperationError] = useState<unknown>(null);
   const [listFetchError, setListFetchError] = useState<unknown>(null);
@@ -44,8 +41,6 @@ export const useCrudState = (): UseCrudStateReturn => {
   return {
     currentFilters,
     setCurrentFilters,
-    showFilters,
-    setShowFilters,
     successNotification,
     setSuccessNotification,
     operationError,

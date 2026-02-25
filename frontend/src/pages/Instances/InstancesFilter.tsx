@@ -154,7 +154,7 @@ function InstancesFilter({
 
   return (
     <Box
-      sx={{ padding: '20px 20px 20px 0px', position: 'relative' }}
+      sx={{ padding: '0px 20px 20px 0px', position: 'relative' }}
       data-testid="filters-container"
     >
       <FilterContainer

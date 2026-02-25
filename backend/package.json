@@ -46,7 +46,7 @@
     "fastify-sse-v2": "^4.2.1",
     "geojson": "^0.5.0",
     "js-yaml": "^4.1.0",
-    "jspdf": "^4.0.0",
+    "jspdf": "^4.2.0",
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-oauth2": "^1.8.0",
@@ -63,6 +63,9 @@
     "uuid": "^11.1.0",
     "vite-tsconfig-paths": "^5.1.4",
     "xmlbuilder2": "^4.0.0"
+  },
+  "overrides": {
+    "minimatch": "^10.2.2"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.0",

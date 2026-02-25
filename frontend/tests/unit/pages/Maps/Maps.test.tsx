@@ -290,98 +290,6 @@ describe('Maps component', () => {
     expect(createButton).toBeEnabled();
   });
 
-  it('should toggle filters when the filter button is clicked', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [
-        {
-          id: '1',
-          name: 'Test Map',
-          scope: 'PRIVATE',
-          style_url: 'positron',
-          description: '',
-          map_image: '',
-          layers: [],
-          plots: [],
-        },
-      ],
-      loading: false,
-      error: null,
-      getAll: jest.fn(),
-      setTrigger: jest.fn(),
-    });
-    (getInitialState as jest.Mock).mockReturnValue({
-      status: CS.LIST_VIEW,
-      items: [
-        {
-          id: '1',
-          name: 'Test Map',
-          scope: 'PRIVATE',
-          style_url: 'positron',
-          description: '',
-          map_image: '',
-          layers: [],
-          plots: [],
-        },
-      ],
-      isLoadingList: false,
-      isMutating: false,
-      viewMode: 'kanban',
-      hasKanbanView: true,
-    });
-
-    renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-    fireEvent.click(filterButton);
-    const filterSection = screen.getByTestId('filters-container');
-    expect(filterSection).toBeInTheDocument();
-    fireEvent.click(filterButton);
-    expect(screen.queryByTestId('filters-container')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
-  });
-
-  it('should render the filter section when showFilters is true', () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [{ id: '1', name: 'Test Map' }],
-      loading: false,
-      error: null,
-      getAll: jest.fn(),
-      setTrigger: jest.fn(),
-    });
-    (getInitialState as jest.Mock).mockReturnValue({
-      status: CS.LIST_VIEW,
-      items: [{ id: '1', name: 'Test Map' }],
-      isLoadingList: false,
-      isMutating: false,
-      viewMode: 'kanban',
-      hasKanbanView: true,
-    });
-
-    renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-    const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-    fireEvent.click(filterButton);
-    const filterSection = screen.getByTestId('filters-container');
-    expect(filterSection).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
-  });
-
-  it('should not render the filter section when showFilters is false', () => {
-    (getInitialState as jest.Mock).mockReturnValue({
-      status: CS.LIST_VIEW,
-      items: [{ id: '1', name: 'Test Map' }],
-      isLoadingList: false,
-      isMutating: false,
-      viewMode: 'kanban',
-      hasKanbanView: true,
-    });
-    renderWithContext(<Maps />);
-    expect(screen.queryByText('maps.filters.title')).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
-  });
-
   it('should render a list of maps when maps is not empty', () => {
     const testData: MapsModel[] = [
       {
@@ -1486,10 +1394,6 @@ describe('Maps component', () => {
 
       renderWithContext(<Maps />);
 
-      const filterButton = screen.getByRole('button', { name: 'toggle filters' });
-      await act(async () => {
-        fireEvent.click(filterButton);
-      });
       await waitFor(
         () => {
           expect(mockSetListTrigger).toHaveBeenCalled();

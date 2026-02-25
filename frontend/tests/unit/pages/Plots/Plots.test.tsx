@@ -157,34 +157,6 @@ describe('Plots Component', () => {
     });
   });
 
-  it('should toggle filters visibility when handleToggleFilters is called', async () => {
-    const mockGetAllPromise = Promise.resolve([
-      { id: '1', name: 'Test Plot', plotType: 'BAR_DIAGRAM' },
-    ]);
-    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
-
-    await act(async () => {
-      renderWithRouter(<Plots />);
-      await mockGetAllPromise;
-    });
-
-    let toggleFiltersButton: HTMLElement;
-
-    await waitFor(() => {
-      expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
-      toggleFiltersButton = screen.getByRole('button', { name: 'toggle filters' });
-      expect(toggleFiltersButton).toBeInTheDocument();
-    });
-
-    act(() => {
-      fireEvent.click(toggleFiltersButton);
-    });
-
-    await waitFor(() => {
-      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
-    });
-  });
-
   it('should transition to FORM_NEW state when handleNewPlots is called', async () => {
     const mockGetAllPromise = Promise.resolve([
       { id: '1', name: 'Test Plot', plotType: 'BAR_DIAGRAM' },

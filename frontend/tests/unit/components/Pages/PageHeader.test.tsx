@@ -5,9 +5,9 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
+import { ThemeProvider } from '@mui/material/styles';
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ThemeProvider } from '@mui/material/styles';
 import PageHeader from '../../../../src/components/Pages/PageHeader';
 import theme from '../../../../src/theme/theme';
 
@@ -19,23 +19,7 @@ describe('PageHeader', () => {
   it('renders with only title', () => {
     render(<PageHeader title="Dashboard" />);
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-  });
-
-  it('renders with title and onToggleFilters', () => {
-    const handleToggleFilters = jest.fn();
-    render(<PageHeader title="Users" onToggleFilters={handleToggleFilters} showFilterIcon />);
-    expect(screen.getByText('Users')).toBeInTheDocument();
-    expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /action/i })).not.toBeInTheDocument();
-  });
-
-  it('calls onToggleFilters when the filter button is clicked', () => {
-    const handleToggleFilters = jest.fn();
-    render(<PageHeader title="Settings" onToggleFilters={handleToggleFilters} showFilterIcon />);
-    fireEvent.click(screen.getByLabelText('toggle filters'));
-    expect(handleToggleFilters).toHaveBeenCalledTimes(1);
   });
 
   it('renders with title and enabled action buttons', () => {
@@ -49,7 +33,6 @@ describe('PageHeader', () => {
     expect(screen.getByText('Products')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add New' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
-    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
   });
 
   it('calls onClick for enabled action buttons', () => {
@@ -89,20 +72,11 @@ describe('PageHeader', () => {
     expect(handleClick).not.toHaveBeenCalled();
   });
 
-  it('renders with title, onToggleFilters, and action buttons', () => {
-    const handleToggleFilters = jest.fn();
+  it('renders with title and action buttons', () => {
     const handleClick = jest.fn();
     const actions = [{ label: 'Create', onClick: handleClick }];
-    render(
-      <PageHeader
-        title="Reports"
-        onToggleFilters={handleToggleFilters}
-        showFilterIcon
-        actions={actions}
-      />,
-    );
+    render(<PageHeader title="Reports" actions={actions} />);
     expect(screen.getByText('Reports')).toBeInTheDocument();
-    expect(screen.getByLabelText('toggle filters')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
   });
 
@@ -157,8 +131,7 @@ describe('PageHeader', () => {
     expect(listViewButton).not.toBeDisabled();
   });
 
-  it('view toggle buttons do not interfere with existing filter or action buttons', () => {
-    const handleToggleFilters = jest.fn();
+  it('view toggle buttons do not interfere with existing action buttons', () => {
     const handleToggleView = jest.fn();
     const handleActionClick = jest.fn();
     const actions = [{ label: 'New Item', onClick: handleActionClick }];
@@ -166,19 +139,11 @@ describe('PageHeader', () => {
     render(
       <PageHeader
         title="Combined Test"
-        onToggleFilters={handleToggleFilters}
-        showFilterIcon
         onToggleView={handleToggleView}
         currentView="list"
         actions={actions}
       />,
     );
-
-    // Verify filter button
-    const filterButton = screen.getByLabelText('toggle filters');
-    expect(filterButton).toBeInTheDocument();
-    fireEvent.click(filterButton);
-    expect(handleToggleFilters).toHaveBeenCalledTimes(1);
 
     // Verify view toggle buttons
     const kanbanButton = screen.getByLabelText('common.kanban_view');
@@ -193,13 +158,12 @@ describe('PageHeader', () => {
     expect(handleActionClick).toHaveBeenCalledTimes(1);
   });
 
-  it('renders action buttons when showFilterIcon is explicitly false and actions are provided', () => {
+  it('renders action buttons when actions are provided', () => {
     const handleClick = jest.fn();
     const actions = [{ label: 'Test Action', onClick: handleClick }];
-    render(<PageHeader title="Test Title" showFilterIcon={false} actions={actions} />);
+    render(<PageHeader title="Test Title" actions={actions} />);
     expect(screen.getByText('Test Title')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Test Action' })).toBeInTheDocument();
-    expect(screen.queryByLabelText('toggle filters')).not.toBeInTheDocument();
   });
 
   it('renders action button with startIcon', () => {

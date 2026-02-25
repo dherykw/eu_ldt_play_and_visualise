@@ -21,7 +21,7 @@ function FilterPanel({ open, onClose, children }: FilterPanelProps) {
     <Paper
       sx={{
         position: 'absolute',
-        top: '80px',
+        top: '60px',
         left: 0,
         width: { xs: '100%', sm: '520px', md: '700px' },
         maxWidth: '700px',

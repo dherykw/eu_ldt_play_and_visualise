@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import dayjs from 'dayjs';
 import validateTimeNotInPast from '../../../../../src/components/Forms/validations/validateTimeNotInPast';
@@ -34,39 +35,39 @@ describe('validateTimeNotInPast', () => {
     });
 
     it('should return true when time is in the future for today', () => {
-      const today = dayjs();
-      const futureTime = dayjs().add(1, 'hour');
+      const today = dayjs().hour(10).minute(0).second(0);
+      const futureTime = dayjs().hour(11).minute(0).second(0);
       expect(validateTimeNotInPast(futureTime, today)).toBe(true);
     });
 
     it('should return true when time is current time for today', () => {
-      const now = dayjs();
+      const now = dayjs().hour(12).minute(0).second(0);
       expect(validateTimeNotInPast(now, now)).toBe(true);
     });
 
     it('should return true when time string is in the future for today', () => {
       const today = dayjs().format('YYYY-MM-DD');
-      const futureTime = dayjs().add(2, 'hours').toISOString();
+      const futureTime = dayjs().hour(14).minute(0).second(0).toISOString();
       expect(validateTimeNotInPast(futureTime, today)).toBe(true);
     });
   });
 
   describe('Invalid cases (time in the past)', () => {
     it('should return false when time is in the past for today', () => {
-      const today = dayjs();
-      const pastTime = dayjs().subtract(1, 'hour');
+      const today = dayjs().hour(10).minute(0).second(0);
+      const pastTime = dayjs().hour(9).minute(0).second(0);
       expect(validateTimeNotInPast(pastTime, today)).toBe(false);
     });
 
     it('should return false when time is 30 minutes in the past', () => {
-      const today = dayjs();
-      const pastTime = dayjs().subtract(30, 'minutes');
+      const today = dayjs().hour(10).minute(0).second(0);
+      const pastTime = dayjs().hour(9).minute(30).second(0);
       expect(validateTimeNotInPast(pastTime, today)).toBe(false);
     });
 
     it('should return false when time string is in the past for today', () => {
       const today = dayjs().format('YYYY-MM-DD');
-      const pastTime = dayjs().subtract(2, 'hours').toISOString();
+      const pastTime = dayjs().hour(8).minute(0).second(0).toISOString();
       expect(validateTimeNotInPast(pastTime, today)).toBe(false);
     });
   });
@@ -79,14 +80,14 @@ describe('validateTimeNotInPast', () => {
     });
 
     it('should handle time as string format', () => {
-      const today = dayjs();
-      const futureTimeStr = dayjs().add(1, 'hour').toISOString();
+      const today = dayjs().hour(10).minute(0).second(0);
+      const futureTimeStr = dayjs().hour(11).minute(0).second(0).toISOString();
       expect(validateTimeNotInPast(futureTimeStr, today)).toBe(true);
     });
 
     it('should handle both time and date as strings', () => {
       const todayStr = dayjs().format('YYYY-MM-DD');
-      const futureTimeStr = dayjs().add(1, 'hour').toISOString();
+      const futureTimeStr = dayjs().hour(15).minute(0).second(0).toISOString();
       expect(validateTimeNotInPast(futureTimeStr, todayStr)).toBe(true);
     });
 

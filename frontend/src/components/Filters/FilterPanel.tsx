@@ -4,8 +4,8 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { IconButton, Paper } from '@mui/material';
 import ClearIcon from '@mui/icons-material/Clear';
+import { IconButton, Paper } from '@mui/material';
 import React from 'react';
 
 interface FilterPanelProps {
@@ -34,7 +34,7 @@ function FilterPanel({ open, onClose, children }: FilterPanelProps) {
         paddingRight: '24px',
         paddingBottom: '24px',
         zIndex: 1000,
-        boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)',
+        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.30), 0 2px 6px 2px rgba(0, 0, 0, 0.15)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',

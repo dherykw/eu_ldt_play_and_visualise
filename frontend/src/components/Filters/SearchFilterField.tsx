@@ -6,8 +6,8 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import FilterListIcon from '@mui/icons-material/FilterList';
 import ClearIcon from '@mui/icons-material/Clear';
+import FilterListIcon from '@mui/icons-material/FilterList';
 import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
 import React from 'react';
@@ -48,6 +48,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
           input: {
             disableUnderline: true,
             sx: (theme) => ({
+              height: '48px',
               borderRadius: '28px',
               overflow: 'hidden',
               '& .MuiInputBase-input': {

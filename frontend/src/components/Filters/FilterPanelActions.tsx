@@ -28,11 +28,7 @@ function FilterPanelActions({ onReset, onApply, disabled }: FilterPanelActionsPr
       }}
     >
       <Box sx={{ '& button': { border: 'none' } }}>
-        <PVButton
-          onClick={onReset}
-          variants={{ type: 'secondary', scope: 'crud' }}
-          modifiers={{ disabled }}
-        >
+        <PVButton onClick={onReset} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.reset')}
         </PVButton>
       </Box>

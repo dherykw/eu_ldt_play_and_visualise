@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import InstancesFilter from '../../../../src/pages/Instances/InstancesFilter';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
+import InstancesFilter from '../../../../src/pages/Instances/InstancesFilter';
 import * as parseDateSearchModule from '../../../../src/utils/parseDateSearch';
 
 jest.mock('../../../../src/utils/parseDateSearch');
@@ -316,7 +316,7 @@ describe('InstancesFilter Component', () => {
       );
       const resetButton = screen.getByText('common.reset').closest('button');
       const applyButton = screen.getByText('common.apply').closest('button');
-      expect(resetButton).toBeDisabled();
+      expect(resetButton).not.toBeDisabled();
       expect(applyButton).toBeDisabled();
     });
 

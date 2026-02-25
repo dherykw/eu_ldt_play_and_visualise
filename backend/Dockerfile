@@ -39,6 +39,7 @@ RUN apt-get update && \
     curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o nodejs.tar.xz && \
     tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
     rm nodejs.tar.xz && \
+    npm install -g npm@latest && \
     fc-cache -f -v && \
     rm -rf /var/lib/apt/lists/*
 
@@ -90,6 +91,7 @@ RUN apt-get update && \
     curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.xz" -o nodejs.tar.xz && \
     tar -xJf nodejs.tar.xz -C /usr/local --strip-components=1 --no-same-owner && \
     rm nodejs.tar.xz && \
+    npm install -g npm@latest && \
     \
     apt-get install -y --no-install-recommends \
         fontconfig \
@@ -114,10 +116,11 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-# Copy files and change ownership to node BEFORE switching user
-COPY --from=builder --chown=node:node /app/dist ./dist
-COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/package*.json ./
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/dist ./dist
+
+RUN npm prune --production
 
 RUN mkdir -p /app/dist/plugins/logging/logs \
     && chown -R node:node /app/dist/plugins/logging/logs \

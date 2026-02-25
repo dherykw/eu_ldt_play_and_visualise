@@ -10,7 +10,6 @@ import { LayerItem, ReportsFormData, ReportSchedule } from '../../../models/repo
 import { UseFormGetValues, UseFormTrigger, FieldNamesMarkedBoolean } from 'react-hook-form';
 import { TFunction } from 'i18next';
 import dayjs from 'dayjs';
-import validateTimeNotInPast from '../../../components/Forms/validations/validateTimeNotInPast';
 import {
   validateMonthlyEndDate,
   validateWeeklyEndDate,
@@ -84,6 +83,20 @@ export function combineTimeWithDate(time: string, startDate: string): string {
   return combined.toISOString();
 }
 
+export function validateTimeNotInPast(
+  currentTime: string,
+  futureTime: string | null | undefined,
+): boolean {
+  if (!futureTime) {
+    return true;
+  }
+
+  const now = dayjs(currentTime);
+  const selectedDateTime = dayjs(futureTime);
+
+  return !selectedDateTime.isBefore(now, 'minute');
+}
+
 export function validateTimePickerValue(
   options: ReportSchedule,
   hasDirty: boolean,
@@ -93,7 +106,7 @@ export function validateTimePickerValue(
     !hasDirty ||
     !options.startDate ||
     !dayjs(options.startDate).isSame(dayjs(), 'day') ||
-    validateTimeNotInPast(options.time, options.startDate)
+    validateTimeNotInPast(new Date().toISOString(), options.time)
   ) {
     return true;
   }

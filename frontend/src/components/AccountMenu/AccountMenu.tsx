@@ -13,7 +13,6 @@ import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LogoutDialog from '../LogoutDialog/LogoutDialog';
-import './AccountMenu.scss';
 
 interface Props {
   readonly anchorEl: null | HTMLElement;
@@ -49,12 +48,52 @@ function AccountMenu({ anchorEl, handleClose }: Props) {
         }}
         open={Boolean(anchorEl)}
         onClose={handleClose}
+        slotProps={{
+          paper: {
+            sx: {
+              minWidth: '200px',
+            },
+          },
+        }}
       >
-        <MenuItem onClick={handleOpenLogoutDialog}>
-          <ListItemIcon>
+        <MenuItem
+          onClick={handleOpenLogoutDialog}
+          sx={{
+            '&:hover': {
+              backgroundColor: '#d8e2ff',
+              '& .MuiListItemIcon-root .MuiSvgIcon-root': {
+                fill: '#21272a',
+              },
+              '& .MuiTypography-root': {
+                color: '#004494',
+                fontWeight: 700,
+              },
+            },
+          }}
+        >
+          <ListItemIcon
+            sx={{
+              '& .MuiSvgIcon-root': {
+                fill: '#0e1315',
+              },
+            }}
+          >
             <LogoutOutlinedIcon />
           </ListItemIcon>
-          <ListItemText>{t('toolbar.menus.account.logout')}</ListItemText>
+          <ListItemText
+            sx={{
+              '& .MuiTypography-root': {
+                fontFamily: '"Open Sans", sans-serif',
+                fontWeight: 400,
+                fontSize: '16px',
+                lineHeight: '24px',
+                letterSpacing: '0.5px',
+                verticalAlign: 'middle',
+              },
+            }}
+          >
+            {t('toolbar.menus.account.logout')}
+          </ListItemText>
         </MenuItem>
       </Menu>
 

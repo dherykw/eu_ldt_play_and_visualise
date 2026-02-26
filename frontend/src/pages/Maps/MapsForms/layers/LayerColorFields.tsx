@@ -18,11 +18,12 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FeatureColor } from '../../../../models/maps.model';
-import { parseColorConfig } from '../../../../utils/getFeatureColor';
+import { colorInputStyleSx, inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVColor from '../../../../components/Forms/PVColor';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
+import { FeatureColor } from '../../../../models/maps.model';
+import { parseColorConfig } from '../../../../utils/getFeatureColor';
 import CatColorsModal from './CatColorsModal';
 
 type CtrlR<TF extends FieldValues, TN extends Path<TF>> = Omit<RHFRO<TF, TN>, 'disabled'>;
@@ -228,7 +229,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
               rules={createAuxiliaryRules(rules)}
               muiProps={{
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                 },
               }}
             />
@@ -263,7 +264,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                 rules={createAuxiliaryRules(rules)}
                 textFieldProps={{
                   fullWidth: true,
-                  InputProps: { className: 'input-style' },
+                  InputProps: { sx: inputStyleSx },
                 }}
               />
             </Box>
@@ -277,7 +278,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                   defVal={config.default as PathValue<TF, Path<TF>>}
                   rules={createAuxiliaryRules(rules)}
                   muiProps={{
-                    InputProps: { className: 'input-style pv-color-root' },
+                    InputProps: { sx: colorInputStyleSx },
                   }}
                 />
               </Box>
@@ -295,7 +296,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                     defVal={config.default as PathValue<TF, Path<TF>>}
                     rules={createAuxiliaryRules(rules)}
                     muiProps={{
-                      InputProps: { className: 'input-style pv-color-root' },
+                      InputProps: { sx: colorInputStyleSx },
                       disabled: disableDefaultColor(config.catColors),
                     }}
                   />
@@ -348,7 +349,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                           type="number"
                           muiProps={{
                             InputProps: {
-                              className: 'input-style',
+                              sx: inputStyleSx,
                             },
                           }}
                         />
@@ -405,7 +406,7 @@ function LayerColorFields<TF extends FieldValues, TN extends Path<TF> = Path<TF>
                           type="number"
                           muiProps={{
                             InputProps: {
-                              className: 'input-style',
+                              sx: inputStyleSx,
                             },
                           }}
                         />

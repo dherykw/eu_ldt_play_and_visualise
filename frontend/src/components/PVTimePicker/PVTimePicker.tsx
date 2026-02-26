@@ -5,20 +5,21 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import dayjs, { Dayjs } from 'dayjs';
+import 'dayjs/locale/es';
 import React from 'react';
 import {
-  Controller,
   Control,
+  Controller,
   FieldValues,
   Path,
   RegisterOptions,
   UseFormTrigger,
 } from 'react-hook-form';
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs, { Dayjs } from 'dayjs';
-import 'dayjs/locale/es';
+import { inputStyleSx } from '../../assets/styles/ComponentStyles';
 
 interface PVTimePickerProps<T extends FieldValues> {
   readonly name: Path<T>;
@@ -100,6 +101,8 @@ function PVTimePicker<T extends FieldValues>({
                   onBlur: () => {
                     onBlur();
                   },
+                  InputLabelProps: { shrink: true },
+                  InputProps: { sx: inputStyleSx },
                 },
               }}
             />

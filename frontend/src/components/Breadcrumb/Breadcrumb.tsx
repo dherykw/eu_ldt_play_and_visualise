@@ -13,7 +13,6 @@ import { Box, Breadcrumbs, Link, Typography, useMediaQuery } from '@mui/material
 import { useLocation, useNavigate } from 'react-router-dom';
 import playAndVisualize from '../../assets/images/play-and-visualise.svg';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import './Breadcrumb.scss';
 
 interface BreadcrumbProps {
   readonly onToggleSidebar: () => void;
@@ -40,8 +39,41 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
     }
   };
 
+  const breadcrumbItemSx = {
+    maxWidth: '200px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    display: 'inline-block',
+    verticalAlign: 'middle',
+    '@media (max-width: 1280px)': { maxWidth: '150px' },
+    '@media (max-width: 768px)': { maxWidth: '120px' },
+    '@media (max-width: 600px)': { maxWidth: '80px' },
+    '& p': {
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    },
+  };
+
   return (
-    <div className="breadcrumb">
+    <Box
+      sx={{
+        minHeight: '56px',
+        maxHeight: '56px',
+        padding: '0 32px',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: '8px',
+        fontFamily: "'Open Sans', sans-serif",
+        overflow: 'hidden',
+        '& img': { height: '24px', width: 'auto', flexShrink: 0 },
+        '@media (max-width: 1280px)': { padding: '0 24px' },
+        '@media (max-width: 768px)': { padding: '0 16px', gap: '6px' },
+        '@media (max-width: 600px)': { padding: '0 12px', gap: '4px' },
+      }}
+    >
       <Box
         sx={{
           display: { xs: 'block', lg: 'none' },
@@ -110,9 +142,17 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
       <Breadcrumbs
         aria-label="breadcrumb"
         separator="/"
-        className="breadcrumb-items"
         maxItems={8}
-        sx={{ flexWrap: 'nowrap', display: 'flex', alignItems: 'center', marginBottom: '1px' }}
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          overflow: 'hidden',
+          flexWrap: 'nowrap',
+          display: 'flex',
+          alignItems: 'center',
+          marginBottom: '1px',
+          '& ol': { flexWrap: 'nowrap' },
+        }}
       >
         {displayBreadcrumbs.map((crumb, index) => {
           if (crumb.path !== '/' && crumb !== displayBreadcrumbs.at(-1)) {
@@ -123,13 +163,13 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
                 color="inherit"
                 onClick={() => handleBreadcrumbClick(crumb.path!)}
                 key={crumb.path ?? index}
-                className="breadcrumb-link"
                 sx={{
                   border: 'none',
                   background: 'none',
                   cursor: 'pointer',
                   padding: 0,
                   font: 'inherit',
+                  ...breadcrumbItemSx,
                 }}
               >
                 <Typography sx={{ color: '#21272A' }} variant="body2">
@@ -140,17 +180,16 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
           }
           return (
             <Typography
-              sx={{ color: '#004494', fontWeight: 600 }}
+              sx={{ color: '#004494', fontWeight: 600, ...breadcrumbItemSx }}
               key={crumb.path ?? index}
               variant="body2"
-              className="breadcrumb-current"
             >
               {crumb.label}
             </Typography>
           );
         })}
       </Breadcrumbs>
-    </div>
+    </Box>
   );
 };
 

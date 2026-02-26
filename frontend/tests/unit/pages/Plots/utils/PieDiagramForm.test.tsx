@@ -288,20 +288,6 @@ describe('PieDiagramForm', () => {
       });
     });
 
-    it('applies input-style className to both fields', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => (
-            <PieDiagramForm control={control} t={mockT} properties={mockProperties} />
-          )}
-        </TestWrapper>,
-      );
-
-      mockedPVSelect.mock.calls.forEach((call) => {
-        expect(call[0].textFieldProps?.InputProps?.className).toBe('input-style');
-      });
-    });
-
     it('sets correct field names', () => {
       render(
         <TestWrapper>

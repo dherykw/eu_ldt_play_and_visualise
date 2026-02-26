@@ -6,6 +6,7 @@
  */
 import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
+import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
 import { PlotsFormData } from '../../../../models/plots.model';
@@ -47,7 +48,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: 'Select frequency type',
             }}
           />
@@ -71,7 +72,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.style`),
             }}
           />
@@ -87,7 +88,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.values`),
             }}
           />
@@ -99,7 +100,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             label={t(`${TRANSLATION_PREFIX}.fields.interval`)}
             type="number"
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
             }}
           />
         </Box>
@@ -112,7 +113,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
             type="number"
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
             }}
           />
         </Box>
@@ -123,7 +124,7 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             label={t(`${TRANSLATION_PREFIX}.fields.maxValue`)}
             type="number"
             muiProps={{
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
             }}
           />
         </Box>

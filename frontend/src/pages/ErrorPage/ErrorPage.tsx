@@ -6,13 +6,13 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import { Box, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/images/eu-ldt-toolbox.svg';
 import PVButton from '../../components/PVButton/PVButton';
-import { redirectToLogin } from '../../services/auth.service';
 import { APP_ROUTES } from '../../config/routes.const';
 import { useAppConfigContext } from '../../context/AppConfigContext';
-import './ErrorPage.scss';
+import { redirectToLogin } from '../../services/auth.service';
 
 interface Props {
   readonly code: number;
@@ -67,31 +67,87 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
   const supportUrl = config?.supportUrl;
 
   return (
-    <div className="error-page-container">
-      <div className="content">
-        <img src={logo} alt="Logo" className="logo" />
-        <h3>
+    <Box
+      sx={{
+        width: '100%',
+        height: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+      }}
+    >
+      <Box
+        sx={{
+          height: '436px',
+          maxWidth: '900px',
+          width: '90%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'column',
+          textAlign: 'center',
+        }}
+      >
+        <Box
+          component="img"
+          src={logo}
+          alt="Logo"
+          sx={{ width: '205px', height: '56px', marginBottom: '30px' }}
+        />
+        <Typography
+          component="h3"
+          sx={{ fontSize: '24px', fontWeight: 700, fontStyle: 'normal', margin: '0 0 10px 0' }}
+        >
           {t('errorPage.errorCode')} {code}
-        </h3>
-        <h2>{currentError.title}</h2>
-        <p>{currentError.description}</p>
-        {currentError.summary && <p className="error-summary">{currentError.summary}</p>}
+        </Typography>
+        <Typography
+          component="h2"
+          sx={{ fontSize: '32px', fontWeight: 700, fontStyle: 'normal', margin: '0 0 15px 0' }}
+        >
+          {currentError.title}
+        </Typography>
+        <Typography sx={{ textAlign: 'center', margin: 0 }}>{currentError.description}</Typography>
+        {currentError.summary && (
+          <Typography sx={{ textAlign: 'center', margin: 0, marginBottom: '40px' }}>
+            {currentError.summary}
+          </Typography>
+        )}
 
         <PVButton onClick={handleClick} variants={{ type: 'primary', scope: 'error' }}>
           {currentError.buttonText}
         </PVButton>
 
         {supportUrl && (
-          <p className="support-message">
+          <Typography
+            sx={{
+              marginTop: '20px',
+              fontSize: '14px',
+              fontWeight: 400,
+              color: 'rgba(0, 0, 0, 0.87)',
+              textAlign: 'center',
+            }}
+          >
             {t('errorPage.support.message')}
-            <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="support-link">
+            <Box
+              component="a"
+              href={supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{
+                color: 'rgba(0, 0, 0, 0.87)',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                '&:hover': { color: 'rgba(0, 0, 0, 0.6)' },
+              }}
+            >
               {t('errorPage.support.linkText')}
-            </a>
+            </Box>
             {t('errorPage.support.messageSuffix')}
-          </p>
+          </Typography>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 

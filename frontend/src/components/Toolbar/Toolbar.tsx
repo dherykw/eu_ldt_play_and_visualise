@@ -12,7 +12,7 @@ import HelpIcon from '@mui/icons-material/Help';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import { IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
@@ -22,7 +22,6 @@ import { useAppConfig } from '../../hooks/useAppConfig';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
 import PVButton from '../PVButton/PVButton';
-import './Toolbar.scss';
 import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
 export interface ToolsApiResponse {
@@ -86,10 +85,38 @@ function Toolbar() {
   const hasTools = groups.some((g) => g.applications.length > 0);
 
   return (
-    <div className="toolbar" data-testid="toolbar">
-      <img src={euLdtToolboxImage} alt="EU LDT Toolbox" data-testid="eu-ldt-toolbox" />
+    <Box
+      data-testid="toolbar"
+      sx={{
+        backgroundColor: '#fcfcfc',
+        minHeight: '56px',
+        maxHeight: '56px',
+        padding: '8px 16px',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      <Box
+        component="img"
+        src={euLdtToolboxImage}
+        alt="EU LDT Toolbox"
+        data-testid="eu-ldt-toolbox"
+        sx={{
+          height: '28px',
+          width: 'auto',
+        }}
+      />
 
-      <div className="actions">
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: '16px',
+        }}
+      >
         {hasTools && (
           <PVButton
             onClick={handleToolsMenuOpen}
@@ -101,7 +128,13 @@ function Toolbar() {
           </PVButton>
         )}
 
-        <div className="icons-container">
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
           {hasTools && (
             <>
               <Tooltip title={t('toolbar.buttons.settings')}>
@@ -132,8 +165,8 @@ function Toolbar() {
               <AccountCircleOutlinedIcon sx={{ color: ICON_COLOR }} />
             </IconButton>
           </Tooltip>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
       <AccountMenu anchorEl={accountAnchorEl} handleClose={handleAccountMenuClose} />
 
@@ -144,7 +177,7 @@ function Toolbar() {
           toolsData={toolsData}
         />
       )}
-    </div>
+    </Box>
   );
 }
 

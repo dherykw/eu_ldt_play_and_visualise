@@ -12,7 +12,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../assets/styles/components.scss';
+import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -176,7 +176,7 @@ function DataLayersForm({
         onValidate={handleValidateBeforeSave}
       />
 
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
         </AccordionSummary>
@@ -209,7 +209,7 @@ function DataLayersForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
               }}
@@ -229,14 +229,14 @@ function DataLayersForm({
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
                 placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
               }}
             />
           </Box>
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
         </AccordionSummary>
@@ -256,7 +256,7 @@ function DataLayersForm({
         </Box>
       </Accordion>
       {(dataLayerType === 'SCHEDULED' || dataLayerType === 'REAL_TIME') && (
-        <Accordion className="accordion-style" defaultExpanded>
+        <Accordion sx={accordionStyleSx} defaultExpanded>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
           </AccordionSummary>
@@ -289,7 +289,7 @@ function DataLayersForm({
                   }}
                   muiProps={{
                     InputProps: {
-                      className: 'input-style',
+                      sx: inputStyleSx,
                     },
                   }}
                 />

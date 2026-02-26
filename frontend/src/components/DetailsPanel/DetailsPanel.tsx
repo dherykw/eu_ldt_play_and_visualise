@@ -19,6 +19,7 @@ import {
 import { GridColDef } from '@mui/x-data-grid';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { accordionStyleSx } from '../../assets/styles/ComponentStyles';
 import { MapPlot } from '../../pages/Plots/utils/shared';
 import ViewPlots from '../ViewPlots/ViewPlots';
 import ViewProperties from '../ViewProperties/ViewProperties';
@@ -151,9 +152,9 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         {/* Element Details Accordion */}
         {properties !== undefined && Object.keys(properties).length > 0 && (
           <Accordion
-            className="accordion-style"
             defaultExpanded
             sx={{
+              ...accordionStyleSx,
               backgroundColor: '#F6F8FA !important',
               padding: '8px',
               flexShrink: 0,
@@ -195,9 +196,9 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         {/* Plots Details Accordion */}
         {plots.length > 0 && (
           <Accordion
-            className="accordion-style"
             defaultExpanded
             sx={{
+              ...accordionStyleSx,
               backgroundColor: '#F6F8FA !important',
               padding: '8px',
               flexShrink: 0,

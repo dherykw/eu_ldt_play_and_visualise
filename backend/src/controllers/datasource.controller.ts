@@ -104,11 +104,35 @@ export const listDataSources = async (
       }
     }
 
-    const responses = await listDataSourcesService(
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const result = await listDataSourcesService(
       filters,
-      req.cookies.access_token
+      req.cookies.access_token,
+      page,
+      pageSize
     );
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
+
+    const dataSources = Array.isArray(result) ? result : result.dataSources;
+
+    const responseData = Array.isArray(result)
+      ? dataSources
+      : {
+          data: dataSources,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responseData);
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

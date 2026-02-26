@@ -52,6 +52,7 @@ vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
     create: vi.fn(),
     findAll: vi.fn(),
+    findAndCountAll: vi.fn(),
     findByPk: vi.fn(),
     findOne: vi.fn(),
     update: vi.fn(),
@@ -607,6 +608,118 @@ describe('data-source.service', () => {
           }),
         ]),
         order: [['updated_at', 'DESC']],
+      });
+    });
+
+    it('should call findAll when page or pageSize is undefined', async () => {
+      const mockDataSources = [
+        {
+          dataValues: { id: 'ds-1', name: 'DataSource 1' },
+          DataLayers: [],
+          get: vi.fn(() => undefined),
+        },
+      ];
+      const mockUserInfo = { roles: [Roles.ADMIN] };
+
+      vi.mocked(buildQuery).mockReturnValue({});
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue(
+        mockUserInfo as any
+      );
+      vi.mocked(toDataSourceResponse).mockResolvedValue({} as any);
+
+      // No page or pageSize → should use findAll
+      await listDataSourcesService(mockParams, mockToken);
+
+      expect(DataSource.findAll).toHaveBeenCalled();
+      expect(DataSource.findAndCountAll).not.toHaveBeenCalled();
+    });
+
+    it('should use findAndCountAll and return paginated shape for ADMIN role', async () => {
+      const mockRows = [
+        {
+          dataValues: { id: 'ds-1', name: 'DataSource 1' },
+          DataLayers: [],
+          get: vi.fn((key: string) => {
+            if (key === 'SourceConfiguration')
+              return { source_type_id: SourceType.EXTERNAL };
+            if (key === 'SecurityConfiguration')
+              return { security_type_id: SecurityType.OTHER };
+            return undefined;
+          }),
+        },
+      ];
+      const mockUserInfo = { roles: [Roles.ADMIN] };
+      const mockFullResponse = { id: 'ds-1', name: 'DataSource 1' };
+
+      vi.mocked(buildQuery).mockReturnValue({});
+      vi.mocked(DataSource.findAndCountAll).mockResolvedValue({
+        rows: mockRows,
+        count: 25,
+      } as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue(
+        mockUserInfo as any
+      );
+      vi.mocked(toDataSourceResponse).mockResolvedValue(
+        mockFullResponse as any
+      );
+
+      const result = await listDataSourcesService(mockParams, mockToken, 2, 10);
+
+      expect(DataSource.findAndCountAll).toHaveBeenCalledWith({
+        where: {},
+        include: expect.any(Array),
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 10,
+        distinct: true,
+      });
+      expect(DataSource.findAll).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        dataSources: [mockFullResponse],
+        total: 25,
+        page: 2,
+        pageSize: 10,
+      });
+    });
+
+    it('should use findAndCountAll and return paginated shape for TECHNICIAN role', async () => {
+      const mockRows = [
+        {
+          dataValues: { id: 'ds-1', name: 'DataSource 1' },
+          DataLayers: [],
+        },
+      ];
+      const mockUserInfo = { roles: [Roles.TECHNICIAN] };
+      const mockTechResponse = { id: 'ds-1', name: 'DataSource 1' };
+
+      vi.mocked(buildQuery).mockReturnValue({});
+      vi.mocked(DataSource.findAndCountAll).mockResolvedValue({
+        rows: mockRows,
+        count: 5,
+      } as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue(
+        mockUserInfo as any
+      );
+      vi.mocked(toDataSourceTechnicianResponse).mockResolvedValue(
+        mockTechResponse as any
+      );
+
+      const result = await listDataSourcesService(mockParams, mockToken, 1, 5);
+
+      expect(DataSource.findAndCountAll).toHaveBeenCalledWith({
+        where: {},
+        include: expect.any(Array),
+        order: [['updated_at', 'DESC']],
+        limit: 5,
+        offset: 0,
+        distinct: true,
+      });
+      expect(result).toEqual({
+        dataSources: [mockTechResponse],
+        total: 5,
+        page: 1,
+        pageSize: 5,
       });
     });
   });

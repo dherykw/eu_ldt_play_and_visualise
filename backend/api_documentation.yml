@@ -1417,7 +1417,9 @@ paths:
   /api/dataSources:
     get:
       summary: List all data sources
-      description: Returns a list of all configured data sources
+      description: >-
+        Returns all data sources with optional filters. Include page and
+        pageSize query parameters for paginated results.
       tags:
         - DataSources
       parameters:
@@ -1426,123 +1428,275 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                attribution:
-                  type: string
-                  nullable: true
-                sourceConfiguration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  required:
-                    - type
-                    - url
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the data source
+                    attribution:
+                      type: string
                       nullable: true
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                        - OTHER
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                      nullable: true
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                      nullable: true
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
-                      nullable: true
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the security configuration
-                      nullable: true
-                  allOf:
-                    - anyOf:
-                        - properties:
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          description: URL of the data source
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the data source
+                          nullable: true
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                            - OTHER
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          description: URL of the authentication server
+                          nullable: true
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                          nullable: true
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                          nullable: true
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the security configuration
+                          nullable: true
+                      allOf:
+                        - anyOf:
+                            - properties:
+                                type:
+                                  not:
+                                    enum:
+                                      - EXTERNAL_OAUTH2
+                            - required:
+                                - authServer
+                                - clientId
+                                - clientSecret
+                      example:
+                        type: EU_LDT_DATA_PLATFORM
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                example:
+                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                    name: EU LDT Platform
+                    attribution: Example attribution text
+                    sourceConfiguration:
+                      type: EU_LDT_DATA_PLATFORM
+                      url: https://data.platform.eu
+                      headers: []
+                    securityConfiguration:
+                      type: EU_LDT_IDENTITY_MANAGEMENT
+                      authServer: null
+                      clientId: null
+                      clientSecret: null
+                      headers: []
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        attribution:
+                          type: string
+                          nullable: true
+                        sourceConfiguration:
+                          type: object
+                          required:
+                            - type
+                            - url
+                          properties:
                             type:
-                              not:
-                                enum:
-                                  - EXTERNAL_OAUTH2
-                        - required:
-                            - authServer
-                            - clientId
-                            - clientSecret
-                  example:
-                    type: EU_LDT_DATA_PLATFORM
-                    authServer: null
-                    clientId: null
-                    clientSecret: null
-                    headers: []
-            example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  clientSecret: null
-                  headers: []
+                              type: string
+                              enum:
+                                - EU_LDT_DATA_PLATFORM
+                                - EU_LDT_USE_CASES_&_SCENARIOS
+                                - EXTERNAL
+                              description: Type of the data source
+                            url:
+                              type: string
+                              format: uri
+                              description: URL of the data source
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the data source
+                              nullable: true
+                        securityConfiguration:
+                          type: object
+                          required:
+                            - type
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - EU_LDT_IDENTITY_MANAGEMENT
+                                - EXTERNAL_OAUTH2
+                                - OTHER
+                              description: Type of security configuration
+                            authServer:
+                              type: string
+                              format: uri
+                              description: URL of the authentication server
+                              nullable: true
+                            clientId:
+                              type: string
+                              description: Client ID for authentication
+                              nullable: true
+                            clientSecret:
+                              type: string
+                              description: Client secret for authentication
+                              nullable: true
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the security configuration
+                              nullable: true
+                          allOf:
+                            - anyOf:
+                                - properties:
+                                    type:
+                                      not:
+                                        enum:
+                                          - EXTERNAL_OAUTH2
+                                - required:
+                                    - authServer
+                                    - clientId
+                                    - clientSecret
+                          example:
+                            type: EU_LDT_DATA_PLATFORM
+                            authServer: null
+                            clientId: null
+                            clientSecret: null
+                            headers: []
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                      name: EU LDT Platform
+                      attribution: Example attribution text
+                      sourceConfiguration:
+                        type: EU_LDT_DATA_PLATFORM
+                        url: https://data.platform.eu
+                        headers: []
+                      securityConfiguration:
+                        type: EU_LDT_IDENTITY_MANAGEMENT
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
         '400':
           description: Default Response
           schema:
@@ -1690,105 +1844,261 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                attribution:
-                  type: string
-                  nullable: true
-                sourceConfiguration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  required:
-                    - type
-                    - url
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the data source
+                    attribution:
+                      type: string
                       nullable: true
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                        - OTHER
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                      nullable: true
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                      nullable: true
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
-                      nullable: true
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the security configuration
-                      nullable: true
-                  allOf:
-                    - anyOf:
-                        - properties:
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          description: URL of the data source
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the data source
+                          nullable: true
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                            - OTHER
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          description: URL of the authentication server
+                          nullable: true
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                          nullable: true
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                          nullable: true
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the security configuration
+                          nullable: true
+                      allOf:
+                        - anyOf:
+                            - properties:
+                                type:
+                                  not:
+                                    enum:
+                                      - EXTERNAL_OAUTH2
+                            - required:
+                                - authServer
+                                - clientId
+                                - clientSecret
+                      example:
+                        type: EU_LDT_DATA_PLATFORM
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                example:
+                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                    name: EU LDT Platform
+                    attribution: Example attribution text
+                    sourceConfiguration:
+                      type: EU_LDT_DATA_PLATFORM
+                      url: https://data.platform.eu
+                      headers: []
+                    securityConfiguration:
+                      type: EU_LDT_IDENTITY_MANAGEMENT
+                      authServer: null
+                      clientId: null
+                      clientSecret: null
+                      headers: []
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        attribution:
+                          type: string
+                          nullable: true
+                        sourceConfiguration:
+                          type: object
+                          required:
+                            - type
+                            - url
+                          properties:
                             type:
-                              not:
-                                enum:
-                                  - EXTERNAL_OAUTH2
-                        - required:
-                            - authServer
-                            - clientId
-                            - clientSecret
-                  example:
-                    type: EU_LDT_DATA_PLATFORM
-                    authServer: null
-                    clientId: null
-                    clientSecret: null
-                    headers: []
+                              type: string
+                              enum:
+                                - EU_LDT_DATA_PLATFORM
+                                - EU_LDT_USE_CASES_&_SCENARIOS
+                                - EXTERNAL
+                              description: Type of the data source
+                            url:
+                              type: string
+                              format: uri
+                              description: URL of the data source
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the data source
+                              nullable: true
+                        securityConfiguration:
+                          type: object
+                          required:
+                            - type
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - EU_LDT_IDENTITY_MANAGEMENT
+                                - EXTERNAL_OAUTH2
+                                - OTHER
+                              description: Type of security configuration
+                            authServer:
+                              type: string
+                              format: uri
+                              description: URL of the authentication server
+                              nullable: true
+                            clientId:
+                              type: string
+                              description: Client ID for authentication
+                              nullable: true
+                            clientSecret:
+                              type: string
+                              description: Client secret for authentication
+                              nullable: true
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the security configuration
+                              nullable: true
+                          allOf:
+                            - anyOf:
+                                - properties:
+                                    type:
+                                      not:
+                                        enum:
+                                          - EXTERNAL_OAUTH2
+                                - required:
+                                    - authServer
+                                    - clientId
+                                    - clientSecret
+                          example:
+                            type: EU_LDT_DATA_PLATFORM
+                            authServer: null
+                            clientId: null
+                            clientSecret: null
+                            headers: []
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                      name: EU LDT Platform
+                      attribution: Example attribution text
+                      sourceConfiguration:
+                        type: EU_LDT_DATA_PLATFORM
+                        url: https://data.platform.eu
+                        headers: []
+                      securityConfiguration:
+                        type: EU_LDT_IDENTITY_MANAGEMENT
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform

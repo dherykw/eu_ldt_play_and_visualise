@@ -15,6 +15,7 @@ import {
   combineTimeWithDate,
   validateTimePickerValue,
   validateEndDateValue,
+  validateTimeNotInPast,
 } from '../../../../../src/pages/Report/utils/reportsUtils';
 import { MapsModel } from '../../../../../src/models/maps.model';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
@@ -750,6 +751,58 @@ describe('reportsUtils', () => {
       );
 
       expect(result).toBe(true);
+    });
+  });
+
+  describe('validateTimeNotInPast', () => {
+    describe('Valid cases', () => {
+      it('should return true when time is null', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, null)).toBe(true);
+      });
+
+      it('should return true when time is undefined', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, undefined)).toBe(true);
+      });
+
+      it('should return true when date is in the future', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        const futureTime = '2026-02-26T08:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, futureTime)).toBe(true);
+      });
+
+      it('should return true when time is in the future for today', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        const futureTime = '2026-02-25T11:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, futureTime)).toBe(true);
+      });
+
+      it('should return true when time is current time for today', () => {
+        const currentTime = '2026-02-25T12:00:00.000Z';
+        const sameTime = '2026-02-25T12:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, sameTime)).toBe(true);
+      });
+    });
+
+    describe('Invalid cases (time in the past)', () => {
+      it('should return false when date is in the past', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        const pastTime = '2026-02-24T08:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, pastTime)).toBe(false);
+      });
+
+      it('should return false when time is in the past for today', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        const pastTime = '2026-02-25T09:00:00.000Z';
+        expect(validateTimeNotInPast(currentTime, pastTime)).toBe(false);
+      });
+
+      it('should return false when time is 30 minutes in the past', () => {
+        const currentTime = '2026-02-25T10:00:00.000Z';
+        const pastTime = '2026-02-25T09:30:00.000Z';
+        expect(validateTimeNotInPast(currentTime, pastTime)).toBe(false);
+      });
     });
   });
 });

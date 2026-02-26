@@ -78,8 +78,22 @@ describe('XRUIPanel', () => {
 
       panel.setFeatureProperties(properties);
 
-      expect(panel['currentProperties']).toBe(properties);
+      expect(panel['currentProperties']).toEqual(properties);
       expect(panel['scrollIndex']).toBe(0);
+    });
+
+    it('should remove vr_* properties from details panel state', () => {
+      panel.setFeatureProperties({
+        name: 'Building A',
+        height: 10,
+        vr_color: '#ff0000',
+        vr_height: 12,
+      });
+
+      expect(panel['currentProperties']).toEqual({
+        name: 'Building A',
+        height: 10,
+      });
     });
 
     it('should handle null properties', () => {

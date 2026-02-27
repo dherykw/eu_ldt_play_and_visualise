@@ -11,26 +11,49 @@ import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import { createMapsPVActions } from '../../components/PVDataGrid/createMapsPVActions';
+import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
-import type { ListActions } from '../../crud/CrudView';
-import { MapsModel } from '../../models/maps.model';
-import { DataLayerModel } from '../../models/dataLayers.model';
 import { useApiService } from '../../context/ApiServiceContext';
+import type { ListActions } from '../../crud/CrudView';
+import { DataLayerModel } from '../../models/dataLayers.model';
+import { MapsModel } from '../../models/maps.model';
 import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
 interface MapsListProps {
   readonly data: MapsModel[];
   readonly actions?: ListActions<MapsModel>;
   readonly checkboxSelection: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
-function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
+function MapsList({
+  data,
+  actions,
+  checkboxSelection,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: MapsListProps) {
   const { t } = useTranslation();
   const apiService = useApiService();
   const [dataLayersMap, setDataLayersMap] = useState<Record<string, string>>({});
   const [isLoadingDataLayers, setIsLoadingDataLayers] = useState(true);
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   useEffect(() => {
     const fetchDataLayers = async () => {
@@ -118,6 +141,12 @@ function MapsList({ data, actions, checkboxSelection }: MapsListProps) {
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

@@ -373,7 +373,9 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         [],
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -411,7 +413,9 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         mockFilters,
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -452,7 +456,9 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         [],
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -498,6 +504,52 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
         details: 'UserId is required',
+      });
+    });
+
+    it('should return paginated maps when page and pageSize are provided', async () => {
+      const mockMaps = [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
+          scope: MapScope.PRIVATE,
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (mockRequest as any).query = { page: '1', pageSize: '10' };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(listMapsService).mockResolvedValue({
+        maps: mockMaps,
+        total: 1,
+        page: 1,
+        pageSize: 10,
+      } as any);
+
+      await listMaps(mockRequest as any, mockReply);
+
+      expect(listMapsService).toHaveBeenCalledWith(
+        [],
+        '123e4567-e89b-12d3-a456-426614175000',
+        1,
+        10
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        data: mockMaps,
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
       });
     });
   });

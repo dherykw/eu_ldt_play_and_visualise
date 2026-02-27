@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { IApiService, CustomError, GetAllParams } from '../services/api/IApiService';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CustomError, GetAllParams, IApiService } from '../services/api/IApiService';
 
 interface UseListProps {
   trigger?: number;
@@ -56,13 +56,18 @@ function useList<T>(
   const [page, setPage] = useState(props?.initialPage ?? 1);
   const [pageSize, setPageSize] = useState(props?.initialPageSize ?? 10);
 
+  const pageRef = useRef(page);
+  const pageSizeRef = useRef(pageSize);
+  pageRef.current = page;
+  pageSizeRef.current = pageSize;
+
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
       setError(null);
       setLoading(true);
       try {
         const finalParams = props?.enableServerPagination
-          ? { ...innerParams, page, pageSize }
+          ? { ...innerParams, page: pageRef.current, pageSize: pageSizeRef.current }
           : innerParams;
 
         const response = await apiService.getAll<T>(innerEndpoint, finalParams);
@@ -96,7 +101,7 @@ function useList<T>(
         setLoading(false);
       }
     },
-    [apiService, props?.enableServerPagination, page, pageSize],
+    [apiService, props?.enableServerPagination],
   );
 
   const handlePageChange = useCallback((newPage: number) => {

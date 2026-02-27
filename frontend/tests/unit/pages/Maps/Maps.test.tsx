@@ -1402,4 +1402,36 @@ describe('Maps component', () => {
       );
     });
   });
+
+  it('should pass server-side pagination data to the view without crashing', async () => {
+    const mockHandlePageChange = jest.fn();
+    const mockHandlePageSizeChange = jest.fn();
+
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: mockHandlePageSizeChange,
+      currentPageSize: 10,
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.EMPTY_VIEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+
+    await act(async () => {
+      renderWithContext(<Maps />);
+    });
+
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  });
 });

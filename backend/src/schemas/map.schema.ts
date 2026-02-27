@@ -11,9 +11,10 @@ import {
   commonErrorExamples,
   commonForbiddenExamples,
   commonUUIDs,
-  mapLayerExample,
   mapExample,
+  mapLayerExample,
 } from './common-examples.js';
+import { paginationSchema } from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -144,24 +145,62 @@ export const mapItemSchema = {
 export const listMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'List all maps',
-  description: 'Retrieves a list of all maps',
+  description:
+    'Retrieves a list of all maps. Include page and pageSize query parameters for paginated results.',
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: mapItemSchema,
-      example: [
+      oneOf: [
         {
-          ...mapExample,
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          description: 'Real-time traffic monitoring map',
-          style_url: 'https://example.com/styles/traffic.json',
-          map_image: 'https://example.com/images/traffic-map.png',
+          type: 'array',
+          items: mapItemSchema,
+          example: [
+            {
+              ...mapExample,
+              owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+              description: 'Real-time traffic monitoring map',
+              style_url: 'https://example.com/styles/traffic.json',
+              map_image: 'https://example.com/images/traffic-map.png',
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: mapItemSchema,
+            },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                ...mapExample,
+                owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+                description: 'Real-time traffic monitoring map',
+                style_url: 'https://example.com/styles/traffic.json',
+                map_image: 'https://example.com/images/traffic-map.png',
+              },
+            ],
+            pagination: {
+              total: 1,
+              page: 1,
+              pageSize: 10,
+              totalPages: 1,
+            },
+          },
         },
       ],
     },

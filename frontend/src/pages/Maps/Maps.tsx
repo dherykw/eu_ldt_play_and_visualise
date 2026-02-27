@@ -100,10 +100,19 @@ const Maps = function MapsComponent(): ReactElement {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<MPModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<MPModel>(
+    apiService,
+    DOMAIN,
+    { filters: currentFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   const {
     create,
@@ -450,6 +459,8 @@ const Maps = function MapsComponent(): ReactElement {
     isMutating: state.isMutating,
     dependencies: state.dependencies,
     activeView: state.viewMode,
+    pagination,
+    currentPageSize,
     handlers: {
       onFiltersChange: handleFiltersChange,
       onNew: handleNewMaps,
@@ -458,6 +469,8 @@ const Maps = function MapsComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
       onToggleView: () => {
         dispatch({ type: CAT.TOGGLE_VIEW });
       },
@@ -492,6 +505,8 @@ const Maps = function MapsComponent(): ReactElement {
       isMutating={crudViewProps.isMutating}
       dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
+      pagination={crudViewProps.pagination}
+      currentPageSize={crudViewProps.currentPageSize}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}

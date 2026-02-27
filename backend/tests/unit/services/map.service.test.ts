@@ -44,6 +44,7 @@ vi.mock('../../../src/models/map.model', () => ({
   Map: {
     create: vi.fn(),
     findAll: vi.fn(),
+    findAndCountAll: vi.fn(),
     findByPk: vi.fn(),
     findOne: vi.fn(),
     update: vi.fn(),
@@ -714,6 +715,161 @@ describe('map.service', () => {
         ],
       });
       expect(result).toEqual([]);
+    });
+
+    it('should return paginated maps when page and pageSize are provided', async () => {
+      const userId = 'owner-id-1';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'public-map-id',
+            name: 'Public Map',
+            owner_id: 'owner-id-1',
+            description: 'Public description',
+            style_url: 'https://public.com/style.json',
+            map_image: mockB64Image,
+            scope_type: MapScope.PUBLIC,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAndCountAll).mockResolvedValue({
+        rows: mockMaps as any,
+        count: 1,
+      } as any);
+
+      vi.mocked(Map.findAll)
+        .mockResolvedValueOnce([] as any)
+        .mockResolvedValueOnce([] as any);
+
+      const result = await listMapsService([], userId, 1, 10);
+
+      expect(Map.findAndCountAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+        distinct: true,
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+        ],
+      });
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.total).toBe(1);
+        expect(result.page).toBe(1);
+        expect(result.pageSize).toBe(10);
+        expect(result.maps).toHaveLength(1);
+      }
+    });
+
+    it('should calculate correct offset for page 2', async () => {
+      const userId = 'owner-id-1';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-3',
+            name: 'Map 3',
+            owner_id: 'owner-id-1',
+            description: 'desc',
+            style_url: 'https://example.com/style.json',
+            map_image: mockB64Image,
+            scope_type: MapScope.PUBLIC,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAndCountAll).mockResolvedValue({
+        rows: mockMaps as any,
+        count: 25,
+      } as any);
+
+      vi.mocked(Map.findAll)
+        .mockResolvedValueOnce([] as any)
+        .mockResolvedValueOnce([] as any);
+
+      const result = await listMapsService([], userId, 2, 10);
+
+      expect(Map.findAndCountAll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          limit: 10,
+          offset: 10,
+        })
+      );
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.total).toBe(25);
+        expect(result.page).toBe(2);
+        expect(result.pageSize).toBe(10);
+      }
+    });
+
+    it('should return empty paginated result when no maps found', async () => {
+      const userId = 'owner-id-1';
+
+      vi.mocked(Map.findAndCountAll).mockResolvedValue({
+        rows: [] as any,
+        count: 0,
+      } as any);
+
+      const result = await listMapsService([], userId, 1, 10);
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.maps).toEqual([]);
+        expect(result.total).toBe(0);
+        expect(result.page).toBe(1);
+        expect(result.pageSize).toBe(10);
+      }
+    });
+
+    it('should return simple array when page and pageSize are not provided', async () => {
+      const userId = 'owner-id-1';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'public-map-id',
+            name: 'Public Map',
+            owner_id: 'owner-id-1',
+            description: 'Public description',
+            style_url: 'https://public.com/style.json',
+            map_image: mockB64Image,
+            scope_type: MapScope.PUBLIC,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll)
+        .mockResolvedValueOnce(mockMaps as any)
+        .mockResolvedValueOnce([] as any)
+        .mockResolvedValueOnce([] as any);
+
+      const result = await listMapsService([], userId);
+
+      expect(Map.findAndCountAll).not.toHaveBeenCalled();
+      expect(Array.isArray(result)).toBe(true);
     });
   });
 

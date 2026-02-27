@@ -81,6 +81,10 @@ describe('Instances Component', () => {
       error: null,
       setTrigger: mockSetTrigger,
       getAll: mockGetAll,
+      pagination: undefined,
+      handlePageChange: jest.fn(),
+      handlePageSizeChange: jest.fn(),
+      currentPageSize: undefined,
     });
 
     mockUseMapNameResolver.mockReturnValue({
@@ -182,6 +186,7 @@ describe('Instances Component', () => {
           expect.objectContaining({ field: 'report_id', op: 'eq', value: 'report-1' }),
         ]),
       }),
+      expect.anything(),
     );
   });
 
@@ -211,6 +216,7 @@ describe('Instances Component', () => {
           expect.objectContaining({ field: 'report_id', op: 'eq', value: 'report-1' }),
         ]),
       }),
+      expect.anything(),
     );
 
     await waitFor(() => {
@@ -352,8 +358,8 @@ describe('Instances Component', () => {
 
       expect(labels).toContain('Test Report');
 
-      const instancesCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.instances_of'),
+      const instancesCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
+        crumb.label?.includes('domains.reports.instances_of'),
       );
       expect(instancesCrumb).toBeDefined();
     });
@@ -366,8 +372,8 @@ describe('Instances Component', () => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
       const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
 
-      const reportsCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
+        crumb.label?.includes('domains.reports.home'),
       );
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toContain('Test Map');
@@ -455,5 +461,32 @@ describe('Instances Component', () => {
 
     renderComponent();
     expect(screen.getByText(/Network error/i)).toBeInTheDocument();
+  });
+
+  it('should render InstancesList with server-side pagination when pagination data is provided', async () => {
+    const mockHandlePageChange = jest.fn();
+
+    mockUseList.mockReturnValue({
+      data: mockInstancesData,
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: jest.fn(),
+      currentPageSize: 10,
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockHandlePageChange).toHaveBeenCalledWith(2);
   });
 });

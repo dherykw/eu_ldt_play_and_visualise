@@ -475,4 +475,37 @@ describe('InstancesList Component', () => {
       expect(screen.queryByText('serverError')).not.toBeInTheDocument();
     });
   });
+
+  it('renders with server-side pagination and calls onPageChange when page changes', async () => {
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    const paginationProps = {
+      total: 100,
+      page: 1,
+      pageSize: 10,
+      totalPages: 10,
+    };
+
+    render(
+      <InstancesList
+        data={mockData}
+        checkboxSelection={false}
+        pagination={paginationProps}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockOnPageChange).toHaveBeenCalledTimes(1);
+    expect(mockOnPageChange).toHaveBeenCalledWith(2);
+  });
 });

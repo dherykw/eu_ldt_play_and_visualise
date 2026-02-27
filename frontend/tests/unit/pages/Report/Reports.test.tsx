@@ -513,8 +513,8 @@ describe('Reports component', () => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
       const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
 
-      const reportsCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
+        crumb.label?.includes('domains.reports.home'),
       );
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toBe(`domains.reports.home ${mockMapName}`);
@@ -602,6 +602,37 @@ describe('Reports component', () => {
     await waitFor(() => {
       const heading = screen.getByRole('heading', { level: 1 });
       expect(heading.textContent).toContain('common.unknown_map');
+    });
+  });
+
+  it('should render correctly when pagination data is available from useReportsCrud', async () => {
+    (useReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(CS.LIST_VIEW),
+        items: testReports,
+        status: CS.LIST_VIEW,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'list',
+        hasKanbanView: false,
+      },
+      currentFilters: [],
+      activeSnackbars: [],
+      listHookError: null,
+      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
+      currentPageSize: 10,
+      handlers: {
+        ...mockHandlers,
+        onPageChange: jest.fn(),
+        onPageSizeChange: jest.fn(),
+      },
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
     });
   });
 });

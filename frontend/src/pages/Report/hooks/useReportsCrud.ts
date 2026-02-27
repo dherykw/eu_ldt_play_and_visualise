@@ -80,15 +80,24 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, 'reports', {
-    filters: [
-      ...currentFilters,
-      { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId ?? '' },
-    ],
-  });
+  } = useList<DSModel>(
+    apiService,
+    'reports',
+    {
+      filters: [
+        ...currentFilters,
+        { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId ?? '' },
+      ],
+    },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   type ModelPayload = Omit<
     DSModel,
@@ -351,6 +360,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     activeSnackbars,
     listHookError,
     formattedLoadError,
+    pagination,
+    currentPageSize,
     isExporting,
     handlers: {
       onFiltersChange: handleFiltersChange,
@@ -366,6 +377,8 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
       onSwitchToEdit: handleSwitchToEdit,
       onInstanceHistory: handleInstanceHistory,
       onExport: handleExport,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
     },
   };
 };

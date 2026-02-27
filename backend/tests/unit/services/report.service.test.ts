@@ -869,6 +869,111 @@ describe('Report Service', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('should return paginated reports when page and pageSize provided', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+      const filters: FilterParams[] = [];
+
+      const mockReports = [
+        {
+          dataValues: {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            created_at: new Date(),
+            updated_at: new Date(),
+          },
+        },
+      ];
+
+      vi.mocked(Report.findAndCountAll).mockResolvedValue({
+        rows: mockReports as any,
+        count: 15,
+      } as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles,
+        1,
+        10
+      );
+
+      expect(Report.findAndCountAll).toHaveBeenCalledWith({
+        where: expect.any(Object),
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+      });
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.total).toBe(15);
+        expect(result.page).toBe(1);
+        expect(result.pageSize).toBe(10);
+        expect(result.reports).toHaveLength(1);
+      }
+    });
+
+    it('should return paginated reports with correct offset for page 2', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+
+      const mockReports = [
+        {
+          dataValues: {
+            id: 'report-3',
+            name: 'Test Report 3',
+            description: 'Description 3',
+            owner_id: 'user-1',
+            map_id: 'map-1',
+            scope: 'PUBLIC' as MapScope,
+            layers: [],
+            plots: [],
+            frecuency: TEST_REPORT_FREQUENCY,
+            created_at: new Date(),
+            updated_at: new Date(),
+          },
+        },
+      ];
+
+      vi.mocked(Report.findAndCountAll).mockResolvedValue({
+        rows: mockReports as any,
+        count: 25,
+      } as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService([], userId, userRoles, 2, 10);
+
+      expect(Report.findAndCountAll).toHaveBeenCalledWith(
+        expect.objectContaining({ limit: 10, offset: 10 })
+      );
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.total).toBe(25);
+        expect(result.page).toBe(2);
+      }
+    });
+
+    it('should return simple array when page and pageSize not provided', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+
+      vi.mocked(Report.findAll).mockResolvedValue([]);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService([], userId, userRoles);
+
+      expect(Array.isArray(result)).toBe(true);
+      expect(Report.findAll).toHaveBeenCalled();
+    });
   });
 
   describe('updateReportService', () => {

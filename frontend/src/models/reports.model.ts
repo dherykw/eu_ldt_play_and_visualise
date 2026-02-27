@@ -34,6 +34,23 @@ export interface ReportsModel {
   createdAt?: Date;
   updatedAt?: Date;
   owner?: string;
+  map?: {
+    name: string;
+    scope: 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+    map_image?: string;
+    layers?: Array<{
+      layerId: string;
+      configuration: {
+        name: string;
+      };
+    }>;
+    plots?: Array<{
+      id: string;
+      configuration: {
+        name: string;
+      };
+    }>;
+  };
 }
 
 export interface ReportsFormData {

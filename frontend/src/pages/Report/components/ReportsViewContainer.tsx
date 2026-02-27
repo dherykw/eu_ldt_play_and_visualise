@@ -86,7 +86,13 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
 
   const components = useMemo(
     () => ({
-      Filters: showMapFilter ? ReportsFilterWithMap : ReportsFilterWithoutMap,
+      Filters: showMapFilter
+        ? (props: {
+            readonly onFiltersChange: (filters: IFilter[]) => void;
+            readonly currentFilters: IFilter[];
+            // eslint-disable-next-line react/jsx-props-no-spreading
+          }) => <ReportsFilterWithMap {...props} />
+        : ReportsFilterWithoutMap,
       List: ListComponent,
       FormComponent: ReportsFormAdapter,
     }),

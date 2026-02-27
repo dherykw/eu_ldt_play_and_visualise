@@ -11,7 +11,6 @@ import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
-import { useMapNameResolver } from '../../../../src/hooks/useMapNameResolver';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import Reports from '../../../../src/pages/Report/Reports';
@@ -55,7 +54,6 @@ jest.mock('../../../../src/pages/Report/ReportsList', () => ({
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
-jest.mock('../../../../src/hooks/useMapNameResolver');
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -117,7 +115,7 @@ describe('Reports component', () => {
   const mockMapId = '550e8400-e29b-41d4-a716-446655440000';
   const mockMapName = 'Test Map';
 
-  const createReport = (id: string, name: string): ReportsModel => ({
+  const createReport = (id: string, name: string, includeMap = true): ReportsModel => ({
     id,
     name,
     description: `${name} Description`,
@@ -127,6 +125,15 @@ describe('Reports component', () => {
     frecuency: 'DTSTART=20250101T100000Z',
     layers: [],
     plots: [],
+    ...(includeMap && {
+      map: {
+        name: mockMapName,
+        scope: 'PUBLIC' as const,
+        map_image: 'img',
+        layers: [],
+        plots: [],
+      },
+    }),
   });
 
   const testReports: ReportsModel[] = [
@@ -170,11 +177,6 @@ describe('Reports component', () => {
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
 
     (useList as jest.Mock).mockReturnValue(mockMapHookResult);
-
-    (useMapNameResolver as jest.Mock).mockReturnValue({
-      mapName: mockMapName,
-      isLoading: false,
-    });
 
     (useReportsCrud as jest.Mock).mockReturnValue({
       state: {
@@ -336,17 +338,27 @@ describe('Reports component', () => {
     });
   });
 
-  it('should handle map not found', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [],
-      loading: false,
-      error: null,
-      setTrigger: jest.fn(),
-    });
+  it('should handle reports without map information', async () => {
+    const reportsWithoutMap = [
+      createReport('report-1', 'Weekly Report', false),
+      createReport('report-2', 'Monthly Report', false),
+    ];
 
-    (useMapNameResolver as jest.Mock).mockReturnValue({
-      mapName: undefined,
-      isLoading: false,
+    (useReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(CS.LIST_VIEW),
+        items: reportsWithoutMap,
+        status: CS.LIST_VIEW,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'list',
+        hasKanbanView: false,
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
     });
 
     await act(async () => {
@@ -355,7 +367,8 @@ describe('Reports component', () => {
 
     await waitFor(() => {
       const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading.textContent).toContain('common.unknown_map');
+      expect(heading).toBeInTheDocument();
+      expect(heading.textContent).toBe('domains.reports.home');
     });
   });
 
@@ -467,35 +480,24 @@ describe('Reports component', () => {
     expect(screen.queryByRole('button', { name: 'domains.reports.create_button' })).toBeNull();
   });
 
-  it('should handle map loading error', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [],
-      loading: false,
-      error: { code: '404', message: 'Map not found' },
-      setTrigger: jest.fn(),
-    });
-
-    (useMapNameResolver as jest.Mock).mockReturnValue({
-      mapName: undefined,
-      isLoading: false,
-    });
-
+  it('should display map name from reports when available', async () => {
     await act(async () => {
       renderWithContext(<Reports />);
     });
 
     await waitFor(() => {
       const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading.textContent).toContain('common.unknown_map');
+      expect(heading.textContent).toContain(mockMapName);
     });
   });
 
-  it('should set breadcrumbs with correct map name in the breadcrumb structure', async () => {
+  it('should set breadcrumbs with map name from reports data', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+      const lastCall = mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1];
+      const breadcrumbsArg = lastCall[0];
 
       expect(Array.isArray(breadcrumbsArg)).toBe(true);
       expect(breadcrumbsArg.length).toBeGreaterThanOrEqual(3);
@@ -506,12 +508,13 @@ describe('Reports component', () => {
     });
   });
 
-  it('should include reports of map breadcrumb with map name', async () => {
+  it('should include reports breadcrumb with map name extracted from reports', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
+      const lastCall = mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1];
+      const breadcrumbsArg = lastCall[0];
 
       const reportsCrumb = breadcrumbsArg.find(
         (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
@@ -589,10 +592,35 @@ describe('Reports component', () => {
     });
   });
 
-  it('should use unknown_map when mapName is not available', async () => {
-    (useMapNameResolver as jest.Mock).mockReturnValue({
-      mapName: undefined,
-      isLoading: false,
+  it('should display map name with scope label for non-public maps', async () => {
+    const privateMapReports = [
+      {
+        ...createReport('report-1', 'Weekly Report'),
+        map: {
+          name: mockMapName,
+          scope: 'PRIVATE' as const,
+          map_image: 'img',
+          layers: [],
+          plots: [],
+        },
+      },
+    ];
+
+    (useReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(CS.LIST_VIEW),
+        items: privateMapReports,
+        status: CS.LIST_VIEW,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'list',
+        hasKanbanView: false,
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
     });
 
     await act(async () => {
@@ -600,8 +628,15 @@ describe('Reports component', () => {
     });
 
     await waitFor(() => {
-      const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading.textContent).toContain('common.unknown_map');
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const breadcrumbsArg =
+        mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1][0];
+      const reportsCrumb = breadcrumbsArg.find(
+        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      );
+      expect(reportsCrumb).toBeDefined();
+      expect(reportsCrumb.label).toContain(mockMapName);
+      expect(reportsCrumb.label).toContain('domains.maps.scopeTypes.PRIVATE');
     });
   });
 });

@@ -5,7 +5,7 @@
  *   Pablo Bruixola
  */
 import AddIcon from '@mui/icons-material/Add';
-import { ReactElement, useCallback, useEffect, useMemo } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
@@ -14,7 +14,6 @@ import { createPageActionButton } from '../../crud/crud.utils';
 import { CRUD_STATE as CS } from '../../crud/crudReducer';
 import type { CrudViewProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import { useMapNameResolver } from '../../hooks/useMapNameResolver';
 import { ReportsFormData as REFormData, ReportsModel as REModel } from '../../models/reports.model';
 import { sanitizeId } from '../../utils/securityUtils';
 import ReportsViewContainer from './components/ReportsViewContainer';
@@ -89,10 +88,9 @@ const Reports = function ReportsComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const { mapId } = useParams<{ mapId: string }>();
+  const [mapName, setMapName] = useState<string>('');
 
   const sanitizedMapId = sanitizeId(mapId);
-
-  const { mapName, isLoading: isLoadingMap } = useMapNameResolver(sanitizedMapId);
 
   if (!sanitizedMapId || !/^[0-9a-f-]{36}$/i.test(sanitizedMapId)) {
     throw new Error('Invalid map ID');
@@ -105,7 +103,21 @@ const Reports = function ReportsComponent(): ReactElement {
   const { state, currentFilters, activeSnackbars, listHookError, handlers, isExporting } = crudData;
 
   useEffect(() => {
-    if (mapId && !isLoadingMap) {
+    const reportWithMap = state.items.find((item) => item.map?.name);
+    if (reportWithMap?.map?.name) {
+      const mapScope = reportWithMap.map.scope;
+      const name = reportWithMap.map.name;
+      if (mapScope && mapScope !== 'PUBLIC') {
+        const scopeLabel = t(`domains.maps.scopeTypes.${mapScope}`);
+        setMapName(`${name} (${scopeLabel})`);
+      } else {
+        setMapName(name);
+      }
+    }
+  }, [state.items, t]);
+
+  useEffect(() => {
+    if (mapId) {
       const breadcrumbs = getReportsBreadcrumbs(
         state.status,
         mapName,
@@ -115,7 +127,7 @@ const Reports = function ReportsComponent(): ReactElement {
       );
       setBreadcrumbs(breadcrumbs);
     }
-  }, [mapId, mapName, setBreadcrumbs, t, state.status, state.current?.name, isLoadingMap]);
+  }, [mapId, mapName, setBreadcrumbs, t, state.status, state.current?.name]);
 
   const pageActions = useCallback((): CrudViewProps<REModel, REFormData>['pageActions'] => {
     if (!isButtonVisible(state.status)) {
@@ -152,7 +164,7 @@ const Reports = function ReportsComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
-  const defaultTitle = `${t('domains.reports.home')} ${mapName ?? t('common.unknown_map')}`;
+  const defaultTitle = `${t('domains.reports.home')}${mapName ? ` ${mapName}` : ''}`;
   const pageTitle = getReportsPageTitle({
     status: state.status,
     domainKey,

@@ -4,15 +4,12 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import type { CrudViewProps, ListActions } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
-import useList from '../../hooks/useList';
-import { MapsModel as MapModel } from '../../models/maps.model';
 import { ReportsFormData as DSFormData, ReportsModel as DSModel } from '../../models/reports.model';
 import AllReportsList from './AllReportsList';
 import ReportsViewContainer from './components/ReportsViewContainer';
@@ -45,9 +42,7 @@ const getAllReportsBreadcrumbs = (
 const AllReports = function AllReportsComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
-  const apiService = useApiService();
 
-  const [mapNames, setMapNames] = useState<Record<string, string>>({});
   const crudData = useAllReportsCrud({
     domainKey,
   });
@@ -60,26 +55,6 @@ const AllReports = function AllReportsComponent(): ReactElement {
     handlers,
     isExporting,
   } = crudData;
-
-  const {
-    data: allMapsData,
-    loading: allMapsLoading,
-    setTrigger: setMapsTrigger,
-  } = useList<MapModel>(apiService, 'maps');
-
-  useEffect(() => {
-    setMapsTrigger(Date.now());
-  }, [setMapsTrigger]);
-
-  useEffect(() => {
-    if (!allMapsLoading && allMapsData && allMapsData.length > 0) {
-      const mapNamesMap: Record<string, string> = {};
-      for (const map of allMapsData) {
-        mapNamesMap[map.id] = map.name;
-      }
-      setMapNames(mapNamesMap);
-    }
-  }, [allMapsData, allMapsLoading]);
 
   useEffect(() => {
     const breadcrumbs = getAllReportsBreadcrumbs(state.status, state.current?.name, t);
@@ -119,6 +94,22 @@ const AllReports = function AllReportsComponent(): ReactElement {
     defaultTitle,
   });
 
+  const processedData = useMemo(() => {
+    return state.items.map((report) => {
+      if (report.map?.name && report.map.scope && report.map.scope !== 'PUBLIC') {
+        const scopeLabel = t(`domains.maps.scopeTypes.${report.map.scope}`);
+        return {
+          ...report,
+          map: {
+            ...report.map,
+            name: `${report.map.name} (${scopeLabel})`,
+          },
+        };
+      }
+      return report;
+    });
+  }, [state.items, t]);
+
   const DataListWithMapNames = useCallback(
     (props: {
       readonly data: DSModel[];
@@ -127,14 +118,13 @@ const AllReports = function AllReportsComponent(): ReactElement {
     }) => {
       return (
         <AllReportsList
-          data={props.data}
+          data={processedData}
           actions={props.actions}
           checkboxSelection={props.checkboxSelection}
-          mapNames={mapNames}
         />
       );
     },
-    [mapNames],
+    [processedData],
   );
 
   return (

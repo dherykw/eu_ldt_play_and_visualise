@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { Box } from '@mui/material';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -57,7 +57,31 @@ function ReportsForm({
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { mapId: mapIdFromUrl } = useParams<{ mapId: string }>();
   const mapId = mapIdFromUrl ?? (initialData as ReportsFormData & { map_id?: string })?.map_id;
+  const reportId = (initialData as Partial<ReportsModel>)?.id;
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+
+  const [reportData, setReportData] = useState<ReportsModel | null>(null);
+  const [isLoadingReport, setIsLoadingReport] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (mapId && reportId) {
+      const fetchReport = async () => {
+        setIsLoadingReport(true);
+        try {
+          const data = await apiService.request<ReportsModel>(
+            `maps/${mapId}/reports/${reportId}`,
+            'GET',
+          );
+          setReportData(data);
+        } catch {
+          setReportData(null);
+        } finally {
+          setIsLoadingReport(false);
+        }
+      };
+      void fetchReport();
+    }
+  }, [mapId, reportId, apiService]);
 
   const { validator, isValidating, ErrorUniqueSnackbar, currentErrorMessage } =
     useValidateUniqueHook<ReportsModel>({
@@ -70,7 +94,33 @@ function ReportsForm({
       connectionErrorMessage: t('common.fetchError'),
     });
 
-  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems(mapId);
+  const shouldFetchMap = !reportId;
+  const { allMapsLoading, mapImage, availableLayers, availablePlots } = useAvailableMapItems(
+    shouldFetchMap ? mapId : null,
+  );
+
+  const effectiveMapImage = reportData?.map?.map_image ?? mapImage;
+  const effectiveAvailableLayers = useMemo(
+    () =>
+      reportData?.map?.layers
+        ? reportData.map.layers.map((layer) => ({
+            id: layer.layerId,
+            name: layer.configuration.name,
+          }))
+        : availableLayers,
+    [reportData?.map?.layers, availableLayers],
+  );
+  const effectiveAvailablePlots = useMemo(
+    () =>
+      reportData?.map?.plots
+        ? reportData.map.plots.map((plot) => ({
+            id: plot.id,
+            name: plot.configuration.name,
+          }))
+        : availablePlots,
+    [reportData?.map?.plots, availablePlots],
+  );
+  const effectiveLoading = reportId ? isLoadingReport : allMapsLoading;
 
   const [mapErrors] = useState<MapError[]>([]);
 
@@ -110,8 +160,8 @@ function ReportsForm({
   const watchedMonthDay = watch('frecuency.monthDay');
   const watchedEndDate = watch('frecuency.endDate');
 
-  const selectedLayerItems = useSelectedMapItems(watchedLayers, availableLayers);
-  const selectedPlotItems = useSelectedMapItems(watchedPlots, availablePlots);
+  const selectedLayerItems = useSelectedMapItems(watchedLayers, effectiveAvailableLayers);
+  const selectedPlotItems = useSelectedMapItems(watchedPlots, effectiveAvailablePlots);
 
   useEffect(() => {
     const subscription = watch((value) => {
@@ -123,7 +173,12 @@ function ReportsForm({
   }, [onChange, watch]);
 
   useEffect(() => {
-    if (initialData && availableLayers.length > 0 && availablePlots.length > 0) {
+    if (
+      initialData &&
+      effectiveAvailableLayers.length > 0 &&
+      effectiveAvailablePlots.length > 0 &&
+      !isLoading
+    ) {
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
@@ -133,7 +188,7 @@ function ReportsForm({
         frecuency: initialData.frecuency,
       });
     }
-  }, [initialData, reset, availableLayers, availablePlots]);
+  }, [initialData, reset, effectiveAvailableLayers, effectiveAvailablePlots]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
@@ -208,8 +263,8 @@ function ReportsForm({
         control={control}
         validator={validator}
         currentErrorMessage={currentErrorMessage}
-        mapImage={mapImage}
-        isLoadingMap={allMapsLoading}
+        mapImage={effectiveMapImage}
+        isLoadingMap={effectiveLoading}
         initialData={initialData}
         isReadOnly={isReadOnly}
       />
@@ -220,7 +275,7 @@ function ReportsForm({
             control={control}
             initialLayers={initialData?.layers ?? []}
             watchedLayers={watchedLayers}
-            availableLayers={availableLayers}
+            availableLayers={effectiveAvailableLayers}
             selectedLayerItems={selectedLayerItems}
             mapErrors={mapErrors}
             onSelectionChange={handleLayersSelectionChange}
@@ -235,7 +290,7 @@ function ReportsForm({
             control={control}
             initialPlots={initialData?.plots ?? []}
             watchedPlots={watchedPlots}
-            availablePlots={availablePlots}
+            availablePlots={effectiveAvailablePlots}
             selectedPlotItems={selectedPlotItems}
             mapErrors={mapErrors}
             onSelectionChange={handlePlotsSelectionChange}

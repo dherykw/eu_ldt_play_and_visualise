@@ -77,7 +77,7 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => row.map_name ?? '-',
+      valueGetter: (_value, row) => row.report?.map?.name ?? row.map_name ?? '-',
     },
     {
       field: 'created_at',

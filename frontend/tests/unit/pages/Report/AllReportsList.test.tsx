@@ -138,6 +138,10 @@ const mockReports: ReportsModel[] = [
     frecuency: 'DTSTART:20260212T100000Z\nRRULE:FREQ=WEEKLY;WKST=SU;BYDAY=MO',
     createdAt: new Date('2025-01-01T00:00:00Z'),
     updatedAt: new Date('2025-01-02T00:00:00Z'),
+    map: {
+      name: 'Test Map 1',
+      scope: 'PUBLIC',
+    },
   },
   {
     id: '2',
@@ -152,13 +156,12 @@ const mockReports: ReportsModel[] = [
     frecuency: '',
     createdAt: new Date('2025-01-03T00:00:00Z'),
     updatedAt: new Date('2025-01-04T00:00:00Z'),
+    map: {
+      name: 'Test Map 2',
+      scope: 'PRIVATE',
+    },
   },
 ];
-
-const mockMapNames = {
-  map1: 'Test Map 1',
-  map2: 'Test Map 2',
-};
 
 const mockOnEdit = jest.fn();
 const mockOnRemove = jest.fn();
@@ -170,7 +173,7 @@ describe('AllReportsList', () => {
     jest.clearAllMocks();
   });
 
-  it('renders correctly with provided data', () => {
+  it('renders correctly with all reports data', () => {
     render(
       <AllReportsList
         data={mockReports}
@@ -181,32 +184,14 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
     expect(screen.getByTestId('data-list')).toBeInTheDocument();
     expect(screen.getByText('Report 1')).toBeInTheDocument();
     expect(screen.getByText('Report 2')).toBeInTheDocument();
-  });
-
-  it('displays the correct report name in the name column', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-      />,
-    );
-
-    expect(screen.getByText('Report 1')).toBeInTheDocument();
-    expect(screen.getByText('Report 2')).toBeInTheDocument();
+    expect(screen.getByTestId('row-1')).toBeInTheDocument();
+    expect(screen.getByTestId('row-2')).toBeInTheDocument();
   });
 
   it('displays map names correctly', () => {
@@ -220,7 +205,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -228,10 +212,15 @@ describe('AllReportsList', () => {
     expect(screen.getByText('Test Map 2')).toBeInTheDocument();
   });
 
-  it('displays "-" when map name is not found', () => {
+  it('displays "-" when map property is missing', () => {
+    const reportsWithoutMap = mockReports.map((report) => ({
+      ...report,
+      map: undefined,
+    }));
+
     render(
       <AllReportsList
-        data={mockReports}
+        data={reportsWithoutMap}
         actions={{
           onEdit: mockOnEdit,
           onRemove: mockOnRemove,
@@ -239,11 +228,10 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={{}}
       />,
     );
 
-    const mapCells = screen.getAllByTestId(/cell-\d+-map_id/);
+    const mapCells = screen.getAllByTestId(/cell-\d+-map.name/);
     expect(mapCells[0]).toHaveTextContent('-');
     expect(mapCells[1]).toHaveTextContent('-');
   });
@@ -259,7 +247,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -278,7 +265,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -297,38 +283,21 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
     expect(screen.getByText('domains.reports.frequency.weekly')).toBeInTheDocument();
   });
 
-  it('displays "-" for empty or invalid frequency', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-      />,
-    );
-
-    const frequencyCells = screen.getAllByTestId(/cell-\d+-frecuency/);
-    const dashCell = frequencyCells.find((cell) => cell.textContent === '-');
-    expect(dashCell).toBeInTheDocument();
-  });
-
-  it('handles parseRRULE errors gracefully', () => {
+  it('displays "-" for empty or invalid frequency and handles parseRRULE errors', () => {
     const reportsWithInvalidFrequency: ReportsModel[] = [
       {
         ...mockReports[0],
         frecuency: 'INVALID_RRULE',
+      },
+      {
+        ...mockReports[1],
+        frecuency: '',
       },
     ];
 
@@ -342,12 +311,13 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
-    const frequencyCell = screen.getByTestId('cell-1-frecuency');
-    expect(frequencyCell).toHaveTextContent('-');
+    const frequencyCells = screen.getAllByTestId(/cell-\d+-frecuency/);
+    frequencyCells.forEach((cell) => {
+      expect(cell).toHaveTextContent('-');
+    });
   });
 
   it('displays formatted next_run date', () => {
@@ -368,7 +338,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -387,7 +356,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -408,7 +376,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -429,7 +396,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
         isUserRole={false}
       />,
     );
@@ -451,7 +417,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
         isUserRole={false}
       />,
     );
@@ -462,7 +427,7 @@ describe('AllReportsList', () => {
     expect(mockOnRemove).toHaveBeenCalledWith(mockReports[0]);
   });
 
-  it('does not show edit/remove buttons for user role', () => {
+  it('shows only details and history buttons for user role (no edit/remove)', () => {
     render(
       <AllReportsList
         data={mockReports}
@@ -473,37 +438,18 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
         isUserRole={true}
       />,
     );
 
     expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
-  });
-
-  it('shows only details and history buttons for user role', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-        isUserRole={true}
-      />,
-    );
-
     expect(screen.getAllByTestId('details-button')).toHaveLength(2);
     expect(screen.getAllByTestId('instance_history-button')).toHaveLength(2);
   });
 
-  it('enables checkbox selection when checkboxSelection is true', () => {
-    render(
+  it('handles checkbox selection based on prop', () => {
+    const { rerender } = render(
       <AllReportsList
         data={mockReports}
         actions={{
@@ -513,15 +459,12 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={true}
-        mapNames={mockMapNames}
       />,
     );
 
     expect(screen.getByTestId('checkbox-selection')).toBeInTheDocument();
-  });
 
-  it('does not enable checkbox selection when checkboxSelection is false', () => {
-    render(
+    rerender(
       <AllReportsList
         data={mockReports}
         actions={{
@@ -531,7 +474,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -549,7 +491,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -591,7 +532,6 @@ describe('AllReportsList', () => {
           onInstanceHistory: mockOnInstanceHistory,
         }}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
@@ -601,26 +541,7 @@ describe('AllReportsList', () => {
     expect(screen.getByText('domains.reports.frequency.custom')).toBeInTheDocument();
   });
 
-  it('displays all rows with unique keys', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-      />,
-    );
-
-    expect(screen.getByTestId('row-1')).toBeInTheDocument();
-    expect(screen.getByTestId('row-2')).toBeInTheDocument();
-  });
-
-  it('handles actions being undefined', () => {
+  it('handles partial actions gracefully', () => {
     const partialActions: Partial<ListActions<ReportsModel>> = {
       onDetails: mockOnDetails,
     };
@@ -630,48 +551,10 @@ describe('AllReportsList', () => {
         data={mockReports}
         actions={partialActions as ListActions<ReportsModel>}
         checkboxSelection={false}
-        mapNames={mockMapNames}
       />,
     );
 
     expect(screen.getByTestId('data-list')).toBeInTheDocument();
-  });
-
-  it('renders actions column without header text', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-      />,
-    );
-
-    const actionsCells = screen.getAllByTestId(/cell-\d+-actions/);
-    expect(actionsCells.length).toBeGreaterThan(0);
-  });
-
-  it('uses correct icons for actions', () => {
-    render(
-      <AllReportsList
-        data={mockReports}
-        actions={{
-          onEdit: mockOnEdit,
-          onRemove: mockOnRemove,
-          onDetails: mockOnDetails,
-          onInstanceHistory: mockOnInstanceHistory,
-        }}
-        checkboxSelection={false}
-        mapNames={mockMapNames}
-      />,
-    );
-
-    const detailsButtons = screen.getAllByTestId('details-button');
-    expect(detailsButtons.length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('details-button')).toHaveLength(2);
   });
 });

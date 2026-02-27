@@ -23,6 +23,9 @@ export interface ReportData {
   owner_id: string;
   scope: MapScope;
   map_id: string;
+  map?: {
+    name: string;
+  };
 }
 
 export interface ReportInstance extends InstanceResponse {

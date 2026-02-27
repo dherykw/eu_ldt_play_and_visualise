@@ -10,13 +10,12 @@ import {
   createReportService,
   deleteReportService,
   generateReportWithInstanceService,
-  getAllReportsData,
   getReportByNameService,
   getReportDataById,
   getReportsService,
+  getReportWithMapAndPlotsByIdService,
   listReportsService,
   updateReportService,
-  validateMapAccess,
   validateReportAccess,
 } from '@services/report.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
@@ -94,15 +93,6 @@ async function validateReportAccessWithAuth(
     );
 
     const { report, map } = await getReportDataById(mapId, reportId);
-
-    if (!validateMapAccess(map, userInfo.sub, roles)) {
-      req.raw.context!.errorMessage = 'Forbidden access to map report';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: `Error ${operation} report`,
-        details: 'Forbidden access to map report',
-      });
-      return { success: false };
-    }
 
     if (!validateReportAccess(report, userInfo.sub, roles)) {
       req.raw.context!.errorMessage = 'Forbidden access to report';
@@ -322,17 +312,6 @@ export const getReports = async (
       return;
     }
 
-    const { map } = await getAllReportsData(mapId);
-
-    if (!validateMapAccess(map, userInfo.sub, roles)) {
-      req.raw.context!.errorMessage = 'Forbidden access to map reports';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error fetching reports',
-        details: 'Forbidden access to map reports',
-      });
-      return;
-    }
-
     const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error: unknown) {
@@ -352,11 +331,30 @@ export const getReportById = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'getReportById';
   try {
-    const validation = await validateReportAccessWithAuth(req, res, 'fetching');
-    if (!validation.success) return;
+    const { mapId, reportId } = req.params;
 
-    const { report } = validation;
-    const reportResponse = toReportResponse(report);
+    if (!validateMapAndReportIds(req, mapId, reportId, res, 'fetching')) {
+      return;
+    }
+
+    const reportResponse = await getReportWithMapAndPlotsByIdService(
+      mapId,
+      reportId
+    );
+
+    const { userInfo, roles } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!validateReportAccess(reportResponse, userInfo.sub, roles)) {
+      req.raw.context!.errorMessage = 'Forbidden access to report';
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching report',
+        details: 'Forbidden access to report',
+      });
+      return;
+    }
+
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(reportResponse));
@@ -455,14 +453,9 @@ export const getReportFile = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
     const pdfBuffer = await generateReportWithInstanceService(
       mapId,
       reportId,
-      userInfo.sub,
       req.log
     );
 

@@ -131,9 +131,20 @@ describe('InstanceService', () => {
         id: mockInstanceId,
         created_at: mockCreatedAt,
         report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Test Report',
+          owner_id: mockUserId,
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
+        },
         document: {
           id: mockDocumentId,
           created_at: mockCreatedAt,
+          content: mockPdfBuffer,
         },
       };
 
@@ -275,6 +286,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
         },
         document: {
           id: mockDocumentId,
@@ -309,6 +323,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
         },
         document: {
           id: mockDocumentId,
@@ -377,6 +394,9 @@ describe('InstanceService', () => {
           owner_id: '888e4567-e89b-12d3-a456-426614674020',
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Public Map',
+          },
         },
       };
 
@@ -397,6 +417,9 @@ describe('InstanceService', () => {
           owner_id: '888e4567-e89b-12d3-a456-426614674020',
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Public Map',
+          },
         },
       });
     });
@@ -435,6 +458,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PRIVATE',
           map_id: '723e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Private Map',
+          },
         },
       };
 
@@ -452,6 +478,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PRIVATE',
           map_id: '723e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Private Map',
+          },
         },
       });
     });
@@ -469,6 +498,9 @@ describe('InstanceService', () => {
           owner_id: ownerId,
           scope: 'RESTRICTED',
           map_id: '823e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Restricted Map',
+          },
         },
       };
 
@@ -489,6 +521,9 @@ describe('InstanceService', () => {
           owner_id: ownerId,
           scope: 'RESTRICTED',
           map_id: '823e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Restricted Map',
+          },
         },
       });
     });
@@ -507,6 +542,9 @@ describe('InstanceService', () => {
             owner_id: '523e4567-e89b-12d3-a456-426614674020',
             scope: 'PUBLIC',
             map_id: '523e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Public Map',
+            },
           },
         },
       ];
@@ -521,6 +559,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -548,6 +592,9 @@ describe('InstanceService', () => {
             owner_id: mockInstances[0].report.owner_id,
             scope: 'PUBLIC',
             map_id: '523e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Public Map',
+            },
           },
         },
       ]);
@@ -566,6 +613,9 @@ describe('InstanceService', () => {
             owner_id: restrictedUserId,
             scope: 'RESTRICTED',
             map_id: '623e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Restricted Map',
+            },
           },
         },
       ];
@@ -580,6 +630,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -607,6 +663,9 @@ describe('InstanceService', () => {
             owner_id: restrictedUserId,
             scope: 'RESTRICTED',
             map_id: '623e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Restricted Map',
+            },
           },
         },
       ]);
@@ -624,6 +683,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PRIVATE',
             map_id: '723e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Private Map',
+            },
           },
         },
       ];
@@ -638,6 +700,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -665,6 +733,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PRIVATE',
             map_id: '723e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Private Map',
+            },
           },
         },
       ]);
@@ -695,6 +766,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -733,6 +810,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -770,6 +853,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -800,6 +889,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -836,6 +931,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PUBLIC',
             map_id: '923e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Test Map',
+            },
           },
         },
       ];
@@ -850,6 +948,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -877,6 +981,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PUBLIC',
             map_id: '923e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Test Map',
+            },
           },
         },
       ]);

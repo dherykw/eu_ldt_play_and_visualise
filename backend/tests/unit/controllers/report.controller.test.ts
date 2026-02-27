@@ -24,9 +24,9 @@ import {
   createReportService,
   deleteReportService,
   generateReportWithInstanceService,
-  getAllReportsData,
   getReportByNameService,
   getReportDataById,
+  getReportWithMapAndPlotsByIdService,
   getReportsService,
   listReportsService,
   updateReportService,
@@ -430,65 +430,21 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getAllReportsData).mockResolvedValue({
-        reports: [],
-        map: mockMap,
-      });
       vi.mocked(validateMapAccess).mockReturnValue(true);
       vi.mocked(getReportsService).mockResolvedValue(reports as any);
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(getAllReportsData).toHaveBeenCalledWith(mapId);
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
       expect(getReportsService).toHaveBeenCalledWith(mapId, userId, roles);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
       expect(mockReply.send).toHaveBeenCalled();
-    });
-
-    it('should return 403 when user cannot access map reports', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
-      const getReportsRequest = createMockRequest<{
-        Params: { mapId: string };
-      }>({
-        params: { mapId },
-        cookies: { access_token: VALID_TOKEN_MOCK },
-      });
-
-      const mockMap = { scope_type: 'PRIVATE', owner_id: 'other-user' };
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
-      } as any);
-      vi.mocked(getAllReportsData).mockResolvedValue({
-        reports: [],
-        map: mockMap,
-      });
-      vi.mocked(validateMapAccess).mockReturnValue(false);
-
-      await getReports(getReportsRequest, mockReply as FastifyReply);
-
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
-        details: 'Forbidden access to map reports',
-      });
     });
 
     it('should return error when mapId is missing', async () => {
@@ -527,7 +483,6 @@ describe('Report Controller', () => {
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(getAllReportsData).not.toHaveBeenCalled();
       expect(getReportsService).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
@@ -555,7 +510,7 @@ describe('Report Controller', () => {
         roles,
       } as any);
       const error = new Error('Service error');
-      vi.mocked(getAllReportsData).mockRejectedValue(error);
+      vi.mocked(getReportsService).mockRejectedValue(error);
 
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
@@ -749,9 +704,16 @@ describe('Report Controller', () => {
         name: 'Test Report',
         description: 'Test Description',
         scope: MapScope.PUBLIC,
+        owner: userId,
         layers: [],
         plots: [],
         frecuency: 'weekly',
+        map: {
+          scope: MapScope.PUBLIC,
+          name: 'Test Map',
+          layers: [],
+          plots: [],
+        },
       };
 
       const getReportByIdRequest = createMockRequest<{
@@ -761,28 +723,24 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
-      const mockReport = { dataValues: expectedReport };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
-      vi.mocked(validateMapAccess).mockReturnValue(true);
+      vi.mocked(getReportWithMapAndPlotsByIdService).mockResolvedValue(
+        expectedReport as any
+      );
       vi.mocked(validateReportAccess).mockReturnValue(true);
-      vi.mocked(toReportResponse).mockReturnValue(expectedReport as any);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(getReportDataById).toHaveBeenCalledWith(mapId, reportId);
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
+      expect(getReportWithMapAndPlotsByIdService).toHaveBeenCalledWith(
+        mapId,
+        reportId
+      );
       expect(validateReportAccess).toHaveBeenCalledWith(
-        mockReport,
+        expectedReport,
         userId,
         roles
       );
@@ -790,50 +748,6 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
       expect(mockReply.send).toHaveBeenCalled();
-    });
-
-    it('should return 403 when user cannot access map', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
-      const getReportByIdRequest = createMockRequest<{
-        Params: { mapId: string; reportId: string };
-      }>({
-        params: { mapId, reportId },
-        cookies: { access_token: VALID_TOKEN_MOCK },
-      });
-
-      const mockReport = {
-        dataValues: {
-          id: reportId,
-          scope: MapScope.PRIVATE,
-          owner_id: 'other-user',
-        },
-      };
-      const mockMap = { scope_type: 'PRIVATE', owner_id: 'other-user' };
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
-      } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
-      vi.mocked(validateMapAccess).mockReturnValue(false);
-
-      await getReportById(getReportByIdRequest, mockReply as FastifyReply);
-
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching report',
-        details: 'Forbidden access to map report',
-      });
     });
 
     it('should return 403 when user cannot access report', async () => {
@@ -849,30 +763,32 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
-      const mockReport = {
-        dataValues: {
-          id: reportId,
-          scope: MapScope.RESTRICTED,
-          owner_id: 'other-user',
+      const mockReportResponse = {
+        id: reportId,
+        scope: MapScope.RESTRICTED,
+        owner: 'other-user',
+        map: {
+          scope: MapScope.PUBLIC,
+          name: 'Test Map',
+          layers: [],
+          plots: [],
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportWithMapAndPlotsByIdService).mockResolvedValue(
+        mockReportResponse as any
+      );
       vi.mocked(validateMapAccess).mockReturnValue(true);
       vi.mocked(validateReportAccess).mockReturnValue(false);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
       expect(validateReportAccess).toHaveBeenCalledWith(
-        mockReport,
+        mockReportResponse,
         userId,
         roles
       );
@@ -945,12 +861,16 @@ describe('Report Controller', () => {
         roles,
       } as any);
       const error = new Error('Service error');
-      vi.mocked(getReportDataById).mockRejectedValue(error);
+      vi.mocked(getReportWithMapAndPlotsByIdService).mockRejectedValue(error);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report by Id',
+      });
     });
 
     it('should handle authentication failure in helper function', async () => {
@@ -969,8 +889,12 @@ describe('Report Controller', () => {
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report by Id',
+      });
     });
 
     it('should handle service errors in helper function', async () => {
@@ -991,12 +915,16 @@ describe('Report Controller', () => {
         roles,
       } as any);
       const error = new Error('Database connection error');
-      vi.mocked(getReportDataById).mockRejectedValue(error);
+      vi.mocked(getReportWithMapAndPlotsByIdService).mockRejectedValue(error);
 
       await getReportById(getReportByIdRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching report by Id',
+      });
     });
 
     it('should handle errors after successful validation in getReportById', async () => {
@@ -1172,6 +1100,31 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalled();
     });
+
+    it('should return 401 if userId is missing from authProvider', async () => {
+      const roles = [Roles.ADMIN];
+
+      const listReportsRequest = createMockRequest<FilterRoute>({
+        query: {},
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: undefined },
+        roles,
+      } as any);
+
+      await listReports(listReportsRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching reports',
+        details: 'UserId is required',
+      });
+    });
   });
 
   describe('updateReport', () => {
@@ -1218,7 +1171,6 @@ describe('Report Controller', () => {
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
       expect(getReportDataById).toHaveBeenCalledWith(mapId, reportId);
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
         userId,
@@ -1237,11 +1189,11 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalled();
     });
 
-    it('should return 403 when user cannot access map for update', async () => {
+    it('should update a public report on a private map', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
       const userId = 'user-123';
-      const roles = [Roles.USER];
+      const roles = [Roles.TECHNICIAN];
 
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1269,18 +1221,30 @@ describe('Report Controller', () => {
         report: mockReport,
         map: mockMap,
       });
-      vi.mocked(validateMapAccess).mockReturnValue(false);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+      vi.mocked(updateReportService).mockResolvedValue(
+        mockCreatedReport as any
+      );
+      vi.mocked(toReportResponse).mockReturnValue(mockCreatedReport as any);
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      expect(validateReportAccess).toHaveBeenCalledWith(
+        mockReport,
+        userId,
+        roles
       );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error updating report',
-        details: 'Forbidden access to map report',
-      });
+      expect(updateReportService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        mockReportData,
+        userId,
+        expect.any(Object)
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_OK
+      );
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return 403 when user cannot access report for update', async () => {
@@ -1614,11 +1578,9 @@ describe('Report Controller', () => {
 
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
       expect(generateReportWithInstanceService).toHaveBeenCalledWith(
         mapId,
         reportId,
-        userId,
         expect.anything()
       );
       expect(mockReply.header).toHaveBeenCalledWith(
@@ -1677,27 +1639,32 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should handle authentication failure', async () => {
+    it('should handle "is required" service error', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
+      const userId = 'user-123';
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
         params: { mapId, reportId },
-        cookies: { access_token: INVALID_TOKEN },
+        cookies: { access_token: VALID_TOKEN },
       });
 
-      const error = new Error('Failed to fetch user info');
-      vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      const error = new Error('UserId is required');
+      vi.mocked(generateReportWithInstanceService).mockRejectedValue(error);
 
       await getReportFile(getReportFileRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
+        details: 'Required parameters are missing',
       });
     });
 
@@ -1838,7 +1805,6 @@ describe('Report Controller', () => {
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(getReportDataById).toHaveBeenCalledWith(mapId, reportId);
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
         userId,
@@ -1856,11 +1822,11 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalled();
     });
 
-    it('should return 403 when user cannot access map for deletion', async () => {
+    it('should delete a public report on a private map', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
       const userId = 'user-123';
-      const roles = [Roles.USER];
+      const roles = [Roles.TECHNICIAN];
 
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1886,18 +1852,26 @@ describe('Report Controller', () => {
         report: mockReport,
         map: mockMap,
       });
-      vi.mocked(validateMapAccess).mockReturnValue(false);
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+      vi.mocked(deleteReportService).mockResolvedValue(true);
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(validateMapAccess).toHaveBeenCalledWith(mockMap, userId, roles);
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      expect(validateReportAccess).toHaveBeenCalledWith(
+        mockReport,
+        userId,
+        roles
       );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error deleting report',
-        details: 'Forbidden access to map report',
-      });
+      expect(deleteReportService).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        userId,
+        mockTransaction
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT
+      );
+      expect(mockReply.send).toHaveBeenCalled();
     });
 
     it('should return 403 when user cannot access report for deletion', async () => {

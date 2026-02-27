@@ -137,6 +137,12 @@ export async function listInstancesService(
         association: 'report',
         required: true,
         attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+        include: [
+          {
+            association: 'map',
+            attributes: ['name'],
+          },
+        ],
       },
     ],
     order: [['created_at', 'DESC']],

@@ -8,10 +8,13 @@
  */
 import { Instance } from '@models/instance.model.js';
 import { Map } from '@models/map.model.js';
-import { MapDatalayer } from '@models/mapDatalayer.model.js';
-import { MapPlot } from '@models/mapPlot.model.js';
+import {
+  MapDatalayer,
+  MapDatalayerAttributes,
+} from '@models/mapDatalayer.model.js';
+import { MapPlot, MapPlotAttributes } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
-import { Report } from '@models/report.model.js';
+import { Report, ReportAttributes } from '@models/report.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
@@ -23,7 +26,6 @@ import {
   ReportBody,
   ReportCreationData,
   ReportResponseData,
-  ReportWithMapResponse,
 } from '../types/report.types.js';
 import { Roles } from '../types/roles.enum.js';
 import {
@@ -34,10 +36,7 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
-import {
-  toReportResponse,
-  toReportWithMapResponse,
-} from '../utils/report.mapper.js';
+import { toReportResponse } from '../utils/report.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
@@ -117,7 +116,7 @@ export function validateMapAccess(
 export async function getReportDataById(
   mapId: string,
   reportId: string
-): Promise<{ report: any; map: any }> {
+): Promise<{ report: Report; map: Map }> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -148,7 +147,12 @@ export async function getReportDataById(
 export async function getReportDataWithMapById(
   mapId: string,
   reportId: string
-): Promise<{ report: any; map: any; mapDatalayers: any[]; mapPlots: any[] }> {
+): Promise<{
+  report: ReportAttributes;
+  mapData: MapResponse;
+  mapDatalayers: MapDatalayerAttributes[];
+  mapPlots: MapPlotAttributes[];
+}> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -157,8 +161,8 @@ export async function getReportDataWithMapById(
     throw new Error('ReportId is required');
   }
 
-  const map = await Map.findByPk(mapId);
-  if (!map) {
+  const mapData = await getMapByIdService(mapId);
+  if (!mapData) {
     throw new Error('Map not found');
   }
 
@@ -193,47 +197,12 @@ export async function getReportDataWithMapById(
 
   const result = {
     report: report.dataValues,
-    map: map.dataValues,
+    mapData,
     mapDatalayers: filteredMapDatalayers.map((layer) => layer.dataValues),
     mapPlots: mapPlots.map((plot) => plot.dataValues),
   };
 
   return result;
-}
-
-export async function getAllReportsData(
-  mapId: string
-): Promise<{ reports: any[]; map: any }> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const reports = await Report.findAll({
-    where: {
-      map_id: mapId,
-    },
-    order: [['created_at', 'DESC']],
-  });
-
-  return { reports, map };
-}
-
-export async function getAllReportsDataWithFilter(
-  filters: FilterParams[]
-): Promise<any[]> {
-  const filter = buildQuery(filters, Report);
-
-  const reports = await Report.findAll({
-    where: filter,
-    order: [['created_at', 'DESC']],
-  });
-
-  return reports;
 }
 
 async function validateLayersAndPlots(
@@ -413,7 +382,6 @@ export async function createReportService(
 function buildReportPermissionFilter(userId: string, userRoles: string[]) {
   const isAdmin = userRoles.includes(Roles.ADMIN);
   const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-  const isUser = userRoles.includes(Roles.USER);
 
   if (isAdmin || isTechnician) {
     return {
@@ -425,16 +393,7 @@ function buildReportPermissionFilter(userId: string, userRoles: string[]) {
     };
   }
 
-  if (isUser) {
-    return {
-      [Op.or]: [
-        { scope: 'PUBLIC' },
-        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-      ],
-    };
-  }
-
-  return { id: { [Op.eq]: null } };
+  throw new Error('User must have at least one valid role');
 }
 
 async function getInstanceCountByReportIds(
@@ -475,12 +434,16 @@ export async function listReportsService(
   const filter = buildQuery(filters, Report);
   const permissionFilter = buildReportPermissionFilter(userId, roles);
 
-  const combinedFilter = filters
-    ? { [Op.and]: [filter, permissionFilter] }
-    : permissionFilter;
+  const combinedFilter = { [Op.and]: [filter, permissionFilter] };
 
   const reports = await Report.findAll({
     where: combinedFilter,
+    include: [
+      {
+        model: Map,
+        as: 'map',
+      },
+    ],
     order: [['updated_at', 'DESC']],
   });
 
@@ -509,8 +472,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const roles = userRoles ?? [Roles.ADMIN];
-  const permissionFilter = buildReportPermissionFilter(userId, roles);
+  const permissionFilter = buildReportPermissionFilter(userId, userRoles ?? []);
 
   const filteredReports = await Report.findAll({
     where: {
@@ -543,13 +505,10 @@ export async function getReportByIdService(
 export async function getReportWithMapAndPlotsByIdService(
   mapId: string,
   reportId: string
-): Promise<ReportWithMapResponse> {
-  const { report, mapDatalayers, mapPlots } = await getReportDataWithMapById(
-    mapId,
-    reportId
-  );
+): Promise<ReportResponseData> {
+  const { report, mapData } = await getReportDataWithMapById(mapId, reportId);
 
-  const mapInfo = toReportWithMapResponse(report, mapDatalayers, mapPlots);
+  const mapInfo = toReportResponse(report, 0, mapData);
 
   return mapInfo;
 }
@@ -672,17 +631,10 @@ export async function deleteReportService(
 export async function generateReportWithInstanceService(
   mapId: string,
   reportId: string,
-  userId: string,
   logger: { error: (message: string, error?: unknown) => void }
 ): Promise<Buffer> {
   const map = await getMapByIdService(mapId);
   if (!map) throw new Error('Map not found');
-
-  if (map.owner !== userId) {
-    const error = new Error('Forbidden access to private map');
-    (error as any).statusCode = 403;
-    throw error;
-  }
 
   let pdfBuffer: Buffer;
   try {

@@ -29,6 +29,12 @@ const instanceItemSchema = {
         owner_id: { type: 'string', format: 'uuid' },
         scope: { type: 'string', enum: ['PUBLIC', 'RESTRICTED', 'PRIVATE'] },
         map_id: { type: 'string', format: 'uuid' },
+        map: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+          },
+        },
       },
     },
   },
@@ -59,6 +65,9 @@ export const listInstanceSchema: FastifySchema = {
             owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
             scope: 'PUBLIC',
             map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+            map: {
+              name: 'Example Map',
+            },
           },
         },
       ],

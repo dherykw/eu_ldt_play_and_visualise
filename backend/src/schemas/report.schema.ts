@@ -6,12 +6,52 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import { errorResponseSchema } from './map.schema.js';
+import {
+  errorResponseSchema,
+  scopeSchema as mapScopeSchema,
+} from './map.schema.js';
 
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
   description: 'Scope type of the report',
+};
+
+const configurationNameSchema = {
+  type: 'object',
+  required: ['name'],
+  properties: {
+    name: {
+      type: 'string',
+      description: 'Name of the layer/plot',
+    },
+  },
+};
+
+const simplifiedLayerSchema = {
+  type: 'object',
+  required: ['layerId', 'configuration'],
+  properties: {
+    layerId: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the layer',
+    },
+    configuration: configurationNameSchema,
+  },
+};
+
+const simplifiedPlotSchema = {
+  type: 'object',
+  required: ['id', 'configuration'],
+  properties: {
+    id: {
+      type: 'string',
+      format: 'uuid',
+      description: 'ID of the plot',
+    },
+    configuration: configurationNameSchema,
+  },
 };
 
 export const reportItemSchema = {
@@ -72,7 +112,70 @@ export const reportItemSchema = {
       format: 'date-time',
       description: 'Last update date/time in UTC',
     },
+    map: {
+      type: 'object',
+      description: 'map information',
+      properties: {
+        name: { type: 'string', description: 'Name of the map' },
+        scope: mapScopeSchema,
+        map_image: { type: 'string', description: 'Image of the map' },
+        layers: {
+          type: 'array',
+          description: 'Map data layers with layerId and configuration.name',
+          items: simplifiedLayerSchema,
+        },
+        plots: {
+          type: 'array',
+          description: 'Map plots with id and configuration.name',
+          items: simplifiedPlotSchema,
+        },
+      },
+    },
   },
+};
+
+const REPORT_ID_EXAMPLE = 'r1e2p3o4-r5t6-7890-abcd-ef1234567890';
+const MAP_ID_EXAMPLE = 'm1a2p3s4-i5d6-7890-abcd-ef1234567890';
+const OWNER_ID_EXAMPLE = 'u1s2e3r4-i5d6-7890-abcd-ef1234567890';
+const PLOT_ID_EXAMPLE = 'p1l2o3t4-i5d6-7890-abcd-ef1234567890';
+const LAYER_ID_EXAMPLE = 'l1a2y3e4-r5i6-7890-abcd-ef1234567890';
+
+const baseReportExample = {
+  id: REPORT_ID_EXAMPLE,
+  name: 'Monthly Traffic Report',
+  description: 'Monthly summary of traffic data',
+  map_id: MAP_ID_EXAMPLE,
+  owner: OWNER_ID_EXAMPLE,
+  scope: 'PUBLIC' as const,
+  layers: ['traffic_flow'],
+  plots: [PLOT_ID_EXAMPLE],
+  frecuency: 'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+  instances: 0,
+  next_run: '2025-02-01T09:00:00Z',
+  createdAt: '2025-01-01T10:00:00Z',
+  updatedAt: '2025-01-15T14:30:00Z',
+};
+
+const mapInfoBasic = {
+  name: 'Traffic Analysis Map',
+  scope: 'PUBLIC' as const,
+};
+
+const mapInfoComplete = {
+  ...mapInfoBasic,
+  map_image: 'base64-encoded-image-data',
+  layers: [
+    {
+      layerId: LAYER_ID_EXAMPLE,
+      configuration: { name: 'Traffic Flow Layer' },
+    },
+  ],
+  plots: [
+    {
+      id: PLOT_ID_EXAMPLE,
+      configuration: { name: 'Traffic Volume Plot' },
+    },
+  ],
 };
 
 export const reportBodySchema = {
@@ -145,24 +248,10 @@ export const getReportByNameSchema: FastifySchema = {
       description:
         'Returns array with report if found, empty array if not found',
       example: [
-        [
-          {
-            id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-            name: 'Monthly Traffic Report',
-            description: 'Monthly summary of traffic data',
-            map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-            scope: 'PUBLIC',
-            layers: ['traffic_flow', 'congestion'],
-            plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-            frecuency:
-              'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-            instances: 5,
-            next_run: '2025-02-01T09:00:00Z',
-            createdAt: '2025-01-01T10:00:00Z',
-            updatedAt: '2025-01-15T14:30:00Z',
-          },
-        ],
+        {
+          id: REPORT_ID_EXAMPLE,
+          name: baseReportExample.name,
+        },
       ],
     },
     400: {
@@ -197,20 +286,9 @@ export const listReportsSchema: FastifySchema = {
       items: reportItemSchema,
       example: [
         {
-          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-          name: 'Monthly Traffic Report',
-          description: 'Monthly summary of traffic data',
-          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          layers: ['traffic_flow'],
-          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-          frecuency:
-            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+          ...baseReportExample,
           instances: 5,
-          next_run: '2025-02-01T09:00:00Z',
-          createdAt: '2025-01-01T10:00:00Z',
-          updatedAt: '2025-01-15T14:30:00Z',
+          map: mapInfoBasic,
         },
       ],
     },
@@ -250,24 +328,10 @@ export const createReportSchema: FastifySchema = {
   response: {
     201: {
       ...reportItemSchema,
-      example: [
-        {
-          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-          name: 'Monthly Traffic Report',
-          description: 'Monthly summary of traffic data',
-          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          layers: ['traffic_flow'],
-          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-          frecuency:
-            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-          instances: 0,
-          next_run: '2025-02-01T09:00:00Z',
-          createdAt: '2025-01-01T10:00:00Z',
-          updatedAt: '2025-01-01T10:00:00Z',
-        },
-      ],
+      example: {
+        ...baseReportExample,
+        updatedAt: '2025-01-01T10:00:00Z',
+      },
     },
     400: {
       ...errorResponseSchema,
@@ -308,26 +372,7 @@ export const getReportsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: reportItemSchema,
-      example: [
-        [
-          {
-            id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-            name: 'Monthly Traffic Report',
-            description: 'Monthly summary of traffic data',
-            map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-            scope: 'PUBLIC',
-            layers: ['traffic_flow'],
-            plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-            frecuency:
-              'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-            instances: 5,
-            next_run: '2025-02-01T09:00:00Z',
-            createdAt: '2025-01-01T10:00:00Z',
-            updatedAt: '2025-01-15T14:30:00Z',
-          },
-        ],
-      ],
+      example: [baseReportExample],
     },
     400: {
       ...errorResponseSchema,
@@ -372,24 +417,10 @@ export const getReportByIdSchema: FastifySchema = {
   response: {
     200: {
       ...reportItemSchema,
-      example: [
-        {
-          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-          name: 'Monthly Traffic Report',
-          description: 'Monthly summary of traffic data',
-          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          layers: ['traffic_flow'],
-          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-          frecuency:
-            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-          instances: 5,
-          next_run: '2025-02-01T09:00:00Z',
-          createdAt: '2025-01-01T10:00:00Z',
-          updatedAt: '2025-01-15T14:30:00Z',
-        },
-      ],
+      example: {
+        ...baseReportExample,
+        map: mapInfoComplete,
+      },
     },
     400: {
       ...errorResponseSchema,
@@ -436,23 +467,16 @@ export const updateReportSchema: FastifySchema = {
   response: {
     200: {
       ...reportItemSchema,
-      example: [
-        {
-          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-          name: 'Monthly Traffic Report Updated',
-          description: 'Updated monthly summary of traffic data',
-          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'RESTRICTED',
-          layers: ['traffic_flow', 'congestion'],
-          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-          frecuency: 'DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO',
-          instances: 5,
-          next_run: '2025-02-03T09:00:00Z',
-          createdAt: '2025-01-01T10:00:00Z',
-          updatedAt: '2025-01-20T16:45:00Z',
-        },
-      ],
+      example: {
+        ...baseReportExample,
+        name: 'Monthly Traffic Report Updated',
+        description: 'Updated monthly summary of traffic data',
+        scope: 'RESTRICTED',
+        layers: ['traffic_flow', 'congestion'],
+        frecuency: 'DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO',
+        next_run: '2025-02-03T09:00:00Z',
+        updatedAt: '2025-01-20T16:45:00Z',
+      },
     },
     400: {
       ...errorResponseSchema,
@@ -570,7 +594,7 @@ export const getReportFileSchema: FastifySchema = {
       type: 'string',
       format: 'binary',
       description: 'PDF report file',
-      example: ['<binary PDF data>'],
+      example: '<binary PDF data>',
     },
     400: {
       ...errorResponseSchema,

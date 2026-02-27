@@ -34,10 +34,7 @@ export interface ReportResponseData extends BaseReportData {
   next_run: Date | null;
   createdAt: Date;
   updatedAt: Date;
-}
-
-export interface ReportWithMapResponse extends ReportResponseData {
-  map: MapResponseData;
+  map?: MapResponseData;
 }
 
 export interface MapDatalayerData {
@@ -54,8 +51,11 @@ export interface MapPlotData {
 }
 
 export interface MapResponseData extends Partial<Map> {
-  layers: MapDatalayerData[];
-  plots: MapPlotData[];
+  name?: string;
+  scope?: MapScope;
+  map_image?: string;
+  layers?: Array<{ layerId: string; configuration: DataLayerConfiguration }>;
+  plots?: Array<{ id: string; configuration: DataLayerConfiguration }>;
 }
 
 export interface ReportWithMapAndDataResponse {

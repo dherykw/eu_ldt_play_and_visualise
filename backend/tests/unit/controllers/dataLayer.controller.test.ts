@@ -192,7 +192,11 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([]);
+    expect(listDataLayersService).toHaveBeenCalledWith(
+      [],
+      undefined,
+      undefined
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayers);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockDataLayers);
@@ -218,7 +222,11 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith(filters);
+    expect(listDataLayersService).toHaveBeenCalledWith(
+      filters,
+      undefined,
+      undefined
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayers);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockDataLayers);
@@ -266,7 +274,11 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([]);
+    expect(listDataLayersService).toHaveBeenCalledWith(
+      [],
+      undefined,
+      undefined
+    );
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error listing data layers',
@@ -293,6 +305,123 @@ describe('listDataLayers', () => {
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error listing data layers',
       details: 'UserId is required',
+    });
+  });
+
+  test('should return paginated response when page and pageSize are provided', async () => {
+    const mockRequest: FastifyRequest<any> = createMockRequest({
+      query: { page: '1', pageSize: '10' },
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+
+    const mockPaginatedResult = {
+      dataLayers: [{ id: '1', name: 'Layer 1', plotsCount: 2 }],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+    };
+    vi.mocked(listDataLayersService).mockResolvedValue(
+      mockPaginatedResult as any
+    );
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10);
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      data: mockPaginatedResult.dataLayers,
+      pagination: {
+        total: 1,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    });
+  });
+
+  test('should clamp page to minimum 1 when page=0 is provided', async () => {
+    const mockRequest: FastifyRequest<any> = createMockRequest({
+      query: { page: '0', pageSize: '10' },
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listDataLayersService).mockResolvedValue([] as any);
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10);
+  });
+
+  test('should clamp pageSize to maximum 50 when pageSize=100 is provided', async () => {
+    const mockRequest: FastifyRequest<any> = createMockRequest({
+      query: { page: '1', pageSize: '100' },
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listDataLayersService).mockResolvedValue([] as any);
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 50);
+  });
+
+  test('should return paginated response with correct totalPages when multiple pages exist', async () => {
+    const mockRequest: FastifyRequest<any> = createMockRequest({
+      query: { page: '2', pageSize: '10' },
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+
+    const mockPaginatedResult = {
+      dataLayers: [{ id: '11', name: 'Layer 11', plotsCount: 0 }],
+      total: 35,
+      page: 2,
+      pageSize: 10,
+    };
+    vi.mocked(listDataLayersService).mockResolvedValue(
+      mockPaginatedResult as any
+    );
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(listDataLayersService).toHaveBeenCalledWith([], 2, 10);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      data: mockPaginatedResult.dataLayers,
+      pagination: {
+        total: 35,
+        page: 2,
+        pageSize: 10,
+        totalPages: 4,
+      },
     });
   });
 });

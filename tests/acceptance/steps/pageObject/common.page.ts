@@ -34,7 +34,7 @@ export class CommonPage {
     readonly menuLocator: Locator;
     readonly userMenuLocator: Locator;
     readonly logoutDialog: Locator;
-    readonly sidebarLocator: Locator;
+    readonly sidebarLocators: Locator;
     readonly alertLocator: (type: AlertType) => Locator;
     readonly alertDialog: Locator;
     readonly dialogLocator: Locator;
@@ -46,16 +46,17 @@ export class CommonPage {
     readonly logoIconLocator: Locator
     readonly spinButtonLocator: (name: string) => Locator;
     readonly clearButton: (label: string) => Locator;
+    readonly mainPageArticle: Locator;
 
     constructor(page: Page) {
         this.page = page;
-        this.button = (name: string) => page.getByRole("button", {name}).first();
+        this.button = (name: string) => page.getByRole("button", {name, exact: true}).first();
         this.errorCode = page.getByText(new RegExp(UI.ERROR_CODE_PREFIX));
         this.menuLocator = page.getByRole("menu");
         this.toolbar = page.getByTestId("toolbar");
         this.userMenuLocator = this.toolbar.getByTestId("account-button");
         this.logoutDialog = page.getByRole("dialog");
-        this.sidebarLocator = page.locator(".sidebar");
+        this.sidebarLocators = page.getByTestId(/_sidebar_link|mapsbar_link/);
         this.alertLocator = (type: string) => page.getByTestId(`pv-snackbar-${type}`);
         this.dialogLocator = page.getByRole("dialog");
         this.alertDialog = page.getByTestId(/pv-snackbar-/);
@@ -69,6 +70,7 @@ export class CommonPage {
         this.logoIconLocator = page.getByTestId('eu-ldt-toolbox');
         this.spinButtonLocator = (name: string) => this.page.getByRole("spinbutton", {name: name});
         this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByRole('button', {name: UI.CLEAR_BUTTON_LABEL})
+        this.mainPageArticle = page.getByTestId('main-page-article')
 
     }
 
@@ -109,7 +111,7 @@ export class CommonPage {
     }
 
     async sidebarNavigateTo(name: string) {
-        await this.sidebarLocator.getByRole("link", {name})
+        await this.sidebarLocators.filter({hasText: name})
             .click();
         await this.page.waitForLoadState("networkidle");
     }
@@ -126,13 +128,18 @@ export class CommonPage {
             .first();
         if (visible) {
             await expect(locator)
-                .toBeVisible({timeout:20000});
+                .toBeVisible({timeout: 20000});
         } else {
             await expect(locator)
                 .not
                 .toBeVisible();
         }
     }
+
+    async errorMessageCheck(message: string) {
+        await expect(this.mainPageArticle.getByText(message)).toBeVisible()
+    }
+
 
     async verifyItemIsInList(name: string, visible: boolean = true) {
         if (visible) {
@@ -186,7 +193,7 @@ export class CommonPage {
         await this.moreButtonInRowName(name)
             .click();
         await this.page.waitForTimeout(500);
-        if(await this.page.getByRole("menuitem").count() <1 && expectedMenuItems){
+        if (await this.page.getByRole("menuitem").count() < 1 && expectedMenuItems) {
             await this.page.waitForTimeout(500);
             await this.moreButtonInRowName(name)
                 .click();

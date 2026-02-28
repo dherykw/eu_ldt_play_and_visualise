@@ -72,12 +72,12 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
     Then the map visualization should have changed
 
   @TC12904 @tech @slow
-  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D View)
+  Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D view)
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "testMap2" map
-    When I click "2D View" button
-    And I click "3D View" menu item
+    When I click "2D view" button
+    And I click "3D view" menu item
     And I should see maps in 3D view
     And capture map image
     When I pitch the map up

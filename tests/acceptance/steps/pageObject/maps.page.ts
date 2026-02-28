@@ -237,14 +237,14 @@ export class MapsPage extends CommonPage {
             }
         }
         if (layerData['Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).click();
+            await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).first().click();
             if (layerData['Type'] === '') {
-                if (await this.clearButton(UI.TYPE_LABEL).isVisible()) {
-                    await this.clearButton(UI.TYPE_LABEL).click();
+                if (await this.clearButton(UI.TYPE_LABEL).first().isVisible()) {
+                    await this.clearButton(UI.TYPE_LABEL).first().click();
                 }
             } else {
-                await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).fill(layerData['Type']);
-                await this.page.getByRole('option', {name: layerData['Type'], exact: true}).click();
+                await this.page.getByRole('combobox', {name: UI.TYPE_LABEL, exact: true}).first().fill(layerData['Type']);
+                await this.page.getByRole('option', {name: layerData['Type'], exact: true}).first().click();
             }
 
         }
@@ -274,8 +274,8 @@ export class MapsPage extends CommonPage {
             await this.page.getByRole('button', {name: 'Ok'}).click();
         }
         if (layerData['Color Type'] !== undefined) {
-            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).click();
-            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).fill(layerData['Color Type']);
+            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).last().click();
+            await this.colorBox.getByRole('combobox', {name: UI.COLOR_TYPE_LABEL}).last().fill(layerData['Color Type']);
             await this.page.getByRole('option', {name: layerData['Color Type'], exact: true}).click()
 
         }

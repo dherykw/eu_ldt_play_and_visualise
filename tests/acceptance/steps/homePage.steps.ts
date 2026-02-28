@@ -68,7 +68,7 @@ Then("I can see logout dialog", async ({}) => {
 });
 
 When("I confirm logout", async ({}) => {
-    await loginPage.clickButton("Yes, Log Out");
+    await loginPage.clickButton("Yes, log out");
 });
 
 Then("I am logged out", async ({}) => {

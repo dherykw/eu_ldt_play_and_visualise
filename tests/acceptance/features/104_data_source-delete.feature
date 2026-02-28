@@ -16,7 +16,7 @@ Feature: [P&V-DAT03] Delete a data source
     When I open more "AT_del" data source
     And I click "Delete" menu item
     Then I can see delete dialog
-    When I click "Yes, Delete" button
+    When I click "Yes, delete" button
     Then "Data Source deleted successfully" message is displayed
     And "AT_del" data source is removed from list
 
@@ -38,8 +38,8 @@ Feature: [P&V-DAT03] Delete a data source
     And I click "Delete" menu item
     Then I can see delete dialog
     When data source is unavailable
-    And I click "Yes, Delete" button
-    Then error message "Error deleting Data Source" appear
+    And I click "Yes, delete" button
+    Then error alert message "Error deleting Data Source" appear
 
   @TODO
   Scenario: P&V-DATxx-FTCxx- The system successfully deleted the data source with associated elements
@@ -47,7 +47,7 @@ Feature: [P&V-DAT03] Delete a data source
     When I open more "Data Platform Building" data source
     And I click "Delete" menu item
     Then I can see delete Data Source with associated elements
-    When I click "Yes, Delete" button
+    When I click "Yes, delete" button
     Then "Data Source deleted successfully" message is displayed
 
   @TODO

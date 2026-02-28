@@ -13,8 +13,8 @@ Feature: [P&V-REP03] Delete a report
     When I click "Create" button
     And a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
-      | Name              | Description | Scope | Map Style Information |
-      | Map_report_delete | test        | Public     | BaseLayer             |
+      | Name              | Description | Scope  | Map Style Information |
+      | Map_report_delete | test        | Public | BaseLayer             |
     And I add plots in map with:
       | DataLayers  | Plot         |
       | AT_Test_bar | Map_test_bar |
@@ -47,7 +47,7 @@ Feature: [P&V-REP03] Delete a report
       | Map_test_pie |
     And I set frequency to:
       | Frequency  | One Time |
-      | Start Date | Tomorrow |
+      | Start Date | Today    |
       | Time       | Now      |
     And I click "Save" button
     Then warning dialog "Save" appear
@@ -67,8 +67,8 @@ Feature: [P&V-REP03] Delete a report
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
     And reports are unavailable
-    And I click "Yes, Delete" button
-    Then error message "Error deleting report" appear
+    And I click "Yes, delete" button
+    Then error alert message "Error deleting report" appear
 
 
   @TC12822
@@ -87,5 +87,5 @@ Feature: [P&V-REP03] Delete a report
     And I click "Reports" menu item
     And I open more "DEL_Report" in table
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then "Report deleted successfully" message is displayed

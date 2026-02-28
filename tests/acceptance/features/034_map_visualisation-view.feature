@@ -61,7 +61,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And maps are unavailable
     When I click Open on "MAP_admin_pub" map
-    Then error message "Error loading the map" appear
+    Then error message "Error processing the request on the server. Please try again later. Error loading the map" appear
 
 
   @TC12858 @tech @slow
@@ -111,7 +111,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     When I click Open on "MAP_admin_pub" map
-    Then I see button "2D View" is enabled in maps actions
+    Then I see button "2D view" is enabled in maps actions
     And I see button "Compare" is enabled in maps actions
 
 
@@ -129,7 +129,7 @@ Feature: [P&V-VIZ01] Select map to display
     And I navigate to "Maps"
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
-    Then I see button "2D View" is disabled in maps actions
+    Then I see button "2D view" is disabled in maps actions
     And I see button "Exit Compare" is enabled in maps actions
     Then I should see maps in compare view
     And maps should be same
@@ -151,32 +151,32 @@ Feature: [P&V-VIZ01] Select map to display
     When I click "Exit Compare" button
     Then I should see maps in 2D view
 
-    #3d view
+    #3D view
   @TC13053 @TC12875 @tech @webGL
   Scenario: P&V-VIZ07-FTC04 P&V-VIZ08-FTC04 - The system does and does not display hidden layers in the 3D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_admin_pub" map
-    When I click "2D View" button
-    And I click "3D View" menu item
+    When I click "2D view" button
+    And I click "3D view" menu item
     And I click "Map Settings" button
     And I open Layers information
     And visibility icon display hidden value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
     And visibility icon display show value for "VIS_Pinkie" layer
-    And I see button "3D View" is enabled in maps actions
+    And I see button "3D view" is enabled in maps actions
 
   @webGL @slow
-  Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3d view compare
+  Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu. - 3D view compare
     Given I am logged in as technician
     And I navigate to "Maps"
     And I click Open on "MAP_tech_pub" map
     When I click "Compare" button
     And I see button "Exit Compare" is enabled in maps actions
     Then I should see maps in compare view
-    When I click on "3D View" in left map
-    When I click on "3D View" in right map
+    When I click on "3D view" in left map
+    When I click on "3D view" in right map
     And maps should be same
     When I click on "Layers" in left map
     And I hide 1 layer
@@ -208,4 +208,4 @@ Feature: [P&V-VIZ01] Select map to display
     And I click Open on "MAP_admin_pub" map
     And there are no permissions to geoLocation
     When I click "Location" button
-    Then error message "Permission to access location was denied" appear
+    Then error alert message "Permission to access location was denied" appear

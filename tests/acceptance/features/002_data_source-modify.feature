@@ -128,4 +128,4 @@ Feature: [P&V-DAT02] Modify a data source
     When I click "Save" button
     Then "Data Source has been updated." message is not displayed
     And new "AT_Airports_e" data source is not displayed in list
-    And error message "Error saving Data Source" appear
+    And error alert message "Error saving Data Source" appear

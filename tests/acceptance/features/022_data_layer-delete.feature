@@ -13,8 +13,8 @@ Feature: [P&V-LAY03] Delete a data layer (ID: 12671)
     And I open more "DL_Delete" in table
     When I click "Delete" menu item
     And maps data layer is unavailable
-    And I click "Yes, Delete" button
-    And error message "Error processing the request on the server. Please try again later" appear
+    And I click "Yes, delete" button
+    And error alert message "Error processing the request on the server. Please try again later" appear
 
   @TC12674
   Scenario: P&V-DAT03-FTC03 - The system does not delete a data layer when the deletion is cancelled
@@ -34,5 +34,5 @@ Feature: [P&V-LAY03] Delete a data layer (ID: 12671)
     And I set filter with "DL_Delete"
     And I open more "DL_Delete" in table
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then "Data layer deleted successfully" message is displayed

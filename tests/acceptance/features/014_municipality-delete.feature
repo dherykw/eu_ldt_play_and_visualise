@@ -16,7 +16,7 @@ Feature: [P&V-MUN06] Delete a municipality (ID: 12643)
     And I open more "AT_MUN_del" municipality
     And I click "Delete" menu item
     Then I can see delete dialog
-    When I click "Yes, Delete" button
+    When I click "Yes, delete" button
     Then "Municipality deleted successfully" message is displayed
 
 

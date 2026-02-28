@@ -43,8 +43,8 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     And I open more "DEL_Plot" in table
     When I click "Delete" menu item
     And plots delete is unavailable
-    And I click "Yes, Delete" button
-    Then error message "Error deleting plot" appear
+    And I click "Yes, delete" button
+    Then error alert message "Error deleting plot" appear
 
 
   @TC12712
@@ -65,5 +65,5 @@ Feature: [P&V-PLO03] Delete a plot (ID: 12709)
     And I click "Plots" menu item
     And I open more "DEL_Plot" in table
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then "Plot deleted successfully" message is displayed

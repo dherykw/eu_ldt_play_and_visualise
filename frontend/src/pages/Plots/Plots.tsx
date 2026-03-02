@@ -89,10 +89,19 @@ const Plots = function PlotsComponent(): ReactElement {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<PLModel>(apiService, plotsPath, { filters: plotCurrentFilters });
+  } = useList<PLModel>(
+    apiService,
+    plotsPath,
+    { filters: plotCurrentFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   const {
     create,
@@ -411,6 +420,8 @@ const Plots = function PlotsComponent(): ReactElement {
     isMutating: plotState.isMutating,
     dependencies: plotState.dependencies,
     activeView: plotState.viewMode,
+    pagination,
+    currentPageSize,
     handlers: {
       onFiltersChange: handleFiltersChange,
       onNew: handleNewPlots,
@@ -419,6 +430,8 @@ const Plots = function PlotsComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
       listActions: {
         onEdit: handleEditPlots,
         onRemove: (record: PLModel): void => {
@@ -450,6 +463,8 @@ const Plots = function PlotsComponent(): ReactElement {
         isMutating={plotViewProps.isMutating}
         dependencies={plotViewProps.dependencies}
         activeView={plotViewProps.activeView}
+        pagination={plotViewProps.pagination}
+        currentPageSize={plotViewProps.currentPageSize}
         handlers={plotViewProps.handlers}
         text={plotViewProps.text}
         t={plotViewProps.t}

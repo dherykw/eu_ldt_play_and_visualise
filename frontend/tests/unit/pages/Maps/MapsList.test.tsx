@@ -9,11 +9,11 @@
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { fireEvent, render, screen, waitFor, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
-import { MapsModel, MapScope } from '../../../../src/models/maps.model';
-import MapsList from '../../../../src/pages/Maps/MapsList';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { MapScope, MapsModel } from '../../../../src/models/maps.model';
+import MapsList from '../../../../src/pages/Maps/MapsList';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 interface MockBaseModel {
@@ -575,5 +575,38 @@ describe('MapsList', () => {
     });
 
     expect(screen.getByText('Layer 1')).toBeInTheDocument();
+  });
+
+  it('renders with server-side pagination and calls onPageChange when page changes', async () => {
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    const paginationProps = {
+      total: 100,
+      page: 2,
+      pageSize: 10,
+      totalPages: 10,
+    };
+
+    await renderWithProvider(
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+        checkboxSelection={false}
+        pagination={paginationProps}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    expect(screen.getByText('Map 1')).toBeInTheDocument();
+    expect(screen.getByText('Map 2')).toBeInTheDocument();
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockOnPageChange).toHaveBeenCalledTimes(1);
+    expect(mockOnPageChange).toHaveBeenCalledWith(3);
   });
 });

@@ -185,10 +185,32 @@ export const listMaps = async (
       });
     }
 
-    const responses = await listMapsService(filters, userInfo.sub);
+    const page = req.query.page
+      ? Math.max(1, parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const result = await listMapsService(filters, userInfo.sub, page, pageSize);
+
+    const maps = Array.isArray(result) ? result : result.maps;
+
+    const responseData = Array.isArray(result)
+      ? maps
+      : {
+          data: maps,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(responses));
+      .send(sanitizeResponse(responseData));
   } catch (error) {
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

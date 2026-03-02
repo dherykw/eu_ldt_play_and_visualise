@@ -12,8 +12,8 @@ import {
   DataSourceSchema,
   deleteDataSourceSchema,
   errorResponseSchema,
+  getAllDataSourcesSchema,
   getDataSourceByNameSchema,
-  listResponseSchema,
   singleResponseSchema,
   unauthorizedResponseSchema,
   updateDataSourceSchema,
@@ -41,26 +41,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
     '/dataSources',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: {
-        tags: ['DataSources'],
-        summary: 'List all data sources',
-        description: 'Returns a list of all configured data sources',
-        querystring: {
-          type: 'object',
-          properties: {
-            filters: {
-              type: 'string',
-              description: 'JSON string of filters to apply',
-            },
-          },
-        },
-        response: {
-          200: listResponseSchema,
-          400: errorResponseSchema,
-          401: unauthorizedResponseSchema,
-          500: errorResponseSchema,
-        },
-      },
+      schema: getAllDataSourcesSchema,
     },
     listDataSources
   );

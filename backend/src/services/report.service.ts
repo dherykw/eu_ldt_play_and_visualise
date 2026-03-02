@@ -18,6 +18,7 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { ExportParams } from '../types/export.type.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
   ReportBody,
@@ -32,6 +33,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
 import {
@@ -43,12 +45,10 @@ import {
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
-import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
-import { ExportParams } from '../types/export.type.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -464,8 +464,18 @@ async function getInstanceCountByReportIds(
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
-  userRoles?: string[]
-): Promise<ReportResponseData[]> {
+  userRoles?: string[],
+  page?: number,
+  pageSize?: number
+): Promise<
+  | ReportResponseData[]
+  | {
+      reports: ReportResponseData[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   if (!userId) {
     throw new Error('UserId is required');
   }
@@ -479,19 +489,38 @@ export async function listReportsService(
     ? { [Op.and]: [filter, permissionFilter] }
     : permissionFilter;
 
-  const reports = await Report.findAll({
-    where: combinedFilter,
-    order: [['updated_at', 'DESC']],
-  });
+  let reportRows: Report[];
+  let total: number | undefined;
 
-  const reportIds = reports.map((report) => report.dataValues.id);
+  if (page === undefined || pageSize === undefined) {
+    reportRows = await Report.findAll({
+      where: combinedFilter,
+      order: [['updated_at', 'DESC']],
+    });
+  } else {
+    const offset = (page - 1) * pageSize;
+    const { rows, count } = await Report.findAndCountAll({
+      where: combinedFilter,
+      order: [['updated_at', 'DESC']],
+      limit: pageSize,
+      offset,
+    });
+    reportRows = rows;
+    total = count;
+  }
+
+  const reportIds = reportRows.map((report) => report.dataValues.id);
   const instanceCounts = await getInstanceCountByReportIds(reportIds);
 
-  const reportsResponse: ReportResponseData[] = reports.map((report) => {
+  const reportsResponse: ReportResponseData[] = reportRows.map((report) => {
     const reportId = report.dataValues.id;
     const instanceCount = instanceCounts[reportId] ?? 0;
     return toReportResponse(report, instanceCount);
   });
+
+  if (page !== undefined && pageSize !== undefined) {
+    return { reports: reportsResponse, total: total!, page, pageSize };
+  }
 
   return reportsResponse;
 }

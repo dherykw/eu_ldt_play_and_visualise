@@ -395,6 +395,120 @@ describe('datasource.controller', () => {
         details: 'UserId is required',
       });
     });
+
+    it('should pass page and pageSize to service when provided', async () => {
+      const mockRequest = {
+        ...createMockRequest(),
+        query: { page: '2', pageSize: '20' },
+      } as any;
+      const mockPaginatedResponse = {
+        dataSources: [],
+        total: 40,
+        page: 2,
+        pageSize: 20,
+      };
+
+      vi.mocked(listDataSourcesService).mockResolvedValue(
+        mockPaginatedResponse as any
+      );
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 2, 20);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        data: [],
+        pagination: {
+          total: 40,
+          page: 2,
+          pageSize: 20,
+          totalPages: 2,
+        },
+      });
+    });
+
+    it('should pass undefined page and pageSize when not provided', async () => {
+      const mockRequest = {
+        ...createMockRequest(),
+        query: {},
+      } as any;
+      const mockArrayResponse = [{ id: 'ds-1', name: 'Source 1' }];
+
+      vi.mocked(listDataSourcesService).mockResolvedValue(
+        mockArrayResponse as any
+      );
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        undefined,
+        undefined
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockArrayResponse);
+    });
+
+    it('should clamp page to minimum 1 for invalid values', async () => {
+      const mockRequest = {
+        ...createMockRequest(),
+        query: { page: '0', pageSize: '10' },
+      } as any;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue([] as any);
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 10);
+    });
+
+    it('should clamp pageSize to maximum 50', async () => {
+      const mockRequest = {
+        ...createMockRequest(),
+        query: { page: '1', pageSize: '100' },
+      } as any;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue([] as any);
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 50);
+    });
+
+    it('should apply default fallback of 10 when pageSize is 0 (falsy)', async () => {
+      const mockRequest = {
+        ...createMockRequest(),
+        query: { page: '1', pageSize: '0' },
+      } as any;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue([] as any);
+
+      await listDataSources(mockRequest, mockReply);
+
+      // parseInt('0', 10) || 10 → 10 because 0 is falsy, so the fallback applies
+      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 10);
+    });
+
+    it('should return array response when service returns plain array', async () => {
+      const mockArrayResponse = [
+        { id: 'ds-1', name: 'Source 1' },
+        { id: 'ds-2', name: 'Source 2' },
+      ];
+      const mockRequest = {
+        ...createMockRequest(),
+        query: {},
+      } as any;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue(
+        mockArrayResponse as any
+      );
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockArrayResponse);
+    });
   });
 
   describe('getDataSourceById', () => {

@@ -6,6 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import { paginationSchema } from './common-schemas.js';
 
 const errorResponseSchema = {
   type: 'object',
@@ -37,28 +38,71 @@ const instanceItemSchema = {
 export const listInstanceSchema: FastifySchema = {
   tags: ['Instances'],
   summary: 'List all instances',
-  description: 'Retrieves a list of all instances',
+  description:
+    'Retrieves a list of all instances. Include page and pageSize query parameters for paginated results.',
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: instanceItemSchema,
-      example: [
+      oneOf: [
         {
-          id: '5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e',
-          created_at: '2025-12-09T07:21:54.661Z',
-          report_id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
-          report: {
-            id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
-            name: 'Example Report',
-            owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-            scope: 'PUBLIC',
-            map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+          type: 'array',
+          items: instanceItemSchema,
+          example: [
+            {
+              id: '5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e',
+              created_at: '2025-12-09T07:21:54.661Z',
+              report_id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
+              report: {
+                id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
+                name: 'Example Report',
+                owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                scope: 'PUBLIC',
+                map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+              },
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: instanceItemSchema,
+            },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                id: '5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e',
+                created_at: '2025-12-09T07:21:54.661Z',
+                report_id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
+                report: {
+                  id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
+                  name: 'Example Report',
+                  owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+                  scope: 'PUBLIC',
+                  map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
+                },
+              },
+            ],
+            pagination: {
+              total: 1,
+              page: 1,
+              pageSize: 10,
+              totalPages: 1,
+            },
           },
         },
       ],

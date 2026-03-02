@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
+import { paginationSchema } from './common-schemas.js';
 import { errorResponseSchema } from './map.schema.js';
 
 export const scopeSchema = {
@@ -184,33 +185,72 @@ export const getReportByNameSchema: FastifySchema = {
 export const listReportsSchema: FastifySchema = {
   tags: ['Reports'],
   summary: 'List all reports',
-  description: 'Retrieves a list of all reports',
+  description:
+    'Retrieves a list of all reports. Include page and pageSize query parameters for paginated results.',
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: reportItemSchema,
-      example: [
+      oneOf: [
         {
-          id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
-          name: 'Monthly Traffic Report',
-          description: 'Monthly summary of traffic data',
-          map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          layers: ['traffic_flow'],
-          plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
-          frecuency:
-            'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
-          instances: 5,
-          next_run: '2025-02-01T09:00:00Z',
-          createdAt: '2025-01-01T10:00:00Z',
-          updatedAt: '2025-01-15T14:30:00Z',
+          type: 'array',
+          items: reportItemSchema,
+          example: [
+            {
+              id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+              name: 'Monthly Traffic Report',
+              description: 'Monthly summary of traffic data',
+              map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+              owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+              scope: 'PUBLIC',
+              layers: ['traffic_flow'],
+              plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+              frecuency:
+                'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+              instances: 5,
+              next_run: '2025-02-01T09:00:00Z',
+              createdAt: '2025-01-01T10:00:00Z',
+              updatedAt: '2025-01-15T14:30:00Z',
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: { type: 'array', items: reportItemSchema },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                id: 'r1e2p3o4-r5t6-7890-abcd-ef1234567890',
+                name: 'Monthly Traffic Report',
+                description: 'Monthly summary of traffic data',
+                map_id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
+                owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+                scope: 'PUBLIC',
+                layers: ['traffic_flow'],
+                plots: ['p1l2o3t4-i5d6-7890-abcd-ef1234567890'],
+                frecuency:
+                  'DTSTART:20251106T090000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+                instances: 5,
+                next_run: '2025-02-01T09:00:00Z',
+                createdAt: '2025-01-01T10:00:00Z',
+                updatedAt: '2025-01-15T14:30:00Z',
+              },
+            ],
+            pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
+          },
         },
       ],
     },

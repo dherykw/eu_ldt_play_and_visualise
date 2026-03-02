@@ -278,8 +278,37 @@ export const listReports = async (
       }
     }
 
-    const responses = await listReportsService(filters, userInfo.sub, roles);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(responses));
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const result = await listReportsService(
+      filters,
+      userInfo.sub,
+      roles,
+      page,
+      pageSize
+    );
+
+    const reports = Array.isArray(result) ? result : result.reports;
+    const responseData = Array.isArray(result)
+      ? reports
+      : {
+          data: reports,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responseData));
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

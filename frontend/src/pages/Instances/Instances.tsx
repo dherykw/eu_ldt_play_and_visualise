@@ -57,12 +57,19 @@ const Instances = function InstancesComponent(): ReactElement {
 
   const {
     data: instancesData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     loading: instancesLoading,
     error: instancesError,
     setTrigger: setInstancesTrigger,
-  } = useList<InstanceModel>(apiService, 'instances', {
-    filters: instanceFilters,
-  });
+  } = useList<InstanceModel>(
+    apiService,
+    'instances',
+    { filters: instanceFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   useEffect(() => {
     setInstancesTrigger(Date.now());
@@ -183,7 +190,14 @@ const Instances = function InstancesComponent(): ReactElement {
         )}
 
         {!instancesLoading && enrichedInstances.length > 0 && (
-          <InstancesList data={enrichedInstances} checkboxSelection={false} />
+          <InstancesList
+            data={enrichedInstances}
+            checkboxSelection={false}
+            pagination={pagination}
+            currentPageSize={currentPageSize}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+          />
         )}
       </article>
     </Box>

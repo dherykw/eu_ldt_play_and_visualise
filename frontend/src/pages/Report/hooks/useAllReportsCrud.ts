@@ -74,12 +74,21 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, 'reports', {
-    filters: currentFilters,
-  });
+  } = useList<DSModel>(
+    apiService,
+    'reports',
+    {
+      filters: currentFilters,
+    },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   type ModelPayload = Omit<
     DSModel,
@@ -398,6 +407,8 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     activeSnackbars,
     listHookError,
     formattedLoadError,
+    pagination,
+    currentPageSize,
     isExporting,
     handlers: {
       onFiltersChange: handleFiltersChange,
@@ -413,6 +424,8 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
       onSwitchToEdit: handleSwitchToEdit,
       onInstanceHistory: handleInstanceHistory,
       onExport: handleExport,
+      onPageChange: handlePageChange!,
+      onPageSizeChange: handlePageSizeChange!,
     },
   };
 };

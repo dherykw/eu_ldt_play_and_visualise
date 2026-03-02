@@ -825,6 +825,105 @@ describe('listPlotsService', () => {
       order: [['updated_at', 'DESC']],
     });
   });
+
+  it('should return paginated plots when page and pageSize provided', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-1',
+          name: 'Plot 1',
+          data_layer_id: mockDataLayerId,
+        },
+      },
+      {
+        dataValues: {
+          id: 'plot-2',
+          name: 'Plot 2',
+          data_layer_id: mockDataLayerId,
+        },
+      },
+    ];
+    const mockMappedPlots = [
+      { id: 'plot-1', name: 'Plot 1' },
+      { id: 'plot-2', name: 'Plot 2' },
+    ];
+
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAndCountAll as Mock).mockResolvedValue({
+      rows: mockPlots,
+      count: 20,
+    });
+    (toPlotResponse as Mock)
+      .mockReturnValueOnce(mockMappedPlots[0])
+      .mockReturnValueOnce(mockMappedPlots[1]);
+
+    const result = await listPlotsService(mockDataLayerId, [], 1, 10);
+
+    expect(Plot.findAndCountAll).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId },
+      order: [['updated_at', 'DESC']],
+      limit: 10,
+      offset: 0,
+    });
+    expect(Array.isArray(result)).toBe(false);
+    if (!Array.isArray(result)) {
+      expect(result.total).toBe(20);
+      expect(result.page).toBe(1);
+      expect(result.pageSize).toBe(10);
+      expect(result.plots).toHaveLength(2);
+    }
+  });
+
+  it('should return paginated plots with correct offset for page 2', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-3',
+          name: 'Plot 3',
+          data_layer_id: mockDataLayerId,
+        },
+      },
+    ];
+
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAndCountAll as Mock).mockResolvedValue({
+      rows: mockPlots,
+      count: 25,
+    });
+    (toPlotResponse as Mock).mockReturnValue({ id: 'plot-3', name: 'Plot 3' });
+
+    const result = await listPlotsService(mockDataLayerId, [], 2, 10);
+
+    expect(Plot.findAndCountAll).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 10, offset: 10 })
+    );
+    expect(Array.isArray(result)).toBe(false);
+    if (!Array.isArray(result)) {
+      expect(result.total).toBe(25);
+      expect(result.page).toBe(2);
+    }
+  });
+
+  it('should return simple array when page and pageSize not provided', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-1',
+          name: 'Plot 1',
+          data_layer_id: mockDataLayerId,
+        },
+      },
+    ];
+
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAll as Mock).mockResolvedValue(mockPlots);
+    (toPlotResponse as Mock).mockReturnValue({ id: 'plot-1', name: 'Plot 1' });
+
+    const result = await listPlotsService(mockDataLayerId, []);
+
+    expect(Array.isArray(result)).toBe(true);
+    expect(Plot.findAll).toHaveBeenCalled();
+  });
 });
 
 describe('listPlotByIdService', () => {

@@ -692,6 +692,91 @@ describe('DataSources component', () => {
     });
   });
 
+  it('should call useList with enableServerPagination enabled', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      pagination: undefined,
+      handlePageChange: jest.fn(),
+      handlePageSizeChange: jest.fn(),
+      currentPageSize: 10,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(useList).toHaveBeenCalledWith(
+      mockApiService,
+      'dataSources',
+      expect.objectContaining({ filters: [] }),
+      expect.objectContaining({
+        enableServerPagination: true,
+        initialPage: 1,
+        initialPageSize: 10,
+      }),
+    );
+  });
+
+  it('should pass pagination data from useList to the list component', () => {
+    const mockPagination = { total: 30, page: 1, pageSize: 10, totalPages: 3 };
+    const mockHandlePageChange = jest.fn();
+    const mockHandlePageSizeChange = jest.fn();
+    const testData: DataSourceModel[] = [{ id: '1', name: 'Paginated Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      pagination: mockPagination,
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: mockHandlePageSizeChange,
+      currentPageSize: 10,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(screen.getByText('Paginated Source')).toBeInTheDocument();
+  });
+
+  it('should pass undefined pagination when useList returns no pagination', () => {
+    const testData: DataSourceModel[] = [{ id: '1', name: 'Source Without Pagination' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      pagination: undefined,
+      handlePageChange: undefined,
+      handlePageSizeChange: undefined,
+      currentPageSize: undefined,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(screen.getByText('Source Without Pagination')).toBeInTheDocument();
+  });
+
   it('should display delete dialog content correctly', () => {
     const testData: DataSourceModel[] = [{ id: 'test-id', name: 'Test Source' }];
 

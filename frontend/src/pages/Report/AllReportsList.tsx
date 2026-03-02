@@ -4,11 +4,11 @@
  * Authors:
  *   Pablo Bruixola
  */
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import {
   createDefaultPVActions,
   PVActionsMenuItem,
@@ -16,15 +16,15 @@ import {
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { ReportsModel } from '../../models/reports.model';
-import { getFrequencyLabel } from './utils/reportsList.utils';
 import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 import {
-  createScopeColumn,
-  createInstancesColumn,
-  createFrequencyColumn,
-  createNextRunColumn,
   createActionsColumn,
+  createFrequencyColumn,
+  createInstancesColumn,
+  createNextRunColumn,
+  createScopeColumn,
 } from './utils/reportsColumns.utils';
+import { getFrequencyLabel } from './utils/reportsList.utils';
 
 interface AllReportsListProps {
   readonly data: ReportsModel[];
@@ -32,6 +32,15 @@ interface AllReportsListProps {
   readonly checkboxSelection: boolean;
   readonly mapNames: Record<string, string>;
   readonly isUserRole?: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
 function AllReportsList({
@@ -40,7 +49,16 @@ function AllReportsList({
   checkboxSelection,
   mapNames,
   isUserRole = false,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
 }: AllReportsListProps) {
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
   const { t } = useTranslation();
 
   const getFrequencyLabelCallback = useCallback(
@@ -112,6 +130,12 @@ function AllReportsList({
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

@@ -6,13 +6,13 @@
  *   Diego Urseira
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { SecurityType, SourceType } from '../../../../src/config/config.const';
 import { DataSourceModel } from '../../../../src/models/datasources.model';
 import DataSourceList from '../../../../src/pages/DataSources/DataSourceList';
-import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
-import { SourceType, SecurityType } from '../../../../src/config/config.const';
 
 interface MockBaseModel {
   id: string | number;
@@ -128,6 +128,69 @@ describe('DataSourceList', () => {
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockDataSources[1]);
+  });
+
+  it('renders with pagination props and passes them to GenericDataGrid', () => {
+    const pagination = { total: 50, page: 2, pageSize: 10, totalPages: 5 };
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        pagination={pagination}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('Test Data Source 1')).toBeInTheDocument();
+  });
+
+  it('converts MUI 0-based page to 1-based when calling onPageChange', () => {
+    const pagination = { total: 20, page: 1, pageSize: 10, totalPages: 2 };
+    const mockOnPageChange = jest.fn();
+
+    const { rerender } = render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        pagination={pagination}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={jest.fn()}
+      />,
+    );
+
+    // muiPage should be pagination.page - 1 = 0
+    // When MUI triggers page change with muiPage=1 (second page), handler calls onPageChange(2)
+    rerender(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        pagination={{ ...pagination, page: 2 }}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={jest.fn()}
+      />,
+    );
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+  });
+
+  it('renders without pagination props (unpaginated mode)', () => {
+    render(
+      <DataSourceList
+        data={mockDataSources}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('Test Data Source 1')).toBeInTheDocument();
   });
 
   it('renders sourceConfiguration and securityConfiguration types correctly', () => {

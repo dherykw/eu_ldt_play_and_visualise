@@ -203,6 +203,10 @@ function CrudView<TModel, TFormData>({
             data={items}
             checkboxSelection
             actions={handlers.listActions}
+            pagination={pagination}
+            currentPageSize={currentPageSize}
+            onPageChange={handlers.onPageChange}
+            onPageSizeChange={handlers.onPageSizeChange}
           />
         )}
 

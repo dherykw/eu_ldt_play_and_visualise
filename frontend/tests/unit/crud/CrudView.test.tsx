@@ -323,6 +323,99 @@ describe('CrudView', () => {
       expect(screen.queryByTestId('mock-list')).not.toBeInTheDocument();
     });
 
+    it('should pass pagination props to kanbanViewComponent', () => {
+      const mockKanbanComponent = jest.fn(() => <div data-testid="mock-kanban-view" />);
+      const pagination = {
+        total: 100,
+        page: 2,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true, showList: false },
+        components: { kanbanViewComponent: mockKanbanComponent },
+        pagination,
+        currentPageSize: 10,
+      });
+      renderCrudView(props);
+
+      expect(mockKanbanComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          pagination,
+          currentPageSize: 10,
+        }),
+        undefined,
+      );
+    });
+
+    it('should pass pagination callbacks to kanbanViewComponent', () => {
+      const mockKanbanComponent = jest.fn(() => <div data-testid="mock-kanban-view" />);
+      const mockOnPageChange = jest.fn();
+      const mockOnPageSizeChange = jest.fn();
+
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true, showList: false },
+        components: { kanbanViewComponent: mockKanbanComponent },
+        pagination: { total: 50, page: 1, pageSize: 10, totalPages: 5 },
+        handlers: {
+          onPageChange: mockOnPageChange,
+          onPageSizeChange: mockOnPageSizeChange,
+        },
+      });
+      renderCrudView(props);
+
+      expect(mockKanbanComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          onPageChange: mockOnPageChange,
+          onPageSizeChange: mockOnPageSizeChange,
+        }),
+        undefined,
+      );
+    });
+
+    it('should pass data and actions to kanbanViewComponent', () => {
+      const mockKanbanComponent = jest.fn(() => <div data-testid="mock-kanban-view" />);
+      const testItems = [
+        { id: 1, name: 'Item 1' },
+        { id: 2, name: 'Item 2' },
+      ];
+
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true, showList: false },
+        components: { kanbanViewComponent: mockKanbanComponent },
+        items: testItems,
+      });
+      renderCrudView(props);
+
+      expect(mockKanbanComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: testItems,
+          checkboxSelection: true,
+          actions: props.handlers.listActions,
+        }),
+        undefined,
+      );
+    });
+
+    it('should not pass pagination props to kanbanViewComponent when pagination is undefined', () => {
+      const mockKanbanComponent = jest.fn(() => <div data-testid="mock-kanban-view" />);
+
+      const props = getMockProps({
+        uiFlags: { showKanbanView: true, showList: false },
+        components: { kanbanViewComponent: mockKanbanComponent },
+        pagination: undefined,
+      });
+      renderCrudView(props);
+
+      expect(mockKanbanComponent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          pagination: undefined,
+        }),
+        undefined,
+      );
+    });
+
     it('should render toggle view button when uiFlags.showList is true', () => {
       const handleToggleView = jest.fn();
       const props = getMockProps({

@@ -4,12 +4,12 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import React from 'react';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm, FieldValues, UseFormSetValue, Path } from 'react-hook-form';
-import LayerColorFields from '../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields';
+import React from 'react';
+import { FieldValues, Path, useForm, UseFormSetValue } from 'react-hook-form';
 import { FeatureColor } from '../../../../../../src/models/maps.model';
+import LayerColorFields from '../../../../../../src/pages/Maps/MapsForms/layers/LayerColorFields';
 
 jest.mock('@uiw/react-color', () => ({
   Sketch: jest.fn(({ color, onChange }) => (
@@ -137,7 +137,7 @@ describe('LayerColorFields', () => {
       const defaultColorField = screen.getByLabelText('domains.maps.fields.color *');
       expect(defaultColorField).not.toBeDisabled();
 
-      await user.click(defaultColorField);
+      fireEvent.click(defaultColorField);
 
       await waitFor(() => {
         if (finalValue) {

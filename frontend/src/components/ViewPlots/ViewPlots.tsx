@@ -10,6 +10,7 @@ import { Accordion, AccordionSummary, Box, CircularProgress, IconButton } from '
 import Typography from '@mui/material/Typography';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { accordionStyleSx } from '../../assets/styles/ComponentStyles';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
@@ -160,11 +161,11 @@ function ViewPlots({ plots }: ViewPlotsProps) {
         return (
           <Accordion
             key={plot.id}
-            className="accordion-style"
             sx={{
+              ...accordionStyleSx,
               backgroundColor: '#F0F2F5 !important',
               border: '1px solid #C4C9CF',
-              borderRadius: '4px',
+              borderRadius: '4px !important',
               '&.Mui-expanded': {
                 margin: '0 !important',
               },

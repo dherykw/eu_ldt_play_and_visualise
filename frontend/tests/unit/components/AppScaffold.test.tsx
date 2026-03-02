@@ -76,9 +76,7 @@ describe('AppScaffold component', () => {
     expect(screen.getByText('Toolbar Mock')).toBeInTheDocument();
     expect(screen.getByText('Breadcrumb Mock')).toBeInTheDocument();
     expect(screen.getByText('Sidebar Mock')).toBeInTheDocument();
-    expect(document.querySelector('.app-scaffold-container')).toBeInTheDocument();
-    expect(document.querySelector('.wrapper')).toBeInTheDocument();
-    expect(document.querySelector('.app-container')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toBeInTheDocument();
   });
 
   it('attaches mainContentRef to the app-scaffold-container and executes setTimeout', () => {
@@ -90,7 +88,7 @@ describe('AppScaffold component', () => {
       </MemoryRouter>,
     );
 
-    const appScaffoldContainer = document.querySelector('.app-scaffold-container') as HTMLElement;
+    const appScaffoldContainer = screen.getByRole('main');
     expect(appScaffoldContainer).toBeInTheDocument();
     expect(appScaffoldContainer).toBeInstanceOf(HTMLElement);
 
@@ -123,7 +121,7 @@ describe('AppScaffold component', () => {
     // Fast-forward until all timers have been executed
     jest.runAllTimers();
 
-    const appScaffoldContainer = document.querySelector('.app-scaffold-container') as HTMLElement;
+    const appScaffoldContainer = screen.getByRole('main');
     expect(appScaffoldContainer).toBeInTheDocument();
     expect(appScaffoldContainer).toBeInstanceOf(HTMLElement);
 

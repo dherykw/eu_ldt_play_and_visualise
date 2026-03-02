@@ -6,6 +6,7 @@
  */
 import { Box } from '@mui/material';
 import { Control, FieldValues, Path } from 'react-hook-form';
+import { inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../components/Forms/PVSelect';
 import formatString from '../../../utils/formatString';
 
@@ -42,7 +43,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           rules={{ required: t('common.required_field') }}
           textFieldProps={{
             fullWidth: true,
-            InputProps: { className: 'input-style' },
+            InputProps: { sx: inputStyleSx },
             placeholder: t(`${translationPrefix}.placeholders.categories`),
           }}
         />
@@ -58,7 +59,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           rules={{ required: t('common.required_field') }}
           textFieldProps={{
             fullWidth: true,
-            InputProps: { className: 'input-style' },
+            InputProps: { sx: inputStyleSx },
             placeholder: t(`${translationPrefix}.placeholders.values`),
           }}
         />

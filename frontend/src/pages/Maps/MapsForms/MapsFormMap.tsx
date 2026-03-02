@@ -12,6 +12,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { accordionStyleSx, inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
 import { MapError } from '../../../components/Maps/maps.interfaces';
@@ -41,9 +42,9 @@ function MapsFormMap({
   return (
     <Box display="flex" flexDirection="column">
       <Accordion
-        className="accordion-style"
         defaultExpanded
         sx={{
+          ...accordionStyleSx,
           '&.MuiAccordion-root.Mui-expanded': {
             marginBottom: '16px',
           },
@@ -84,7 +85,7 @@ function MapsFormMap({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
                 disabled: isReadOnly,
@@ -108,7 +109,7 @@ function MapsFormMap({
                 multiline: true,
                 rows: 4,
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
                 disabled: isReadOnly,
@@ -146,7 +147,7 @@ function MapsFormMap({
               autocompleteProps={{ disabled: isReadOnly }}
               textFieldProps={{
                 fullWidth: true,
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
                 placeholder: t(`${TRANSLATION_PREFIX}.placeholders.scope`),
                 disabled: isReadOnly,
               }}
@@ -155,9 +156,9 @@ function MapsFormMap({
         </Box>
       </Accordion>
       <Accordion
-        className="accordion-style"
         defaultExpanded
         sx={{
+          ...accordionStyleSx,
           '&.MuiAccordion-root.Mui-expanded': {
             marginBottom: '16px',
           },
@@ -195,9 +196,9 @@ function MapsFormMap({
         </Box>
       </Accordion>
       <Accordion
-        className="accordion-style"
         defaultExpanded
         sx={{
+          ...accordionStyleSx,
           marginBottom: '8px',
           '&.MuiAccordion-root': {
             marginTop: '0px !important',

@@ -22,7 +22,7 @@ describe('LoadingSpinner', () => {
 
     it('should display spinner container element', () => {
       const { container } = render(<LoadingSpinner visible={true} />);
-      const spinnerContainer = container.querySelector('div[class*="spinnerContainer"]');
+      const spinnerContainer = container.firstChild as HTMLElement;
       expect(spinnerContainer).toBeInTheDocument();
     });
 
@@ -46,21 +46,21 @@ describe('LoadingSpinner', () => {
   describe('DOM structure', () => {
     it('should render spinner element inside container', () => {
       const { container } = render(<LoadingSpinner visible={true} />);
-      const spinner = container.querySelector('div[class*="spinner"]');
+      const spinner = container.querySelector('div > div');
       expect(spinner).toBeInTheDocument();
     });
 
     it('should render message paragraph element', () => {
       const { container } = render(<LoadingSpinner visible={true} />);
-      const message = container.querySelector('p[class*="message"]');
+      const message = container.querySelector('p');
       expect(message).toBeInTheDocument();
     });
 
     it('should have correct hierarchy of elements', () => {
       const { container } = render(<LoadingSpinner visible={true} />);
-      const spinnerContainer = container.querySelector('div[class*="spinnerContainer"]');
-      const spinner = spinnerContainer?.querySelector('div[class*="spinner"]');
-      const message = spinnerContainer?.querySelector('p[class*="message"]');
+      const spinnerContainer = container.firstChild as HTMLElement;
+      const spinner = spinnerContainer?.querySelector('div');
+      const message = spinnerContainer?.querySelector('p');
 
       expect(spinnerContainer).toBeInTheDocument();
       expect(spinner).toBeInTheDocument();
@@ -93,13 +93,13 @@ describe('LoadingSpinner', () => {
 
     it('should work with message prop provided', () => {
       const { container } = render(<LoadingSpinner visible={true} message="Loading scene..." />);
-      const message = container.querySelector('p[class*="message"]');
+      const message = container.querySelector('p');
       expect(message).toBeInTheDocument();
     });
 
     it('should work without message prop', () => {
       const { container } = render(<LoadingSpinner visible={true} />);
-      const message = container.querySelector('p[class*="message"]');
+      const message = container.querySelector('p');
       expect(message).toBeInTheDocument();
     });
 
@@ -107,9 +107,9 @@ describe('LoadingSpinner', () => {
       const messages = ['Loading...', 'Processing', 'Initializing XR', ''];
       messages.forEach((msg) => {
         const { container } = render(<LoadingSpinner visible={true} message={msg} />);
-        const spinnerContainer = container.querySelector('div[class*="spinnerContainer"]');
-        const spinner = spinnerContainer?.querySelector('div[class*="spinner"]');
-        const paragraph = spinnerContainer?.querySelector('p[class*="message"]');
+        const spinnerContainer = container.firstChild as HTMLElement;
+        const spinner = spinnerContainer?.querySelector('div');
+        const paragraph = spinnerContainer?.querySelector('p');
 
         expect(spinnerContainer).toBeInTheDocument();
         expect(spinner).toBeInTheDocument();
@@ -137,13 +137,13 @@ describe('LoadingSpinner', () => {
       const { rerender, container } = render(
         <LoadingSpinner visible={true} message="Initializing..." />,
       );
-      expect(container.querySelector('p[class*="message"]')).toBeInTheDocument();
+      expect(container.querySelector('p')).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={true} message="Processing..." />);
-      expect(container.querySelector('p[class*="message"]')).toBeInTheDocument();
+      expect(container.querySelector('p')).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={true} message="Finalizing..." />);
-      expect(container.querySelector('p[class*="message"]')).toBeInTheDocument();
+      expect(container.querySelector('p')).toBeInTheDocument();
     });
 
     it('should update message while hidden', () => {
@@ -171,8 +171,8 @@ describe('LoadingSpinner', () => {
       const { rerender, container } = render(
         <LoadingSpinner visible={true} message="Initializing XR scene..." />,
       );
-      expect(container.querySelector('div[class*="spinnerContainer"]')).toBeInTheDocument();
-      expect(container.querySelector('p[class*="message"]')).toBeInTheDocument();
+      expect(container.querySelector('div')).toBeInTheDocument();
+      expect(container.querySelector('p')).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={false} />);
       expect(container.firstChild).toBeNull();
@@ -194,14 +194,14 @@ describe('LoadingSpinner', () => {
       const { rerender, container } = render(
         <LoadingSpinner visible={true} message="Loading assets..." />,
       );
-      const spinnerContainer = container.querySelector('div[class*="spinnerContainer"]');
+      const spinnerContainer = container.firstChild as HTMLElement;
       expect(spinnerContainer).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={true} message="Building scene..." />);
-      expect(container.querySelector('div[class*="spinnerContainer"]')).toBeInTheDocument();
+      expect(container.querySelector('div')).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={true} message="Rendering..." />);
-      expect(container.querySelector('div[class*="spinnerContainer"]')).toBeInTheDocument();
+      expect(container.querySelector('div')).toBeInTheDocument();
 
       rerender(<LoadingSpinner visible={false} />);
       expect(container.firstChild).toBeNull();

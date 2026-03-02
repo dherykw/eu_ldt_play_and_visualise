@@ -13,7 +13,6 @@ import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
-import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../../../components/Forms/PVConfirmDeleteWrapper';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';

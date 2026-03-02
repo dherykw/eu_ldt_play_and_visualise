@@ -7049,6 +7049,9 @@ paths:
                               name:
                                 type: string
                                 description: Name of the layer/plot
+                    isOwner:
+                      type: boolean
+                      description: Indicates if the current user is the owner of the map
             example:
               - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
                 name: Monthly Traffic Report
@@ -7070,6 +7073,7 @@ paths:
                 map:
                   name: Traffic Analysis Map
                   scope: PUBLIC
+                  isOwner: false
         '400':
           description: Default Response
           schema:

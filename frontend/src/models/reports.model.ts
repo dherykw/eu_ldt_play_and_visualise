@@ -40,6 +40,7 @@ export interface ReportsModel {
   map?: {
     name: string;
     scope: ReportScope;
+    isOwner?: boolean;
     map_image?: string;
     layers?: Array<{
       layerId: string;

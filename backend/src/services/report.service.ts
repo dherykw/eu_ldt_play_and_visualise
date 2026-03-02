@@ -457,7 +457,14 @@ export async function listReportsService(
   const reportsResponse: ReportResponseData[] = reports.map((report) => {
     const reportId = report.dataValues.id;
     const instanceCount = instanceCounts[reportId] ?? 0;
-    return toReportResponse(report, instanceCount);
+    const response = toReportResponse(report, instanceCount);
+
+    if (response.map) {
+      response.map.isOwner =
+        (report as Report & { map?: Map }).map?.owner_id === userId;
+    }
+
+    return response;
   });
 
   return reportsResponse;

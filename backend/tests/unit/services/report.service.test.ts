@@ -520,7 +520,8 @@ describe('Report Service', () => {
       description: string,
       ownerId: string,
       mapId: string,
-      scope: MapScope
+      scope: MapScope,
+      mapOwnerId?: string
     ) => ({
       dataValues: {
         id,
@@ -536,9 +537,11 @@ describe('Report Service', () => {
         updated_at: new Date(),
       },
       map: {
+        owner_id: mapOwnerId,
         dataValues: {
           name: 'Test Map',
           scope_type: 'PUBLIC',
+          owner_id: mapOwnerId,
         },
       },
     });
@@ -549,7 +552,8 @@ describe('Report Service', () => {
       'Description 1',
       'user-1',
       'map-1',
-      MapScope.PUBLIC
+      MapScope.PUBLIC,
+      'user-123'
     );
 
     const BASE_MOCK_REPORT_RESTRICTED = createMockReport(
@@ -558,7 +562,8 @@ describe('Report Service', () => {
       'Description 2',
       'user-2',
       'map-1',
-      'RESTRICTED' as MapScope
+      'RESTRICTED' as MapScope,
+      'map-owner-2'
     );
 
     it('should list reports with filters successfully for admin', async () => {
@@ -606,6 +611,8 @@ describe('Report Service', () => {
       expect(result).toHaveLength(2);
       expect(result[0].instances).toBe(0);
       expect(result[1].instances).toBe(0);
+      expect(result[0].map?.isOwner).toBe(true);
+      expect(result[1].map?.isOwner).toBe(false);
     });
 
     it('should list reports with filters successfully for technician', async () => {
@@ -696,6 +703,7 @@ describe('Report Service', () => {
       });
 
       expect(result).toHaveLength(1);
+      expect(result[0].map?.isOwner).toBe(true);
     });
 
     it('should throw error when userId is missing', async () => {

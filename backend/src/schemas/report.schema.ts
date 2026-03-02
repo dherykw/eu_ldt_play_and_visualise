@@ -134,6 +134,23 @@ export const reportItemSchema = {
   },
 };
 
+export const reportListItemSchema = {
+  ...reportItemSchema,
+  properties: {
+    ...reportItemSchema.properties,
+    map: {
+      ...reportItemSchema.properties.map,
+      properties: {
+        ...reportItemSchema.properties.map.properties,
+        isOwner: {
+          type: 'boolean',
+          description: 'Indicates if the current user is the owner of the map',
+        },
+      },
+    },
+  },
+};
+
 const REPORT_ID_EXAMPLE = 'r1e2p3o4-r5t6-7890-abcd-ef1234567890';
 const MAP_ID_EXAMPLE = 'm1a2p3s4-i5d6-7890-abcd-ef1234567890';
 const OWNER_ID_EXAMPLE = 'u1s2e3r4-i5d6-7890-abcd-ef1234567890';
@@ -283,12 +300,15 @@ export const listReportsSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: reportItemSchema,
+      items: reportListItemSchema,
       example: [
         {
           ...baseReportExample,
           instances: 5,
-          map: mapInfoBasic,
+          map: {
+            ...mapInfoBasic,
+            isOwner: false,
+          },
         },
       ],
     },

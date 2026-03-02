@@ -101,7 +101,12 @@ const AllReports = function AllReportsComponent(): ReactElement {
       readonly checkboxSelection: boolean;
     }) => {
       const processedData = props.data.map((report) => {
-        if (report.map?.name && report.map.scope && report.map.scope !== 'PUBLIC') {
+        if (
+          report.map?.name &&
+          report.map.scope &&
+          report.map.scope === 'PRIVATE' &&
+          report.map.isOwner === false
+        ) {
           const scopeLabel = t(`domains.maps.scopeTypes.${report.map.scope}`);
           return {
             ...report,

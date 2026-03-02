@@ -56,6 +56,7 @@ export interface MapResponseData extends Partial<Map> {
   map_image?: string;
   layers?: Array<{ layerId: string; configuration: DataLayerConfiguration }>;
   plots?: Array<{ id: string; configuration: DataLayerConfiguration }>;
+  isOwner?: boolean;
 }
 
 export interface ReportWithMapAndDataResponse {

@@ -3,7 +3,10 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
+
+export type ReportScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
 
 export interface ReportSchedule {
   freqType: 'ONE_TIME' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
@@ -26,7 +29,7 @@ export interface ReportsModel {
   description: string;
   map_id: string;
   owner_id: string;
-  scope: 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+  scope: ReportScope;
   layers: string[];
   plots: string[];
   frecuency: string;
@@ -36,7 +39,7 @@ export interface ReportsModel {
   owner?: string;
   map?: {
     name: string;
-    scope: 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+    scope: ReportScope;
     map_image?: string;
     layers?: Array<{
       layerId: string;
@@ -56,7 +59,7 @@ export interface ReportsModel {
 export interface ReportsFormData {
   name: string;
   description: string;
-  scope: 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+  scope: ReportScope;
   layers: string[];
   plots: string[];
   frecuency: ReportSchedule;

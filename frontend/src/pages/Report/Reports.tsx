@@ -164,7 +164,7 @@ const Reports = function ReportsComponent(): ReactElement {
     state.hasKanbanView,
   ]);
 
-  const defaultTitle = `${t('domains.reports.home')}${mapName ? ` ${mapName}` : ''}`;
+  const defaultTitle = t('domains.reports.home') + (mapName ? ` ${mapName}` : '');
   const pageTitle = getReportsPageTitle({
     status: state.status,
     domainKey,

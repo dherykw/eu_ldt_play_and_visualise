@@ -94,28 +94,26 @@ const AllReports = function AllReportsComponent(): ReactElement {
     defaultTitle,
   });
 
-  const processedData = useMemo(() => {
-    return state.items.map((report) => {
-      if (report.map?.name && report.map.scope && report.map.scope !== 'PUBLIC') {
-        const scopeLabel = t(`domains.maps.scopeTypes.${report.map.scope}`);
-        return {
-          ...report,
-          map: {
-            ...report.map,
-            name: `${report.map.name} (${scopeLabel})`,
-          },
-        };
-      }
-      return report;
-    });
-  }, [state.items, t]);
-
   const DataListWithMapNames = useCallback(
     (props: {
       readonly data: DSModel[];
       readonly actions: ListActions<DSModel>;
       readonly checkboxSelection: boolean;
     }) => {
+      const processedData = props.data.map((report) => {
+        if (report.map?.name && report.map.scope && report.map.scope !== 'PUBLIC') {
+          const scopeLabel = t(`domains.maps.scopeTypes.${report.map.scope}`);
+          return {
+            ...report,
+            map: {
+              ...report.map,
+              name: `${report.map.name} (${scopeLabel})`,
+            },
+          };
+        }
+        return report;
+      });
+
       return (
         <AllReportsList
           data={processedData}
@@ -124,7 +122,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
         />
       );
     },
-    [processedData],
+    [t],
   );
 
   return (

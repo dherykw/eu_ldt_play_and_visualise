@@ -13,6 +13,7 @@ import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import { Report } from '../../../src/models/report.model.js';
+import * as calculateNextRunModule from '../../../src/utils/calculateNextRun.js';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -840,6 +841,11 @@ describe('Report Service', () => {
         { dataValues: { id: 'plot-3' } },
       ];
 
+      const calculateNextRunSpy = vi.spyOn(
+        calculateNextRunModule,
+        'calculateNextRun'
+      );
+
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne)
         .mockResolvedValueOnce(existingReport as any)
@@ -912,6 +918,13 @@ describe('Report Service', () => {
         next_run: updateCall?.next_run,
       });
       expect(updateCall?.next_run).toBeInstanceOf(Date);
+
+      expect(calculateNextRunSpy).toHaveBeenCalledWith(
+        updateData.frecuency,
+        expect.any(Date),
+        null,
+        new Date('2025-01-01')
+      );
 
       expect(updateAssetHandler).toHaveBeenCalledWith(
         updateData,

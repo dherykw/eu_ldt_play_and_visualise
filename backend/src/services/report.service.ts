@@ -554,12 +554,7 @@ export async function updateReportService(
 
     const nextRunValue = disableNextRun
       ? null
-      : calculateNextRun(
-          body.frecuency,
-          new Date(),
-          existingReport.dataValues.next_run,
-          lastRunDateUtc
-        );
+      : calculateNextRun(body.frecuency, new Date(), null, lastRunDateUtc);
 
     const updateData = {
       name: body.name,

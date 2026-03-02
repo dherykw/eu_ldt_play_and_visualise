@@ -19,8 +19,6 @@ import { exportMapAsImage } from '../../../src/services/mapExport.service.js';
 import {
   createReportService,
   generateReportWithInstanceService,
-  getAllReportsData,
-  getAllReportsDataWithFilter,
   getReportByIdService,
   getReportByNameService,
   getReportsService,
@@ -28,7 +26,6 @@ import {
   validateMapAccess,
   validateReportAccess,
 } from '../../../src/services/report.service.js';
-import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import { createAssetHandler } from '../../../src/utils/assetHelper.js';
@@ -203,127 +200,14 @@ describe('Report Service', () => {
       expect(result).toHaveLength(2);
     });
 
-    it('should get all reports for a map successfully for user', async () => {
+    it('should throw error when user role is USER', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
       const userRoles = [Roles.USER];
-      const mockMap = {
-        id: mapId,
-        scope_type: 'PUBLIC',
-        owner_id: 'different-user',
-      };
 
-      const mockReports = [
-        {
-          id: 'report-1',
-          name: 'Report 1',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-123',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          created_at: new Date(),
-          updated_at: new Date(),
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-
-      const result = await getReportsService(mapId, userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
-        },
-        order: [['created_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should get all reports for a map without userRoles (default to admin)', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const mockMap = {
-        id: mapId,
-        scope_type: 'PUBLIC',
-        owner_id: 'different-user',
-      };
-
-      const mockReports = [
-        {
-          id: 'report-1',
-          name: 'Report 1',
-          description: 'Description 1',
-          owner_id: 'user-1',
-          map_id: 'map-123',
-          scope: 'PUBLIC' as MapScope,
-          layers: [],
-          plots: [],
-          frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
-          created_at: new Date(),
-          updated_at: new Date(),
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-
-      const result = await getReportsService(mapId, userId);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
-        },
-        order: [['created_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should return empty array for user without valid roles', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const userRoles: string[] = [];
-      const mockMap = {
-        id: mapId,
-        scope_type: 'PUBLIC',
-        owner_id: 'different-user',
-      };
-
-      const expectedPermissionFilter = { id: { [Op.eq]: null } };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAll).mockResolvedValue([]);
-
-      const result = await getReportsService(mapId, userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
-        },
-        order: [['created_at', 'DESC']],
-      });
-
-      expect(result).toEqual([]);
+      await expect(getReportsService(mapId, userId, userRoles)).rejects.toThrow(
+        'User must have at least one valid role'
+      );
     });
 
     it('should throw error when mapId is missing', async () => {
@@ -449,7 +333,22 @@ describe('Report Service', () => {
     it('should get report by id with map data successfully', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
-      const mockMap = { id: mapId, name: 'Test Map' };
+      const mockMap = {
+        id: mapId,
+        name: 'Test Map',
+        layers: [
+          {
+            layerId: 'layer-1',
+            configuration: { name: 'Layer 1' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot-1',
+            configuration: { name: 'Plot 1' },
+          },
+        ],
+      };
       const mockReport = {
         id: reportId,
         name: 'Test Report',
@@ -483,7 +382,7 @@ describe('Report Service', () => {
         },
       ];
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue({
         dataValues: mockReport,
       } as any);
@@ -494,7 +393,7 @@ describe('Report Service', () => {
 
       const result = await getReportWithMapAndPlotsByIdService(mapId, reportId);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledWith({
         where: {
           id: reportId,
@@ -539,7 +438,7 @@ describe('Report Service', () => {
     });
 
     it('should throw error when map is not found', async () => {
-      vi.mocked(Map.findByPk).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockResolvedValue(null);
 
       await expect(
         getReportWithMapAndPlotsByIdService('map-123', 'report-123')
@@ -549,9 +448,23 @@ describe('Report Service', () => {
     it('should throw error when report is not found', async () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
-      const mockMap = { id: mapId };
+      const mockMap = {
+        id: mapId,
+        layers: [
+          {
+            layerId: 'layer-1',
+            configuration: { name: 'Layer 1' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot-1',
+            configuration: { name: 'Plot 1' },
+          },
+        ],
+      };
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(null);
 
       await expect(
@@ -664,6 +577,114 @@ describe('Report Service', () => {
 
       expect(result).toBe(false);
     });
+
+    it('should allow access to PUBLIC reports for technician', () => {
+      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
+      const userId = 'user-123';
+      const userRoles = [Roles.TECHNICIAN];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(true);
+    });
+
+    it('should allow access to PUBLIC reports with multiple roles', () => {
+      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN, Roles.TECHNICIAN, Roles.USER];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(true);
+    });
+
+    it('should deny access to RESTRICTED reports for users without roles', () => {
+      const report = { scope: 'RESTRICTED', owner_id: 'owner-123' };
+      const userId = 'user-123';
+      const userRoles: string[] = [];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(false);
+    });
+
+    it('should deny access to RESTRICTED reports for user even if they are the owner', () => {
+      const report = { scope: 'RESTRICTED', owner_id: 'user-123' };
+      const userId = 'user-123';
+      const userRoles = [Roles.USER];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(false);
+    });
+
+    it('should deny access to PRIVATE reports for admin who is not the owner', () => {
+      const report = { scope: 'PRIVATE', owner_id: 'owner-123' };
+      const userId = 'admin-456';
+      const userRoles = [Roles.ADMIN];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(false);
+    });
+
+    it('should deny access to PRIVATE reports for technician who is not the owner', () => {
+      const report = { scope: 'PRIVATE', owner_id: 'owner-123' };
+      const userId = 'tech-456';
+      const userRoles = [Roles.TECHNICIAN];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(false);
+    });
+
+    it('should allow access to PRIVATE reports for owner even with no roles', () => {
+      const report = { scope: 'PRIVATE', owner_id: 'user-123' };
+      const userId = 'user-123';
+      const userRoles: string[] = [];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(true);
+    });
+
+    it('should allow access to PRIVATE reports for owner with admin role', () => {
+      const report = { scope: 'PRIVATE', owner_id: 'user-123' };
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(true);
+    });
+
+    it('should handle reports with dataValues structure for RESTRICTED scope', () => {
+      const report = {
+        dataValues: { scope: 'RESTRICTED', owner_id: 'owner-123' },
+        scope: 'PUBLIC',
+        owner_id: 'different-owner',
+      };
+      const userId = 'user-123';
+      const userRoles = [Roles.USER];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(false);
+    });
+
+    it('should handle reports with dataValues structure for PRIVATE scope', () => {
+      const report = {
+        dataValues: { scope: 'PRIVATE', owner_id: 'user-123' },
+        scope: 'PUBLIC',
+        owner_id: 'different-owner',
+      };
+      const userId = 'user-123';
+      const userRoles = [Roles.USER];
+
+      const result = validateReportAccess(report, userId, userRoles);
+
+      expect(result).toBe(true);
+    });
   });
 
   describe('validateMapAccess', () => {
@@ -764,78 +785,6 @@ describe('Report Service', () => {
       const result = validateMapAccess(map, userId, userRoles);
 
       expect(result).toBe(false);
-    });
-  });
-
-  describe('getAllReportsData', () => {
-    it('should get all reports data for a map successfully', async () => {
-      const mapId = 'map-123';
-      const mockMap = { id: mapId };
-      const mockReports = [
-        { id: 'report-1', name: 'Report 1' },
-        { id: 'report-2', name: 'Report 2' },
-      ];
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-
-      const result = await getAllReportsData(mapId);
-
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: { map_id: mapId },
-        order: [['created_at', 'DESC']],
-      });
-      expect(result).toEqual({ reports: mockReports, map: mockMap });
-    });
-
-    it('should throw error when mapId is missing', async () => {
-      await expect(getAllReportsData('')).rejects.toThrow('MapId is required');
-    });
-
-    it('should throw error when map is not found', async () => {
-      const mapId = 'non-existent-map';
-
-      vi.mocked(Map.findByPk).mockResolvedValue(null);
-
-      await expect(getAllReportsData(mapId)).rejects.toThrow('Map not found');
-    });
-  });
-
-  describe('getAllReportsDataWithFilter', () => {
-    it('should get all reports data with filter successfully', async () => {
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
-      ];
-      const mockReports = [{ id: 'report-1', name: 'Test Report' }];
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-
-      const result = await getAllReportsDataWithFilter(filters);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {},
-        order: [['created_at', 'DESC']],
-      });
-      expect(result).toEqual(mockReports);
-    });
-
-    it('should handle empty filters', async () => {
-      const filters: FilterParams[] = [];
-      const mockReports = [
-        { id: 'report-1', name: 'Report 1' },
-        { id: 'report-2', name: 'Report 2' },
-      ];
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-
-      const result = await getAllReportsDataWithFilter(filters);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {},
-        order: [['created_at', 'DESC']],
-      });
-      expect(result).toEqual(mockReports);
     });
   });
 
@@ -1238,8 +1187,21 @@ describe('Report Service', () => {
     it('should generate report file and create instance successfully', async () => {
       const mapId = '123';
       const reportId = '456';
-      const userId = 'user-123';
-      const mockMap = { id: mapId, owner: userId };
+      const mockMap = {
+        id: mapId,
+        layers: [
+          {
+            layerId: 'layer-1',
+            configuration: { name: 'Layer 1' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot-1',
+            configuration: { name: 'Plot 1' },
+          },
+        ],
+      };
       const mockLogger = { error: vi.fn() };
 
       const pngBuffer = Buffer.from(
@@ -1266,7 +1228,6 @@ describe('Report Service', () => {
       const result = await generateReportWithInstanceService(
         mapId,
         reportId,
-        userId,
         mockLogger as any
       );
 
@@ -1279,46 +1240,19 @@ describe('Report Service', () => {
     it('should throw error when map is not found', async () => {
       const mapId = '123';
       const reportId = '456';
-      const userId = 'user-123';
       const mockLogger = { error: vi.fn() };
 
       vi.mocked(getMapByIdService).mockResolvedValue(null);
 
       await expect(
-        generateReportWithInstanceService(
-          mapId,
-          reportId,
-          userId,
-          mockLogger as any
-        )
+        generateReportWithInstanceService(mapId, reportId, mockLogger as any)
       ).rejects.toThrow('Map not found');
-    });
-
-    it('should throw error when user is not the map owner', async () => {
-      const mapId = '123';
-      const reportId = '456';
-      const userId = 'user-123';
-      const mapOwnerId = 'different-user';
-      const mockMap = { id: mapId, owner: mapOwnerId };
-      const mockLogger = { error: vi.fn() };
-
-      vi.mocked(getMapByIdService).mockResolvedValue(mockMap as any);
-
-      await expect(
-        generateReportWithInstanceService(
-          mapId,
-          reportId,
-          userId,
-          mockLogger as any
-        )
-      ).rejects.toThrow('Forbidden access to private map');
     });
 
     it('should log error and rethrow when generateReportFileService fails', async () => {
       const mapId = '123';
       const reportId = '456';
-      const userId = 'user-123';
-      const mockMap = { id: mapId, owner: userId };
+      const mockMap = { id: mapId };
       const mockError = new Error('PDF generation failed');
       const mockLogger = { error: vi.fn() };
 
@@ -1327,12 +1261,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockRejectedValue(mockError);
 
       await expect(
-        generateReportWithInstanceService(
-          mapId,
-          reportId,
-          userId,
-          mockLogger as any
-        )
+        generateReportWithInstanceService(mapId, reportId, mockLogger as any)
       ).rejects.toThrow('PDF generation failed');
 
       expect(mockLogger.error).toHaveBeenCalledWith(
@@ -1344,8 +1273,21 @@ describe('Report Service', () => {
     it('should log error but not rethrow when createInstanceWithDocumentService fails', async () => {
       const mapId = '123';
       const reportId = '456';
-      const userId = 'user-123';
-      const mockMap = { id: mapId, owner: userId };
+      const mockMap = {
+        id: mapId,
+        layers: [
+          {
+            layerId: 'layer-1',
+            configuration: { name: 'Layer 1' },
+          },
+        ],
+        plots: [
+          {
+            id: 'plot-1',
+            configuration: { name: 'Plot 1' },
+          },
+        ],
+      };
       const mockError = new Error('Instance creation failed');
       const mockLogger = { error: vi.fn() };
 
@@ -1373,7 +1315,6 @@ describe('Report Service', () => {
       const result = await generateReportWithInstanceService(
         mapId,
         reportId,
-        userId,
         mockLogger as any
       );
 

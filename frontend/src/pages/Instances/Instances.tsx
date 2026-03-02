@@ -17,9 +17,7 @@ import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import useList from '../../hooks/useList';
-import { useMapNameResolver } from '../../hooks/useMapNameResolver';
 import { InstanceModel } from '../../models/instances.model';
-import { useReportNameResolver } from '../Report/hooks/useReportNameResolver';
 import InstancesFilter from './InstancesFilter';
 import InstancesList from './InstancesList';
 
@@ -33,9 +31,6 @@ const Instances = function InstancesComponent(): ReactElement {
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
   const [fromDate, setFromDate] = useState<Dayjs | null>(null);
   const [toDate, setToDate] = useState<Dayjs | null>(null);
-
-  const { mapName } = useMapNameResolver(mapId);
-  const { reportName } = useReportNameResolver(mapId, reportId);
 
   const instanceFilters = useMemo(() => {
     const baseFilters: IFilter[] = [
@@ -74,6 +69,9 @@ const Instances = function InstancesComponent(): ReactElement {
   useEffect(() => {
     setInstancesTrigger(Date.now());
   }, [setInstancesTrigger, currentFilters, fromDate, toDate]);
+
+  const reportName = useMemo(() => instancesData?.[0]?.report?.name ?? '', [instancesData]);
+  const mapName = useMemo(() => instancesData?.[0]?.report?.map?.name ?? '', [instancesData]);
 
   useEffect(() => {
     if (mapName && reportName) {
@@ -126,9 +124,9 @@ const Instances = function InstancesComponent(): ReactElement {
 
     return instancesData.map((instance) => ({
       ...instance,
-      map_name: mapName,
+      map_name: instance.report?.map?.name,
     }));
-  }, [instancesData, mapName]);
+  }, [instancesData]);
 
   const pageTitle = `${t('domains.reports.instances_of')} ${reportName}`;
 

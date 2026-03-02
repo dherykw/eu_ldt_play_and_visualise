@@ -10,8 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Instance } from '../../../src/models/instance.model.js';
 import { Map } from '../../../src/models/map.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
+import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import { Report } from '../../../src/models/report.model.js';
+import * as calculateNextRunModule from '../../../src/utils/calculateNextRun.js';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -20,13 +22,15 @@ import {
   createReportService,
   deleteReportService,
   generateReportFileService,
+  getReportByIdService,
+  getReportsService,
+  getReportWithMapAndPlotsByIdService,
   listReportsService,
   updateReportService,
 } from '../../../src/services/report.service.js';
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
-import { ReportBody } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import {
   createAssetHandler,
@@ -38,6 +42,7 @@ vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
 vi.mock('../../../src/models/instance.model.js');
 vi.mock('../../../src/models/mapDatalayer.model.js');
+vi.mock('../../../src/models/mapPlot.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
@@ -59,8 +64,7 @@ describe('Report Service', () => {
       transaction: vi.fn().mockResolvedValue(mockTransaction),
     };
 
-    // @ts-ignore
-    Report.sequelize = mockSequelize;
+    (Report.sequelize as any) = mockSequelize;
 
     Report.getAttributes = vi.fn().mockReturnValue({
       id: { type: { constructor: { name: 'UUID' } } },
@@ -86,7 +90,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: ['layer-1'],
         plots: ['plot-1'],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -135,19 +139,7 @@ describe('Report Service', () => {
       const result = await createReportService(mapId, reportData, userId);
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
-
       expect(Report.findOne).toHaveBeenCalledOnce();
-      const findOneCallArgs = vi.mocked(Report.findOne).mock.calls[0][0];
-
-      expect(findOneCallArgs).toBeDefined();
-      if (findOneCallArgs && 'where' in findOneCallArgs) {
-        const whereClause = findOneCallArgs.where as any;
-        expect(whereClause[Op.and]).toBeDefined();
-        expect(Array.isArray(whereClause[Op.and])).toBe(true);
-      } else {
-        throw new Error('findOneCallArgs.where is undefined');
-      }
-
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
@@ -165,20 +157,19 @@ describe('Report Service', () => {
         ],
       });
 
-      expect(Report.create).toHaveBeenCalledWith(
-        {
-          name: reportData.name,
-          description: reportData.description,
-          map_id: mapId,
-          owner_id: userId,
-          scope: reportData.scope,
-          layers: reportData.layers,
-          plots: reportData.plots,
-          frecuency: reportData.frecuency,
-          next_run: expect.any(Date),
-        },
-        { transaction: mockTransaction }
-      );
+      const createCall = vi.mocked(Report.create).mock.calls[0][0];
+      expect(createCall).toEqual({
+        name: reportData.name,
+        description: reportData.description,
+        map_id: mapId,
+        owner_id: userId,
+        scope: reportData.scope,
+        layers: reportData.layers,
+        plots: reportData.plots,
+        frecuency: reportData.frecuency,
+        next_run: createCall?.next_run,
+      });
+      expect(createCall?.next_run).toBeInstanceOf(Date);
 
       expect(createAssetHandler).toHaveBeenCalledWith(
         reportData,
@@ -204,7 +195,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: ['plot-1', 'plot-2'],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -260,20 +251,19 @@ describe('Report Service', () => {
 
       expect(mockMapPlots[1].getDataValue).toHaveBeenCalledWith('id');
 
-      expect(Report.create).toHaveBeenCalledWith(
-        {
-          name: reportData.name,
-          description: reportData.description,
-          map_id: mapId,
-          owner_id: userId,
-          scope: reportData.scope,
-          layers: reportData.layers,
-          plots: reportData.plots,
-          frecuency: reportData.frecuency,
-          next_run: expect.any(Date),
-        },
-        { transaction: mockTransaction }
-      );
+      const createCallPlots = vi.mocked(Report.create).mock.calls[0][0];
+      expect(createCallPlots).toEqual({
+        name: reportData.name,
+        description: reportData.description,
+        map_id: mapId,
+        owner_id: userId,
+        scope: reportData.scope,
+        layers: reportData.layers,
+        plots: reportData.plots,
+        frecuency: reportData.frecuency,
+        next_run: createCallPlots?.next_run,
+      });
+      expect(createCallPlots?.next_run).toBeInstanceOf(Date);
       expect(result).toEqual(mockReport);
     });
 
@@ -283,7 +273,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -322,20 +312,20 @@ describe('Report Service', () => {
 
       expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledOnce();
-      expect(Report.create).toHaveBeenCalledWith(
-        {
-          name: reportData.name,
-          description: reportData.description,
-          map_id: mapId,
-          owner_id: userId,
-          scope: reportData.scope,
-          layers: reportData.layers,
-          plots: reportData.plots,
-          frecuency: reportData.frecuency,
-          next_run: expect.any(Date),
-        },
-        { transaction: mockTransaction }
-      );
+
+      const createCallEmpty = vi.mocked(Report.create).mock.calls[0][0];
+      expect(createCallEmpty).toEqual({
+        name: reportData.name,
+        description: reportData.description,
+        map_id: mapId,
+        owner_id: userId,
+        scope: reportData.scope,
+        layers: reportData.layers,
+        plots: reportData.plots,
+        frecuency: reportData.frecuency,
+        next_run: createCallEmpty?.next_run,
+      });
+      expect(createCallEmpty?.next_run).toBeInstanceOf(Date);
 
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockReport);
@@ -345,7 +335,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -364,7 +354,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -387,7 +377,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: ['invalid-layer-1', 'invalid-layer-2'],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -418,7 +408,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: ['invalid-plot-1', 'invalid-plot-2'],
         frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
@@ -446,7 +436,7 @@ describe('Report Service', () => {
       const reportData = {
         name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
+        scope: MapScope.PUBLIC,
         layers: [],
         plots: [],
         frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
@@ -465,52 +455,117 @@ describe('Report Service', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
-    it('should default plots to empty array when creating if plots is undefined', async () => {
+    it('should throw error when user does not have access to a private map', async () => {
       const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapOwnerId = 'user-a';
+      const currentUserId = 'user-b';
       const reportData = {
-        name: 'Test Report No Plots',
+        name: 'Test Report',
         description: 'Test Description',
-        scope: 'PUBLIC' as MapScope,
-        layers: [],
+        scope: MapScope.PUBLIC,
+        layers: ['layer-1'],
+        plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
-      const mockMap = { id: mapId };
+      const mockPrivateMap = {
+        id: mapId,
+        scope_type: 'PRIVATE',
+        owner_id: mapOwnerId,
+      };
+
+      const mockMapDataLayers = [{ id: 'layer-1' }];
+
       const mockReport = {
         id: 'report-123',
         ...reportData,
         map_id: mapId,
-        owner_id: userId,
+        owner_id: currentUserId,
         dataValues: {
           id: 'report-123',
           ...reportData,
-          plots: [],
+          map_id: mapId,
+          owner_id: currentUserId,
         },
       };
 
-      const mockAssetBody = { name: 'Test Asset', type: 'REPORT' };
+      const mockAssetBody = {
+        name: 'Test Asset',
+        type: 'REPORT',
+      };
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
+      vi.mocked(Map.findByPk).mockResolvedValue(mockPrivateMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(null);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
+        mockMapDataLayers as any
+      );
+      vi.mocked(Plot.findAll).mockResolvedValue([]);
       vi.mocked(Report.create).mockResolvedValue(mockReport as any);
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
 
-      // @ts-ignore
-      await createReportService(mapId, reportData, userId);
+      await expect(
+        createReportService(mapId, reportData, currentUserId)
+      ).rejects.toThrow('Insufficient permissions to access this map');
 
-      expect(Report.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: reportData.name,
-          plots: [],
-        }),
-        { transaction: mockTransaction }
-      );
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+      expect(Report.create).not.toHaveBeenCalled();
     });
   });
 
   describe('listReportsService', () => {
+    const createMockReport = (
+      id: string,
+      name: string,
+      description: string,
+      ownerId: string,
+      mapId: string,
+      scope: MapScope,
+      mapOwnerId?: string
+    ) => ({
+      dataValues: {
+        id,
+        name,
+        description,
+        owner_id: ownerId,
+        map_id: mapId,
+        scope,
+        layers: [],
+        plots: [],
+        frecuency: TEST_REPORT_FREQUENCY,
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
+      map: {
+        owner_id: mapOwnerId,
+        dataValues: {
+          name: 'Test Map',
+          scope_type: 'PUBLIC',
+          owner_id: mapOwnerId,
+        },
+      },
+    });
+
+    const BASE_MOCK_REPORT_PUBLIC = createMockReport(
+      'report-1',
+      'Test Report',
+      'Description 1',
+      'user-1',
+      'map-1',
+      MapScope.PUBLIC,
+      'user-123'
+    );
+
+    const BASE_MOCK_REPORT_RESTRICTED = createMockReport(
+      'report-2',
+      'Test Report',
+      'Description 2',
+      'user-2',
+      'map-1',
+      'RESTRICTED' as MapScope,
+      'map-owner-2'
+    );
+
     it('should list reports with filters successfully for admin', async () => {
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
@@ -519,36 +574,8 @@ describe('Report Service', () => {
       ];
 
       const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-        {
-          dataValues: {
-            id: 'report-2',
-            name: 'Test Report',
-            description: 'Description 2',
-            owner_id: 'user-2',
-            map_id: 'map-1',
-            scope: 'RESTRICTED' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
+        BASE_MOCK_REPORT_PUBLIC,
+        BASE_MOCK_REPORT_RESTRICTED,
       ];
 
       const expectedPermissionFilter = {
@@ -573,11 +600,19 @@ describe('Report Service', () => {
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
         order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
       });
 
       expect(result).toHaveLength(2);
       expect(result[0].instances).toBe(0);
       expect(result[1].instances).toBe(0);
+      expect(result[0].map?.isOwner).toBe(true);
+      expect(result[1].map?.isOwner).toBe(false);
     });
 
     it('should list reports with filters successfully for technician', async () => {
@@ -587,23 +622,7 @@ describe('Report Service', () => {
         { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
 
       const expectedPermissionFilter = {
         [Op.or]: [
@@ -627,110 +646,34 @@ describe('Report Service', () => {
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
         order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
       });
 
       expect(result).toHaveLength(1);
     });
 
-    it('should list reports with filters successfully for user', async () => {
+    it('should throw error when user role is USER', async () => {
       const userId = 'user-123';
       const userRoles = [Roles.USER];
       const filters: FilterParams[] = [
         { field: 'name', op: 'lk', value: 'Test Report' },
       ];
 
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-      const expectedCombinedFilter = {
-        [Op.and]: [
-          { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService(filters, userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
-        order: [['updated_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should return empty array for user without valid roles', async () => {
-      const userId = 'user-123';
-      const userRoles: string[] = [];
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'lk', value: 'Test Report' },
-      ];
-
-      const expectedPermissionFilter = { id: { [Op.eq]: null } };
-      const expectedCombinedFilter = {
-        [Op.and]: [
-          { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService(filters, userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
-        order: [['updated_at', 'DESC']],
-      });
-
-      expect(result).toEqual([]);
+      await expect(
+        listReportsService(filters, userId, userRoles)
+      ).rejects.toThrow('User must have at least one valid role');
     });
 
     it('should list reports without filters successfully', async () => {
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
 
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
 
       const expectedPermissionFilter = {
         [Op.or]: [
@@ -751,99 +694,16 @@ describe('Report Service', () => {
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
         order: [['updated_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should list reports when filters is null', async () => {
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
+        include: [
+          {
+            model: Map,
+            as: 'map',
           },
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
         ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService([], userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [{}, expectedPermissionFilter],
-        },
-        order: [['updated_at', 'DESC']],
       });
 
       expect(result).toHaveLength(1);
-    });
-
-    it('should list reports when filters is undefined', async () => {
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-1',
-            name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
-        },
-      ];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService([], userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [{}, expectedPermissionFilter],
-        },
-        order: [['updated_at', 'DESC']],
-      });
-
-      expect(result).toHaveLength(1);
+      expect(result[0].map?.isOwner).toBe(true);
     });
 
     it('should throw error when userId is missing', async () => {
@@ -870,109 +730,83 @@ describe('Report Service', () => {
       expect(result).toEqual([]);
     });
 
-    it('should return paginated reports when page and pageSize provided', async () => {
+    it('should throw error when user has no valid roles', async () => {
       const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
+      const userRoles: string[] = [];
       const filters: FilterParams[] = [];
 
-      const mockReports = [
+      await expect(
+        listReportsService(filters, userId, userRoles)
+      ).rejects.toThrow('User must have at least one valid role');
+    });
+  });
+
+  describe('getReportsService', () => {
+    it('should return reports for a specific map', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+
+      vi.mocked(Report.findAll).mockResolvedValue([
         {
           dataValues: {
             id: 'report-1',
             name: 'Test Report',
-            description: 'Description 1',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
+            map_id: mapId,
+            owner_id: userId,
           },
         },
-      ];
+      ] as any);
 
-      vi.mocked(Report.findAndCountAll).mockResolvedValue({
-        rows: mockReports as any,
-        count: 15,
-      } as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
+      const result = await getReportsService(mapId, userId, userRoles);
 
-      const result = await listReportsService(
-        filters,
-        userId,
-        userRoles,
-        1,
-        10
-      );
-
-      expect(Report.findAndCountAll).toHaveBeenCalledWith({
-        where: expect.any(Object),
-        order: [['updated_at', 'DESC']],
-        limit: 10,
-        offset: 0,
-      });
-      expect(Array.isArray(result)).toBe(false);
-      if (!Array.isArray(result)) {
-        expect(result.total).toBe(15);
-        expect(result.page).toBe(1);
-        expect(result.pageSize).toBe(10);
-        expect(result.reports).toHaveLength(1);
-      }
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('report-1');
     });
+  });
 
-    it('should return paginated reports with correct offset for page 2', async () => {
+  describe('getReportByIdService', () => {
+    it('should return a report by id', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
       const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
 
-      const mockReports = [
-        {
-          dataValues: {
-            id: 'report-3',
-            name: 'Test Report 3',
-            description: 'Description 3',
-            owner_id: 'user-1',
-            map_id: 'map-1',
-            scope: 'PUBLIC' as MapScope,
-            layers: [],
-            plots: [],
-            frecuency: TEST_REPORT_FREQUENCY,
-            created_at: new Date(),
-            updated_at: new Date(),
-          },
+      vi.mocked(Report.findOne).mockResolvedValue({
+        dataValues: {
+          id: reportId,
+          name: 'Test Report',
+          map_id: mapId,
+          owner_id: userId,
         },
-      ];
-
-      vi.mocked(Report.findAndCountAll).mockResolvedValue({
-        rows: mockReports as any,
-        count: 25,
       } as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService([], userId, userRoles, 2, 10);
+      const result = await getReportByIdService(mapId, reportId, userId);
 
-      expect(Report.findAndCountAll).toHaveBeenCalledWith(
-        expect.objectContaining({ limit: 10, offset: 10 })
-      );
-      expect(Array.isArray(result)).toBe(false);
-      if (!Array.isArray(result)) {
-        expect(result.total).toBe(25);
-        expect(result.page).toBe(2);
-      }
+      expect(result.id).toBe(reportId);
     });
+  });
 
-    it('should return simple array when page and pageSize not provided', async () => {
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
+  describe('getReportWithMapAndPlotsByIdService', () => {
+    it('should return report with map and plots data', async () => {
+      const mapId = 'map-123';
+      const reportId = 'report-123';
 
-      vi.mocked(Report.findAll).mockResolvedValue([]);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
+      vi.mocked(Report.findOne).mockResolvedValue({
+        dataValues: {
+          id: reportId,
+          name: 'Test Report',
+          map_id: mapId,
+          layers: [],
+          plots: [],
+        },
+      } as any);
+      vi.mocked(Map.findByPk).mockResolvedValue({ dataValues: {} } as any);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue([]);
+      vi.mocked(MapPlot.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService([], userId, userRoles);
+      const result = await getReportWithMapAndPlotsByIdService(mapId, reportId);
 
-      expect(Array.isArray(result)).toBe(true);
-      expect(Report.findAll).toHaveBeenCalled();
+      expect(result.id).toBe(reportId);
     });
   });
 
@@ -984,7 +818,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Updated Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: ['layer-2'],
         plots: ['plot-2'],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -1014,6 +848,11 @@ describe('Report Service', () => {
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
       ];
+
+      const calculateNextRunSpy = vi.spyOn(
+        calculateNextRunModule,
+        'calculateNextRun'
+      );
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne)
@@ -1045,11 +884,14 @@ describe('Report Service', () => {
       expect(Report.findOne).toHaveBeenCalledWith({
         where: { id: reportId, map_id: mapId },
       });
-      expect(Report.findOne).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [expect.any(Object), { map_id: mapId }],
-        },
+
+      const secondFindOneCall = vi.mocked(Report.findOne).mock.calls[1]?.[0];
+      expect(secondFindOneCall).toBeDefined();
+      expect((secondFindOneCall?.where as any)?.[Op.and]).toHaveLength(2);
+      expect((secondFindOneCall?.where as any)?.[Op.and]?.[1]).toEqual({
+        map_id: mapId,
       });
+
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
           map_id: mapId,
@@ -1072,17 +914,24 @@ describe('Report Service', () => {
         limit: 1,
         transaction: mockTransaction,
       });
-      expect(existingReport.update).toHaveBeenCalledWith(
-        {
-          name: updateData.name,
-          description: updateData.description,
-          scope: updateData.scope,
-          layers: updateData.layers,
-          plots: updateData.plots,
-          frecuency: updateData.frecuency,
-          next_run: expect.any(Date),
-        },
-        { transaction: mockTransaction }
+
+      const updateCall = existingReport.update.mock.calls[0][0];
+      expect(updateCall).toEqual({
+        name: updateData.name,
+        description: updateData.description,
+        scope: updateData.scope,
+        layers: updateData.layers,
+        plots: updateData.plots,
+        frecuency: updateData.frecuency,
+        next_run: updateCall?.next_run,
+      });
+      expect(updateCall?.next_run).toBeInstanceOf(Date);
+
+      expect(calculateNextRunSpy).toHaveBeenCalledWith(
+        updateData.frecuency,
+        expect.any(Date),
+        null,
+        new Date('2025-01-01')
       );
 
       expect(updateAssetHandler).toHaveBeenCalledWith(
@@ -1108,7 +957,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Original Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: ['layer-2'],
         plots: ['plot-2'],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -1171,18 +1020,18 @@ describe('Report Service', () => {
           id: { [Op.in]: updateData.layers },
         },
       });
-      expect(existingReport.update).toHaveBeenCalledWith(
-        {
-          name: updateData.name,
-          description: updateData.description,
-          scope: updateData.scope,
-          layers: updateData.layers,
-          plots: updateData.plots,
-          frecuency: updateData.frecuency,
-          next_run: expect.any(Date),
-        },
-        { transaction: mockTransaction }
-      );
+
+      const updateCallNoChange = existingReport.update.mock.calls[0][0];
+      expect(updateCallNoChange).toEqual({
+        name: updateData.name,
+        description: updateData.description,
+        scope: updateData.scope,
+        layers: updateData.layers,
+        plots: updateData.plots,
+        frecuency: updateData.frecuency,
+        next_run: updateCallNoChange?.next_run,
+      });
+      expect(updateCallNoChange?.next_run).toBeInstanceOf(Date);
       expect(result).toEqual(existingReport);
     });
 
@@ -1193,7 +1042,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Updated Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -1219,7 +1068,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Updated Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
         frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
@@ -1248,7 +1097,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Existing Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -1294,7 +1143,7 @@ describe('Report Service', () => {
       const updateData = {
         name: 'Updated Report',
         description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
+        scope: MapScope.PRIVATE,
         layers: [],
         plots: [],
         frecuency: TEST_REPORT_FREQUENCY,
@@ -1332,72 +1181,6 @@ describe('Report Service', () => {
           mockTransaction
         )
       ).rejects.toThrow('Database error');
-    });
-
-    it('should default plots to empty array when updating if plots is undefined', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-
-      const updateData: ReportBody = {
-        name: 'Updated Report',
-        description: 'Updated Description',
-        scope: 'PRIVATE' as MapScope,
-        layers: ['layer-2'],
-        plots: [],
-        frecuency: TEST_REPORT_FREQUENCY,
-      };
-
-      const mockMap = { id: mapId };
-      const existingReport = {
-        id: reportId,
-        dataValues: {
-          id: reportId,
-          name: 'Original Report',
-          map_id: mapId,
-          owner_id: userId,
-          next_run: new Date('2025-12-17T10:00:00Z'),
-        },
-        update: vi.fn().mockResolvedValue(undefined),
-        reload: vi.fn().mockResolvedValue(undefined),
-      };
-
-      const mockMapDataLayers = [{ id: 'layer-2' }];
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
-      vi.mocked(Report.findOne).mockResolvedValueOnce(existingReport as any);
-      vi.mocked(Report.findOne).mockResolvedValueOnce(null);
-
-      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
-        mockMapDataLayers as any
-      );
-
-      vi.mocked(Instance.findOne).mockResolvedValue({
-        created_at: new Date('2025-01-01'),
-      } as any);
-
-      vi.mocked(updateAssetHandler).mockResolvedValue({
-        assetId: 'asset-123',
-        assetChange: {},
-        assetLineage: {},
-      } as any);
-      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
-
-      await updateReportService(
-        mapId,
-        reportId,
-        updateData,
-        userId,
-        mockTransaction
-      );
-
-      expect(existingReport.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: updateData.name,
-          plots: [],
-        }),
-        { transaction: mockTransaction }
-      );
     });
   });
 

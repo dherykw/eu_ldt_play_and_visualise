@@ -20,6 +20,7 @@ interface ReportsFilterProps {
   readonly onFiltersChange: (filters: IFilter[]) => void;
   readonly currentFilters: IFilter[];
   readonly showMapFilter?: boolean;
+  readonly providedMaps?: MapOption[];
 }
 
 interface MapOption {
@@ -33,7 +34,7 @@ const FREQUENCY_FIELD_NAME = 'frecuency';
 const REPORT_SCOPES = ['PRIVATE', 'RESTRICTED', 'PUBLIC'];
 const FREQUENCY_TYPES = ['ONE_TIME', 'WEEKLY', 'MONTHLY', 'CUSTOM'];
 
-const getFrequencyFromFilterValue = (filterValue: string): string => {
+export const getFrequencyFromFilterValue = (filterValue: string): string => {
   if (filterValue === 'COUNT=1') return 'ONE_TIME';
   if (filterValue === 'WKST=MO') return 'CUSTOM';
   if (filterValue === 'WKST=SU') return 'WEEKLY';
@@ -43,7 +44,7 @@ const getFrequencyFromFilterValue = (filterValue: string): string => {
   return filterValue;
 };
 
-const getFilterValueForFrequency = (frequency: string): string => {
+export const getFilterValueForFrequency = (frequency: string): string => {
   if (frequency === 'ONE_TIME') return 'COUNT=1';
   if (frequency === 'CUSTOM') return 'WKST=MO';
   if (frequency === 'WEEKLY') return 'WKST=SU';
@@ -54,10 +55,11 @@ function ReportsFilter({
   onFiltersChange,
   currentFilters,
   showMapFilter = true,
+  providedMaps,
 }: ReportsFilterProps) {
   const { t } = useTranslation();
   const apiService = useApiService();
-  const [maps, setMaps] = useState<MapOption[]>([]);
+  const [maps, setMaps] = useState<MapOption[]>(providedMaps ?? []);
   const [tempMap, setTempMap] = useState<string>('');
   const [tempScope, setTempScope] = useState<string>('');
   const [tempFrequency, setTempFrequency] = useState<string>('');
@@ -78,6 +80,13 @@ function ReportsFilter({
   const nameFilter = currentFilters.find((filter) => filter.field === 'name');
 
   useEffect(() => {
+    if (providedMaps) {
+      setMaps(providedMaps);
+      return;
+    }
+
+    if (!showMapFilter) return;
+
     const fetchMaps = async () => {
       const response = await apiService.getAll<MapOption>('maps');
       if (response && typeof response === 'object' && 'data' in response) {
@@ -87,7 +96,7 @@ function ReportsFilter({
       }
     };
     void fetchMaps();
-  }, [apiService]);
+  }, [apiService, showMapFilter, providedMaps]);
 
   useEffect(() => {
     if (showFiltersPanel) {

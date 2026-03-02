@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { sequelize } from '@config/db.js';
-import { Op, Transaction } from 'sequelize';
+import { Op, Order, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
@@ -140,18 +140,26 @@ export async function listInstancesService(
       ? { [Op.and]: [filter, permissionFilter] }
       : permissionFilter;
 
+  const queryConfig = {
+    where: combinedFilter,
+    include: [
+      {
+        association: 'report',
+        required: true,
+        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+        include: [
+          {
+            association: 'map',
+            attributes: ['name'],
+          },
+        ],
+      },
+    ],
+    order: [['created_at', 'DESC']] as Order,
+  };
+
   if (page === undefined || pageSize === undefined) {
-    const instances = await Instance.findAll({
-      where: combinedFilter,
-      include: [
-        {
-          association: 'report',
-          required: true,
-          attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-        },
-      ],
-      order: [['created_at', 'DESC']],
-    });
+    const instances = await Instance.findAll(queryConfig);
 
     return instances.map((i) => toReportInstance(i));
   }
@@ -159,15 +167,7 @@ export async function listInstancesService(
   const offset = (page - 1) * pageSize;
 
   const { rows, count } = await Instance.findAndCountAll({
-    where: combinedFilter,
-    include: [
-      {
-        association: 'report',
-        required: true,
-        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-      },
-    ],
-    order: [['created_at', 'DESC']],
+    ...queryConfig,
     limit: pageSize,
     offset: offset,
   });

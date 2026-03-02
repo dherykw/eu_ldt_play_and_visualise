@@ -30,7 +30,6 @@ interface AllReportsListProps {
   readonly data: ReportsModel[];
   readonly actions: ListActions<ReportsModel>;
   readonly checkboxSelection: boolean;
-  readonly mapNames: Record<string, string>;
   readonly isUserRole?: boolean;
   readonly pagination?: {
     total: number;
@@ -47,7 +46,6 @@ function AllReportsList({
   data,
   actions,
   checkboxSelection,
-  mapNames,
   isUserRole = false,
   pagination,
   currentPageSize,
@@ -107,12 +105,12 @@ function AllReportsList({
       renderCell: renderCellWithEllipsis,
     },
     {
-      field: 'map_id',
+      field: 'map.name',
       headerName: t('domains.reports.fields.map'),
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => mapNames[row.map_id] ?? '-',
+      valueGetter: (_value, row) => row.map?.name ?? '-',
       renderCell: renderCellWithEllipsis,
     },
     createScopeColumn(t),

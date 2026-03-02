@@ -24,7 +24,6 @@ jest.mock('../../../../src/pages/Report/AllReportsList', () => ({
   default: function MockAllReportsList({
     data,
     actions,
-    mapNames,
   }: {
     data: ReportsModel[];
     checkboxSelection: boolean;
@@ -34,7 +33,6 @@ jest.mock('../../../../src/pages/Report/AllReportsList', () => ({
       onDetails: (item: ReportsModel) => void;
       onInstanceHistory: (item: ReportsModel) => void;
     };
-    mapNames: Record<string, string>;
   }) {
     const reportsItems = Array.isArray(data) ? data : [];
     return (
@@ -42,7 +40,7 @@ jest.mock('../../../../src/pages/Report/AllReportsList', () => ({
         {reportsItems.map((item) => (
           <div key={item.id} data-testid={`report-item-${item.id}`}>
             <span>{item.name}</span>
-            <span data-testid={`map-name-${item.id}`}>{mapNames[item.map_id] || 'Unknown'}</span>
+            <span data-testid={`map-name-${item.id}`}>{item.map?.name ?? 'Unknown'}</span>
             <button type="button" aria-label="edit" onClick={() => actions.onEdit?.(item)}>
               Edit
             </button>
@@ -180,12 +178,27 @@ describe('AllReports component', () => {
     municipalities: [],
   };
 
-  const createReport = (id: string, name: string, mapId: string): ReportsModel => ({
+  const createReport = (
+    id: string,
+    name: string,
+    mapId: string,
+    mapName: string,
+    mapScope: 'PUBLIC' | 'PRIVATE' | 'RESTRICTED' = 'PUBLIC',
+    isOwner?: boolean,
+  ): ReportsModel => ({
     id,
     name,
     description: `${name} Description`,
     scope: 'PRIVATE',
     map_id: mapId,
+    map: {
+      name: mapName,
+      scope: mapScope,
+      isOwner,
+      map_image: '',
+      layers: [],
+      plots: [],
+    },
     owner_id: 'test-owner',
     frecuency: 'DTSTART=20250101T100000Z',
     layers: [],
@@ -193,8 +206,8 @@ describe('AllReports component', () => {
   });
 
   const testReports: ReportsModel[] = [
-    createReport('report-1', 'Weekly Report', 'map-1'),
-    createReport('report-2', 'Monthly Report', 'map-2'),
+    createReport('report-1', 'Weekly Report', 'map-1', 'Test Map 1', 'PUBLIC', true),
+    createReport('report-2', 'Monthly Report', 'map-2', 'Test Map 2', 'PRIVATE', true),
   ];
 
   const mockHandlers = {
@@ -292,11 +305,12 @@ describe('AllReports component', () => {
     });
   });
 
-  it('should call setTrigger on mount to load maps', async () => {
+  it('should render reports with map names from report objects', async () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(mockMapHookResult.setTrigger).toHaveBeenCalledWith(1678886400000);
+      expect(screen.getByTestId('map-name-report-1')).toHaveTextContent('Test Map 1');
+      expect(screen.getByTestId('map-name-report-2')).toHaveTextContent('Test Map 2');
     });
   });
 
@@ -614,11 +628,32 @@ describe('AllReports component', () => {
   });
 
   it('should handle empty map names gracefully', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [],
-      loading: false,
-      error: null,
-      setTrigger: jest.fn(),
+    const reportsWithoutMapNames: ReportsModel[] = [
+      {
+        ...createReport('report-1', 'Weekly Report', 'map-1', '', 'PUBLIC', true),
+        map: undefined,
+      },
+      {
+        ...createReport('report-2', 'Monthly Report', 'map-2', '', 'PRIVATE', false),
+        map: undefined,
+      },
+    ];
+
+    (useAllReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(CS.LIST_VIEW),
+        items: reportsWithoutMapNames,
+        status: CS.LIST_VIEW,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'list',
+        hasKanbanView: false,
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
     });
 
     renderWithContext(<AllReports />);
@@ -669,12 +704,10 @@ describe('AllReports component', () => {
 
     renderWithContext(<AllReports />);
 
-    // En estado LIST sin current, no debería haber botón de export
     await waitFor(() => {
       expect(screen.getByTestId('mock-all-reports-list')).toBeInTheDocument();
     });
 
-    // Verificar que no hay botón de export visible cuando no hay reporte seleccionado
     expect(screen.queryByLabelText('export-view-button')).not.toBeInTheDocument();
   });
 
@@ -703,16 +736,29 @@ describe('AllReports component', () => {
     });
   });
 
-  it('should handle map names mapping correctly', async () => {
-    (useList as jest.Mock).mockReturnValue({
-      data: [
-        { id: 'map-1', name: 'Map One' },
-        { id: 'map-2', name: 'Map Two' },
-        { id: 'map-3', name: 'Map Three' },
-      ],
-      loading: false,
-      error: null,
-      setTrigger: jest.fn(),
+  it('should display map names from report objects', async () => {
+    const reportsWithCustomMapNames: ReportsModel[] = [
+      createReport('report-1', 'Weekly Report', 'map-1', 'Map One', 'PUBLIC', false),
+      createReport('report-2', 'Monthly Report', 'map-2', 'Map Two', 'PRIVATE', true),
+      createReport('report-3', 'Daily Report', 'map-3', 'Map Three', 'PRIVATE', false),
+      createReport('report-4', 'Hourly Report', 'map-4', 'Map Four', 'RESTRICTED', false),
+    ];
+
+    (useAllReportsCrud as jest.Mock).mockReturnValue({
+      state: {
+        ...getInitialState(CS.LIST_VIEW),
+        items: reportsWithCustomMapNames,
+        status: CS.LIST_VIEW,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'list',
+        hasKanbanView: false,
+      },
+      currentFilters: [],
+      showFilters: false,
+      activeSnackbars: [],
+      listHookError: null,
+      handlers: mockHandlers,
     });
 
     renderWithContext(<AllReports />);
@@ -720,6 +766,10 @@ describe('AllReports component', () => {
     await waitFor(() => {
       expect(screen.getByTestId('map-name-report-1')).toHaveTextContent('Map One');
       expect(screen.getByTestId('map-name-report-2')).toHaveTextContent('Map Two');
+      expect(screen.getByTestId('map-name-report-3')).toHaveTextContent(
+        'Map Three (domains.maps.scopeTypes.PRIVATE)',
+      );
+      expect(screen.getByTestId('map-name-report-4')).toHaveTextContent('Map Four');
     });
   });
 });

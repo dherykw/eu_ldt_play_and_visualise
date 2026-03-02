@@ -250,6 +250,122 @@ describe('ReportsForm', () => {
     );
   });
 
+  it('fetches report data when mapId and reportId are provided', async () => {
+    const mockReportData = {
+      id: 'report-123',
+      name: 'Fetched Report',
+      description: 'Fetched Description',
+      scope: 'PRIVATE' as const,
+      layers: ['layer-1'],
+      plots: ['plot-1'],
+      frecuency: {
+        freqType: 'WEEKLY' as const,
+        startDate: '20250101T100000Z',
+        endDate: null,
+        time: '10:00',
+        daysOfWeek: ['MO', 'FR'],
+        monthDay: '',
+        monthlyStrategy: 'SKIP' as const,
+      },
+      map: {
+        layers: [
+          { layerId: 'layer-fetched-1', configuration: { name: 'Fetched Layer 1' } },
+          { layerId: 'layer-fetched-2', configuration: { name: 'Fetched Layer 2' } },
+        ],
+        plots: [{ id: 'plot-fetched-1', configuration: { name: 'Fetched Plot 1' } }],
+      },
+    };
+
+    const mockRequest = jest.fn().mockResolvedValue(mockReportData);
+    const mockApiServiceWithRequest = {
+      ...mockApiService,
+      request: mockRequest,
+    } as IApiService;
+
+    (useParams as jest.Mock).mockReturnValue({ mapId: 'map-1' });
+
+    const initialData = {
+      id: 'report-123',
+      name: 'Initial Report',
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithRequest}>
+          <ReportsForm
+            formTitle="Fetch Report"
+            initialData={initialData}
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    expect(mockRequest).toHaveBeenCalledWith('maps/map-1/reports/report-123', 'GET');
+    expect(ReportsFormLayers).toHaveBeenCalledWith(
+      expect.objectContaining({
+        availableLayers: [
+          { id: 'layer-fetched-1', name: 'Fetched Layer 1' },
+          { id: 'layer-fetched-2', name: 'Fetched Layer 2' },
+        ],
+      }),
+      undefined,
+    );
+
+    expect(ReportsFormPlots).toHaveBeenCalledWith(
+      expect.objectContaining({
+        availablePlots: [{ id: 'plot-fetched-1', name: 'Fetched Plot 1' }],
+      }),
+      undefined,
+    );
+  });
+
+  it('sets report data to null when API request fails', async () => {
+    const mockRequest = jest.fn().mockRejectedValue(new Error('Failed to fetch'));
+    const mockApiServiceWithRequest = {
+      ...mockApiService,
+      request: mockRequest,
+    } as IApiService;
+
+    (useParams as jest.Mock).mockReturnValue({ mapId: 'map-1' });
+
+    const initialData = {
+      id: 'report-123',
+      name: 'Initial Report',
+    };
+
+    await act(async () => {
+      render(
+        <ApiServiceContext.Provider value={mockApiServiceWithRequest}>
+          <ReportsForm
+            formTitle="Failed Fetch Report"
+            initialData={initialData}
+            onSubmit={mockOnSubmit}
+            onCancel={mockOnCancel}
+            isLoading={false}
+          />
+        </ApiServiceContext.Provider>,
+      );
+    });
+
+    expect(mockRequest).toHaveBeenCalledWith('maps/map-1/reports/report-123', 'GET');
+    expect(ReportsFormLayers).toHaveBeenCalledWith(
+      expect.objectContaining({
+        availableLayers: mockAvailableLayers,
+      }),
+      undefined,
+    );
+
+    expect(ReportsFormPlots).toHaveBeenCalledWith(
+      expect.objectContaining({
+        availablePlots: mockAvailablePlots,
+      }),
+      undefined,
+    );
+  });
+
   it('parses simple DTSTART RRULE correctly', () => {
     const initialData = {
       name: 'One Time Report',

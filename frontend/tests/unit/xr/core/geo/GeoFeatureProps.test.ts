@@ -14,6 +14,8 @@ import {
   resolveTextSize,
   resolvePointFeatureKey,
   resolveFeatureKey,
+  getDetailsPanelEntries,
+  sanitizeDetailsPanelProperties,
 } from '../../../../../src/xr/core/geo/GeoFeatureProps';
 
 const createMockCanvasContext = () => {
@@ -472,6 +474,28 @@ describe('GeoFeatureProps', () => {
     it('should include pointIndex even when it is 0', () => {
       const props: FeatureProperties = { vr_id: 'feature_6' };
       expect(resolvePointFeatureKey(props, 0, 0)).toContain('_pt_0');
+    });
+  });
+
+  describe('details panel property filtering', () => {
+    it('should hide VR-specific keys and keep visible map properties', () => {
+      const props: FeatureProperties = {
+        vr_color: '#ff0000',
+        vr_height: 12,
+        name: 'Building A',
+        height: 10,
+        empty: null,
+      };
+
+      expect(getDetailsPanelEntries(props as GeoJSON.GeoJsonProperties)).toEqual([
+        ['name', 'Building A'],
+        ['height', 10],
+      ]);
+
+      expect(sanitizeDetailsPanelProperties(props as GeoJSON.GeoJsonProperties)).toEqual({
+        name: 'Building A',
+        height: 10,
+      });
     });
   });
 });

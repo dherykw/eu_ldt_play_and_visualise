@@ -416,6 +416,7 @@ describe('useReportsCrud', () => {
           }),
         ]),
       }),
+      expect.anything(),
     );
   });
 

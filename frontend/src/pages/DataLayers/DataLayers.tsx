@@ -82,10 +82,19 @@ const DataLayers = function DataLayersComponent(): ReactElement {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DLModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<DLModel>(
+    apiService,
+    DOMAIN,
+    { filters: currentFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   const {
     create,
@@ -390,6 +399,8 @@ const DataLayers = function DataLayersComponent(): ReactElement {
     isMutating: state.isMutating,
     dependencies: state.dependencies,
     activeView: state.viewMode,
+    pagination,
+    currentPageSize,
     handlers: {
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataLayers,
@@ -398,6 +409,8 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
       listActions: {
         onEdit: handleEditDataLayers,
         onRemove: (record: DLModel): void => {
@@ -429,6 +442,8 @@ const DataLayers = function DataLayersComponent(): ReactElement {
       isMutating={crudViewProps.isMutating}
       dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
+      pagination={crudViewProps.pagination}
+      currentPageSize={crudViewProps.currentPageSize}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}

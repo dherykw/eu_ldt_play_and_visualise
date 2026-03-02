@@ -15,7 +15,6 @@ import { Box, IconButton, Typography, useTheme } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../../assets/styles/components.scss';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
 import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';

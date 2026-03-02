@@ -13,6 +13,7 @@ import {
   commonUUIDs,
   dataSourceExample,
 } from './common-examples.js';
+import { paginationSchema } from './common-schemas.js';
 
 export const sourceConfigurationSchema = {
   type: 'object',
@@ -130,9 +131,33 @@ export const dataSourceItemSchema = {
 };
 
 export const listResponseSchema = {
-  type: 'array',
-  items: dataSourceItemSchema,
-  example: [dataSourceExample],
+  oneOf: [
+    {
+      type: 'array',
+      items: dataSourceItemSchema,
+      example: [dataSourceExample],
+    },
+    {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'array',
+          items: dataSourceItemSchema,
+        },
+        pagination: paginationSchema,
+      },
+      required: ['data', 'pagination'],
+      example: {
+        data: [dataSourceExample],
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
+      },
+    },
+  ],
 };
 
 export const singleResponseSchema = dataSourceItemSchema;
@@ -157,6 +182,33 @@ export const unauthorizedResponseSchema = {
     error: { type: 'string' },
   },
   example: commonErrorExamples.unauthorized,
+};
+
+export const getAllDataSourcesSchema: FastifySchema = {
+  tags: ['DataSources'],
+  summary: 'List all data sources',
+  description:
+    'Returns all data sources with optional filters. Include page and pageSize query parameters for paginated results.',
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: {
+        type: 'string',
+        description: 'JSON string of filters to apply',
+      },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
+    },
+  },
+  response: {
+    200: listResponseSchema,
+    400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
+    500: errorResponseSchema,
+  },
 };
 
 export const deleteDataSourceSchema = {

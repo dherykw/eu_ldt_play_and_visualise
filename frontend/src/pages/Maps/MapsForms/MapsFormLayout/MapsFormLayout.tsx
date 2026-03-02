@@ -9,16 +9,16 @@
  */
 import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
 import { Box, IconButton, Tooltip } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ArrowBackIcon from '../../../../assets/icons/ArrowLeftIcon';
 import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import PVButton from '../../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../../config/config.const';
+import { useMapLayout } from '../../../../context/MapLayoutContext';
 import { MapPlot } from '../../../Plots/utils/shared';
 import type { MapsFormVisualizationProps } from '../MapsFormVisualization';
-import './MapsFormLayout.scss';
 
 interface MapsFormLayoutProps {
   readonly isSidebarOpen: boolean;
@@ -52,6 +52,12 @@ function MapsFormLayout({
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const [isCustomPanelOpen, setIsCustomPanelOpen] = useState(false);
+  const { setIsMapLayout } = useMapLayout();
+
+  useEffect(() => {
+    setIsMapLayout(true);
+    return () => setIsMapLayout(false);
+  }, [setIsMapLayout]);
 
   const handleCustomButtonClick = () => {
     setIsCustomPanelOpen(!isCustomPanelOpen);
@@ -64,7 +70,6 @@ function MapsFormLayout({
 
   return (
     <Box
-      className="maps-form-layout-container"
       sx={{
         display: 'flex',
         height: 'calc(100vh - 161px)',
@@ -93,34 +98,18 @@ function MapsFormLayout({
           <Box
             sx={{
               minWidth: '100px',
-              maxWidth: {
-                xs: '150px',
-                sm: '250px',
-                md: '380px',
-              },
-              width: {
-                xs: '150px',
-                sm: '250px',
-                md: '340px',
-                lg: '380px',
-              },
+              maxWidth: { xs: '150px', sm: '250px', md: '380px' },
+              width: { xs: '150px', sm: '250px', md: '340px', lg: '380px' },
               overflowY: 'auto',
               padding: '0px 8px 0px 16px',
               position: 'relative',
               backgroundColor: '#ffffffff',
-              '&::-webkit-scrollbar': {
-                width: '7px',
-              },
-              '&::-webkit-scrollbar-track': {
-                background: '#f1f1f1',
-                borderRadius: '6px',
-              },
+              '&::-webkit-scrollbar': { width: '7px' },
+              '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '6px' },
               '&::-webkit-scrollbar-thumb': {
                 background: '#c1c1c1',
                 borderRadius: '6px',
-                '&:hover': {
-                  background: '#a8a8a8',
-                },
+                '&:hover': { background: '#a8a8a8' },
               },
             }}
           >
@@ -128,36 +117,10 @@ function MapsFormLayout({
           </Box>
         </Box>
       )}
-      <Box
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          borderRadius: '20px',
-        }}
-      >
-        <Box
-          sx={{
-            width: '100%',
-            zIndex: 10,
-          }}
-        >
-          {toolbarContent}
-        </Box>
-        <Box
-          sx={{
-            flexGrow: 1,
-            display: 'flex',
-            flexDirection: 'row',
-          }}
-        >
-          <Box
-            sx={{
-              flexGrow: 1,
-              minWidth: 0,
-              height: '100%',
-            }}
-          >
+      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', borderRadius: '20px' }}>
+        <Box sx={{ width: '100%', zIndex: 10 }}>{toolbarContent}</Box>
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'row' }}>
+          <Box sx={{ flexGrow: 1, minWidth: 0, height: '100%' }}>
             <Box sx={{ height: '100%', position: 'relative' }}>
               <VisualizationComponent
                 id={visualizationProps.id}
@@ -201,7 +164,6 @@ function MapsFormLayout({
               )}
             </Box>
           </Box>
-
           {(properties !== undefined || isCustomPanelOpen) && (
             <Box>
               <DetailsPanel

@@ -80,10 +80,19 @@ const DataSources = function DataSourcesComponent(): ReactElement {
 
   const {
     data: listHookData,
+    pagination,
+    handlePageChange,
+    handlePageSizeChange,
+    currentPageSize,
     error: listHookError,
     setTrigger: setListTrigger,
     loading: listHookLoading,
-  } = useList<DSModel>(apiService, DOMAIN, { filters: currentFilters });
+  } = useList<DSModel>(
+    apiService,
+    DOMAIN,
+    { filters: currentFilters },
+    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+  );
 
   const {
     create,
@@ -384,6 +393,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
     isMutating: state.isMutating,
     dependencies: state.dependencies,
     activeView: state.viewMode,
+    pagination,
+    currentPageSize,
     handlers: {
       onFiltersChange: handleFiltersChange,
       onNew: handleNewDataSource,
@@ -392,6 +403,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       onClosePanel: handleCloseMutationPanel,
       onConfirmRemove: handleConfirmRemove,
       onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
       listActions: {
         onEdit: handleEditDataSource,
         onRemove: (record: DSModel) => {
@@ -422,6 +435,8 @@ const DataSources = function DataSourcesComponent(): ReactElement {
       isMutating={crudViewProps.isMutating}
       dependencies={crudViewProps.dependencies}
       activeView={crudViewProps.activeView}
+      pagination={crudViewProps.pagination}
+      currentPageSize={crudViewProps.currentPageSize}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
       t={crudViewProps.t}

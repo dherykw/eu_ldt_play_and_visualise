@@ -179,7 +179,12 @@ export async function createDataSourceService(
   }
 }
 
-export async function listDataSourcesService(params: any, token: any) {
+export async function listDataSourcesService(
+  params: any,
+  token: any,
+  page?: number,
+  pageSize?: number
+) {
   const mainFilters = params.filter(
     (f: any) =>
       !f.field.includes('sourceConfiguration.') &&
@@ -237,24 +242,57 @@ export async function listDataSourcesService(params: any, token: any) {
     });
   }
 
-  const dataSources = await DataSource.findAll({
-    where: mainWhere,
-    include: includes,
-    order: [['updated_at', 'DESC']],
-  });
-
   const { roles } = await authProvider.getUserInfo(token);
 
-  if (roles.includes(Roles.TECHNICIAN)) {
+  if (page === undefined || pageSize === undefined) {
+    const dataSources = await DataSource.findAll({
+      where: mainWhere,
+      include: includes,
+      order: [['updated_at', 'DESC']],
+    });
+
+    if (roles.includes(Roles.TECHNICIAN)) {
+      return Promise.all(
+        dataSources.map(async (ds) => {
+          return toDataSourceTechnicianResponse(ds);
+        })
+      );
+    }
+
     return Promise.all(
       dataSources.map(async (ds) => {
-        return toDataSourceTechnicianResponse(ds);
+        const sourceConfig = ds.get('SourceConfiguration') as
+          | SourceConfigModel
+          | undefined;
+        const securityConfig = ds.get('SecurityConfiguration') as
+          | SecurityConfigModel
+          | undefined;
+
+        return toDataSourceResponse(ds, sourceConfig, securityConfig);
       })
     );
   }
 
-  return Promise.all(
-    dataSources.map(async (ds) => {
+  const offset = (page - 1) * pageSize;
+
+  const { rows, count } = await DataSource.findAndCountAll({
+    where: mainWhere,
+    include: includes,
+    order: [['updated_at', 'DESC']],
+    limit: pageSize,
+    offset: offset,
+    distinct: true,
+  });
+
+  if (roles.includes(Roles.TECHNICIAN)) {
+    const mapped = await Promise.all(
+      rows.map(async (ds) => toDataSourceTechnicianResponse(ds))
+    );
+    return { dataSources: mapped, total: count, page, pageSize };
+  }
+
+  const mapped = await Promise.all(
+    rows.map(async (ds) => {
       const sourceConfig = ds.get('SourceConfiguration') as
         | SourceConfigModel
         | undefined;
@@ -265,6 +303,8 @@ export async function listDataSourcesService(params: any, token: any) {
       return toDataSourceResponse(ds, sourceConfig, securityConfig);
     })
   );
+
+  return { dataSources: mapped, total: count, page, pageSize };
 }
 
 export async function getDataSourceByIdService(

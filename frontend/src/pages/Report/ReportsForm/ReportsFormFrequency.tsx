@@ -10,6 +10,7 @@ import {
   Accordion,
   AccordionSummary,
   Box,
+  Chip,
   FormControl,
   FormControlLabel,
   FormHelperText,
@@ -21,7 +22,6 @@ import {
   RadioGroup,
   Select,
   Typography,
-  Chip,
 } from '@mui/material';
 import dayjs from 'dayjs';
 import React, { useEffect } from 'react';
@@ -35,18 +35,19 @@ import {
   useFormState,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
+import { accordionStyleSx, inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVTextField from '../../../components/Forms/PVTextField';
+import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
-import { ReportsFormData, ReportSchedule } from '../../../models/reports.model';
+import { ReportSchedule, ReportsFormData } from '../../../models/reports.model';
 import { DAYS_OF_WEEK } from '../utils/reports.const';
 import {
-  triggerRelatedValidations,
+  combineTimeWithDate,
   getFieldsClearingStrategy,
   hasDirtyFrequencyFields,
-  combineTimeWithDate,
-  validateTimePickerValue,
+  triggerRelatedValidations,
   validateEndDateValue,
+  validateTimePickerValue,
 } from '../utils/reportsUtils';
 
 interface ReportsFormFrequencyProps {
@@ -218,18 +219,9 @@ function ReportsFormFrequency({
     ));
   }
 
-  function renderFormHelperText(
-    fieldState: { error?: { message?: string } },
-    isMultiple: boolean = true,
-  ) {
-    const helperKey = isMultiple ? 'selectDays' : 'selectDay';
-    return (
-      <FormHelperText error={!!fieldState.error}>
-        {fieldState.error
-          ? fieldState.error.message
-          : t(`${TRANSLATION_PREFIX}.helpers.${helperKey}`)}
-      </FormHelperText>
-    );
+  function renderFormHelperText(fieldState: { error?: { message?: string } }) {
+    if (!fieldState.error) return null;
+    return <FormHelperText error>{fieldState.error.message}</FormHelperText>;
   }
 
   function renderTimePicker() {
@@ -288,7 +280,7 @@ function ReportsFormFrequency({
   }, [freqType, isSubmitted, trigger, isDirty]);
 
   return (
-    <Accordion className="accordion-style" defaultExpanded sx={{ mt: 2 }}>
+    <Accordion defaultExpanded sx={{ ...accordionStyleSx, mt: 2 }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.frequency`)}</Typography>
       </AccordionSummary>
@@ -376,7 +368,7 @@ function ReportsFormFrequency({
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
-                  <InputLabel id="days-label-weekly">
+                  <InputLabel id="days-label-weekly" shrink>
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>
                   <Controller
@@ -393,6 +385,7 @@ function ReportsFormFrequency({
                           onBlur={field.onBlur}
                           labelId="days-label-weekly"
                           multiple={false}
+                          displayEmpty
                           value={field.value?.[0] || ''}
                           onChange={(e) => {
                             field.onChange([e.target.value]);
@@ -400,14 +393,27 @@ function ReportsFormFrequency({
                             triggerRelatedValidations(getValues, trigger);
                           }}
                           input={
-                            <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
+                            <OutlinedInput
+                              label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
+                              sx={inputStyleSx}
+                              notched
+                            />
+                          }
+                          renderValue={(selected) =>
+                            selected ? (
+                              t(`common.days.${selected}`)
+                            ) : (
+                              <span style={{ color: '#9e9e9e' }}>
+                                {t(`${TRANSLATION_PREFIX}.helpers.selectDay`)}
+                              </span>
+                            )
                           }
                           error={!!fieldState.error}
                           disabled={isReadOnly}
                         >
                           {renderDaysMenuItems()}
                         </Select>
-                        {renderFormHelperText(fieldState, false)}
+                        {renderFormHelperText(fieldState)}
                       </>
                     )}
                   />
@@ -437,7 +443,7 @@ function ReportsFormFrequency({
                     }}
                     muiProps={{
                       InputProps: {
-                        className: 'input-style',
+                        sx: inputStyleSx,
                         inputProps: { min: 1, max: 31 },
                       },
                       disabled: isReadOnly,
@@ -494,7 +500,7 @@ function ReportsFormFrequency({
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
-                  <InputLabel id="days-label">
+                  <InputLabel id="days-label" shrink>
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>
                   <Controller
@@ -517,18 +523,33 @@ function ReportsFormFrequency({
                           onBlur={field.onBlur}
                           labelId="days-label"
                           multiple
+                          displayEmpty
                           input={
-                            <OutlinedInput label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)} />
+                            <OutlinedInput
+                              label={t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`)}
+                              sx={inputStyleSx}
+                              notched
+                            />
                           }
                           error={!!fieldState.error}
                           disabled={isReadOnly}
-                          renderValue={(selected) => (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                              {selected.map((value) => (
-                                <Chip key={value} label={t(`common.days.${value}`)} size="small" />
-                              ))}
-                            </Box>
-                          )}
+                          renderValue={(selected) =>
+                            selected.length === 0 ? (
+                              <span style={{ color: '#9e9e9e' }}>
+                                {t(`${TRANSLATION_PREFIX}.helpers.selectDays`)}
+                              </span>
+                            ) : (
+                              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                {selected.map((value) => (
+                                  <Chip
+                                    key={value}
+                                    label={t(`common.days.${value}`)}
+                                    size="small"
+                                  />
+                                ))}
+                              </Box>
+                            )
+                          }
                         >
                           {renderDaysMenuItems()}
                         </Select>

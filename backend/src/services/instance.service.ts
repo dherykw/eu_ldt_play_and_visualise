@@ -4,18 +4,18 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { Op, Transaction } from 'sequelize';
+import { sequelize } from '@config/db.js';
+import { Op, Order, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
+import { FilterParams } from '../types/filter.type.js';
 import {
   InstanceCreationData,
   ReportInstance,
 } from '../types/instance.types.js';
-import { FilterParams } from '../types/filter.type.js';
 import { MapScope } from '../types/map.types.js';
-import { createDocumentService } from './document.service.js';
-import { sequelize } from '@config/db.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toReportInstance } from '../utils/instance.mapper.js';
+import { createDocumentService } from './document.service.js';
 
 export async function createInstanceService(
   data: InstanceCreationData,
@@ -104,8 +104,18 @@ export async function getInstanceByIdService(
 
 export async function listInstancesService(
   filters: FilterParams[],
-  userId: string
-): Promise<ReportInstance[]> {
+  userId: string,
+  page?: number,
+  pageSize?: number
+): Promise<
+  | ReportInstance[]
+  | {
+      instances: ReportInstance[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   const filter = buildQuery(filters || [], Instance);
 
   const permissionFilter = {
@@ -130,7 +140,7 @@ export async function listInstancesService(
       ? { [Op.and]: [filter, permissionFilter] }
       : permissionFilter;
 
-  const instances = await Instance.findAll({
+  const queryConfig = {
     where: combinedFilter,
     include: [
       {
@@ -145,8 +155,27 @@ export async function listInstancesService(
         ],
       },
     ],
-    order: [['created_at', 'DESC']],
+    order: [['created_at', 'DESC']] as Order,
+  };
+
+  if (page === undefined || pageSize === undefined) {
+    const instances = await Instance.findAll(queryConfig);
+
+    return instances.map((i) => toReportInstance(i));
+  }
+
+  const offset = (page - 1) * pageSize;
+
+  const { rows, count } = await Instance.findAndCountAll({
+    ...queryConfig,
+    limit: pageSize,
+    offset: offset,
   });
 
-  return instances.map((i) => toReportInstance(i));
+  return {
+    instances: rows.map((i) => toReportInstance(i)),
+    total: count,
+    page,
+    pageSize,
+  };
 }

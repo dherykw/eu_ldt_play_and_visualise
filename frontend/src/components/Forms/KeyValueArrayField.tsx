@@ -19,6 +19,7 @@ import {
   useFieldArray,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { inputStyleSx } from '../../assets/styles/ComponentStyles';
 
 interface KeyValueInputFieldProps<TFormValues extends FieldValues> {
   readonly control: Control<TFormValues>;
@@ -58,7 +59,7 @@ function KeyValueInputField<TFormValues extends FieldValues>({
           value={value}
           inputRef={ref}
           slotProps={{
-            input: { className: 'input-style' },
+            input: { sx: inputStyleSx },
             inputLabel: { shrink: true },
             htmlInput: { 'data-testid': dataTestId },
           }}

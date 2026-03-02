@@ -19,10 +19,32 @@ import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 interface DataSourceListProps {
   readonly data: DataSourceModel[];
   readonly actions: ListActions<DataSourceModel>;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
-function DataSourceList({ data, actions }: DataSourceListProps) {
+function DataSourceList({
+  data,
+  actions,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: DataSourceListProps) {
   const { t } = useTranslation();
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   const getActions = useCallback(
     (record: DataSourceModel) => {
@@ -86,6 +108,12 @@ function DataSourceList({ data, actions }: DataSourceListProps) {
       checkboxSelection
       disableRowSelectionOnClick
       data-testid="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

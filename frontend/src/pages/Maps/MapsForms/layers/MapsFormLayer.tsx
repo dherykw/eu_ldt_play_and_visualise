@@ -10,7 +10,7 @@ import { Box } from '@mui/material';
 import React from 'react';
 import { Control, UseFormSetValue, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import LayerColorFields from './LayerColorFields';
+import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
 import PVTextField from '../../../../components/Forms/PVTextField';
@@ -21,6 +21,7 @@ import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
 import { LAYER_TYPES } from '../../../../utils/mapUtils';
+import LayerColorFields from './LayerColorFields';
 
 export interface MapsFormLayerProps {
   readonly onCancel: () => void;
@@ -83,7 +84,7 @@ function MapsFormLayer({
           }}
           muiProps={{
             InputProps: {
-              className: 'input-style',
+              sx: inputStyleSx,
               inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
             },
           }}
@@ -121,7 +122,7 @@ function MapsFormLayer({
           }}
           textFieldProps={{
             fullWidth: true,
-            InputProps: { className: 'input-style' },
+            InputProps: { sx: inputStyleSx },
             placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
           }}
         />
@@ -149,7 +150,7 @@ function MapsFormLayer({
             }}
             muiProps={{
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
@@ -164,7 +165,7 @@ function MapsFormLayer({
             }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.mapFonts`),
             }}
           />
@@ -193,7 +194,7 @@ function MapsFormLayer({
             }}
             muiProps={{
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
@@ -213,7 +214,7 @@ function MapsFormLayer({
             }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.unitMeasurement`),
             }}
           />
@@ -246,7 +247,7 @@ function MapsFormLayer({
             max: { value: 100, message: t('common.invalid') },
           }}
           muiProps={{
-            InputProps: { className: 'input-style' },
+            InputProps: { sx: inputStyleSx },
           }}
         />
       </Box>

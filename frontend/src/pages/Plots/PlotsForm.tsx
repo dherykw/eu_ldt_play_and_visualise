@@ -19,7 +19,7 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../assets/styles/components.scss';
+import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -242,7 +242,7 @@ function PlotsForm({
         >
           <Box>
             <Accordion
-              className="accordion-style"
+              sx={accordionStyleSx}
               defaultExpanded
               data-testid="plot-information-accordion"
             >
@@ -272,7 +272,7 @@ function PlotsForm({
                   }}
                   muiProps={{
                     InputProps: {
-                      className: 'input-style',
+                      sx: inputStyleSx,
                       inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                     },
                   }}
@@ -282,7 +282,7 @@ function PlotsForm({
           </Box>
           <Box>
             <Accordion
-              className="accordion-style"
+              sx={accordionStyleSx}
               defaultExpanded
               data-testid="plot-configuration-accordion"
             >
@@ -302,7 +302,7 @@ function PlotsForm({
                       rules={{ required: t('common.required_field') }}
                       textFieldProps={{
                         fullWidth: true,
-                        InputProps: { className: 'input-style' },
+                        InputProps: { sx: inputStyleSx },
                         placeholder: t(`${TRANSLATION_PREFIX}.placeholders.plotType`),
                       }}
                     />
@@ -319,7 +319,7 @@ function PlotsForm({
                             required: t('common.required_field'),
                           }}
                           muiProps={{
-                            InputProps: { className: 'input-style' },
+                            InputProps: { sx: inputStyleSx },
                           }}
                         />
                       </Box>
@@ -333,7 +333,7 @@ function PlotsForm({
                             required: t('common.required_field'),
                           }}
                           muiProps={{
-                            InputProps: { className: 'input-style' },
+                            InputProps: { sx: inputStyleSx },
                           }}
                         />
                       </Box>
@@ -390,13 +390,13 @@ function PlotsForm({
       </Box>
 
       <Accordion
-        className="accordion-style"
-        defaultExpanded
         sx={{
+          ...accordionStyleSx,
           '&.Mui-expanded': {
             margin: '0 !important',
           },
         }}
+        defaultExpanded
         data-testid="plot-details-accordion"
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>

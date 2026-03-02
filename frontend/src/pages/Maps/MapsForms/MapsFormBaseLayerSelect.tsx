@@ -8,6 +8,7 @@ import { Typography } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import ErrorMessageInline from '../../../components/ErrorMessageInline';
 import PVSelect from '../../../components/Forms/PVSelect';
 import { MapError } from '../../../components/Maps/maps.interfaces';
@@ -123,7 +124,7 @@ function MapsFormBaseLayerSelect({
         autocompleteProps={{ disabled: isReadOnly || isLoadingBaseDatalayers }}
         textFieldProps={{
           fullWidth: true,
-          InputProps: { className: 'input-style' },
+          InputProps: { sx: inputStyleSx },
           placeholder: t('domains.maps.placeholders.style'),
           disabled: isReadOnly || isLoadingBaseDatalayers,
         }}

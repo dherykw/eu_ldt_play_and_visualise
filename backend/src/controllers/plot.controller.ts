@@ -131,11 +131,31 @@ export const listPlots = async (
       }
     }
 
-    const plotList = await listPlotsService(dataLayerId, filters);
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const result = await listPlotsService(dataLayerId, filters, page, pageSize);
+
+    const plots = Array.isArray(result) ? result : result.plots;
+    const responseData = Array.isArray(result)
+      ? plots
+      : {
+          data: plots,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(plotList));
+      .send(sanitizeResponse(responseData));
   } catch (error) {
     const errorMessage = String(error);
 

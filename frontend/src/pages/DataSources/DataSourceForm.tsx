@@ -12,7 +12,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../assets/styles/components.scss';
+import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
@@ -211,7 +211,7 @@ function DataSourceForm({
         onValidate={handleValidateBeforeSave}
       />
 
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}
@@ -247,14 +247,14 @@ function DataSourceForm({
             }}
             muiProps={{
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
           />
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}
@@ -270,7 +270,7 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
                 placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.type`),
               }}
             />
@@ -289,7 +289,7 @@ function DataSourceForm({
                 },
               }}
               muiProps={{
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
               }}
             />
           </Box>
@@ -307,7 +307,7 @@ function DataSourceForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                 },
               }}
             />
@@ -321,7 +321,7 @@ function DataSourceForm({
           </Box>
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}
@@ -337,7 +337,7 @@ function DataSourceForm({
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
                 placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.securityConfiguration.type`),
               }}
             />
@@ -358,7 +358,7 @@ function DataSourceForm({
                     },
                   }}
                   muiProps={{
-                    InputProps: { className: 'input-style' },
+                    InputProps: { sx: inputStyleSx },
                   }}
                 />
               </Box>
@@ -370,7 +370,7 @@ function DataSourceForm({
                   placeholder={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientId`)}
                   rules={{ required: t('common.required_field') }}
                   muiProps={{
-                    InputProps: { className: 'input-style' },
+                    InputProps: { sx: inputStyleSx },
                   }}
                 />
               </Box>
@@ -386,7 +386,7 @@ function DataSourceForm({
                   )}
                   rules={{ required: t('common.required_field') }}
                   muiProps={{
-                    InputProps: { className: 'input-style' },
+                    InputProps: { sx: inputStyleSx },
                   }}
                 />
               </Box>

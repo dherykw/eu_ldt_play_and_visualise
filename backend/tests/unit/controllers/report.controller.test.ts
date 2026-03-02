@@ -1048,7 +1048,13 @@ describe('Report Controller', () => {
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(listReportsService).toHaveBeenCalledWith(filters, userId, roles);
+      expect(listReportsService).toHaveBeenCalledWith(
+        filters,
+        userId,
+        roles,
+        undefined,
+        undefined
+      );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
@@ -1130,11 +1136,68 @@ describe('Report Controller', () => {
       await listReports(listReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(listReportsService).toHaveBeenCalledWith([], userId, roles);
+      expect(listReportsService).toHaveBeenCalledWith(
+        [],
+        userId,
+        roles,
+        undefined,
+        undefined
+      );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
       expect(mockReply.send).toHaveBeenCalled();
+    });
+
+    it('should return paginated reports when page and pageSize are provided', async () => {
+      const userId = 'user-123';
+      const roles = [Roles.ADMIN];
+
+      const listReportsRequest = createMockRequest<FilterRoute>({
+        query: { page: '1', pageSize: '10' },
+        cookies: { access_token: VALID_TOKEN_MOCK },
+      });
+
+      const mockResult = {
+        reports: [
+          {
+            id: 'report-1',
+            name: 'Test Report',
+            description: 'Description 1',
+            scope: MapScope.PUBLIC,
+            layers: [],
+            plots: [],
+            frecuency: 'weekly',
+          },
+        ],
+        total: 1,
+        page: 1,
+        pageSize: 10,
+      };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles,
+      } as any);
+      vi.mocked(listReportsService).mockResolvedValue(mockResult as any);
+
+      await listReports(listReportsRequest, mockReply as FastifyReply);
+
+      expect(listReportsService).toHaveBeenCalledWith([], userId, roles, 1, 10);
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_OK
+      );
+      expect(mockReply.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: mockResult.reports,
+          pagination: {
+            total: 1,
+            page: 1,
+            pageSize: 10,
+            totalPages: 1,
+          },
+        })
+      );
     });
 
     it('should return 401 if userId is missing from authProvider', async () => {

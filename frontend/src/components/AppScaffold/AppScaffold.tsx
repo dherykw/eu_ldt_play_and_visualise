@@ -8,13 +8,13 @@
  *   Anthony Leon
  *   Pablo Bruixola
  */
-import { useMediaQuery } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
+import { Box, useMediaQuery } from '@mui/material';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { MapLayoutContext } from '../../context/MapLayoutContext';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
 import Sidebar from '../Sidebar/Sidebar';
 import Toolbar from '../Toolbar/Toolbar';
-import './AppScaffold.scss';
 import setupFocusTimer from './setupFocusTimer';
 
 function AppScaffold() {
@@ -22,7 +22,16 @@ function AppScaffold() {
   const location = useLocation();
   const isLargeScreen = useMediaQuery('(min-width: 1025px)');
   const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
+  const [isMapLayout, setIsMapLayout] = useState(false);
 
+  const handleSetIsMapLayout = useCallback((value: boolean) => {
+    setIsMapLayout(value);
+  }, []);
+
+  const mapLayoutContextValue = useMemo(
+    () => ({ setIsMapLayout: handleSetIsMapLayout }),
+    [handleSetIsMapLayout],
+  );
   const outletKey = location.state?.resetTimestamp
     ? `${location.pathname}-${location.state.resetTimestamp}`
     : location.pathname;
@@ -38,24 +47,53 @@ function AppScaffold() {
   };
 
   return (
-    <main className="app-scaffold-container" ref={mainContentRef} tabIndex={-1}>
+    <Box
+      component="main"
+      ref={mainContentRef}
+      tabIndex={-1}
+      sx={{
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        outline: 'none',
+      }}
+    >
       <Toolbar />
       <Breadcrumb onToggleSidebar={toggleSidebar} isSideBarOpen={isSideBarOpen} />
-      <div
-        className="wrapper"
-        style={{
+      <Box
+        sx={{
+          display: 'flex',
+          flexGrow: 1,
+          overflow: 'hidden',
           paddingLeft: isSideBarOpen ? '0' : '16px',
+          paddingRight: '16px',
           paddingBottom: '49px',
         }}
       >
         {isSideBarOpen && <Sidebar />}
-        <div className="app-container">
-          <div className="app-content">
-            <Outlet key={outletKey} />
-          </div>
-        </div>
-      </div>
-    </main>
+        <Box
+          sx={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '16px',
+            padding: isMapLayout ? '0px' : '0px 24px 24px 24px',
+            width: '100%',
+            flexGrow: 1,
+            overflow: 'auto',
+          }}
+        >
+          <Box
+            sx={{
+              maxWidth: isMapLayout ? 'none' : '1280px',
+              margin: isMapLayout ? '0' : '0 auto',
+            }}
+          >
+            <MapLayoutContext.Provider value={mapLayoutContextValue}>
+              <Outlet key={outletKey} />
+            </MapLayoutContext.Provider>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 }
 

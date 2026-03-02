@@ -6,10 +6,8 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import {
-  errorResponseSchema,
-  scopeSchema as mapScopeSchema,
-} from './map.schema.js';
+import { paginationSchema } from './common-schemas.js';
+import { errorResponseSchema } from './map.schema.js';
 
 export const scopeSchema = {
   type: 'string',
@@ -117,7 +115,7 @@ export const reportItemSchema = {
       description: 'map information',
       properties: {
         name: { type: 'string', description: 'Name of the map' },
-        scope: mapScopeSchema,
+        scope: scopeSchema,
         map_image: { type: 'string', description: 'Image of the map' },
         layers: {
           type: 'array',
@@ -290,24 +288,55 @@ export const getReportByNameSchema: FastifySchema = {
 export const listReportsSchema: FastifySchema = {
   tags: ['Reports'],
   summary: 'List all reports',
-  description: 'Retrieves a list of all reports',
+  description:
+    'Retrieves a list of all reports. Include page and pageSize query parameters for paginated results.',
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: reportListItemSchema,
-      example: [
+      oneOf: [
         {
-          ...baseReportExample,
-          instances: 5,
-          map: {
-            ...mapInfoBasic,
-            isOwner: false,
+          type: 'array',
+          items: reportListItemSchema,
+          example: [
+            {
+              ...baseReportExample,
+              instances: 5,
+              map: {
+                ...mapInfoBasic,
+                isOwner: false,
+              },
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: { type: 'array', items: reportListItemSchema },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                ...baseReportExample,
+                instances: 5,
+                map: {
+                  ...mapInfoBasic,
+                  isOwner: false,
+                },
+              },
+            ],
+            pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
           },
         },
       ],

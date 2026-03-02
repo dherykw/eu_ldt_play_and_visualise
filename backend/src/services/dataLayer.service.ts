@@ -121,28 +121,55 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   return toDataLayerResponse(dataLayer, (dataLayer as any).datasource);
 }
 
-export async function listDataLayersService(filters: any) {
+export async function listDataLayersService(
+  filters: any,
+  page?: number,
+  pageSize?: number
+) {
   const filter = buildQuery(filters, DataLayer);
 
-  const dataLayers = await DataLayer.findAll({
-    where: filter,
-    include: [
-      {
-        model: DataSource,
-        as: 'datasource',
-      },
-    ],
-    order: [['updated_at', 'DESC']],
-  });
+  const includeConfig = [
+    {
+      model: DataSource,
+      as: 'datasource',
+    },
+  ];
+
+  let dataLayers: DataLayer[];
+  let total: number | undefined;
+
+  if (page !== undefined && pageSize !== undefined) {
+    const offset = (page - 1) * pageSize;
+    const { rows, count } = await DataLayer.findAndCountAll({
+      where: filter,
+      include: includeConfig,
+      order: [['updated_at', 'DESC']],
+      limit: pageSize,
+      offset,
+    });
+    dataLayers = rows;
+    total = count;
+  } else {
+    dataLayers = await DataLayer.findAll({
+      where: filter,
+      include: includeConfig,
+      order: [['updated_at', 'DESC']],
+    });
+  }
 
   if (!dataLayers || dataLayers.length === 0) {
+    if (page !== undefined && pageSize !== undefined) {
+      return { dataLayers: [], total: total ?? 0, page, pageSize };
+    }
     return [];
   }
 
   const dataLayersWithPlots = await Promise.all(
     dataLayers.map(async (dataLayer) => {
       const plots = await listPlotsService(dataLayer.dataValues.id, []);
-      const plotsCount = plots.length;
+      const plotsCount = Array.isArray(plots)
+        ? plots.length
+        : plots.plots.length;
 
       return {
         ...toDataLayerResponse(dataLayer, (dataLayer as any).datasource),
@@ -150,6 +177,15 @@ export async function listDataLayersService(filters: any) {
       };
     })
   );
+
+  if (page !== undefined && pageSize !== undefined) {
+    return {
+      dataLayers: dataLayersWithPlots,
+      total: total ?? 0,
+      page,
+      pageSize,
+    };
+  }
 
   return dataLayersWithPlots;
 }

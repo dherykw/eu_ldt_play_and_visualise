@@ -8,7 +8,7 @@ import { ReactElement, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BREADCRUMBS } from '../../config/routes.const';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
-import type { CrudViewProps, ListActions } from '../../crud/CrudView';
+import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import { ReportsFormData as DSFormData, ReportsModel as DSModel } from '../../models/reports.model';
 import AllReportsList from './AllReportsList';
@@ -54,6 +54,8 @@ const AllReports = function AllReportsComponent(): ReactElement {
     formattedLoadError,
     handlers,
     isExporting,
+    pagination,
+    currentPageSize,
   } = crudData;
 
   useEffect(() => {
@@ -95,11 +97,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
   });
 
   const DataListWithMapNames = useCallback(
-    (props: {
-      readonly data: DSModel[];
-      readonly actions: ListActions<DSModel>;
-      readonly checkboxSelection: boolean;
-    }) => {
+    (props: ListProps<DSModel>) => {
       const processedData = props.data.map((report) => {
         if (
           report.map?.name &&
@@ -124,6 +122,10 @@ const AllReports = function AllReportsComponent(): ReactElement {
           data={processedData}
           actions={props.actions}
           checkboxSelection={props.checkboxSelection}
+          pagination={props.pagination}
+          currentPageSize={props.currentPageSize}
+          onPageChange={props.onPageChange}
+          onPageSizeChange={props.onPageSizeChange}
         />
       );
     },
@@ -147,7 +149,11 @@ const AllReports = function AllReportsComponent(): ReactElement {
         onRemove: handlers.onRemove,
         onConfirmRemove: handlers.onConfirmRemove,
         onExport: handlers.onExport,
+        onPageChange: handlers.onPageChange,
+        onPageSizeChange: handlers.onPageSizeChange,
       }}
+      pagination={pagination}
+      currentPageSize={currentPageSize}
       t={t}
       ListComponent={DataListWithMapNames}
       showMapFilter={true}

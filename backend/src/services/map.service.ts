@@ -278,7 +278,20 @@ export async function getMapByIdService(mapId: string) {
   return toMapResponse(map, { dlRows, plotRows });
 }
 
-export async function listMapsService(filters: FilterParams[], userId: string) {
+export async function listMapsService(
+  filters: FilterParams[],
+  userId: string,
+  page?: number,
+  pageSize?: number
+): Promise<
+  | MapResponse[]
+  | {
+      maps: MapResponse[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   const filter = buildQuery(filters, Map);
 
   const permissionFilter = {
@@ -293,19 +306,45 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
     ? { [Op.and]: [filter, permissionFilter] }
     : permissionFilter;
 
-  const maps = (await Map.findAll({
-    where: combinedFilter,
-    order: [['updated_at', 'DESC']],
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-    ],
-  })) as MapWithDataLayerPlot[];
+  let maps: MapWithDataLayerPlot[];
+  let total: number | undefined;
+
+  if (page === undefined || pageSize === undefined) {
+    maps = (await Map.findAll({
+      where: combinedFilter,
+      order: [['updated_at', 'DESC']],
+      include: [
+        {
+          model: Municipality,
+          as: 'Municipalities',
+          through: { attributes: [] },
+        },
+      ],
+    })) as MapWithDataLayerPlot[];
+  } else {
+    const offset = (page - 1) * pageSize;
+    const { rows, count } = await Map.findAndCountAll({
+      where: combinedFilter,
+      order: [['updated_at', 'DESC']],
+      limit: pageSize,
+      offset,
+      distinct: true,
+      include: [
+        {
+          model: Municipality,
+          as: 'Municipalities',
+          through: { attributes: [] },
+        },
+      ],
+    });
+    maps = rows as MapWithDataLayerPlot[];
+    total = count;
+  }
 
   if (maps.length === 0) {
+    if (page !== undefined && pageSize !== undefined) {
+      return { maps: [], total: total!, page, pageSize };
+    }
     return [];
   }
 
@@ -354,12 +393,18 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
   const dlByMapId = groupByMapId(dlRows);
   const plotByMapId = groupByMapId(plotRows);
 
-  return maps.map((map) =>
+  const mapResponses = maps.map((map) =>
     toMapResponse(map, {
       dlRows: dlByMapId[map.id] ?? [],
       plotRows: plotByMapId[map.id] ?? [],
     })
   );
+
+  if (page !== undefined && pageSize !== undefined) {
+    return { maps: mapResponses, total: total!, page, pageSize };
+  }
+
+  return mapResponses;
 }
 
 export async function buildUpdateData(

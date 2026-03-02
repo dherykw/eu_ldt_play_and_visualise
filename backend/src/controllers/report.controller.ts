@@ -174,7 +174,7 @@ export const createReport = async (
     if (errorMessage.includes('permissions')) {
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error creating report',
-        details: errorMessage,
+        details: 'Insufficient permissions to access this map',
       });
     }
 

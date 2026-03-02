@@ -436,7 +436,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Error: Insufficient permissions to access this map',
+        details: 'Insufficient permissions to access this map',
       });
     });
   });

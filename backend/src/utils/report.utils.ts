@@ -120,7 +120,7 @@ export async function generatePdf(
   reportDate: Date,
   secondaryImages: ReportImageInput[]
 ) {
-  if (!report.map || !report.map.plots) {
+  if (!report.map?.plots) {
     throw new Error('Report map data is required for PDF generation');
   }
 

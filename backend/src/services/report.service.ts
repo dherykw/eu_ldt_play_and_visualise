@@ -345,6 +345,10 @@ export async function createReportService(
     const map = await Map.findByPk(mapId);
     if (!map) throw new Error('Map not found');
 
+    if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
+      throw new Error('Insufficient permissions to access this map');
+    }
+
     const existingReport = await getReportByNameService(body.name, mapId);
     if (existingReport) throw new Error('Report name already exists');
 

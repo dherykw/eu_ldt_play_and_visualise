@@ -169,6 +169,15 @@ export const createReport = async (
       .send(sanitizeResponse(response));
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
+    const errorMessage = String(error);
+
+    if (errorMessage.includes('permissions')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error creating report',
+        details: errorMessage,
+      });
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating report',
     });

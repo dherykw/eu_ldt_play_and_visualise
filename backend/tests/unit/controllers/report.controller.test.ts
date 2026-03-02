@@ -403,6 +403,42 @@ describe('Report Controller', () => {
         error: 'Error creating report',
       });
     });
+
+    it('should return error when user does not have access to a private map', async () => {
+      const mapId = 'map-123';
+      const userId = 'user-123';
+
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      const error = new Error('Insufficient permissions to access this map');
+      vi.mocked(createReportService).mockRejectedValue(error);
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(createReportService).toHaveBeenCalledWith(
+        mapId,
+        mockReportData,
+        userId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'Error: Insufficient permissions to access this map',
+      });
+    });
   });
 
   describe('getReports', () => {

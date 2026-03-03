@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -186,6 +187,73 @@ describe('FilterAutocomplete Component', () => {
 
     await waitFor(() => {
       expect(mockOnChange).toHaveBeenCalledWith(objectOptions[1]);
+    });
+  });
+
+  describe('Server-side search mode', () => {
+    it('calls onInputChange when typing and shows loading spinner', async () => {
+      const user = userEvent.setup();
+      const mockOnInputChange = jest.fn();
+
+      render(
+        <FilterAutocomplete
+          value={null}
+          onChange={mockOnChange}
+          options={mockOptions}
+          getOptionLabel={(option) => option}
+          label="Test Label"
+          onInputChange={mockOnInputChange}
+          loading={true}
+        />,
+      );
+
+      const input = screen.getByRole('combobox');
+      await user.type(input, 'test');
+
+      await waitFor(() => {
+        expect(mockOnInputChange).toHaveBeenCalled();
+      });
+
+      expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    it('displays options returned from API', async () => {
+      const user = userEvent.setup();
+      const mockOnInputChange = jest.fn();
+      const apiResults = ['API Result 1', 'API Result 2', 'API Result 3'];
+
+      const { rerender } = render(
+        <FilterAutocomplete
+          value={null}
+          onChange={mockOnChange}
+          options={[]}
+          getOptionLabel={(option) => option}
+          label="Test Label"
+          onInputChange={mockOnInputChange}
+          loading={true}
+        />,
+      );
+
+      rerender(
+        <FilterAutocomplete
+          value={null}
+          onChange={mockOnChange}
+          options={apiResults}
+          getOptionLabel={(option) => option}
+          label="Test Label"
+          onInputChange={mockOnInputChange}
+          loading={false}
+        />,
+      );
+
+      const input = screen.getByRole('combobox');
+      await user.click(input);
+
+      await waitFor(() => {
+        expect(screen.getByText('API Result 1')).toBeInTheDocument();
+        expect(screen.getByText('API Result 2')).toBeInTheDocument();
+        expect(screen.getByText('API Result 3')).toBeInTheDocument();
+      });
     });
   });
 });

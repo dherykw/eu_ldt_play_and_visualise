@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
@@ -14,7 +15,7 @@ import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
+import useServerAutocomplete from '../../hooks/useServerAutocomplete';
 
 interface DataLayersFilterProps {
   readonly onFiltersChange: (filters: IFilter[]) => void;
@@ -32,8 +33,14 @@ const DATA_LAYER_TYPES = ['BASE', 'STATIC', 'SCHEDULED', 'REAL_TIME'];
 
 function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterProps) {
   const { t } = useTranslation();
-  const apiService = useApiService();
-  const [dataSources, setDataSources] = useState<DataSourceOption[]>([]);
+  const {
+    options: dataSources,
+    loading: loadingDataSources,
+    search: searchDataSources,
+  } = useServerAutocomplete<DataSourceOption>({
+    resourceName: 'dataSources',
+    pageSize: 10,
+  });
   const [tempType, setTempType] = useState<string>('');
   const [tempDataSource, setTempDataSource] = useState<string>('');
 
@@ -51,18 +58,6 @@ function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterP
   const typeFilter = currentFilters.find((filter) => filter.field === TYPE_FIELD_NAME);
   const dataSourceFilter = currentFilters.find((filter) => filter.field === DATA_SOURCE_FIELD_NAME);
   const nameFilter = currentFilters.find((filter) => filter.field === 'name');
-
-  useEffect(() => {
-    const fetchDataSources = async () => {
-      const response = await apiService.getAll<DataSourceOption>('dataSources');
-      if (response && typeof response === 'object' && 'data' in response) {
-        setDataSources(response.data ?? []);
-      } else {
-        setDataSources(response ?? []);
-      }
-    };
-    void fetchDataSources();
-  }, [apiService]);
 
   useEffect(() => {
     if (showFiltersPanel) {
@@ -144,6 +139,8 @@ function DataLayersFilter({ onFiltersChange, currentFilters }: DataLayersFilterP
             getOptionLabel={getDataSourceLabel}
             label={t('domains.dataLayers.fields.dataSource')}
             isOptionEqualToValue={isDataSourceEqual}
+            onInputChange={searchDataSources}
+            loading={loadingDataSources}
           />
         </FilterPanelContent>
 

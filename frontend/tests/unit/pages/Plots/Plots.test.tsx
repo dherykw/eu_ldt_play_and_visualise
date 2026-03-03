@@ -90,9 +90,6 @@ describe('Plots Component', () => {
   });
 
   afterEach(() => {
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
     jest.useRealTimers();
   });
 

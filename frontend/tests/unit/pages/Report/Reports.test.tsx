@@ -592,7 +592,7 @@ describe('Reports component', () => {
     });
   });
 
-  it('should display map name with scope label for non-public maps', async () => {
+  it('should display map name for private maps', async () => {
     const privateMapReports = [
       {
         ...createReport('report-1', 'Weekly Report'),
@@ -636,7 +636,6 @@ describe('Reports component', () => {
       );
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toContain(mockMapName);
-      expect(reportsCrumb.label).toContain('domains.maps.scopeTypes.PRIVATE');
     });
   });
 

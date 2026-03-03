@@ -462,7 +462,7 @@ describe('useAllReportsCrud', () => {
       });
 
       expect(mockNavigate).toHaveBeenCalledWith(
-        APP_ROUTES.INSTANCES.replace(':mapId', 'map-1').replace(':reportId', 'report-1'),
+        APP_ROUTES.INSTANCES_ALL.replace(':reportId', 'report-1'),
       );
     });
   });

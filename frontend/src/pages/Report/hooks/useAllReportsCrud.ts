@@ -377,9 +377,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      navigate(
-        APP_ROUTES.INSTANCES.replace(':mapId', record.map_id).replace(':reportId', record.id),
-      );
+      navigate(APP_ROUTES.INSTANCES_ALL.replace(':reportId', record.id));
     },
     [navigate],
   );

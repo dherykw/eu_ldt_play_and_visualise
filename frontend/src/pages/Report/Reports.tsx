@@ -105,16 +105,9 @@ const Reports = function ReportsComponent(): ReactElement {
   useEffect(() => {
     const reportWithMap = state.items.find((item) => item.map?.name);
     if (reportWithMap?.map?.name) {
-      const mapScope = reportWithMap.map.scope;
-      const name = reportWithMap.map.name;
-      if (mapScope && mapScope !== 'PUBLIC') {
-        const scopeLabel = t(`domains.maps.scopeTypes.${mapScope}`);
-        setMapName(`${name} (${scopeLabel})`);
-      } else {
-        setMapName(name);
-      }
+      setMapName(reportWithMap.map.name);
     }
-  }, [state.items, t]);
+  }, [state.items]);
 
   useEffect(() => {
     if (mapId) {

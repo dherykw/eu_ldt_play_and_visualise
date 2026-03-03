@@ -25,7 +25,9 @@ const Instances = function InstancesComponent(): ReactElement {
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
-  const { mapId, reportId } = useParams<{ mapId: string; reportId: string }>();
+  const { mapId, reportId } = useParams<{ mapId?: string; reportId: string }>();
+
+  const isFromAllReports = !mapId;
 
   const [showDatePanel, setShowDatePanel] = useState(false);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
@@ -74,29 +76,38 @@ const Instances = function InstancesComponent(): ReactElement {
   const mapName = useMemo(() => instancesData?.[0]?.report?.map?.name ?? '', [instancesData]);
 
   useEffect(() => {
-    if (mapName && reportName) {
-      const breadcrumbs = [
-        {
-          label: t(BREADCRUMBS.MAPS.label),
-          path: BREADCRUMBS.MAPS.path,
-        },
-        {
-          label: mapName,
-        },
-        {
-          label: `${t('domains.reports.home')} ${mapName}`,
-          path: APP_ROUTES.REPORTS.replace(':mapId', mapId ?? ''),
-        },
-        {
-          label: reportName,
-        },
-        {
-          label: `${t('domains.reports.instances_of')} ${reportName}`,
-        },
-      ];
-      setBreadcrumbs(breadcrumbs);
-    }
-  }, [setBreadcrumbs, t, mapName, reportName, mapId]);
+    if (!reportName) return;
+
+    const breadcrumbs = isFromAllReports
+      ? [
+          {
+            label: t(BREADCRUMBS.ALL_REPORTS.label),
+            path: BREADCRUMBS.ALL_REPORTS.path,
+          },
+          {
+            label: `${t('domains.reports.instances_of')} ${reportName}`,
+          },
+        ]
+      : [
+          {
+            label: t(BREADCRUMBS.MAPS.label),
+            path: BREADCRUMBS.MAPS.path,
+          },
+          {
+            label: mapName,
+            path: `${APP_ROUTES.MAPS_VISUALISATION}/${mapId}`,
+          },
+          {
+            label: `${t('domains.reports.home')} ${mapName}`,
+            path: APP_ROUTES.REPORTS.replace(':mapId', mapId ?? ''),
+          },
+          {
+            label: `${t('domains.reports.instances_of')} ${reportName}`,
+          },
+        ];
+
+    setBreadcrumbs(breadcrumbs);
+  }, [setBreadcrumbs, t, mapName, reportName, mapId, isFromAllReports]);
 
   const handleToggleDatePanel = useCallback(() => {
     setShowDatePanel((prev) => !prev);

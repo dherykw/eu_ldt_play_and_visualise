@@ -88,11 +88,11 @@ const Sidebar = function Sidebar() {
       {sidebarItems.map((item) => {
         if (userHasRequiredRole(item.requiredRoles)) {
           const isMapsParent =
-            item.to === APP_ROUTES.MAPS &&
-            (location.pathname.startsWith(APP_ROUTES.MAPS_VISUALISATION) ||
-              location.pathname === APP_ROUTES.DATALAYERS ||
-              location.pathname === APP_ROUTES.PLOTS ||
-              (location.pathname.includes('/maps/') && location.pathname.includes('/reports')));
+            item.to === APP_ROUTES.MAPS_VISUALISATION &&
+            location.pathname.startsWith('/maps_visualisation/');
+
+          const isReportsActive =
+            item.to === APP_ROUTES.ALL_REPORTS && location.pathname.startsWith('/reports/');
 
           return (
             <NavLink
@@ -101,7 +101,7 @@ const Sidebar = function Sidebar() {
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               {({ isActive }) => {
-                const active = isActive || isMapsParent;
+                const active = isActive || isMapsParent || isReportsActive;
                 const label = t(item.translationKey);
                 const isMultiword = label.includes(' ');
                 const isTooLong = label.length >= 14;

@@ -20,7 +20,8 @@ export const APP_ROUTES = {
   REPORTS: '/maps_visualisation/:mapId/reports',
   ALL_REPORTS: '/reports',
   INSTANCES: '/maps_visualisation/:mapId/reports/:reportId/instances',
-} as const; // 'as const' for literal type inference
+  INSTANCES_ALL: '/reports/:reportId/instances',
+} as const;
 
 export const ACCESS_PERMISSIONS = {
   ADMIN: 'Admin',

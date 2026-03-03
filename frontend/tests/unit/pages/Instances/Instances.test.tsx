@@ -330,7 +330,7 @@ describe('Instances Component', () => {
       const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
 
       expect(Array.isArray(breadcrumbsArg)).toBe(true);
-      expect(breadcrumbsArg.length).toBe(5);
+      expect(breadcrumbsArg.length).toBe(4);
 
       const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === 'Test Map');
       expect(mapNameCrumb).toBeDefined();
@@ -348,8 +348,7 @@ describe('Instances Component', () => {
       const labels = breadcrumbsArg.map((crumb: Breadcrumb) => crumb.label);
 
       expect(labels).toContain('Test Map');
-
-      expect(labels).toContain('Test Report');
+      expect(labels).toContain('domains.reports.home Test Map');
 
       const instancesCrumb = breadcrumbsArg.find(
         (crumb: Breadcrumb) => crumb.label === 'domains.reports.instances_of Test Report',

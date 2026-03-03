@@ -6,12 +6,11 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography, useTheme } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import PVButton from '../PVButton/PVButton';
 import ToggleListView from './ToggleListView';
-
 interface ActionButtonProps {
   label: string;
   onClick: () => void;
@@ -31,13 +30,15 @@ interface PageHeaderProps {
   readonly sx?: SxProps<Theme>;
 }
 
-const PageHeader = function pageHeader({
+const PageHeader = function PageHeader({
   title,
   actions = [],
   onToggleView,
   currentView,
   sx,
 }: PageHeaderProps) {
+  const theme = useTheme();
+
   return (
     <Box
       sx={{
@@ -56,19 +57,7 @@ const PageHeader = function pageHeader({
           gap: 2,
         }}
       >
-        <Typography
-          variant="h5"
-          component="h1"
-          sx={{
-            fontWeight: 'bold',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            minWidth: 0,
-          }}
-        >
-          {title}
-        </Typography>
+        <Typography sx={{ ...theme.typography.h4 }}>{title}</Typography>
 
         {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 

@@ -237,7 +237,7 @@ describe('Maps component', () => {
     });
 
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
     expect(createButton).toBeEnabled();
   });
@@ -285,7 +285,7 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
 
     expect(screen.getByText('domains.maps.no_data')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
     expect(createButton).toBeEnabled();
   });
@@ -335,7 +335,7 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
 
     expect(screen.getByTestId('mock-map-grid')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
   });
@@ -422,7 +422,7 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render SAVING_EDIT state', () => {
@@ -465,7 +465,7 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 
   describe('pageTitle logic', () => {
@@ -480,7 +480,7 @@ describe('Maps component', () => {
       });
       mockIsReadOnly = false;
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+      expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     });
 
     it('should show mutation panel without header for form states', () => {
@@ -1432,6 +1432,6 @@ describe('Maps component', () => {
       renderWithContext(<Maps />);
     });
 
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 });

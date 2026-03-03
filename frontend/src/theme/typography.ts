@@ -32,6 +32,7 @@ const headlineVariants = {
     fontWeight: 700,
     lineHeight: '32px',
     letterSpacing: '0',
+    color: '#2C3235',
   },
   h5: {
     // X-Small

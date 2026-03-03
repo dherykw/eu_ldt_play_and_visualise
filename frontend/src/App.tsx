@@ -109,6 +109,7 @@ function AppContent() {
               <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
               <Route path={APP_ROUTES.ALL_REPORTS} element={<AllReports />} />
               <Route path={APP_ROUTES.INSTANCES} element={<Instances />} />
+              <Route path={APP_ROUTES.INSTANCES_ALL} element={<Instances />} />
             </Route>
           </Route>
 

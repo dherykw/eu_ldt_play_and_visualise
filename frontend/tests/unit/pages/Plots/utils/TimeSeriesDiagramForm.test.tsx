@@ -364,26 +364,6 @@ describe('TimeSeriesDiagramForm', () => {
       expect(valuesCall?.[0].textFieldProps?.fullWidth).toBe(true);
     });
 
-    it('applies input-style className to both fields', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
-          )}
-        </TestWrapper>,
-      );
-
-      const categoriesCall = mockedPVSelect.mock.calls.find(
-        (call) => call[0].name === 'configuration.categories',
-      );
-      const valuesCall = mockedPVSelect.mock.calls.find(
-        (call) => call[0].name === 'configuration.values',
-      );
-
-      expect(categoriesCall?.[0].textFieldProps?.InputProps?.className).toBe('input-style');
-      expect(valuesCall?.[0].textFieldProps?.InputProps?.className).toBe('input-style');
-    });
-
     it('sets correct field names', () => {
       render(
         <TestWrapper>

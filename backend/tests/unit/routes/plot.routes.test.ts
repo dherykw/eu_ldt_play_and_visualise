@@ -68,13 +68,21 @@ describe('plotRoutes', () => {
           .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
           .send({ error: 'Invalid filters format', details: 'Invalid JSON' });
       }
-      return reply.send([
-        {
-          id: '123e4567-e89b-12d3-a456-426614174001',
-          name: 'Mock Plot 1',
-          configuration: {},
+      return reply.send({
+        data: [
+          {
+            id: '123e4567-e89b-12d3-a456-426614174001',
+            name: 'Mock Plot 1',
+            configuration: {},
+          },
+        ],
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
         },
-      ]);
+      });
     });
 
     vi.spyOn(controller, 'listPlotById').mockImplementation(
@@ -324,13 +332,21 @@ describe('plotRoutes', () => {
       });
 
       expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
-      expect(response.json()).toEqual([
-        {
-          id: '123e4567-e89b-12d3-a456-426614174001',
-          name: 'Mock Plot 1',
-          configuration: {},
+      expect(response.json()).toEqual({
+        data: [
+          {
+            id: '123e4567-e89b-12d3-a456-426614174001',
+            name: 'Mock Plot 1',
+            configuration: {},
+          },
+        ],
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
         },
-      ]);
+      });
       expect(controller.listPlots).toHaveBeenCalled();
     });
 

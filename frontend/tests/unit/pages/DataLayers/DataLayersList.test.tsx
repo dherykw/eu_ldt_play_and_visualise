@@ -186,4 +186,38 @@ describe('DataLayersList', () => {
     expect(mockOnPlots).toHaveBeenCalledTimes(1);
     expect(mockOnPlots).toHaveBeenCalledWith(mockDataLayers[0]);
   });
+
+  it('renders with server-side pagination and calls onPageChange when page changes', () => {
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    const paginationProps = {
+      total: 100,
+      page: 2,
+      pageSize: 10,
+      totalPages: 10,
+    };
+
+    render(
+      <DataLayersList
+        data={mockDataLayers}
+        actions={{ onEdit: mockOnEdit }}
+        checkboxSelection={false}
+        pagination={paginationProps}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
+    expect(screen.getByText('DataLayer A')).toBeInTheDocument();
+    expect(screen.getByText('DataLayer B')).toBeInTheDocument();
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockOnPageChange).toHaveBeenCalledTimes(1);
+    expect(mockOnPageChange).toHaveBeenCalledWith(3);
+  });
 });

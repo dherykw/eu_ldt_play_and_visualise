@@ -21,6 +21,15 @@ import { formatDateTime } from '../../utils/dateUtils';
 interface InstancesListProps {
   readonly data: InstanceModel[];
   readonly checkboxSelection: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
 interface SnackbarState {
@@ -29,10 +38,23 @@ interface SnackbarState {
   message: string;
 }
 
-function InstancesList({ data, checkboxSelection }: InstancesListProps) {
+function InstancesList({
+  data,
+  checkboxSelection,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: InstancesListProps) {
   const { t } = useTranslation();
   const { downloadFile } = useFileDownload();
   const [activeSnackbars, setActiveSnackbars] = useState<SnackbarState[]>([]);
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   const handleDownload = async (instance: InstanceModel) => {
     const mapId = instance.report?.map_id;
@@ -77,7 +99,7 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
       flex: 0.6,
       sortable: true,
       disableColumnMenu: true,
-      valueGetter: (_value, row) => row.map_name ?? '-',
+      valueGetter: (_value, row) => row.report?.map?.name ?? row.map_name ?? '-',
     },
     {
       field: 'created_at',
@@ -113,6 +135,12 @@ function InstancesList({ data, checkboxSelection }: InstancesListProps) {
         checkboxSelection={checkboxSelection}
         disableRowSelectionOnClick
         testId="instances-list"
+        serverPagination={!!pagination}
+        totalRows={pagination?.total}
+        currentPage={muiPage}
+        currentPageSize={currentPageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={onPageSizeChange}
       />
       {activeSnackbars.map((snackbar) => (
         <PVSnackbar key={snackbar.id} severity={snackbar.severity} message={snackbar.message} />

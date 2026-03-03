@@ -6,7 +6,10 @@
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ReportsFilter from '../../../../src/pages/Report/ReportsFilter';
+import ReportsFilter, {
+  getFrequencyFromFilterValue,
+  getFilterValueForFrequency,
+} from '../../../../src/pages/Report/ReportsFilter';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
 import { useApiService } from '../../../../src/context/ApiServiceContext';
 import { IApiService } from '../../../../src/services/api/IApiService';
@@ -14,6 +17,22 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 jest.mock('../../../../src/context/ApiServiceContext');
 
 const mockUseApiService = useApiService as jest.MockedFunction<typeof useApiService>;
+
+describe('Frequency conversion functions', () => {
+  const testCases = [
+    { frequency: 'ONE_TIME', filterValue: 'COUNT=1' },
+    { frequency: 'CUSTOM', filterValue: 'WKST=MO' },
+    { frequency: 'WEEKLY', filterValue: 'WKST=SU' },
+    { frequency: 'MONTHLY', filterValue: 'FREQ=MONTHLY' },
+  ];
+
+  testCases.forEach(({ frequency, filterValue }) => {
+    it(`converts ${frequency} to ${filterValue} and back`, () => {
+      expect(getFilterValueForFrequency(frequency)).toBe(filterValue);
+      expect(getFrequencyFromFilterValue(filterValue)).toBe(frequency);
+    });
+  });
+});
 
 describe('ReportsFilter Component', () => {
   const mockOnFiltersChange = jest.fn();
@@ -64,7 +83,7 @@ describe('ReportsFilter Component', () => {
     });
   });
 
-  it('fetches maps on mount regardless of showMapFilter prop', async () => {
+  it('does not fetch maps when showMapFilter is false', async () => {
     mockGetAll.mockResolvedValue([]);
     await waitFor(() => {
       render(
@@ -76,7 +95,22 @@ describe('ReportsFilter Component', () => {
       );
     });
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('maps');
+      expect(mockGetAll).not.toHaveBeenCalledWith('maps');
+    });
+  });
+
+  it('does not fetch maps when providedMaps is given', async () => {
+    const providedMaps = [{ id: 'provided-1', name: 'Provided Map' }];
+    render(
+      <ReportsFilter
+        onFiltersChange={mockOnFiltersChange}
+        currentFilters={[]}
+        showMapFilter={true}
+        providedMaps={providedMaps}
+      />,
+    );
+    await waitFor(() => {
+      expect(mockGetAll).not.toHaveBeenCalledWith('maps');
     });
   });
 

@@ -17,6 +17,9 @@ export function toReportInstance(instance: {
     owner_id: string;
     scope: string;
     map_id: string;
+    map?: {
+      name: string;
+    };
   };
   document?: {
     id: string;
@@ -38,6 +41,12 @@ export function toReportInstance(instance: {
       scope: instance.report.scope as any,
       map_id: instance.report.map_id,
     } as ReportData;
+
+    if (instance.report.map) {
+      result.report.map = {
+        name: instance.report.map.name,
+      };
+    }
   }
 
   if (instance.document) {

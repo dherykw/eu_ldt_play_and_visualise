@@ -370,7 +370,12 @@ describe('listPlots controller', () => {
 
     await listPlots(req as any, res);
 
-    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', []);
+    expect(listPlotsService).toHaveBeenCalledWith(
+      'data-layer-123',
+      [],
+      undefined,
+      undefined
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockPlots);
@@ -387,9 +392,12 @@ describe('listPlots controller', () => {
 
     await listPlots(req as any, res);
 
-    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', [
-      { field: 'name', value: 'Plot 1' },
-    ]);
+    expect(listPlotsService).toHaveBeenCalledWith(
+      'data-layer-123',
+      [{ field: 'name', value: 'Plot 1' }],
+      undefined,
+      undefined
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockPlots);
@@ -479,6 +487,39 @@ describe('listPlots controller', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error listing plots',
       details: 'UserId is required',
+    });
+  });
+
+  it('should return paginated plots when page and pageSize are provided', async () => {
+    const mockResult = {
+      plots: [
+        { id: 'plot1', name: 'Plot 1' },
+        { id: 'plot2', name: 'Plot 2' },
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 10,
+    };
+
+    req.query = { page: '1', pageSize: '10' };
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listPlotsService).mockResolvedValue(mockResult as any);
+    vi.mocked(sanitizeResponse).mockImplementation((data) => data);
+
+    await listPlots(req as any, res);
+
+    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', [], 1, 10);
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      data: mockResult.plots,
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
     });
   });
 });

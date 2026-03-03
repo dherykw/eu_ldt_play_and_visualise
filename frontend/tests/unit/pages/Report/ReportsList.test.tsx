@@ -6,13 +6,13 @@
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { fireEvent, render, screen } from '@testing-library/react';
 import { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
-import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import GenericDataGrid from '../../../../src/components/PVDataGrid/PVDataGrid';
+import { ListActions } from '../../../../src/crud/CrudView';
 import { ReportsModel } from '../../../../src/models/reports.model';
 import ReportsList from '../../../../src/pages/Report/ReportsList';
-import { ListActions } from '../../../../src/crud/CrudView';
 
 interface MockBaseModel {
   id: string | number;
@@ -611,5 +611,33 @@ describe('ReportsList', () => {
     );
 
     expect(screen.getByTestId('data-list')).toBeInTheDocument();
+  });
+
+  it('renders with server-side pagination props without crashing', () => {
+    const mockOnPageChange = jest.fn();
+    const mockOnPageSizeChange = jest.fn();
+
+    const paginationProps = {
+      total: 100,
+      page: 1,
+      pageSize: 10,
+      totalPages: 10,
+    };
+
+    render(
+      <ReportsList
+        data={mockReports}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+        checkboxSelection={false}
+        pagination={paginationProps}
+        currentPageSize={10}
+        onPageChange={mockOnPageChange}
+        onPageSizeChange={mockOnPageSizeChange}
+      />,
+    );
+
+    expect(screen.getByTestId('data-list')).toBeInTheDocument();
+    expect(screen.getByText('Report 1')).toBeInTheDocument();
+    expect(screen.getByText('Report 2')).toBeInTheDocument();
   });
 });

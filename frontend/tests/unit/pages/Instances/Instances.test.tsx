@@ -9,10 +9,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import * as useListModule from '../../../../src/hooks/useList';
-import * as useMapNameResolverModule from '../../../../src/hooks/useMapNameResolver';
 import { InstanceModel } from '../../../../src/models/instances.model';
 import Instances from '../../../../src/pages/Instances/Instances';
-import * as useReportNameResolverModule from '../../../../src/pages/Report/hooks/useReportNameResolver';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 interface Breadcrumb {
@@ -21,8 +19,6 @@ interface Breadcrumb {
 }
 
 jest.mock('../../../../src/hooks/useList');
-jest.mock('../../../../src/hooks/useMapNameResolver');
-jest.mock('../../../../src/pages/Report/hooks/useReportNameResolver');
 
 const mockSetBreadcrumbs = jest.fn();
 
@@ -47,24 +43,37 @@ describe('Instances Component', () => {
   };
 
   const mockUseList = useListModule.default as jest.MockedFunction<typeof useListModule.default>;
-  const mockUseMapNameResolver = useMapNameResolverModule.useMapNameResolver as jest.MockedFunction<
-    typeof useMapNameResolverModule.useMapNameResolver
-  >;
-  const mockUseReportNameResolver =
-    useReportNameResolverModule.useReportNameResolver as jest.MockedFunction<
-      typeof useReportNameResolverModule.useReportNameResolver
-    >;
 
   const mockInstancesData: InstanceModel[] = [
     {
       id: 'instance-1',
       report_id: 'report-1',
       created_at: new Date('2024-01-15T10:30:00Z'),
+      report: {
+        id: 'report-1',
+        name: 'Test Report',
+        owner_id: 'owner-1',
+        scope: 'PUBLIC',
+        map_id: 'map-1',
+        map: {
+          name: 'Test Map',
+        },
+      },
     },
     {
       id: 'instance-2',
       report_id: 'report-1',
       created_at: new Date('2024-01-16T11:45:00Z'),
+      report: {
+        id: 'report-1',
+        name: 'Test Report',
+        owner_id: 'owner-1',
+        scope: 'PUBLIC',
+        map_id: 'map-1',
+        map: {
+          name: 'Test Map',
+        },
+      },
     },
   ];
 
@@ -81,16 +90,6 @@ describe('Instances Component', () => {
       error: null,
       setTrigger: mockSetTrigger,
       getAll: mockGetAll,
-    });
-
-    mockUseMapNameResolver.mockReturnValue({
-      mapName: 'Test Map',
-      isLoading: false,
-    });
-
-    mockUseReportNameResolver.mockReturnValue({
-      reportName: 'Test Report',
-      isLoading: false,
     });
   });
 
@@ -115,7 +114,7 @@ describe('Instances Component', () => {
 
   it('should render page header with correct title', () => {
     renderComponent();
-    expect(screen.getByText(/domains.reports.instances_of/i)).toBeInTheDocument();
+    expect(screen.getByText('domains.reports.instances_of Test Report')).toBeInTheDocument();
   });
 
   it('should render instances list when data is available', () => {
@@ -182,17 +181,16 @@ describe('Instances Component', () => {
           expect.objectContaining({ field: 'report_id', op: 'eq', value: 'report-1' }),
         ]),
       }),
+      expect.anything(),
     );
   });
 
-  it('should resolve map name using useMapNameResolver hook', () => {
+  it('should get report and map names from API response', () => {
     renderComponent('map-1', 'report-1');
-    expect(mockUseMapNameResolver).toHaveBeenCalledWith('map-1');
-  });
-
-  it('should resolve report name using useReportNameResolver hook', () => {
-    renderComponent('map-1', 'report-1');
-    expect(mockUseReportNameResolver).toHaveBeenCalledWith('map-1', 'report-1');
+    expect(screen.getByText('domains.reports.instances_of Test Report')).toBeInTheDocument();
+    const dataGrid = screen.getByRole('grid');
+    expect(dataGrid).toBeInTheDocument();
+    expect(screen.getAllByText('Test Map').length).toBeGreaterThan(0);
   });
 
   it('should call setTrigger on mount', () => {
@@ -211,6 +209,7 @@ describe('Instances Component', () => {
           expect.objectContaining({ field: 'report_id', op: 'eq', value: 'report-1' }),
         ]),
       }),
+      expect.anything(),
     );
 
     await waitFor(() => {
@@ -331,7 +330,7 @@ describe('Instances Component', () => {
       const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
 
       expect(Array.isArray(breadcrumbsArg)).toBe(true);
-      expect(breadcrumbsArg.length).toBe(5);
+      expect(breadcrumbsArg.length).toBe(4);
 
       const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === 'Test Map');
       expect(mapNameCrumb).toBeDefined();
@@ -349,11 +348,10 @@ describe('Instances Component', () => {
       const labels = breadcrumbsArg.map((crumb: Breadcrumb) => crumb.label);
 
       expect(labels).toContain('Test Map');
-
-      expect(labels).toContain('Test Report');
+      expect(labels).toContain('domains.reports.home Test Map');
 
       const instancesCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.instances_of'),
+        (crumb: Breadcrumb) => crumb.label === 'domains.reports.instances_of Test Report',
       );
       expect(instancesCrumb).toBeDefined();
     });
@@ -366,8 +364,8 @@ describe('Instances Component', () => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
       const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
 
-      const reportsCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
+        crumb.label?.includes('domains.reports.home'),
       );
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toContain('Test Map');
@@ -455,5 +453,32 @@ describe('Instances Component', () => {
 
     renderComponent();
     expect(screen.getByText(/Network error/i)).toBeInTheDocument();
+  });
+
+  it('should render InstancesList with server-side pagination when pagination data is provided', async () => {
+    const mockHandlePageChange = jest.fn();
+
+    mockUseList.mockReturnValue({
+      data: mockInstancesData,
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: jest.fn(),
+      currentPageSize: 10,
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    fireEvent.click(nextPageButton);
+
+    expect(mockHandlePageChange).toHaveBeenCalledWith(2);
   });
 });

@@ -9,10 +9,11 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import React from 'react';
 import { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
-import ReportsFormList from '../shared/ReportsFormList';
+import { accordionStyleSx } from '../../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
-import { ReportsFormData, LayerItem } from '../../../../models/reports.model';
+import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
+import { LayerItem, ReportsFormData } from '../../../../models/reports.model';
+import ReportsFormList from '../shared/ReportsFormList';
 import ReportsFormDetailsPlots from './ReportsFormDetailsPlots';
 
 type PlotOption = LayerItem & { [key: string]: unknown };
@@ -50,7 +51,7 @@ function ReportsFormPlots({
   }
 
   return (
-    <Accordion className="accordion-style" defaultExpanded>
+    <Accordion defaultExpanded sx={accordionStyleSx}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.plots`)}</Typography>
       </AccordionSummary>

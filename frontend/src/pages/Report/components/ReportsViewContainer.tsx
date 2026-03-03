@@ -63,6 +63,13 @@ interface ReportsViewContainerProps {
   readonly showMapFilter?: boolean;
   readonly isAllReports?: boolean;
   readonly isExporting?: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
 }
 
 const ReportsViewContainer = function ReportsViewContainerComponent({
@@ -81,12 +88,20 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
   showMapFilter = true,
   isAllReports = false,
   isExporting = false,
+  pagination,
+  currentPageSize,
 }: ReportsViewContainerProps): ReactElement {
   const navigate = useNavigate();
 
   const components = useMemo(
     () => ({
-      Filters: showMapFilter ? ReportsFilterWithMap : ReportsFilterWithoutMap,
+      Filters: showMapFilter
+        ? (props: {
+            readonly onFiltersChange: (filters: IFilter[]) => void;
+            readonly currentFilters: IFilter[];
+            // eslint-disable-next-line react/jsx-props-no-spreading
+          }) => <ReportsFilterWithMap {...props} />
+        : ReportsFilterWithoutMap,
       List: ListComponent,
       FormComponent: ReportsFormAdapter,
     }),
@@ -143,6 +158,8 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
         handlers={handlers}
         text={getReportsCrudViewText(domainKey, t)}
         emptyState={emptyStateConfig}
+        pagination={pagination}
+        currentPageSize={currentPageSize}
         t={t}
       />
     </Box>

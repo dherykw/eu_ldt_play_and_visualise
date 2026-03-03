@@ -106,7 +106,12 @@ export async function createPlotService(
   }
 }
 
-export async function listPlotsService(dataLayerId: string, filters: any) {
+export async function listPlotsService(
+  dataLayerId: string,
+  filters: any,
+  page?: number,
+  pageSize?: number
+) {
   const filter = buildQuery(filters, Plot);
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
@@ -118,12 +123,28 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
       throw new Error('DataLayer not found');
     }
 
-    const plots = await Plot.findAll({
+    if (page === undefined || pageSize === undefined) {
+      const plots = await Plot.findAll({
+        where: { data_layer_id: dataLayerId, ...filter },
+        order: [['updated_at', 'DESC']],
+      });
+      return plots.map((plot) => toPlotResponse(plot.dataValues));
+    }
+
+    const offset = (page - 1) * pageSize;
+    const { rows, count } = await Plot.findAndCountAll({
       where: { data_layer_id: dataLayerId, ...filter },
       order: [['updated_at', 'DESC']],
+      limit: pageSize,
+      offset,
     });
 
-    return plots.map((plot) => toPlotResponse(plot.dataValues));
+    return {
+      plots: rows.map((plot) => toPlotResponse(plot.dataValues)),
+      total: count,
+      page,
+      pageSize,
+    };
   } catch (err) {
     throw new Error(
       `Failed to list plots: ${err instanceof Error ? err.message : String(err)}`

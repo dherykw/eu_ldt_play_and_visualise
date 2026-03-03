@@ -9,11 +9,11 @@
 import '@testing-library/jest-dom';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ReactNode } from 'react';
+import { APP_ROUTES } from '../../../src/config/routes.const';
+import { AppConfigProvider } from '../../../src/context/AppConfigContext';
+import * as useAppConfigHook from '../../../src/hooks/useAppConfig';
 import ErrorPage from '../../../src/pages/ErrorPage/ErrorPage';
 import { redirectToLogin } from '../../../src/services/auth.service';
-import { AppConfigProvider } from '../../../src/context/AppConfigContext';
-import { APP_ROUTES } from '../../../src/config/routes.const';
-import * as useAppConfigHook from '../../../src/hooks/useAppConfig';
 
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'mocked-logo-path');
 
@@ -175,12 +175,11 @@ describe('ErrorPage', () => {
     expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 
-  test('should render error summary with specific CSS class', () => {
+  test('should render error summary', () => {
     renderWithProvider(<ErrorPage code={403} apiBaseUrl={MOCK_API_BASE_URL} />);
 
     const summaryElement = screen.getByText('errorPage.unauthorized.summary');
     expect(summaryElement).toBeInTheDocument();
-    expect(summaryElement).toHaveClass('error-summary');
   });
 
   test('should not render support message when supportUrl is empty', () => {
@@ -213,7 +212,10 @@ describe('ErrorPage', () => {
     renderWithProvider(<ErrorPage code={403} apiBaseUrl={MOCK_API_BASE_URL} />, supportUrl);
 
     const supportMessage = screen.getByText((_content, element) => {
-      return element?.classList.contains('support-message') ?? false;
+      return (
+        element?.tagName === 'P' &&
+        (element?.textContent?.includes('errorPage.support.message') ?? false)
+      );
     });
     expect(supportMessage).toBeInTheDocument();
     expect(supportMessage).toHaveTextContent('errorPage.support.message');

@@ -25,10 +25,33 @@ interface DataLayersListProps {
   readonly data: DataLayerModel[];
   readonly actions: ListActions<DataLayerModel>;
   readonly checkboxSelection: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
-function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProps) {
+function DataLayersList({
+  data,
+  actions,
+  checkboxSelection,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: DataLayersListProps) {
   const { t } = useTranslation();
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   const getActions = useCallback(
     (record: DataLayerModel) => {
@@ -105,6 +128,12 @@ function DataLayersList({ data, actions, checkboxSelection }: DataLayersListProp
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

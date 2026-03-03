@@ -164,4 +164,170 @@ describe('MapGrid', () => {
       expect(screen.getByAltText(`Map for ${item.name}`)).toBeInTheDocument();
     });
   });
+
+  describe('Pagination', () => {
+    it('renders PVPagination when pagination prop is provided', () => {
+      const mockPagination = {
+        total: 100,
+        page: 2,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={10}
+        />,
+      );
+
+      expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
+    });
+
+    it('does not render PVPagination when pagination prop is undefined', () => {
+      renderWithRouter(
+        <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
+      );
+
+      expect(screen.queryByText('common.rowsPerPage')).not.toBeInTheDocument();
+    });
+
+    it('calls onPageChange with correct page number (base 1) when page changes', () => {
+      const mockOnPageChange = jest.fn();
+      const mockPagination = {
+        total: 100,
+        page: 1,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={10}
+          onPageChange={mockOnPageChange}
+        />,
+      );
+
+      const nextButton = screen.getByLabelText('Go to next page');
+      fireEvent.click(nextButton);
+
+      expect(mockOnPageChange).toHaveBeenCalledTimes(1);
+      expect(mockOnPageChange).toHaveBeenCalledWith(2);
+    });
+
+    it('calls onPageSizeChange with correct page size when rows per page changes', () => {
+      const mockOnPageSizeChange = jest.fn();
+      const mockPagination = {
+        total: 100,
+        page: 1,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={10}
+          onPageSizeChange={mockOnPageSizeChange}
+        />,
+      );
+
+      const rowsPerPageSelect = screen.getByRole('combobox');
+      fireEvent.mouseDown(rowsPerPageSelect);
+
+      const option20 = screen.getByRole('option', { name: '20' });
+      fireEvent.click(option20);
+
+      expect(mockOnPageSizeChange).toHaveBeenCalledTimes(1);
+      expect(mockOnPageSizeChange).toHaveBeenCalledWith(20);
+    });
+
+    it('passes correct props to PVPagination component', () => {
+      const mockPagination = {
+        total: 100,
+        page: 3,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={10}
+        />,
+      );
+
+      expect(screen.getByText('21–30 common.of 100')).toBeInTheDocument();
+    });
+
+    it('converts server page (base 1) to UI page (base 0) correctly', () => {
+      const mockPagination = {
+        total: 50,
+        page: 5,
+        pageSize: 10,
+        totalPages: 5,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={10}
+        />,
+      );
+
+      expect(screen.getByText('41–50 common.of 50')).toBeInTheDocument();
+    });
+
+    it('uses currentPageSize when provided', () => {
+      const mockPagination = {
+        total: 100,
+        page: 1,
+        pageSize: 10,
+        totalPages: 5,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+          currentPageSize={20}
+        />,
+      );
+
+      const rowsPerPageDisplay = screen.getByRole('combobox');
+      expect(rowsPerPageDisplay).toHaveTextContent('20');
+    });
+
+    it('falls back to pagination.pageSize when currentPageSize is undefined', () => {
+      const mockPagination = {
+        total: 100,
+        page: 1,
+        pageSize: 10,
+        totalPages: 10,
+      };
+
+      renderWithRouter(
+        <MapGrid
+          data={mockItems}
+          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+          pagination={mockPagination}
+        />,
+      );
+
+      const rowsPerPageDisplay = screen.getByRole('combobox');
+      expect(rowsPerPageDisplay).toHaveTextContent('10');
+    });
+  });
 });

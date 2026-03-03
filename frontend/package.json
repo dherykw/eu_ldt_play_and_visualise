@@ -5,16 +5,14 @@
   "type": "module",
   "scripts": {
     "start": "serve -s dist -l tcp://0.0.0.0:8080",
-    "dev": "concurrently npm:net npm:sass",
+    "dev": "vite --host",
     "build": "tsc -b && vite build",
     "tests": "jest --maxWorkers=50%",
     "tests:coverage": "jest --coverage --maxWorkers=50%",
     "format": "prettier --write .",
     "lint": "eslint --fix .",
     "unit": "jest --testPathPattern=./tests/unit",
-    "integration": "jest --testPathPattern=./tests/integration",
-    "net": "vite --host",
-    "sass": "sass --no-source-map --watch src/:public/"
+    "integration": "jest --testPathPattern=./tests/integration"
   },
   "dependencies": {
     "@babylonjs/core": "^8.39.0",
@@ -66,7 +64,6 @@
     "@typescript-eslint/parser": "^8.48.0",
     "@vitejs/plugin-react": "^4.3.4",
     "browserslist-to-esbuild": "^2.1.1",
-    "concurrently": "^9.2.1",
     "eslint-plugin-jest": "^29.2.1",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-react": "^7.37.5",

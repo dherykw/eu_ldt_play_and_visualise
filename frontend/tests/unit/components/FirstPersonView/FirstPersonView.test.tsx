@@ -393,14 +393,20 @@ describe('FirstPersonView', () => {
     const ref = createRef<FirstPersonViewHandle>();
     const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
     const onXRSessionEndedAdd = jest.fn();
+    const enableFeature = jest.fn();
+    const enterXRAsync = jest.fn().mockResolvedValue(undefined);
     const mockXRHelper = {
       baseExperience: {
+        featuresManager: {
+          getEnabledFeatures: jest.fn(() => []),
+          enableFeature,
+        },
         sessionManager: {
           onXRSessionEnded: {
             add: onXRSessionEndedAdd,
           },
         },
-        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+        enterXRAsync,
       },
       dispose: jest.fn(),
     };
@@ -429,9 +435,20 @@ describe('FirstPersonView', () => {
     });
 
     await waitFor(() => {
+      expect(enableFeature).toHaveBeenCalledWith(
+        'xr-dom-overlay',
+        'latest',
+        expect.objectContaining({
+          supressXRSelectEvents: false,
+        }),
+      );
       expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-ar');
       expect(mockXRManagerInstance.setVRMeshSelectionCallback).toHaveBeenCalled();
     });
+
+    expect(enableFeature.mock.invocationCallOrder[0]).toBeLessThan(
+      enterXRAsync.mock.invocationCallOrder[0],
+    );
   });
 
   it('sets up voice command callback with teleport, turn-left, and turn-right commands in VR mode', async () => {

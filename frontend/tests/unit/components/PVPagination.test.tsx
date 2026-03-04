@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -135,7 +136,7 @@ describe('PVPagination', () => {
       <PVPagination
         count={100}
         page={0}
-        rowsPerPage={10}
+        rowsPerPage={12}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
         rowsPerPageOptions={[6, 9, 12, 18]}
@@ -327,12 +328,12 @@ describe('PVPagination', () => {
       <PVPagination
         count={100}
         page={0}
-        rowsPerPage={25}
+        rowsPerPage={20}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
       />,
     );
-    expect(screen.getByText('1–25 common.of 100')).toBeInTheDocument();
+    expect(screen.getByText('1–20 common.of 100')).toBeInTheDocument();
 
     rerender(
       <PVPagination

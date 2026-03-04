@@ -10,6 +10,7 @@
 import { Municipality } from '@models/municipality.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import { AssetsType, RelationConfig } from '../types/asset.type.js';
+import { SelectResponse } from '../types/filter.type.js';
 import { MunicipalityBody } from '../types/municipality.types.js';
 import {
   createAssetHandler,
@@ -17,6 +18,7 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   analyzeMunicipalitiesDependencies,
@@ -89,44 +91,60 @@ export async function insertMunicipalityBBDD(
   }
 }
 
+function buildMunicipalityFilters(params: any) {
+  return buildQuery(params, Municipality);
+}
+
 export async function listMunicipalities(
   params: any,
   page?: number,
-  pageSize?: number
+  pageSize?: number,
+  select?: boolean
 ): Promise<
   | Municipality[]
+  | SelectResponse[]
   | {
-      municipalities: Municipality[];
+      municipalities: Municipality[] | SelectResponse[];
       total: number;
       page: number;
       pageSize: number;
     }
 > {
-  const filter = buildQuery(params, Municipality);
+  const filters = buildMunicipalityFilters(params);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const isPaginated = page !== undefined && pageSize !== undefined;
 
-  if (page === undefined || pageSize === undefined) {
-    const municipalities = await Municipality.findAll({
-      where: filter,
-      order: [['updated_at', 'DESC']],
+  const queryOptions = {
+    where: filters,
+    attributes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
+
+  let municipalities: Municipality[];
+  let total: number | undefined;
+
+  if (isPaginated) {
+    const { rows, count } = await Municipality.findAndCountAll({
+      ...queryOptions,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
     });
-    return municipalities;
+    municipalities = rows;
+    total = count;
+  } else {
+    municipalities = await Municipality.findAll(queryOptions);
   }
 
-  const offset = (page - 1) * pageSize;
+  if (select) {
+    const responses = municipalities.map(toSelectResponse);
+    return isPaginated
+      ? { municipalities: responses, total: total!, page, pageSize }
+      : responses;
+  }
 
-  const { rows, count } = await Municipality.findAndCountAll({
-    where: filter,
-    order: [['updated_at', 'DESC']],
-    limit: pageSize,
-    offset: offset,
-  });
-
-  return {
-    municipalities: rows,
-    total: count,
-    page,
-    pageSize,
-  };
+  return isPaginated
+    ? { municipalities, total: total!, page, pageSize }
+    : municipalities;
 }
 
 export async function findMunicipalityById(

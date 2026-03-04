@@ -284,12 +284,15 @@ export const listReports = async (
       ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
       : undefined;
 
+    const select = req.query.select === 'true';
+
     const result = await listReportsService(
       filters,
       userInfo.sub,
       roles,
       page,
-      pageSize
+      pageSize,
+      select
     );
 
     const reports = Array.isArray(result) ? result : result.reports;

@@ -22,7 +22,7 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { ExportParams } from '../types/export.type.js';
-import { FilterParams } from '../types/filter.type.js';
+import { FilterParams, SelectResponse } from '../types/filter.type.js';
 import {
   ReportBody,
   ReportCreationData,
@@ -39,6 +39,7 @@ import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
 import { toReportResponse } from '../utils/report.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
@@ -424,16 +425,37 @@ async function getInstanceCountByReportIds(
   return countMap;
 }
 
+function buildReportFilters(
+  filters: FilterParams[],
+  userId: string,
+  userRoles: string[]
+) {
+  const filter = buildQuery(filters, Report);
+  const permissionFilter = buildReportPermissionFilter(userId, userRoles);
+  return { [Op.and]: [filter, permissionFilter] };
+}
+
+function buildReportIncludes() {
+  return [
+    {
+      model: Map,
+      as: 'map',
+    },
+  ];
+}
+
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
   userRoles?: string[],
   page?: number,
-  pageSize?: number
+  pageSize?: number,
+  select?: boolean
 ): Promise<
   | ReportResponseData[]
+  | SelectResponse[]
   | {
-      reports: ReportResponseData[];
+      reports: ReportResponseData[] | SelectResponse[];
       total: number;
       page: number;
       pageSize: number;
@@ -444,42 +466,38 @@ export async function listReportsService(
   }
 
   const roles = userRoles ?? [];
+  const combinedFilter = buildReportFilters(filters, userId, roles);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildReportIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
 
-  const filter = buildQuery(filters, Report);
-  const permissionFilter = buildReportPermissionFilter(userId, roles);
-
-  const combinedFilter = { [Op.and]: [filter, permissionFilter] };
+  const queryOptions = {
+    where: combinedFilter,
+    attributes,
+    include: includes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
 
   let reportRows: Report[];
   let total: number | undefined;
 
-  if (page === undefined || pageSize === undefined) {
-    reportRows = await Report.findAll({
-      where: combinedFilter,
-      include: [
-        {
-          model: Map,
-          as: 'map',
-        },
-      ],
-      order: [['updated_at', 'DESC']],
-    });
-  } else {
-    const offset = (page - 1) * pageSize;
+  if (isPaginated) {
     const { rows, count } = await Report.findAndCountAll({
-      where: combinedFilter,
-      include: [
-        {
-          model: Map,
-          as: 'map',
-        },
-      ],
-      order: [['updated_at', 'DESC']],
+      ...queryOptions,
       limit: pageSize,
-      offset,
+      offset: (page - 1) * pageSize,
     });
     reportRows = rows;
     total = count;
+  } else {
+    reportRows = await Report.findAll(queryOptions);
+  }
+
+  if (select) {
+    const responses = reportRows.map(toSelectResponse);
+    return isPaginated
+      ? { reports: responses, total: total!, page, pageSize }
+      : responses;
   }
 
   const reportIds = reportRows.map((report) => report.dataValues.id);
@@ -498,11 +516,9 @@ export async function listReportsService(
     return response;
   });
 
-  if (page !== undefined && pageSize !== undefined) {
-    return { reports: reportsResponse, total: total!, page, pageSize };
-  }
-
-  return reportsResponse;
+  return isPaginated
+    ? { reports: reportsResponse, total: total!, page, pageSize }
+    : reportsResponse;
 }
 
 export async function getReportsService(

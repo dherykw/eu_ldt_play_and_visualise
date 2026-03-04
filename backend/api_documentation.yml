@@ -515,6 +515,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -628,6 +636,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -1438,6 +1506,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -1697,6 +1773,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -2099,6 +2235,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform
@@ -3335,6 +3531,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -3478,6 +3682,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -4267,6 +4531,14 @@ paths:
           in: query
           name: pageSize
         - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
+        - type: string
           format: uuid
           description: ID of the data layer to retrieve plots for
           required: true
@@ -4377,6 +4649,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -5351,6 +5683,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -5598,6 +5938,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -6889,7 +7289,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'
@@ -7155,7 +7554,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'
@@ -7451,7 +7849,6 @@ paths:
                 instances:
                   type: integer
                   description: Count of generated report instances
-                  default: 0
                 next_run:
                   type:
                     - 'null'
@@ -7580,6 +7977,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -7631,7 +8036,6 @@ paths:
                     instances:
                       type: integer
                       description: Count of generated report instances
-                      default: 0
                     next_run:
                       type:
                         - 'null'
@@ -7781,7 +8185,6 @@ paths:
                         instances:
                           type: integer
                           description: Count of generated report instances
-                          default: 0
                         next_run:
                           type:
                             - 'null'
@@ -7909,6 +8312,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -8000,7 +8463,6 @@ paths:
                 instances:
                   type: integer
                   description: Count of generated report instances
-                  default: 0
                 next_run:
                   type:
                     - 'null'
@@ -8248,7 +8710,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'

@@ -23,7 +23,8 @@ import {
   IMapLayerDependenciesResponse,
   IMapPlotDependenciesResponse,
 } from '../types/deleteDependencies.types.js';
-import { FilterParams } from '../types/filter.type.js';
+import { FilterParams, SelectResponse } from '../types/filter.type.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   MapBody,
   MapLayersPlots,
@@ -278,20 +279,7 @@ export async function getMapByIdService(mapId: string) {
   return toMapResponse(map, { dlRows, plotRows });
 }
 
-export async function listMapsService(
-  filters: FilterParams[],
-  userId: string,
-  page?: number,
-  pageSize?: number
-): Promise<
-  | MapResponse[]
-  | {
-      maps: MapResponse[];
-      total: number;
-      page: number;
-      pageSize: number;
-    }
-> {
+function buildMapFilters(filters: FilterParams[], userId: string) {
   const filter = buildQuery(filters, Map);
 
   const permissionFilter = {
@@ -302,109 +290,135 @@ export async function listMapsService(
     ],
   };
 
-  const combinedFilter = filters
-    ? { [Op.and]: [filter, permissionFilter] }
-    : permissionFilter;
+  return { [Op.and]: [filter, permissionFilter] };
+}
+
+function buildMapIncludes() {
+  return [
+    {
+      model: Municipality,
+      as: 'Municipalities',
+      through: { attributes: [] },
+    },
+  ];
+}
+
+async function fetchMapLayersAndPlots(mapIds: string[]) {
+  const [dlRows, plotRows] = await Promise.all([
+    Map.findAll({
+      where: { id: { [Op.in]: mapIds } },
+      include: [
+        {
+          model: DataLayer,
+          as: 'DataLayers',
+          through: { attributes: ['id', 'configuration'] },
+          required: false,
+        },
+      ],
+      raw: true,
+      nest: true,
+      subQuery: false,
+    }),
+    Map.findAll({
+      where: { id: { [Op.in]: mapIds } },
+      include: [
+        {
+          model: Plot,
+          as: 'Plots',
+          through: { attributes: ['configuration'] },
+          required: false,
+        },
+      ],
+      raw: true,
+      nest: true,
+      subQuery: false,
+    }),
+  ]);
+
+  return { dlRows, plotRows };
+}
+
+function groupByMapId(rows: any[]): Record<string, any[]> {
+  return rows.reduce<Record<string, any[]>>((acc, row) => {
+    const key = String(row.id);
+    if (!acc[key]) {
+      acc[key] = [];
+    }
+    acc[key].push(row);
+    return acc;
+  }, {});
+}
+
+export async function listMapsService(
+  filters: FilterParams[],
+  userId: string,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | MapResponse[]
+  | SelectResponse[]
+  | {
+      maps: MapResponse[] | SelectResponse[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
+  const combinedFilter = buildMapFilters(filters, userId);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildMapIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
+
+  const queryOptions = {
+    where: combinedFilter,
+    order: [['updated_at', 'DESC']] as [string, string][],
+    attributes,
+    include: includes,
+  };
 
   let maps: MapWithDataLayerPlot[];
   let total: number | undefined;
 
-  if (page === undefined || pageSize === undefined) {
-    maps = (await Map.findAll({
-      where: combinedFilter,
-      order: [['updated_at', 'DESC']],
-      include: [
-        {
-          model: Municipality,
-          as: 'Municipalities',
-          through: { attributes: [] },
-        },
-      ],
-    })) as MapWithDataLayerPlot[];
-  } else {
-    const offset = (page - 1) * pageSize;
+  if (isPaginated) {
     const { rows, count } = await Map.findAndCountAll({
-      where: combinedFilter,
-      order: [['updated_at', 'DESC']],
+      ...queryOptions,
       limit: pageSize,
-      offset,
+      offset: (page - 1) * pageSize,
       distinct: true,
-      include: [
-        {
-          model: Municipality,
-          as: 'Municipalities',
-          through: { attributes: [] },
-        },
-      ],
     });
     maps = rows as MapWithDataLayerPlot[];
     total = count;
+  } else {
+    maps = (await Map.findAll(queryOptions)) as MapWithDataLayerPlot[];
   }
 
   if (maps.length === 0) {
-    if (page !== undefined && pageSize !== undefined) {
-      return { maps: [], total: total!, page, pageSize };
-    }
-    return [];
+    return isPaginated ? { maps: [], total: 0, page, pageSize } : [];
   }
 
-  const mapIds = maps.map((m) => m.id);
+  let mapResponses: (MapResponse | SelectResponse)[];
 
-  const dlRows = await Map.findAll({
-    where: { id: { [Op.in]: mapIds } },
-    include: [
-      {
-        model: DataLayer,
-        as: 'DataLayers',
-        through: { attributes: ['id', 'configuration'] },
-        required: false,
-      },
-    ],
-    raw: true,
-    nest: true,
-    subQuery: false,
-  });
+  if (select) {
+    mapResponses = maps.map(toSelectResponse);
+  } else {
+    const mapIds = maps.map((m) => m.id);
+    const { dlRows, plotRows } = await fetchMapLayersAndPlots(mapIds);
 
-  const plotRows = await Map.findAll({
-    where: { id: { [Op.in]: mapIds } },
-    include: [
-      {
-        model: Plot,
-        as: 'Plots',
-        through: { attributes: ['configuration'] },
-        required: false,
-      },
-    ],
-    raw: true,
-    nest: true,
-    subQuery: false,
-  });
+    const dlByMapId = groupByMapId(dlRows);
+    const plotByMapId = groupByMapId(plotRows);
 
-  const groupByMapId = (rows: any[]) =>
-    rows.reduce<Record<string, any[]>>((acc, row) => {
-      const key = String(row.id);
-      if (!acc[key]) {
-        acc[key] = [];
-      }
-      acc[key].push(row);
-      return acc;
-    }, {});
-
-  const dlByMapId = groupByMapId(dlRows);
-  const plotByMapId = groupByMapId(plotRows);
-
-  const mapResponses = maps.map((map) =>
-    toMapResponse(map, {
-      dlRows: dlByMapId[map.id] ?? [],
-      plotRows: plotByMapId[map.id] ?? [],
-    })
-  );
-
-  if (page !== undefined && pageSize !== undefined) {
-    return { maps: mapResponses, total: total!, page, pageSize };
+    mapResponses = maps.map((map) =>
+      toMapResponse(map, {
+        dlRows: dlByMapId[map.id] ?? [],
+        plotRows: plotByMapId[map.id] ?? [],
+      })
+    );
   }
 
-  return mapResponses;
+  return isPaginated
+    ? { maps: mapResponses, total: total!, page, pageSize }
+    : mapResponses;
 }
 
 export async function buildUpdateData(

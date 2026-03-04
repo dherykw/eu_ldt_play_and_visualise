@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -79,7 +80,12 @@ describe('ReportsFilter Component', () => {
       );
     });
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('maps');
+      expect(mockGetAll).toHaveBeenCalledWith('maps', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+        select: true,
+      });
     });
   });
 
@@ -686,7 +692,12 @@ describe('ReportsFilter Component', () => {
     );
 
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('maps');
+      expect(mockGetAll).toHaveBeenCalledWith('maps', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+        select: true,
+      });
     });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });

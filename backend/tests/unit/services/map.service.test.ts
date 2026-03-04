@@ -871,6 +871,125 @@ describe('map.service', () => {
       expect(Map.findAndCountAll).not.toHaveBeenCalled();
       expect(Array.isArray(result)).toBe(true);
     });
+
+    it('should return only id and name when select parameter is true', async () => {
+      const userId = 'owner-id-1';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-id-1',
+            name: 'Map One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'map-id-2',
+            name: 'Map Two',
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService(
+        [],
+        userId,
+        undefined,
+        undefined,
+        true
+      );
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        attributes: ['id', 'name'],
+        include: [],
+      });
+
+      expect(Array.isArray(result)).toBe(true);
+      if (Array.isArray(result)) {
+        expect(result).toEqual([
+          { id: 'map-id-1', name: 'Map One' },
+          { id: 'map-id-2', name: 'Map Two' },
+        ]);
+      }
+    });
+
+    it('should return paginated select response when select=true with pagination', async () => {
+      const userId = 'owner-id-1';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-id-1',
+            name: 'Map One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'map-id-2',
+            name: 'Map Two',
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAndCountAll).mockResolvedValue({
+        rows: mockMaps,
+        count: 15,
+      } as any);
+
+      const result = await listMapsService([], userId, 1, 10, true);
+
+      expect(Map.findAndCountAll).toHaveBeenCalledWith({
+        where: {
+          [Op.and]: [
+            {},
+            {
+              [Op.or]: [
+                { scope_type: MapScope.PUBLIC },
+                { scope_type: MapScope.RESTRICTED },
+                {
+                  [Op.and]: [
+                    { scope_type: MapScope.PRIVATE },
+                    { owner_id: userId },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        attributes: ['id', 'name'],
+        include: [],
+        limit: 10,
+        offset: 0,
+        distinct: true,
+      });
+      expect(result).toEqual({
+        maps: [
+          { id: 'map-id-1', name: 'Map One' },
+          { id: 'map-id-2', name: 'Map Two' },
+        ],
+        total: 15,
+        page: 1,
+        pageSize: 10,
+      });
+    });
   });
 
   describe('getMapByIdService', () => {

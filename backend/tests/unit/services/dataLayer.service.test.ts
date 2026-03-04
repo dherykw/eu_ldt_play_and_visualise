@@ -35,6 +35,7 @@ import { DataLayerType } from '../../../src/types/dataLayer.types';
 import {
   createAssetHandler,
   deleteAssetHandler,
+  updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { buildQuery } from '../../../src/utils/buildQueryFilter';
 import { toDataLayerResponse } from '../../../src/utils/datalayer.mapper';
@@ -885,6 +886,98 @@ describe('listDataLayersService', () => {
     expect(result).toHaveLength(100);
     expect((result as any[])[0]).toHaveProperty('plotsCount', 0);
   });
+
+  it('should return only id and name when select parameter is true', async () => {
+    const filters = {};
+    const mockFilter = {};
+    const mockDataLayers = [
+      {
+        dataValues: {
+          id: 'layer-id-1',
+          name: 'Layer One',
+        },
+      },
+      {
+        dataValues: {
+          id: 'layer-id-2',
+          name: 'Layer Two',
+        },
+      },
+    ];
+
+    (buildQuery as any).mockReturnValue(mockFilter);
+    (DataLayer.findAll as any).mockResolvedValue(mockDataLayers);
+
+    const result = await listDataLayersService(
+      filters,
+      undefined,
+      undefined,
+      true
+    );
+
+    expect(DataLayer.findAll).toHaveBeenCalledWith({
+      where: mockFilter,
+      attributes: ['id', 'name'],
+      include: [],
+      order: [['updated_at', 'DESC']],
+    });
+    expect(Array.isArray(result)).toBe(true);
+    if (Array.isArray(result)) {
+      expect(result).toEqual([
+        { id: 'layer-id-1', name: 'Layer One' },
+        { id: 'layer-id-2', name: 'Layer Two' },
+      ]);
+    }
+    expect(listPlotsService).not.toHaveBeenCalled();
+    expect(toDataLayerResponse).not.toHaveBeenCalled();
+  });
+
+  it('should return paginated select response when select=true with pagination', async () => {
+    const filters = {};
+    const mockFilter = {};
+    const mockDataLayers = [
+      {
+        dataValues: {
+          id: 'layer-id-1',
+          name: 'Layer One',
+        },
+      },
+      {
+        dataValues: {
+          id: 'layer-id-2',
+          name: 'Layer Two',
+        },
+      },
+    ];
+
+    (buildQuery as any).mockReturnValue(mockFilter);
+    (DataLayer.findAndCountAll as any).mockResolvedValue({
+      rows: mockDataLayers,
+      count: 15,
+    });
+
+    const result = await listDataLayersService(filters, 1, 10, true);
+
+    expect(DataLayer.findAndCountAll).toHaveBeenCalledWith({
+      where: mockFilter,
+      attributes: ['id', 'name'],
+      include: [],
+      order: [['updated_at', 'DESC']],
+      limit: 10,
+      offset: 0,
+    });
+    expect(result).toEqual({
+      dataLayers: [
+        { id: 'layer-id-1', name: 'Layer One' },
+        { id: 'layer-id-2', name: 'Layer Two' },
+      ],
+      total: 15,
+      page: 1,
+      pageSize: 10,
+    });
+    expect(listPlotsService).not.toHaveBeenCalled();
+    expect(toDataLayerResponse).not.toHaveBeenCalled();
+  });
 });
 
 describe('deleteDataLayerService', () => {
@@ -1288,6 +1381,82 @@ describe('updateDataLayerService', () => {
 
     expect(DataSource.findByPk).toHaveBeenCalledWith('updated-datasource-id');
   });
+
+  it('should update data layer successfully', async () => {
+    const mockDataLayer = {
+      id: 'layer-123',
+      name: 'Test Layer',
+      datasource_id: 'datasource-id',
+      owner_id: 'user-123',
+      type: 'BASE',
+      configuration: { key: 'old-value' },
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const mockDataSource = {
+      id: 'updated-datasource-id',
+      name: 'Updated DataSource',
+    };
+
+    const mockUpdatedDataLayer = {
+      id: 'layer-123',
+      name: 'Updated Layer',
+      datasource_id: 'updated-datasource-id',
+      owner_id: 'user-123',
+      type: 'BASE',
+      configuration: { key: 'updated-value' },
+      datasource: mockDataSource,
+    };
+
+    const mockAssetsData = {
+      assetId: 'asset-123',
+      assetChange: { change: 'update' },
+      assetLineage: { lineage: 'data' },
+    };
+
+    (DataLayer.findOne as any).mockResolvedValue(null);
+    (DataLayer.findByPk as any)
+      .mockResolvedValueOnce(mockDataLayer)
+      .mockResolvedValueOnce(mockUpdatedDataLayer)
+      .mockResolvedValueOnce(mockUpdatedDataLayer);
+    (DataSource.findByPk as any).mockResolvedValue(mockDataSource);
+    (updateAssetHandler as any).mockResolvedValue(mockAssetsData);
+    (updateAssetWithLineage as any).mockResolvedValue(undefined);
+
+    const result = await updateDataLayerService(
+      mockDataLayerId,
+      mockBody,
+      mockUserId,
+      mockTransaction
+    );
+
+    expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
+    expect(DataSource.findByPk).toHaveBeenCalledWith('updated-datasource-id');
+    expect(mockDataLayer.update).toHaveBeenCalledWith(
+      {
+        name: 'Updated Layer',
+        datasource_id: 'updated-datasource-id',
+        type: 'BASE',
+        configuration: { key: 'updated-value' },
+      },
+      { transaction: mockTransaction }
+    );
+    expect(updateAssetHandler).toHaveBeenCalledWith(
+      mockBody,
+      mockDataLayerId,
+      mockUserId,
+      expect.any(Object),
+      [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+    );
+    expect(updateAssetWithLineage).toHaveBeenCalledWith(
+      mockAssetsData.assetId,
+      mockAssetsData.assetChange,
+      mockAssetsData.assetLineage,
+      mockTransaction
+    );
+    expect(mockTransaction.commit).toHaveBeenCalledOnce();
+    expect(result).toBeDefined();
+  });
 });
 
 describe('checkDataLayerDependenciesService', () => {
@@ -1324,7 +1493,7 @@ describe('checkDataLayerDependenciesService', () => {
   });
 
   it('should throw error if data layer is not found', async () => {
-    (DataLayer.findByPk as any).mockResolvedValue(null);
+    (DataLayer.findByPk as any).mockResolvedValueOnce(null);
 
     await expect(
       checkDataLayerDependenciesService(mockDataLayerId)

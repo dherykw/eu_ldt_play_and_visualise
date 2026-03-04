@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
@@ -14,7 +15,7 @@ import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
+import useServerAutocomplete from '../../hooks/useServerAutocomplete';
 
 interface ReportsFilterProps {
   readonly onFiltersChange: (filters: IFilter[]) => void;
@@ -58,7 +59,14 @@ function ReportsFilter({
   providedMaps,
 }: ReportsFilterProps) {
   const { t } = useTranslation();
-  const apiService = useApiService();
+  const {
+    options: fetchedMaps,
+    loading: loadingMaps,
+    search: searchMaps,
+  } = useServerAutocomplete<MapOption>({
+    resourceName: 'maps',
+    pageSize: 10,
+  });
   const [maps, setMaps] = useState<MapOption[]>(providedMaps ?? []);
   const [tempMap, setTempMap] = useState<string>('');
   const [tempScope, setTempScope] = useState<string>('');
@@ -82,21 +90,10 @@ function ReportsFilter({
   useEffect(() => {
     if (providedMaps) {
       setMaps(providedMaps);
-      return;
+    } else if (showMapFilter) {
+      setMaps(fetchedMaps);
     }
-
-    if (!showMapFilter) return;
-
-    const fetchMaps = async () => {
-      const response = await apiService.getAll<MapOption>('maps');
-      if (response && typeof response === 'object' && 'data' in response) {
-        setMaps(response.data ?? []);
-      } else {
-        setMaps(response ?? []);
-      }
-    };
-    void fetchMaps();
-  }, [apiService, showMapFilter, providedMaps]);
+  }, [providedMaps, showMapFilter, fetchedMaps]);
 
   useEffect(() => {
     if (showFiltersPanel) {
@@ -223,6 +220,8 @@ function ReportsFilter({
               getOptionLabel={getMapLabel}
               label={t('domains.reports.fields.map')}
               isOptionEqualToValue={isMapEqual}
+              onInputChange={searchMaps}
+              loading={loadingMaps}
             />
           )}
 

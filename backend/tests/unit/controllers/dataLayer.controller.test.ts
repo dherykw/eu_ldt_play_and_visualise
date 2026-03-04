@@ -195,7 +195,8 @@ describe('listDataLayers', () => {
     expect(listDataLayersService).toHaveBeenCalledWith(
       [],
       undefined,
-      undefined
+      undefined,
+      false
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayers);
     expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -225,7 +226,8 @@ describe('listDataLayers', () => {
     expect(listDataLayersService).toHaveBeenCalledWith(
       filters,
       undefined,
-      undefined
+      undefined,
+      false
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockDataLayers);
     expect(mockReply.status).toHaveBeenCalledWith(200);
@@ -277,7 +279,8 @@ describe('listDataLayers', () => {
     expect(listDataLayersService).toHaveBeenCalledWith(
       [],
       undefined,
-      undefined
+      undefined,
+      false
     );
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
@@ -334,7 +337,7 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10);
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10, false);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith({
       data: mockPaginatedResult.dataLayers,
@@ -364,7 +367,7 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10);
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 10, false);
   });
 
   test('should clamp pageSize to maximum 50 when pageSize=100 is provided', async () => {
@@ -384,7 +387,7 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 50);
+    expect(listDataLayersService).toHaveBeenCalledWith([], 1, 50, false);
   });
 
   test('should return paginated response with correct totalPages when multiple pages exist', async () => {
@@ -413,7 +416,7 @@ describe('listDataLayers', () => {
 
     await listDataLayers(mockRequest, mockReply);
 
-    expect(listDataLayersService).toHaveBeenCalledWith([], 2, 10);
+    expect(listDataLayersService).toHaveBeenCalledWith([], 2, 10, false);
     expect(mockReply.send).toHaveBeenCalledWith({
       data: mockPaginatedResult.dataLayers,
       pagination: {
@@ -423,6 +426,38 @@ describe('listDataLayers', () => {
         totalPages: 4,
       },
     });
+  });
+
+  test('should list data layers with select=true and return 200', async () => {
+    const mockRequest: FastifyRequest<any> = createMockRequest({
+      query: { select: 'true' },
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+
+    const mockDataLayers = [
+      { id: '1', name: 'Layer 1' },
+      { id: '2', name: 'Layer 2' },
+    ];
+    vi.mocked(listDataLayersService).mockResolvedValue(mockDataLayers as any);
+
+    await listDataLayers(mockRequest, mockReply);
+
+    expect(listDataLayersService).toHaveBeenCalledWith(
+      [],
+      undefined,
+      undefined,
+      true
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.send).toHaveBeenCalledWith(mockDataLayers);
   });
 });
 

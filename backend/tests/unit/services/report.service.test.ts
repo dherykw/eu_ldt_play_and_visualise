@@ -31,6 +31,7 @@ import {
 import { AssetsType, RelationType } from '../../../src/types/asset.type.js';
 import { FilterParams } from '../../../src/types/filter.type.js';
 import { MapScope } from '../../../src/types/map.types.js';
+import { ReportResponseData } from '../../../src/types/report.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import {
   createAssetHandler,
@@ -595,7 +596,11 @@ describe('Report Service', () => {
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
       vi.mocked(Instance.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService(filters, userId, userRoles);
+      const result = (await listReportsService(
+        filters,
+        userId,
+        userRoles
+      )) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
@@ -689,7 +694,11 @@ describe('Report Service', () => {
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
       vi.mocked(Instance.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService([], userId, userRoles);
+      const result = (await listReportsService(
+        [],
+        userId,
+        userRoles
+      )) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
@@ -738,6 +747,127 @@ describe('Report Service', () => {
       await expect(
         listReportsService(filters, userId, userRoles)
       ).rejects.toThrow('User must have at least one valid role');
+    });
+
+    it('should return only id and name when select parameter is true', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+      const filters: FilterParams[] = [];
+      const mockReports = [
+        {
+          dataValues: {
+            id: 'report-id-1',
+            name: 'Report One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'report-id-2',
+            name: 'Report Two',
+          },
+        },
+      ];
+
+      const expectedPermissionFilter = {
+        [Op.or]: [
+          { scope: 'PUBLIC' },
+          { scope: 'RESTRICTED' },
+          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+        ],
+      };
+      const expectedCombinedFilter = {
+        [Op.and]: [{}, expectedPermissionFilter],
+      };
+
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles,
+        undefined,
+        undefined,
+        true
+      );
+
+      expect(Report.findAll).toHaveBeenCalledWith({
+        where: expectedCombinedFilter,
+        attributes: ['id', 'name'],
+        include: [],
+        order: [['updated_at', 'DESC']],
+      });
+      expect(Array.isArray(result)).toBe(true);
+      if (Array.isArray(result)) {
+        expect(result).toEqual([
+          { id: 'report-id-1', name: 'Report One' },
+          { id: 'report-id-2', name: 'Report Two' },
+        ]);
+      }
+      expect(Instance.findAll).not.toHaveBeenCalled();
+    });
+
+    it('should return paginated select response when select=true with pagination', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+      const filters: FilterParams[] = [];
+      const mockReports = [
+        {
+          dataValues: {
+            id: 'report-id-1',
+            name: 'Report One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'report-id-2',
+            name: 'Report Two',
+          },
+        },
+      ];
+
+      const expectedPermissionFilter = {
+        [Op.or]: [
+          { scope: 'PUBLIC' },
+          { scope: 'RESTRICTED' },
+          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+        ],
+      };
+      const expectedCombinedFilter = {
+        [Op.and]: [{}, expectedPermissionFilter],
+      };
+
+      vi.mocked(Report.findAndCountAll).mockResolvedValue({
+        rows: mockReports,
+        count: 15,
+      } as any);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles,
+        1,
+        10,
+        true
+      );
+
+      expect(Report.findAndCountAll).toHaveBeenCalledWith({
+        where: expectedCombinedFilter,
+        attributes: ['id', 'name'],
+        include: [],
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+      });
+      expect(result).toEqual({
+        reports: [
+          { id: 'report-id-1', name: 'Report One' },
+          { id: 'report-id-2', name: 'Report Two' },
+        ],
+        total: 15,
+        page: 1,
+        pageSize: 10,
+      });
+      expect(Instance.findAll).not.toHaveBeenCalled();
     });
   });
 

@@ -111,11 +111,14 @@ export const listDataSources = async (
       ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
       : undefined;
 
+    const select = req.query.select === 'true';
+
     const result = await listDataSourcesService(
       filters,
       req.cookies.access_token,
       page,
-      pageSize
+      pageSize,
+      select
     );
 
     const dataSources = Array.isArray(result) ? result : result.dataSources;

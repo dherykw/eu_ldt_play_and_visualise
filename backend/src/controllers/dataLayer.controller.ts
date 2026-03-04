@@ -167,7 +167,9 @@ export const listDataLayers = async (
       ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
       : undefined;
 
-    const result = await listDataLayersService(filters, page, pageSize);
+    const select = req.query.select === 'true';
+
+    const result = await listDataLayersService(filters, page, pageSize, select);
 
     const responseData = Array.isArray(result)
       ? result

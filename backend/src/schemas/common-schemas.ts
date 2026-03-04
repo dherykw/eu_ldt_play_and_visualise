@@ -15,3 +15,42 @@ export const paginationSchema = {
   },
   required: ['total', 'page', 'pageSize', 'totalPages'],
 };
+
+export const selectItemSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    name: { type: 'string' },
+  },
+  required: ['id', 'name'],
+};
+
+export const selectArrayResponseSchema = {
+  type: 'array',
+  items: selectItemSchema,
+  example: [
+    { id: 'uuid-1', name: 'Example 1' },
+    { id: 'uuid-2', name: 'Example 2' },
+  ],
+};
+
+export const selectPaginatedResponseSchema = {
+  type: 'object',
+  properties: {
+    data: { type: 'array', items: selectItemSchema },
+    pagination: paginationSchema,
+  },
+  required: ['data', 'pagination'],
+  example: {
+    data: [
+      { id: 'uuid-1', name: 'Example 1' },
+      { id: 'uuid-2', name: 'Example 2' },
+    ],
+    pagination: {
+      total: 100,
+      page: 1,
+      pageSize: 10,
+      totalPages: 10,
+    },
+  },
+};

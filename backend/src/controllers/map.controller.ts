@@ -191,8 +191,15 @@ export const listMaps = async (
     const pageSize = req.query.pageSize
       ? Math.min(50, Math.max(1, parseInt(req.query.pageSize, 10) || 10))
       : undefined;
+    const select = req.query.select === 'true';
 
-    const result = await listMapsService(filters, userInfo.sub, page, pageSize);
+    const result = await listMapsService(
+      filters,
+      userInfo.sub,
+      page,
+      pageSize,
+      select
+    );
 
     const maps = Array.isArray(result) ? result : result.maps;
 

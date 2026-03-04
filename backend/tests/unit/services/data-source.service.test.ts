@@ -722,6 +722,110 @@ describe('data-source.service', () => {
         pageSize: 5,
       });
     });
+
+    it('should return only id and name when select parameter is true', async () => {
+      const mockDataSources = [
+        {
+          dataValues: {
+            id: 'datasource-id-1',
+            name: 'DataSource One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'datasource-id-2',
+            name: 'DataSource Two',
+          },
+        },
+      ];
+      const mockUserInfo = { roles: [Roles.ADMIN] };
+
+      vi.mocked(buildQuery).mockReturnValue({});
+      vi.mocked(DataSource.findAll).mockResolvedValue(mockDataSources as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue(
+        mockUserInfo as any
+      );
+
+      const result = await listDataSourcesService(
+        mockParams,
+        mockToken,
+        undefined,
+        undefined,
+        true
+      );
+
+      expect(DataSource.findAll).toHaveBeenCalledWith({
+        where: {},
+        attributes: ['id', 'name'],
+        include: [],
+        order: [['updated_at', 'DESC']],
+      });
+      expect(Array.isArray(result)).toBe(true);
+      if (Array.isArray(result)) {
+        expect(result).toEqual([
+          { id: 'datasource-id-1', name: 'DataSource One' },
+          { id: 'datasource-id-2', name: 'DataSource Two' },
+        ]);
+      }
+      expect(toDataSourceResponse).not.toHaveBeenCalled();
+      expect(toDataSourceTechnicianResponse).not.toHaveBeenCalled();
+    });
+
+    it('should return paginated select response when select=true with pagination', async () => {
+      const mockDataSources = [
+        {
+          dataValues: {
+            id: 'datasource-id-1',
+            name: 'DataSource One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'datasource-id-2',
+            name: 'DataSource Two',
+          },
+        },
+      ];
+      const mockUserInfo = { roles: [Roles.ADMIN] };
+
+      vi.mocked(buildQuery).mockReturnValue({});
+      vi.mocked(DataSource.findAndCountAll).mockResolvedValue({
+        rows: mockDataSources,
+        count: 15,
+      } as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue(
+        mockUserInfo as any
+      );
+
+      const result = await listDataSourcesService(
+        mockParams,
+        mockToken,
+        1,
+        10,
+        true
+      );
+
+      expect(DataSource.findAndCountAll).toHaveBeenCalledWith({
+        where: {},
+        attributes: ['id', 'name'],
+        include: [],
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+        distinct: true,
+      });
+      expect(result).toEqual({
+        dataSources: [
+          { id: 'datasource-id-1', name: 'DataSource One' },
+          { id: 'datasource-id-2', name: 'DataSource Two' },
+        ],
+        total: 15,
+        page: 1,
+        pageSize: 10,
+      });
+      expect(toDataSourceResponse).not.toHaveBeenCalled();
+      expect(toDataSourceTechnicianResponse).not.toHaveBeenCalled();
+    });
   });
 
   describe('getDataSourceByIdService', () => {

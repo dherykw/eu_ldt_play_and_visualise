@@ -649,6 +649,7 @@
     "cancelBody2": "Esta acción no se puede deshacer."
   },
   "common": {
+    "actions": "Acciones",
     "search": "Buscar",
     "cancel": "Cancelar",
     "clear": "Limpiar",

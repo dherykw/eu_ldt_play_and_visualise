@@ -647,6 +647,7 @@
     "cancelBody2": "This action cannot be undone."
   },
   "common": {
+    "actions": "Actions",
     "search": "Search",
     "cancel": "Cancel",
     "clear": "Clear",

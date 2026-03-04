@@ -99,7 +99,7 @@ function MapsFormLayout({
             sx={{
               minWidth: '100px',
               maxWidth: { xs: '150px', sm: '250px', md: '380px' },
-              width: { xs: '150px', sm: '250px', md: '340px', lg: '380px' },
+              width: { xs: '150px', sm: '250px', md: '320px', lg: '380px' },
               overflowY: 'auto',
               padding: '0px 8px 0px 16px',
               position: 'relative',

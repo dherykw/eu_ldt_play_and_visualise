@@ -39,6 +39,7 @@ interface MapButtonsProps {
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
+  readonly isTablet: boolean;
 }
 
 interface Config {
@@ -242,6 +243,7 @@ export default function MapButtons({
   mapId,
   onTrackingChange,
   onSummaryClick,
+  isTablet,
 }: MapButtonsProps) {
   const { t } = useTranslation();
 
@@ -283,24 +285,28 @@ export default function MapButtons({
       }}
       data-testid="map-actions-buttons"
     >
-      <RenderButtonsOrMenu
-        config={mainButtonsConfig}
-        isExpanded={isLg}
-        anchorEl={anchorMain}
-        setAnchorEl={setAnchorMain}
-        currentMapMode={currentMapMode}
-        enabledModes={enabledModes}
-        hasLayers={hasLayers}
-        enable3D={enable3D}
-        mapId={mapId}
-        t={t}
-        TRANSLATION_PREFIX={TRANSLATION_PREFIX}
-        handleSetMapMode={handleSetMapMode}
-        onSummaryClick={onSummaryClick}
-        isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
-      />
+      {!isTablet && (
+        <>
+          <RenderButtonsOrMenu
+            config={mainButtonsConfig}
+            isExpanded={isLg}
+            anchorEl={anchorMain}
+            setAnchorEl={setAnchorMain}
+            currentMapMode={currentMapMode}
+            enabledModes={enabledModes}
+            hasLayers={hasLayers}
+            enable3D={enable3D}
+            mapId={mapId}
+            t={t}
+            TRANSLATION_PREFIX={TRANSLATION_PREFIX}
+            handleSetMapMode={handleSetMapMode}
+            onSummaryClick={onSummaryClick}
+            isDisabledByCompare={currentMapMode === MAP_MODES.COMPARE}
+          />
 
-      <Separator />
+          <Separator />
+        </>
+      )}
 
       <MapTracking
         onTrackingChange={onTrackingChange}

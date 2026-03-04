@@ -648,6 +648,7 @@
     "cancelBody2": "Cette action ne peut pas être annulée."
   },
   "common": {
+    "actions": "Actions",
     "search": "Recherche",
     "cancel": "Annuler",
     "clear": "Effacer",

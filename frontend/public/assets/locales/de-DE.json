@@ -648,6 +648,7 @@
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "common": {
+    "actions": "Aktionen",
     "search": "Suche",
     "cancel": "Abbrechen",
     "clear": "Löschen",

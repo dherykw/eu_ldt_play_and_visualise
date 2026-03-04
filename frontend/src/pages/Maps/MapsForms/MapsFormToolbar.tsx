@@ -35,6 +35,7 @@ interface MapsFormToolbarProps {
   readonly mapId?: string;
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
+  readonly isTablet: boolean;
 }
 
 function MapsFormToolbar({
@@ -55,6 +56,7 @@ function MapsFormToolbar({
   mapId,
   onTrackingChange,
   onSummaryClick,
+  isTablet,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -86,6 +88,7 @@ function MapsFormToolbar({
           mapId={mapId}
           onTrackingChange={onTrackingChange}
           onSummaryClick={onSummaryClick}
+          isTablet={isTablet}
         />
         <FormButtons
           onCancel={onCancel}

@@ -7,7 +7,7 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-import { Box } from '@mui/material';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -91,6 +91,10 @@ function MapsForm({
   onMapStyleData,
   mapStyleInfo,
 }: MapsFormProps): React.ReactElement {
+  const theme = useTheme();
+
+  const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'lg'));
+
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -474,6 +478,17 @@ function MapsForm({
     toggleMapPlotVisibility(plot, { plotFields, updatePlot });
   };
 
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, initialData?.id],
+  );
+
   const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
 
   const handleClickShowMapInformation = () => setActiveSection('map');
@@ -541,19 +556,11 @@ function MapsForm({
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
       onEdit={handleSwitchToEdit}
+      onSummaryClick={handleOpenSummaryDialog}
+      onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
       disableExportButton={disableExportButton}
+      isTablet={isTablet}
     />
-  );
-
-  const handleSetMapMode = useCallback(
-    (mode: string) => {
-      if (mode === MAP_MODES.REPORT && initialData?.id) {
-        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
-      } else {
-        setCurrentMapMode(mode);
-      }
-    },
-    [navigate, initialData?.id],
   );
 
   const [trackingState, setTrackingState] = useState<MapTrackingState>({
@@ -584,6 +591,7 @@ function MapsForm({
       mapId={initialData?.id}
       onTrackingChange={setTrackingState}
       onSummaryClick={handleOpenSummaryDialog}
+      isTablet={isTablet}
     />
   );
 

@@ -7,15 +7,18 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import CreateOutlinedIcon from '@mui/icons-material/CreateOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
+import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import { Box, IconButton, Typography, useTheme } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
+import PVActionsMenu from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
 import MapsFormMap from './MapsFormMap';
@@ -29,7 +32,10 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onClickShowLayersPlots?: () => void;
   readonly onExport?: () => void;
   readonly onEdit?: () => void;
+  readonly onSummaryClick?: () => void;
+  readonly onReports?: () => void;
   readonly disableExportButton: boolean;
+  readonly isTablet: boolean;
 }
 
 function MapsFormGeneral({
@@ -38,6 +44,7 @@ function MapsFormGeneral({
   expandedSections,
   onToggleSection,
   onAddLayer,
+  isTablet,
   onAddPlot,
   layerForm,
   plotForm,
@@ -57,6 +64,8 @@ function MapsFormGeneral({
   onClickShowLayersPlots,
   onExport,
   onEdit,
+  onSummaryClick,
+  onReports,
   disableExportButton,
   onEditPlot,
   onDeletePlot,
@@ -98,19 +107,51 @@ function MapsFormGeneral({
           {mapName}
         </Typography>
         {isReadOnly && (
-          <IconButton aria-label="Edit map" onClick={onEdit} data-testid="edit-map-button">
-            <CreateOutlinedIcon sx={{ color: '#21272A' }} />
-          </IconButton>
+          <Tooltip title={t('common.edit')}>
+            <IconButton aria-label="Edit map" onClick={onEdit} data-testid="edit-map-button">
+              <CreateOutlinedIcon sx={{ color: '#21272A' }} />
+            </IconButton>
+          </Tooltip>
         )}
-        <IconButton
-          aria-label="Export map"
-          onClick={onExport}
-          data-testid="export-map-button"
-          disabled={disableExportButton}
-          sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
-        >
-          <FileUploadOutlinedIcon />
-        </IconButton>
+        {isTablet ? (
+          <Tooltip title={t('common.actions')}>
+            <div>
+              <PVActionsMenu<{ id: string }>
+                record={{ id: 'map-actions' }}
+                actions={[
+                  {
+                    label: t('domains.maps.buttons.reports'),
+                    icon: AssignmentOutlinedIcon,
+                    onClick: () => onReports?.(),
+                  },
+                  {
+                    label: t(`domains.maps.buttons.summary`),
+                    icon: InfoOutlineIcon,
+                    onClick: () => onSummaryClick?.(),
+                  },
+                  {
+                    label: t('domains.maps.export.name'),
+                    icon: FileUploadOutlinedIcon,
+                    onClick: () => onExport?.(),
+                  },
+                ]}
+                flexWidth
+              />
+            </div>
+          </Tooltip>
+        ) : (
+          <Tooltip title={t('domains.maps.export.name')}>
+            <IconButton
+              aria-label="Export map"
+              onClick={onExport}
+              data-testid="export-map-button"
+              disabled={disableExportButton}
+              sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
+            >
+              <FileUploadOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
       <Box
         sx={{
@@ -212,6 +253,8 @@ MapsFormGeneral.defaultProps = {
   onReorderLayers: undefined,
   onExport: undefined,
   onEdit: undefined,
+  onSummaryClick: undefined,
+  onReports: undefined,
 };
 
 export default MapsFormGeneral;

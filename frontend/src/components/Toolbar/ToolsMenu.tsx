@@ -141,7 +141,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
           style: {
             width: 260,
             paddingTop: '8px',
-            paddingBottom: '16px',
+            paddingBottom: '24px',
           },
         },
       }}
@@ -162,7 +162,7 @@ function ToolsMenu({ toolsData, anchorEl, handleClose }: ToolsMenuProps) {
                 aria-expanded={isGroupOpen}
                 aria-controls={collapseId}
                 sx={{
-                  padding: '4px 8px 4px 8px',
+                  padding: '4px 8px 4px 0px',
                   height: 28,
                 }}
               >

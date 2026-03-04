@@ -563,6 +563,7 @@ describe('MapController', () => {
 
   test('should process layers and set interactive layers when layers array has length > 0', async () => {
     const on3DStatusChangeMock = jest.fn();
+    const onFirstPersonViewStatusChangeMock = jest.fn();
     const mockLayers = [
       {
         id: 'layer1',
@@ -613,7 +614,7 @@ describe('MapController', () => {
           onMapStyleData={jest.fn()}
           currentMapMode={MAP_MODES.TWO_D_VIEW}
           on3DStatusChange={on3DStatusChangeMock}
-          onFirstPersonViewStatusChange={jest.fn()}
+          onFirstPersonViewStatusChange={onFirstPersonViewStatusChangeMock}
           combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
         />,
       );
@@ -623,6 +624,7 @@ describe('MapController', () => {
     await waitFor(() => {
       expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
       expect(on3DStatusChangeMock).toHaveBeenCalledWith(true);
+      expect(onFirstPersonViewStatusChangeMock).toHaveBeenCalledWith(false);
     });
   });
 
@@ -662,5 +664,111 @@ describe('MapController', () => {
 
     expect(on3DStatusChangeMock).toHaveBeenCalledWith(false);
     expect(on3DStatusChangeMock).not.toHaveBeenCalledWith(true);
+  });
+
+  test('should call onFirstPersonViewStatusChange with false when no layers have fill-extrusion with visibility true', async () => {
+    const onFirstPersonViewStatusChangeMock = jest.fn();
+    const mockLayers = [
+      {
+        id: 'layer1',
+        name: 'Layer 1',
+        configuration: {
+          key: 'fill-layer',
+          interactive: 'true',
+          type: 'fill',
+          visibility: true,
+        },
+      },
+    ];
+
+    jest.spyOn(useMapData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={mockLayers as never}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          onFirstPersonViewStatusChange={onFirstPersonViewStatusChangeMock}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+      expect(onFirstPersonViewStatusChangeMock).toHaveBeenCalledWith(false);
+    });
+  });
+
+  test('should call onFirstPersonViewStatusChange with true when layers have fill-extrusion with visibility true', async () => {
+    const onFirstPersonViewStatusChangeMock = jest.fn();
+    const mockLayers = [
+      {
+        id: 'layer1',
+        name: 'Layer 1',
+        configuration: {
+          key: 'fill-extrusion-layer',
+          interactive: 'true',
+          type: 'fill-extrusion',
+          visibility: true,
+        },
+      },
+      {
+        id: 'layer2',
+        name: 'Layer 2',
+        configuration: {
+          key: 'fill-layer',
+          interactive: 'true',
+          type: 'fill',
+          visibility: true,
+        },
+      },
+    ];
+
+    jest.spyOn(useMapData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={mockLayers as never}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          onFirstPersonViewStatusChange={onFirstPersonViewStatusChangeMock}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
+      expect(onFirstPersonViewStatusChangeMock).toHaveBeenCalledWith(true);
+    });
   });
 });

@@ -18,6 +18,7 @@ export interface FilterRoute extends RouteGenericInterface {
     filters?: string;
     page?: string;
     pageSize?: string;
+    select?: string;
   };
 }
 
@@ -29,4 +30,9 @@ export interface PaginatedResponse<T> {
     pageSize: number;
     totalPages: number;
   };
+}
+
+export interface SelectResponse {
+  id: string;
+  name: string;
 }

@@ -13,7 +13,11 @@ import {
   commonUUIDs,
   dataSourceExample,
 } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const sourceConfigurationSchema = {
   type: 'object',
@@ -157,6 +161,8 @@ export const listResponseSchema = {
         },
       },
     },
+    selectArrayResponseSchema,
+    selectPaginatedResponseSchema,
   ],
 };
 
@@ -200,6 +206,11 @@ export const getAllDataSourcesSchema: FastifySchema = {
       pageSize: {
         type: 'string',
         description: 'Items per page (optional, max 50)',
+      },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
       },
     },
   },

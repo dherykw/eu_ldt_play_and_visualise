@@ -353,6 +353,83 @@ describe('municipalityService', () => {
       expect(result).toEqual(mockMunicipalities);
       expect(Array.isArray(result)).toBe(true);
     });
+
+    test('should return only id and name when select parameter is true', async () => {
+      const mockMunicipalities = [
+        {
+          dataValues: {
+            id: 'municipality-id-1',
+            name: 'Municipality One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'municipality-id-2',
+            name: 'Municipality Two',
+          },
+        },
+      ];
+
+      vi.spyOn(Municipality, 'findAll').mockResolvedValue(
+        mockMunicipalities as any
+      );
+
+      const result = await listMunicipalities([], undefined, undefined, true);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: {},
+        attributes: ['id', 'name'],
+        order: [['updated_at', 'DESC']],
+      });
+      expect(Array.isArray(result)).toBe(true);
+      if (Array.isArray(result)) {
+        expect(result).toEqual([
+          { id: 'municipality-id-1', name: 'Municipality One' },
+          { id: 'municipality-id-2', name: 'Municipality Two' },
+        ]);
+      }
+    });
+
+    test('should return paginated select response when select=true with pagination', async () => {
+      const mockMunicipalities = [
+        {
+          dataValues: {
+            id: 'municipality-id-1',
+            name: 'Municipality One',
+          },
+        },
+        {
+          dataValues: {
+            id: 'municipality-id-2',
+            name: 'Municipality Two',
+          },
+        },
+      ];
+
+      vi.spyOn(Municipality, 'findAndCountAll').mockResolvedValue({
+        rows: mockMunicipalities,
+        count: 15,
+      } as any);
+
+      const result = await listMunicipalities([], 1, 10, true);
+
+      expect(Municipality.findAndCountAll).toHaveBeenCalledWith({
+        where: {},
+        attributes: ['id', 'name'],
+        order: [['updated_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+      });
+      expect(result).toEqual({
+        municipalities: [
+          { id: 'municipality-id-1', name: 'Municipality One' },
+          { id: 'municipality-id-2', name: 'Municipality Two' },
+        ],
+        total: 15,
+        page: 1,
+        pageSize: 10,
+      });
+    });
   });
 
   describe('findMunicipalityById', () => {

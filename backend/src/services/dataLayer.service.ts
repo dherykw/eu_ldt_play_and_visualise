@@ -15,6 +15,8 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
+import { SelectResponse } from '../types/filter.type.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -121,47 +123,70 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   return toDataLayerResponse(dataLayer, (dataLayer as any).datasource);
 }
 
-export async function listDataLayersService(
-  filters: any,
-  page?: number,
-  pageSize?: number
-) {
-  const filter = buildQuery(filters, DataLayer);
+function buildDataLayerFilters(filters: any) {
+  return buildQuery(filters, DataLayer);
+}
 
-  const includeConfig = [
+function buildDataLayerIncludes() {
+  return [
     {
       model: DataSource,
       as: 'datasource',
     },
   ];
+}
+
+export async function listDataLayersService(
+  filters: any,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | SelectResponse[]
+  | any[]
+  | {
+      dataLayers: SelectResponse[] | any[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
+  const whereClause = buildDataLayerFilters(filters);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildDataLayerIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
+
+  const queryOptions = {
+    where: whereClause,
+    attributes,
+    include: includes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
 
   let dataLayers: DataLayer[];
   let total: number | undefined;
 
-  if (page !== undefined && pageSize !== undefined) {
-    const offset = (page - 1) * pageSize;
+  if (isPaginated) {
     const { rows, count } = await DataLayer.findAndCountAll({
-      where: filter,
-      include: includeConfig,
-      order: [['updated_at', 'DESC']],
+      ...queryOptions,
       limit: pageSize,
-      offset,
+      offset: (page - 1) * pageSize,
     });
     dataLayers = rows;
     total = count;
   } else {
-    dataLayers = await DataLayer.findAll({
-      where: filter,
-      include: includeConfig,
-      order: [['updated_at', 'DESC']],
-    });
+    dataLayers = await DataLayer.findAll(queryOptions);
   }
 
   if (!dataLayers || dataLayers.length === 0) {
-    if (page !== undefined && pageSize !== undefined) {
-      return { dataLayers: [], total: total ?? 0, page, pageSize };
-    }
-    return [];
+    return isPaginated ? { dataLayers: [], total: 0, page, pageSize } : [];
+  }
+
+  if (select) {
+    const responses = dataLayers.map(toSelectResponse);
+    return isPaginated
+      ? { dataLayers: responses, total: total!, page, pageSize }
+      : responses;
   }
 
   const dataLayersWithPlots = await Promise.all(
@@ -178,16 +203,9 @@ export async function listDataLayersService(
     })
   );
 
-  if (page !== undefined && pageSize !== undefined) {
-    return {
-      dataLayers: dataLayersWithPlots,
-      total: total ?? 0,
-      page,
-      pageSize,
-    };
-  }
-
-  return dataLayersWithPlots;
+  return isPaginated
+    ? { dataLayers: dataLayersWithPlots, total: total!, page, pageSize }
+    : dataLayersWithPlots;
 }
 
 export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {

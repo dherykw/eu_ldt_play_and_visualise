@@ -9,7 +9,11 @@
  */
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, dataLayerExample } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -87,6 +91,11 @@ export const listDataLayerSchema: FastifySchema = {
         type: 'string',
         description: 'Items per page (optional, max 50)',
       },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
@@ -127,6 +136,8 @@ export const listDataLayerSchema: FastifySchema = {
             },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

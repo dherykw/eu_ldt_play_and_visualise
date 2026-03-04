@@ -128,12 +128,16 @@ export const getAllMunicipalities = async (
       ? Math.min(50, Math.max(1, parseInt(request.query.pageSize, 10) || 10))
       : undefined;
 
-    const result = await listMunicipalities(filters, page, pageSize);
+    const select = request.query.select === 'true';
+
+    const result = await listMunicipalities(filters, page, pageSize, select);
 
     const municipalities = Array.isArray(result)
       ? result
       : result.municipalities;
-    const response = municipalities.map(toMunicipalityResponse);
+    const response = select
+      ? municipalities
+      : municipalities.map(toMunicipalityResponse);
 
     const responseData = Array.isArray(result)
       ? response

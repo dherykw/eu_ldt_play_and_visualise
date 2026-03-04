@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
@@ -923,6 +924,91 @@ describe('listPlotsService', () => {
 
     expect(Array.isArray(result)).toBe(true);
     expect(Plot.findAll).toHaveBeenCalled();
+  });
+
+  it('should return only id and name when select parameter is true', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-id-1',
+          name: 'Plot One',
+        },
+      },
+      {
+        dataValues: {
+          id: 'plot-id-2',
+          name: 'Plot Two',
+        },
+      },
+    ];
+
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAll as Mock).mockResolvedValue(mockPlots);
+
+    const result = await listPlotsService(
+      mockDataLayerId,
+      [],
+      undefined,
+      undefined,
+      true
+    );
+
+    expect(Plot.findAll).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId },
+      attributes: ['id', 'name'],
+      order: [['updated_at', 'DESC']],
+    });
+    expect(Array.isArray(result)).toBe(true);
+    if (Array.isArray(result)) {
+      expect(result).toEqual([
+        { id: 'plot-id-1', name: 'Plot One' },
+        { id: 'plot-id-2', name: 'Plot Two' },
+      ]);
+    }
+    expect(toPlotResponse).not.toHaveBeenCalled();
+  });
+
+  it('should return paginated select response when select=true with pagination', async () => {
+    const mockPlots = [
+      {
+        dataValues: {
+          id: 'plot-id-1',
+          name: 'Plot One',
+        },
+      },
+      {
+        dataValues: {
+          id: 'plot-id-2',
+          name: 'Plot Two',
+        },
+      },
+    ];
+
+    (DataLayer.findByPk as Mock).mockResolvedValue({ id: mockDataLayerId });
+    (Plot.findAndCountAll as Mock).mockResolvedValue({
+      rows: mockPlots,
+      count: 15,
+    });
+
+    const result = await listPlotsService(mockDataLayerId, [], 1, 10, true);
+
+    expect(Plot.findAndCountAll).toHaveBeenCalledWith({
+      where: { data_layer_id: mockDataLayerId },
+      attributes: ['id', 'name'],
+      order: [['updated_at', 'DESC']],
+      limit: 10,
+      offset: 0,
+    });
+    expect(result).toEqual({
+      plots: [
+        { id: 'plot-id-1', name: 'Plot One' },
+        { id: 'plot-id-2', name: 'Plot Two' },
+      ],
+      total: 15,
+      page: 1,
+      pageSize: 10,
+    });
+    expect(toPlotResponse).not.toHaveBeenCalled();
   });
 });
 

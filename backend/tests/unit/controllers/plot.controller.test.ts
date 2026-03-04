@@ -374,7 +374,8 @@ describe('listPlots controller', () => {
       'data-layer-123',
       [],
       undefined,
-      undefined
+      undefined,
+      false
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -396,7 +397,8 @@ describe('listPlots controller', () => {
       'data-layer-123',
       [{ field: 'name', value: 'Plot 1' }],
       undefined,
-      undefined
+      undefined,
+      false
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -510,7 +512,13 @@ describe('listPlots controller', () => {
 
     await listPlots(req as any, res);
 
-    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', [], 1, 10);
+    expect(listPlotsService).toHaveBeenCalledWith(
+      'data-layer-123',
+      [],
+      1,
+      10,
+      false
+    );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith({
       data: mockResult.plots,
@@ -521,6 +529,32 @@ describe('listPlots controller', () => {
         totalPages: 1,
       },
     });
+  });
+
+  it('should return 200 with plots when select=true is provided', async () => {
+    const mockPlots = [
+      { id: 'plot1', name: 'Plot 1' },
+      { id: 'plot2', name: 'Plot 2' },
+    ];
+
+    req.query = { select: 'true' };
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listPlotsService).mockResolvedValue(mockPlots);
+    vi.mocked(sanitizeResponse).mockImplementation((data) => data);
+
+    await listPlots(req as any, res);
+
+    expect(listPlotsService).toHaveBeenCalledWith(
+      'data-layer-123',
+      [],
+      undefined,
+      undefined,
+      true
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith(mockPlots);
   });
 });
 

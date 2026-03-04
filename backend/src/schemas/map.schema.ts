@@ -5,6 +5,7 @@
  *   Diego Urseira
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import {
@@ -14,7 +15,11 @@ import {
   mapExample,
   mapLayerExample,
 } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -156,6 +161,11 @@ export const listMapSchema: FastifySchema = {
         type: 'string',
         description: 'Items per page (optional, max 50)',
       },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
@@ -202,6 +212,8 @@ export const listMapSchema: FastifySchema = {
             },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

@@ -6,7 +6,11 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 import { errorResponseSchema } from './map.schema.js';
 
 export const scopeSchema = {
@@ -93,7 +97,6 @@ export const reportItemSchema = {
     instances: {
       type: 'integer',
       description: 'Count of generated report instances',
-      default: 0,
     },
     next_run: {
       type: ['string', 'null'],
@@ -299,6 +302,11 @@ export const listReportsSchema: FastifySchema = {
         type: 'string',
         description: 'Items per page (optional, max 50)',
       },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
@@ -339,6 +347,8 @@ export const listReportsSchema: FastifySchema = {
             pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

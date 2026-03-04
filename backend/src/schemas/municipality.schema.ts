@@ -5,10 +5,15 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, municipalityExample } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const municipalityItemSchema = {
   type: 'object',
@@ -167,6 +172,11 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
         type: 'string',
         description: 'Items per page (optional, max 50)',
       },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
@@ -224,6 +234,8 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
             },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

@@ -138,7 +138,15 @@ export const listPlots = async (
       ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
       : undefined;
 
-    const result = await listPlotsService(dataLayerId, filters, page, pageSize);
+    const select = req.query.select === 'true';
+
+    const result = await listPlotsService(
+      dataLayerId,
+      filters,
+      page,
+      pageSize,
+      select
+    );
 
     const plots = Array.isArray(result) ? result : result.plots;
     const responseData = Array.isArray(result)

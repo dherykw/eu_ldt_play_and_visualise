@@ -4,13 +4,18 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import {
   commonErrorExamples,
   commonForbiddenExamples,
 } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const plotItemSchema = {
   type: 'object',
@@ -152,6 +157,11 @@ export const listPlotsSchema: FastifySchema = {
         type: 'string',
         description: 'Items per page (optional, max 50)',
       },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
@@ -198,6 +208,8 @@ export const listPlotsSchema: FastifySchema = {
             pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

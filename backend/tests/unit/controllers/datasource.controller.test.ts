@@ -414,7 +414,13 @@ describe('datasource.controller', () => {
 
       await listDataSources(mockRequest, mockReply);
 
-      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 2, 20);
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        2,
+        20,
+        false
+      );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         data: [],
@@ -444,7 +450,8 @@ describe('datasource.controller', () => {
         [],
         fakeToken,
         undefined,
-        undefined
+        undefined,
+        false
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockArrayResponse);
@@ -460,7 +467,13 @@ describe('datasource.controller', () => {
 
       await listDataSources(mockRequest, mockReply);
 
-      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 10);
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        1,
+        10,
+        false
+      );
     });
 
     it('should clamp pageSize to maximum 50', async () => {
@@ -473,7 +486,13 @@ describe('datasource.controller', () => {
 
       await listDataSources(mockRequest, mockReply);
 
-      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 50);
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        1,
+        50,
+        false
+      );
     });
 
     it('should apply default fallback of 10 when pageSize is 0 (falsy)', async () => {
@@ -487,7 +506,13 @@ describe('datasource.controller', () => {
       await listDataSources(mockRequest, mockReply);
 
       // parseInt('0', 10) || 10 → 10 because 0 is falsy, so the fallback applies
-      expect(listDataSourcesService).toHaveBeenCalledWith([], fakeToken, 1, 10);
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        1,
+        10,
+        false
+      );
     });
 
     it('should return array response when service returns plain array', async () => {
@@ -508,6 +533,33 @@ describe('datasource.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockArrayResponse);
+    });
+
+    it('should list data sources with select=true and return 200', async () => {
+      const mockResponse = [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestSource',
+        },
+      ];
+      const mockRequest = {
+        ...createMockRequest(),
+        query: { select: 'true' },
+      } as any;
+
+      vi.mocked(listDataSourcesService).mockResolvedValue(mockResponse);
+
+      await listDataSources(mockRequest, mockReply);
+
+      expect(listDataSourcesService).toHaveBeenCalledWith(
+        [],
+        fakeToken,
+        undefined,
+        undefined,
+        true
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
   });
 

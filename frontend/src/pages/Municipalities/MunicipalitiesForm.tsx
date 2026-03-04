@@ -8,7 +8,15 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, SxProps, Theme, Typography } from '@mui/material';
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  SxProps,
+  Theme,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +68,7 @@ function MunicipalitiesForm({
 }: MunicipalitiesFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
-
+  const theme = useTheme();
   const TRANSLATION_PREFIX = 'domains.municipalities';
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
@@ -181,7 +189,9 @@ function MunicipalitiesForm({
 
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}
+          </Typography>
         </AccordionSummary>
 
         <Box
@@ -244,7 +254,9 @@ function MunicipalitiesForm({
 
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}
+          </Typography>
         </AccordionSummary>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>

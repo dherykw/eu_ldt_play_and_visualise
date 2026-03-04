@@ -8,7 +8,7 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +60,7 @@ function DataSourceForm({
 }: DataSourceFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
-
+  const theme = useTheme();
   const DATA_SOURCES_PREFIX = 'domains.dataSources';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
 
@@ -213,7 +213,7 @@ function DataSourceForm({
 
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.dataSourceInformation`)}
           </Typography>
         </AccordionSummary>
@@ -256,7 +256,7 @@ function DataSourceForm({
       </Accordion>
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}
           </Typography>
         </AccordionSummary>
@@ -323,7 +323,7 @@ function DataSourceForm({
       </Accordion>
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography sx={{ fontWeight: 600, fontSize: '14px', color: '#1D1B20' }}>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
             {t(`${DATA_SOURCES_PREFIX}.sections.securityConfiguration`)}
           </Typography>
         </AccordionSummary>

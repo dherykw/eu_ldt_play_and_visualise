@@ -505,8 +505,6 @@ describe('PVDataSelect Component', () => {
       expect(useListModule.default).toHaveBeenCalledWith(mockApiService, 'TEST_DOMAIN', {
         filters: testFilters,
         select: true,
-        page: 1,
-        pageSize: 10,
       });
     });
   });

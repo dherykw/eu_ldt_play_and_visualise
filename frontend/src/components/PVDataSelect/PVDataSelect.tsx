@@ -87,8 +87,6 @@ export default function PVDataSelect<
   const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN, {
     filters,
     select: true,
-    page: 1,
-    pageSize: 10,
   });
 
   useEffect(() => {

@@ -70,6 +70,7 @@ describe('useServerAutocomplete', () => {
       filters: [],
       page: 1,
       pageSize: 10,
+      select: true,
     });
   });
 
@@ -127,6 +128,7 @@ describe('useServerAutocomplete', () => {
       ],
       page: 1,
       pageSize: 10,
+      select: true,
     });
 
     jest.useRealTimers();
@@ -192,6 +194,7 @@ describe('useServerAutocomplete', () => {
       filters: [],
       page: 1,
       pageSize: 10,
+      select: true,
     });
   });
 

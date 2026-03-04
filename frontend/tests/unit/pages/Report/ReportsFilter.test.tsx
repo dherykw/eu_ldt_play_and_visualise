@@ -84,6 +84,7 @@ describe('ReportsFilter Component', () => {
         filters: [],
         page: 1,
         pageSize: 10,
+        select: true,
       });
     });
   });
@@ -695,6 +696,7 @@ describe('ReportsFilter Component', () => {
         filters: [],
         page: 1,
         pageSize: 10,
+        select: true,
       });
     });
 

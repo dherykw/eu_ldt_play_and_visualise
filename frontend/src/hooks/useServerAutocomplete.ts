@@ -77,6 +77,7 @@ function useServerAutocomplete<T>({
           filters,
           page: 1,
           pageSize,
+          select: true,
         });
 
         if (controller.signal.aborted) {

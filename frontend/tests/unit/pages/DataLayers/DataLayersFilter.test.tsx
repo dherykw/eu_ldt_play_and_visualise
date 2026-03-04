@@ -65,6 +65,7 @@ describe('DataLayersFilter Component', () => {
         filters: [],
         page: 1,
         pageSize: 10,
+        select: true,
       });
     });
   });
@@ -80,6 +81,7 @@ describe('DataLayersFilter Component', () => {
         filters: [],
         page: 1,
         pageSize: 10,
+        select: true,
       });
     });
   });
@@ -389,6 +391,7 @@ describe('DataLayersFilter Component', () => {
         filters: [],
         page: 1,
         pageSize: 10,
+        select: true,
       });
     });
 

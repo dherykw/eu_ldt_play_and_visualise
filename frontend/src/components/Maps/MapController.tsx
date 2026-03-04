@@ -154,7 +154,10 @@ function MapController({
       setInteractiveLayers(interactiveLayerIds);
       const styleLayers = resolvedMapStyleData?.layers;
       const style3D = styleLayers ? styleLayers.some((l) => l.type === 'fill-extrusion') : false;
-      const layer3D = layers.some((l) => l.configuration.type === 'fill-extrusion') ?? false;
+      const layer3D = layers.some(
+        (l) =>
+          l.configuration.type === 'fill-extrusion' && Boolean(l.configuration.visibility) === true,
+      );
       setIs3DEnabled(style3D || layer3D);
       on3DStatusChange(style3D || layer3D);
       onFirstPersonViewStatusChange(layer3D);

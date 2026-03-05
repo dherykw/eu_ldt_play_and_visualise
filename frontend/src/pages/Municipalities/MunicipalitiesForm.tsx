@@ -208,7 +208,7 @@ function MunicipalitiesForm({
             name="name"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -233,7 +233,7 @@ function MunicipalitiesForm({
             name="region"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.region`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.region`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.region`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),

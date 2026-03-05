@@ -195,7 +195,7 @@ function DataLayersForm({
               name="name"
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-              placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              placeholder={t(`${TRANSLATION_PREFIX}.placeholders.name`)}
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
@@ -249,7 +249,7 @@ function DataLayersForm({
             name="dataSource"
             control={control as Control<DataLayersFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.dataSource`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.dataSource`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSource`)}
             DOMAIN="dataSources"
             width="100%"
             rules={{

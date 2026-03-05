@@ -6,10 +6,10 @@
  */
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import ReportsViewContainer from '../../../../../src/pages/Report/components/ReportsViewContainer';
-import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
 import type { CrudState } from '../../../../../src/crud/crudReducer';
-import { ReportsModel, ReportsFormData } from '../../../../../src/models/reports.model';
+import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
+import { ReportsFormData, ReportsModel } from '../../../../../src/models/reports.model';
+import ReportsViewContainer from '../../../../../src/pages/Report/components/ReportsViewContainer';
 
 jest.mock('../../../../../src/pages/Report/components/ReportsPageHeader', () => ({
   __esModule: true,
@@ -23,6 +23,7 @@ jest.mock('../../../../../src/pages/Report/components/ReportsPageHeader', () => 
       onDelete: () => void;
       onConfirmDelete: () => void;
       onExport: () => void;
+      onInstanceHistory?: () => void;
     };
   }) => (
     <div data-testid="reports-page-header">
@@ -41,6 +42,11 @@ jest.mock('../../../../../src/pages/Report/components/ReportsPageHeader', () => 
           <button onClick={actions.onExport} data-testid="export-button">
             Export
           </button>
+          {actions.onInstanceHistory && (
+            <button onClick={actions.onInstanceHistory} data-testid="instance-history-button">
+              Instance History
+            </button>
+          )}
         </>
       )}
     </div>
@@ -93,6 +99,7 @@ describe('ReportsViewContainer', () => {
     onSwitchToEdit: jest.fn(),
     onRemove: jest.fn(),
     onExport: jest.fn().mockResolvedValue(undefined),
+    onInstanceHistory: jest.fn(),
     listActions: {
       onEdit: jest.fn(),
       onRemove: jest.fn(),
@@ -480,6 +487,37 @@ describe('ReportsViewContainer', () => {
     exportButton.click();
 
     expect(mockHandlers.onExport).toHaveBeenCalledWith(mockReport.id);
+  });
+
+  it('should call onInstanceHistory when instance history button is clicked', () => {
+    const formViewState: CrudState<ReportsModel, ReportsFormData> = {
+      ...defaultState,
+      status: CS.FORM_VIEW,
+      current: mockReport,
+    };
+
+    render(
+      <BrowserRouter>
+        <ReportsViewContainer
+          state={formViewState}
+          pageTitle={defaultProps.pageTitle}
+          domainKey={defaultProps.domainKey}
+          uiFlags={defaultProps.uiFlags}
+          pageActions={defaultProps.pageActions}
+          activeSnackbars={defaultProps.activeSnackbars}
+          listHookError={defaultProps.listHookError}
+          currentFilters={defaultProps.currentFilters}
+          handlers={defaultProps.handlers}
+          t={defaultProps.t}
+          ListComponent={defaultProps.ListComponent}
+        />
+      </BrowserRouter>,
+    );
+
+    const instanceHistoryButton = screen.getByTestId('instance-history-button');
+    instanceHistoryButton.click();
+
+    expect(mockHandlers.onInstanceHistory).toHaveBeenCalledWith(mockReport);
   });
 
   it('should call onConfirmRemove when confirm delete button is clicked', () => {

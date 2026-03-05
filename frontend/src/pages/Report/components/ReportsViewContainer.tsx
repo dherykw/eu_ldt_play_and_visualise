@@ -57,6 +57,7 @@ interface ReportsViewContainerProps {
     readonly onRemove: (record: ReportsModel) => void;
     readonly onConfirmRemove: () => void;
     readonly onExport: (id: string) => void | Promise<void>;
+    readonly onInstanceHistory: (record: ReportsModel) => void;
   };
   readonly t: TFunction;
   readonly ListComponent: CrudViewProps<ReportsModel, ReportsFormData>['components']['List'];
@@ -136,6 +137,7 @@ const ReportsViewContainer = function ReportsViewContainerComponent({
             onDelete: () => handlers.onRemove(state.current!),
             onConfirmDelete: handlers.onConfirmRemove,
             onExport: () => handlers.onExport(state.current!.id),
+            onInstanceHistory: () => handlers.onInstanceHistory(state.current!),
           }}
           t={t}
           isExporting={isExporting}

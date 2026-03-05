@@ -149,6 +149,7 @@ const AllReports = function AllReportsComponent(): ReactElement {
         onRemove: handlers.onRemove,
         onConfirmRemove: handlers.onConfirmRemove,
         onExport: handlers.onExport,
+        onInstanceHistory: handlers.onInstanceHistory,
         onPageChange: handlers.onPageChange,
         onPageSizeChange: handlers.onPageSizeChange,
       }}

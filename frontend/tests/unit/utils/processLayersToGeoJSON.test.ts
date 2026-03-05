@@ -325,7 +325,7 @@ describe('processLayersToGeoJSON', () => {
       } as LayerConfig,
     ];
 
-    const layerSources = [
+    const layerSources: MapSource[] = [
       {
         id: 'buildings',
         type: 'geojson',
@@ -369,9 +369,9 @@ describe('processLayersToGeoJSON', () => {
               },
             },
           ],
-        },
-      } as GeoJSON.FeatureCollection,
-    ] as unknown as MapSource[];
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
 
     const result = processLayersToGeoJSON(layers, layerSources);
 
@@ -395,7 +395,7 @@ describe('processLayersToGeoJSON', () => {
       } as LayerConfig,
     ];
 
-    const layerSources = [
+    const layerSources: MapSource[] = [
       {
         id: 'buildings',
         type: 'geojson',
@@ -439,9 +439,9 @@ describe('processLayersToGeoJSON', () => {
               },
             },
           ],
-        },
-      } as GeoJSON.FeatureCollection,
-    ] as unknown as MapSource[];
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
 
     const result = processLayersToGeoJSON(layers, layerSources);
 
@@ -465,7 +465,7 @@ describe('processLayersToGeoJSON', () => {
       } as LayerConfig,
     ];
 
-    const layerSources = [
+    const layerSources: MapSource[] = [
       {
         id: 'buildings',
         type: 'geojson',
@@ -509,9 +509,9 @@ describe('processLayersToGeoJSON', () => {
               },
             },
           ],
-        },
-      } as GeoJSON.FeatureCollection,
-    ] as unknown as MapSource[];
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
 
     const result = processLayersToGeoJSON(layers, layerSources);
 

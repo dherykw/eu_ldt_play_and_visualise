@@ -8,7 +8,6 @@ import { describe, it, expect } from 'vitest';
 import {
   FeatureColor,
   getFeatureColorBackend,
-  getDefaultLayerColorBackend,
 } from '../../../src/utils/getFeatureColorBackend';
 
 describe('getFeatureColorBackend', () => {
@@ -157,30 +156,5 @@ describe('getFeatureColorBackend', () => {
       value: 50,
     });
     expect(result).toBe('#808000');
-  });
-});
-
-describe('getDefaultLayerColorBackend', () => {
-  it('should return the default color from JSON when valid JSON string is provided', () => {
-    const colorJson = { default: '#FF5733FF' };
-    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
-    expect(result).toBe('#FF5733FF');
-  });
-
-  it('should return #000000 when JSON does not have a default property', () => {
-    const colorJson = { other: 'test' };
-    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
-    expect(result).toBe('#000000');
-  });
-
-  it('should return the plain color string when invalid JSON is provided', () => {
-    const result = getDefaultLayerColorBackend('#FF5733FF');
-    expect(result).toBe('#FF5733FF');
-  });
-
-  it('should return #000000 when default property is null or undefined', () => {
-    const colorJson = { default: null };
-    const result = getDefaultLayerColorBackend(JSON.stringify(colorJson));
-    expect(result).toBe('#000000');
   });
 });

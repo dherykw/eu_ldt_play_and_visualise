@@ -51,17 +51,19 @@ const munPoint: Municipality = {
 
 describe('createLegendSvg', () => {
   it('should create a single-column legend for a few items', () => {
-    const items = [{ label: 'Water', color: '#0000ff' }];
+    const items = [
+      { label: 'Water', color: '{"type":"FIX","default":"#4a90e2ff"}' },
+    ];
     const svg = createLegend(items, 500, 500);
     expect(svg).toContain('Water');
-    expect(svg).toContain('fill="#0000ff"');
+    expect(svg).toContain('fill="#4a90e2ff"');
     expect(svg).not.toContain('x="150"');
   });
 
   it('should create a multi-column legend for many items', () => {
     const items = Array.from({ length: 20 }, (_, i) => ({
       label: `Item ${i + 1}`,
-      color: `#${i.toString().padStart(6, '0')}`,
+      color: `{"type":"FIX","default":"#${i.toString().padStart(6, '0')}}`,
     }));
 
     const svg = createLegend(items, 800, 200);

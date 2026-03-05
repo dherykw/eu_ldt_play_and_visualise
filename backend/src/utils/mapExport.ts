@@ -5,13 +5,17 @@
  *   Luis Aviles
  *   Diego Urseira
  */
-// eslint-disable-next-line prettier/prettier
-import { fetchDataLayerData, getDataFromAPI, getDataFromDB } from '@services/dataLayerData.service.js';
+import {
+  fetchDataLayerData,
+  getDataFromAPI,
+  getDataFromDB,
+} from '@services/dataLayerData.service.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from './dataLayerData/getUCSToken.js';
 import { Municipality } from './maps.mapper.js';
+import { getLegendSVG } from './getLegendSVG.js';
 
 export interface Boundary {
   minLatitude: number;
@@ -198,27 +202,17 @@ export function createLegend(
     finalHeight = itemsPerColumn * itemHeight + padding * 2;
   }
 
-  let svgContent = '';
-  let currentXOffset = padding;
-  columns.forEach((column) => {
-    column.forEach((item, index) => {
-      const y = padding + index * itemHeight;
-      const textX = currentXOffset + boxSize + textLeftMargin;
-      svgContent += `
-        <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
-        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Liberation Sans" font-size="12" fill="black">${item.label}</text>
-      `;
-    });
-
-    const longestLabelInColumn = Math.max(
-      ...column.map((item) => item.label.length)
-    );
-    const textWidth = longestLabelInColumn * charWidthMultiplier;
-    currentXOffset += boxSize + textLeftMargin + textWidth + columnGap;
-  });
-
-  return `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="rgba(255, 255, 255, 0.85)" stroke="black" stroke-width="1" />
-      ${svgContent}
-    </svg>`;
+  const legendSVG = getLegendSVG(
+    columns,
+    { width: finalWidth, height: finalHeight },
+    {
+      itemHeight,
+      padding,
+      boxSize,
+      textLeftMargin,
+      columnGap,
+      charWidthMultiplier,
+    }
+  );
+  return legendSVG;
 }

@@ -113,9 +113,32 @@ const deduplicateSources = (sources: MapSource[]): MapSource[] => {
   });
 };
 
-const getHeightValue = (feature: GeoJSON.Feature, heightFieldName: string): number | undefined => {
-  const value = feature.properties?.[heightFieldName];
-  return typeof value === 'number' ? value : undefined;
+const parseFiniteNumber = (value: unknown): number | undefined => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (typeof value !== 'string') return undefined;
+
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return undefined;
+
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
+const getHeightValue = (
+  feature: GeoJSON.Feature,
+  heightFieldOrValue: string | number | undefined,
+): number | undefined => {
+  const fixedHeight = parseFiniteNumber(heightFieldOrValue);
+  if (fixedHeight !== undefined) return fixedHeight;
+
+  if (typeof heightFieldOrValue !== 'string') return undefined;
+  const fieldName = heightFieldOrValue.trim();
+  if (fieldName.length === 0) return undefined;
+
+  const value = feature.properties?.[fieldName];
+  return parseFiniteNumber(value);
 };
 
 const calculateConvertedHeight = (
@@ -123,7 +146,8 @@ const calculateConvertedHeight = (
   unit: string,
 ): number | undefined => {
   if (heightValue === undefined) return undefined;
-  const multiplier = UNIT_MULTIPLIERS[unit] || 1;
+  const normalizedUnit = String(unit).toUpperCase();
+  const multiplier = UNIT_MULTIPLIERS[normalizedUnit] || 1;
   return heightValue * multiplier;
 };
 
@@ -131,11 +155,11 @@ const processExtrusionFeature = (
   feature: GeoJSON.Feature,
   layer: LayerConfig,
 ): GeoJSON.Feature | null => {
-  const { height: heightFieldName, color, unit } = layer.configuration;
+  const { height: heightFieldOrValue, color, unit } = layer.configuration;
 
   if (!feature.geometry) return null;
 
-  const heightValue = getHeightValue(feature, heightFieldName);
+  const heightValue = getHeightValue(feature, heightFieldOrValue);
   const convertedHeight = calculateConvertedHeight(heightValue, unit);
 
   if (convertedHeight === undefined) return null;

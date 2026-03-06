@@ -5,31 +5,31 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
+import { arrayMove } from '@dnd-kit/sortable';
 import { Box } from '@mui/material';
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+import utc from 'dayjs/plugin/utc';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
-import { arrayMove } from '@dnd-kit/sortable';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
 
+import FormHeader from '../../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
-import { ApiServiceContext } from '../../../context/ApiServiceContext';
-import useValidateUniqueHook from '../../../hooks/useValidateUnique';
-import { IApiService } from '../../../services/api/IApiService';
 import { MapError } from '../../../components/Maps/maps.interfaces';
-import { ReportsModel, ReportsFormData } from '../../../models/reports.model';
-import ReportsFormGeneral from './ReportsFormGeneral';
+import { ApiServiceContext } from '../../../context/ApiServiceContext';
+import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
+import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
+import useValidateUniqueHook from '../../../hooks/useValidateUnique';
+import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
+import { IApiService } from '../../../services/api/IApiService';
+import { parseRRULE } from '../utils/reportsRules';
+import { transformDataSources } from '../utils/reportsUtils';
 import ReportsFormLayers from './layers/ReportsFormLayers';
 import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
-import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
-import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
-import { transformDataSources } from '../utils/reportsUtils';
-import { parseRRULE } from '../utils/reportsRules';
-import FormHeader from '../../../components/Forms/FormHeader';
+import ReportsFormGeneral from './ReportsFormGeneral';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -269,7 +269,9 @@ function ReportsForm({
         isReadOnly={isReadOnly}
       />
 
-      <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+      <Box
+        sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'column', md: 'row' } }}
+      >
         <Box sx={{ flex: 1, minWidth: 0, width: '100%' }} data-testid={'report-form-layers'}>
           <ReportsFormLayers
             control={control}

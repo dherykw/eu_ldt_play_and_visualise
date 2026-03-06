@@ -26,7 +26,6 @@ describe('MapsFormToolbar', () => {
     handleValidateFields: jest.fn(),
     enable3D: false,
     mapId: undefined,
-    onTrackingChange: jest.fn(),
     enableFirstPersonView: false,
     isTablet: false,
   };
@@ -52,7 +51,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -79,7 +77,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -106,7 +103,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -133,7 +129,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -159,7 +154,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -195,7 +189,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -221,7 +214,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -244,7 +236,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -269,7 +260,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -292,7 +282,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -317,7 +306,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -344,7 +332,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
       />,
@@ -370,7 +357,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet
       />,
@@ -396,7 +382,6 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={false}
       />,

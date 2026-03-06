@@ -589,7 +589,6 @@ function MapsForm({
       enable3D={is3DEnabled}
       enableFirstPersonView={isFirstPersonViewEnabled}
       mapId={initialData?.id}
-      onTrackingChange={setTrackingState}
       onSummaryClick={handleOpenSummaryDialog}
       isTablet={isTablet}
     />
@@ -684,6 +683,7 @@ function MapsForm({
           onFeatureClick={handleFeatureClick}
           currentMapMode={currentMapMode}
           plots={currentPlots}
+          onTrackingChange={setTrackingState}
         />
       </form>
       {itemToDelete && (

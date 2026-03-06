@@ -27,8 +27,6 @@ import FirstPersonIcon from '../../assets/icons/FirstPersonIcon';
 import TwoDViewIcon from '../../assets/icons/TwoDViewIcon';
 import { MAP_MODES } from '../../config/config.const';
 import PVButton from '../PVButton/PVButton';
-import { MapTrackingState } from './maps.interfaces';
-import MapTracking from './MapTracking';
 
 interface MapButtonsProps {
   readonly handleSetMapMode: (mode: string) => void;
@@ -37,7 +35,6 @@ interface MapButtonsProps {
   readonly enable3D: boolean;
   readonly enableFirstPersonView?: boolean;
   readonly mapId?: string;
-  readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
   readonly isTablet: boolean;
 }
@@ -241,7 +238,6 @@ export default function MapButtons({
   enable3D,
   enableFirstPersonView = true,
   mapId,
-  onTrackingChange,
   onSummaryClick,
   isTablet,
 }: MapButtonsProps) {
@@ -307,12 +303,6 @@ export default function MapButtons({
           <Separator />
         </>
       )}
-
-      <MapTracking
-        onTrackingChange={onTrackingChange}
-        disabled={currentMapMode === MAP_MODES.COMPARE}
-      />
-
       <PVButton
         variants={{ type: 'primary', scope: 'map' }}
         modifiers={{

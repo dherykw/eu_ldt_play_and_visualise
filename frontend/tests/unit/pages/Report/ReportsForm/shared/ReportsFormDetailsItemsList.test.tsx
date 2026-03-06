@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
-import ReportsFormDetailsItemsList from '../../../../../../src/pages/Report/ReportsForm/shared/ReportsFormDetailsItemsList';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
+import ReportsFormDetailsItemsList from '../../../../../../src/pages/Report/ReportsForm/shared/ReportsFormDetailsItemsList';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -86,7 +86,7 @@ describe('ReportsFormDetailsItemsList', () => {
       expect(rows[3]).toHaveTextContent('Item Gamma');
     });
 
-    it('should display ArrowUpwardIcon when sort order is ascending', () => {
+    it('should display UnfoldMoreIcon when sort order is ascending', () => {
       render(
         <ReportsFormDetailsItemsList
           items={mockItems}
@@ -95,8 +95,8 @@ describe('ReportsFormDetailsItemsList', () => {
       );
 
       const sortButton = screen.getByLabelText('sort');
-      const upwardIcon = sortButton.querySelector('[data-testid="ArrowUpwardIcon"]');
-      expect(upwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle to descending order when sort button is clicked', () => {
@@ -116,7 +116,7 @@ describe('ReportsFormDetailsItemsList', () => {
       expect(rows[3]).toHaveTextContent('Item Alpha');
     });
 
-    it('should display ArrowDownwardIcon when sort order is descending', () => {
+    it('should display UnfoldMoreIcon when sort order is descending', () => {
       render(
         <ReportsFormDetailsItemsList
           items={mockItems}
@@ -127,8 +127,8 @@ describe('ReportsFormDetailsItemsList', () => {
       const sortButton = screen.getByLabelText('sort');
       fireEvent.click(sortButton);
 
-      const downwardIcon = sortButton.querySelector('[data-testid="ArrowDownwardIcon"]');
-      expect(downwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle back to ascending order on second click', () => {

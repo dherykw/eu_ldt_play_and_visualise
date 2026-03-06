@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
-import ReportsFormDetailsPlots from '../../../../../../src/pages/Report/ReportsForm/plots/ReportsFormDetailsPlots';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
+import ReportsFormDetailsPlots from '../../../../../../src/pages/Report/ReportsForm/plots/ReportsFormDetailsPlots';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -68,12 +68,12 @@ describe('ReportsFormDetailsPlots', () => {
       expect(rows[3]).toHaveTextContent('Plot Gamma');
     });
 
-    it('should display ArrowUpwardIcon when sort order is ascending', () => {
+    it('should display UnfoldMoreIcon when sort order is ascending', () => {
       render(<ReportsFormDetailsPlots selectedPlotItems={mockPlotItems} />);
 
       const sortButton = screen.getByLabelText('sort');
-      const upwardIcon = sortButton.querySelector('[data-testid="ArrowUpwardIcon"]');
-      expect(upwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle to descending order when sort button is clicked', () => {
@@ -88,14 +88,14 @@ describe('ReportsFormDetailsPlots', () => {
       expect(rows[3]).toHaveTextContent('Plot Alpha');
     });
 
-    it('should display ArrowDownwardIcon when sort order is descending', () => {
+    it('should display UnfoldMoreIcon when sort order is descending', () => {
       render(<ReportsFormDetailsPlots selectedPlotItems={mockPlotItems} />);
 
       const sortButton = screen.getByLabelText('sort');
       fireEvent.click(sortButton);
 
-      const downwardIcon = sortButton.querySelector('[data-testid="ArrowDownwardIcon"]');
-      expect(downwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle back to ascending order when clicked twice', () => {

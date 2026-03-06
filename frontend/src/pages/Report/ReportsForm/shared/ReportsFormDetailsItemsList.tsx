@@ -4,18 +4,17 @@
  * Authors:
  *   Pablo Bruixola
  */
+import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import {
   Box,
-  Typography,
+  IconButton,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableRow,
-  IconButton,
+  Typography,
 } from '@mui/material';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayerItem } from '../../../../models/reports.model';
@@ -56,14 +55,15 @@ function ReportsFormDetailsItemsList({
                   <IconButton
                     size="small"
                     onClick={handleToggleSort}
-                    sx={{ padding: '2px' }}
+                    sx={{
+                      padding: '2px',
+                      '&:hover': {
+                        backgroundColor: '#0000000a !important',
+                      },
+                    }}
                     aria-label="sort"
                   >
-                    {sortOrder === 'asc' ? (
-                      <ArrowUpwardIcon sx={{ fontSize: '16px', color: '#3C4245' }} />
-                    ) : (
-                      <ArrowDownwardIcon sx={{ fontSize: '16px', color: '#3C4245' }} />
-                    )}
+                    <UnfoldMoreIcon sx={{ fontSize: '18px', color: 'rgba(0, 0, 0, 0.46)' }} />
                   </IconButton>
                 </Box>
               </TableCell>

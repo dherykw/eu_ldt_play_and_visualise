@@ -41,8 +41,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
 
 const DEFAULT_PAGE_SIZE = 10;
 
-const SortedAscendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
-const SortedDescendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
+const SortIcon = () => <UnfoldMoreIcon fontSize="small" />;
 
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
@@ -135,8 +134,8 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         hideFooter
         getRowId={getRowId}
         slots={{
-          columnSortedAscendingIcon: SortedAscendingIcon,
-          columnSortedDescendingIcon: SortedDescendingIcon,
+          columnSortedAscendingIcon: SortIcon,
+          columnSortedDescendingIcon: SortIcon,
         }}
       />
       {!hidePagination && (

@@ -4,9 +4,9 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
-import ReportsFormDetailsLayers from '../../../../../../src/pages/Report/ReportsForm/layers/ReportsFormDetailsLayers';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
+import ReportsFormDetailsLayers from '../../../../../../src/pages/Report/ReportsForm/layers/ReportsFormDetailsLayers';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -68,12 +68,12 @@ describe('ReportsFormDetailsLayers', () => {
       expect(rows[3]).toHaveTextContent('Layer Gamma');
     });
 
-    it('should display ArrowUpwardIcon when sort order is ascending', () => {
+    it('should display UnfoldMoreIcon when sort order is ascending', () => {
       render(<ReportsFormDetailsLayers selectedLayerItems={mockLayerItems} />);
 
       const sortButton = screen.getByLabelText('sort');
-      const upwardIcon = sortButton.querySelector('[data-testid="ArrowUpwardIcon"]');
-      expect(upwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle to descending order when sort button is clicked', () => {
@@ -88,14 +88,14 @@ describe('ReportsFormDetailsLayers', () => {
       expect(rows[3]).toHaveTextContent('Layer Alpha');
     });
 
-    it('should display ArrowDownwardIcon when sort order is descending', () => {
+    it('should display UnfoldMoreIcon when sort order is descending', () => {
       render(<ReportsFormDetailsLayers selectedLayerItems={mockLayerItems} />);
 
       const sortButton = screen.getByLabelText('sort');
       fireEvent.click(sortButton);
 
-      const downwardIcon = sortButton.querySelector('[data-testid="ArrowDownwardIcon"]');
-      expect(downwardIcon).toBeInTheDocument();
+      const icon = sortButton.querySelector('[data-testid="UnfoldMoreIcon"]');
+      expect(icon).toBeInTheDocument();
     });
 
     it('should toggle back to ascending order when clicked twice', () => {

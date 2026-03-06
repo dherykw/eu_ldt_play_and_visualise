@@ -20,6 +20,8 @@ import { createPortal } from 'react-dom';
 import { Engine, Scene, Logger, Mesh, TransformNode } from '@babylonjs/core';
 import { WebXRDefaultExperience } from '@babylonjs/core/XR/webXRDefaultExperience';
 import type { WebXRDefaultExperienceOptions } from '@babylonjs/core/XR/webXRDefaultExperience';
+import type { IWebXRDomOverlayOptions } from '@babylonjs/core/XR/features/WebXRDOMOverlay';
+import { WebXRFeatureName } from '@babylonjs/core/XR/webXRFeaturesManager';
 import { useTranslation } from 'react-i18next';
 import XRManager from '../../xr/core/XRManager';
 import PerformanceMonitor from '../../xr/core/performance/PerformanceMonitor';
@@ -591,6 +593,27 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
       });
     };
 
+    const ensureARDomOverlayFeature = (xr: WebXRDefaultExperience): void => {
+      const featuresManager = xr.baseExperience?.featuresManager;
+      if (!featuresManager) return;
+
+      const enabled = featuresManager.getEnabledFeatures?.() ?? [];
+      if (enabled.includes(WebXRFeatureName.DOM_OVERLAY)) return;
+
+      const element = overlayRootRef.current ?? containerRef.current ?? canvasRef.current;
+      if (!element) return;
+
+      try {
+        const options: IWebXRDomOverlayOptions = {
+          element,
+          supressXRSelectEvents: false,
+        };
+        featuresManager.enableFeature(WebXRFeatureName.DOM_OVERLAY, 'latest', options);
+      } catch {
+        // ignore
+      }
+    };
+
     const applySessionModeSetup = (
       xr: WebXRDefaultExperience,
       sessionMode: XRSessionMode,
@@ -671,6 +694,9 @@ export const FirstPersonView = forwardRef<FirstPersonViewHandle, FirstPersonView
 
         xrHelperRef.current = xr;
         registerXREndHandlers(xr);
+        if (sessionMode === 'immersive-ar') {
+          ensureARDomOverlayFeature(xr);
+        }
 
         await xr.baseExperience.enterXRAsync(sessionMode, 'local-floor');
         applySessionModeSetup(xr, sessionMode);

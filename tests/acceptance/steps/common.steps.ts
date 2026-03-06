@@ -49,8 +49,11 @@ Then("{string} message is( not) displayed", async ({page, $tags, $step, browser}
 });
 
 Then("error message {string} appear", async ({}, message: string) => {
-    await commonPage.alertDisplayed("error", message, true);
+    await commonPage.errorMessageCheck(message);
+});
 
+Then("error alert message {string} appear", async ({}, message: string) => {
+    await commonPage.alertDisplayed("error", message, true);
 });
 
 Then("error message {string} appear for (required )field", async ({page, $tags, browser}, message: string) => {

@@ -9,7 +9,6 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     Given I am logged in as technician
     And I navigate to "Maps"
 
-
   Scenario: Precondition - Create a map for reports - modify
     When I click "Create" button
     And a form to add a new map visualisation is displayed
@@ -48,7 +47,7 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
       | Map_test_pie |
     And I set frequency to:
       | Frequency  | One Time |
-      | Start Date | Tomorrow    |
+      | Start Date | Today    |
       | Time       | Now      |
     And I click "Save" button
     Then warning dialog "Save" appear

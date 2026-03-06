@@ -103,4 +103,4 @@ Feature: Adding layer with different colour types
       | Name     | DataLayers | Type   | Color Type | Color Field Name | Min | Min Color | Max | Max Color |
       | Airports | Airports   | Circle | By value   | scalerank        | 2   | EEE7E7    | 1   | FF0000    |
     And I wait for zoom to not change
-    Then error message "Maximum must be greater than minimum" appear for required field
+    Then error message "Maximum value must be greater than minimum value" appear for required field

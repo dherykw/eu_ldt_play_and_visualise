@@ -98,7 +98,7 @@ Feature: [P&V-MAP03] Add an additional data layer to a map (ID: 12731)
     And I open Layers information
     And I click more in layer with name "Pinkie"
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then layer with name "Pinkie" is not visible in map layers list
     And I click "Save" button
     Then warning dialog "Save" appear

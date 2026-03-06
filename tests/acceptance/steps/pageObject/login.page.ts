@@ -17,7 +17,7 @@ const __dirname = dirname(__filename);
 
 const UI = {
     PASSWORD_LABEL: "password",
-    PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL: "Play & ",
+    PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL: "Play & Visualise",
     ACCEPT_BUTTON: "Accept",
     SIGN_IN_BUTTON: "Sign In"
 } as const;
@@ -36,7 +36,7 @@ export class LoginPage extends CommonPage {
         this.usernameLocator = page.locator("#username-label");
         this.passwordLocator = page.getByRole("textbox", {name: UI.PASSWORD_LABEL});
         this.errorMessageLocator = page.locator("#username-error");
-        this.playAndVisualizeLinkLocator = page.getByRole("link", {name: UI.PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL});
+        this.playAndVisualizeLinkLocator = page.getByRole("button", {name: UI.PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL});
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');

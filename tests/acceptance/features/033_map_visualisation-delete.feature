@@ -14,7 +14,7 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I open more "testMap1" in maps
     When I click "Delete" menu item
     And maps are unavailable
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     And error message "Error processing the request on the server. Please try again later" appear
 
   @TC12750
@@ -28,12 +28,12 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
   Scenario: P&V-MAP11-FTC02 - The system displays a deletion error when trying to delete a map still being used by a report
     And I open more "testMap1-report" in maps
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then "Map deleted successfully" message is not displayed
 
   @TC12748
   Scenario: P&V-MAP11-FTC01 - The system successfully deleted the map
     And I open more "testMap1" in maps
     When I click "Delete" menu item
-    And I click "Yes, Delete" button
+    And I click "Yes, delete" button
     Then "Map deleted successfully" message is displayed

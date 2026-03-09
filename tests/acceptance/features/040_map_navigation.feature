@@ -10,6 +10,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV01-FTC01 - The system successfully zooms in/out on the map
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     Then zoom is displaying "Zoom: 3"
     When I click zoom in button in map

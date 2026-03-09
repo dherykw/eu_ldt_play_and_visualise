@@ -120,8 +120,9 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And requests for "tiles.openfreemap.org/planet" are blocked
+    And I set filter with "MAP_admin_pub" 
     When I click Open on "MAP_admin_pub" map
-    Then map error message "AJAXError" appear
+    Then map error message "Map loading error (tiles.openfreemap.org)Retry" appear
 
   @TC12888 @TC12889 @tech @axe @slow @webGL
   Scenario: P&V-VIZ10-FTC01 - The system successfully enables the side-by-side mode from the maps’ representation menu.

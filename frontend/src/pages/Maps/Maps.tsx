@@ -111,7 +111,12 @@ const Maps = function MapsComponent(): ReactElement {
     apiService,
     DOMAIN,
     { filters: currentFilters },
-    { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
+    {
+      enableServerPagination: true,
+      initialPage: 1,
+      initialPageSize: 10,
+      trigger: id ? 0 : undefined,
+    },
   );
 
   const {
@@ -131,6 +136,7 @@ const Maps = function MapsComponent(): ReactElement {
   });
 
   useEffect(() => {
+    if (id) return;
     const act = getListAct<MPModel, MapsFormData>(
       listHookLoading,
       listHookError,
@@ -143,7 +149,7 @@ const Maps = function MapsComponent(): ReactElement {
         setListFetchError(act.error);
       }
     }
-  }, [listHookData, listHookError, listHookLoading, dispatch, state.status]);
+  }, [listHookData, listHookError, listHookLoading, dispatch, state.status, id]);
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {
@@ -258,8 +264,10 @@ const Maps = function MapsComponent(): ReactElement {
   }, [state.status, setBreadcrumbs, t, isReadOnly]);
 
   useEffect(() => {
-    setListTrigger(Date.now());
-  }, [currentFilters]);
+    if (!id) {
+      setListTrigger(Date.now());
+    }
+  }, [currentFilters, id, setListTrigger]);
 
   const handleFiltersChange = (filters: IFilter[]): void => {
     setCurrentFilters(filters);
@@ -356,18 +364,23 @@ const Maps = function MapsComponent(): ReactElement {
   }, [dispatch]);
 
   useEffect(() => {
-    if (id && state.status === CS.LIST_VIEW && state.items.length > 0) {
-      const record = state.items.find((item) => item.id === id);
-      if (record) {
-        setIsReadOnly(true);
-        handleEditMaps(record);
-      } else {
-        navigate('/404');
+    const fetchMapById = async () => {
+      if (id && state.status === CS.LOADING) {
+        try {
+          const record = await apiService.request<MPModel>(`maps/${id}`, 'GET');
+          setIsReadOnly(true);
+          dispatch({ type: CAT.LOAD_OK, payload: [record] });
+          handleEditMaps(record);
+        } catch {
+          navigate('/404');
+        }
+      } else if (!id) {
+        setIsReadOnly(false);
       }
-    } else if (!id) {
-      setIsReadOnly(false);
-    }
-  }, [id, state.status, state.items, handleEditMaps, navigate, setIsReadOnly]);
+    };
+
+    fetchMapById();
+  }, [id, state.status, handleEditMaps, navigate, setIsReadOnly, apiService]);
 
   const uiFlags = useMemo(() => {
     const params = {

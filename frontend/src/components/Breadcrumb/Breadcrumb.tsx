@@ -27,9 +27,9 @@ const Breadcrumb = function Breadcrumb({ onToggleSidebar, isSideBarOpen }: Bread
   const isVerySmallScreen = useMediaQuery('(max-width: 600px)');
 
   const maxLevels = isVerySmallScreen ? -2 : -3;
-  const displayBreadcrumbs = isSmallScreen
-    ? breadcrumbs.slice(0, -1).slice(maxLevels)
-    : breadcrumbs;
+  const displayBreadcrumbs = (
+    isSmallScreen ? breadcrumbs.slice(0, -1).slice(maxLevels) : breadcrumbs
+  ).filter((crumb) => crumb.label && crumb.label.trim() !== '');
 
   const handleBreadcrumbClick = (path: string) => {
     if (location.pathname === path) {

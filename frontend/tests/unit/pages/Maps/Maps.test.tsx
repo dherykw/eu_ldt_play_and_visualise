@@ -904,7 +904,7 @@ describe('Maps component', () => {
       fireEvent.click(saveButton);
     });
 
-    it('should dispatch EDIT_FORM_REQ when handleEditMaps is called', async () => {
+    it('should fetch map by id from API and open edit form when id param exists in URL', async () => {
       const testRecord: MapsModel = {
         id: 'edit-test-id',
         name: 'Map To Edit',
@@ -919,8 +919,10 @@ describe('Maps component', () => {
 
       mockParamsId = 'edit-test-id';
 
+      (mockApiService.request as jest.Mock).mockResolvedValue(testRecord);
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -928,11 +930,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -945,12 +947,18 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/edit-test-id', 'GET');
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      });
 
       mockParamsId = undefined;
     });
 
-    it('should call handleEditMaps with record when id param exists and record is found (line 360 coverage)', async () => {
+    it('should set read-only mode and display edit form when fetching map by id succeeds', async () => {
       const testRecord: MapsModel = {
         id: 'map-123',
         name: 'Test Map for Edit',
@@ -965,8 +973,10 @@ describe('Maps component', () => {
 
       mockParamsId = 'map-123';
 
+      (mockApiService.request as jest.Mock).mockResolvedValue(testRecord);
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -974,11 +984,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -991,30 +1001,28 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/map-123', 'GET');
+      });
 
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      });
 
       mockParamsId = undefined;
     });
 
     it('should navigate to /404 when id param exists but record is not found', async () => {
-      const testRecord: MapsModel = {
-        id: 'different-id',
-        name: 'Different Map',
-        scope: 'PRIVATE',
-        style_url: 'positron',
-        description: '',
-        map_image: '',
-        layers: [],
-        plots: [],
-        municipalities: [],
-      };
-
       mockParamsId = 'non-existent-id';
 
+      (mockApiService.request as jest.Mock).mockRejectedValue(new Error('Not found'));
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -1022,11 +1030,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -1039,7 +1047,13 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/non-existent-id', 'GET');
+      });
+
+      await waitFor(() => {
+        expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+      });
 
       mockParamsId = undefined;
     });

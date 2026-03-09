@@ -27,6 +27,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV01-FTC03 - The system cannot zoom out beyond the maximum level
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     When I click zoom in button in map to maximum
     Then zoom is displaying "Zoom: 22.00"
@@ -35,6 +36,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV01-FTC04 - The system cannot zoom in beyond the minimum level
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     When I click zoom out button in map to maximum
     Then zoom is displaying "Zoom: 1."
@@ -44,6 +46,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV02-FTC01 - The system successfully pans the map to a new area
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     And I wait for zoom to start change
     And I wait for zoom to not change
@@ -64,6 +67,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV03-FTC01 - The system successfully rotates the map to a new area
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     And capture map image
     When I rotate map to the left
@@ -76,6 +80,7 @@ Feature:  [P&V-NAV01] Zoom on the view of a map (ID: 12833)
   Scenario: P&V-NAV04-FTC01 - The system successfully pitches in on the map (3D view)
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I click Open on "testMap2" map
     When I click "2D view" button
     And I click "3D view" menu item

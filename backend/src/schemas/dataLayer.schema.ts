@@ -81,7 +81,12 @@ export const listDataLayerSchema: FastifySchema = {
   tags: ['DataLayers'],
   summary: 'List all data layers',
   description:
-    'Retrieves a list of all data layers. Include page and pageSize query parameters for paginated results.',
+    'Retrieves a list of all data layers.\n\n' +
+    '**Response formats:**\n' +
+    '- Default: Returns array directly `[{...}]`\n' +
+    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
+    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
+    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
   querystring: {
     type: 'object',
     properties: {

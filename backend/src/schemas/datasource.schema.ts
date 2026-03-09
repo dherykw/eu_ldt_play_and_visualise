@@ -194,7 +194,12 @@ export const getAllDataSourcesSchema: FastifySchema = {
   tags: ['DataSources'],
   summary: 'List all data sources',
   description:
-    'Returns all data sources with optional filters. Include page and pageSize query parameters for paginated results.',
+    'Returns all data sources with optional filters.\n\n' +
+    '**Response formats:**\n' +
+    '- Default: Returns array directly `[{...}]`\n' +
+    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
+    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
+    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
   querystring: {
     type: 'object',
     properties: {

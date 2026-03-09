@@ -292,7 +292,12 @@ export const listReportsSchema: FastifySchema = {
   tags: ['Reports'],
   summary: 'List all reports',
   description:
-    'Retrieves a list of all reports. Include page and pageSize query parameters for paginated results.',
+    'Retrieves a list of all reports.\n\n' +
+    '**Response formats:**\n' +
+    '- Default: Returns array directly `[{...}]`\n' +
+    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
+    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
+    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
   querystring: {
     type: 'object',
     properties: {

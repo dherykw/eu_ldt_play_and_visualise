@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { Box, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import type { ReactNode } from 'react';
 import PVButton from '../PVButton/PVButton';
@@ -37,8 +37,6 @@ const PageHeader = function PageHeader({
   currentView,
   sx,
 }: PageHeaderProps) {
-  const theme = useTheme();
-
   return (
     <Box
       sx={{
@@ -57,7 +55,9 @@ const PageHeader = function PageHeader({
           gap: 2,
         }}
       >
-        <Typography sx={{ ...theme.typography.h4 }}>{title}</Typography>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+          {title}
+        </Typography>
 
         {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
 

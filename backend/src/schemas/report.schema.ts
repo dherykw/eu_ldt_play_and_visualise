@@ -7,11 +7,20 @@
  */
 import { FastifySchema } from 'fastify';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
 } from './common-schemas.js';
-import { errorResponseSchema } from './map.schema.js';
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+  },
+  required: ['error'],
+};
 
 export const scopeSchema = {
   type: 'string',
@@ -291,13 +300,7 @@ export const getReportByNameSchema: FastifySchema = {
 export const listReportsSchema: FastifySchema = {
   tags: ['Reports'],
   summary: 'List all reports',
-  description:
-    'Retrieves a list of all reports.\n\n' +
-    '**Response formats:**\n' +
-    '- Default: Returns array directly `[{...}]`\n' +
-    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
-    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
-    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
+  description: 'Retrieves a list of all reports.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {

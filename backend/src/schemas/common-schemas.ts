@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Luis Avilés Carrión
  */
 
 export const paginationSchema = {
@@ -54,3 +55,10 @@ export const selectPaginatedResponseSchema = {
     },
   },
 };
+
+export const listAllDescription =
+  '\n\n**Response formats:**\n' +
+  '- Default: Returns array directly `[{...}]`\n' +
+  '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
+  '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
+  '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`';

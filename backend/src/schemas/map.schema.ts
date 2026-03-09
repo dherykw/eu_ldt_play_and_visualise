@@ -16,6 +16,7 @@ import {
   mapLayerExample,
 } from './common-examples.js';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
@@ -150,13 +151,7 @@ export const mapItemSchema = {
 export const listMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'List all maps',
-  description:
-    'Retrieves a list of all maps.\n\n' +
-    '**Response formats:**\n' +
-    '- Default: Returns array directly `[{...}]`\n' +
-    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
-    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
-    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
+  description: 'Retrieves a list of all maps.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {

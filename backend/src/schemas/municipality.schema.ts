@@ -10,6 +10,7 @@
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, municipalityExample } from './common-examples.js';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
@@ -162,12 +163,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
   tags: ['Municipalities'],
   summary: 'Get municipalities by filter',
   description:
-    'Returns all municipalities with the filter.\n\n' +
-    '**Response formats:**\n' +
-    '- Default: Returns array directly `[{...}]`\n' +
-    '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
-    '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
-    '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`',
+    'Returns all municipalities with the filter.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {

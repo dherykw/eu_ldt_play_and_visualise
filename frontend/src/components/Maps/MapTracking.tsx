@@ -7,11 +7,10 @@
  *   Luis Aviles
  */
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
-import { AlertColor, Box } from '@mui/material';
+import { AlertColor, Box, IconButton, Tooltip } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGPS } from '../../hooks/useGPS';
-import PVButton from '../PVButton/PVButton';
 import PVSnackbar from '../PVSnackbar/PVSnackbar';
 import { MapTrackingState, TrackingError } from './maps.interfaces';
 
@@ -53,9 +52,6 @@ function MapTracking({ onTrackingChange, disabled = false }: MapTrackingProps) {
   const hookData = useGPS(isTracking);
   const { currentGPS, orientation, errorGPS, errorOrientation, reqPermission } = hookData;
 
-  const buttonVariants = { type: 'primary', scope: 'map' } as const;
-  const buttonModifiers = { selected: isTracking, disabled: isLoading || disabled };
-
   const handleTrackingToggle = useCallback(async () => {
     if (isTracking) {
       setIsTracking(false);
@@ -65,7 +61,7 @@ function MapTracking({ onTrackingChange, disabled = false }: MapTrackingProps) {
 
     try {
       setIsLoading(true);
-      await reqPermission();
+      await Promise.all([reqPermission(), new Promise((resolve) => setTimeout(resolve, 500))]);
       hasShownSuccessRef.current = false;
       hasShownOrientationWarningRef.current = false;
       setIsTracking(true);
@@ -221,15 +217,37 @@ function MapTracking({ onTrackingChange, disabled = false }: MapTrackingProps) {
 
   return (
     <Box sx={{ position: 'relative', display: 'inline-block' }}>
-      <PVButton
-        data-testid="map-tracking-button"
-        variants={buttonVariants}
-        modifiers={buttonModifiers}
-        onClick={handleTrackingToggle}
-      >
-        <GpsFixedIcon />
-        {t('domains.maps.buttons.location')}
-      </PVButton>
+      <Tooltip title={t('domains.maps.buttons.location')} arrow>
+        <IconButton
+          data-testid="map-tracking-button"
+          onClick={handleTrackingToggle}
+          disabled={isLoading || disabled}
+          sx={{
+            bgcolor: 'white',
+            borderRadius: '4px',
+            padding: '4.5px',
+            '&:hover': { backgroundColor: '#e9e8e8ff' },
+            '&.Mui-disabled': {
+              bgcolor: 'white',
+              opacity: 0.6,
+            },
+          }}
+        >
+          <GpsFixedIcon
+            fontSize="small"
+            sx={{
+              color: 'black',
+              ...(isLoading && {
+                animation: 'spin 1s linear infinite',
+                '@keyframes spin': {
+                  '0%': { transform: 'rotate(0deg)' },
+                  '100%': { transform: 'rotate(360deg)' },
+                },
+              }),
+            }}
+          />
+        </IconButton>
+      </Tooltip>
 
       {notification.open && (
         <PVSnackbar severity={notification.severity} message={notification.message} />

@@ -103,13 +103,13 @@
         "associatedDataSources": "Data Sources"
       },
       "placeholders": {
-        "name": "Enter municipality name",
-        "region": "Enter region",
+        "name": "Name of Municipality",
+        "region": "Region of Municipality",
         "geographicalBoundary": {
-          "minLatitude": "Enter minimum latitude",
-          "minLongitude": "Enter minimum longitude",
-          "maxLatitude": "Enter maximum latitude",
-          "maxLongitude": "Enter maximum longitude"
+          "minLatitude": "Minimum Latitude",
+          "minLongitude": "Minimum Longitude",
+          "maxLatitude": "Maximum Latitude",
+          "maxLongitude": "Maximum Longitude"
         },
         "dataSources": "Select associated data sources"
       },
@@ -164,7 +164,7 @@
         "scheduledInterval": "Scheduled Interval (minutes)"
       },
       "placeholders": {
-        "name": "Enter data layer name",
+        "name": "Name of Data Layer",
         "owner": "Enter owner ID",
         "dataSource": "Select data source",
         "type": "Select data layer type",
@@ -647,6 +647,7 @@
     "cancelBody2": "This action cannot be undone."
   },
   "common": {
+    "actions": "Actions",
     "search": "Search",
     "cancel": "Cancel",
     "clear": "Clear",

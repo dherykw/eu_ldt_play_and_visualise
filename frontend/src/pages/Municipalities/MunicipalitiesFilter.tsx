@@ -7,11 +7,11 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FilterSection from '../../components/Filters/FilterSection';
-import FilterPanel from '../../components/Filters/FilterPanel';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
+import FilterPanel from '../../components/Filters/FilterPanel';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
+import FilterSection from '../../components/Filters/FilterSection';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
 
@@ -83,7 +83,45 @@ function MunicipalitiesFilter({ onFiltersChange, currentFilters }: Municipalitie
             label={t('domains.municipalities.fields.region')}
             value={tempRegion}
             onChange={(e) => setTempRegion(e.target.value)}
-            placeholder={t('domains.municipalities.fields.region')}
+            placeholder={t('common.search')}
+            variant="outlined"
+            slotProps={{
+              inputLabel: { shrink: true },
+            }}
+            sx={{
+              height: '48px',
+              backgroundColor: '#fff',
+              '& .MuiInputBase-root': {
+                backgroundColor: '#fff',
+                color: '#21272A',
+                height: '48px',
+              },
+              '& .MuiInputBase-input': {
+                color: '#21272A',
+              },
+              '& .MuiInputBase-input::placeholder': {
+                color: '#21272A',
+                opacity: 1,
+              },
+              '& .MuiSvgIcon-root': {
+                color: '#21272A',
+              },
+              '& .MuiInputLabel-root': {
+                color: '#3F484A',
+              },
+              '& .MuiInputLabel-root.Mui-focused': {
+                color: '#3F484A',
+              },
+              '& .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#21272A',
+              },
+              '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#21272A',
+              },
+              '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                borderColor: '#21272A',
+              },
+            }}
           />
         </FilterPanelContent>
 

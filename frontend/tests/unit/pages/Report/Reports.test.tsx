@@ -214,7 +214,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
     });
   });
 
@@ -366,9 +366,9 @@ describe('Reports component', () => {
     });
 
     await waitFor(() => {
-      const heading = screen.getByRole('heading', { level: 1 });
+      const heading = screen.getByText(/domains\.reports\.home/);
       expect(heading).toBeInTheDocument();
-      expect(heading.textContent).toBe('domains.reports.home');
+      expect(heading.textContent).toContain('domains.reports.home');
     });
   });
 
@@ -486,7 +486,7 @@ describe('Reports component', () => {
     });
 
     await waitFor(() => {
-      const heading = screen.getByRole('heading', { level: 1 });
+      const heading = screen.getByText(new RegExp(mockMapName));
       expect(heading.textContent).toContain(mockMapName);
     });
   });
@@ -665,7 +665,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
       expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
     });
   });
@@ -696,7 +696,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
       expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
     });
   });

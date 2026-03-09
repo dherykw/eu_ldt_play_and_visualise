@@ -41,7 +41,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -68,7 +68,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -101,7 +101,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -127,7 +127,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -147,7 +147,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -171,7 +171,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -199,7 +199,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -233,7 +233,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D={false}
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -265,7 +265,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -294,7 +294,7 @@ describe('MapButtons', () => {
         hasLayers={false}
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -316,7 +316,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -346,8 +346,8 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
         onSummaryClick={mockOnSummaryClick}
+        isTablet={false}
       />,
     );
 
@@ -374,7 +374,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -396,8 +396,8 @@ describe('MapButtons', () => {
         hasLayers={false}
         enable3D
         enableFirstPersonView={false}
-        onTrackingChange={() => {}}
         onSummaryClick={mockOnSummaryClick}
+        isTablet={false}
       />,
     );
 
@@ -421,8 +421,8 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
         onSummaryClick={mockOnSummaryClick}
+        isTablet={false}
       />,
     );
 
@@ -448,7 +448,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={true}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -477,7 +477,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView={true}
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -502,8 +502,8 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
         mapId="test-map-id"
+        isTablet={false}
       />,
     );
 
@@ -524,7 +524,7 @@ describe('MapButtons', () => {
         currentMapMode={MAP_MODES.TWO_D_VIEW}
         hasLayers
         enable3D
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -543,7 +543,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -564,7 +564,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -581,15 +581,12 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
     const summaryButton = screen.getByText('domains.maps.buttons.summary').closest('button');
     expect(summaryButton).toBeDisabled();
-
-    const locationButton = screen.getByTestId('map-tracking-button');
-    expect(locationButton).toBeDisabled();
 
     const exitCompareButton = screen
       .getByText('domains.maps.buttons.exitCompare')
@@ -609,7 +606,7 @@ describe('MapButtons', () => {
         hasLayers
         enable3D
         enableFirstPersonView
-        onTrackingChange={() => {}}
+        isTablet={false}
       />,
     );
 
@@ -621,5 +618,42 @@ describe('MapButtons', () => {
     }
 
     expect(mockHandleSetMode).toHaveBeenCalledWith(MAP_MODES.TWO_D_VIEW);
+  });
+
+  it('should not render main buttons menu when isTablet is true', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D={false}
+        enableFirstPersonView={false}
+        isTablet
+      />,
+    );
+
+    const summaryButton = screen.queryByText('domains.maps.buttons.summary');
+    const reportsButton = screen.queryByText('domains.maps.buttons.reports');
+
+    expect(summaryButton).not.toBeInTheDocument();
+    expect(reportsButton).not.toBeInTheDocument();
+  });
+
+  it('should render main buttons menu when isTablet is false', () => {
+    (mediaQuery.default as jest.Mock).mockReturnValue(false);
+    render(
+      <MapButtons
+        handleSetMapMode={mockHandleSetMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        enable3D={false}
+        enableFirstPersonView={false}
+        isTablet={false}
+      />,
+    );
+
+    const summaryButton = screen.getByText('domains.maps.buttons.summary');
+    expect(summaryButton).toBeInTheDocument();
   });
 });

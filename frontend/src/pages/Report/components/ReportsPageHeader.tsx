@@ -4,16 +4,17 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { Box, IconButton, Menu, MenuItem, Typography } from '@mui/material';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
-import React, { useState } from 'react';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
+import { Box, IconButton, Menu, MenuItem, Typography } from '@mui/material';
 import { TFunction } from 'i18next';
+import React, { useState } from 'react';
+import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import PVButton from '../../../components/PVButton/PVButton';
 import PVDialog from '../../../components/PVDialog/PVDialog';
-import PVConfirmDelete from '../../../components/Forms/PVConfirmDelete';
 import { getReportsDeleteContent } from '../utils/reportsCrudView.utils';
 
 interface ReportsPageHeaderProps {
@@ -23,6 +24,7 @@ interface ReportsPageHeaderProps {
     onDelete?: () => void;
     onConfirmDelete?: () => void;
     onExport?: () => void | Promise<void>;
+    onInstanceHistory?: () => void;
   };
   readonly t: TFunction;
   readonly isExporting?: boolean;
@@ -50,6 +52,11 @@ function ReportsPageHeader({
   const handleEdit = () => {
     handleClose();
     actions?.onEdit?.();
+  };
+
+  const handleInstanceHistory = () => {
+    handleClose();
+    actions?.onInstanceHistory?.();
   };
 
   const handleOpenDeleteConfirm = () => {
@@ -89,8 +96,11 @@ function ReportsPageHeader({
     </>
   );
 
-  const hasActions = actions && (actions.onEdit ?? actions.onDelete ?? actions.onExport);
-  const hasMenuActions = actions && (actions.onEdit ?? actions.onDelete);
+  const hasActions =
+    actions &&
+    (actions.onEdit ?? actions.onDelete ?? actions.onExport ?? actions.onInstanceHistory);
+  const hasMenuActions =
+    actions && (actions.onEdit ?? actions.onDelete ?? actions.onInstanceHistory);
 
   return (
     <Box>
@@ -147,6 +157,12 @@ function ReportsPageHeader({
                   },
                 }}
               >
+                {actions.onInstanceHistory && (
+                  <MenuItem onClick={handleInstanceHistory}>
+                    <RestoreOutlinedIcon sx={{ mr: 1 }} />
+                    {t('domains.reports.instance_history')}
+                  </MenuItem>
+                )}
                 {actions.onEdit && (
                   <MenuItem onClick={handleEdit}>
                     <EditOutlinedIcon sx={{ mr: 1 }} />

@@ -595,4 +595,149 @@ describe('ReportsPageHeader', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
+
+  describe('Instance History Action', () => {
+    const mockOnInstanceHistory = jest.fn();
+
+    beforeEach(() => {
+      mockOnInstanceHistory.mockClear();
+    });
+
+    it('should display more menu when onInstanceHistory is the only action provided', () => {
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onInstanceHistory: mockOnInstanceHistory,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      expect(screen.getByLabelText('more')).toBeInTheDocument();
+    });
+
+    it('should display Instance History menu item when onInstanceHistory is provided', async () => {
+      const user = userEvent.setup();
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onEdit: mockOnEdit,
+            onDelete: mockOnDelete,
+            onInstanceHistory: mockOnInstanceHistory,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      const moreButton = screen.getByLabelText('more');
+      await user.click(moreButton);
+
+      expect(
+        screen.getByRole('menuitem', { name: /domains.reports.instance_history/i }),
+      ).toBeInTheDocument();
+    });
+
+    it('should call onInstanceHistory when Instance History menu item is clicked', async () => {
+      const user = userEvent.setup();
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onEdit: mockOnEdit,
+            onDelete: mockOnDelete,
+            onInstanceHistory: mockOnInstanceHistory,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      const moreButton = screen.getByLabelText('more');
+      await user.click(moreButton);
+
+      const historyMenuItem = screen.getByRole('menuitem', {
+        name: /domains.reports.instance_history/i,
+      });
+      await user.click(historyMenuItem);
+
+      expect(mockOnInstanceHistory).toHaveBeenCalledTimes(1);
+    });
+
+    it('should close menu after clicking Instance History', async () => {
+      const user = userEvent.setup();
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onEdit: mockOnEdit,
+            onDelete: mockOnDelete,
+            onInstanceHistory: mockOnInstanceHistory,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      const moreButton = screen.getByLabelText('more');
+      await user.click(moreButton);
+
+      const historyMenuItem = screen.getByRole('menuitem', {
+        name: /domains.reports.instance_history/i,
+      });
+      await user.click(historyMenuItem);
+
+      await waitFor(() => {
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      });
+    });
+
+    it('should display Instance History menu item before Edit menu item', async () => {
+      const user = userEvent.setup();
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onEdit: mockOnEdit,
+            onDelete: mockOnDelete,
+            onInstanceHistory: mockOnInstanceHistory,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      const moreButton = screen.getByLabelText('more');
+      await user.click(moreButton);
+
+      const menuItems = screen.getAllByRole('menuitem');
+      const historyItemIndex = menuItems.findIndex((item) =>
+        item.textContent?.includes('domains.reports.instance_history'),
+      );
+      const editItemIndex = menuItems.findIndex((item) =>
+        item.textContent?.includes('common.edit'),
+      );
+
+      expect(historyItemIndex).toBeLessThan(editItemIndex);
+    });
+
+    it('should not display Instance History menu item when onInstanceHistory is not provided', async () => {
+      const user = userEvent.setup();
+      render(
+        <ReportsPageHeader
+          title="Test Report"
+          actions={{
+            onEdit: mockOnEdit,
+            onDelete: mockOnDelete,
+          }}
+          t={mockTranslation}
+        />,
+      );
+
+      const moreButton = screen.getByLabelText('more');
+      await user.click(moreButton);
+
+      expect(
+        screen.queryByRole('menuitem', { name: /domains.reports.instance_history/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

@@ -13,7 +13,8 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ArrowBackIcon from '../../../../assets/icons/ArrowLeftIcon';
 import DetailsPanel from '../../../../components/DetailsPanel/DetailsPanel';
-import { MapError } from '../../../../components/Maps/maps.interfaces';
+import { MapError, MapTrackingState } from '../../../../components/Maps/maps.interfaces';
+import MapTracking from '../../../../components/Maps/MapTracking';
 import PVButton from '../../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../../config/config.const';
 import { useMapLayout } from '../../../../context/MapLayoutContext';
@@ -33,6 +34,7 @@ interface MapsFormLayoutProps {
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly currentMapMode: string;
   readonly plots: MapPlot[];
+  readonly onTrackingChange: (state: MapTrackingState) => void;
 }
 
 function MapsFormLayout({
@@ -48,6 +50,7 @@ function MapsFormLayout({
   onFeatureClick,
   currentMapMode,
   plots,
+  onTrackingChange,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -67,6 +70,22 @@ function MapsFormLayout({
     setIsCustomPanelOpen(false);
     onCloseDetailsPanel();
   };
+
+  const BUTTONS_POSITIONS = {
+    location: {
+      [MAP_MODES.COMPARE]: { top: '135px', right: '27px' },
+      [MAP_MODES.FIRST_PERSON_VIEW]: { top: '10px', right: '10px' },
+      default: { top: '105px', right: '10px' },
+    },
+    plots: {
+      [MAP_MODES.COMPARE]: { top: '170px', right: '27px' },
+      [MAP_MODES.FIRST_PERSON_VIEW]: { top: '45px', right: '10px' },
+      default: { top: '140px', right: '10px' },
+    },
+  };
+
+  const getPosition = (button: keyof typeof BUTTONS_POSITIONS, mode: string) =>
+    BUTTONS_POSITIONS[button][mode] || BUTTONS_POSITIONS[button].default;
 
   return (
     <Box
@@ -99,7 +118,7 @@ function MapsFormLayout({
             sx={{
               minWidth: '100px',
               maxWidth: { xs: '150px', sm: '250px', md: '380px' },
-              width: { xs: '150px', sm: '250px', md: '340px', lg: '380px' },
+              width: { xs: '150px', sm: '250px', md: '320px', lg: '380px' },
               overflowY: 'auto',
               padding: '0px 8px 0px 16px',
               position: 'relative',
@@ -136,12 +155,21 @@ function MapsFormLayout({
                 on3DStatusChange={visualizationProps.on3DStatusChange}
                 onFirstPersonViewStatusChange={visualizationProps.onFirstPersonViewStatusChange}
               />
+              <Box
+                sx={{
+                  position: 'absolute',
+                  ...getPosition('location', currentMapMode),
+                  zIndex: 1000,
+                  pointerEvents: 'auto',
+                }}
+              >
+                <MapTracking onTrackingChange={onTrackingChange} />
+              </Box>
               {plots.length > 0 && (
                 <Box
                   sx={{
                     position: 'absolute',
-                    top: currentMapMode === MAP_MODES.COMPARE ? '140px' : '110px',
-                    right: currentMapMode === MAP_MODES.COMPARE ? '27px' : '10px',
+                    ...getPosition('plots', currentMapMode),
                     zIndex: 1000,
                     pointerEvents: 'auto',
                   }}

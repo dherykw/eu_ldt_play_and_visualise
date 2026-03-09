@@ -274,7 +274,7 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.all_reports')).toBeInTheDocument();
     });
   });
 
@@ -415,9 +415,7 @@ describe('AllReports component', () => {
     renderWithContext(<AllReports />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        'domains.reports.report_details',
-      );
+      expect(screen.getByText('domains.reports.report_details')).toBeInTheDocument();
       expect(screen.getByLabelText('more')).toBeInTheDocument();
     });
   });

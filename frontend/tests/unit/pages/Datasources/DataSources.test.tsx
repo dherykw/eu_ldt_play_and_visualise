@@ -144,7 +144,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
     const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(1);
     createButtons.forEach((button) => {
@@ -239,7 +239,7 @@ describe('DataSources component', () => {
     const article = screen.getByTestId('main-page-article');
     expect(article).toBeInTheDocument();
     expect(article).toHaveClass('main-page-article');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render a list of data sources when dataSources is not empty', () => {
@@ -266,7 +266,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).not.toBeDisabled();
   });
@@ -289,7 +289,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByTestId('dataSources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should display the error message when useList returns an error', async () => {
@@ -345,7 +345,7 @@ describe('DataSources component', () => {
     });
 
     expect(mockCreate).toHaveBeenCalledWith({ name: 'New Source' });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should handle data source removal', async () => {
@@ -490,7 +490,7 @@ describe('DataSources component', () => {
       isMutating: true,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render DELETE_ERROR state with correct h1', () => {
@@ -516,7 +516,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should handle edit action when edit button is clicked', async () => {

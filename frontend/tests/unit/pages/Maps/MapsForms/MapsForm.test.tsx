@@ -19,6 +19,7 @@ import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import { LayerType, MapPlot, MapScope, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsForm, { MapsFormAdapter } from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
+import MapsFormLayout from '../../../../../src/pages/Maps/MapsForms/MapsFormLayout/MapsFormLayout';
 import MapsFormPlot from '../../../../../src/pages/Maps/MapsForms/MapsFormPlot';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
@@ -1316,10 +1317,39 @@ describe('MapsForm', () => {
     (calculateBoundaryFromPoint as jest.Mock).mockReturnValue(mockBoundary);
 
     let onTrackingChangeFn: ((state: MapTrackingState) => void) | undefined;
-    (MapsFormToolbar as unknown as jest.Mock).mockImplementation((props) => {
-      onTrackingChangeFn = props.onTrackingChange;
-      return <div data-testid="maps-form-toolbar" />;
-    });
+    (MapsFormLayout as unknown as jest.Mock).mockImplementation(
+      ({
+        sidebarContent,
+        toolbarContent,
+        onCloseSidebar,
+        isSidebarOpen,
+        VisualizationComponent,
+        visualizationProps,
+        onTrackingChange,
+      }) => {
+        onTrackingChangeFn = onTrackingChange;
+        return (
+          <div data-testid="maps-form-layout">
+            {isSidebarOpen && (
+              <div data-testid="sidebar">
+                {sidebarContent}
+                <button
+                  type="button"
+                  onClick={onCloseSidebar}
+                  data-testid="close-sidebar-button"
+                  aria-label="Close sidebar"
+                />
+              </div>
+            )}
+            <div data-testid="toolbar">{toolbarContent}</div>
+            <div data-testid="visualization-container">
+              {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+              <VisualizationComponent {...visualizationProps} />
+            </div>
+          </div>
+        );
+      },
+    );
 
     await act(async () => {
       renderWithProviders(
@@ -1360,7 +1390,7 @@ describe('MapsForm', () => {
     expect(calculateBoundaryFromPoint).toHaveBeenCalledWith(trackingState.currentGPS, 0.25);
     expect(MapsFormVisualization).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        combineBoundary: mockBoundary,
+        combineBoundary: { ...mockBoundary, bearing: trackingState.bearing },
       }),
       undefined,
     );

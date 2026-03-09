@@ -35,7 +35,7 @@ describe('MapTracking', () => {
 
   it('should render the button with tracking label initially', () => {
     render(<MapTracking onTrackingChange={mockOnTrackingChange} />);
-    const button = screen.getByText('domains.maps.buttons.location');
+    const button = screen.getByTestId('map-tracking-button');
     expect(button).toBeInTheDocument();
   });
 
@@ -63,9 +63,10 @@ describe('MapTracking', () => {
 
     fireEvent.click(button);
 
-    expect(mockReqPermission).toHaveBeenCalled();
-    const updatedButton = await screen.findByText('domains.maps.buttons.location');
-    expect(updatedButton).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockReqPermission).toHaveBeenCalled();
+    });
+    expect(button).toBeInTheDocument();
   });
 
   it('should emit updated tracking state when enabled', async () => {

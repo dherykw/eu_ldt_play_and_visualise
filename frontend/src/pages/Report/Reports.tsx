@@ -181,6 +181,7 @@ const Reports = function ReportsComponent(): ReactElement {
         onRemove: handlers.onRemove,
         onConfirmRemove: handlers.onConfirmRemove,
         onExport: handlers.onExport,
+        onInstanceHistory: handlers.onInstanceHistory,
       }}
       isExporting={isExporting}
       t={t}

@@ -8,8 +8,8 @@
  *   Pablo Bruixola
  */
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import { MAP_MODES } from '../../../../../src/config/config.const';
+import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 
 describe('MapsFormToolbar', () => {
   const defaultProps = {
@@ -26,8 +26,8 @@ describe('MapsFormToolbar', () => {
     handleValidateFields: jest.fn(),
     enable3D: false,
     mapId: undefined,
-    onTrackingChange: jest.fn(),
     enableFirstPersonView: false,
+    isTablet: false,
   };
 
   beforeEach(() => {
@@ -51,8 +51,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(
@@ -77,8 +77,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(
@@ -103,8 +103,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(
@@ -129,8 +129,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -154,8 +154,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
 
@@ -189,8 +189,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -214,8 +214,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -236,8 +236,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -260,8 +260,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -282,8 +282,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -306,8 +306,8 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(
@@ -332,11 +332,61 @@ describe('MapsFormToolbar', () => {
         handleValidateFields={defaultProps.handleValidateFields}
         enable3D={false}
         mapId={defaultProps.mapId}
-        onTrackingChange={defaultProps.onTrackingChange}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={defaultProps.isTablet}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);
     expect(screen.queryAllByRole('button', { name: 'common.cancel' })).toHaveLength(1);
+  });
+
+  it('should accept and render with isTablet prop set to true', () => {
+    render(
+      <MapsFormToolbar
+        isSidebarOpen={false}
+        onOpenSidebar={defaultProps.onOpenSidebar}
+        onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
+        actualIsSubmitting={defaultProps.actualIsSubmitting}
+        isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
+        mapId={defaultProps.mapId}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet
+      />,
+    );
+    // Verify that the component renders without errors with isTablet=true
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+  });
+
+  it('should accept and render with isTablet prop set to false', () => {
+    render(
+      <MapsFormToolbar
+        isSidebarOpen={false}
+        onOpenSidebar={defaultProps.onOpenSidebar}
+        onCancel={defaultProps.onCancel}
+        onShowCancel={defaultProps.onShowCancel}
+        actualIsSubmitting={defaultProps.actualIsSubmitting}
+        isSubmitDisabled={defaultProps.isSubmitDisabled}
+        isReadOnly={defaultProps.isReadOnly}
+        handleSetMapMode={defaultProps.handleSetMapMode}
+        currentMapMode={MAP_MODES.TWO_D_VIEW}
+        hasLayers
+        onSave={defaultProps.onSave}
+        handleValidateFields={defaultProps.handleValidateFields}
+        enable3D={false}
+        mapId={defaultProps.mapId}
+        enableFirstPersonView={defaultProps.enableFirstPersonView}
+        isTablet={false}
+      />,
+    );
+    // Verify that the component renders without errors with isTablet=false
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
 });

@@ -8,7 +8,7 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ function DataLayersForm({
   const TRANSLATION_PREFIX = 'domains.dataLayers';
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { config: appConfig } = useAppConfig();
-
+  const theme = useTheme();
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const dataLayerId = initialData?.id;
 
@@ -178,7 +178,9 @@ function DataLayersForm({
 
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box
           sx={{
@@ -193,7 +195,7 @@ function DataLayersForm({
               name="name"
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-              placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              placeholder={t(`${TRANSLATION_PREFIX}.placeholders.name`)}
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
@@ -238,14 +240,16 @@ function DataLayersForm({
       </Accordion>
       <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box sx={{ maxWidth: '402px', paddingLeft: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.dataSource`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.dataSource`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSource`)}
             DOMAIN="dataSources"
             width="100%"
             rules={{
@@ -258,7 +262,9 @@ function DataLayersForm({
       {(dataLayerType === 'SCHEDULED' || dataLayerType === 'REAL_TIME') && (
         <Accordion sx={accordionStyleSx} defaultExpanded>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
+            <Typography sx={{ ...theme.typography.labelLarge }}>
+              {t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}
+            </Typography>
           </AccordionSummary>
           <Box
             sx={{

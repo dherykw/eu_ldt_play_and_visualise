@@ -14,6 +14,7 @@ import {
   dataSourceExample,
 } from './common-examples.js';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
@@ -194,7 +195,7 @@ export const getAllDataSourcesSchema: FastifySchema = {
   tags: ['DataSources'],
   summary: 'List all data sources',
   description:
-    'Returns all data sources with optional filters. Include page and pageSize query parameters for paginated results.',
+    'Returns all data sources with optional filters.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {

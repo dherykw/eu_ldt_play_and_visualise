@@ -10,6 +10,7 @@
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, dataLayerExample } from './common-examples.js';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
@@ -80,8 +81,7 @@ const dataLayerItemWithPlotsSchema = {
 export const listDataLayerSchema: FastifySchema = {
   tags: ['DataLayers'],
   summary: 'List all data layers',
-  description:
-    'Retrieves a list of all data layers. Include page and pageSize query parameters for paginated results.',
+  description: 'Retrieves a list of all data layers.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {

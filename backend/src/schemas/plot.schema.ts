@@ -12,6 +12,7 @@ import {
   commonForbiddenExamples,
 } from './common-examples.js';
 import {
+  listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
@@ -136,7 +137,8 @@ export const listPlotsSchema: FastifySchema = {
   tags: ['Plots'],
   summary: 'List all plots for a data layer',
   description:
-    'Retrieves all plots associated with a specific data layer. Include page and pageSize query parameters for paginated results.',
+    'Retrieves all plots associated with a specific data layer.' +
+    listAllDescription,
   params: {
     type: 'object',
     properties: {

@@ -496,8 +496,19 @@ paths:
     get:
       summary: Get municipalities by filter
       description: >-
-        Returns all municipalities with the filter. Include page and pageSize
-        query parameters for paginated results.
+        Returns all municipalities with the filter.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Municipalities
       parameters:
@@ -1486,8 +1497,19 @@ paths:
     get:
       summary: List all data sources
       description: >-
-        Returns all data sources with optional filters. Include page and
-        pageSize query parameters for paginated results.
+        Returns all data sources with optional filters.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - DataSources
       parameters:
@@ -3512,8 +3534,19 @@ paths:
     get:
       summary: List all data layers
       description: >-
-        Retrieves a list of all data layers. Include page and pageSize query
-        parameters for paginated results.
+        Retrieves a list of all data layers.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - DataLayers
       parameters:
@@ -4511,8 +4544,19 @@ paths:
     get:
       summary: List all plots for a data layer
       description: >-
-        Retrieves all plots associated with a specific data layer. Include page
-        and pageSize query parameters for paginated results.
+        Retrieves all plots associated with a specific data layer.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Plots
       parameters:
@@ -5664,8 +5708,19 @@ paths:
     get:
       summary: List all maps
       description: >-
-        Retrieves a list of all maps. Include page and pageSize query parameters
-        for paginated results.
+        Retrieves a list of all maps.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Maps
       parameters:
@@ -7958,8 +8013,19 @@ paths:
     get:
       summary: List all reports
       description: >-
-        Retrieves a list of all reports. Include page and pageSize query
-        parameters for paginated results.
+        Retrieves a list of all reports.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Reports
       parameters:

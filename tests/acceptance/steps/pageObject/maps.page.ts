@@ -459,6 +459,11 @@ export class MapsPage extends CommonPage {
 
     async compareMapsAreSame(isNotSame: boolean) {
         await this.page.waitForTimeout(2000);
+        const mapTrackingSelector = '[data-testid="map-tracking-button"]';
+        await this.page.addStyleTag({
+            content: `${mapTrackingSelector} { display: none !important; }`
+      });
+  
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
         await this.waitForZoomToNotChange(1)

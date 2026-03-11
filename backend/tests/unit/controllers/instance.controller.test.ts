@@ -27,6 +27,16 @@ vi.mock('../../../src/utils/errorUtils.js', () => ({
   serializeErrorForLogging: vi.fn(),
 }));
 
+vi.mock('../../../src/models/instance.model.js', () => ({
+  Instance: {
+    getAttributes: vi.fn(() => ({
+      id: { type: {} },
+      created_at: { type: {} },
+      report_id: { type: {} },
+    })),
+  },
+}));
+
 const FAKE_BEARER_TOKEN = `Bearer fake-jwt-token-${Date.now()}`;
 
 describe('instance.controller', () => {

@@ -7,10 +7,15 @@
 import { listInstancesService } from '@services/instance.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { Instance } from '../models/instance.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 
 const FILE = 'instance.controller.ts';
 const LIST_ERROR_MESSAGE = 'Error fetching instances';
@@ -22,18 +27,15 @@ export const listInstances = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'listInstances';
   try {
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage = 'Invalid filters format';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: LIST_ERROR_MESSAGE,
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Instance);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: LIST_ERROR_MESSAGE,
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(

@@ -7,6 +7,7 @@
  */
 import { Model, ModelStatic, Op } from 'sequelize';
 import { FilterParams } from '../types/filter.type';
+import { validate as isValidUUID } from 'uuid';
 
 function getOperatorMap(op: string): symbol | undefined {
   const operatorMap: Record<string, symbol> = {
@@ -99,4 +100,88 @@ export function buildQuery(filters: FilterParams[], model: ModelStatic<Model>) {
   });
 
   return where;
+}
+
+export const FILTERS_ERROR_MESSAGE = 'Invalid filters format';
+
+function isValidFilterStructure(filter: any): boolean {
+  return (
+    typeof filter === 'object' &&
+    filter !== null &&
+    'field' in filter &&
+    'op' in filter &&
+    'value' in filter
+  );
+}
+
+function isValueValidForType(value: any, type: string): boolean {
+  switch (type) {
+    case 'UUID':
+      return typeof value === 'string' && isValidUUID(value);
+
+    case 'INTEGER':
+    case 'BIGINT':
+      return !isNaN(Number(value)) && Number.isInteger(Number(value));
+
+    case 'FLOAT':
+    case 'REAL':
+    case 'DOUBLE':
+    case 'DECIMAL':
+      return !isNaN(Number(value));
+
+    case 'BOOLEAN':
+      return (
+        value === 'true' ||
+        value === 'false' ||
+        value === true ||
+        value === false
+      );
+
+    case 'DATE':
+    case 'DATEONLY':
+      return !isNaN(Date.parse(value));
+
+    case 'STRING':
+    case 'TEXT':
+    case 'CHAR':
+    case 'VARCHAR':
+      return typeof value === 'string';
+
+    default:
+      return true;
+  }
+}
+
+export function getFilters(
+  filtersQuery: string | undefined,
+  model: ModelStatic<Model>
+): FilterParams[] {
+  if (!filtersQuery) {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(filtersQuery);
+    if (!Array.isArray(parsed)) {
+      throw new Error(FILTERS_ERROR_MESSAGE);
+    }
+
+    const attributes = model.getAttributes() as Record<string, any>;
+
+    for (const filter of parsed) {
+      const attr = attributes[filter.field];
+
+      if (
+        !isValidFilterStructure(filter) ||
+        !attr ||
+        !isValueValidForType(filter.value, attr.type.constructor.name)
+      ) {
+        throw new Error(FILTERS_ERROR_MESSAGE);
+      }
+    }
+
+    return parsed;
+  } catch {
+    throw new Error(FILTERS_ERROR_MESSAGE);
+  }
 }

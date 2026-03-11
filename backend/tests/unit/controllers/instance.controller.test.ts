@@ -30,9 +30,9 @@ vi.mock('../../../src/utils/errorUtils.js', () => ({
 vi.mock('../../../src/models/instance.model.js', () => ({
   Instance: {
     getAttributes: vi.fn(() => ({
-      id: { type: {} },
-      created_at: { type: {} },
-      report_id: { type: {} },
+      id: { type: { constructor: { name: 'UUID' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      report_id: { type: { constructor: { name: 'UUID' } } },
     })),
   },
 }));
@@ -171,7 +171,13 @@ describe('instance.controller', () => {
     });
 
     it('should parse filters when provided as JSON string', async () => {
-      const filters = [{ field: 'id', op: 'eq', value: '123' }];
+      const filters = [
+        {
+          field: 'id',
+          op: 'eq',
+          value: 'f2f8b288-d193-47aa-98fc-b43d0b55f683',
+        },
+      ];
       mockRequest.query = { filters: JSON.stringify(filters) };
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 

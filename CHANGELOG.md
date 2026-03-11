@@ -1,3 +1,159 @@
+# Changelog from D03.04.1.Mar2026 to PV-1.0.0
+ 
+## feat
+- Add image external
+- fix MapSource typing in processLayersToGeoJSON test
+- unify processLayersToGeoJSON tests under utils
+- Change legend display in maps export
+- allow fixed numeric extrusion height in XR
+- add instance history action to reports components and tests
+- increase AR DOM overlay branch coverage
+- use server side select in frontend
+- add select parameter to lists in backend
+- use server side pagination on filters
+- kanban pagination
+- implement server-side pagination for instances
+- feat: implement server-side pagination for reports
+- datalayer pagination
+- update plot service to add pagination
+- plots pagination
+- map pagination
+- dataSources server side pagination
+- DataSources pagination implementation
+- fixed tests
+- add server side pagination at municipalities
+- add municipalities list pagination on backend
+- add shared pagination logic on frontend
+- implement useNavigateAfterLoading hook and associated tests
+- add tests for edit functionality in Maps and MapsForm components
+- add character counter for description field in MapsFormMap and ReportsFormGeneral components
+- implement edit functionality in Maps forms and tests
+- add unit tests
+- minor updates
+- add ColorSwatch, ColorTooltipContent, and LayerColorCell components
+- add ingress-nginx ConfigMap
+- add ErrorDisplay component and integrate into CrudView; update tests for error handling
+- add maxLength validation for attribution field in data source schema and form
+- add attribution field in dataSource form and add it in to map attributions
+- split frontend bundle
+- add attribution field to data sources and update related services
+- update ajv dependency to 8.18.0 across all packages
+- remove i18next banner from browser console
+- implement new test case to processDependenciesHelper
+- add error details to logs
+
+## PR Merge
+- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
+
+## refactor
+- unify response format descriptions across multiple schemas
+- enhance API documentation with detailed response formats for various endpoints
+- reorganize imports and update Box component layout in ReportsForm
+- remove onTrackingChange prop from MapsFormToolbar tests
+- unify sort icon usage across components and update related tests
+- remove onTrackingChange prop from MapButtons and update related components
+- remove all scss files
+- remove filter toggle funcionality
+- truncateJson utility and ColorTooltipContent tests
+- remove css styles and implement max length for SideBar content
+- remove console log statements from fetchDataLayerData and MapView components
+- update error message for data retrieval failure
+- remove unknown error and update unit tests
+- enhance log level handling and update log entry structure
+- update error handling to the rest of controllers
+- handle errors in plot and municipality controller
+- handle errors in dataSource.controller
+- handle errors in dataLayer controller
+- handle controller errors
+
+## fix
+- update setFilterWith
+- hide map tracking button before map image comparison
+- show h1 headers on lists
+- filter out non-reproducible accessibility violations in report form
+- filter out empty breadcrumb labels
+- fix map selection features on map_visualisation and map_navigation
+- fix acceptance tests
+- load map data by id from api
+- update placeholder text and styles in MunicipalitiesFilter component for improved UI
+- update placeholder texts in localization files for improved clarity
+- adjust padding in ToolsMenu component for improve layout
+- update typography styles in DataLayers, DataSources, and Municipalities forms
+- restore AR controls in compatible sessions
+- remove paginated query in PVDataSelect
+- handle buttons in tablet/desktop
+- disable FPV Button when no building layer visible
+- page header typography
+- fix breadcrumb and sidebar on report instancies
+- fix warnings in some tests
+- remove sass dependencies
+- fix merge conflicts
+- add isOwner to listReportsSchema
+- change 403 error details when createReport
+- fix calculateNextRun call in updateReportService
+- fix sonarq issues
+- handle permissions error in createReport
+- fix dataLayer routes tests
+- fix public reports on private maps in frontend
+- fix public reports on private maps in backend
+- remove old validateTimeNotInPast function
+- Fix validateTimeNotInPast function
+- ensure date filters remain accessible when no instances found
+- enhance filter components with improved styling and layout adjustments
+- fix flaky test and remove console.warn
+- update pipeline for SBOM generation
+- add exclusion patterns to cdxgen command for SBOM generation
+- fix deps issue and SBOM generation
+- adjust padding in FilterSection and CrudView components for better layout
+- update userWantsFilters logic to include currentFilters
+- vr vars removed from details panel
+- update backend dependencies and docker image
+- update cdxgen command to use scoped package
+- update dependencies
+- fix nested ternary operation
+- update filters to manage paginated data
+- update attribution default value to an empty string
+- fix inconsistency wirh required field suffix *
+- fix tokens management
+- npm audit fix
+- fix json defautl  on color by category
+- fix PVColor height
+- fix sonarq issue
+- fix api/assets allowed roles
+- remove error.message from FirstPersonController
+- translate maplibre errors
+- fix Request Header Or Cookie Too Large
+- delay FirstPersonView init and reload geo data
+- add namespace to ingress definitions
+- sort list records by date desc
+- change error status to BAD_REQUEST on token refresh failure
+- fix sonarq issue with same filename on frontend and backend
+- fix environment inconsistency
+- remove duplicated api calls on CookieBanner
+- update report layers export and remove admin when no userRoles
+- check security before data validations
+- fix sonarq issues
+- update next run calculation in updateReportService
+- fix one time crud issues on frontend
+- fix one time crud issues on backend
+- fix minor issues
+- update calculateNextRun
+- fix sonarq issues
+- endDate is not required and refactoring
+- fix sonarq issue
+- remove check for outputs.name on UCS experiments
+- simplify handleBreadcrumbClick function by removing unused label parameter
+- fix breadcrumb navigation
+- remove transaction parameter from findByPk calls in dissasociateMapMunicipalityService
+- update delete flow to use 'id' attribute and remove transaction parameter from plot retrieval
+- prevent duplicate MapDatalayers by filtering based on 'id'
+- add 'id' attribute to MapDatalayers include structure
+- update mapDataLayer attributes and enhance map deependency processing logic
+
+## file_changes
+- Renamed frontendTest.yml to frontendTests.yml- Added frontendTest.yml- Deleted demo- Deleted demo- Deleted frontendTests.yml- Deleted buildAndDeploy.yml
+
+
 # Changelog from D03.04.Feb to D03.04.Mar2026
  
 ## fix
@@ -1734,6 +1890,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import * as dotenv from 'dotenv';
 import * as fs from "fs";
@@ -138,4 +139,12 @@ export default async function globalSetup() {
     await createData('plots', tokens);
     await createData('maps', tokens, 5);
     await createData('reports', tokens);
+}
+
+// Execute when running directly (not when imported by Playwright)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    globalSetup().catch(error => {
+        console.error('Error during setup:', error);
+        process.exit(1);
+    });
 }

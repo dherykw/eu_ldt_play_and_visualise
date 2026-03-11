@@ -22,6 +22,7 @@ const mockModel = {
     createdAt: { type: { constructor: { name: 'DATE' } } },
     price: { type: { constructor: { name: 'FLOAT' } } },
     entity_id: { type: { constructor: { name: 'UUID' } } },
+    metadata: { type: { constructor: { name: 'JSONB' } } },
     unknownField: undefined,
   }),
 } as unknown as ModelStatic<Model>;
@@ -164,6 +165,38 @@ describe('getFilters', () => {
 
   test('should throw error when filtersQuery is invalid JSON', () => {
     const filtersQuery = '"name","op":"lk","value":"val"}]';
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when FLOAT field receives invalid number value', () => {
+    const filters = [{ field: 'price', op: 'eq', value: 'invalid' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when BOOLEAN field receives invalid boolean value', () => {
+    const filters = [{ field: 'active', op: 'eq', value: 'not-a-boolean' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when DATE field receives invalid date value', () => {
+    const filters = [{ field: 'createdAt', op: 'eq', value: 'invalid-date' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error for unsupported field type', () => {
+    const filters = [{ field: 'metadata', op: 'eq', value: 'test' }];
+    const filtersQuery = JSON.stringify(filters);
     expect(() => getFilters(filtersQuery, mockModel)).toThrow(
       FILTERS_ERROR_MESSAGE
     );

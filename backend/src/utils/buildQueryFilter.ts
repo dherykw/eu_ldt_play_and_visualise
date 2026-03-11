@@ -148,7 +148,7 @@ function isValueValidForType(value: any, type: string): boolean {
       return typeof value === 'string';
 
     default:
-      return true;
+      return false;
   }
 }
 

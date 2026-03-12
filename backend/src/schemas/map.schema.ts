@@ -546,7 +546,7 @@ export const exportMapImageSchema: FastifySchema = {
     properties: {
       exportData: {
         type: 'string',
-        description: 'A URL-encoded JSON string with export parameters.',
+        description: 'A URL-encoded JSON object with export parameters.',
       },
     },
   },

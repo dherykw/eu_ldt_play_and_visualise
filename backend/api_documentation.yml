@@ -6759,7 +6759,7 @@ paths:
         - Maps
       parameters:
         - type: string
-          description: A URL-encoded JSON string with export parameters.
+          description: A URL-encoded JSON object with export parameters.
           required: true
           in: query
           name: exportData

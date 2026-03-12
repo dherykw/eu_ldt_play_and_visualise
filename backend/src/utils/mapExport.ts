@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import {
   fetchDataLayerData,
@@ -16,6 +17,8 @@ import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from './dataLayerData/getUCSToken.js';
 import { Municipality } from './maps.mapper.js';
 import { getLegendSVG } from './getLegendSVG.js';
+import { ExportParams } from '../types/export.type.js';
+import { validate as isValidUUID } from 'uuid';
 
 export interface Boundary {
   minLatitude: number;
@@ -215,4 +218,55 @@ export function createLegend(
     }
   );
   return legendSVG;
+}
+
+const VALID_EXPORT_FORMATS = ['png', 'jpeg', 'svg', 'gif'] as const;
+const MAX_EXPORT_DIMENSION = 4096;
+
+function isValidDimension(value: unknown, maxDimension: number): boolean {
+  return typeof value === 'number' && value > 0 && value <= maxDimension;
+}
+
+function isInArray<T>(value: unknown, array: readonly T[]): value is T {
+  return array.includes(value as T);
+}
+
+export function validateExportData(data: string): ExportParams | false {
+  let parsedData;
+
+  try {
+    parsedData = JSON.parse(data) as Record<string, unknown>;
+  } catch {
+    return false;
+  }
+
+  if (typeof parsedData !== 'object' || parsedData === null) {
+    return false;
+  }
+
+  const hasValidFormat = isInArray(parsedData.format, VALID_EXPORT_FORMATS);
+  const hasValidDimensions =
+    isValidDimension(parsedData.width, MAX_EXPORT_DIMENSION) &&
+    isValidDimension(parsedData.height, MAX_EXPORT_DIMENSION);
+  const hasValidLegend = typeof parsedData.legend === 'boolean';
+  const hasValidLayers =
+    Array.isArray(parsedData.layers) &&
+    parsedData.layers.every((layer) => isValidUUID(layer));
+
+  if (
+    !hasValidFormat ||
+    !hasValidDimensions ||
+    !hasValidLegend ||
+    !hasValidLayers
+  ) {
+    return false;
+  }
+
+  return {
+    format: parsedData.format,
+    width: parsedData.width,
+    height: parsedData.height,
+    legend: parsedData.legend,
+    layers: parsedData.layers,
+  } as ExportParams;
 }

@@ -173,11 +173,9 @@ describe('CookieBanner', () => {
     await waitFor(() => {
       expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
-          acceptance_datetime: expect.any(Date),
           cookie_id: '1',
         },
         {
-          acceptance_datetime: expect.any(Date),
           cookie_id: '2',
         },
       ]);

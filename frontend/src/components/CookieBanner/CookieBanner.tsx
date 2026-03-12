@@ -102,7 +102,6 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
 
   const handleAcceptCookies = () => {
     const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
-      acceptance_datetime: new Date(),
       cookie_id: cookieId,
     }));
 

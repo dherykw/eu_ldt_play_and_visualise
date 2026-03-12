@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 export const errorResponseSchema = {
   type: 'object',
@@ -30,7 +31,6 @@ export const CookiePolicyItemSchema = {
       },
     },
   },
-  required: ['cookie_id', 'acceptance_datetime'],
 };
 
 export const GetUserCookiesPolicyResponseSchema = {
@@ -52,18 +52,14 @@ export const CreateUserCookiesPolicySchema = {
     type: 'array',
     items: {
       type: 'object',
-      required: ['acceptance_datetime', 'cookie_id'],
+      required: ['cookie_id'],
       properties: {
         cookie_id: {
           type: 'string',
           description: 'Cookie ID',
         },
-        acceptance_datetime: {
-          type: 'string',
-          format: 'date-time',
-          description: 'Date of acceptance',
-        },
       },
+      additionalProperties: false,
     },
     minItems: 1,
   },
@@ -166,18 +162,14 @@ export const UpdateUserCookiesPolicySchema = {
     type: 'array',
     items: {
       type: 'object',
-      required: ['acceptance_datetime', 'cookie_id'],
+      required: ['cookie_id'],
       properties: {
         cookie_id: {
           type: 'string',
           description: 'Cookie ID',
         },
-        acceptance_datetime: {
-          type: 'string',
-          format: 'date-time',
-          description: 'Date of acceptance',
-        },
       },
+      additionalProperties: false,
     },
     minItems: 1,
   },

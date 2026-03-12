@@ -1104,7 +1104,7 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should return 400 when authProvider throws error', async () => {
+    test('should return 401 when authProvider throws error', async () => {
       mockRequest.cookies = { refresh_token: 'invalid_refresh_token' };
       vi.mocked(authProvider.refreshToken).mockRejectedValue(
         new Error('Refresh error')
@@ -1115,7 +1115,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to refresh token',
       });

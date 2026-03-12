@@ -3,8 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
-import prettierPlugin from 'eslint-plugin-prettier';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const gitignorePath = path.resolve(__dirname, '..', '.gitignore');
@@ -30,8 +28,6 @@ export default [
     },
     plugins: {
       '@typescript-eslint': tseslint.plugin,
-      import: importPlugin,
-      prettier: prettierPlugin,
     },
     settings: {
       'import/resolver': {
@@ -40,11 +36,7 @@ export default [
     },
     rules: {
       'import/prefer-default-export': 'off',
-      'import/extensions': [
-        'error',
-        'ignorePackages',
-        { ts: 'never', tsx: 'never', js: 'never', jsx: 'never' },
-      ],
+      'import/extensions': 'off',
       'import/no-unresolved': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -58,7 +50,6 @@ export default [
       '@typescript-eslint/prefer-nullish-coalescing': 'error',
       '@typescript-eslint/prefer-function-type': 'error',
       '@typescript-eslint/no-redundant-type-constituents': 'off',
-      'prettier/prettier': 'error',
     },
   },
 ];

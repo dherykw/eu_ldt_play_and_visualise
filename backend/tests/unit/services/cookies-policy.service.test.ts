@@ -7,6 +7,7 @@
  *   Pablo Bruixola
  */
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { Cookie } from '../../../src/models/cookie.model';
 import { CookiePolicy } from '../../../src/models/cookiePolicy.model';
 import {
   createUserCookiesPolicyService,
@@ -36,32 +37,15 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should create cookies policy successfully when no existing policy exists', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date('2025-01-01'),
         cookie_id: 'cookie-1',
       },
       {
-        acceptance_datetime: new Date('2025-01-02'),
         cookie_id: 'cookie-2',
       },
     ];
     const userId = 'user-123';
-
-    const expectedCookiePolicies = [
-      {
-        acceptance_datetime: new Date('2025-01-01'),
-        cookie_id: 'cookie-1',
-        user_id: 'user-123',
-      },
-      {
-        acceptance_datetime: new Date('2025-01-02'),
-        cookie_id: 'cookie-2',
-        user_id: 'user-123',
-      },
-    ];
 
     vi.mocked(Cookie.findAll).mockResolvedValue([
       { dataValues: { id: 'cookie-1' } },
@@ -69,11 +53,9 @@ describe('createUserCookiesPolicyService', () => {
     ] as any);
 
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(null);
-    vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue(
-      expectedCookiePolicies as any
-    );
+    vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue([] as any);
 
-    const result = await createUserCookiesPolicyService(mockBody, userId);
+    await createUserCookiesPolicyService(mockBody, userId);
 
     expect(Cookie.findAll).toHaveBeenCalledWith({
       where: { id: ['cookie-1', 'cookie-2'] },
@@ -82,16 +64,23 @@ describe('createUserCookiesPolicyService', () => {
     expect(CookiePolicy.findOne).toHaveBeenCalledWith({
       where: { user_id: userId },
     });
-    expect(CookiePolicy.bulkCreate).toHaveBeenCalledWith(
-      expectedCookiePolicies
-    );
-    expect(result).toEqual(expectedCookiePolicies);
+    expect(CookiePolicy.bulkCreate).toHaveBeenCalledWith([
+      {
+        cookie_id: 'cookie-1',
+        acceptance_datetime: expect.any(Date),
+        user_id: 'user-123',
+      },
+      {
+        cookie_id: 'cookie-2',
+        acceptance_datetime: expect.any(Date),
+        user_id: 'user-123',
+      },
+    ]);
   });
 
   test('should throw error when userId is not provided', async () => {
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'cookie-1',
       },
     ];
@@ -114,11 +103,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should throw error when cookie policy already exists for user', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'cookie-1',
       },
     ];
@@ -130,8 +116,6 @@ describe('createUserCookiesPolicyService', () => {
       cookie_id: 'existing-cookie',
       acceptance_datetime: new Date(),
     };
-
-    vi.mocked(Cookie.findAll).mockResolvedValue([{ id: 'cookie-1' }] as any);
 
     vi.mocked(CookiePolicy.findOne).mockResolvedValue(existingPolicy as any);
 
@@ -147,11 +131,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should throw error when bulkCreate fails', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'cookie-1',
       },
     ];
@@ -180,11 +161,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should handle non-Error objects thrown by bulkCreate', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'cookie-1',
       },
     ];
@@ -202,11 +180,8 @@ describe('createUserCookiesPolicyService', () => {
   });
 
   test('should throw error when cookie not found in create', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'invalid-cookie-id',
       },
     ];
@@ -307,55 +282,73 @@ describe('findCookiePolicyByUserIdService', () => {
 
 describe('updateUserCookiesPolicyService', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
-  test('should update cookies policy successfully', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
+  test('should keep existing cookie and add new one', async () => {
     const mockBody: CreateUserCookiesPolicyBody[] = [
-      {
-        acceptance_datetime: new Date('2025-01-01'),
-        cookie_id: 'cookie-1',
-      },
+      { cookie_id: 'cookie-1' },
+      { cookie_id: 'cookie-2' },
     ];
     const userId = 'user-123';
+    const oldDate = new Date('2025-01-01');
 
-    const expectedCookiePolicies = [
+    const existingPolicies = [
       {
-        acceptance_datetime: new Date('2025-01-01'),
-        cookie_id: 'cookie-1',
-        user_id: 'user-123',
+        dataValues: {
+          id: 1,
+          cookie_id: 'cookie-1',
+          acceptance_datetime: oldDate,
+          user_id: userId,
+        },
+      },
+    ];
+
+    const finalPolicies = [
+      {
+        dataValues: {
+          id: 1,
+          cookie_id: 'cookie-1',
+          acceptance_datetime: oldDate,
+          user_id: userId,
+        },
+      },
+      {
+        dataValues: {
+          id: 2,
+          cookie_id: 'cookie-2',
+          acceptance_datetime: new Date(),
+          user_id: userId,
+        },
       },
     ];
 
     vi.mocked(Cookie.findAll).mockResolvedValue([
       { dataValues: { id: 'cookie-1' } },
+      { dataValues: { id: 'cookie-2' } },
     ] as any);
-    vi.mocked(CookiePolicy.destroy).mockResolvedValue(1);
-    vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue(
-      expectedCookiePolicies as any
-    );
+    vi.mocked(CookiePolicy.findAll)
+      .mockResolvedValueOnce(existingPolicies as any)
+      .mockResolvedValueOnce(finalPolicies as any);
+    vi.mocked(CookiePolicy.bulkCreate).mockResolvedValue([] as any);
 
     const result = await updateUserCookiesPolicyService(mockBody, userId);
 
-    expect(Cookie.findAll).toHaveBeenCalledWith({
-      where: { id: ['cookie-1'] },
-      attributes: ['id'],
+    const bulkCreateArg = vi.mocked(CookiePolicy.bulkCreate).mock.calls[0][0];
+    expect(bulkCreateArg).toHaveLength(1);
+    expect(bulkCreateArg[0]).toMatchObject({
+      cookie_id: 'cookie-2',
+      user_id: userId,
     });
-    expect(CookiePolicy.destroy).toHaveBeenCalledWith({
-      where: { user_id: userId },
-    });
-    expect(CookiePolicy.bulkCreate).toHaveBeenCalledWith(
-      expectedCookiePolicies
-    );
-    expect(result).toEqual(expectedCookiePolicies);
+    expect(result).toHaveLength(2);
+    expect(result[0].cookie_id).toBe('cookie-1');
+    expect(result[0].acceptance_datetime).toEqual(oldDate);
+    expect(result[1].cookie_id).toBe('cookie-2');
   });
 
   test('should throw error when userId is not provided', async () => {
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'cookie-1',
       },
     ];
@@ -378,11 +371,8 @@ describe('updateUserCookiesPolicyService', () => {
   });
 
   test('should throw error when cookie not found', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
         cookie_id: 'invalid-cookie',
       },
     ];
@@ -400,12 +390,118 @@ describe('updateUserCookiesPolicyService', () => {
     });
   });
 
-  test('should throw error when bulkCreate fails', async () => {
-    const { Cookie } = await import('../../../src/models/cookie.model');
-
+  test('should delete cookie not sent in update', async () => {
     const mockBody: CreateUserCookiesPolicyBody[] = [
       {
-        acceptance_datetime: new Date(),
+        cookie_id: 'cookie-1',
+      },
+    ];
+    const userId = 'user-123';
+    const oldDate1 = new Date('2025-01-01');
+    const oldDate2 = new Date('2025-01-02');
+
+    const existingPolicies = [
+      {
+        dataValues: {
+          id: 1,
+          cookie_id: 'cookie-1',
+          acceptance_datetime: oldDate1,
+          user_id: 'user-123',
+        },
+      },
+      {
+        dataValues: {
+          id: 2,
+          cookie_id: 'cookie-2',
+          acceptance_datetime: oldDate2,
+          user_id: 'user-123',
+        },
+      },
+    ];
+
+    const finalPolicies = [
+      {
+        dataValues: {
+          id: 1,
+          cookie_id: 'cookie-1',
+          acceptance_datetime: oldDate1,
+          user_id: 'user-123',
+        },
+      },
+    ];
+
+    vi.mocked(Cookie.findAll).mockResolvedValue([
+      { dataValues: { id: 'cookie-1' } },
+    ] as any);
+    vi.mocked(CookiePolicy.findAll)
+      .mockResolvedValueOnce(existingPolicies as any)
+      .mockResolvedValueOnce(finalPolicies as any);
+    vi.mocked(CookiePolicy.destroy).mockResolvedValue(1 as any);
+
+    const result = await updateUserCookiesPolicyService(mockBody, userId);
+
+    expect(CookiePolicy.destroy).toHaveBeenCalledWith({
+      where: {
+        user_id: userId,
+        cookie_id: ['cookie-2'],
+      },
+    });
+    expect(CookiePolicy.bulkCreate).not.toHaveBeenCalled();
+    expect(result).toHaveLength(1);
+    expect(result[0].cookie_id).toBe('cookie-1');
+    expect(result[0].acceptance_datetime).toEqual(oldDate1);
+  });
+
+  test('should keep all when re-sending existing cookies', async () => {
+    const mockBody: CreateUserCookiesPolicyBody[] = [
+      { cookie_id: 'cookie-1' },
+      { cookie_id: 'cookie-2' },
+    ];
+    const userId = 'user-123';
+    const oldDate1 = new Date('2025-01-01');
+    const oldDate2 = new Date('2025-01-02');
+
+    const existingPolicies = [
+      {
+        dataValues: {
+          id: 1,
+          cookie_id: 'cookie-1',
+          acceptance_datetime: oldDate1,
+          user_id: 'user-123',
+        },
+      },
+      {
+        dataValues: {
+          id: 2,
+          cookie_id: 'cookie-2',
+          acceptance_datetime: oldDate2,
+          user_id: 'user-123',
+        },
+      },
+    ];
+
+    vi.mocked(Cookie.findAll).mockResolvedValueOnce([
+      { dataValues: { id: 'cookie-1' } },
+      { dataValues: { id: 'cookie-2' } },
+    ] as any);
+    vi.mocked(CookiePolicy.findAll)
+      .mockResolvedValueOnce(existingPolicies as any)
+      .mockResolvedValueOnce(existingPolicies as any);
+
+    const result = await updateUserCookiesPolicyService(mockBody, userId);
+
+    expect(CookiePolicy.destroy).not.toHaveBeenCalled();
+    expect(CookiePolicy.bulkCreate).not.toHaveBeenCalled();
+    expect(result).toHaveLength(2);
+    expect(result[0].cookie_id).toBe('cookie-1');
+    expect(result[0].acceptance_datetime).toEqual(oldDate1);
+    expect(result[1].cookie_id).toBe('cookie-2');
+    expect(result[1].acceptance_datetime).toEqual(oldDate2);
+  });
+
+  test('should throw error when bulkCreate fails', async () => {
+    const mockBody: CreateUserCookiesPolicyBody[] = [
+      {
         cookie_id: 'cookie-1',
       },
     ];
@@ -414,7 +510,7 @@ describe('updateUserCookiesPolicyService', () => {
     vi.mocked(Cookie.findAll).mockResolvedValue([
       { dataValues: { id: 'cookie-1' } },
     ] as any);
-    vi.mocked(CookiePolicy.destroy).mockResolvedValue(1);
+    vi.mocked(CookiePolicy.findAll).mockResolvedValue([]);
     vi.mocked(CookiePolicy.bulkCreate).mockRejectedValue(
       new Error('Database error')
     );

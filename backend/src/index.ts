@@ -62,6 +62,7 @@ const server = fastify({
     customOptions: {
       allErrors: true,
       strict: false,
+      removeAdditional: false,
     },
     plugins: [ajvErrors as any],
   },

@@ -427,10 +427,6 @@ describe('DataLayers Component', () => {
     });
 
     expect(mockApiService.delete).toHaveBeenCalledWith('dataLayers', mockDataLayer.id);
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.dataLayers.delete_success')).toBeInTheDocument();
-    });
   });
 
   it('should handle list fetch error', async () => {

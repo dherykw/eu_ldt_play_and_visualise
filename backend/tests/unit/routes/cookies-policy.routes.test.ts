@@ -55,20 +55,18 @@ describe('CookiesPolicyRoutes', () => {
         },
       ];
 
-      const mockResponse = {
-        data: [
-          {
-            acceptance_datetime: '2025-01-01T00:00:00.000Z',
-            cookie_id: 'cookie-1',
-            user_id: 'user-123',
-          },
-          {
-            acceptance_datetime: '2025-01-01T00:00:00.000Z',
-            cookie_id: 'cookie-2',
-            user_id: 'user-123',
-          },
-        ],
-      };
+      const mockResponse = [
+        {
+          acceptance_datetime: '2025-01-01T00:00:00.000Z',
+          cookie_id: 'cookie-1',
+          user_id: 'user-123',
+        },
+        {
+          acceptance_datetime: '2025-01-01T00:00:00.000Z',
+          cookie_id: 'cookie-2',
+          user_id: 'user-123',
+        },
+      ];
 
       vi.mocked(createUserCookiesPolicy).mockImplementation(
         async (request, reply) => {

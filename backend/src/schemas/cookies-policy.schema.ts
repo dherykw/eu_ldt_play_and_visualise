@@ -15,24 +15,6 @@ export const errorResponseSchema = {
   required: ['error'],
 };
 
-export const CookiePolicyItemSchema = {
-  type: 'object',
-  properties: {
-    data: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', format: 'uuid' },
-          user_id: { type: 'string' },
-          cookie_id: { type: 'string' },
-          acceptance_datetime: { type: 'string', format: 'date-time' },
-        },
-      },
-    },
-  },
-};
-
 export const GetUserCookiesPolicyResponseSchema = {
   type: 'object',
   properties: {
@@ -64,19 +46,15 @@ export const CreateUserCookiesPolicySchema = {
     minItems: 1,
   },
   response: {
-    200: {
+    201: {
       type: 'array',
-      items: CookiePolicyItemSchema,
+      items: GetUserCookiesPolicyResponseSchema,
       example: [
         {
-          data: [
-            {
-              id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
-              user_id: '1234567890',
-              cookie_id: 'analytics_cookie',
-              acceptance_datetime: '2026-01-29T10:30:00.000Z',
-            },
-          ],
+          id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
+          user_id: '1234567890',
+          cookie_id: 'analytics_cookie',
+          acceptance_datetime: '2026-01-29T10:30:00.000Z',
         },
       ],
     },
@@ -175,23 +153,16 @@ export const UpdateUserCookiesPolicySchema = {
   },
   response: {
     200: {
-      type: 'object',
-      properties: {
-        data: {
-          type: 'array',
-          items: CookiePolicyItemSchema,
+      type: 'array',
+      items: GetUserCookiesPolicyResponseSchema,
+      example: [
+        {
+          id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
+          user_id: '1234567890',
+          cookie_id: 'analytics_cookie',
+          acceptance_datetime: '2026-01-29T10:30:00.000Z',
         },
-      },
-      example: {
-        data: [
-          {
-            id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
-            user_id: '1234567890',
-            cookie_id: 'analytics_cookie',
-            acceptance_datetime: '2026-01-29T10:30:00.000Z',
-          },
-        ],
-      },
+      ],
     },
     400: {
       ...errorResponseSchema,

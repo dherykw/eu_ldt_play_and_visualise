@@ -1209,34 +1209,28 @@ paths:
               additionalProperties: false
             minItems: 1
       responses:
-        '200':
+        '201':
           description: Default Response
           schema:
             type: array
             items:
               type: object
               properties:
-                data:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      user_id:
-                        type: string
-                      cookie_id:
-                        type: string
-                      acceptance_datetime:
-                        type: string
-                        format: date-time
+                id:
+                  type: string
+                  format: uuid
+                user_id:
+                  type: string
+                cookie_id:
+                  type: string
+                acceptance_datetime:
+                  type: string
+                  format: date-time
             example:
-              - data:
-                  - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
-                    user_id: '1234567890'
-                    cookie_id: analytics_cookie
-                    acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                user_id: '1234567890'
+                cookie_id: analytics_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1292,34 +1286,25 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              data:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    data:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            format: uuid
-                          user_id:
-                            type: string
-                          cookie_id:
-                            type: string
-                          acceptance_datetime:
-                            type: string
-                            format: date-time
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                user_id:
+                  type: string
+                cookie_id:
+                  type: string
+                acceptance_datetime:
+                  type: string
+                  format: date-time
             example:
-              data:
-                - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
-                  user_id: '1234567890'
-                  cookie_id: analytics_cookie
-                  acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                user_id: '1234567890'
+                cookie_id: analytics_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:

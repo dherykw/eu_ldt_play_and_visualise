@@ -57,7 +57,7 @@ export async function createUserCookiesPolicyService(
 
   try {
     await CookiePolicy.bulkCreate(cookiePolicies);
-    return cookiePolicies;
+    return await findCookiePolicyByUserIdService(userId);
   } catch (error) {
     throw new Error(`Error creating cookie policies: ${error}`);
   }
@@ -126,10 +126,7 @@ export async function updateUserCookiesPolicyService(
       await CookiePolicy.bulkCreate(cookiePoliciesToCreate);
     }
 
-    const allPolicies = await CookiePolicy.findAll({
-      where: { user_id: userId },
-    });
-    return allPolicies.map((p) => p.dataValues);
+    return await findCookiePolicyByUserIdService(userId);
   } catch (error) {
     throw new Error(`Error updating cookie policies: ${error}`);
   }

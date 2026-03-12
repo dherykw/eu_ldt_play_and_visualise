@@ -82,6 +82,7 @@ describe('createUserCookiesPolicy', () => {
       userInfo: mockUserInfo,
     });
     vi.mocked(createUserCookiesPolicyService).mockResolvedValue(mockResult);
+    vi.mocked(sanitizeResponse).mockReturnValue(mockResult);
 
     await createUserCookiesPolicy(mockRequest, mockReply);
 
@@ -93,9 +94,7 @@ describe('createUserCookiesPolicy', () => {
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_CREATED
     );
-    expect(mockReply.send).toHaveBeenCalledWith({
-      data: mockResult,
-    });
+    expect(mockReply.send).toHaveBeenCalledWith(mockResult);
   });
 
   test('should return 400 when body is missing', async () => {
@@ -462,6 +461,7 @@ describe('updateUserCookiesPolicy', () => {
       userInfo: mockUserInfo,
     });
     vi.mocked(updateUserCookiesPolicyService).mockResolvedValue(mockResult);
+    vi.mocked(sanitizeResponse).mockReturnValue(mockResult);
 
     await updateUserCookiesPolicy(mockRequest, mockReply);
 
@@ -473,9 +473,7 @@ describe('updateUserCookiesPolicy', () => {
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_OK
     );
-    expect(mockReply.send).toHaveBeenCalledWith({
-      data: mockResult,
-    });
+    expect(mockReply.send).toHaveBeenCalledWith(mockResult);
   });
 
   test('should return 400 when body is missing', async () => {

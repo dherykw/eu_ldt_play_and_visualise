@@ -54,9 +54,9 @@ export const createUserCookiesPolicy = async (
 
     const result = await createUserCookiesPolicyService(body, userInfo.sub);
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send({
-      data: result,
-    });
+    const sanitizedResult = result.length > 0 ? sanitizeResponse(result) : [];
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(sanitizedResult);
   } catch (error) {
     const errorMessage = String(error);
 
@@ -175,9 +175,9 @@ export const updateUserCookiesPolicy = async (
 
     const result = await updateUserCookiesPolicyService(body, userInfo.sub);
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      data: result,
-    });
+    const sanitizedResult = result.length > 0 ? sanitizeResponse(result) : [];
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error: unknown) {
     const errorMessage = String(error);
 

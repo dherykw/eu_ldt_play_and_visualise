@@ -1485,8 +1485,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Missing export data',
-        details: 'exportData query parameter is required.',
+        error: 'Error exporting maps',
+        details: 'Invalid exportData query format',
       });
     });
 

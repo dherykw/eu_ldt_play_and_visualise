@@ -26,7 +26,7 @@ import {
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
-import { ExportParams, ExportRoute } from '../types/export.type.js';
+import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams, MapScope } from '../types/map.types.js';
 import {
@@ -35,6 +35,7 @@ import {
 } from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { validateExportData } from '../utils/mapExport.js';
 
 const FILE = 'map.controller.ts';
 
@@ -397,52 +398,41 @@ export const exportMapImage = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    let exportData: ExportParams;
 
-    if (req.query.exportData) {
-      try {
-        exportData = JSON.parse(req.query.exportData);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Failed to parse exportData query parameter';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error exporting maps',
-          details: 'Invalid exportData query format',
-        });
-      }
+    const exportData = validateExportData(req.query.exportData ?? '{}');
 
-      const mapData = await getMapByIdService(mapId);
-
-      if (
-        mapData?.scope === MapScope.PRIVATE &&
-        mapData?.owner !== userInfo.sub
-      ) {
-        req.raw.context!.errorMessage =
-          'User attempted to export private map they do not own';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-          error: 'Error fetching map',
-          details: 'You do not have permission to access this map',
-        });
-      }
-
-      const imageBuffer = await exportMapAsImage(mapData, exportData);
-      const format = exportData.format.toLowerCase();
-      const contentType = mimeTypes[format] || 'application/octet-stream';
-      res.header('Content-Type', contentType);
-
-      res.header(
-        'Content-Disposition',
-        `attachment; filename="map-export.${format}"`
-      );
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
+    if (!exportData) {
+      req.raw.context!.errorMessage = 'Invalid exportData query parameter';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error exporting maps',
+        details: 'Invalid exportData query format',
+      });
     }
 
-    req.raw.context!.errorMessage =
-      'exportData query parameter missing in export request';
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: 'Missing export data',
-      details: 'exportData query parameter is required.',
-    });
+    const mapData = await getMapByIdService(mapId);
+
+    if (
+      mapData?.scope === MapScope.PRIVATE &&
+      mapData?.owner !== userInfo.sub
+    ) {
+      req.raw.context!.errorMessage =
+        'User attempted to export private map they do not own';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error fetching map',
+        details: 'You do not have permission to access this map',
+      });
+    }
+
+    const imageBuffer = await exportMapAsImage(mapData, exportData);
+    const format = exportData.format.toLowerCase();
+    const contentType = mimeTypes[format] || 'application/octet-stream';
+    res.header('Content-Type', contentType);
+
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="map-export.${format}"`
+    );
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
   } catch (error) {
     const errorMessage = String(error);
 

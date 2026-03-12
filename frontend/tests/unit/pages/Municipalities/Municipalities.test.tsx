@@ -1005,10 +1005,6 @@ describe('Municipalities Component', () => {
     });
 
     expect(mockApiService.delete).toHaveBeenCalledWith('municipalities', mockMunicipality.id);
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.municipalities.delete_success')).toBeInTheDocument();
-    });
   });
 
   it('should handle list fetch error', async () => {

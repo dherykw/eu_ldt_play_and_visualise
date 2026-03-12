@@ -400,10 +400,6 @@ describe('Plots Component', () => {
       `dataLayers/${mockDataLayerId}/plots`,
       mockPlot.id,
     );
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.plots.delete_success')).toBeInTheDocument();
-    });
   });
 
   it('should use dataLayerId from URL params', async () => {

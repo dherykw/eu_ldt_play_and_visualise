@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { DataLayer } from '@models/dataLayer.model.js';
+import { Plot } from '@models/plot.model.js';
 import {
   checkPlotDependenciesService,
   createPlotService,
@@ -30,6 +31,10 @@ import {
   PlotParams,
   PlotRoute,
 } from '../types/plots.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import {
   sanitizeResponse,
@@ -116,19 +121,15 @@ export const listPlots = async (
       });
     }
 
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Request validation failed: filters parameter is not valid JSON format';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error fetching plots',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Plot);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching plots',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const page = req.query.page

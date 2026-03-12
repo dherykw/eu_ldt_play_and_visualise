@@ -13,6 +13,7 @@ import {
 } from '@services/asset.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { Asset } from '../models/asset.model.js';
 import {
   ActionType,
   AssetBody,
@@ -21,7 +22,11 @@ import {
   AssetParams,
   RelationType,
 } from '../types/asset.type.js';
-import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { FilterRoute } from '../types/filter.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -67,18 +72,15 @@ export const listAssets = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'listAssets';
   try {
-    let filters: FilterParams[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage = 'Invalid filters format';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error listing assets',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Asset);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error listing assets',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const responses = await listAssetsService(filters);

@@ -33,6 +33,10 @@ import {
   DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
@@ -145,19 +149,15 @@ export const listDataLayers = async (
       });
     }
 
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Request validation failed: invalid JSON format in filters query parameter';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error retrieving data layers',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, DataLayer);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error listing data layers',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const page = req.query.page

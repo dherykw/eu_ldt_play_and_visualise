@@ -61,6 +61,16 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+vi.mock('../../../src/models/municipality.model.js', () => ({
+  Municipality: {
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      region: { type: { constructor: { name: 'STRING' } } },
+    })),
+  },
+}));
+
 beforeEach(() => {
   vi.resetAllMocks();
 });

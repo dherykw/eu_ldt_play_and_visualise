@@ -21,7 +21,11 @@ import {
   updateDataSourceService,
 } from '../services/data-source.service.js';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
-import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { FilterRoute } from '../types/filter.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 
 const FILE = 'datasource.controller.ts';
@@ -90,18 +94,15 @@ export const listDataSources = async (
       });
     }
 
-    let filters: FilterParams[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Request parsing failed: invalid filters format provided';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, DataSource);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error listing data sources',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const page = req.query.page

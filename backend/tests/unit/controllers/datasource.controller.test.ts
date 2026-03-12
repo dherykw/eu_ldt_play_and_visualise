@@ -62,6 +62,13 @@ vi.mock('../../../src/models/dataSource.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 
@@ -373,7 +380,8 @@ describe('datasource.controller', () => {
 
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Invalid filters format',
+        error: 'Error listing data sources',
+        details: 'Invalid filters format',
       });
     });
 

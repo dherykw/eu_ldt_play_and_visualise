@@ -58,6 +58,13 @@ vi.mock('../../../src/models/dataLayer.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 
@@ -204,7 +211,7 @@ describe('listDataLayers', () => {
   });
 
   test('should return status 200 and a list of data layers with valid filters', async () => {
-    const filters = [{ field: 'name', operator: 'eq', value: 'Layer 1' }];
+    const filters = [{ field: 'name', op: 'eq', value: 'Layer 1' }];
     const mockRequest: FastifyRequest<any> = createMockRequest({
       query: { filters: JSON.stringify(filters) },
       cookies: { access_token: fakeToken },
@@ -252,7 +259,7 @@ describe('listDataLayers', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error retrieving data layers',
+      error: 'Error listing data layers',
       details: 'Invalid filters format',
     });
     expect(listDataLayersService).not.toHaveBeenCalled();

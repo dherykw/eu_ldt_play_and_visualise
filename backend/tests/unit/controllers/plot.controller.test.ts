@@ -53,6 +53,16 @@ vi.mock('../../../src/models/plot.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      plotType: { type: { constructor: { name: 'STRING' } } },
+      associationType: { type: { constructor: { name: 'STRING' } } },
+      configuration: { type: { constructor: { name: 'JSONB' } } },
+      createdBy: { type: { constructor: { name: 'STRING' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 vi.mock('../../../src/models/dataLayer.model', () => ({
@@ -384,7 +394,8 @@ describe('listPlots controller', () => {
 
   it('should return 200 with filtered plots if filters are provided', async () => {
     const mockPlots = [{ id: 'plot1', name: 'Plot 1' }];
-    req.query.filters = JSON.stringify([{ field: 'name', value: 'Plot 1' }]);
+    const filters = [{ field: 'name', op: 'lk', value: 'Plot 1' }];
+    req.query.filters = JSON.stringify(filters);
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'test-user-id' },
     } as any);
@@ -395,7 +406,7 @@ describe('listPlots controller', () => {
 
     expect(listPlotsService).toHaveBeenCalledWith(
       'data-layer-123',
-      [{ field: 'name', value: 'Plot 1' }],
+      filters,
       undefined,
       undefined,
       false

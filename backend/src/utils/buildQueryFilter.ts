@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { Model, ModelStatic, Op } from 'sequelize';
 import { FilterParams } from '../types/filter.type';
@@ -114,6 +115,44 @@ function isValidFilterStructure(filter: any): boolean {
   );
 }
 
+function isValidOperator(op: string): boolean {
+  const validOps = [
+    'eq',
+    'ne',
+    'gt',
+    'gte',
+    'lt',
+    'lte',
+    'between',
+    'notbetween',
+    'in',
+    'notIn',
+    'lk',
+    'notlk',
+    'ilk',
+    'notilk',
+    'startswith',
+    'endswith',
+    'substring',
+    'is',
+    'not',
+    'and',
+    'or',
+    'regexp',
+    'notregexp',
+    'iregexp',
+    'notiregexp',
+    'col',
+    'contains',
+    'contained',
+    'overlap',
+    'any',
+    'all',
+    'values',
+  ];
+  return validOps.includes(op);
+}
+
 function isValueValidForType(value: any, type: string): boolean {
   switch (type) {
     case 'UUID':
@@ -145,6 +184,7 @@ function isValueValidForType(value: any, type: string): boolean {
     case 'TEXT':
     case 'CHAR':
     case 'VARCHAR':
+    case 'ENUM':
       return typeof value === 'string';
 
     default:
@@ -169,14 +209,20 @@ export function getFilters(
     const attributes = model.getAttributes() as Record<string, any>;
 
     for (const filter of parsed) {
-      const attr = attributes[filter.field];
-
-      if (
-        !isValidFilterStructure(filter) ||
-        !attr ||
-        !isValueValidForType(filter.value, attr.type.constructor.name)
-      ) {
+      if (!isValidFilterStructure(filter) || !isValidOperator(filter.op)) {
         throw new Error(FILTERS_ERROR_MESSAGE);
+      }
+
+      const isNestedField = filter.field.includes('.');
+
+      if (!isNestedField) {
+        const attr = attributes[filter.field];
+        if (
+          !attr ||
+          !isValueValidForType(filter.value, attr.type.constructor.name)
+        ) {
+          throw new Error(FILTERS_ERROR_MESSAGE);
+        }
       }
     }
 

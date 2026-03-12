@@ -31,7 +31,6 @@ export function isValidPostgreSQLDatabaseName(name: string): boolean {
   return true;
 }
 
-// eslint-disable-next-line import/no-mutable-exports
 export let sequelize = new Sequelize({
   dialect: process.env.DB_DIALECT as Dialect,
   host: process.env.DB_HOST,

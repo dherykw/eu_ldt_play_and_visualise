@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ExportPlots from '../../../../src/components/ExportPlots/ExportPlots';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { MapPlot } from '../../../../src/models/maps.model';
@@ -18,10 +18,64 @@ type ExportPlotsProps = {
   plot: MapPlot | null;
 };
 
-// eslint-disable-next-line react/display-name, react/function-component-definition
-jest.mock('../../../../src/components/ExportPlots/ExportImageForm', () => () => (
-  <div data-testid="image-form">IMAGE_FORM</div>
-));
+jest.mock('../../../../src/components/ExportPlots/ExportImageForm', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { useController } = require('react-hook-form');
+
+  // eslint-disable-next-line react/display-name
+  function MockExportImageForm({
+    control,
+    validateRatio,
+  }: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    readonly control: any;
+    readonly validateRatio: (value: number, fieldName: 'width' | 'height') => true | string;
+  }) {
+    const { field: widthField } = useController({
+      name: 'width',
+      control,
+      rules: {
+        required: true,
+        min: { value: 1, message: 'widthMin' },
+        validate: (val: number) => validateRatio(Number(val), 'width'),
+      },
+    });
+    const { field: heightField } = useController({
+      name: 'height',
+      control,
+      rules: {
+        required: true,
+        min: { value: 1, message: 'heightMin' },
+        validate: (val: number) => validateRatio(Number(val), 'height'),
+      },
+    });
+
+    return (
+      <div data-testid="image-form">
+        <input
+          data-testid="width-input"
+          type="number"
+          name={widthField.name}
+          value={widthField.value ?? ''}
+          ref={widthField.ref}
+          onChange={(e) => widthField.onChange(Number(e.target.value))}
+          onBlur={widthField.onBlur}
+        />
+        <input
+          data-testid="height-input"
+          type="number"
+          name={heightField.name}
+          value={heightField.value ?? ''}
+          ref={heightField.ref}
+          onChange={(e) => heightField.onChange(Number(e.target.value))}
+          onBlur={heightField.onBlur}
+        />
+      </div>
+    );
+  }
+
+  return MockExportImageForm;
+});
 // eslint-disable-next-line react/display-name, react/function-component-definition
 jest.mock('../../../../src/components/ExportPlots/ExportDataForm', () => () => (
   <div data-testid="data-form">DATA_FORM</div>
@@ -571,6 +625,125 @@ describe('ExportPlots', () => {
 
       await waitFor(() => {
         expect(consoleErrorSpy).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Export button disabled state on ratio validation errors', () => {
+    it('export button is enabled by default in image mode (default ratio 800x600 is valid)', async () => {
+      renderComponent();
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
+      });
+    });
+
+    it('disables export button when ratio exceeds maximum (width/height > 5)', async () => {
+      renderComponent();
+
+      // width=1000, height=100 → ratio=10 > maxRatio(5)
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
+      });
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+      });
+    });
+
+    it('disables export button when ratio is below minimum (width/height < 0.2)', async () => {
+      renderComponent();
+
+      // width=100, height=1000 → ratio=0.1 < minRatio(0.2)
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '100' } });
+      });
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '1000' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+      });
+    });
+
+    it('export button is not disabled in data mode even when image ratio is invalid', async () => {
+      renderComponent();
+
+      // Set an invalid ratio first
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
+      });
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+      });
+
+      // Switch to data mode — button must become enabled
+      act(() => {
+        fireEvent.click(screen.getByTestId('type-tabs'));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
+      });
+    });
+
+    it('re-enables export button when ratio becomes valid again after being invalid', async () => {
+      renderComponent();
+
+      // Set invalid ratio
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
+      });
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+      });
+
+      // Restore a valid ratio (800x600 ≈ 1.33, within [0.2, 5])
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '800' } });
+      });
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '600' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
+      });
+    });
+
+    it('disables export button when width is cleared (required validation)', async () => {
+      renderComponent();
+
+      act(() => {
+        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+      });
+    });
+
+    it('disables export button when height is cleared (required validation)', async () => {
+      renderComponent();
+
+      act(() => {
+        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '' } });
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
       });
     });
   });

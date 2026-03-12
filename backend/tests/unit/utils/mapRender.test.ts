@@ -4,23 +4,28 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import https from 'node:https';
 import { EventEmitter } from 'node:events';
-import {
-  getData,
-  combineBoundaries,
-  calculateZoomFromBounds,
-} from '../../../src/utils/mapExport';
-import {
-  sortLayers,
-  mapLayerConfigToLayerProps,
-} from '../../../src/utils/mapsLayers';
-import { getProcessedMapSource } from '../../../src/utils/getProcessedMapSource';
-import { renderMap, customMapRequest } from '../../../src/utils/mapRender';
-import { MapResponse } from '../../../src/utils/maps.mapper';
+import https from 'node:https';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types';
 import { MapScope } from '../../../src/types/map.types';
+import { getProcessedMapSource } from '../../../src/utils/getProcessedMapSource';
+import {
+  calculateZoomFromBounds,
+  combineBoundaries,
+  getData,
+} from '../../../src/utils/mapExport';
+import {
+  BLANK_STYLE,
+  customMapRequest,
+  loadBaseStyle,
+  renderMap,
+} from '../../../src/utils/mapRender';
+import { MapResponse } from '../../../src/utils/maps.mapper';
+import {
+  mapLayerConfigToLayerProps,
+  sortLayers,
+} from '../../../src/utils/mapsLayers';
 
 let globalMockMapInstance: any;
 function MockMap() {
@@ -147,6 +152,59 @@ describe('mapHandler', () => {
     });
   });
 
+  describe('loadBaseStyle', () => {
+    it('should return the style when getData returns a valid object', async () => {
+      const mockStyle = {
+        version: 8,
+        sources: { osm: { type: 'raster', tiles: ['https://tile.url'] } },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+      };
+
+      vi.mocked(getData).mockResolvedValueOnce(mockStyle);
+
+      const result = await loadBaseStyle('https://style.url');
+
+      expect(getData).toHaveBeenCalledWith(
+        'https://style.url',
+        DataLayerDataType.BASE
+      );
+      expect(result).toEqual(mockStyle);
+    });
+
+    it('should return BLANK_STYLE when getData returns null', async () => {
+      vi.mocked(getData).mockResolvedValueOnce(null);
+
+      const result = await loadBaseStyle('https://invalid.url');
+
+      expect(result).toEqual(BLANK_STYLE);
+    });
+
+    it('should return BLANK_STYLE when getData returns a non-object', async () => {
+      vi.mocked(getData).mockResolvedValueOnce('not an object' as any);
+
+      const result = await loadBaseStyle('https://invalid.url');
+
+      expect(result).toEqual(BLANK_STYLE);
+    });
+
+    it('should return BLANK_STYLE when getData throws an error', async () => {
+      const mockError = new Error('Network error');
+      vi.mocked(getData).mockRejectedValueOnce(mockError);
+
+      const result = await loadBaseStyle('https://error.url');
+
+      expect(result).toEqual(BLANK_STYLE);
+    });
+
+    it('should return BLANK_STYLE when getData returns undefined', async () => {
+      vi.mocked(getData).mockResolvedValueOnce(undefined);
+
+      const result = await loadBaseStyle('https://undefined.url');
+
+      expect(result).toEqual(BLANK_STYLE);
+    });
+  });
+
   describe('renderMap', () => {
     const mockMapData: MapResponse = {
       id: 'map-1',
@@ -257,9 +315,32 @@ describe('mapHandler', () => {
       expect(mockMapInstance.release).toHaveBeenCalledTimes(1);
     });
 
-    it('should release map and reject promise if getData fails', async () => {
-      const dataError = new Error('Could not fetch data');
-      vi.mocked(getData).mockRejectedValueOnce(dataError);
+    it('should use blank style and render successfully when base layer getData fails', async () => {
+      const dataError = new Error('Could not fetch base layer');
+
+      vi.mocked(getData).mockImplementation(async (id, type) => {
+        if (type === DataLayerDataType.BASE) {
+          throw dataError;
+        }
+        return { type: 'FeatureCollection', features: [] };
+      });
+
+      const buffer = await renderMap(mockMapData, 800, 600);
+
+      expect(buffer.toString()).toBe('mock-image-buffer');
+      expect(mockMapInstance.load).toHaveBeenCalledWith(BLANK_STYLE);
+      expect(mockMapInstance.release).toHaveBeenCalledTimes(1);
+    });
+
+    it('should release map and reject promise if getData fails for a data layer', async () => {
+      const dataError = new Error('Could not fetch data layer');
+
+      vi.mocked(getData).mockImplementation(async (id, type) => {
+        if (type === DataLayerDataType.BASE) {
+          return { sources: {}, layers: [] };
+        }
+        throw dataError;
+      });
 
       await expect(renderMap(mockMapData, 800, 600)).rejects.toThrow(dataError);
       expect(mockMapInstance.release).toHaveBeenCalledTimes(1);

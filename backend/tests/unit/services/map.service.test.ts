@@ -1963,6 +1963,105 @@ describe('map.service', () => {
         updateMapService(mapId, body as any, 'user-id-123', mockTransaction)
       ).rejects.toThrow('update failed');
     });
+
+    it('should use new style_url when generating map image during update', async () => {
+      const mapId = 'test-id';
+      const oldStyleUrl = 'http://example.com/old-style.json';
+      const newStyleUrl = 'http://example.com/new-style.json';
+      const body = {
+        name: 'TestMap',
+        owner: '123e4567-e89b-12d3-a456-426614175000',
+        description: 'Description Test',
+        style_url: newStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.PRIVATE,
+        layers: [
+          {
+            id: 'lay1',
+            name: 'layer1',
+            configuration: { key: 'main' },
+          },
+        ],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'OldTestMap',
+          description: 'Old Description',
+          owner_id: 'user-id-123',
+          style_url: oldStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.PRIVATE,
+          Municipalities: [],
+        },
+        name: 'OldTestMap',
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      } as any;
+
+      const updatedMap = {
+        id: mapId,
+        name: 'TestMap',
+        owner: 'user-id-123',
+        description: 'Description Test',
+        style_url: newStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+      vi.mocked(DataLayer.findAll).mockResolvedValue([
+        { dataValues: { id: 'lay1' } },
+      ] as any);
+      vi.mocked(MapDatalayer.update).mockResolvedValue([0]);
+      vi.mocked(MapDatalayer.create).mockResolvedValue(undefined as any);
+      vi.mocked(MapDatalayer.findAll).mockResolvedValue([] as any);
+      vi.mocked(MapDatalayer.destroy).mockResolvedValue(0 as any);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(generateMapImage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          style_url: newStyleUrl,
+        })
+      );
+
+      const generateImageCalls = vi.mocked(generateMapImage).mock.calls;
+      expect(generateImageCalls[0][0].style_url).toBe(newStyleUrl);
+      expect(generateImageCalls[0][0].style_url).not.toBe(oldStyleUrl);
+    });
   });
 
   describe('dissasociateMapPlotService', () => {

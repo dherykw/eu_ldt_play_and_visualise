@@ -24,7 +24,6 @@ import {
   IMapPlotDependenciesResponse,
 } from '../types/deleteDependencies.types.js';
 import { FilterParams, SelectResponse } from '../types/filter.type.js';
-import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   MapBody,
   MapLayersPlots,
@@ -43,6 +42,7 @@ import {
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   analyzeMapDependencies,
@@ -709,6 +709,11 @@ export async function updateMapService(
     }
 
     mapData.plots = body.plots;
+
+    if (body.style_url) {
+      mapData.style_url = body.style_url;
+    }
+
     const updateData = await buildUpdateData(mapData, body);
     await map.update(updateData, { transaction });
 

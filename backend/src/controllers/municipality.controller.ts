@@ -9,6 +9,7 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { Municipality } from '../models/municipality.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   checkMunicipalityDependenciesService,
@@ -19,11 +20,15 @@ import {
   listMunicipalities,
   updateMunicipality,
 } from '../services/municipality.service.js';
-import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { FilterRoute } from '../types/filter.type.js';
 import {
   MunicipalityBody,
   MunicipalityParams,
 } from '../types/municipality.types';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { toMunicipalityResponse } from '../utils/municipalities.mapper.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -93,19 +98,15 @@ export const getAllMunicipalities = async (
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'getAllMunicipalities';
   try {
-    let filters: FilterParams[] = [];
-
-    if (request.query.filters) {
-      try {
-        filters = JSON.parse(request.query.filters);
-      } catch {
-        request.raw.context!.errorMessage =
-          'Request validation failed: invalid JSON format in filters parameter';
-        return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error Listing municipalities',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(request.query.filters, Municipality);
+    } catch {
+      request.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error Listing municipalities',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(

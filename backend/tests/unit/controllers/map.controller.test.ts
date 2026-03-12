@@ -75,6 +75,13 @@ vi.mock('../../../src/models/map.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 
@@ -397,9 +404,7 @@ describe('map.controller', () => {
           municipalities: [],
         },
       ];
-      const mockFilters = [
-        { field: 'name', operator: 'eq', value: 'FilteredMap' },
-      ];
+      const mockFilters = [{ field: 'name', op: 'eq', value: 'FilteredMap' }];
       (mockRequest as any).query = {
         filters: JSON.stringify(mockFilters),
       };

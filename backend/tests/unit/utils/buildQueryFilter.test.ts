@@ -22,6 +22,7 @@ const mockModel = {
     createdAt: { type: { constructor: { name: 'DATE' } } },
     price: { type: { constructor: { name: 'FLOAT' } } },
     entity_id: { type: { constructor: { name: 'UUID' } } },
+    status: { type: { constructor: { name: 'ENUM' } } },
     metadata: { type: { constructor: { name: 'JSONB' } } },
     unknownField: undefined,
   }),
@@ -200,5 +201,37 @@ describe('getFilters', () => {
     expect(() => getFilters(filtersQuery, mockModel)).toThrow(
       FILTERS_ERROR_MESSAGE
     );
+  });
+
+  test('should accept valid ENUM field with string value', () => {
+    const filters = [{ field: 'status', op: 'eq', value: 'ACTIVE' }];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
+  });
+
+  test('should accept ENUM field with like operator', () => {
+    const filters = [{ field: 'status', op: 'lk', value: 'ACT' }];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
+  });
+
+  test('should accept nested fields for related models', () => {
+    const filters = [
+      {
+        field: 'sourceConfiguration.source_type_id',
+        op: 'eq',
+        value: 'EU_LDT_DATA_PLATFORM',
+      },
+      {
+        field: 'securityConfiguration.security_type_id',
+        op: 'eq',
+        value: 'EU_LDT_IDENTITY_MANAGEMENT',
+      },
+    ];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
   });
 });

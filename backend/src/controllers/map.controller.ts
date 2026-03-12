@@ -29,6 +29,10 @@ import { authProvider } from '../providers/provider-resolver.js';
 import { ExportParams, ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams, MapScope } from '../types/map.types.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -157,19 +161,15 @@ export const listMaps = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'listMaps';
   try {
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Invalid JSON format in filters query parameter';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error fetching maps',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Map);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching maps',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(

@@ -57,6 +57,13 @@ vi.mock('../../../src/models/report.model.js', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 
@@ -1020,7 +1027,7 @@ describe('Report Controller', () => {
     it('should list reports with filters successfully', async () => {
       const userId = 'user-123';
       const roles = [Roles.ADMIN];
-      const filters = [{ field: 'name', op: 'equals', value: 'Test Report' }];
+      const filters = [{ field: 'name', op: 'lk', value: 'Test Report' }];
 
       const mockReports = [
         {
@@ -1082,7 +1089,7 @@ describe('Report Controller', () => {
     it('should handle service errors with details', async () => {
       const userId = 'user-123';
       const roles = [Roles.USER];
-      const filters = [{ field: 'name', op: 'equals', value: 'Test Report' }];
+      const filters = [{ field: 'name', op: 'lk', value: 'Test Report' }];
 
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { filters: JSON.stringify(filters) },

@@ -1596,12 +1596,14 @@ paths:
                           nullable: true
                       allOf:
                         - anyOf:
-                            - properties:
+                            - type: object
+                              properties:
                                 type:
                                   not:
                                     enum:
                                       - EXTERNAL_OAUTH2
-                            - required:
+                            - type: object
+                              required:
                                 - authServer
                                 - clientId
                                 - clientSecret
@@ -1712,12 +1714,14 @@ paths:
                               nullable: true
                           allOf:
                             - anyOf:
-                                - properties:
+                                - type: object
+                                  properties:
                                     type:
                                       not:
                                         enum:
                                           - EXTERNAL_OAUTH2
-                                - required:
+                                - type: object
+                                  required:
                                     - authServer
                                     - clientId
                                     - clientSecret
@@ -1960,12 +1964,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2058,12 +2064,14 @@ paths:
                           nullable: true
                       allOf:
                         - anyOf:
-                            - properties:
+                            - type: object
+                              properties:
                                 type:
                                   not:
                                     enum:
                                       - EXTERNAL_OAUTH2
-                            - required:
+                            - type: object
+                              required:
                                 - authServer
                                 - clientId
                                 - clientSecret
@@ -2174,12 +2182,14 @@ paths:
                               nullable: true
                           allOf:
                             - anyOf:
-                                - properties:
+                                - type: object
+                                  properties:
                                     type:
                                       not:
                                         enum:
                                           - EXTERNAL_OAUTH2
-                                - required:
+                                - type: object
+                                  required:
                                     - authServer
                                     - clientId
                                     - clientSecret
@@ -2387,12 +2397,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2565,12 +2577,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2797,12 +2811,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2898,12 +2914,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret

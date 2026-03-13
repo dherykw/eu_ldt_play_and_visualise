@@ -36,6 +36,10 @@ async function authenticateSwaggerAccess(
 }
 
 export async function registerPlugins(server: FastifyInstance) {
+  server.addHook('onSend', async (request, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+  });
+
   await server.register(cors, {
     origin: [process.env.FRONTEND_URL!],
     credentials: true,

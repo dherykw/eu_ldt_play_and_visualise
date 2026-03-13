@@ -7,10 +7,7 @@
       "minLongitude": 0,
       "maxLatitude": 41,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_Populated_places"
-    ]
+    }
   },
   {
     "name": "MUN_Airports",
@@ -20,10 +17,7 @@
       "minLongitude": 0,
       "maxLatitude": 42,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_Airports"
-    ]
+    }
   },
   {
     "name": "MUN_Reefs",
@@ -33,10 +27,7 @@
       "minLongitude": 0,
       "maxLatitude": 43,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_Reefs"
-    ]
+    }
   },
   {
     "name": "MUN_Lakes",
@@ -46,10 +37,7 @@
       "minLongitude": 0,
       "maxLatitude": 44,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_Lakes"
-    ]
+    }
   },
   {
     "name": "MUN_Rivers",
@@ -59,10 +47,7 @@
       "minLongitude": 0,
       "maxLatitude": 45,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_Rivers"
-    ]
+    }
   },
   {
     "name": "MUN_test",
@@ -72,10 +57,7 @@
       "minLongitude": 0,
       "maxLatitude": 46,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "MUN_test"
-    ]
+    }
   },
   {
     "name": "MUN_modify",
@@ -85,10 +67,7 @@
       "minLongitude": 0,
       "maxLatitude": 47,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "MUN_test"
-    ]
+    }
   },
   {
     "name": "MUN_data",
@@ -98,10 +77,7 @@
       "minLongitude": 0,
       "maxLatitude": 48,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "MUN_test"
-    ]
+    }
   },
   {
     "name": "AT_duplicate",
@@ -111,10 +87,7 @@
       "minLongitude": 0,
       "maxLatitude": 49,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "MUN_test"
-    ]
+    }
   },
   {
     "name": "AT_MUN_layers",
@@ -124,10 +97,7 @@
       "minLongitude": 0,
       "maxLatitude": 50,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_layers"
-    ]
+    }
   },
   {
     "name": "AT_MUN_layers_m",
@@ -137,10 +107,7 @@
       "minLongitude": 0,
       "maxLatitude": 51,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_layers_m"
-    ]
+    }
   },
   {
     "name": "AT_MUN_layers_d",
@@ -150,10 +117,7 @@
       "minLongitude": 0,
       "maxLatitude": 52,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_layers_d"
-    ]
+    }
   },
   {
     "name": "AT_MUN_Liberty",
@@ -163,10 +127,7 @@
       "minLongitude": 0,
       "maxLatitude": 53,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_Liberty"
-    ]
+    }
   },
   {
     "name": "AT_MUN_Bright",
@@ -176,10 +137,7 @@
       "minLongitude": 0,
       "maxLatitude": 54,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_Bright"
-    ]
+    }
   },
   {
     "name": "AT_MUN_Positron",
@@ -189,10 +147,7 @@
       "minLongitude": 0,
       "maxLatitude": 55,
       "maxLongitude": 1
-    },
-    "dataSources": [
-      "AT_DS_Positron"
-    ]
+    }
   },
   {
     "name": "Oliva",
@@ -202,9 +157,7 @@
       "minLongitude": -0.134578,
       "maxLatitude": 38.929336,
       "maxLongitude": -0.098607
-    },
-    "dataSources": [
-    ]
+    }
   },
   {
     "name": "Valencia",
@@ -214,9 +167,7 @@
       "minLongitude": -0.485719,
       "maxLatitude": 39.523174,
       "maxLongitude": -0.296465
-    },
-    "dataSources": [
-    ]
+    }
   },
   {
     "name": "Madrid",
@@ -226,9 +177,7 @@
       "minLongitude": -3.842527,
       "maxLatitude": 40.534559,
       "maxLongitude": -3.503542
-    },
-    "dataSources": [
-    ]
+    }
   },
   {
     "name": "Barcelona",
@@ -238,9 +187,7 @@
       "minLongitude": 2.050797,
       "maxLatitude": 41.441027,
       "maxLongitude": 2.297317
-    },
-    "dataSources": [
-    ]
+    }
   },
   {
     "name": "Bilbao",
@@ -250,9 +197,7 @@
       "minLongitude": -2.985377,
       "maxLatitude": 43.287048,
       "maxLongitude": -2.897019
-    },
-    "dataSources": [
-    ]
+    }
   },
   {
     "name": "Malaga",
@@ -262,8 +207,6 @@
       "minLongitude": -4.491164,
       "maxLatitude": 36.756047,
       "maxLongitude": -4.340513
-    },
-    "dataSources": [
-    ]
+    }
   }
 ]

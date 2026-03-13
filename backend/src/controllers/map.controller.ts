@@ -36,6 +36,7 @@ import {
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { validateExportData } from '../utils/mapExport.js';
+import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'map.controller.ts';
 
@@ -99,7 +100,7 @@ export const getMapById = async (
   try {
     const { mapId } = req.params;
 
-    if (!mapId) {
+    if (!isValidUUID(mapId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "mapId" is missing or empty';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -118,7 +119,7 @@ export const getMapById = async (
       req.raw.context!.errorMessage =
         'Data retrieval failed: no map record found for the provided mapId in the database';
       return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error fetching map by Id', details: 'Map not found' });
     }
 
@@ -589,8 +590,8 @@ export const checkMapDependencies = async (
   try {
     const { mapId } = req.params;
 
-    if (!mapId) {
-      req.raw.context!.errorMessage = 'mapId parameter is missing';
+    if (!isValidUUID(mapId)) {
+      req.raw.context!.errorMessage = 'mapId is required';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'mapId is required' });
@@ -611,7 +612,7 @@ export const checkMapDependencies = async (
       if (error.message === 'Map not found') {
         req.raw.context!.errorMessage = 'Map not found in database';
         return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
           .send({ error: 'Map not found' });
       }
       if (error.message === 'mapId is required') {

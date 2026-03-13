@@ -17,9 +17,23 @@ const MESSAGES = {
   DATA_LAYER_NOT_FOUND:
     "Data layer not found for the provided dataLayerId and API key",
   DATA_LAYER_ID_REQUIRED: "dataLayerId is required",
+  MAP_NOT_FOUND: "Map not found",
+  RESOURCE_NOT_FOUND: "The requested resource was not found",
+};
+
+const ALL_UNDEFINED = {
+  GET: undefined,
+  POST: undefined,
+  PUT: undefined,
+  DELETE: undefined,
 };
 
 const ENDPOINT_MESSAGES = {
+  ALL_UNDEFINED: {
+    "with non-existent UUID": ALL_UNDEFINED,
+    "with invalid UUID format": ALL_UNDEFINED,
+    "with invalid string format": ALL_UNDEFINED,
+  },
   DATA_SOURCES: {
     "with non-existent UUID": {
       GET: MESSAGES.DATA_SOURCE_NOT_FOUND,
@@ -34,11 +48,36 @@ const ENDPOINT_MESSAGES = {
     "with invalid UUID format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
     "with invalid string format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
   },
+  MAPS: {
+    "with non-existent UUID": {
+      GET: MESSAGES.MAP_NOT_FOUND,
+      PUT: MESSAGES.RESOURCE_NOT_FOUND,
+      DELETE: MESSAGES.RESOURCE_NOT_FOUND,
+    },
+    "with invalid UUID format": {
+      GET: undefined,
+      PUT: undefined,
+      DELETE: undefined,
+    },
+    "with invalid string format": {
+      GET: undefined,
+      PUT: undefined,
+      DELETE: undefined,
+    },
+  },
   MAPS_REPORTS: {
-    "with non-existent UUID": { POST: 'Map not found', PUT: 'Map not found' },
+    "with non-existent UUID": {
+      POST: MESSAGES.MAP_NOT_FOUND,
+      PUT: MESSAGES.MAP_NOT_FOUND,
+    },
     "with invalid UUID format": { POST: undefined, PUT: undefined },
     "with invalid string format": { POST: undefined, PUT: undefined },
-  },  
+  },
+  INSTANCES: {
+    "with non-existent UUID": { GET: "Instance not found" },
+    "with invalid UUID format": { GET: undefined },
+    "with invalid string format": { GET: undefined },
+  },
 };
 
 const unknownIdCases = [
@@ -80,16 +119,58 @@ const endpoints = [
     expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
   },
   {
+    name: "Maps",
+    path: "/maps/:mapId",
+    methods: ["GET", "DELETE"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PUBLIC",
+      style_url: "7192e0ac-7084-4ae3-b2a9-89ad2c56a61e",
+      layers: [],
+      plots: [],
+      municipalities: [],
+    },
+    expectedMessages: ENDPOINT_MESSAGES.MAPS,
+  },
+  {
+    name: "Map with invalid data",
+    path: "/maps/:mapId",
+    methods: ["PUT"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PUBLIC",
+      style_url: "non-existent-style",
+      layers: ["non-existent-layer"],
+      plots: ["non-existent-plot"],
+      municipalities: ["non-existent-municipality"],
+    },
+    expectedMessages: ENDPOINT_MESSAGES.ALL_UNDEFINED,
+  },
+  {
     name: "Data Sources check dependencies",
     path: "/dataSources/:dataSourceId/check-dependencies",
     methods: ["GET"],
     expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
   },
   {
+    name: "Map check dependencies",
+    path: "/maps/:mapId/check-dependencies",
+    methods: ["GET"],
+    expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
+  },
+  {
     name: "Notifications",
     path: "/notifications/:notificationId/FAKE_API_KEY",
     methods: ["POST"],
     expectedMessages: ENDPOINT_MESSAGES.NOTIFICATIONS,
+  },
+  {
+    name: "Report instance file",
+    path: "/maps/:mapId/reports/:reportId/instances/:instanceId/file",
+    methods: ["GET"],
+    expectedMessages: ENDPOINT_MESSAGES.INSTANCES,
   },
   {
     name: "Create a report for a map",
@@ -153,11 +234,12 @@ async function getPath(endpoint: any) {
     : endpoint.path;
 }
 
+// filter((endpoint) => endpoint.name.includes("Maps")).
 endpoints.forEach((endpoint) => {
   test.describe(endpoint.name, () => {
     unknownIdCases.forEach((testCase) => {
       if (endpoint.methods.includes("GET")) {
-        test(`GET ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+        test(`GET ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
           const path = await getPath(endpoint);
           const response = await getById(path, testCase.id);
           expect(response.status()).toBe(testCase.expectedStatus);
@@ -170,7 +252,7 @@ endpoints.forEach((endpoint) => {
       }
 
       if (endpoint.methods.includes("POST")) {
-        test(`POST ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+        test(`POST ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
           const path = await getPath(endpoint);
           const response = await createWithId(path, testCase.id, endpoint.data);
           expect(response.status()).toBe(testCase.expectedStatus);
@@ -183,7 +265,7 @@ endpoints.forEach((endpoint) => {
       }
 
       if (endpoint.methods.includes("PUT")) {
-        test(`PUT ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+        test(`PUT ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
           const path = await getPath(endpoint);
           const response = await updateById(path, testCase.id, endpoint.data);
           expect(response.status()).toBe(testCase.expectedStatus);
@@ -196,7 +278,7 @@ endpoints.forEach((endpoint) => {
       }
 
       if (endpoint.methods.includes("DELETE")) {
-        test(`DELETE ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+        test(`DELETE ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
           const path = await getPath(endpoint);
           const response = await deleteById(path, testCase.id);
           expect(response.status()).toBe(testCase.expectedStatus);

@@ -25,7 +25,6 @@ test.describe('Municipalities CRUD', () => {
                 maxLatitude: 10,
                 maxLongitude: 10,
             },
-            dataSources: [], // Some backends may require existing dataSource IDs; allow validation errors if so
         };
 
         const createRes = await api.post(baseURL + '/municipalities', {data: createPayload});

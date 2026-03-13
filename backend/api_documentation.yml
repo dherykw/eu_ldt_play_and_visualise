@@ -9201,33 +9201,14 @@ paths:
             properties:
               error:
                 type: string
-                example: Bad Request
-              message:
+              details:
                 type: string
-                example: DATALAYER_ID and API_KEY are required
             required:
               - error
             description: Bad Request - Missing or invalid parameters
             example:
               - error: Bad Request
-                message: DATALAYER_ID and API_KEY are required
-        '401':
-          description: Unauthorized - Invalid API Key
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                example: Unauthorized
-              message:
-                type: string
-                example: Invalid API Key
-            required:
-              - error
-            description: Unauthorized - Invalid API Key
-            example:
-              - error: Unauthorized
-                message: Invalid API Key
+                details: DATALAYER_ID and API_KEY are required
         '500':
           description: Internal Server Error
           schema:

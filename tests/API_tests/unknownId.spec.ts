@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Fernando Navarro Páez
+ */
+import { test, expect } from "@playwright/test";
+import { newApiContext, baseURL } from "./utils/apiClient";
+
+const TEST_NAME = "Test";
+const TEST_DESCRIPTION = "Test Description";
+const TEST_UUID = "5df7c296-4cb7-4e05-87a2-5b9da82af21b";
+
+const MESSAGES = {
+  DATA_SOURCE_NOT_FOUND: "Data source not found for the provided dataSourceId",
+  DATA_SOURCE_ID_REQUIRED: "dataSourceId is required",
+  DATA_LAYER_NOT_FOUND:
+    "Data layer not found for the provided dataLayerId and API key",
+  DATA_LAYER_ID_REQUIRED: "dataLayerId is required",
+};
+
+const ENDPOINT_MESSAGES = {
+  DATA_SOURCES: {
+    "with non-existent UUID": {
+      GET: MESSAGES.DATA_SOURCE_NOT_FOUND,
+      PUT: MESSAGES.DATA_SOURCE_NOT_FOUND,
+      DELETE: MESSAGES.DATA_SOURCE_NOT_FOUND,
+    },
+    "with invalid UUID format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
+    "with invalid string format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
+  },
+  NOTIFICATIONS: {
+    "with non-existent UUID": { POST: MESSAGES.DATA_LAYER_NOT_FOUND },
+    "with invalid UUID format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
+    "with invalid string format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
+  },
+  MAPS_REPORTS: {
+    "with non-existent UUID": { POST: 'Map not found', PUT: 'Map not found' },
+    "with invalid UUID format": { POST: undefined, PUT: undefined },
+    "with invalid string format": { POST: undefined, PUT: undefined },
+  },  
+};
+
+const unknownIdCases = [
+  {
+    name: "with non-existent UUID",
+    id: TEST_UUID,
+    expectedStatus: 400,
+  },
+  {
+    name: "with invalid UUID format",
+    id: "invalid-uuid-test-format",
+    expectedStatus: 400,
+  },
+  {
+    name: "with invalid string format",
+    id: "not-a-uuid",
+    expectedStatus: 400,
+  },
+];
+
+const endpoints = [
+  {
+    name: "Data Sources",
+    path: "/dataSources/:dataSourceId",
+    methods: ["GET", "PUT", "DELETE"],
+    data: {
+      name: TEST_NAME,
+      sourceConfiguration: {
+        type: "EXTERNAL",
+        url: "https://test.com",
+        headers: [],
+      },
+      securityConfiguration: {
+        type: "EU_LDT_IDENTITY_MANAGEMENT",
+        headers: [],
+      },
+      attribution: "P&V",
+    },
+    expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
+  },
+  {
+    name: "Data Sources check dependencies",
+    path: "/dataSources/:dataSourceId/check-dependencies",
+    methods: ["GET"],
+    expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
+  },
+  {
+    name: "Notifications",
+    path: "/notifications/:notificationId/FAKE_API_KEY",
+    methods: ["POST"],
+    expectedMessages: ENDPOINT_MESSAGES.NOTIFICATIONS,
+  },
+  {
+    name: "Create a report for a map",
+    path: "/maps/:mapId/reports",
+    methods: ["POST"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PRIVATE",
+      layers: [TEST_UUID],
+      plots: [TEST_UUID],
+      frecuency: "DTSTART:20260312T140000Z\nRRULE:FREQ=DAILY;COUNT=1",
+      map_id: TEST_UUID,
+    },
+    expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
+  },
+  {
+    name: "Updates an existing report for a specific map",
+    path: "/maps/:mapId/reports/:reportId",
+    methods: ["PUT"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PRIVATE",
+      layers: [TEST_UUID],
+      plots: [TEST_UUID],
+      frecuency: "DTSTART:20260312T140000Z\nRRULE:FREQ=DAILY;COUNT=1",
+      map_id: TEST_UUID,
+    },
+    expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
+  },
+];
+
+async function getById(endpoint: string, id: string) {
+  const api = await newApiContext();
+  const finalPath = endpoint.replace(/:[^/]+/g, id);
+  return api.get(`${baseURL}${finalPath}`);
+}
+
+async function updateById(endpoint: string, id: string, data: any) {
+  const api = await newApiContext();
+  const finalPath = endpoint.replace(/:[^/]+/g, id);
+  return api.put(`${baseURL}${finalPath}`, { data });
+}
+
+async function createWithId(endpoint: string, id: string, data: any) {
+  const api = await newApiContext();
+  const finalPath = endpoint.replace(/:[^/]+/g, id);
+  return api.post(`${baseURL}${finalPath}`, { data });
+}
+
+async function deleteById(endpoint: string, id: string) {
+  const api = await newApiContext();
+  const finalPath = endpoint.replace(/:[^/]+/g, id);
+  return api.delete(`${baseURL}${finalPath}`);
+}
+
+async function getPath(endpoint: any) {
+  return typeof endpoint.path === "function"
+    ? await endpoint.path()
+    : endpoint.path;
+}
+
+endpoints.forEach((endpoint) => {
+  test.describe(endpoint.name, () => {
+    unknownIdCases.forEach((testCase) => {
+      if (endpoint.methods.includes("GET")) {
+        test(`GET ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+          const path = await getPath(endpoint);
+          const response = await getById(path, testCase.id);
+          expect(response.status()).toBe(testCase.expectedStatus);
+          const body = await response.json();
+          const expectedMessage = (endpoint.expectedMessages as any)?.[
+            testCase.name
+          ]?.GET;
+          expect(body.details).toBe(expectedMessage);
+        });
+      }
+
+      if (endpoint.methods.includes("POST")) {
+        test(`POST ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+          const path = await getPath(endpoint);
+          const response = await createWithId(path, testCase.id, endpoint.data);
+          expect(response.status()).toBe(testCase.expectedStatus);
+          const body = await response.json();
+          const expectedMessage = (endpoint.expectedMessages as any)?.[
+            testCase.name
+          ]?.POST;
+          expect(body.details).toBe(expectedMessage);
+        });
+      }
+
+      if (endpoint.methods.includes("PUT")) {
+        test(`PUT ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+          const path = await getPath(endpoint);
+          const response = await updateById(path, testCase.id, endpoint.data);
+          expect(response.status()).toBe(testCase.expectedStatus);
+          const body = await response.json();
+          const expectedMessage = (endpoint.expectedMessages as any)?.[
+            testCase.name
+          ]?.PUT;
+          expect(body.details).toBe(expectedMessage);
+        });
+      }
+
+      if (endpoint.methods.includes("DELETE")) {
+        test(`DELETE ${endpoint.name} ${testCase.name} should return ${testCase.expectedStatus}`, async () => {
+          const path = await getPath(endpoint);
+          const response = await deleteById(path, testCase.id);
+          expect(response.status()).toBe(testCase.expectedStatus);
+          const body = await response.json();
+          const expectedMessage = (endpoint.expectedMessages as any)?.[
+            testCase.name
+          ]?.DELETE;
+          expect(body.details).toBe(expectedMessage);
+        });
+      }
+    });
+  });
+});

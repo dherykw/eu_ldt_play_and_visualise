@@ -27,6 +27,7 @@ describe('Notifications Controller', () => {
   let mockReply: Partial<FastifyReply>;
   let mockSend: ReturnType<typeof vi.fn>;
   let mockCode: FastifyReply['code'];
+  let mockStatus: FastifyReply['status'];
   let createNotificationController: typeof import('../../../src/controllers/notifications.controller.js').createNotification;
 
   beforeEach(async () => {
@@ -34,8 +35,12 @@ describe('Notifications Controller', () => {
     mockCode = vi
       .fn()
       .mockReturnValue({ send: mockSend }) as unknown as FastifyReply['code'];
+    mockStatus = vi
+      .fn()
+      .mockReturnValue({ send: mockSend }) as unknown as FastifyReply['status'];
     mockReply = {
       code: mockCode,
+      status: mockStatus,
     };
     mockRequest = {
       log: {
@@ -43,7 +48,7 @@ describe('Notifications Controller', () => {
         error: vi.fn(),
       } as any,
       params: {
-        DATALAYER_ID: 'testDatalayerId',
+        DATALAYER_ID: '550e8400-e29b-41d4-a716-446655440000', // Valid UUID
         API_KEY: TEST_API_KEY,
       },
       body: {
@@ -73,7 +78,7 @@ describe('Notifications Controller', () => {
       );
 
       expect(mockNotificationsServiceCreateNotification).toHaveBeenCalledWith(
-        'testDatalayerId',
+        '550e8400-e29b-41d4-a716-446655440000',
         TEST_API_KEY,
         { test: 'payload' },
         expect.any(Date)
@@ -84,8 +89,54 @@ describe('Notifications Controller', () => {
       });
     });
 
-    it('should return HTTP 400 and error message on failed notification creation', async () => {
-      const errorMessage = 'Error saving notification';
+    it('should return HTTP 400 when DATALAYER_ID is not a valid UUID', async () => {
+      mockRequest.params = {
+        DATALAYER_ID: 'invalid-uuid',
+        API_KEY: TEST_API_KEY,
+      };
+
+      await createNotificationController(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply
+      );
+
+      expect(mockNotificationsServiceCreateNotification).not.toHaveBeenCalled();
+      expect(mockStatus).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockSend).toHaveBeenCalledWith({
+        error: 'Error checking data source dependencies',
+        details: 'dataLayerId is required',
+      });
+    });
+
+    it('should return HTTP 400 when data layer is not found for the provided dataLayerId and API key', async () => {
+      mockNotificationsServiceCreateNotification.mockRejectedValue(
+        new Error('Invalid request for datalayer')
+      );
+
+      await createNotificationController(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply
+      );
+
+      expect(mockNotificationsServiceCreateNotification).toHaveBeenCalledWith(
+        '550e8400-e29b-41d4-a716-446655440000',
+        TEST_API_KEY,
+        { test: 'payload' },
+        expect.any(Date)
+      );
+      expect(mockStatus).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockSend).toHaveBeenCalledWith({
+        error: 'Error saving notification',
+        details: 'Data layer not found for the provided dataLayerId and API key',
+      });
+    });
+
+    it('should return HTTP 500 and error message on failed notification creation', async () => {
+      const errorMessage = 'Database connection error';
       mockNotificationsServiceCreateNotification.mockRejectedValue(
         new Error(errorMessage)
       );
@@ -96,7 +147,7 @@ describe('Notifications Controller', () => {
       );
 
       expect(mockNotificationsServiceCreateNotification).toHaveBeenCalledWith(
-        'testDatalayerId',
+        '550e8400-e29b-41d4-a716-446655440000',
         TEST_API_KEY,
         { test: 'payload' },
         expect.any(Date)

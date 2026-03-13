@@ -232,8 +232,15 @@ describe('PlotsForm Component', () => {
     const initialData = {
       name: 'Existing Plot',
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
-      configuration: {},
+      configuration: { xAxisTitle: 'X Axis', yAxisTitle: 'Y Axis' },
     };
+
+    (useValidateUnique as jest.Mock).mockReturnValue({
+      validator: jest.fn().mockResolvedValue(false),
+      isValidating: false,
+      ErrorUniqueSnackbar: () => null,
+      currentErrorMessage: '',
+    });
 
     renderWithProviders(
       <PlotsForm
@@ -252,15 +259,15 @@ describe('PlotsForm Component', () => {
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
     await user.type(nameInput, 'New Name');
-
-    const saveButton = screen.getByRole('button', { name: 'common.save' });
-    expect(saveButton).not.toBeDisabled();
-
-    await user.click(saveButton);
+    fireEvent.blur(nameInput);
 
     await waitFor(() => {
-      expect(mockOnSubmit).not.toHaveBeenCalled();
+      expect(nameInput).toHaveAccessibleDescription(`${TRANSLATION_PREFIX}.errors.nameExists`);
     });
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    expect(saveButton).toBeDisabled();
+    expect(mockOnSubmit).not.toHaveBeenCalled();
   });
 
   it('should call onCancel when cancel button is clicked', async () => {
@@ -325,7 +332,7 @@ describe('PlotsForm Component', () => {
     const initialData = {
       name: 'Existing Plot',
       plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
-      configuration: {},
+      configuration: { xAxisTitle: 'X Axis', yAxisTitle: 'Y Axis' },
     };
 
     renderWithProviders(

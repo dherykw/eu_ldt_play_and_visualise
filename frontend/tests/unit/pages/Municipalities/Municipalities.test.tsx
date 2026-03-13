@@ -389,6 +389,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
+    });
+
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
@@ -503,6 +506,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
+    });
+
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 
@@ -698,6 +704,9 @@ describe('Municipalities Component', () => {
           name: 'domains.municipalities.fields.geographicalBoundary.maxLongitude *',
         }),
       );
+    });
+
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     });
 

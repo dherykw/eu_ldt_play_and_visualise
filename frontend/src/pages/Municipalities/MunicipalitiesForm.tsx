@@ -91,9 +91,9 @@ function MunicipalitiesForm({
     watch,
     getValues,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MunicipalitiesFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       region: initialData?.region ?? '',
@@ -130,7 +130,8 @@ function MunicipalitiesForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const latErrorMsg = t('common.max_must_be_greater_than_min');
   const validationHooks = usePairedValidation({

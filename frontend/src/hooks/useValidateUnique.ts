@@ -4,9 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { IApiService } from '../services/api';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PVSnackbar from '../components/PVSnackbar/PVSnackbar';
+import { IApiService } from '../services/api';
 
 interface UseValidateUniqueProps {
   apiService: IApiService;
@@ -32,6 +32,8 @@ export const useValidateUnique = <T extends { id: string | number }>({
   const [showErrorSnackbar, setShowErrorSnackbar] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const lastValidatedValue = useRef<string | null>(null);
+  const lastValidatedResult = useRef<boolean | null>(null);
 
   const performValidation = useCallback(
     async (value: string) => {
@@ -59,6 +61,10 @@ export const useValidateUnique = <T extends { id: string | number }>({
 
   const validator = useCallback(
     (value: string) => {
+      if (lastValidatedValue.current === value && lastValidatedResult.current !== null) {
+        return Promise.resolve(lastValidatedResult.current);
+      }
+
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current);
       }
@@ -69,6 +75,8 @@ export const useValidateUnique = <T extends { id: string | number }>({
           setLastError(null);
           try {
             const result = await performValidation(value);
+            lastValidatedValue.current = value;
+            lastValidatedResult.current = result;
             resolve(result);
           } catch (error) {
             const isServerError =
@@ -87,6 +95,11 @@ export const useValidateUnique = <T extends { id: string | number }>({
     },
     [performValidation, serverErrorMessage, connectionErrorMessage],
   );
+
+  useEffect(() => {
+    lastValidatedValue.current = null;
+    lastValidatedResult.current = null;
+  }, [initialValue]);
 
   useEffect(
     () => () => {

@@ -502,6 +502,7 @@
       "export": {
         "title": "Exportar Gráfico: {{plotName}}",
         "format": "Formato",
+        "dataFormat": "Formato de datos",
         "image": "Como una Imagen",
         "data": "Como un Archivo de Datos",
         "exporting": "Exportando...",

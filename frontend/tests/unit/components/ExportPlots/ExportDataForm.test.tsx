@@ -9,6 +9,17 @@ import { useForm } from 'react-hook-form';
 import ExportDataForm from '../../../../src/components/ExportPlots/ExportDataForm';
 import { PLOT_EXPORT_DATA_FORMAT, PlotExportFormData } from '../../../../src/utils/exportPlots';
 
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => {
+      const translations: Record<string, string> = {
+        'domains.plots.export.dataFormat': 'Formato de datos',
+      };
+      return translations[key] ?? key;
+    },
+  }),
+}));
+
 // Mock PVRadioGroup
 jest.mock('../../../../src/components/Forms/PVRadioGroup', () => {
   function PVRadioGroupMock({

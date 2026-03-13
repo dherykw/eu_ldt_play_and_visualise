@@ -501,6 +501,7 @@
       "export": {
         "title": "Diagramm exportieren: {{plotName}}",
         "format": "Format",
+        "dataFormat": "Datenformat",
         "image": "Als Bild",
         "data": "Als Datendatei",
         "exporting": "Exportiere...",

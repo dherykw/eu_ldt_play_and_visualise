@@ -57,26 +57,34 @@ const municipalityBodySchema = {
       properties: {
         minLatitude: {
           type: 'number',
+          minimum: -90,
+          maximum: 90,
           description: 'Minimun latitude of the municipality',
         },
         minLongitude: {
           type: 'number',
+          minimum: -180,
+          maximum: 180,
           description: 'Minimun longitude of the municipality',
         },
         maxLatitude: {
           type: 'number',
+          minimum: -90,
+          maximum: 90,
           description: 'Maximum latitude of the municipality',
         },
         maxLongitude: {
           type: 'number',
+          minimum: -180,
+          maximum: 180,
           description: 'Maximun longitude of the municipality',
         },
       },
     },
   },
+  additionalProperties: false,
   required: ['name', 'region', 'geographicalBoundary'],
 };
-
 const municipalityParamsSchema = {
   type: 'object',
   required: ['id'],

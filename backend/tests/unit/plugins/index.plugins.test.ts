@@ -13,6 +13,7 @@ describe('registerPlugins', () => {
   it('should register all plugins', async () => {
     const mockServer = {
       register: vi.fn(),
+      addHook: vi.fn(),
     } as unknown as FastifyInstance;
 
     vi.spyOn(logger, 'setupMorganLogger').mockImplementation(() => {});

@@ -97,6 +97,7 @@ export const securityConfigurationSchema = {
     {
       anyOf: [
         {
+          type: 'object',
           properties: {
             type: {
               not: {
@@ -106,6 +107,7 @@ export const securityConfigurationSchema = {
           },
         },
         {
+          type: 'object',
           required: ['authServer', 'clientId', 'clientSecret'],
         },
       ],

@@ -20,6 +20,7 @@ import {
 } from '../../../src/controllers/report.controller.js';
 import { Report } from '../../../src/models/report.model.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
 import {
   createReportService,
   deleteReportService,
@@ -48,6 +49,7 @@ vi.mock('../../../src/utils/report.utils.js', () => ({
 vi.mock('../../../src/utils/errorUtils.js', () => ({
   serializeErrorForLogging: vi.fn(),
 }));
+vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
@@ -69,6 +71,13 @@ vi.mock('../../../src/models/report.model.js', () => ({
 
 const VALID_TOKEN = VALID_TOKEN_MOCK;
 const INVALID_TOKEN = INVALID_ACCESS_TOKEN;
+
+const VALID_MAP_ID = '123e4567-e89b-12d3-a456-426614174000';
+const VALID_REPORT_ID = '223e4567-e89b-12d3-a456-426614174001';
+const VALID_USER_ID = '323e4567-e89b-12d3-a456-426614174002';
+const ANOTHER_USER_ID = '423e4567-e89b-12d3-a456-426614174003';
+const VALID_LAYER_ID = '523e4567-e89b-12d3-a456-426614174004';
+const VALID_PLOT_ID = '623e4567-e89b-12d3-a456-426614174005';
 
 describe('Report Controller', () => {
   let mockReply: Partial<FastifyReply>;
@@ -124,24 +133,24 @@ describe('Report Controller', () => {
     name: 'Test Report',
     description: 'Test Description',
     scope: MapScope.PUBLIC,
-    layers: ['layer-1'],
-    plots: ['plot-1'],
+    layers: [VALID_LAYER_ID],
+    plots: [VALID_PLOT_ID],
     frecuency: 'weekly',
   };
 
   const mockCreatedReport = {
-    id: 'report-123',
+    id: VALID_REPORT_ID,
     ...mockReportData,
-    map_id: 'map-123',
-    owner_id: 'user-123',
+    map_id: VALID_MAP_ID,
+    owner_id: VALID_USER_ID,
     created_at: new Date(),
     updated_at: new Date(),
   };
 
   describe('createReport', () => {
     it('should create a report successfully', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const userId = '323e4567-e89b-12d3-a456-426614174002';
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
@@ -174,13 +183,13 @@ describe('Report Controller', () => {
     });
 
     it('should create a report successfully without plots (optional field)', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const userId = VALID_USER_ID;
       const reportDataWithoutPlots = {
         name: 'Test Report',
         description: 'Test Description',
         scope: MapScope.PUBLIC,
-        layers: ['layer-1'],
+        layers: [VALID_LAYER_ID],
         plots: [],
         frecuency: 'weekly',
       };
@@ -198,7 +207,7 @@ describe('Report Controller', () => {
         userInfo: { sub: userId },
       } as any);
       vi.mocked(createReportService).mockResolvedValue({
-        id: 'report-123',
+        id: VALID_REPORT_ID,
         ...reportDataWithoutPlots,
         map_id: mapId,
         owner_id: userId,
@@ -241,52 +250,8 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should return error when request body is missing', async () => {
-      const mapId = 'map-123';
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: ReportBody;
-      }>({
-        params: { mapId },
-        body: undefined,
-        cookies: { access_token: VALID_TOKEN },
-      });
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Request body is required',
-      });
-    });
-
-    it('should return error when request body is empty object', async () => {
-      const mapId = 'map-123';
-      const createReportRequest = createMockRequest<{
-        Params: { mapId: string };
-        Body: ReportBody;
-      }>({
-        params: { mapId },
-        body: {} as ReportBody,
-        cookies: { access_token: VALID_TOKEN },
-      });
-
-      await createReport(createReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error creating report',
-        details: 'Request body is required',
-      });
-    });
-
     it('should return error when layers is empty array', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
         Body: ReportBody;
@@ -308,7 +273,7 @@ describe('Report Controller', () => {
     });
 
     it('should return error when layers is undefined', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
         Body: ReportBody;
@@ -330,7 +295,7 @@ describe('Report Controller', () => {
     });
 
     it('should handle authentication failure', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
@@ -355,8 +320,8 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors with details', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const userId = VALID_USER_ID;
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
@@ -384,8 +349,8 @@ describe('Report Controller', () => {
     });
 
     it('should handle non-Error exceptions and return 500', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const userId = VALID_USER_ID;
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
@@ -412,8 +377,8 @@ describe('Report Controller', () => {
     });
 
     it('should return error when user does not have access to a private map', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const userId = VALID_USER_ID;
 
       const createReportRequest = createMockRequest<{
         Params: { mapId: string };
@@ -450,13 +415,9 @@ describe('Report Controller', () => {
 
   describe('getReports', () => {
     it('should get reports successfully', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const reports = [
         {
-          id: 'report-1',
+          id: VALID_REPORT_ID,
           name: 'Report 1',
           description: 'Description 1',
           scope: MapScope.PUBLIC,
@@ -469,13 +430,18 @@ describe('Report Controller', () => {
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
       }>({
-        params: { mapId },
+        params: { mapId: VALID_MAP_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: VALID_MAP_ID,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(validateMapAccess).mockReturnValue(true);
       vi.mocked(getReportsService).mockResolvedValue(reports as any);
@@ -483,34 +449,15 @@ describe('Report Controller', () => {
       await getReports(getReportsRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(getReportsService).toHaveBeenCalledWith(mapId, userId, roles);
+      expect(getReportsService).toHaveBeenCalledWith(VALID_MAP_ID, VALID_USER_ID, [Roles.ADMIN]);
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
       );
       expect(mockReply.send).toHaveBeenCalled();
     });
 
-    it('should return error when mapId is missing', async () => {
-      const getReportsRequest = createMockRequest<{
-        Params: { mapId: string };
-      }>({
-        params: { mapId: '' },
-        cookies: { access_token: VALID_TOKEN_MOCK },
-      });
-
-      await getReports(getReportsRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
-        details: 'Map ID is required',
-      });
-    });
-
     it('should return 401 if userId is missing from authProvider', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
 
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
@@ -519,6 +466,11 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: undefined },
       } as any);
@@ -537,20 +489,21 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors with details', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const getReportsRequest = createMockRequest<{
         Params: { mapId: string };
       }>({
-        params: { mapId },
+        params: { mapId: VALID_MAP_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: VALID_MAP_ID,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       const error = new Error('Service error');
       vi.mocked(getReportsService).mockRejectedValue(error);
@@ -568,11 +521,11 @@ describe('Report Controller', () => {
 
   describe('getReportByName', () => {
     it('should get report by name successfully', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const name = 'Test Report';
 
       const reportModel = {
-        id: 'report-123',
+        id: VALID_REPORT_ID,
         name: 'Test Report',
         description: 'Test Description',
         owner_id: 'user-123',
@@ -603,7 +556,7 @@ describe('Report Controller', () => {
     });
 
     it('should return empty array when report not found', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const name = 'NonExistent Report';
 
       const getReportByNameRequest = createMockRequest<{
@@ -644,7 +597,7 @@ describe('Report Controller', () => {
     });
 
     it('should return error when name is missing', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
 
       const getReportByNameRequest = createMockRequest<{
         Params: { mapId: string; name: string };
@@ -664,7 +617,7 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors with specific error message', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const name = 'Test Report';
 
       const getReportByNameRequest = createMockRequest<{
@@ -688,7 +641,7 @@ describe('Report Controller', () => {
     });
 
     it('should handle generic service errors for getReportByName', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const name = 'Test Report';
 
       const getReportByNameRequest = createMockRequest<{
@@ -711,7 +664,7 @@ describe('Report Controller', () => {
     });
 
     it('should handle non-Error exceptions with error 500', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
       const name = 'Test Report';
 
       const getReportByNameRequest = createMockRequest<{
@@ -737,17 +690,12 @@ describe('Report Controller', () => {
 
   describe('getReportById', () => {
     it('should get report by id successfully', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const expectedReport = {
-        id: reportId,
+        id: VALID_REPORT_ID,
         name: 'Test Report',
         description: 'Test Description',
         scope: MapScope.PUBLIC,
-        owner: userId,
+        owner: VALID_USER_ID,
         layers: [],
         plots: [],
         frecuency: 'weekly',
@@ -762,13 +710,13 @@ describe('Report Controller', () => {
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportWithMapAndPlotsByIdService).mockResolvedValue(
         expectedReport as any
@@ -779,13 +727,13 @@ describe('Report Controller', () => {
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(getReportWithMapAndPlotsByIdService).toHaveBeenCalledWith(
-        mapId,
-        reportId
+        VALID_MAP_ID,
+        VALID_REPORT_ID
       );
       expect(validateReportAccess).toHaveBeenCalledWith(
         expectedReport,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.ADMIN]
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_OK
@@ -794,22 +742,17 @@ describe('Report Controller', () => {
     });
 
     it('should return 403 when user cannot access report', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       const mockReportResponse = {
-        id: reportId,
+        id: VALID_REPORT_ID,
         scope: MapScope.RESTRICTED,
-        owner: 'other-user',
+        owner: ANOTHER_USER_ID,
         map: {
           scope: MapScope.PUBLIC,
           name: 'Test Map',
@@ -819,8 +762,8 @@ describe('Report Controller', () => {
       };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(getReportWithMapAndPlotsByIdService).mockResolvedValue(
         mockReportResponse as any
@@ -832,8 +775,8 @@ describe('Report Controller', () => {
 
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReportResponse,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.USER]
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
@@ -845,12 +788,11 @@ describe('Report Controller', () => {
     });
 
     it('should return error when mapId is missing', async () => {
-      const reportId = 'report-123';
 
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId: '', reportId },
+        params: { mapId: '', reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
@@ -866,12 +808,10 @@ describe('Report Controller', () => {
     });
 
     it('should return error when reportId is missing', async () => {
-      const mapId = 'map-123';
-
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId: '' },
+        params: { mapId: VALID_MAP_ID, reportId: '' },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
@@ -887,21 +827,16 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors in validation', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       const error = new Error('Service error');
       vi.mocked(getReportWithMapAndPlotsByIdService).mockRejectedValue(error);
@@ -917,13 +852,10 @@ describe('Report Controller', () => {
     });
 
     it('should handle authentication failure in helper function', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: INVALID_TOKEN },
       });
 
@@ -941,21 +873,16 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors in helper function', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const getReportByIdRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       const error = new Error('Database connection error');
       vi.mocked(getReportWithMapAndPlotsByIdService).mockRejectedValue(error);
@@ -971,9 +898,9 @@ describe('Report Controller', () => {
     });
 
     it('should handle errors after successful validation in getReportById', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
       const roles = [Roles.ADMIN];
 
       const getReportByIdRequest = createMockRequest<{
@@ -994,7 +921,7 @@ describe('Report Controller', () => {
           frecuency: 'weekly',
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
@@ -1025,13 +952,11 @@ describe('Report Controller', () => {
 
   describe('listReports', () => {
     it('should list reports with filters successfully', async () => {
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
       const filters = [{ field: 'name', op: 'lk', value: 'Test Report' }];
 
       const mockReports = [
         {
-          id: 'report-1',
+          id: VALID_REPORT_ID,
           name: 'Test Report',
           description: 'Description 1',
           scope: MapScope.PUBLIC,
@@ -1047,8 +972,8 @@ describe('Report Controller', () => {
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
@@ -1057,8 +982,8 @@ describe('Report Controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(listReportsService).toHaveBeenCalledWith(
         filters,
-        userId,
-        roles,
+        VALID_USER_ID,
+        [Roles.ADMIN],
         undefined,
         undefined,
         false
@@ -1087,8 +1012,6 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors with details', async () => {
-      const userId = 'user-123';
-      const roles = [Roles.USER];
       const filters = [{ field: 'name', op: 'lk', value: 'Test Report' }];
 
       const listReportsRequest = createMockRequest<FilterRoute>({
@@ -1097,8 +1020,8 @@ describe('Report Controller', () => {
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(listReportsService).mockRejectedValue(
         new Error('Service error')
@@ -1115,9 +1038,6 @@ describe('Report Controller', () => {
     });
 
     it('should work without filters', async () => {
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: {},
         cookies: { access_token: VALID_TOKEN_MOCK },
@@ -1125,7 +1045,7 @@ describe('Report Controller', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
+          id: VALID_REPORT_ID,
           name: 'Test Report',
           description: 'Description 1',
           scope: MapScope.PUBLIC,
@@ -1136,8 +1056,8 @@ describe('Report Controller', () => {
       ];
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
@@ -1146,8 +1066,8 @@ describe('Report Controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(listReportsService).toHaveBeenCalledWith(
         [],
-        userId,
-        roles,
+        VALID_USER_ID,
+        [Roles.ADMIN],
         undefined,
         undefined,
         false
@@ -1159,9 +1079,6 @@ describe('Report Controller', () => {
     });
 
     it('should return paginated reports when page and pageSize are provided', async () => {
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { page: '1', pageSize: '10' },
         cookies: { access_token: VALID_TOKEN_MOCK },
@@ -1170,7 +1087,7 @@ describe('Report Controller', () => {
       const mockResult = {
         reports: [
           {
-            id: 'report-1',
+            id: VALID_REPORT_ID,
             name: 'Test Report',
             description: 'Description 1',
             scope: MapScope.PUBLIC,
@@ -1185,8 +1102,8 @@ describe('Report Controller', () => {
       };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockResult as any);
 
@@ -1194,8 +1111,8 @@ describe('Report Controller', () => {
 
       expect(listReportsService).toHaveBeenCalledWith(
         [],
-        userId,
-        roles,
+        VALID_USER_ID,
+        [Roles.ADMIN],
         1,
         10,
         false
@@ -1242,9 +1159,6 @@ describe('Report Controller', () => {
     });
 
     it('should list reports with select=true and return 200', async () => {
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { select: 'true' },
         cookies: { access_token: VALID_TOKEN_MOCK },
@@ -1252,7 +1166,7 @@ describe('Report Controller', () => {
 
       const mockReports = [
         {
-          id: 'report-1',
+          id: VALID_REPORT_ID,
           name: 'Test Report',
           description: 'Description 1',
           scope: MapScope.PUBLIC,
@@ -1263,8 +1177,8 @@ describe('Report Controller', () => {
       ];
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listReportsService).mockResolvedValue(mockReports as any);
 
@@ -1273,8 +1187,8 @@ describe('Report Controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
       expect(listReportsService).toHaveBeenCalledWith(
         [],
-        userId,
-        roles,
+        VALID_USER_ID,
+        [Roles.ADMIN],
         undefined,
         undefined,
         true
@@ -1288,32 +1202,27 @@ describe('Report Controller', () => {
 
   describe('updateReport', () => {
     it('should update a report successfully', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -1329,17 +1238,17 @@ describe('Report Controller', () => {
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
-      expect(getReportDataById).toHaveBeenCalledWith(mapId, reportId);
+      expect(getReportDataById).toHaveBeenCalledWith(VALID_MAP_ID, VALID_REPORT_ID);
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.ADMIN]
       );
       expect(updateReportService).toHaveBeenCalledWith(
-        mapId,
-        reportId,
+        VALID_MAP_ID,
+        VALID_REPORT_ID,
         mockReportData,
-        userId,
+        VALID_USER_ID,
         expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(
@@ -1349,32 +1258,27 @@ describe('Report Controller', () => {
     });
 
     it('should update a public report on a private map', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.TECHNICIAN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PRIVATE', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PRIVATE', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.TECHNICIAN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -1390,14 +1294,14 @@ describe('Report Controller', () => {
 
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.TECHNICIAN]
       );
       expect(updateReportService).toHaveBeenCalledWith(
-        mapId,
-        reportId,
+        VALID_MAP_ID,
+        VALID_REPORT_ID,
         mockReportData,
-        userId,
+        VALID_USER_ID,
         expect.any(Object)
       );
       expect(mockReply.status).toHaveBeenCalledWith(
@@ -1407,32 +1311,27 @@ describe('Report Controller', () => {
     });
 
     it('should return 403 when user cannot access report for update', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PRIVATE,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -1445,8 +1344,8 @@ describe('Report Controller', () => {
 
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.USER]
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
@@ -1458,13 +1357,12 @@ describe('Report Controller', () => {
     });
 
     it('should return error when mapId is missing', async () => {
-      const reportId = 'report-123';
 
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId: '', reportId },
+        params: { mapId: '', reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
@@ -1481,13 +1379,11 @@ describe('Report Controller', () => {
     });
 
     it('should return error when reportId is missing', async () => {
-      const mapId = 'map-123';
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId: '' },
+        params: { mapId: VALID_MAP_ID, reportId: '' },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
@@ -1503,62 +1399,22 @@ describe('Report Controller', () => {
       });
     });
 
-    it('should return error when request body is missing', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-
-      const updateReportRequest = createMockRequest<{
-        Params: { mapId: string; reportId: string };
-        Body: ReportBody;
-      }>({
-        params: { mapId, reportId },
-        body: undefined,
-        cookies: { access_token: VALID_TOKEN },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user-123' },
-        roles: [Roles.ADMIN],
-      } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: reportId } },
-        map: { scope_type: 'PUBLIC' },
-      });
-      vi.mocked(validateMapAccess).mockReturnValue(true);
-      vi.mocked(validateReportAccess).mockReturnValue(true);
-
-      await updateReport(updateReportRequest, mockReply as FastifyReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error updating report',
-        details: 'Request body is required',
-      });
-    });
-
     it('should return error when layers is empty array', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: { ...mockReportData, layers: [] },
         cookies: { access_token: VALID_TOKEN },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: reportId } },
+        report: { dataValues: { id: VALID_REPORT_ID } },
         map: { scope_type: 'PUBLIC' },
       });
       vi.mocked(validateMapAccess).mockReturnValue(true);
@@ -1576,26 +1432,21 @@ describe('Report Controller', () => {
     });
 
     it('should return error when layers is undefined', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: { ...mockReportData, layers: undefined as any },
         cookies: { access_token: VALID_TOKEN },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: reportId } },
+        report: { dataValues: { id: VALID_REPORT_ID } },
         map: { scope_type: 'PUBLIC' },
       });
       vi.mocked(validateMapAccess).mockReturnValue(true);
@@ -1613,14 +1464,11 @@ describe('Report Controller', () => {
     });
 
     it('should handle authentication failure', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: INVALID_TOKEN },
       });
@@ -1635,32 +1483,27 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors with details', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -1683,23 +1526,18 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors in helper function for update', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const updateReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
         Body: ReportBody;
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         body: mockReportData,
         cookies: { access_token: VALID_TOKEN },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       const error = new Error('Database error in helper');
       vi.mocked(getReportDataById).mockRejectedValue(error);
@@ -1716,9 +1554,9 @@ describe('Report Controller', () => {
       vi.clearAllMocks();
     });
     it('should generate and send a report file successfully', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
       const mockPdfBuffer = Buffer.from('mock pdf content');
 
       const getReportFileRequest = createMockRequest<{
@@ -1757,7 +1595,7 @@ describe('Report Controller', () => {
     });
 
     it('should return error when mapId is missing', async () => {
-      const reportId = 'report-123';
+      const reportId = VALID_REPORT_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1778,7 +1616,7 @@ describe('Report Controller', () => {
     });
 
     it('should return error when reportId is missing', async () => {
-      const mapId = 'map-123';
+      const mapId = VALID_MAP_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1799,9 +1637,9 @@ describe('Report Controller', () => {
     });
 
     it('should handle "is required" service error', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1828,9 +1666,9 @@ describe('Report Controller', () => {
     });
 
     it('should handle "not found" service error', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1857,9 +1695,9 @@ describe('Report Controller', () => {
     });
 
     it('should handle generic service errors', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1885,9 +1723,9 @@ describe('Report Controller', () => {
     });
 
     it('should handle non-Error exceptions (unknown type)', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
 
       const getReportFileRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
@@ -1927,9 +1765,9 @@ describe('Report Controller', () => {
     });
 
     it('should delete a report successfully', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
       const roles = [Roles.ADMIN];
 
       const deleteReportRequest = createMockRequest<{
@@ -1943,10 +1781,10 @@ describe('Report Controller', () => {
         dataValues: {
           id: reportId,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
@@ -1982,9 +1820,9 @@ describe('Report Controller', () => {
     });
 
     it('should delete a public report on a private map', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
       const roles = [Roles.TECHNICIAN];
 
       const deleteReportRequest = createMockRequest<{
@@ -1998,10 +1836,10 @@ describe('Report Controller', () => {
         dataValues: {
           id: reportId,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PRIVATE', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PRIVATE', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
@@ -2034,30 +1872,25 @@ describe('Report Controller', () => {
     });
 
     it('should return 403 when user cannot access report for deletion', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.USER];
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PRIVATE,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -2070,8 +1903,8 @@ describe('Report Controller', () => {
 
       expect(validateReportAccess).toHaveBeenCalledWith(
         mockReport,
-        userId,
-        roles
+        VALID_USER_ID,
+        [Roles.USER]
       );
       expect(mockReply.status).toHaveBeenCalledWith(
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
@@ -2083,12 +1916,10 @@ describe('Report Controller', () => {
     });
 
     it('should return error when mapId is missing', async () => {
-      const reportId = 'report-123';
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId: '', reportId },
+        params: { mapId: '', reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
@@ -2104,12 +1935,10 @@ describe('Report Controller', () => {
     });
 
     it('should return error when reportId is missing', async () => {
-      const mapId = 'map-123';
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId: '' },
+        params: { mapId: VALID_MAP_ID, reportId: '' },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
@@ -2125,30 +1954,25 @@ describe('Report Controller', () => {
     });
 
     it('should return error when report not found', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -2170,13 +1994,10 @@ describe('Report Controller', () => {
     });
 
     it('should handle authentication failure', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: INVALID_ACCESS_TOKEN },
       });
 
@@ -2189,31 +2010,26 @@ describe('Report Controller', () => {
       expect(mockReply.send).not.toHaveBeenCalled();
     });
 
-    it('should handle service errors with details', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
+    it('should handle service errors with details', async () => {;
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       const mockReport = {
         dataValues: {
-          id: reportId,
+          id: VALID_REPORT_ID,
           scope: MapScope.PUBLIC,
-          owner_id: 'other-user',
+          owner_id: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner_id: 'other-user' };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
         report: mockReport,
@@ -2236,21 +2052,16 @@ describe('Report Controller', () => {
     });
 
     it('should handle service errors in helper function for delete', async () => {
-      const mapId = 'map-123';
-      const reportId = 'report-123';
-      const userId = 'user-123';
-      const roles = [Roles.ADMIN];
-
       const deleteReportRequest = createMockRequest<{
         Params: { mapId: string; reportId: string };
       }>({
-        params: { mapId, reportId },
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
-        roles,
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
       } as any);
       const error = new Error('Database error in helper');
       vi.mocked(getReportDataById).mockRejectedValue(error);

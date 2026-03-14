@@ -172,7 +172,7 @@ export const getMunicipalityById = async (
   try {
     const { id } = request.params;
 
-    if (!id) {
+    if (!isValidUUID(id)) {
       request.raw.context!.errorMessage =
         'Request validation failed: required path parameter "id" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -186,7 +186,7 @@ export const getMunicipalityById = async (
     if (!municipality) {
       request.raw.context!.errorMessage =
         'Data retrieval failed: no municipality record found for the provided id in the database';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching municipality',
         details: 'Municipality not found',
       });
@@ -266,7 +266,7 @@ export const updateMunicipalityById = async (
   try {
     const { id } = request.params;
 
-    if (!id) {
+    if (!isValidUUID(id)) {
       request.raw.context!.errorMessage =
         'Request validation failed: required path parameter "id" is missing';
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -298,7 +298,7 @@ export const updateMunicipalityById = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
-    if (error instanceof Error && error.message === 'municipality not found') {
+    if (error instanceof Error && error.message.toLocaleLowerCase().includes('municipality not found')) {
       request.raw.context!.errorMessage = error.message;
       return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating municipality',
@@ -342,6 +342,7 @@ export const getMunicipalityByName = async (
     });
   }
 };
+import { validate as isValidUUID } from 'uuid';
 
 export const checkMunicipalityDependencies = async (
   req: FastifyRequest<{ Params: MunicipalityParams }>,
@@ -352,7 +353,7 @@ export const checkMunicipalityDependencies = async (
   try {
     const { id } = req.params;
 
-    if (!id) {
+    if (!isValidUUID(id)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "id" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -370,9 +371,9 @@ export const checkMunicipalityDependencies = async (
     });
   } catch (error: unknown) {
     if (error instanceof Error) {
-      if (error.message === 'Municipality not found') {
+      if (error.message.includes('Municipality not found')) {
         req.raw.context!.errorMessage = error.message;
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
           error: 'Error checking municipality dependencies',
           details: 'Municipality not found',
         });

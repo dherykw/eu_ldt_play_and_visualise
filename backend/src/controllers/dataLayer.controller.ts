@@ -41,6 +41,7 @@ import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'dataLayer.controller.ts';
 
@@ -368,12 +369,24 @@ export const getDataLayerData = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error retrieving data layer data',
         details: 'dataLayerId is required',
+      });
+      return undefined;
+    }
+
+    const dataLayer = await getDataLayerByIdService(dataLayerId);
+
+    if (!dataLayer) {
+      req.raw.context!.errorMessage =
+        'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error retrieving data layer data',
+        details: 'Data layer not found',
       });
       return undefined;
     }
@@ -470,14 +483,16 @@ export const checkDataLayerDependencies = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkDataLayerDependencies';
+  const ERROR_MESSAGE = 'Error checking data layer dependencies';
+ 
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error checking data layer dependencies',
+        error: ERROR_MESSAGE,
         details: 'dataLayerId is required',
       });
     }
@@ -496,14 +511,14 @@ export const checkDataLayerDependencies = async (
       if (error.message === 'Data layer not found') {
         req.raw.context!.errorMessage = 'Data layer not found in database';
         return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: 'Data layer not found' });
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: ERROR_MESSAGE, details: 'Data layer not found' });
       }
     }
 
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking data layer dependencies',
+      error: ERROR_MESSAGE,
     });
   }
 };

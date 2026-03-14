@@ -692,13 +692,12 @@ describe('map.controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
         details: 'Map not found',
       });
     });
-
     it('should return 500 for unexpected errors', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
@@ -736,11 +735,11 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('getMapById');
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(authProvider.getUserInfo).not.toHaveBeenCalledWith(fakeToken);
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
-        details: 'MapId parameter is required',
+        details: 'MapId is required',
       });
     });
 
@@ -754,10 +753,11 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('getMapById');
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(authProvider.getUserInfo).not.toHaveBeenCalledWith(fakeToken);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching map',
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
       });
     });
 
@@ -2035,7 +2035,7 @@ describe('map.controller', () => {
       expect(checkMapDependenciesService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if map is not found', async () => {
+    it('should return 400 if map is not found', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };
@@ -2050,9 +2050,10 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map dependencies',
+        details: 'Map not found',
       });
     });
 
@@ -2073,7 +2074,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error checking map dependencies',
+        details: 'mapId is required',
       });
     });
 
@@ -2101,7 +2103,7 @@ describe('map.controller', () => {
 
   describe('checkMapLayerDependencies', () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
-    const layerKey = 'datalayer-123-circle';
+    const layerKey = '223e4567-e89b-12d3-a456-426614174001';
 
     it('should return layer dependencies with hasDependencies true', async () => {
       (mockRequest as any).params = { mapId, layerKey };
@@ -2207,7 +2209,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 404 when map is not found', async () => {
+    it('should return 400 when map is not found', async () => {
       (mockRequest as any).params = { mapId, layerKey };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
@@ -2222,9 +2224,10 @@ describe('map.controller', () => {
         'checkMapLayerDependencies'
       );
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map layer dependencies',
+        details: 'Map not found',
       });
     });
 
@@ -2355,7 +2358,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 404 when map is not found', async () => {
+    it('should return 400 when map is not found', async () => {
       (mockRequest as any).params = { mapId, plotId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
@@ -2368,9 +2371,30 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapPlotDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map plot dependencies',
+        details: 'Map not found',
+      });
+    });
+
+    it('should return 400 when plot is not found', async () => {
+      (mockRequest as any).params = { mapId, plotId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(checkMapPlotDependenciesService).mockRejectedValue(
+        new Error('Plot not found')
+      );
+
+      await checkMapPlotDependencies(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('checkMapPlotDependencies');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error checking map plot dependencies',
+        details: 'Plot not found',
       });
     });
 

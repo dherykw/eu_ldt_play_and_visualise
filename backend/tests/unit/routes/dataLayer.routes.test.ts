@@ -22,6 +22,7 @@ import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
+import * as dataLayerService from '../../../src/services/dataLayer.service';
 import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('../../../src/utils/errorUtils', () => ({
@@ -400,6 +401,10 @@ describe('dataLayerRoutes', () => {
 
   describe('GET /dataLayers/:dataLayerId/updateLayer', () => {
     beforeEach(() => {
+      vi.spyOn(dataLayerService, 'getDataLayerByIdService').mockResolvedValue(
+        {} as any
+      );
+
       vi.spyOn(controller, 'getDataLayerData').mockImplementation(
         async (req, reply) => {
           (req.raw as any).context ??= {};

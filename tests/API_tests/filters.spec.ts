@@ -17,6 +17,10 @@ const invalidFiltersCases = [
     filters: [{ field: "name", op: "unk", value: "val" }],
   },
   {
+    name: "with unknown filter field",
+    filters: [{ field: "unknown_field", op: "eq", value: "val" }],
+  },  
+  {
     name: "with invalid data type",
     filters: [{ field: "id", op: "lk", value: "val" }],
   },

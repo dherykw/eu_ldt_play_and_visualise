@@ -31,15 +31,19 @@ export function isValidPostgreSQLDatabaseName(name: string): boolean {
   return true;
 }
 
-export let sequelize = new Sequelize({
-  dialect: process.env.DB_DIALECT as Dialect,
-  host: process.env.DB_HOST,
-  username: process.env.DB_USERNAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT as unknown as number,
-  database: process.env.DB_NAME,
-  logging: false,
-});
+function createSequelizeInstance(): Sequelize {
+  return new Sequelize({
+    dialect: process.env.DB_DIALECT as Dialect,
+    host: process.env.DB_HOST,
+    username: process.env.DB_USERNAME,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT as unknown as number,
+    database: process.env.DB_NAME,
+    logging: false,
+  });
+}
+
+export const sequelize = createSequelizeInstance();
 
 async function ensureDatabaseExists() {
   const dbName = process.env.DB_NAME;
@@ -116,15 +120,9 @@ async function ensureDatabaseExists() {
 export async function setupDB(): Promise<void> {
   await ensureDatabaseExists();
 
-  sequelize = new Sequelize({
-    dialect: process.env.DB_DIALECT as Dialect,
-    host: process.env.DB_HOST,
-    username: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT as unknown as number,
-    database: process.env.DB_NAME,
-    logging: false,
-  });
+  await sequelize.close();
+  
+  Object.assign(sequelize, createSequelizeInstance());
 
   const { runMigrations } = initializeUmzug(sequelize);
 

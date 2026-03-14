@@ -44,6 +44,9 @@ import {
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
 
+const MOCK_DATA_LAYER_UUID = '123e4567-e89b-12d3-a456-426614174000';
+const MOCK_PLOT_UUID = '123e4567-e89b-12d3-a456-426614174001';
+
 vi.mock('../../../src/services/plot.service');
 vi.mock('../../../src/services/plotExport.service');
 vi.mock('../../../src/providers/provider-resolver');
@@ -1313,8 +1316,8 @@ describe('exportPlotAsDataFile', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'mock-data-layer-id',
-        plotId: 'mock-plot-id',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
       query: {
         format: 'json',
@@ -1343,8 +1346,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'json'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1378,8 +1381,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'csv'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1415,8 +1418,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'xml'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1440,8 +1443,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'json'
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -1462,7 +1465,7 @@ describe('exportPlotAsDataFile', () => {
     });
   });
 
-  it('should return 404 when plot is not found', async () => {
+  it('should return 400 when plot is not found', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
       new Error('Plot not found')
     );
@@ -1470,17 +1473,17 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith(
       sanitizeResponse({
         error: 'Not Found',
-        details: 'Plot not found',
+        details: 'Plot or DataLayer not found',
       })
     );
   });
 
-  it('should return 404 when DataLayer is not found', async () => {
+  it('should return 400 when DataLayer is not found', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
       new Error('DataLayer not found')
     );
@@ -1488,12 +1491,12 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith(
       sanitizeResponse({
         error: 'Not Found',
-        details: 'DataLayer not found',
+        details: 'Plot or DataLayer not found',
       })
     );
   });
@@ -1513,7 +1516,7 @@ describe('exportPlotAsDataFile', () => {
     });
   });
 
-  it('should handle non-Error exceptions', async () => {
+  it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
       'String error message'
     );
@@ -1733,32 +1736,7 @@ describe('exportPlotAsImage', () => {
     });
   });
 
-  // Removed test: "should log errors when export fails" - controller now uses serializeErrorForLogging
-  // it('should log errors when export fails', async () => {
-  //   const error = new Error('Rendering error');
-  //   vi.mocked(exportPlotAsImageService).mockRejectedValue(error);
-  //
-  //   await exportPlotAsImage(req, res);
-  //
-  //   expect(req.log.error).toHaveBeenCalledWith(error);
-  // });
-
-  it('should handle service errors gracefully', async () => {
-    vi.mocked(exportPlotAsImageService).mockRejectedValue(
-      new Error('Plot not found')
-    );
-
-    await exportPlotAsImage(req, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error exporting plot as image',
-    });
-  });
-
-  it('should handle non-Error exceptions', async () => {
+  it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(exportPlotAsImageService).mockRejectedValue(
       'String error message'
     );

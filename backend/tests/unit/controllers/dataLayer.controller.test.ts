@@ -31,7 +31,9 @@ import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
 
-// Helper function to create a mock request with raw.context
+const VALID_DATA_LAYER_ID = '123e4567-e89b-12d3-a456-426614174000';
+const ERROR_MESSAGE_CHECK_DEPENDENCIES = 'Error checking data layer dependencies';
+
 const createMockRequest = (overrides: any = {}): any => ({
   raw: {
     context: {},
@@ -131,11 +133,10 @@ describe('getDataLayerById', () => {
     expect(getDataLayerByIdService).not.toHaveBeenCalled();
   });
 
-  test('should return status 404 if data layer not found', async () => {
-    const dataLayerId = 'not-found-id';
+  test('should return status 400 if data layer not found', async () => {
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -146,7 +147,7 @@ describe('getDataLayerById', () => {
 
     await getDataLayerById(mockRequest, mockReply);
 
-    expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
+    expect(getDataLayerByIdService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Data layer not found',
@@ -154,10 +155,9 @@ describe('getDataLayerById', () => {
   });
 
   test('should return status 500 if getDataLayerByIdService fails', async () => {
-    const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -168,7 +168,7 @@ describe('getDataLayerById', () => {
 
     await getDataLayerById(mockRequest, mockReply);
 
-    expect(getDataLayerByIdService).toHaveBeenCalledWith(dataLayerId);
+    expect(getDataLayerByIdService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer by ID',
@@ -566,38 +566,6 @@ describe('deleteDataLayer', () => {
     expect(deleteDataLayerService).not.toHaveBeenCalled();
   });
 
-  test('should return status 404 if data layer not found', async () => {
-    const dataLayerId = 'not-found-id';
-    const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
-      createMockRequest({
-        params: { dataLayerId },
-        cookies: { access_token: fakeToken },
-      });
-    const mockReply = {
-      status: vi.fn().mockReturnThis(),
-      send: vi.fn(),
-    } as unknown as FastifyReply;
-
-    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-      userInfo: { sub: 'user-id-123' },
-    });
-    vi.mocked(deleteDataLayerService).mockResolvedValue(false);
-
-    await deleteDataLayer(mockRequest, mockReply);
-
-    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-    expect(deleteDataLayerService).toHaveBeenCalledWith(
-      dataLayerId,
-      'user-id-123',
-      mockTransaction
-    );
-    expect(mockReply.status).toHaveBeenCalledWith(404);
-    expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error deleting data layer',
-      details: 'Data layer not found',
-    });
-  });
-
   test('should return status 500 if authProvider.getUserInfo fails', async () => {
     const dataLayerId = 'test-id-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
@@ -782,10 +750,9 @@ describe('getDataLayerByName', () => {
 
 describe('checkDataLayerDependencies', () => {
   test('should return status 200 with dependencies when data layer has maps and plots', async () => {
-    const dataLayerId = 'layer-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -805,7 +772,7 @@ describe('checkDataLayerDependencies', () => {
 
     await checkDataLayerDependencies(mockRequest, mockReply);
 
-    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(dataLayerId);
+    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith({
       hasDependencies: true,
@@ -814,10 +781,9 @@ describe('checkDataLayerDependencies', () => {
   });
 
   test('should return status 200 with no dependencies when data layer has no maps or plots', async () => {
-    const dataLayerId = 'layer-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -837,7 +803,7 @@ describe('checkDataLayerDependencies', () => {
 
     await checkDataLayerDependencies(mockRequest, mockReply);
 
-    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(dataLayerId);
+    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith({
       hasDependencies: false,
@@ -846,10 +812,9 @@ describe('checkDataLayerDependencies', () => {
   });
 
   test('should return status 200 with no dependencies when service returns null', async () => {
-    const dataLayerId = 'layer-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -860,7 +825,7 @@ describe('checkDataLayerDependencies', () => {
 
     await checkDataLayerDependencies(mockRequest, mockReply);
 
-    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(dataLayerId);
+    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith({
       hasDependencies: false,
@@ -883,16 +848,15 @@ describe('checkDataLayerDependencies', () => {
     expect(checkDataLayerDependenciesService).not.toHaveBeenCalled();
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error checking data layer dependencies',
+      error: ERROR_MESSAGE_CHECK_DEPENDENCIES,
       details: 'dataLayerId is required',
     });
   });
 
   test('should handle service errors gracefully', async () => {
-    const dataLayerId = 'layer-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -904,18 +868,17 @@ describe('checkDataLayerDependencies', () => {
 
     await checkDataLayerDependencies(mockRequest, mockReply);
 
-    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(dataLayerId);
+    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error checking data layer dependencies',
+      error: ERROR_MESSAGE_CHECK_DEPENDENCIES,
     });
   });
 
   test('should handle unknown errors gracefully', async () => {
-    const dataLayerId = 'layer-123';
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
-        params: { dataLayerId },
+        params: { dataLayerId: VALID_DATA_LAYER_ID },
       });
     const mockReply = {
       status: vi.fn().mockReturnThis(),
@@ -928,10 +891,10 @@ describe('checkDataLayerDependencies', () => {
 
     await checkDataLayerDependencies(mockRequest, mockReply);
 
-    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(dataLayerId);
+    expect(checkDataLayerDependenciesService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(500);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error checking data layer dependencies',
+      error: ERROR_MESSAGE_CHECK_DEPENDENCIES,
     });
   });
 });

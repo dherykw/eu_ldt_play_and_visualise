@@ -40,6 +40,7 @@ import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
+import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'plot.controller.ts';
 
@@ -386,7 +387,7 @@ export const exportPlotAsDataFile = async (
     const { dataLayerId, plotId } = req.params;
     const { format } = req.query;
 
-    if (!dataLayerId || !plotId) {
+    if (!isValidUUID(dataLayerId) || !isValidUUID(plotId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -441,7 +442,7 @@ export const exportPlotAsDataFile = async (
 
     if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send(
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send(
         sanitizeResponse({
           error: 'Not Found',
           details: 'Plot or DataLayer not found',

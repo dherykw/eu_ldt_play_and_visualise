@@ -5554,11 +5554,6 @@ paths:
           in: body
           schema:
             type: object
-            required:
-              - name
-              - scope
-              - layers
-              - plots
             properties:
               name:
                 type: string
@@ -5615,10 +5610,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -5681,10 +5674,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -5730,10 +5721,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -5782,6 +5771,15 @@ paths:
                   type: string
                   format: uuid
                 description: List of municipalities IDs
+            additionalProperties: false
+            required:
+              - name
+              - scope
+              - description
+              - style_url
+              - layers
+              - plots
+              - municipalities
       responses:
         '201':
           description: Default Response
@@ -5875,10 +5873,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -5941,10 +5937,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -5990,10 +5984,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -6217,10 +6209,8 @@ paths:
                                     maximum: 100
                                     description: Layer opacity value between 0 and 100
                                   visibility:
-                                    type: string
-                                    enum:
-                                      - 'true'
-                                      - 'false'
+                                    type: boolean
+                                    description: Layer visibility
                                   interactive:
                                     type: string
                                     enum:
@@ -6283,10 +6273,8 @@ paths:
                                     maximum: 100
                                     description: Layer opacity value between 0 and 100
                                   visibility:
-                                    type: string
-                                    enum:
-                                      - 'true'
-                                      - 'false'
+                                    type: boolean
+                                    description: Layer visibility
                                   interactive:
                                     type: string
                                     enum:
@@ -6332,10 +6320,8 @@ paths:
                                     maximum: 100
                                     description: Layer opacity value between 0 and 100
                                   visibility:
-                                    type: string
-                                    enum:
-                                      - 'true'
-                                      - 'false'
+                                    type: boolean
+                                    description: Layer visibility
                                   interactive:
                                     type: string
                                     enum:
@@ -6488,10 +6474,8 @@ paths:
                                         maximum: 100
                                         description: Layer opacity value between 0 and 100
                                       visibility:
-                                        type: string
-                                        enum:
-                                          - 'true'
-                                          - 'false'
+                                        type: boolean
+                                        description: Layer visibility
                                       interactive:
                                         type: string
                                         enum:
@@ -6554,10 +6538,8 @@ paths:
                                         maximum: 100
                                         description: Layer opacity value between 0 and 100
                                       visibility:
-                                        type: string
-                                        enum:
-                                          - 'true'
-                                          - 'false'
+                                        type: boolean
+                                        description: Layer visibility
                                       interactive:
                                         type: string
                                         enum:
@@ -6603,10 +6585,8 @@ paths:
                                         maximum: 100
                                         description: Layer opacity value between 0 and 100
                                       visibility:
-                                        type: string
-                                        enum:
-                                          - 'true'
-                                          - 'false'
+                                        type: boolean
+                                        description: Layer visibility
                                       interactive:
                                         type: string
                                         enum:
@@ -6884,10 +6864,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -6950,10 +6928,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -6999,10 +6975,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7112,12 +7086,15 @@ paths:
                   - RESTRICTED
                   - PUBLIC
                 description: Type of the scope
+              description:
+                type: string
+                maxLength: 160
+                minLength: 1
+                description: Description of the map
               style_url:
                 type: string
+                format: uuid
                 description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
               layers:
                 type: array
                 items:
@@ -7152,10 +7129,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7218,10 +7193,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7267,10 +7240,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7313,6 +7284,13 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+              municipalities:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of municipalities IDs
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the map to update
@@ -7412,10 +7390,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7478,10 +7454,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7527,10 +7501,8 @@ paths:
                               maximum: 100
                               description: Layer opacity value between 0 and 100
                             visibility:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
+                              type: boolean
+                              description: Layer visibility
                             interactive:
                               type: string
                               enum:
@@ -7788,10 +7760,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:
@@ -7854,10 +7824,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:
@@ -7903,10 +7871,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:
@@ -8073,10 +8039,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:
@@ -8139,10 +8103,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:
@@ -8188,10 +8150,8 @@ paths:
                                 maximum: 100
                                 description: Layer opacity value between 0 and 100
                               visibility:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
+                                type: boolean
+                                description: Layer visibility
                               interactive:
                                 type: string
                                 enum:

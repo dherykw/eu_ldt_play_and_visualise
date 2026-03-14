@@ -46,7 +46,7 @@ const baseLayerConfiguration = {
       maximum: 100,
       description: 'Layer opacity value between 0 and 100',
     },
-  visibility: { type: 'string', enum: ['true', 'false'] },
+  visibility: { type: 'boolean', description: 'Layer visibility' },
   interactive: { type: 'string', enum: ['true', 'false'] },
   beforeKey: { type: ['string', 'null'], description: 'Key of layer to render before' },
   color: { type: 'string', description: 'Color configuration' },
@@ -91,6 +91,7 @@ export const layerConfigurationSchema = {
     },
   ],
 };
+
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
@@ -289,15 +290,10 @@ export const listMapSchema: FastifySchema = {
   },
 };
 
-export const createMapSchema: FastifySchema = {
-  tags: ['Maps'],
-  summary: 'Create a new map',
-  description: 'Creates a new map with the specified details',
-  body: {
-    type: 'object',
-    required: ['name', 'scope', 'layers', 'plots'],
-    properties: {
-      name: {
+export const mapBodySchema = {
+  type: 'object',
+  properties : {
+    name: {
         type: 'string',
         maxLength: 50,
         minLength: 1,
@@ -331,8 +327,15 @@ export const createMapSchema: FastifySchema = {
         },
         description: 'List of municipalities IDs',
       },
-    },
   },
+  additionalProperties: false,
+}
+
+export const createMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Create a new map',
+  description: 'Creates a new map with the specified details',
+  body: { ...mapBodySchema, required: ['name', 'scope','description','style_url', 'layers', 'plots', 'municipalities'] },
   response: {
     201: {
       ...mapItemSchema,
@@ -423,34 +426,7 @@ export const updateMapSchema: FastifySchema = {
     },
     required: ['mapId'],
   },
-  body: {
-    type: 'object',
-    properties: {
-      name: {
-        type: 'string',
-        maxLength: 50,
-        minLength: 1,
-        description: 'Name of the map',
-      },
-      scope: scopeSchema,
-      style_url: {
-        type: 'string',
-        description: 'Style URL of the map',
-      },
-      map_image: {
-        type: 'string',
-        description: 'Image of the map',
-      },
-      layers: {
-        type: 'array',
-        items: dataLayerSchema,
-      },
-      plots: {
-        type: 'array',
-        items: plotSchema,
-      },
-    },
-  },
+  body: mapBodySchema,
   response: {
     200: {
       ...mapItemSchema,

@@ -3497,6 +3497,7 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            additionalProperties: false
       responses:
         '201':
           description: Default Response
@@ -3980,6 +3981,7 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer to update

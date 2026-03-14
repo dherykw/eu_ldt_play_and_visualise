@@ -79,9 +79,9 @@ function DataLayersForm({
     trigger,
     setValue,
     getValues,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<DataLayersFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
@@ -137,7 +137,8 @@ function DataLayersForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
     onSubmit(data);

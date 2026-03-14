@@ -5,6 +5,7 @@
  *   Luis Aviles
  */
 import { Control } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import theme from '../../theme/theme';
 import {
   formatOptions,
@@ -18,11 +19,12 @@ interface ExportDataFormProps {
 }
 
 export default function ExportDataForm({ control }: ExportDataFormProps) {
+  const { t } = useTranslation();
   return (
     <PVRadioGroup
       name="format"
       control={control}
-      label="Formato de datos"
+      label={t('domains.plots.export.dataFormat')}
       options={formatOptions(PLOT_EXPORT_DATA_FORMAT)}
       rules={{ required: true }}
       muiProps={{

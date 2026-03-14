@@ -125,9 +125,9 @@ function MapsForm({
     getValues,
     setValue,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MapsFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
@@ -379,7 +379,8 @@ function MapsForm({
   const isDisabledByEditState: boolean = isEditContext
     ? !Object.keys(dirtyFields).length
     : isFormEmpty;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const [itemToDelete, setItemToDelete] = useState<{
     type: 'layer' | 'plot';

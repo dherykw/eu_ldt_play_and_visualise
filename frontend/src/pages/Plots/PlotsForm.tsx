@@ -84,9 +84,9 @@ function PlotsForm({
     reset,
     watch,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<PlotsFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
@@ -120,7 +120,8 @@ function PlotsForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const handleValidateBeforeSave = async (): Promise<boolean> => {
     const isValid = await trigger();

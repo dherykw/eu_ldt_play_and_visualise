@@ -309,7 +309,7 @@ describe('MapsForm', () => {
     });
 
     expect(useForm).toHaveBeenCalledWith({
-      mode: 'onBlur',
+      mode: 'onChange',
       defaultValues: {
         name: '',
         description: '',
@@ -731,7 +731,7 @@ describe('MapsForm', () => {
 
     (useForm as jest.Mock).mockReturnValue({
       ...defaultUseFormReturn,
-      formState: { isSubmitting: false, dirtyFields: { name: true } },
+      formState: { isSubmitting: false, dirtyFields: { name: true }, isValid: true },
       getValues: mockGetValuesWithData,
     });
     (useValidateUnique as jest.Mock).mockReturnValue({

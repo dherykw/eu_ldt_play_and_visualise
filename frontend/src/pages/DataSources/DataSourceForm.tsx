@@ -91,9 +91,9 @@ function DataSourceForm({
     watch,
     setValue,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<DataSourceFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       sourceConfiguration: {
@@ -155,7 +155,8 @@ function DataSourceForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const handleFormSubmit: SubmitHandler<DataSourceFormData> = (data) => {
     const securityConfiguration: DataSourceFormData['securityConfiguration'] = {

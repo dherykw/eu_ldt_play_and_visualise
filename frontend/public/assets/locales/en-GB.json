@@ -500,6 +500,7 @@
       "export": {
         "title": "Export Plot: {{plotName}}",
         "format": "Format",
+        "dataFormat": "Data Format",
         "image": "As an Image",
         "data": "As Data File",
         "exporting": "Exporting...",

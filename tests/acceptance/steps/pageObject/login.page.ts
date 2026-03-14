@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
@@ -19,6 +20,7 @@ const UI = {
     PASSWORD_LABEL: "password",
     PLAY_AND_VISUALIZE_LINK_TEXT_PARTIAL: "Play & Visualise",
     ACCEPT_BUTTON: "Accept",
+    ACCEPT_AND_CONTINUE_BUTTON: "Accept and continue",
     SIGN_IN_BUTTON: "Sign In"
 } as const;
 
@@ -30,6 +32,7 @@ export class LoginPage extends CommonPage {
     readonly toolsButtonLocator: Locator;
     readonly toolNameLocator: (name: string) => Locator;
     readonly informationIconLocator: Locator;
+    readonly acceptAndContinueButtonLocator: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -40,6 +43,7 @@ export class LoginPage extends CommonPage {
         this.toolsButtonLocator = page.getByTestId('tools-button')
         this.toolNameLocator = (name: string) => page.getByTestId(`app-link-${name}`);
         this.informationIconLocator = page.getByTestId('InfoOutlinedIcon');
+        this.acceptAndContinueButtonLocator = page.getByRole("button", {name: UI.ACCEPT_AND_CONTINUE_BUTTON});
     }
 
     async fillLoginDetails(username: string) {
@@ -56,6 +60,15 @@ export class LoginPage extends CommonPage {
     async acceptInformationOnLogin() {
         if (await this.informationIconLocator.isVisible() && await this.page.getByRole("button", {name: UI.ACCEPT_BUTTON}).isVisible()) {
             await this.page.getByRole("button", {name: UI.ACCEPT_BUTTON}).click()
+        }
+    }
+
+    async acceptCookiesIfVisible() {
+        try {
+            await this.acceptAndContinueButtonLocator.waitFor({ state: 'visible', timeout: 5000 });
+            await this.acceptAndContinueButtonLocator.click();
+        } catch {
+            // Button not visible, continue without action
         }
     }
 

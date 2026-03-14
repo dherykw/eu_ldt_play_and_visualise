@@ -279,6 +279,7 @@ export const listMapSchema: FastifySchema = {
 
 export const mapBodySchema = {
   type: 'object',
+  required: ['name', 'scope','description','style_url', 'layers', 'plots', 'municipalities'],
   properties : {
     name: {
         type: 'string',
@@ -322,7 +323,7 @@ export const createMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'Create a new map',
   description: 'Creates a new map with the specified details',
-  body: { ...mapBodySchema, required: ['name', 'scope','description','style_url', 'layers', 'plots', 'municipalities'] },
+  body: mapBodySchema,
   response: {
     201: {
       ...mapItemSchema,

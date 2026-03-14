@@ -5554,6 +5554,14 @@ paths:
           in: body
           schema:
             type: object
+            required:
+              - name
+              - scope
+              - description
+              - style_url
+              - layers
+              - plots
+              - municipalities
             properties:
               name:
                 type: string
@@ -5734,14 +5742,6 @@ paths:
                   format: uuid
                 description: List of municipalities IDs
             additionalProperties: false
-            required:
-              - name
-              - scope
-              - description
-              - style_url
-              - layers
-              - plots
-              - municipalities
       responses:
         '201':
           description: Default Response
@@ -6883,6 +6883,14 @@ paths:
           in: body
           schema:
             type: object
+            required:
+              - name
+              - scope
+              - description
+              - style_url
+              - layers
+              - plots
+              - municipalities
             properties:
               name:
                 type: string

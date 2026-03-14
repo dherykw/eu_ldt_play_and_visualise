@@ -29,6 +29,68 @@ export const configurationSchema = {
   maxProperties: 250,
 };
 
+const baseLayerConfiguration = {
+  key: {
+      type: 'string',
+      description: 'Layer configuration key'
+  },
+  name: {
+      type: 'string',
+      minLength: 1,
+      maxLength: 50,
+      description: 'Layer configuration name'
+    },
+  opacity: {
+      type: 'number',
+      minimum: 0,
+      maximum: 100,
+      description: 'Layer opacity value between 0 and 100',
+    },
+  visibility: { type: 'string', enum: ['true', 'false'] },
+  interactive: { type: 'string', enum: ['true', 'false'] },
+  beforeKey: { type: ['string', 'null'], description: 'Key of layer to render before' },
+  color: { type: 'string', description: 'Color configuration' },
+  height: { type: 'string' },
+}
+
+export const layerConfigurationSchema = {
+  oneOf: [
+    {
+      type: 'object',
+      required: ['type', 'key'],
+      properties: {
+        ...baseLayerConfiguration,
+        type: { type: 'string', enum: ['fill', 'line', 'circle'] },
+        width: { type: 'string' },
+        lineCap: { type: 'string', enum: ['butt', 'round', 'square'] },
+        lineJoin: { type: 'string', enum: ['bevel', 'round', 'miter'] },
+        unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
+      },
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      required: ['type', 'key'],
+      properties: {
+        ...baseLayerConfiguration,
+        type: { type: 'string', const: 'symbol' },
+        mapFonts: { type: 'string' },
+        propField: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      required: ['type', 'key', 'unit', 'height'],
+      properties: {
+        ...baseLayerConfiguration,
+        type: { type: 'string', const: 'fill-extrusion' },
+        unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
+      },
+      additionalProperties: false,
+    },
+  ],
+};
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
@@ -74,7 +136,7 @@ export const dataLayerSchema = {
       format: 'uuid',
       description: 'ID of the map data layer',
     },
-    configuration: configurationSchema,
+    configuration: layerConfigurationSchema,
   },
 };
 
@@ -244,15 +306,14 @@ export const createMapSchema: FastifySchema = {
       scope: scopeSchema,
       description: {
         type: 'string',
+        maxLength: 160,
+        minLength: 1,
         description: 'Description of the map',
       },
       style_url: {
         type: 'string',
+        format: 'uuid',
         description: 'Style URL of the map',
-      },
-      map_image: {
-        type: 'string',
-        description: 'Image of the map',
       },
       layers: {
         type: 'array',

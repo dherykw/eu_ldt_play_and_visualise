@@ -388,10 +388,12 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the municipality
               region:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Region of the municipality
               geographicalBoundary:
                 type: object
@@ -902,10 +904,12 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the municipality
               region:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Region of the municipality
               geographicalBoundary:
                 type: object
@@ -5570,13 +5574,13 @@ paths:
                 description: Type of the scope
               description:
                 type: string
+                maxLength: 160
+                minLength: 1
                 description: Description of the map
               style_url:
                 type: string
+                format: uuid
                 description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
               layers:
                 type: array
                 items:
@@ -5591,11 +5595,172 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                            width:
+                              type: string
+                            lineCap:
+                              type: string
+                              enum:
+                                - butt
+                                - round
+                                - square
+                            lineJoin:
+                              type: string
+                              enum:
+                                - bevel
+                                - round
+                                - miter
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                            - unit
+                            - height
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill-extrusion
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -5690,11 +5855,172 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                            width:
+                              type: string
+                            lineCap:
+                              type: string
+                              enum:
+                                - butt
+                                - round
+                                - square
+                            lineJoin:
+                              type: string
+                              enum:
+                                - bevel
+                                - round
+                                - miter
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                            - unit
+                            - height
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill-extrusion
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -5871,11 +6197,172 @@ paths:
                             format: uuid
                             description: ID of the map data layer
                           configuration:
-                            type: object
-                            additionalProperties:
-                              type: string
-                            description: Configuration object
-                            maxProperties: 250
+                            oneOf:
+                              - type: object
+                                required:
+                                  - type
+                                  - key
+                                properties:
+                                  key:
+                                    type: string
+                                    description: Layer configuration key
+                                  name:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 50
+                                    description: Layer configuration name
+                                  opacity:
+                                    type: number
+                                    minimum: 0
+                                    maximum: 100
+                                    description: Layer opacity value between 0 and 100
+                                  visibility:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  interactive:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  beforeKey:
+                                    type:
+                                      - string
+                                      - 'null'
+                                    description: Key of layer to render before
+                                  color:
+                                    type: string
+                                    description: Color configuration
+                                  height:
+                                    type: string
+                                  type:
+                                    type: string
+                                    enum:
+                                      - fill
+                                      - line
+                                      - circle
+                                  width:
+                                    type: string
+                                  lineCap:
+                                    type: string
+                                    enum:
+                                      - butt
+                                      - round
+                                      - square
+                                  lineJoin:
+                                    type: string
+                                    enum:
+                                      - bevel
+                                      - round
+                                      - miter
+                                  unit:
+                                    type: string
+                                    enum:
+                                      - M
+                                      - DM
+                                      - CM
+                                      - MM
+                                additionalProperties: false
+                              - type: object
+                                required:
+                                  - type
+                                  - key
+                                properties:
+                                  key:
+                                    type: string
+                                    description: Layer configuration key
+                                  name:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 50
+                                    description: Layer configuration name
+                                  opacity:
+                                    type: number
+                                    minimum: 0
+                                    maximum: 100
+                                    description: Layer opacity value between 0 and 100
+                                  visibility:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  interactive:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  beforeKey:
+                                    type:
+                                      - string
+                                      - 'null'
+                                    description: Key of layer to render before
+                                  color:
+                                    type: string
+                                    description: Color configuration
+                                  height:
+                                    type: string
+                                  type:
+                                    type: string
+                                    enum:
+                                      - symbol
+                                  mapFonts:
+                                    type: string
+                                  propField:
+                                    type: string
+                                additionalProperties: false
+                              - type: object
+                                required:
+                                  - type
+                                  - key
+                                  - unit
+                                  - height
+                                properties:
+                                  key:
+                                    type: string
+                                    description: Layer configuration key
+                                  name:
+                                    type: string
+                                    minLength: 1
+                                    maxLength: 50
+                                    description: Layer configuration name
+                                  opacity:
+                                    type: number
+                                    minimum: 0
+                                    maximum: 100
+                                    description: Layer opacity value between 0 and 100
+                                  visibility:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  interactive:
+                                    type: string
+                                    enum:
+                                      - 'true'
+                                      - 'false'
+                                  beforeKey:
+                                    type:
+                                      - string
+                                      - 'null'
+                                    description: Key of layer to render before
+                                  color:
+                                    type: string
+                                    description: Color configuration
+                                  height:
+                                    type: string
+                                  type:
+                                    type: string
+                                    enum:
+                                      - fill-extrusion
+                                  unit:
+                                    type: string
+                                    enum:
+                                      - M
+                                      - DM
+                                      - CM
+                                      - MM
+                                additionalProperties: false
                     plots:
                       type: array
                       items:
@@ -5981,11 +6468,172 @@ paths:
                                 format: uuid
                                 description: ID of the map data layer
                               configuration:
-                                type: object
-                                additionalProperties:
-                                  type: string
-                                description: Configuration object
-                                maxProperties: 250
+                                oneOf:
+                                  - type: object
+                                    required:
+                                      - type
+                                      - key
+                                    properties:
+                                      key:
+                                        type: string
+                                        description: Layer configuration key
+                                      name:
+                                        type: string
+                                        minLength: 1
+                                        maxLength: 50
+                                        description: Layer configuration name
+                                      opacity:
+                                        type: number
+                                        minimum: 0
+                                        maximum: 100
+                                        description: Layer opacity value between 0 and 100
+                                      visibility:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      interactive:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      beforeKey:
+                                        type:
+                                          - string
+                                          - 'null'
+                                        description: Key of layer to render before
+                                      color:
+                                        type: string
+                                        description: Color configuration
+                                      height:
+                                        type: string
+                                      type:
+                                        type: string
+                                        enum:
+                                          - fill
+                                          - line
+                                          - circle
+                                      width:
+                                        type: string
+                                      lineCap:
+                                        type: string
+                                        enum:
+                                          - butt
+                                          - round
+                                          - square
+                                      lineJoin:
+                                        type: string
+                                        enum:
+                                          - bevel
+                                          - round
+                                          - miter
+                                      unit:
+                                        type: string
+                                        enum:
+                                          - M
+                                          - DM
+                                          - CM
+                                          - MM
+                                    additionalProperties: false
+                                  - type: object
+                                    required:
+                                      - type
+                                      - key
+                                    properties:
+                                      key:
+                                        type: string
+                                        description: Layer configuration key
+                                      name:
+                                        type: string
+                                        minLength: 1
+                                        maxLength: 50
+                                        description: Layer configuration name
+                                      opacity:
+                                        type: number
+                                        minimum: 0
+                                        maximum: 100
+                                        description: Layer opacity value between 0 and 100
+                                      visibility:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      interactive:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      beforeKey:
+                                        type:
+                                          - string
+                                          - 'null'
+                                        description: Key of layer to render before
+                                      color:
+                                        type: string
+                                        description: Color configuration
+                                      height:
+                                        type: string
+                                      type:
+                                        type: string
+                                        enum:
+                                          - symbol
+                                      mapFonts:
+                                        type: string
+                                      propField:
+                                        type: string
+                                    additionalProperties: false
+                                  - type: object
+                                    required:
+                                      - type
+                                      - key
+                                      - unit
+                                      - height
+                                    properties:
+                                      key:
+                                        type: string
+                                        description: Layer configuration key
+                                      name:
+                                        type: string
+                                        minLength: 1
+                                        maxLength: 50
+                                        description: Layer configuration name
+                                      opacity:
+                                        type: number
+                                        minimum: 0
+                                        maximum: 100
+                                        description: Layer opacity value between 0 and 100
+                                      visibility:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      interactive:
+                                        type: string
+                                        enum:
+                                          - 'true'
+                                          - 'false'
+                                      beforeKey:
+                                        type:
+                                          - string
+                                          - 'null'
+                                        description: Key of layer to render before
+                                      color:
+                                        type: string
+                                        description: Color configuration
+                                      height:
+                                        type: string
+                                      type:
+                                        type: string
+                                        enum:
+                                          - fill-extrusion
+                                      unit:
+                                        type: string
+                                        enum:
+                                          - M
+                                          - DM
+                                          - CM
+                                          - MM
+                                    additionalProperties: false
                         plots:
                           type: array
                           items:
@@ -6216,11 +6864,172 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                            width:
+                              type: string
+                            lineCap:
+                              type: string
+                              enum:
+                                - butt
+                                - round
+                                - square
+                            lineJoin:
+                              type: string
+                              enum:
+                                - bevel
+                                - round
+                                - miter
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                            - unit
+                            - height
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill-extrusion
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -6323,11 +7132,172 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                            width:
+                              type: string
+                            lineCap:
+                              type: string
+                              enum:
+                                - butt
+                                - round
+                                - square
+                            lineJoin:
+                              type: string
+                              enum:
+                                - bevel
+                                - round
+                                - miter
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                            - unit
+                            - height
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill-extrusion
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -6422,11 +7392,172 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                            width:
+                              type: string
+                            lineCap:
+                              type: string
+                              enum:
+                                - butt
+                                - round
+                                - square
+                            lineJoin:
+                              type: string
+                              enum:
+                                - bevel
+                                - round
+                                - miter
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - type
+                            - key
+                            - unit
+                            - height
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            type:
+                              type: string
+                              enum:
+                                - fill-extrusion
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -6637,11 +7768,172 @@ paths:
                         format: uuid
                         description: ID of the map data layer
                       configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
+                        oneOf:
+                          - type: object
+                            required:
+                              - type
+                              - key
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - fill
+                                  - line
+                                  - circle
+                              width:
+                                type: string
+                              lineCap:
+                                type: string
+                                enum:
+                                  - butt
+                                  - round
+                                  - square
+                              lineJoin:
+                                type: string
+                                enum:
+                                  - bevel
+                                  - round
+                                  - miter
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
+                            additionalProperties: false
+                          - type: object
+                            required:
+                              - type
+                              - key
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - symbol
+                              mapFonts:
+                                type: string
+                              propField:
+                                type: string
+                            additionalProperties: false
+                          - type: object
+                            required:
+                              - type
+                              - key
+                              - unit
+                              - height
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - fill-extrusion
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
+                            additionalProperties: false
                 plots:
                   type: array
                   items:
@@ -6761,11 +8053,172 @@ paths:
                         format: uuid
                         description: ID of the map data layer
                       configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
+                        oneOf:
+                          - type: object
+                            required:
+                              - type
+                              - key
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - fill
+                                  - line
+                                  - circle
+                              width:
+                                type: string
+                              lineCap:
+                                type: string
+                                enum:
+                                  - butt
+                                  - round
+                                  - square
+                              lineJoin:
+                                type: string
+                                enum:
+                                  - bevel
+                                  - round
+                                  - miter
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
+                            additionalProperties: false
+                          - type: object
+                            required:
+                              - type
+                              - key
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - symbol
+                              mapFonts:
+                                type: string
+                              propField:
+                                type: string
+                            additionalProperties: false
+                          - type: object
+                            required:
+                              - type
+                              - key
+                              - unit
+                              - height
+                            properties:
+                              key:
+                                type: string
+                                description: Layer configuration key
+                              name:
+                                type: string
+                                minLength: 1
+                                maxLength: 50
+                                description: Layer configuration name
+                              opacity:
+                                type: number
+                                minimum: 0
+                                maximum: 100
+                                description: Layer opacity value between 0 and 100
+                              visibility:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              interactive:
+                                type: string
+                                enum:
+                                  - 'true'
+                                  - 'false'
+                              beforeKey:
+                                type:
+                                  - string
+                                  - 'null'
+                                description: Key of layer to render before
+                              color:
+                                type: string
+                                description: Color configuration
+                              height:
+                                type: string
+                              type:
+                                type: string
+                                enum:
+                                  - fill-extrusion
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
+                            additionalProperties: false
                 plots:
                   type: array
                   items:

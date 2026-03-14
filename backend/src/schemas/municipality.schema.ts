@@ -44,11 +44,13 @@ const municipalityBodySchema = {
     name: {
       type: 'string',
       minLength: 1,
+      maxLength: 50,
       description: 'Name of the municipality',
     },
     region: {
       type: 'string',
       minLength: 1,
+      maxLength: 50,
       description: 'Region of the municipality',
     },
     geographicalBoundary: {

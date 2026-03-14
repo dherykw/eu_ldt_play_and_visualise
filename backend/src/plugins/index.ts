@@ -10,13 +10,13 @@
  *   Elena Mengual Mesa
  */
 import cors from '@fastify/cors';
-import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import ssePlugin from 'fastify-sse-v2';
+import { authProvider } from '../providers/provider-resolver.js';
+import { Roles } from '../types/roles.enum.js';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
 import { setupMorganLogger } from './logging/logger.js';
-import { Roles } from '../types/roles.enum.js';
-import { authProvider } from '../providers/provider-resolver.js';
 
 async function authenticateSwaggerAccess(
   request: FastifyRequest,
@@ -36,6 +36,13 @@ async function authenticateSwaggerAccess(
 }
 
 export async function registerPlugins(server: FastifyInstance) {
+  server.setErrorHandler((error: FastifyError, _request, reply) => {
+    if (error.validation) {
+      return reply.status(400).send({ error: 'Invalid attributes' });
+    }
+    return reply.send(error);
+  });
+
   server.addHook('onSend', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
   });

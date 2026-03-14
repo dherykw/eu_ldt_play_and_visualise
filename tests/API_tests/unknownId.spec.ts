@@ -14,11 +14,11 @@ const TEST_UUID = "5df7c296-4cb7-4e05-87a2-5b9da82af21b";
 const MESSAGES = {
   DATA_SOURCE_NOT_FOUND: "Data source not found for the provided dataSourceId",
   DATA_SOURCE_ID_REQUIRED: "dataSourceId is required",
-  DATA_LAYER_NOT_FOUND:
-    "Data layer not found for the provided dataLayerId and API key",
+  DATA_LAYER_NOT_FOUND: "Data layer not found",
   DATA_LAYER_ID_REQUIRED: "dataLayerId is required",
   MAP_NOT_FOUND: "Map not found",
   RESOURCE_NOT_FOUND: "The requested resource was not found",
+  MUNICIPALITY_NOT_FOUND: "Municipality not found",
 };
 
 const ALL_UNDEFINED = {
@@ -34,6 +34,20 @@ const ENDPOINT_MESSAGES = {
     "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
   },
+  MUNICIPALITIES: {
+    "with non-existent UUID": {
+      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+    },
+    "with invalid UUID format": {
+      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+    },
+    "with invalid string format": {
+      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+    },
+  },
   DATA_SOURCES: {
     "with non-existent UUID": {
       GET: MESSAGES.DATA_SOURCE_NOT_FOUND,
@@ -43,10 +57,19 @@ const ENDPOINT_MESSAGES = {
     "with invalid UUID format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
     "with invalid string format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
   },
-  NOTIFICATIONS: {
-    "with non-existent UUID": { POST: MESSAGES.DATA_LAYER_NOT_FOUND },
-    "with invalid UUID format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
-    "with invalid string format": { POST: MESSAGES.DATA_LAYER_ID_REQUIRED },
+  DATALAYERS: {
+    "with non-existent UUID": {
+      POST: MESSAGES.DATA_LAYER_NOT_FOUND,
+      GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+    },
+    "with invalid UUID format": {
+      POST: MESSAGES.DATA_LAYER_ID_REQUIRED,
+      GET: MESSAGES.DATA_LAYER_ID_REQUIRED,
+    },
+    "with invalid string format": {
+      POST: MESSAGES.DATA_LAYER_ID_REQUIRED,
+      GET: MESSAGES.DATA_LAYER_ID_REQUIRED,
+    },
   },
   MAPS: {
     "with non-existent UUID": {
@@ -54,29 +77,28 @@ const ENDPOINT_MESSAGES = {
       PUT: MESSAGES.RESOURCE_NOT_FOUND,
       DELETE: MESSAGES.RESOURCE_NOT_FOUND,
     },
-    "with invalid UUID format": {
-      GET: undefined,
-      PUT: undefined,
-      DELETE: undefined,
-    },
-    "with invalid string format": {
-      GET: undefined,
-      PUT: undefined,
-      DELETE: undefined,
-    },
+    "with invalid UUID format": ALL_UNDEFINED,
+    "with invalid string format": ALL_UNDEFINED,
   },
   MAPS_REPORTS: {
     "with non-existent UUID": {
       POST: MESSAGES.MAP_NOT_FOUND,
       PUT: MESSAGES.MAP_NOT_FOUND,
     },
-    "with invalid UUID format": { POST: undefined, PUT: undefined },
-    "with invalid string format": { POST: undefined, PUT: undefined },
+    "with invalid UUID format": ALL_UNDEFINED,
+    "with invalid string format": ALL_UNDEFINED,
   },
   INSTANCES: {
     "with non-existent UUID": { GET: "Instance not found" },
     "with invalid UUID format": { GET: undefined },
     "with invalid string format": { GET: undefined },
+  },
+  COOKIES_POLICY: {
+    "with non-existent UUID": {
+      GET: "Unauthorized access to user cookies policy",
+    },
+    "with invalid UUID format": { GET: "UserId is required" },
+    "with invalid string format": { GET: "UserId is required" },
   },
 };
 
@@ -99,6 +121,29 @@ const unknownIdCases = [
 ];
 
 const endpoints = [
+  {
+    name: "Municipalities",
+    path: "/municipalities/:municipalityId",
+    methods: ["GET", "PUT", "DELETE"],
+    data: {
+      name: TEST_NAME,
+      region: "Europe",
+      geographicalBoundary: {
+        minLatitude: 38.90,
+        minLongitude: -0.13,
+        maxLatitude: 38.92,
+        maxLongitude: -0.09,
+      },
+    },
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": {
+        GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
+        PUT: MESSAGES.MUNICIPALITY_NOT_FOUND,
+        DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      },
+    },
+  },
   {
     name: "Data Sources",
     path: "/dataSources/:dataSourceId",
@@ -161,10 +206,30 @@ const endpoints = [
     expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
   },
   {
+    name: "Data layer check dependencies",
+    path: "/dataLayers/:dataLayerId/check-dependencies",
+    methods: ["GET"],
+    expectedMessages: ENDPOINT_MESSAGES.DATALAYERS,
+  },
+  {
+    name: "Municipalities check dependencies",
+    path: "/municipalities/:municipalityId/check-dependencies",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: MESSAGES.MUNICIPALITY_NOT_FOUND },
+    },
+  },
+  {
     name: "Notifications",
     path: "/notifications/:notificationId/FAKE_API_KEY",
     methods: ["POST"],
-    expectedMessages: ENDPOINT_MESSAGES.NOTIFICATIONS,
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.DATALAYERS,
+      "with non-existent UUID": {
+        POST: "Data layer not found for the provided dataLayerId and API key",
+      },
+    },
   },
   {
     name: "Report instance file",
@@ -201,6 +266,21 @@ const endpoints = [
       map_id: TEST_UUID,
     },
     expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
+  },
+  {
+    name: "Exports the data of a specific plot",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export?format=csv",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: "Plot or DataLayer not found" },
+    },
+  },
+  {
+    name: "cookie policy accepted by a specific user",
+    path: "/cookies/cookiePolicy/:userId",
+    methods: ["GET"],
+    expectedMessages: ENDPOINT_MESSAGES.COOKIES_POLICY,
   },
 ];
 

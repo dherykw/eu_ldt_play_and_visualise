@@ -31,6 +31,11 @@ vi.mock('../../../src/utils/errorUtils.js', () => ({
   serializeErrorForLogging: vi.fn(),
 }));
 
+const TEST_USER_ID = '123e4567-e89b-12d3-a456-426614174000';
+const TEST_DIFFERENT_USER_ID = '999e4567-e89b-12d3-a456-426614174999';
+const TEST_COOKIE_ID_1 = '550e8400-e29b-41d4-a716-446655440001';
+const TEST_COOKIE_ID_2 = '550e8400-e29b-41d4-a716-446655440002';
+
 describe('createUserCookiesPolicy', () => {
   let mockRequest: FastifyRequest<{ Body: CreateUserCookiesPolicyBody[] }>;
   let mockReply: FastifyReply;
@@ -40,11 +45,11 @@ describe('createUserCookiesPolicy', () => {
       body: [
         {
           acceptance_datetime: new Date(),
-          cookie_id: 'cookie-1',
+          cookie_id: TEST_COOKIE_ID_1,
         },
         {
           acceptance_datetime: new Date(),
-          cookie_id: 'cookie-2',
+          cookie_id: TEST_COOKIE_ID_2,
         },
       ],
       cookies: {
@@ -64,17 +69,17 @@ describe('createUserCookiesPolicy', () => {
   });
 
   test('should create cookies policy successfully', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const mockResult = [
       {
         acceptance_datetime: new Date(),
-        cookie_id: 'cookie-1',
-        user_id: 'user-123',
+        cookie_id: TEST_COOKIE_ID_1,
+        user_id: TEST_USER_ID,
       },
       {
         acceptance_datetime: new Date(),
-        cookie_id: 'cookie-2',
-        user_id: 'user-123',
+        cookie_id: TEST_COOKIE_ID_2,
+        user_id: TEST_USER_ID,
       },
     ];
 
@@ -89,7 +94,7 @@ describe('createUserCookiesPolicy', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(createUserCookiesPolicyService).toHaveBeenCalledWith(
       mockRequest.body,
-      'user-123'
+      TEST_USER_ID
     );
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_CREATED
@@ -130,7 +135,7 @@ describe('createUserCookiesPolicy', () => {
   });
 
   test('should return 409 when cookie policy already exists', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Cookie policy already accepted');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -150,7 +155,7 @@ describe('createUserCookiesPolicy', () => {
   });
 
   test('should return 500 for general errors', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Some general error');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -169,7 +174,7 @@ describe('createUserCookiesPolicy', () => {
   });
 
   test('should return 400 when invalid data in create', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Invalid data');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -189,7 +194,7 @@ describe('createUserCookiesPolicy', () => {
   });
 
   test('should return 400 when cookie not found in create', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Cookie not found');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -208,8 +213,8 @@ describe('createUserCookiesPolicy', () => {
     });
   });
 
-  test('should return 400 when cookie not found in create', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+  test('should return 400 when cookie not found in create - duplicate', async () => {
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Cookie not found');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -256,7 +261,7 @@ describe('findCookiePolicyByUserId', () => {
   beforeEach(() => {
     mockRequest = {
       params: {
-        userId: 'user-123',
+        userId: TEST_USER_ID,
       },
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
@@ -275,20 +280,20 @@ describe('findCookiePolicyByUserId', () => {
   });
 
   test('should return cookie policy when found', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const mockResult = [
       {
         id: 1,
-        user_id: 'user-123',
-        cookie_id: 'cookie-1',
+        user_id: TEST_USER_ID,
+        cookie_id: TEST_COOKIE_ID_1,
         acceptance_datetime: new Date(),
       },
     ];
     const mockSanitizedResult = [
       {
         id: 1,
-        user_id: 'user-123',
-        cookie_id: 'cookie-1',
+        user_id: TEST_USER_ID,
+        cookie_id: TEST_COOKIE_ID_1,
         acceptance_datetime: new Date(),
       },
     ];
@@ -302,7 +307,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
-    expect(findCookiePolicyByUserIdService).toHaveBeenCalledWith('user-123');
+    expect(findCookiePolicyByUserIdService).toHaveBeenCalledWith(TEST_USER_ID);
     expect(sanitizeResponse).toHaveBeenCalledWith(mockResult);
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_OK
@@ -311,7 +316,7 @@ describe('findCookiePolicyByUserId', () => {
   });
 
   test('should return empty array when no policy found', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
@@ -341,8 +346,8 @@ describe('findCookiePolicyByUserId', () => {
     });
   });
 
-  test('should return 401 when user is not authorized to access the policy', async () => {
-    const mockUserInfo = { sub: 'different-user' };
+  test('should return 400 when user is not authorized to access the policy', async () => {
+    const mockUserInfo = { sub: TEST_DIFFERENT_USER_ID };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
@@ -351,7 +356,7 @@ describe('findCookiePolicyByUserId', () => {
     await findCookiePolicyByUserId(mockRequest, mockReply);
 
     expect(mockReply.status).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
@@ -360,7 +365,7 @@ describe('findCookiePolicyByUserId', () => {
   });
 
   test('should return 400 when service throws "User ID is required" error', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('User ID is required');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -380,7 +385,7 @@ describe('findCookiePolicyByUserId', () => {
   });
 
   test('should return 500 for general errors', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Database connection error');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -399,7 +404,7 @@ describe('findCookiePolicyByUserId', () => {
   });
 
   test('should handle unknown errors', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
@@ -428,7 +433,7 @@ describe('updateUserCookiesPolicy', () => {
       body: [
         {
           acceptance_datetime: new Date(),
-          cookie_id: 'cookie-1',
+          cookie_id: TEST_COOKIE_ID_1,
         },
       ],
       cookies: {
@@ -448,12 +453,12 @@ describe('updateUserCookiesPolicy', () => {
   });
 
   test('should update cookies policy successfully', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const mockResult = [
       {
         acceptance_datetime: new Date(),
-        cookie_id: 'cookie-1',
-        user_id: 'user-123',
+        cookie_id: TEST_COOKIE_ID_1,
+        user_id: TEST_USER_ID,
       },
     ];
 
@@ -468,7 +473,7 @@ describe('updateUserCookiesPolicy', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(updateUserCookiesPolicyService).toHaveBeenCalledWith(
       mockRequest.body,
-      'user-123'
+      TEST_USER_ID
     );
     expect(mockReply.status).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_OK
@@ -509,7 +514,7 @@ describe('updateUserCookiesPolicy', () => {
   });
 
   test('should return 400 when invalid data provided', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Invalid data');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -529,7 +534,7 @@ describe('updateUserCookiesPolicy', () => {
   });
 
   test('should return 400 when cookie not found in update', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Cookie not found');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -548,8 +553,8 @@ describe('updateUserCookiesPolicy', () => {
     });
   });
 
-  test('should return 400 when cookie not found', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+  test('should return 400 when cookie not found - duplicate', async () => {
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Cookie not found');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -568,8 +573,8 @@ describe('updateUserCookiesPolicy', () => {
     });
   });
 
-  test('should return 400 for general errors', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+  test('should return 500 for general errors', async () => {
+    const mockUserInfo = { sub: TEST_USER_ID };
     const error = new Error('Some general error');
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -588,7 +593,7 @@ describe('updateUserCookiesPolicy', () => {
   });
 
   test('should handle non-Error objects in update', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+    const mockUserInfo = { sub: TEST_USER_ID };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,

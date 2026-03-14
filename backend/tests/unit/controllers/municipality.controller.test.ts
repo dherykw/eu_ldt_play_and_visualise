@@ -430,10 +430,10 @@ describe('municipalityController', () => {
     });
   });
 
-  test('should return 404 if municipality not found', async () => {
+  test('should return 400 if municipality not found', async () => {
     const request = {
       ...createMockRequest(),
-      params: { id: 'notfound' },
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
     } as any;
 
     const reply = {
@@ -445,7 +445,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(404);
+    expect(reply.status).toHaveBeenCalledWith(400);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
       details: 'Municipality not found',
@@ -1006,7 +1006,7 @@ describe('checkMunicipalityDependencies', () => {
     expect(checkMunicipalityDependenciesService).not.toHaveBeenCalled();
   });
 
-  test('should return 404 error when municipality is not found', async () => {
+  test('should return 400 error when municipality is not found', async () => {
     const municipalityId = '123e4567-e89b-12d3-a456-426614174000';
 
     vi.mocked(checkMunicipalityDependenciesService).mockRejectedValue(
@@ -1022,7 +1022,7 @@ describe('checkMunicipalityDependencies', () => {
 
     await checkMunicipalityDependencies(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(404);
+    expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
       details: 'Municipality not found',

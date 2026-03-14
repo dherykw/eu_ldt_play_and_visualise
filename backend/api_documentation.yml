@@ -1558,6 +1558,8 @@ paths:
                         url:
                           type: string
                           format: uri
+                          minLength: 1
+                          pattern: ^https?://
                           description: URL of the data source
                         headers:
                           type: array
@@ -1588,6 +1590,8 @@ paths:
                         authServer:
                           type: string
                           format: uri
+                          minLength: 1
+                          pattern: ^https?://
                           description: URL of the authentication server
                           nullable: true
                         clientId:
@@ -1676,6 +1680,8 @@ paths:
                             url:
                               type: string
                               format: uri
+                              minLength: 1
+                              pattern: ^https?://
                               description: URL of the data source
                             headers:
                               type: array
@@ -1706,6 +1712,8 @@ paths:
                             authServer:
                               type: string
                               format: uri
+                              minLength: 1
+                              pattern: ^https?://
                               description: URL of the authentication server
                               nullable: true
                             clientId:
@@ -1904,6 +1912,7 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the data source
               attribution:
                 type: string
@@ -1926,6 +1935,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -1956,6 +1967,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -1993,6 +2006,7 @@ paths:
                           - authServer
                           - clientId
                           - clientSecret
+            additionalProperties: false
       responses:
         '200':
           description: Default Response
@@ -2026,6 +2040,8 @@ paths:
                         url:
                           type: string
                           format: uri
+                          minLength: 1
+                          pattern: ^https?://
                           description: URL of the data source
                         headers:
                           type: array
@@ -2056,6 +2072,8 @@ paths:
                         authServer:
                           type: string
                           format: uri
+                          minLength: 1
+                          pattern: ^https?://
                           description: URL of the authentication server
                           nullable: true
                         clientId:
@@ -2144,6 +2162,8 @@ paths:
                             url:
                               type: string
                               format: uri
+                              minLength: 1
+                              pattern: ^https?://
                               description: URL of the data source
                             headers:
                               type: array
@@ -2174,6 +2194,8 @@ paths:
                             authServer:
                               type: string
                               format: uri
+                              minLength: 1
+                              pattern: ^https?://
                               description: URL of the authentication server
                               nullable: true
                             clientId:
@@ -2359,6 +2381,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2389,6 +2413,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2539,6 +2565,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2569,6 +2597,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2751,6 +2781,7 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the data source
               attribution:
                 type: string
@@ -2773,6 +2804,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2803,6 +2836,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2840,6 +2875,7 @@ paths:
                           - authServer
                           - clientId
                           - clientSecret
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -2876,6 +2912,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2906,6 +2944,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:

@@ -36,6 +36,8 @@ export const sourceConfigurationSchema = {
     url: {
       type: 'string',
       format: 'uri',
+      minLength: 1,
+      pattern: '^https?://',
       description: 'URL of the data source',
     },
     headers: {
@@ -66,6 +68,8 @@ export const securityConfigurationSchema = {
     authServer: {
       type: 'string',
       format: 'uri',
+      minLength: 1,
+      pattern: '^https?://',
       description: 'URL of the authentication server',
       nullable: true,
     },
@@ -284,6 +288,7 @@ export const DataSourceSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
+        maxLength: 50,
         description: 'Name of the data source',
       },
       attribution: {
@@ -295,6 +300,7 @@ export const DataSourceSchema: FastifySchema = {
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     201: {
@@ -429,6 +435,7 @@ export const updateDataSourceSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
+        maxLength: 50,
         description: 'Name of the data source',
       },
       attribution: {
@@ -440,6 +447,7 @@ export const updateDataSourceSchema: FastifySchema = {
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     200: {

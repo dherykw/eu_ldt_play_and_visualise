@@ -173,6 +173,7 @@ export const createDataLayerSchema: FastifySchema = {
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     201: {
@@ -255,6 +256,7 @@ export const updateDataLayerSchema: FastifySchema = {
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     200: {

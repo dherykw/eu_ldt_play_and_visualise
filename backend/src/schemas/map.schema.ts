@@ -29,6 +29,56 @@ export const configurationSchema = {
   maxProperties: 250,
 };
 
+const baseLayerConfiguration = {
+  key: {
+      type: 'string',
+      description: 'Layer configuration key'
+  },
+  name: {
+      type: 'string',
+      minLength: 1,
+      maxLength: 50,
+      description: 'Layer configuration name'
+    },
+  opacity: {
+      type: 'number',
+      minimum: 0,
+      maximum: 100,
+      description: 'Layer opacity value between 0 and 100',
+    },
+  visibility: { type: 'boolean', description: 'Layer visibility' },
+  interactive: { type: 'string', enum: ['true', 'false'] },
+  beforeKey: { type: ['string', 'null'], description: 'Key of layer to render before' },
+  color: { type: 'string', description: 'Color configuration' },
+  height: { type: 'string' },
+  unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
+}
+
+export const layerConfigurationSchema = {
+  oneOf: [
+    {
+      type: 'object',
+      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit'],
+      properties: {
+        ...baseLayerConfiguration,
+        type: { type: 'string', enum: ['fill', 'line', 'circle', 'fill-extrusion'] },
+      },
+      additionalProperties: false,
+    },
+    {
+      type: 'object',
+      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit', 'mapFonts', 'propField'],
+      properties: {
+        ...baseLayerConfiguration,
+        type: { type: 'string', const: 'symbol' },
+        mapFonts: { type: 'string' },
+        propField: { type: 'string' },
+      },
+      additionalProperties: false,
+    },
+  ],
+};
+
 export const scopeSchema = {
   type: 'string',
   enum: ['PRIVATE', 'RESTRICTED', 'PUBLIC'],
@@ -74,7 +124,7 @@ export const dataLayerSchema = {
       format: 'uuid',
       description: 'ID of the map data layer',
     },
-    configuration: configurationSchema,
+    configuration: layerConfigurationSchema,
   },
 };
 
@@ -227,15 +277,11 @@ export const listMapSchema: FastifySchema = {
   },
 };
 
-export const createMapSchema: FastifySchema = {
-  tags: ['Maps'],
-  summary: 'Create a new map',
-  description: 'Creates a new map with the specified details',
-  body: {
-    type: 'object',
-    required: ['name', 'scope', 'layers', 'plots'],
-    properties: {
-      name: {
+export const mapBodySchema = {
+  type: 'object',
+  required: ['name', 'scope','description','style_url', 'layers', 'plots', 'municipalities'],
+  properties : {
+    name: {
         type: 'string',
         maxLength: 50,
         minLength: 1,
@@ -244,15 +290,14 @@ export const createMapSchema: FastifySchema = {
       scope: scopeSchema,
       description: {
         type: 'string',
+        maxLength: 160,
+        minLength: 1,
         description: 'Description of the map',
       },
       style_url: {
         type: 'string',
+        format: 'uuid',
         description: 'Style URL of the map',
-      },
-      map_image: {
-        type: 'string',
-        description: 'Image of the map',
       },
       layers: {
         type: 'array',
@@ -270,8 +315,15 @@ export const createMapSchema: FastifySchema = {
         },
         description: 'List of municipalities IDs',
       },
-    },
   },
+  additionalProperties: false,
+}
+
+export const createMapSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Create a new map',
+  description: 'Creates a new map with the specified details',
+  body: mapBodySchema,
   response: {
     201: {
       ...mapItemSchema,
@@ -362,34 +414,7 @@ export const updateMapSchema: FastifySchema = {
     },
     required: ['mapId'],
   },
-  body: {
-    type: 'object',
-    properties: {
-      name: {
-        type: 'string',
-        maxLength: 50,
-        minLength: 1,
-        description: 'Name of the map',
-      },
-      scope: scopeSchema,
-      style_url: {
-        type: 'string',
-        description: 'Style URL of the map',
-      },
-      map_image: {
-        type: 'string',
-        description: 'Image of the map',
-      },
-      layers: {
-        type: 'array',
-        items: dataLayerSchema,
-      },
-      plots: {
-        type: 'array',
-        items: plotSchema,
-      },
-    },
-  },
+  body: mapBodySchema,
   response: {
     200: {
       ...mapItemSchema,

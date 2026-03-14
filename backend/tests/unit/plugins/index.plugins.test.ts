@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { FastifyInstance } from 'fastify';
-import { vi, describe, it, expect } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { registerPlugins } from '../../../src/plugins/index.js';
 import * as logger from '../../../src/plugins/logging/logger.js';
 
@@ -14,6 +14,7 @@ describe('registerPlugins', () => {
     const mockServer = {
       register: vi.fn(),
       addHook: vi.fn(),
+      setErrorHandler: vi.fn(),
     } as unknown as FastifyInstance;
 
     vi.spyOn(logger, 'setupMorganLogger').mockImplementation(() => {});

@@ -225,6 +225,7 @@ export const reportBodySchema = {
       type: 'array',
       items: {
         type: 'string',
+        format: 'uuid',
         description: 'Layer configuration key',
       },
       minItems: 1,
@@ -235,6 +236,7 @@ export const reportBodySchema = {
       type: 'array',
       items: {
         type: 'string',
+        format: 'uuid',
         description: 'Plot ID',
       },
       description: 'Array of plot IDs for the report (optional)',
@@ -244,8 +246,10 @@ export const reportBodySchema = {
       description:
         'iCalendar recurrence rule (RRULE format). Examples: "DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z\nRRULE:FREQ=DAILY;COUNT=10"',
       minLength: 1,
+      pattern: String.raw`^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$`,
     },
   },
+  additionalProperties: false,
 };
 
 export const getReportByNameSchema: FastifySchema = {

@@ -6,6 +6,7 @@
  *   Fernando Navarro Páez
  */
 import { Report } from '@models/report.model.js';
+import { getMapByIdService } from '@services/map.service.js';
 import {
   createReportService,
   deleteReportService,
@@ -331,9 +332,9 @@ export const getReports = async (
   try {
     const { mapId } = req.params;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', mapIdError);
+    const map = await getMapByIdService(mapId);
+    if (!map) {
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Map not found');
       return;
     }
 

@@ -20,6 +20,7 @@ import {
 } from '../../../src/controllers/report.controller.js';
 import { Report } from '../../../src/models/report.model.js';
 import { authProvider } from '../../../src/providers/provider-resolver.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
 import {
   createReportService,
   deleteReportService,
@@ -48,6 +49,7 @@ vi.mock('../../../src/utils/report.utils.js', () => ({
 vi.mock('../../../src/utils/errorUtils.js', () => ({
   serializeErrorForLogging: vi.fn(),
 }));
+vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/services/report.service.js');
 vi.mock('../../../src/services/report-file.service.js');
 vi.mock('../../../src/providers/provider-resolver.js');
@@ -432,6 +434,11 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: VALID_MAP_ID,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
@@ -459,6 +466,11 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: undefined },
       } as any);
@@ -484,6 +496,11 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN_MOCK },
       });
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: VALID_MAP_ID,
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+      } as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.USER],

@@ -611,15 +611,17 @@ export const checkMapDependencies = async (
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         req.raw.context!.errorMessage = 'Map not found in database';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'Map not found' });
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking map dependencies',
+          details: 'Map not found',
+        });
       }
       if (error.message === 'mapId is required') {
         req.raw.context!.errorMessage = 'mapId validation failed';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'mapId is required' });
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking map dependencies',
+          details: 'mapId is required',
+        });
       }
       req.raw.context!.errorMessage = error.message;
     }
@@ -642,7 +644,7 @@ export const checkMapLayerDependencies = async (
   try {
     const { mapId, layerKey } = req.params;
 
-    if (!mapId || !layerKey) {
+    if (!isValidUUID(mapId) || !isValidUUID(layerKey)) {
       req.raw.context!.errorMessage =
         'mapId or layerKey parameters are missing';
       return res
@@ -652,7 +654,7 @@ export const checkMapLayerDependencies = async (
 
     const dependencies = await checkMapLayerDependenciesService(
       mapId,
-      layerKey
+      layerKey as string
     );
     const hasDependencies =
       (dependencies?.Layer?.Map?.Reports?.length ?? 0) > 0;
@@ -665,15 +667,10 @@ export const checkMapLayerDependencies = async (
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         req.raw.context!.errorMessage = 'Map not found in database';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: 'Map not found' });
-      }
-      if (error.message === 'mapId is required') {
-        req.raw.context!.errorMessage = 'mapId validation failed';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'mapId is required' });
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking map layer dependencies',
+          details: 'Map not found',
+        });
       }
     }
     serializeErrorForLogging(req, error);
@@ -695,7 +692,7 @@ export const checkMapPlotDependencies = async (
   try {
     const { mapId, plotId } = req.params;
 
-    if (!mapId || !plotId) {
+    if (!isValidUUID(mapId) || !isValidUUID(plotId)) {
       req.raw.context!.errorMessage = 'mapId or plotId parameters are missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -713,21 +710,17 @@ export const checkMapPlotDependencies = async (
     if (error instanceof Error) {
       if (error.message === 'Map not found') {
         req.raw.context!.errorMessage = 'Map not found in database';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: 'Map not found' });
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking map plot dependencies',
+          details: 'Map not found',
+        });
       }
-      if (error.message === 'mapId is required') {
-        req.raw.context!.errorMessage = 'mapId validation failed';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'mapId is required' });
-      }
-      if (error.message === 'plotId is required') {
-        req.raw.context!.errorMessage = 'plotId validation failed';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'plotId is required' });
+      if (error.message === 'Plot not found') {
+        req.raw.context!.errorMessage = 'Plot not found in database';
+        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+          error: 'Error checking map plot dependencies',
+          details: 'Plot not found',
+        });
       }
     }
     serializeErrorForLogging(req, error);

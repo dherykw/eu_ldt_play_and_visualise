@@ -369,12 +369,24 @@ export const getDataLayerData = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error retrieving data layer data',
         details: 'dataLayerId is required',
+      });
+      return undefined;
+    }
+
+    const dataLayer = await getDataLayerByIdService(dataLayerId);
+
+    if (!dataLayer) {
+      req.raw.context!.errorMessage =
+        'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error retrieving data layer data',
+        details: 'Data layer not found',
       });
       return undefined;
     }

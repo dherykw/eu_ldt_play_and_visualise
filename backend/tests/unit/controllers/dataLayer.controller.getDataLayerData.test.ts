@@ -12,6 +12,7 @@ import {
   getDataFromAPI,
   getDataFromDB,
 } from '../../../src/services/dataLayerData.service';
+import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import {
   DataLayerDataType,
@@ -25,6 +26,9 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
   fetchDataLayerData: vi.fn(),
   getDataFromDB: vi.fn(),
   getDataFromAPI: vi.fn(),
+}));
+vi.mock('../../../src/services/dataLayer.service', () => ({
+  getDataLayerByIdService: vi.fn(),
 }));
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
   streamDataLayerData: vi.fn(),
@@ -81,10 +85,15 @@ describe('getDataLayerData', () => {
       },
     };
     vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
+    // Mock getDataLayerByIdService to return a valid data layer
+    vi.mocked(getDataLayerByIdService).mockResolvedValue({
+      id: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Test Data Layer',
+    } as any);
   });
 
   test('should return status 200 and data layer data on success', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = createMockFastifyRequest({
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
@@ -136,7 +145,7 @@ describe('getDataLayerData', () => {
   });
 
   test('should return status 200 and data layer data when type is "base"', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
@@ -169,8 +178,8 @@ describe('getDataLayerData', () => {
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
   });
 
-  test('should return status 500 if fetchDataLayerData fails', async () => {
-    const dataLayerId = 'test-id-123';
+  test('should return status 400 if fetchDataLayerData fails', async () => {
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
@@ -204,7 +213,7 @@ describe('getDataLayerData', () => {
   });
 
   test('should default to GEO type when type is not provided', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
@@ -238,7 +247,7 @@ describe('getDataLayerData', () => {
   });
 
   test('should default to GEO type when an invalid type is provided', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { cookie: 'test_cookie_string' },
@@ -272,12 +281,13 @@ describe('getDataLayerData', () => {
   });
 
   test('should handle successful SSE request', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
       raw: mockRaw,
+      socket: mockRaw.socket,
     };
     const sseMock = vi.fn();
     const endMock = vi.fn();
@@ -345,12 +355,13 @@ describe('getDataLayerData', () => {
   });
 
   test('should handle SSE error after headers sent', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
       query: {},
       raw: mockRaw,
+      socket: mockRaw.socket,
     };
     const sseMock = vi.fn();
     const endMock = vi.fn();
@@ -386,7 +397,7 @@ describe('getDataLayerData', () => {
   });
 
   test('should register onClientDisconnect callback for SSE requests', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = createMockFastifyRequest({
       params: { dataLayerId },
       headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },

@@ -82,6 +82,7 @@ const ENDPOINT_MESSAGES = {
   },
   MAPS_REPORTS: {
     "with non-existent UUID": {
+      GET: MESSAGES.MAP_NOT_FOUND,
       POST: MESSAGES.MAP_NOT_FOUND,
       PUT: MESSAGES.MAP_NOT_FOUND,
     },
@@ -99,6 +100,14 @@ const ENDPOINT_MESSAGES = {
     },
     "with invalid UUID format": { GET: "UserId is required" },
     "with invalid string format": { GET: "UserId is required" },
+  },
+  REPORTS: {
+    ...ALL_UNDEFINED,
+    "with non-existent UUID": {
+      GET: MESSAGES.MAP_NOT_FOUND,
+      PUT: MESSAGES.MAP_NOT_FOUND,
+      DELETE: MESSAGES.MAP_NOT_FOUND,
+    },
   },
 };
 
@@ -129,7 +138,7 @@ const endpoints = [
       name: TEST_NAME,
       region: "Europe",
       geographicalBoundary: {
-        minLatitude: 38.90,
+        minLatitude: 38.9,
         minLongitude: -0.13,
         maxLatitude: 38.92,
         maxLongitude: -0.09,
@@ -164,22 +173,22 @@ const endpoints = [
     expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
   },
   {
-    name: "Maps",
+    name: "Data from a data layer",
+    path: "/dataLayers/:dataLayerId/updateLayer?type=geo",
+    methods: ["GET"],
+    expectedMessages: { ...ENDPOINT_MESSAGES.DATALAYERS,
+      "with invalid UUID format": { GET: undefined },
+      "with invalid string format": { GET: undefined },
+     },
+  },
+  {
+    name: "Maps delete and get",
     path: "/maps/:mapId",
     methods: ["GET", "DELETE"],
-    data: {
-      name: TEST_NAME,
-      description: TEST_DESCRIPTION,
-      scope: "PUBLIC",
-      style_url: "7192e0ac-7084-4ae3-b2a9-89ad2c56a61e",
-      layers: [],
-      plots: [],
-      municipalities: [],
-    },
     expectedMessages: ENDPOINT_MESSAGES.MAPS,
   },
   {
-    name: "Map with invalid data",
+    name: "Map update with invalid data",
     path: "/maps/:mapId",
     methods: ["PUT"],
     data: {
@@ -192,6 +201,22 @@ const endpoints = [
       municipalities: ["non-existent-municipality"],
     },
     expectedMessages: ENDPOINT_MESSAGES.ALL_UNDEFINED,
+  },
+  {
+    name: "Export map as a datafile",
+    path: "/maps/:mapId/data",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: MESSAGES.RESOURCE_NOT_FOUND },
+    },
+  },
+  {
+    name: "Export map as a image",
+    path: "/maps/:mapId/image?exportData=%7B%22format%22%3A%22png%22%2C%22width%22%3A1238%2C%22height%22%3A914%2C%22legend%22%3Atrue%2C%22layers%22%3A%5B%224f1bee9c-1dd2-40dc-a997-c3cb1e5df067%22%5D%7D",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: MESSAGES.RESOURCE_NOT_FOUND },
+    },
   },
   {
     name: "Data Sources check dependencies",
@@ -221,6 +246,33 @@ const endpoints = [
     },
   },
   {
+    name: "Map Plots check dependencies",
+    path: "/maps/:mapId/check-plot-dependencies/:plotId",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: MESSAGES.MAP_NOT_FOUND },
+    },
+  },
+  {
+    name: "Map Plots check dependencies plotId",
+    path: `/maps/${TEST_UUID}/check-plot-dependencies/:plotId`,
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: MESSAGES.MAP_NOT_FOUND },
+    },
+  },
+  {
+    name: "Map Layers check dependencies",
+    path: "/maps/:mapId/check-layer-dependencies/:layerKey",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: MESSAGES.MAP_NOT_FOUND },
+    },
+  },
+  {
     name: "Notifications",
     path: "/notifications/:notificationId/FAKE_API_KEY",
     methods: ["POST"],
@@ -238,9 +290,18 @@ const endpoints = [
     expectedMessages: ENDPOINT_MESSAGES.INSTANCES,
   },
   {
-    name: "Create a report for a map",
+    name: "Generate and retrieve a Report instance file",
+    path: "/maps/:mapId}/reports/:reportId/file",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ALL_UNDEFINED,
+      "with non-existent UUID": { GET: "Report or map not found" },
+    },
+  },
+  {
+    name: "Reports for a map",
     path: "/maps/:mapId/reports",
-    methods: ["POST"],
+    methods: ["GET", "POST"],
     data: {
       name: TEST_NAME,
       description: TEST_DESCRIPTION,
@@ -249,6 +310,35 @@ const endpoints = [
       plots: [TEST_UUID],
       frecuency: "DTSTART:20260312T140000Z\nRRULE:FREQ=DAILY;COUNT=1",
       map_id: TEST_UUID,
+    },
+    expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
+  },
+  {
+    name: "Reports by Id",
+    path: "/maps/:mapId/reports/:reportId",
+    methods: ["GET", "PUT", "DELETE"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PRIVATE",
+      layers: ["non-uuid"],
+      plots: ["non-uuid"],
+      frecuency: "DTSTART:20260312T140000Z\nRRULE:FREQ=DAILY;COUNT=1",
+    },
+    expectedMessages: ENDPOINT_MESSAGES.REPORTS,
+  },
+  {
+    name: "Create a report for a map with invalid data",
+    path: "/maps/:mapId/reports",
+    methods: ["POST"],
+    data: {
+      name: TEST_NAME,
+      description: TEST_DESCRIPTION,
+      scope: "PRIVATE",
+      layers: ["non-existent-layer-id"],
+      plots: [],
+      frecuency: "DTSTART:20260312T140000Z\nRRULE:FREQ=DAILY;COUNT=1",
+      map_id: "non-id",
     },
     expectedMessages: ENDPOINT_MESSAGES.MAPS_REPORTS,
   },

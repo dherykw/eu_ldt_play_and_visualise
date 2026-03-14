@@ -51,41 +51,28 @@ const baseLayerConfiguration = {
   beforeKey: { type: ['string', 'null'], description: 'Key of layer to render before' },
   color: { type: 'string', description: 'Color configuration' },
   height: { type: 'string' },
+  unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
 }
 
 export const layerConfigurationSchema = {
   oneOf: [
     {
       type: 'object',
-      required: ['type', 'key'],
+      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit'],
       properties: {
         ...baseLayerConfiguration,
-        type: { type: 'string', enum: ['fill', 'line', 'circle'] },
-        width: { type: 'string' },
-        lineCap: { type: 'string', enum: ['butt', 'round', 'square'] },
-        lineJoin: { type: 'string', enum: ['bevel', 'round', 'miter'] },
-        unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
+        type: { type: 'string', enum: ['fill', 'line', 'circle', 'fill-extrusion'] },
       },
       additionalProperties: false,
     },
     {
       type: 'object',
-      required: ['type', 'key'],
+      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit', 'mapFonts', 'propField'],
       properties: {
         ...baseLayerConfiguration,
         type: { type: 'string', const: 'symbol' },
         mapFonts: { type: 'string' },
         propField: { type: 'string' },
-      },
-      additionalProperties: false,
-    },
-    {
-      type: 'object',
-      required: ['type', 'key', 'unit', 'height'],
-      properties: {
-        ...baseLayerConfiguration,
-        type: { type: 'string', const: 'fill-extrusion' },
-        unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
       },
       additionalProperties: false,
     },

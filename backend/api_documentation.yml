@@ -5593,8 +5593,16 @@ paths:
                       oneOf:
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
                           properties:
                             key:
                               type: string
@@ -5627,26 +5635,6 @@ paths:
                               description: Color configuration
                             height:
                               type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                            width:
-                              type: string
-                            lineCap:
-                              type: string
-                              enum:
-                                - butt
-                                - round
-                                - square
-                            lineJoin:
-                              type: string
-                              enum:
-                                - bevel
-                                - round
-                                - miter
                             unit:
                               type: string
                               enum:
@@ -5654,11 +5642,28 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
                           additionalProperties: false
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
                           properties:
                             key:
                               type: string
@@ -5691,6 +5696,13 @@ paths:
                               description: Color configuration
                             height:
                               type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
                             type:
                               type: string
                               enum:
@@ -5699,56 +5711,6 @@ paths:
                               type: string
                             propField:
                               type: string
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - type
-                            - key
-                            - unit
-                            - height
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill-extrusion
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
                           additionalProperties: false
               plots:
                 type: array
@@ -5856,8 +5818,16 @@ paths:
                       oneOf:
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
                           properties:
                             key:
                               type: string
@@ -5890,26 +5860,6 @@ paths:
                               description: Color configuration
                             height:
                               type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                            width:
-                              type: string
-                            lineCap:
-                              type: string
-                              enum:
-                                - butt
-                                - round
-                                - square
-                            lineJoin:
-                              type: string
-                              enum:
-                                - bevel
-                                - round
-                                - miter
                             unit:
                               type: string
                               enum:
@@ -5917,11 +5867,28 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
                           additionalProperties: false
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
                           properties:
                             key:
                               type: string
@@ -5954,6 +5921,13 @@ paths:
                               description: Color configuration
                             height:
                               type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
                             type:
                               type: string
                               enum:
@@ -5962,56 +5936,6 @@ paths:
                               type: string
                             propField:
                               type: string
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - type
-                            - key
-                            - unit
-                            - height
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill-extrusion
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
                           additionalProperties: false
               plots:
                 type: array
@@ -6192,8 +6116,16 @@ paths:
                             oneOf:
                               - type: object
                                 required:
-                                  - type
                                   - key
+                                  - type
+                                  - name
+                                  - opacity
+                                  - visibility
+                                  - interactive
+                                  - beforeKey
+                                  - color
+                                  - height
+                                  - unit
                                 properties:
                                   key:
                                     type: string
@@ -6226,26 +6158,6 @@ paths:
                                     description: Color configuration
                                   height:
                                     type: string
-                                  type:
-                                    type: string
-                                    enum:
-                                      - fill
-                                      - line
-                                      - circle
-                                  width:
-                                    type: string
-                                  lineCap:
-                                    type: string
-                                    enum:
-                                      - butt
-                                      - round
-                                      - square
-                                  lineJoin:
-                                    type: string
-                                    enum:
-                                      - bevel
-                                      - round
-                                      - miter
                                   unit:
                                     type: string
                                     enum:
@@ -6253,11 +6165,28 @@ paths:
                                       - DM
                                       - CM
                                       - MM
+                                  type:
+                                    type: string
+                                    enum:
+                                      - fill
+                                      - line
+                                      - circle
+                                      - fill-extrusion
                                 additionalProperties: false
                               - type: object
                                 required:
-                                  - type
                                   - key
+                                  - type
+                                  - name
+                                  - opacity
+                                  - visibility
+                                  - interactive
+                                  - beforeKey
+                                  - color
+                                  - height
+                                  - unit
+                                  - mapFonts
+                                  - propField
                                 properties:
                                   key:
                                     type: string
@@ -6290,6 +6219,13 @@ paths:
                                     description: Color configuration
                                   height:
                                     type: string
+                                  unit:
+                                    type: string
+                                    enum:
+                                      - M
+                                      - DM
+                                      - CM
+                                      - MM
                                   type:
                                     type: string
                                     enum:
@@ -6298,56 +6234,6 @@ paths:
                                     type: string
                                   propField:
                                     type: string
-                                additionalProperties: false
-                              - type: object
-                                required:
-                                  - type
-                                  - key
-                                  - unit
-                                  - height
-                                properties:
-                                  key:
-                                    type: string
-                                    description: Layer configuration key
-                                  name:
-                                    type: string
-                                    minLength: 1
-                                    maxLength: 50
-                                    description: Layer configuration name
-                                  opacity:
-                                    type: number
-                                    minimum: 0
-                                    maximum: 100
-                                    description: Layer opacity value between 0 and 100
-                                  visibility:
-                                    type: boolean
-                                    description: Layer visibility
-                                  interactive:
-                                    type: string
-                                    enum:
-                                      - 'true'
-                                      - 'false'
-                                  beforeKey:
-                                    type:
-                                      - string
-                                      - 'null'
-                                    description: Key of layer to render before
-                                  color:
-                                    type: string
-                                    description: Color configuration
-                                  height:
-                                    type: string
-                                  type:
-                                    type: string
-                                    enum:
-                                      - fill-extrusion
-                                  unit:
-                                    type: string
-                                    enum:
-                                      - M
-                                      - DM
-                                      - CM
-                                      - MM
                                 additionalProperties: false
                     plots:
                       type: array
@@ -6457,8 +6343,16 @@ paths:
                                 oneOf:
                                   - type: object
                                     required:
-                                      - type
                                       - key
+                                      - type
+                                      - name
+                                      - opacity
+                                      - visibility
+                                      - interactive
+                                      - beforeKey
+                                      - color
+                                      - height
+                                      - unit
                                     properties:
                                       key:
                                         type: string
@@ -6491,26 +6385,6 @@ paths:
                                         description: Color configuration
                                       height:
                                         type: string
-                                      type:
-                                        type: string
-                                        enum:
-                                          - fill
-                                          - line
-                                          - circle
-                                      width:
-                                        type: string
-                                      lineCap:
-                                        type: string
-                                        enum:
-                                          - butt
-                                          - round
-                                          - square
-                                      lineJoin:
-                                        type: string
-                                        enum:
-                                          - bevel
-                                          - round
-                                          - miter
                                       unit:
                                         type: string
                                         enum:
@@ -6518,11 +6392,28 @@ paths:
                                           - DM
                                           - CM
                                           - MM
+                                      type:
+                                        type: string
+                                        enum:
+                                          - fill
+                                          - line
+                                          - circle
+                                          - fill-extrusion
                                     additionalProperties: false
                                   - type: object
                                     required:
-                                      - type
                                       - key
+                                      - type
+                                      - name
+                                      - opacity
+                                      - visibility
+                                      - interactive
+                                      - beforeKey
+                                      - color
+                                      - height
+                                      - unit
+                                      - mapFonts
+                                      - propField
                                     properties:
                                       key:
                                         type: string
@@ -6555,6 +6446,13 @@ paths:
                                         description: Color configuration
                                       height:
                                         type: string
+                                      unit:
+                                        type: string
+                                        enum:
+                                          - M
+                                          - DM
+                                          - CM
+                                          - MM
                                       type:
                                         type: string
                                         enum:
@@ -6563,56 +6461,6 @@ paths:
                                         type: string
                                       propField:
                                         type: string
-                                    additionalProperties: false
-                                  - type: object
-                                    required:
-                                      - type
-                                      - key
-                                      - unit
-                                      - height
-                                    properties:
-                                      key:
-                                        type: string
-                                        description: Layer configuration key
-                                      name:
-                                        type: string
-                                        minLength: 1
-                                        maxLength: 50
-                                        description: Layer configuration name
-                                      opacity:
-                                        type: number
-                                        minimum: 0
-                                        maximum: 100
-                                        description: Layer opacity value between 0 and 100
-                                      visibility:
-                                        type: boolean
-                                        description: Layer visibility
-                                      interactive:
-                                        type: string
-                                        enum:
-                                          - 'true'
-                                          - 'false'
-                                      beforeKey:
-                                        type:
-                                          - string
-                                          - 'null'
-                                        description: Key of layer to render before
-                                      color:
-                                        type: string
-                                        description: Color configuration
-                                      height:
-                                        type: string
-                                      type:
-                                        type: string
-                                        enum:
-                                          - fill-extrusion
-                                      unit:
-                                        type: string
-                                        enum:
-                                          - M
-                                          - DM
-                                          - CM
-                                          - MM
                                     additionalProperties: false
                         plots:
                           type: array
@@ -6847,8 +6695,16 @@ paths:
                       oneOf:
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
                           properties:
                             key:
                               type: string
@@ -6881,26 +6737,6 @@ paths:
                               description: Color configuration
                             height:
                               type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                            width:
-                              type: string
-                            lineCap:
-                              type: string
-                              enum:
-                                - butt
-                                - round
-                                - square
-                            lineJoin:
-                              type: string
-                              enum:
-                                - bevel
-                                - round
-                                - miter
                             unit:
                               type: string
                               enum:
@@ -6908,11 +6744,28 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
                           additionalProperties: false
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
                           properties:
                             key:
                               type: string
@@ -6945,6 +6798,13 @@ paths:
                               description: Color configuration
                             height:
                               type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
                             type:
                               type: string
                               enum:
@@ -6953,56 +6813,6 @@ paths:
                               type: string
                             propField:
                               type: string
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - type
-                            - key
-                            - unit
-                            - height
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill-extrusion
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
                           additionalProperties: false
               plots:
                 type: array
@@ -7112,8 +6922,16 @@ paths:
                       oneOf:
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
                           properties:
                             key:
                               type: string
@@ -7146,26 +6964,6 @@ paths:
                               description: Color configuration
                             height:
                               type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                            width:
-                              type: string
-                            lineCap:
-                              type: string
-                              enum:
-                                - butt
-                                - round
-                                - square
-                            lineJoin:
-                              type: string
-                              enum:
-                                - bevel
-                                - round
-                                - miter
                             unit:
                               type: string
                               enum:
@@ -7173,11 +6971,28 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
                           additionalProperties: false
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
                           properties:
                             key:
                               type: string
@@ -7210,6 +7025,13 @@ paths:
                               description: Color configuration
                             height:
                               type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
                             type:
                               type: string
                               enum:
@@ -7218,56 +7040,6 @@ paths:
                               type: string
                             propField:
                               type: string
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - type
-                            - key
-                            - unit
-                            - height
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill-extrusion
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
                           additionalProperties: false
               plots:
                 type: array
@@ -7373,8 +7145,16 @@ paths:
                       oneOf:
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
                           properties:
                             key:
                               type: string
@@ -7407,26 +7187,6 @@ paths:
                               description: Color configuration
                             height:
                               type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                            width:
-                              type: string
-                            lineCap:
-                              type: string
-                              enum:
-                                - butt
-                                - round
-                                - square
-                            lineJoin:
-                              type: string
-                              enum:
-                                - bevel
-                                - round
-                                - miter
                             unit:
                               type: string
                               enum:
@@ -7434,11 +7194,28 @@ paths:
                                 - DM
                                 - CM
                                 - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
                           additionalProperties: false
                         - type: object
                           required:
-                            - type
                             - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
                           properties:
                             key:
                               type: string
@@ -7471,6 +7248,13 @@ paths:
                               description: Color configuration
                             height:
                               type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
                             type:
                               type: string
                               enum:
@@ -7479,56 +7263,6 @@ paths:
                               type: string
                             propField:
                               type: string
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - type
-                            - key
-                            - unit
-                            - height
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            type:
-                              type: string
-                              enum:
-                                - fill-extrusion
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
                           additionalProperties: false
               plots:
                 type: array
@@ -7743,8 +7477,16 @@ paths:
                         oneOf:
                           - type: object
                             required:
-                              - type
                               - key
+                              - type
+                              - name
+                              - opacity
+                              - visibility
+                              - interactive
+                              - beforeKey
+                              - color
+                              - height
+                              - unit
                             properties:
                               key:
                                 type: string
@@ -7777,26 +7519,6 @@ paths:
                                 description: Color configuration
                               height:
                                 type: string
-                              type:
-                                type: string
-                                enum:
-                                  - fill
-                                  - line
-                                  - circle
-                              width:
-                                type: string
-                              lineCap:
-                                type: string
-                                enum:
-                                  - butt
-                                  - round
-                                  - square
-                              lineJoin:
-                                type: string
-                                enum:
-                                  - bevel
-                                  - round
-                                  - miter
                               unit:
                                 type: string
                                 enum:
@@ -7804,11 +7526,28 @@ paths:
                                   - DM
                                   - CM
                                   - MM
+                              type:
+                                type: string
+                                enum:
+                                  - fill
+                                  - line
+                                  - circle
+                                  - fill-extrusion
                             additionalProperties: false
                           - type: object
                             required:
-                              - type
                               - key
+                              - type
+                              - name
+                              - opacity
+                              - visibility
+                              - interactive
+                              - beforeKey
+                              - color
+                              - height
+                              - unit
+                              - mapFonts
+                              - propField
                             properties:
                               key:
                                 type: string
@@ -7841,6 +7580,13 @@ paths:
                                 description: Color configuration
                               height:
                                 type: string
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
                               type:
                                 type: string
                                 enum:
@@ -7849,56 +7595,6 @@ paths:
                                 type: string
                               propField:
                                 type: string
-                            additionalProperties: false
-                          - type: object
-                            required:
-                              - type
-                              - key
-                              - unit
-                              - height
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              type:
-                                type: string
-                                enum:
-                                  - fill-extrusion
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
                             additionalProperties: false
                 plots:
                   type: array
@@ -8022,8 +7718,16 @@ paths:
                         oneOf:
                           - type: object
                             required:
-                              - type
                               - key
+                              - type
+                              - name
+                              - opacity
+                              - visibility
+                              - interactive
+                              - beforeKey
+                              - color
+                              - height
+                              - unit
                             properties:
                               key:
                                 type: string
@@ -8056,26 +7760,6 @@ paths:
                                 description: Color configuration
                               height:
                                 type: string
-                              type:
-                                type: string
-                                enum:
-                                  - fill
-                                  - line
-                                  - circle
-                              width:
-                                type: string
-                              lineCap:
-                                type: string
-                                enum:
-                                  - butt
-                                  - round
-                                  - square
-                              lineJoin:
-                                type: string
-                                enum:
-                                  - bevel
-                                  - round
-                                  - miter
                               unit:
                                 type: string
                                 enum:
@@ -8083,11 +7767,28 @@ paths:
                                   - DM
                                   - CM
                                   - MM
+                              type:
+                                type: string
+                                enum:
+                                  - fill
+                                  - line
+                                  - circle
+                                  - fill-extrusion
                             additionalProperties: false
                           - type: object
                             required:
-                              - type
                               - key
+                              - type
+                              - name
+                              - opacity
+                              - visibility
+                              - interactive
+                              - beforeKey
+                              - color
+                              - height
+                              - unit
+                              - mapFonts
+                              - propField
                             properties:
                               key:
                                 type: string
@@ -8120,6 +7821,13 @@ paths:
                                 description: Color configuration
                               height:
                                 type: string
+                              unit:
+                                type: string
+                                enum:
+                                  - M
+                                  - DM
+                                  - CM
+                                  - MM
                               type:
                                 type: string
                                 enum:
@@ -8128,56 +7836,6 @@ paths:
                                 type: string
                               propField:
                                 type: string
-                            additionalProperties: false
-                          - type: object
-                            required:
-                              - type
-                              - key
-                              - unit
-                              - height
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              type:
-                                type: string
-                                enum:
-                                  - fill-extrusion
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
                             additionalProperties: false
                 plots:
                   type: array

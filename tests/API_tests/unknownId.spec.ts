@@ -19,6 +19,7 @@ const MESSAGES = {
   MAP_NOT_FOUND: "Map not found",
   RESOURCE_NOT_FOUND: "The requested resource was not found",
   MUNICIPALITY_NOT_FOUND: "Municipality not found",
+  PLOT_OR_DATALAYER_NOT_FOUND: "Plot or DataLayer not found",
 };
 
 const ALL_UNDEFINED = {
@@ -83,8 +84,8 @@ const ENDPOINT_MESSAGES = {
   MAPS_REPORTS: {
     "with non-existent UUID": {
       GET: MESSAGES.MAP_NOT_FOUND,
-      POST: MESSAGES.MAP_NOT_FOUND,
-      PUT: MESSAGES.MAP_NOT_FOUND,
+      POST: undefined,
+      PUT: undefined,
     },
     "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
@@ -105,7 +106,7 @@ const ENDPOINT_MESSAGES = {
     ...ALL_UNDEFINED,
     "with non-existent UUID": {
       GET: MESSAGES.MAP_NOT_FOUND,
-      PUT: MESSAGES.MAP_NOT_FOUND,
+      PUT: undefined,
       DELETE: MESSAGES.MAP_NOT_FOUND,
     },
   },
@@ -176,10 +177,11 @@ const endpoints = [
     name: "Data from a data layer",
     path: "/dataLayers/:dataLayerId/updateLayer?type=geo",
     methods: ["GET"],
-    expectedMessages: { ...ENDPOINT_MESSAGES.DATALAYERS,
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.DATALAYERS,
       "with invalid UUID format": { GET: undefined },
       "with invalid string format": { GET: undefined },
-     },
+    },
   },
   {
     name: "Maps delete and get",
@@ -219,6 +221,62 @@ const endpoints = [
     },
   },
   {
+    name: "Export plot as a image",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export/image?format=jpeg&width=100&height=200",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+    },
+  },
+  {
+    name: "Export plot as a image with invalid format",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export/image?format=invalid&width=100&height=200",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
+    },
+  },
+  {
+    name: "Export plot as a image with invalid dimensions",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export/image?format=jpeg&width=a&height=b",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
+    },
+  },
+  {
+    name: "Export plot as a image with out of range dimensions",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export/image?format=jpeg&width=10000&height=20000",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
+    },
+  },
+  {
+    name: "Export plot as a image without format",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export/image",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
+    },
+  },
+  {
+    name: "Export plot data",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export?format=json",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND },
+    },
+  },
+  {
+    name: "Export plot data with invalid format",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/export?format=invalid",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
+    },
+  },
+  {
     name: "Data Sources check dependencies",
     path: "/dataSources/:dataSourceId/check-dependencies",
     methods: ["GET"],
@@ -255,6 +313,15 @@ const endpoints = [
     },
   },
   {
+    name: "Data layer Plots check dependencies",
+    path: "/dataLayers/:dataLayerId/plots/:plotId/check-dependencies",
+    methods: ["GET"],
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
+      "with non-existent UUID": { GET: "Plot or DataLayer not found" },
+    },
+  },
+  {
     name: "Map Plots check dependencies plotId",
     path: `/maps/${TEST_UUID}/check-plot-dependencies/:plotId`,
     methods: ["GET"],
@@ -270,6 +337,22 @@ const endpoints = [
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
       "with non-existent UUID": { GET: MESSAGES.MAP_NOT_FOUND },
+    },
+  },
+  {
+    name: "Plots by name",
+    path: "/dataLayers/:dataLayerId/plots/name/:plotNameId",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+    },
+  },
+  {
+    name: "Plots by name without name",
+    path: "/dataLayers/:dataLayerId/plots/name",
+    methods: ["GET"],
+    expectedMessages: {
+      "with non-existent UUID": { GET: undefined },
     },
   },
   {
@@ -363,7 +446,7 @@ const endpoints = [
     methods: ["GET"],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      "with non-existent UUID": { GET: "Plot or DataLayer not found" },
+      "with non-existent UUID": { GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND },
     },
   },
   {

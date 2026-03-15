@@ -9,6 +9,7 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { Municipality } from '../models/municipality.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
@@ -85,6 +86,13 @@ export const insertMunicipality = async (
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error: unknown) {
     serializeErrorForLogging(request, error);
+
+    if(error instanceof Error && error.message.toLocaleLowerCase().includes('municipality name already exists')) {
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating municipality',
+        details: 'Municipality name already exists',
+      });
+    }
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating municipality',
     });
@@ -305,6 +313,15 @@ export const updateMunicipalityById = async (
         details: 'Municipality not found',
       });
     }
+
+    if(error instanceof Error && error.message.toLocaleLowerCase().includes('municipality name already exists')) {
+      request.raw.context!.errorMessage = error.message;
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error updating municipality',
+        details: 'Municipality name already exists',
+       });
+     }
+     
     serializeErrorForLogging(request, error);
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating municipality',
@@ -342,7 +359,6 @@ export const getMunicipalityByName = async (
     });
   }
 };
-import { validate as isValidUUID } from 'uuid';
 
 export const checkMunicipalityDependencies = async (
   req: FastifyRequest<{ Params: MunicipalityParams }>,

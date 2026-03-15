@@ -1227,6 +1227,7 @@ paths:
               properties:
                 cookie_id:
                   type: string
+                  format: uuid
                   description: Cookie ID
               additionalProperties: false
             minItems: 1
@@ -1301,6 +1302,7 @@ paths:
               properties:
                 cookie_id:
                   type: string
+                  format: uuid
                   description: Cookie ID
               additionalProperties: false
             minItems: 1

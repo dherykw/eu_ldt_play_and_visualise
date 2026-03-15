@@ -21,6 +21,7 @@ import {
 } from '@services/report.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { ReportBody, ReportResponseData } from '../types/report.types.js';
@@ -32,7 +33,6 @@ import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'report.controller.ts';
 
@@ -189,6 +189,14 @@ export const createReport = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating report',
         details: 'Map not found',
+      });
+    }
+
+    if (errorMessage.toLocaleLowerCase().includes('report name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating report',
+        details: 'Report name already exists',
       });
     }
 
@@ -455,6 +463,14 @@ export const updateReport = async (
     serializeErrorForLogging(req, error);
 
     if (handleNotFoundError(req, res, error, 'updating')) {
+      return;
+    }
+
+    if (error instanceof Error && error.message.toLocaleLowerCase().includes('report name already exists')) {
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error updating report',
+        details: 'Report name already exists',
+      });
       return;
     }
 

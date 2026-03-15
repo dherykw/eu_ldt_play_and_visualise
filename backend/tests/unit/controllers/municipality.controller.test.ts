@@ -192,6 +192,45 @@ describe('municipalityController', () => {
     });
   });
 
+  test('should return status 409 when municipality name already exists', async () => {
+    const requestBody: MunicipalityBody = {
+      name: 'Existing Municipality',
+      region: 'Test Region',
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 20,
+        maxLatitude: 30,
+        maxLongitude: 40,
+      },
+    };
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    const mockRequest: FastifyRequest<{ Body: MunicipalityBody }> = {
+      ...createMockRequest(),
+      body: requestBody,
+    } as any;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+
+    vi.mocked(insertMunicipalityBBDD).mockRejectedValue(
+      new Error('Municipality name already exists')
+    );
+
+    await insertMunicipality(mockRequest, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(409);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Error creating municipality',
+      details: 'Municipality name already exists',
+    });
+  });
+
   test('should return all municipalities with pagination when page and pageSize provided', async () => {
     const mockMunicipalities = [
       {
@@ -806,6 +845,44 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
+    });
+  });
+
+  test('should return status 409 when municipality name already exists on update', async () => {
+    const request = {
+      ...createMockRequest(),
+      params: { id: '550e8400-e29b-41d4-a716-446655440000' },
+      body: {
+        name: 'Existing Municipality',
+        region: 'Test Region',
+        geographicalBoundary: {
+          minLatitude: 10,
+          minLongitude: 20,
+          maxLatitude: 30,
+          maxLongitude: 40,
+        },
+      },
+    } as any;
+
+    const reply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+
+    vi.mocked(updateMunicipality).mockRejectedValue(
+      new Error('Municipality name already exists')
+    );
+
+    await updateMunicipalityById(request, reply);
+
+    expect(reply.status).toHaveBeenCalledWith(409);
+    expect(reply.send).toHaveBeenCalledWith({
+      error: 'Error updating municipality',
+      details: 'Municipality name already exists',
     });
   });
 });

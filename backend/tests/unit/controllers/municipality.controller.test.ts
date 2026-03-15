@@ -7,6 +7,7 @@
  *   Fernando Navarro Páez
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   checkMunicipalityDependencies,
@@ -123,7 +124,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(201);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CREATED);
   });
 
   test('should return status 400 when mandatory information is missing', async () => {
@@ -148,7 +149,7 @@ describe('municipalityController', () => {
       reply
     );
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
       details:
@@ -186,7 +187,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
     });
@@ -224,7 +225,7 @@ describe('municipalityController', () => {
 
     await insertMunicipality(mockRequest, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(409);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
       details: 'Municipality name already exists',
@@ -292,7 +293,7 @@ describe('municipalityController', () => {
       },
     }));
 
-    expect(reply.status).toHaveBeenCalledWith(200);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(reply.send).toHaveBeenCalledWith({
       data: expectedData,
       pagination: {
@@ -360,7 +361,7 @@ describe('municipalityController', () => {
       },
     }));
 
-    expect(reply.status).toHaveBeenCalledWith(200);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(reply.send).toHaveBeenCalledWith(expectedData);
   });
 
@@ -377,7 +378,7 @@ describe('municipalityController', () => {
       reply
     );
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipalities',
     });
@@ -398,7 +399,7 @@ describe('municipalityController', () => {
 
     await getAllMunicipalities(mockRequest as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error Listing municipalities',
       details: 'Invalid filters format',
@@ -435,7 +436,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(200);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(reply.send).toHaveBeenCalledWith({
       id: mockMunicipality.dataValues.id,
       name: mockMunicipality.dataValues.name,
@@ -462,7 +463,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
       details: 'ID is required',
@@ -484,7 +485,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
       details: 'Municipality not found',
@@ -506,7 +507,7 @@ describe('municipalityController', () => {
 
     await getMunicipalityById(request as any, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
     });
@@ -537,7 +538,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(204);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT);
   });
 
   test('should return 400 if service deleteMunicipalityById not have id param', async () => {
@@ -555,7 +556,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
       details: 'ID is required',
@@ -581,7 +582,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
       details: 'Municipality not found',
@@ -607,7 +608,7 @@ describe('municipalityController', () => {
 
     await deleteMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
     });
@@ -660,7 +661,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(200);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(reply.send).toHaveBeenCalledWith({
       id: '550e8400-e29b-41d4-a716-446655440000',
       name: 'Test Municipality',
@@ -697,7 +698,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
       details: 'ID is required',
@@ -726,7 +727,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(400);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
       details: 'Invalid request body',
@@ -767,7 +768,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });
@@ -807,7 +808,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });
@@ -842,7 +843,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(500);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
     });
@@ -879,7 +880,7 @@ describe('municipalityController', () => {
 
     await updateMunicipalityById(request, reply);
 
-    expect(reply.status).toHaveBeenCalledWith(409);
+    expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
       details: 'Municipality name already exists',
@@ -928,7 +929,7 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).toHaveBeenCalledWith(
       'Test Municipality'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(mockReply.send).toHaveBeenCalledWith([mockMunicipality]);
   });
 
@@ -941,7 +942,7 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).toHaveBeenCalledWith(
       'Nonexistent Municipality'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(mockReply.send).toHaveBeenCalledWith([]);
   });
 
@@ -951,7 +952,7 @@ describe('getMunicipalityByName', () => {
     await getMunicipalityByName(mockRequest, mockReply);
 
     expect(findMunicipalityByNameService).not.toHaveBeenCalled();
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality by name',
       details: 'Name is required',
@@ -969,7 +970,7 @@ describe('getMunicipalityByName', () => {
     expect(findMunicipalityByNameService).toHaveBeenCalledWith(
       'Test Municipality'
     );
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality by name',
     });
@@ -1025,7 +1026,7 @@ describe('checkMunicipalityDependencies', () => {
     expect(checkMunicipalityDependenciesService).toHaveBeenCalledWith(
       municipalityId
     );
-    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(mockReply.send).toHaveBeenCalledWith({
       hasDependencies: true,
       dependencies: mockDependencies,
@@ -1058,7 +1059,7 @@ describe('checkMunicipalityDependencies', () => {
     expect(checkMunicipalityDependenciesService).toHaveBeenCalledWith(
       municipalityId
     );
-    expect(mockReply.status).toHaveBeenCalledWith(200);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(mockReply.send).toHaveBeenCalledWith({
       hasDependencies: false,
       dependencies: null,
@@ -1075,7 +1076,7 @@ describe('checkMunicipalityDependencies', () => {
 
     await checkMunicipalityDependencies(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
       details: 'ID is required',
@@ -1099,7 +1100,7 @@ describe('checkMunicipalityDependencies', () => {
 
     await checkMunicipalityDependencies(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(400);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
       details: 'Municipality not found',
@@ -1122,7 +1123,7 @@ describe('checkMunicipalityDependencies', () => {
 
     await checkMunicipalityDependencies(mockRequest, mockReply);
 
-    expect(mockReply.status).toHaveBeenCalledWith(500);
+    expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
     });

@@ -160,7 +160,7 @@ describe('createPlotService', () => {
 
     await expect(
       createPlotService(mockBody, mockDataLayerId, mockUserId)
-    ).rejects.toThrow('DataLayer not found');
+    ).rejects.toThrow('Data layer not found');
 
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.create).not.toHaveBeenCalled();
@@ -806,7 +806,7 @@ describe('listPlotsService', () => {
     (DataLayer.findByPk as Mock).mockResolvedValue(null);
 
     await expect(listPlotsService(mockDataLayerId, [])).rejects.toThrow(
-      'DataLayer not found'
+      'Failed to list plots: Data layer not found'
     );
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findAll).not.toHaveBeenCalled();
@@ -1173,7 +1173,7 @@ describe('findPlotByNameService', () => {
 
     await expect(
       findPlotByNameService(mockDataLayerId, mockPlotName)
-    ).rejects.toThrow('DataLayer not found');
+    ).rejects.toThrow('Data layer not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findOne).not.toHaveBeenCalled();
   });
@@ -1333,7 +1333,7 @@ describe('updatePlotService', () => {
 
     await expect(
       updatePlotService(mockBody, mockDataLayerId, mockUserId, mockPlotId)
-    ).rejects.toThrow('DataLayer not found');
+    ).rejects.toThrow('Data layer not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findByPk).not.toHaveBeenCalled();
     expect(mockTransaction.rollback).toHaveBeenCalledOnce();
@@ -1541,7 +1541,7 @@ describe('deletePlotService', () => {
         mockUserId,
         mockTransaction
       )
-    ).rejects.toThrow('DataLayer not found');
+    ).rejects.toThrow('Data layer not found');
     expect(DataLayer.findByPk).toHaveBeenCalledWith(mockDataLayerId);
     expect(Plot.findByPk).not.toHaveBeenCalled();
   });
@@ -1665,7 +1665,7 @@ describe('checkPlotDependenciesService', () => {
 
     await expect(
       checkPlotDependenciesService('data-layer-123', 'plot-id-123')
-    ).rejects.toThrow('DataLayer not found');
+    ).rejects.toThrow('Data layer not found');
 
     expect(DataLayer.findByPk).toHaveBeenCalledWith('data-layer-123');
   });

@@ -92,8 +92,8 @@ beforeEach(() => {
 });
 
 describe('getDataLayerById', () => {
-  test('should return status 201 and the data layer on success', async () => {
-    const dataLayerId = 'test-id-123';
+  test('should return status 200 and the data layer on success', async () => {
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },
@@ -114,7 +114,7 @@ describe('getDataLayerById', () => {
     expect(mockReply.send).toHaveBeenCalledWith(mockDataLayer);
   });
 
-  test('should return status 400 if dataLayerId is missing', async () => {
+  test('should return status 400 if dataLayerId is invalid', async () => {
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: {},
@@ -128,7 +128,8 @@ describe('getDataLayerById', () => {
 
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'dataLayerId is required',
+      error: 'Error fetching data layer',
+      details: 'Data layer not found',
     });
     expect(getDataLayerByIdService).not.toHaveBeenCalled();
   });
@@ -150,7 +151,8 @@ describe('getDataLayerById', () => {
     expect(getDataLayerByIdService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Data layer not found',
+      error: 'Error fetching data layer',
+      details: 'Data layer not found',
     });
   });
 
@@ -483,7 +485,7 @@ describe('deleteDataLayer', () => {
   });
 
   test('should return status 204 on successful deletion', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },
@@ -512,7 +514,7 @@ describe('deleteDataLayer', () => {
   });
 
   test('should return status 400 if deleteDataLayerService throws "DataLayer not found" error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },
@@ -567,7 +569,7 @@ describe('deleteDataLayer', () => {
   });
 
   test('should return status 500 if authProvider.getUserInfo fails', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },
@@ -593,7 +595,7 @@ describe('deleteDataLayer', () => {
   });
 
   test('should return status 500 if deleteDataLayerService fails', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },
@@ -624,7 +626,7 @@ describe('deleteDataLayer', () => {
   });
 
   test('should return status 500 if deleteDataLayerService throws a generic error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest: FastifyRequest<{ Params: DataLayerParams }> =
       createMockRequest({
         params: { dataLayerId },

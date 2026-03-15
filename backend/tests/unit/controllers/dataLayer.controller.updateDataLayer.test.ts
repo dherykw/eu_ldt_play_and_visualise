@@ -20,6 +20,7 @@ import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
 const fakeToken = FAKE_TOKEN;
+const VALID_DATA_LAYER_ID = '123e4567-e89b-12d3-a456-426614174000';
 
 vi.mock('../../../src/services/dataLayer.service', () => ({
   updateDataLayerService: vi.fn(),
@@ -67,7 +68,7 @@ beforeEach(() => {
 
 describe('updateDataLayer', () => {
   test('should return status 200 and the updated data layer on success', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -135,7 +136,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 400 if request body is missing', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const mockRequest = createMockRequest({
       params: { dataLayerId },
       body: undefined,
@@ -157,7 +158,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 404 if data layer not found', async () => {
-    const dataLayerId = 'not-found-id';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -196,7 +197,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 500 if authProvider.getUserInfo fails', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -227,7 +228,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 500 if updateDataLayerService fails', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -265,7 +266,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 400 if updateDataLayerService throws "Municipality is required" error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -306,7 +307,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 400 if updateDataLayerService throws "DataLayer not found" error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -347,7 +348,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 400 if updateDataLayerService throws "Municipality not found" error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -388,7 +389,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 400 if updateDataLayerService throws "DataSource not found" error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',
@@ -429,7 +430,7 @@ describe('updateDataLayer', () => {
   });
 
   test('should return status 500 if updateDataLayerService throws a generic error', async () => {
-    const dataLayerId = 'test-id-123';
+    const dataLayerId = VALID_DATA_LAYER_ID;
     const requestBody: DataLayerBody = {
       name: 'Updated DataLayer',
       dataSource: 'updated-data-source',

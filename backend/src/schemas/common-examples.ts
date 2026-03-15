@@ -43,8 +43,15 @@ export const commonForbiddenExamples = {
 };
 
 export const commonConfigurationExample = {
-  visibility: 'visible',
-  opacity: '1.0',
+  name: 'Pinkie',
+  type: 'circle',
+  unit: 'M',
+  color: '{"default":"#000000ff","type":"FIX"}',
+  height: '0',
+  opacity: '100',
+  beforeKey: '',
+  visibility: 'true',
+  interactive: 'false',
 };
 
 export const commonUUIDs = {
@@ -89,20 +96,42 @@ export const dataLayerExample = {
   },
 };
 
+export const municipalityExample = {
+  id: commonUUIDs.municipality,
+  name: 'Barcelona',
+  region: 'Europe',
+  geographicalBoundary: {
+    minLatitude: 41.32,
+    minLongitude: 2.052,
+    maxLatitude: 41.469,
+    maxLongitude: 2.228,
+  },
+};
+
 export const mapLayerExample = {
   id: commonUUIDs.layer,
   layerId: commonUUIDs.dataLayer,
   configuration: commonConfigurationExample,
 };
 
-export const mapExample = {
+export const mapPlotExample = {
+  id: '1c11c596-1e6c-4f23-ac30-ea30addb3810',
+  configuration: {
+    key: 'plot-1c11c596-1e6c-4f23-ac30-ea30addb3810',
+    name: 'Duplicated_Plot',
+    visibility: 'true',
+    dataLayerId: 'c4586142-ebc1-4f93-aaff-6752b5884e1e',
+  },
+};
+
+export const mapExample = [{
   id: commonUUIDs.map,
   name: 'Traffic Analysis Map',
   scope: 'PUBLIC',
   layers: [mapLayerExample],
-  plots: [],
-  municipalities: [],
-};
+  plots: [mapPlotExample],
+  municipalities: [municipalityExample],
+}];
 
 export const plotExample = {
   id: commonUUIDs.plot,
@@ -113,17 +142,5 @@ export const plotExample = {
     xAxis: 'speed',
     yAxis: 'count',
     bins: '10',
-  },
-};
-
-export const municipalityExample = {
-  id: commonUUIDs.municipality,
-  name: 'Barcelona',
-  region: 'Catalonia',
-  geographicalBoundary: {
-    minLatitude: 41.32,
-    minLongitude: 2.052,
-    maxLatitude: 41.469,
-    maxLongitude: 2.228,
   },
 };

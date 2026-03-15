@@ -26,6 +26,7 @@ import {
 } from '@services/dataLayerDataStream.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   DataLayerBody,
@@ -41,7 +42,6 @@ import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'dataLayer.controller.ts';
 
@@ -80,7 +80,7 @@ export const createDataLayer = async (
       req.raw.context!.errorMessage = errorMessage;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating data layer',
-        details: 'The referenced resource was not found',
+        details: 'The requested resource was not found',
       });
       return;
     }
@@ -101,12 +101,12 @@ export const getDataLayerById = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId is required' });
+        .send({ error: 'Error fetching data layer', details: 'Data layer not found'});
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
@@ -116,7 +116,7 @@ export const getDataLayerById = async (
         'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Data layer not found' });
+        .send({ error: 'Error fetching data layer', details: 'Data layer not found' });
     }
 
     return res
@@ -206,7 +206,7 @@ export const updateDataLayer = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId || !req.body) {
+    if (!isValidUUID(dataLayerId) || !req.body) {
       await t!.rollback();
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" or request body is missing';
@@ -271,7 +271,7 @@ export const deleteDataLayer = async (
 
   const transaction = await DataLayer.sequelize?.transaction();
 
-  if (!dataLayerId) {
+  if (!isValidUUID(dataLayerId)) {
     req.raw.context!.errorMessage =
       'Request validation failed: required path parameter "dataLayerId" is missing';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({

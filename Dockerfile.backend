@@ -46,18 +46,17 @@ RUN apt-get update && \
 WORKDIR /app
 
 # Copy package files and install dependencies
-COPY package.json package-lock.json ./
-COPY backend/package*.json ./backend/
-RUN npm ci --workspace=backend --include-workspace-root
+COPY backend/package*.json ./
+COPY package-lock.json ./
+RUN npm ci
 
 # Copy source code and tsconfig
-COPY backend/tsconfig.json ./backend/
-COPY backend/vitest.config.ts ./backend/
-COPY backend/src/ ./backend/src
-COPY backend/tests/ ./backend/tests
+COPY backend/tsconfig.json ./
+COPY backend/vitest.config.ts ./
+COPY backend/src/ ./src
+COPY backend/tests/ ./tests
 
 # Build the application and validate output
-WORKDIR /app/backend
 RUN npm run build
 
 # Production Stage
@@ -119,13 +118,12 @@ WORKDIR /app
 
 COPY --from=builder --chown=node:node /app/package*.json ./
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/backend/package*.json ./
-COPY --from=builder --chown=node:node /app/backend/dist ./dist
+COPY --from=builder --chown=node:node /app/dist ./dist
 
 RUN npm prune --production
 
-RUN mkdir -p ./dist/plugins/logging/logs \
-    && chown -R node:node ./dist/plugins/logging/logs \
+RUN mkdir -p /app/dist/plugins/logging/logs \
+    && chown -R node:node /app/dist/plugins/logging/logs \
     && touch /app/api_documentation.yml \
     && chown -R node:node /app/api_documentation.yml
 

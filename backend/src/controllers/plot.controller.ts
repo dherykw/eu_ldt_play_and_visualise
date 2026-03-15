@@ -22,6 +22,7 @@ import {
 } from '@services/plotExport.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   ExportFormat,
@@ -40,7 +41,6 @@ import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
-import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'plot.controller.ts';
 
@@ -52,7 +52,7 @@ export const createPlot = async (
   req.raw.context!.function = 'createPlot';
   try {
     const { dataLayerId } = req.params;
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -77,11 +77,11 @@ export const createPlot = async (
   } catch (error) {
     const errorMessage = String(error);
 
-    if (errorMessage.includes('DataLayer not found')) {
+    if (errorMessage.includes('Data layer not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating plot',
-        details: 'DataLayer not found',
+        details: 'Data layer not found',
       });
     }
 
@@ -100,7 +100,7 @@ export const listPlots = async (
   req.raw.context!.function = 'listPlots';
   try {
     const { dataLayerId } = req.params;
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -169,11 +169,11 @@ export const listPlots = async (
   } catch (error) {
     const errorMessage = String(error);
 
-    if (errorMessage.includes('DataLayer not found')) {
+    if (errorMessage.includes('Data layer not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plots',
-        details: 'DataLayer not found',
+        details: 'Data layer not found',
       });
     }
 
@@ -192,7 +192,7 @@ export const listPlotById = async (
   req.raw.context!.function = 'listPlotById';
   try {
     const { dataLayerId, plotId } = req.params;
-    if (!dataLayerId || !plotId) {
+    if (!isValidUUID(dataLayerId) || !isValidUUID(plotId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -208,19 +208,12 @@ export const listPlotById = async (
       .send(sanitizeResponse(plot));
   } catch (error) {
     const errorMessage = String(error);
-    if (errorMessage.includes('Plot not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plot by Id',
-        details: 'Plot not found',
-      });
-    }
 
-    if (errorMessage.includes('DataLayer not found')) {
+    if (errorMessage.includes('not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plot by Id',
-        details: 'DataLayer not found',
+        error: 'Error fetching plot',
+        details: 'Plot or DataLayer not found',
       });
     }
 
@@ -262,7 +255,7 @@ export const findDataLayerByName = async (
   } catch (error) {
     const errorMessage = String(error);
 
-    if (errorMessage.includes('DataLayer not found')) {
+    if (errorMessage.includes('Data layer not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: ERROR_MSG,
@@ -285,7 +278,7 @@ export const updatePlot = async (
   req.raw.context!.function = 'updatePlot';
   try {
     const { dataLayerId, plotId } = req.params;
-    if (!dataLayerId || !plotId) {
+    if (!isValidUUID(dataLayerId) || !isValidUUID(plotId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -336,7 +329,7 @@ export const deletePlot = async (
 
   try {
     const { dataLayerId, plotId } = req.params;
-    if (!dataLayerId || !plotId) {
+    if (!isValidUUID(dataLayerId) || !isValidUUID(plotId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameters "dataLayerId" and "plotId" are missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -525,7 +518,7 @@ export const exportPlotAsImage = async (
   } catch (error) {    
     serializeErrorForLogging(req, error);
     if (error instanceof Error) {
-      if (error.message.toLocaleLowerCase().includes('datalayer not found')) {
+      if (error.message.toLocaleLowerCase().includes('data layer not found')) {
         req.raw.context!.errorMessage = 'Data layer not found in database';
         return res
           .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -573,7 +566,7 @@ export const checkPlotDependencies = async (
     if (error instanceof Error) {
       if (
         error.message === 'Plot not found' ||
-        error.message === 'DataLayer not found'
+        error.message === 'Data layer not found'
       ) {
         req.raw.context!.errorMessage = error.message;
         return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({

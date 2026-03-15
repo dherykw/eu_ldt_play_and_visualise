@@ -4522,6 +4522,7 @@ paths:
                 type: object
                 additionalProperties: true
                 description: Configuration settings for the plot
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer to associate with the plot
@@ -4947,6 +4948,7 @@ paths:
               configuration:
                 type: object
                 additionalProperties: true
+            additionalProperties: false
             required:
               - name
               - plotType

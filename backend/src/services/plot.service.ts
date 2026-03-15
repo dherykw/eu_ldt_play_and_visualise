@@ -40,7 +40,7 @@ export async function findPlotByNameService(
 
   const dataLayer = await DataLayer.findByPk(datalayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findOne({
@@ -65,7 +65,7 @@ export async function createPlotService(
     const dataLayer = await DataLayer.findByPk(dataLayerId);
 
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
     const findPlotByName = await findPlotByNameService(dataLayerId, body.name);
@@ -136,7 +136,7 @@ export async function listPlotsService(
   try {
     const dataLayer = await DataLayer.findByPk(dataLayerId);
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
     const whereClause = buildPlotFilters(dataLayerId, filters);
@@ -193,7 +193,7 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findOne({
@@ -225,7 +225,7 @@ export async function updatePlotService(
   try {
     const dataLayer = await DataLayer.findByPk(dataLayerId);
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
     const plot = await Plot.findByPk(plotId, { transaction });
@@ -295,7 +295,7 @@ export async function deletePlotService(
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findByPk(plotId);
@@ -333,7 +333,7 @@ export async function checkPlotDependenciesService(
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findByPk(plotId);

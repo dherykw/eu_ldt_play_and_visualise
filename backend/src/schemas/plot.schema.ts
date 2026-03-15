@@ -93,6 +93,7 @@ export const createPlotSchema: FastifySchema = {
         description: 'Configuration settings for the plot',
       },
     },
+    additionalProperties: false,
   },
   params: {
     type: 'object',
@@ -362,6 +363,7 @@ export const updatePlotSchema: FastifySchema = {
         additionalProperties: true,
       },
     },
+    additionalProperties: false,
     required: ['name', 'plotType', 'configuration'],
   },
   response: {

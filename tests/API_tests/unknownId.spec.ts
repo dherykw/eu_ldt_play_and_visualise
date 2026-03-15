@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { test, expect } from "@playwright/test";
-import { newApiContext, baseURL } from "./utils/apiClient";
+import { expect, test } from "@playwright/test";
+import { baseURL, newApiContext } from "./utils/apiClient";
 
 const TEST_NAME = "Test";
 const TEST_DESCRIPTION = "Test Description";
@@ -110,6 +110,15 @@ const ENDPOINT_MESSAGES = {
       DELETE: MESSAGES.MAP_NOT_FOUND,
     },
   },
+  PLOTS : {
+    "with non-existent UUID": {
+      GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
+      DELETE: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
+      PUT: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
+    },
+    "with invalid UUID format": ALL_UNDEFINED,
+    "with invalid string format": ALL_UNDEFINED,
+  }
 };
 
 const unknownIdCases = [
@@ -120,7 +129,7 @@ const unknownIdCases = [
   },
   {
     name: "with invalid UUID format",
-    id: "invalid-uuid-test-format",
+    id: "invalid-uuid-test-format-1234",
     expectedStatus: 400,
   },
   {
@@ -218,6 +227,72 @@ const endpoints = [
     methods: ["GET"],
     expectedMessages: {
       "with non-existent UUID": { GET: MESSAGES.RESOURCE_NOT_FOUND },
+    },
+  },
+  {
+    name: "Plots by id",
+    path: "/dataLayers/:dataLayerId/plots/:plotId",
+    methods: ["DELETE", "PUT", "GET"],
+    data: {
+      name: TEST_NAME,
+      plotType: "BAR_DIAGRAM",
+      configuration: {
+        additionalProp1: {}
+      }
+    },
+    expectedMessages: ENDPOINT_MESSAGES.PLOTS,
+  },
+  {
+    name: "Plots",
+    path: "/dataLayers/:dataLayerId/plots",
+    methods: ["POST", "GET"],
+    data: {
+      name: TEST_NAME,
+      plotType: "BAR_DIAGRAM",
+      configuration: {
+        additionalProp1: {}
+      }
+    },
+    expectedMessages: {
+      "with non-existent UUID": { POST: MESSAGES.DATA_LAYER_NOT_FOUND, GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+    },
+  },
+  {
+    name: "Data Layers by id",
+    path: "/dataLayers/:dataLayerId",
+    methods: ["DELETE", "PUT", "GET"],
+    data: {
+      name: "string",
+      dataSource: TEST_UUID,
+      type: "BASE",
+      configuration: {
+        additionalProp1: "string",
+        additionalProp2: "string",
+        additionalProp3: "string"
+      }
+    },
+    expectedMessages: {
+      "with non-existent UUID": { DELETE: MESSAGES.RESOURCE_NOT_FOUND, PUT: MESSAGES.RESOURCE_NOT_FOUND, GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+    },
+  },
+  {
+    name: "Create Data Layer",
+    path: "/dataLayers",
+    methods: ["POST"],
+    data: {
+      name: "string",
+      dataSource: TEST_UUID,
+      type: "BASE",
+      configuration: {
+        additionalProp1: "string",
+        additionalProp2: "string",
+        additionalProp3: "string"
+      }
+    },
+    expectedMessages: {
+      "with non-existent UUID": { POST: MESSAGES.RESOURCE_NOT_FOUND },
+      "with invalid UUID format": { POST: MESSAGES.RESOURCE_NOT_FOUND },
+      "with invalid string format": { POST: MESSAGES.RESOURCE_NOT_FOUND },
     },
   },
   {

@@ -5746,235 +5746,39 @@ paths:
         '201':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      oneOf:
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                                - fill-extrusion
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                            - mapFonts
-                            - propField
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - symbol
-                            mapFonts:
-                              type: string
-                            propField:
-                              type: string
-                          additionalProperties: false
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      name: Pinkie
-                      type: circle
-                      unit: M
-                      color: '{"default":"#000000ff","type":"FIX"}'
-                      height: '0'
-                      opacity: '100'
-                      beforeKey: ''
-                      visibility: 'true'
-                      interactive: 'false'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6126,235 +5930,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      oneOf:
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                                - fill-extrusion
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                            - mapFonts
-                            - propField
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - symbol
-                            mapFonts:
-                              type: string
-                            propField:
-                              type: string
-                          additionalProperties: false
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      name: Pinkie
-                      type: circle
-                      unit: M
-                      color: '{"default":"#000000ff","type":"FIX"}'
-                      height: '0'
-                      opacity: '100'
-                      beforeKey: ''
-                      visibility: 'true'
-                      interactive: 'false'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6591,228 +6199,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      oneOf:
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - fill
-                                - line
-                                - circle
-                                - fill-extrusion
-                          additionalProperties: false
-                        - type: object
-                          required:
-                            - key
-                            - type
-                            - name
-                            - opacity
-                            - visibility
-                            - interactive
-                            - beforeKey
-                            - color
-                            - height
-                            - unit
-                            - mapFonts
-                            - propField
-                          properties:
-                            key:
-                              type: string
-                              description: Layer configuration key
-                            name:
-                              type: string
-                              minLength: 1
-                              maxLength: 50
-                              description: Layer configuration name
-                            opacity:
-                              type: number
-                              minimum: 0
-                              maximum: 100
-                              description: Layer opacity value between 0 and 100
-                            visibility:
-                              type: boolean
-                              description: Layer visibility
-                            interactive:
-                              type: string
-                              enum:
-                                - 'true'
-                                - 'false'
-                            beforeKey:
-                              type:
-                                - string
-                                - 'null'
-                              description: Key of layer to render before
-                            color:
-                              type: string
-                              description: Color configuration
-                            height:
-                              type: string
-                            unit:
-                              type: string
-                              enum:
-                                - M
-                                - DM
-                                - CM
-                                - MM
-                            type:
-                              type: string
-                              enum:
-                                - symbol
-                            mapFonts:
-                              type: string
-                            propField:
-                              type: string
-                          additionalProperties: false
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map Updated
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: RESTRICTED
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic-v2.json
-                map_image: https://example.com/images/traffic-map-v2.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      visibility: visible
-                      opacity: '0.8'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6921,237 +6340,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Type of the scope
-                description:
-                  type: string
-                  description: Description of the map
-                data:
-                  type: string
-                  description: Data of the map
-                style_url:
-                  type: string
-                  description: Style URL of the map
-                map_image:
-                  type: string
-                  description: Image of the map
-                municipalities:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the municipality
-                      name:
-                        type: string
-                      geographicalBoundary:
-                        type: object
-                        properties:
-                          minLatitude:
-                            type: number
-                          minLongitude:
-                            type: number
-                          maxLatitude:
-                            type: number
-                          maxLongitude:
-                            type: number
-                layers:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the data layer
-                      layerId:
-                        type: string
-                        format: uuid
-                        description: ID of the map data layer
-                      configuration:
-                        oneOf:
-                          - type: object
-                            required:
-                              - key
-                              - type
-                              - name
-                              - opacity
-                              - visibility
-                              - interactive
-                              - beforeKey
-                              - color
-                              - height
-                              - unit
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
-                              type:
-                                type: string
-                                enum:
-                                  - fill
-                                  - line
-                                  - circle
-                                  - fill-extrusion
-                            additionalProperties: false
-                          - type: object
-                            required:
-                              - key
-                              - type
-                              - name
-                              - opacity
-                              - visibility
-                              - interactive
-                              - beforeKey
-                              - color
-                              - height
-                              - unit
-                              - mapFonts
-                              - propField
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
-                              type:
-                                type: string
-                                enum:
-                                  - symbol
-                              mapFonts:
-                                type: string
-                              propField:
-                                type: string
-                            additionalProperties: false
-                plots:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the plot
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      name: Pinkie
-                      type: circle
-                      unit: M
-                      color: '{"default":"#000000ff","type":"FIX"}'
-                      height: '0'
-                      opacity: '100'
-                      beforeKey: ''
-                      visibility: 'true'
-                      interactive: 'false'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -7166,220 +6387,6 @@ paths:
             example:
               - error: Bad request
                 details: Invalid parameter
-        '404':
-          description: Returns empty array when no map is found
-          schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Type of the scope
-                description:
-                  type: string
-                  description: Description of the map
-                data:
-                  type: string
-                  description: Data of the map
-                style_url:
-                  type: string
-                  description: Style URL of the map
-                map_image:
-                  type: string
-                  description: Image of the map
-                municipalities:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the municipality
-                      name:
-                        type: string
-                      geographicalBoundary:
-                        type: object
-                        properties:
-                          minLatitude:
-                            type: number
-                          minLongitude:
-                            type: number
-                          maxLatitude:
-                            type: number
-                          maxLongitude:
-                            type: number
-                layers:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the data layer
-                      layerId:
-                        type: string
-                        format: uuid
-                        description: ID of the map data layer
-                      configuration:
-                        oneOf:
-                          - type: object
-                            required:
-                              - key
-                              - type
-                              - name
-                              - opacity
-                              - visibility
-                              - interactive
-                              - beforeKey
-                              - color
-                              - height
-                              - unit
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
-                              type:
-                                type: string
-                                enum:
-                                  - fill
-                                  - line
-                                  - circle
-                                  - fill-extrusion
-                            additionalProperties: false
-                          - type: object
-                            required:
-                              - key
-                              - type
-                              - name
-                              - opacity
-                              - visibility
-                              - interactive
-                              - beforeKey
-                              - color
-                              - height
-                              - unit
-                              - mapFonts
-                              - propField
-                            properties:
-                              key:
-                                type: string
-                                description: Layer configuration key
-                              name:
-                                type: string
-                                minLength: 1
-                                maxLength: 50
-                                description: Layer configuration name
-                              opacity:
-                                type: number
-                                minimum: 0
-                                maximum: 100
-                                description: Layer opacity value between 0 and 100
-                              visibility:
-                                type: boolean
-                                description: Layer visibility
-                              interactive:
-                                type: string
-                                enum:
-                                  - 'true'
-                                  - 'false'
-                              beforeKey:
-                                type:
-                                  - string
-                                  - 'null'
-                                description: Key of layer to render before
-                              color:
-                                type: string
-                                description: Color configuration
-                              height:
-                                type: string
-                              unit:
-                                type: string
-                                enum:
-                                  - M
-                                  - DM
-                                  - CM
-                                  - MM
-                              type:
-                                type: string
-                                enum:
-                                  - symbol
-                              mapFonts:
-                                type: string
-                              propField:
-                                type: string
-                            additionalProperties: false
-                plots:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the plot
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
-            description: Returns empty array when no map is found
-            example:
-              - []
         '500':
           description: Default Response
           schema:

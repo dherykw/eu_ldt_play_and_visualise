@@ -13,7 +13,6 @@ import {
   commonForbiddenExamples,
   commonUUIDs,
   mapExample,
-  mapLayerExample,
 } from './common-examples.js';
 import { listAllDescription } from './common-schemas.js';
 
@@ -181,48 +180,6 @@ const geoJsonFeatureCollectionSchema = {
   required: ['type', 'features'],
 };
 
-export const mapItemSchema = {
-  type: 'object',
-  properties: {
-    id: { type: 'string', format: 'uuid', description: 'ID of the map' },
-    name: {
-      type: 'string',
-      maxLength: 50,
-      description: 'Name of the map',
-    },
-    owner: { type: 'string', format: 'uuid', description: 'Owner ID' },
-    scope: scopeSchema,
-    description: {
-      type: 'string',
-      description: 'Description of the map',
-    },
-    data: {
-      type: 'string',
-      description: 'Data of the map',
-    },
-    style_url: {
-      type: 'string',
-      description: 'Style URL of the map',
-    },
-    map_image: {
-      type: 'string',
-      description: 'Image of the map',
-    },
-    municipalities: {
-      type: 'array',
-      items: municipalitiesSchema,
-    },
-    layers: {
-      type: 'array',
-      items: dataLayerSchema,
-    },
-    plots: {
-      type: 'array',
-      items: plotSchema,
-    },
-  },
-};
-
 export const listMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'List all maps',
@@ -315,21 +272,7 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      ...mapItemSchema,
-      example: [
-        {
-          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          name: 'City Traffic Map',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          description: 'Real-time traffic monitoring map',
-          style_url: 'https://example.com/styles/traffic.json',
-          map_image: 'https://example.com/images/traffic-map.png',
-          municipalities: [],
-          layers: [mapLayerExample],
-          plots: [],
-        },
-      ],
+      example: [ mapExample ],
     },
     400: {
       ...errorResponseSchema,
@@ -360,21 +303,7 @@ export const getMapByIdSchema: FastifySchema = {
 
   response: {
     200: {
-      ...mapItemSchema,
-      example: [
-        {
-          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          name: 'City Traffic Map',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          description: 'Real-time traffic monitoring map',
-          style_url: 'https://example.com/styles/traffic.json',
-          map_image: 'https://example.com/images/traffic-map.png',
-          municipalities: [],
-          layers: [mapLayerExample],
-          plots: [],
-        },
-      ],
+            example: [ mapExample ],
     },
     400: {
       ...errorResponseSchema,
@@ -406,30 +335,7 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      ...mapItemSchema,
-      example: [
-        {
-          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          name: 'City Traffic Map Updated',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'RESTRICTED',
-          description: 'Real-time traffic monitoring map',
-          style_url: 'https://example.com/styles/traffic-v2.json',
-          map_image: 'https://example.com/images/traffic-map-v2.png',
-          municipalities: [],
-          layers: [
-            {
-              id: commonUUIDs.layer,
-              layerId: commonUUIDs.dataLayer,
-              configuration: {
-                visibility: 'visible',
-                opacity: '0.8',
-              },
-            },
-          ],
-          plots: [],
-        },
-      ],
+      example: [ mapExample ],
     },
     400: {
       ...errorResponseSchema,
@@ -504,32 +410,11 @@ export const getMapByNameSchema: FastifySchema = {
   },
   response: {
     200: {
-      type: 'array',
-      items: mapItemSchema,
-      example: [
-        {
-          id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
-          name: 'City Traffic Map',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          scope: 'PUBLIC',
-          description: 'Real-time traffic monitoring map',
-          style_url: 'https://example.com/styles/traffic.json',
-          map_image: 'https://example.com/images/traffic-map.png',
-          municipalities: [],
-          layers: [mapLayerExample],
-          plots: [],
-        },
-      ],
+      example: [ mapExample ],
     },
     400: {
       ...errorResponseSchema,
       example: [commonErrorExamples.badRequest],
-    },
-    404: {
-      type: 'array',
-      items: mapItemSchema,
-      description: 'Returns empty array when no map is found',
-      example: [[]],
     },
     500: {
       ...errorResponseSchema,

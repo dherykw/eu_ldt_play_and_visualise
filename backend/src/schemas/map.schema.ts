@@ -15,12 +15,7 @@ import {
   mapExample,
   mapLayerExample,
 } from './common-examples.js';
-import {
-  listAllDescription,
-  paginationSchema,
-  selectArrayResponseSchema,
-  selectPaginatedResponseSchema,
-} from './common-schemas.js';
+import { listAllDescription } from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -31,43 +26,73 @@ export const configurationSchema = {
 
 const baseLayerConfiguration = {
   key: {
-      type: 'string',
-      description: 'Layer configuration key'
+    type: 'string',
+    description: 'Layer configuration key',
   },
   name: {
-      type: 'string',
-      minLength: 1,
-      maxLength: 50,
-      description: 'Layer configuration name'
-    },
+    type: 'string',
+    minLength: 1,
+    maxLength: 50,
+    description: 'Layer configuration name',
+  },
   opacity: {
-      type: 'number',
-      minimum: 0,
-      maximum: 100,
-      description: 'Layer opacity value between 0 and 100',
-    },
+    type: 'number',
+    minimum: 0,
+    maximum: 100,
+    description: 'Layer opacity value between 0 and 100',
+  },
   visibility: { type: 'boolean', description: 'Layer visibility' },
   interactive: { type: 'string', enum: ['true', 'false'] },
-  beforeKey: { type: ['string', 'null'], description: 'Key of layer to render before' },
+  beforeKey: {
+    type: ['string', 'null'],
+    description: 'Key of layer to render before',
+  },
   color: { type: 'string', description: 'Color configuration' },
   height: { type: 'string' },
   unit: { type: 'string', enum: ['M', 'DM', 'CM', 'MM'] },
-}
+};
 
 export const layerConfigurationSchema = {
   oneOf: [
     {
       type: 'object',
-      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit'],
+      required: [
+        'key',
+        'type',
+        'name',
+        'opacity',
+        'visibility',
+        'interactive',
+        'beforeKey',
+        'color',
+        'height',
+        'unit',
+      ],
       properties: {
         ...baseLayerConfiguration,
-        type: { type: 'string', enum: ['fill', 'line', 'circle', 'fill-extrusion'] },
+        type: {
+          type: 'string',
+          enum: ['fill', 'line', 'circle', 'fill-extrusion'],
+        },
       },
       additionalProperties: false,
     },
     {
       type: 'object',
-      required: ['key', 'type', 'name', 'opacity', 'visibility', 'interactive', 'beforeKey', 'color', 'height', 'unit', 'mapFonts', 'propField'],
+      required: [
+        'key',
+        'type',
+        'name',
+        'opacity',
+        'visibility',
+        'interactive',
+        'beforeKey',
+        'color',
+        'height',
+        'unit',
+        'mapFonts',
+        'propField',
+      ],
       properties: {
         ...baseLayerConfiguration,
         type: { type: 'string', const: 'symbol' },
@@ -220,51 +245,7 @@ export const listMapSchema: FastifySchema = {
   },
   response: {
     200: {
-      oneOf: [
-        {
-          type: 'array',
-          items: mapItemSchema,
-          example: [
-            {
-              ...mapExample,
-              owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-              description: 'Real-time traffic monitoring map',
-              style_url: 'https://example.com/styles/traffic.json',
-              map_image: 'https://example.com/images/traffic-map.png',
-            },
-          ],
-        },
-        {
-          type: 'object',
-          properties: {
-            data: {
-              type: 'array',
-              items: mapItemSchema,
-            },
-            pagination: paginationSchema,
-          },
-          required: ['data', 'pagination'],
-          example: {
-            data: [
-              {
-                ...mapExample,
-                owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-                description: 'Real-time traffic monitoring map',
-                style_url: 'https://example.com/styles/traffic.json',
-                map_image: 'https://example.com/images/traffic-map.png',
-              },
-            ],
-            pagination: {
-              total: 1,
-              page: 1,
-              pageSize: 10,
-              totalPages: 1,
-            },
-          },
-        },
-        selectArrayResponseSchema,
-        selectPaginatedResponseSchema,
-      ],
+      example: mapExample,
     },
     400: {
       ...errorResponseSchema,
@@ -279,45 +260,53 @@ export const listMapSchema: FastifySchema = {
 
 export const mapBodySchema = {
   type: 'object',
-  required: ['name', 'scope','description','style_url', 'layers', 'plots', 'municipalities'],
-  properties : {
+  required: [
+    'name',
+    'scope',
+    'description',
+    'style_url',
+    'layers',
+    'plots',
+    'municipalities',
+  ],
+  properties: {
     name: {
-        type: 'string',
-        maxLength: 50,
-        minLength: 1,
-        description: 'Name of the map',
-      },
-      scope: scopeSchema,
-      description: {
-        type: 'string',
-        maxLength: 160,
-        minLength: 1,
-        description: 'Description of the map',
-      },
-      style_url: {
+      type: 'string',
+      maxLength: 50,
+      minLength: 1,
+      description: 'Name of the map',
+    },
+    scope: scopeSchema,
+    description: {
+      type: 'string',
+      maxLength: 160,
+      minLength: 1,
+      description: 'Description of the map',
+    },
+    style_url: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Style URL of the map',
+    },
+    layers: {
+      type: 'array',
+      items: dataLayerSchema,
+    },
+    plots: {
+      type: 'array',
+      items: plotSchema,
+    },
+    municipalities: {
+      type: 'array',
+      items: {
         type: 'string',
         format: 'uuid',
-        description: 'Style URL of the map',
       },
-      layers: {
-        type: 'array',
-        items: dataLayerSchema,
-      },
-      plots: {
-        type: 'array',
-        items: plotSchema,
-      },
-      municipalities: {
-        type: 'array',
-        items: {
-          type: 'string',
-          format: 'uuid',
-        },
-        description: 'List of municipalities IDs',
-      },
+      description: 'List of municipalities IDs',
+    },
   },
   additionalProperties: false,
-}
+};
 
 export const createMapSchema: FastifySchema = {
   tags: ['Maps'],

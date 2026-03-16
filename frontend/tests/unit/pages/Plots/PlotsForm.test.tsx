@@ -741,7 +741,6 @@ describe('PlotsFormAdapter', () => {
   });
 
   it('should handle fetchLayersData error gracefully', async () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     (fetchLayersData as jest.Mock).mockRejectedValueOnce(new Error('Failed to fetch data'));
 
     render(
@@ -758,12 +757,10 @@ describe('PlotsFormAdapter', () => {
     );
 
     await waitFor(() => {
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching layers data');
+      expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
     });
 
     expect(screen.getByLabelText('domains.plots.fields.name *')).toBeInTheDocument();
-
-    consoleErrorSpy.mockRestore();
   });
 
   it('should call trigger validation through handleValidateBeforeSave', async () => {

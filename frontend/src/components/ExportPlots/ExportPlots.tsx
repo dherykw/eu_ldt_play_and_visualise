@@ -139,9 +139,8 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
       globalThis.URL.revokeObjectURL(downloadUrl);
 
       onClose();
-    } catch (err) {
+    } catch {
       // eslint-disable-next-line no-console
-      console.error('Error exporting plot as data file:', err);
       setError(t('domains.plots.export.error'));
     } finally {
       setIsExporting(false);
@@ -178,9 +177,8 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
       globalThis.URL.revokeObjectURL(downloadUrl);
 
       onClose();
-    } catch (err) {
+    } catch {
       // eslint-disable-next-line no-console
-      console.error('Error exporting plot as image:', err);
       setError(t('domains.plots.export.error'));
     } finally {
       setIsExporting(false);
@@ -252,9 +250,8 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
         {
           text: t('common.export'),
           onClick: () => {
-            handleExportPlots().catch((err) => {
-              // eslint-disable-next-line no-console
-              console.error('Error in export handler:', err);
+            handleExportPlots().catch(() => {
+              // Silently fail
             });
           },
           variants: { type: 'primary', scope: 'export' },

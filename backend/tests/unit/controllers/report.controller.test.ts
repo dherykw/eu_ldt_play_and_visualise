@@ -411,6 +411,42 @@ describe('Report Controller', () => {
         details: 'Insufficient permissions to access this map',
       });
     });
+
+    it('should return status 409 when report name already exists', async () => {
+      const mapId = VALID_MAP_ID;
+      const userId = VALID_USER_ID;
+
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+      } as any);
+      const error = new Error('Report name already exists');
+      vi.mocked(createReportService).mockRejectedValue(error);
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(createReportService).toHaveBeenCalledWith(
+        mapId,
+        mockReportData,
+        userId
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_CONFLICT
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'Report name already exists',
+      });
+    });
   });
 
   describe('getReports', () => {
@@ -1546,6 +1582,62 @@ describe('Report Controller', () => {
 
       expect(mockReply.status).not.toHaveBeenCalled();
       expect(mockReply.send).not.toHaveBeenCalled();
+    });
+
+    it('should return status 409 when report name already exists', async () => {
+      const updateReportRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId: VALID_MAP_ID, reportId: VALID_REPORT_ID },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      const mockReport = {
+        dataValues: {
+          id: VALID_REPORT_ID,
+          scope: MapScope.PUBLIC,
+          owner_id: ANOTHER_USER_ID,
+        },
+      };
+      const mockMap = { scope_type: 'PUBLIC', owner_id: ANOTHER_USER_ID };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: VALID_USER_ID },
+        roles: [Roles.ADMIN],
+      } as any);
+      vi.mocked(getReportDataById).mockResolvedValue({
+        report: mockReport,
+        map: mockMap,
+      });
+      vi.mocked(validateReportAccess).mockReturnValue(true);
+      const error = new Error('Report name already exists');
+      vi.mocked(updateReportService).mockRejectedValue(error);
+
+      await updateReport(updateReportRequest, mockReply as FastifyReply);
+
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(getReportDataById).toHaveBeenCalledWith(VALID_MAP_ID, VALID_REPORT_ID);
+      expect(validateReportAccess).toHaveBeenCalledWith(
+        mockReport,
+        VALID_USER_ID,
+        [Roles.ADMIN]
+      );
+      expect(updateReportService).toHaveBeenCalledWith(
+        VALID_MAP_ID,
+        VALID_REPORT_ID,
+        mockReportData,
+        VALID_USER_ID,
+        expect.any(Object)
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_CONFLICT
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating report',
+        details: 'Report name already exists',
+      });
     });
   });
 

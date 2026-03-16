@@ -245,8 +245,54 @@ describe('createPlot controller', () => {
     });
   });
 
+  it('should handle Data layer not found error and return 400', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(createPlotService).mockRejectedValue(
+      new Error('Data layer not found')
+    );
+
+    await createPlot(req as any, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating plot',
+      details: 'Data layer not found',
+    });
+  });
+
+  it('should return 409 for Plot name already exists', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(createPlotService).mockRejectedValue(
+      new Error('Plot name already exists')
+    );
+
+    await createPlot(req as any, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_CONFLICT
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error creating plot',
+      details: 'Plot name already exists',
+    });
+  });
+
   it('should handle missing access_token in cookies', async () => {
     req.cookies = {};
+
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('No access token')
+    );
 
     await createPlot(req as any, res);
 
@@ -260,6 +306,10 @@ describe('createPlot controller', () => {
 
   it('should handle undefined cookies', async () => {
     req.cookies = undefined as any;
+
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('No cookies')
+    );
 
     await createPlot(req as any, res);
 
@@ -1012,8 +1062,33 @@ describe('updatePlot controller', () => {
     });
   });
 
+  it('should return 409 for Plot name already exists', async () => {
+    const mockUserInfo = { sub: 'user-123' };
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: mockUserInfo,
+    });
+    vi.mocked(updatePlotService).mockRejectedValue(
+      new Error('Plot name already exists')
+    );
+
+    await updatePlot(req as any, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_CONFLICT
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error updating plot',
+      details: 'Plot name already exists',
+    });
+  });
+
   it('should handle missing access_token in cookies', async () => {
     req.cookies = {};
+
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('No access token')
+    );
 
     await updatePlot(req as any, res);
 
@@ -1027,6 +1102,10 @@ describe('updatePlot controller', () => {
 
   it('should handle undefined cookies', async () => {
     req.cookies = undefined as any;
+
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('No cookies')
+    );
 
     await updatePlot(req as any, res);
 

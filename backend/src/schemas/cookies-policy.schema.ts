@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
+
+
 /*
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
@@ -38,6 +40,7 @@ export const CreateUserCookiesPolicySchema = {
       properties: {
         cookie_id: {
           type: 'string',
+          format: 'uuid',
           description: 'Cookie ID',
         },
       },
@@ -144,6 +147,7 @@ export const UpdateUserCookiesPolicySchema = {
       properties: {
         cookie_id: {
           type: 'string',
+          format: 'uuid',
           description: 'Cookie ID',
         },
       },

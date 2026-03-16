@@ -46,24 +46,22 @@ describe('CookiesPolicyRoutes', () => {
     test('should call createUserCookiesPolicy controller successfully', async () => {
       const mockRequestBody = [
         {
-          acceptance_datetime: new Date('2025-01-01'),
-          cookie_id: 'cookie-1',
+          cookie_id: '123e4567-e89b-12d3-a456-426614174001',
         },
         {
-          acceptance_datetime: new Date('2025-01-01'),
-          cookie_id: 'cookie-2',
+          cookie_id: '123e4567-e89b-12d3-a456-426614174002',
         },
       ];
 
       const mockResponse = [
         {
           acceptance_datetime: '2025-01-01T00:00:00.000Z',
-          cookie_id: 'cookie-1',
+          cookie_id: '123e4567-e89b-12d3-a456-426614174001',
           user_id: 'user-123',
         },
         {
           acceptance_datetime: '2025-01-01T00:00:00.000Z',
-          cookie_id: 'cookie-2',
+          cookie_id: '123e4567-e89b-12d3-a456-426614174002',
           user_id: 'user-123',
         },
       ];
@@ -109,8 +107,7 @@ describe('CookiesPolicyRoutes', () => {
     test('should handle controller errors', async () => {
       const mockRequestBody = [
         {
-          acceptance_datetime: new Date('2025-01-01'),
-          cookie_id: 'cookie-1',
+          cookie_id: '123e4567-e89b-12d3-a456-426614174001',
         },
       ];
 

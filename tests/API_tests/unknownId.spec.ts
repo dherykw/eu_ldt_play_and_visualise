@@ -32,15 +32,10 @@ const ALL_UNDEFINED = {
 const ENDPOINT_MESSAGES = {
   ALL_UNDEFINED: {
     "with non-existent UUID": ALL_UNDEFINED,
-    "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
   },
   MUNICIPALITIES: {
     "with non-existent UUID": {
-      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
-      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
-    },
-    "with invalid UUID format": {
       GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
       DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
     },
@@ -55,17 +50,12 @@ const ENDPOINT_MESSAGES = {
       PUT: MESSAGES.DATA_SOURCE_NOT_FOUND,
       DELETE: MESSAGES.DATA_SOURCE_NOT_FOUND,
     },
-    "with invalid UUID format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
     "with invalid string format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
   },
   DATALAYERS: {
     "with non-existent UUID": {
       POST: MESSAGES.DATA_LAYER_NOT_FOUND,
       GET: MESSAGES.DATA_LAYER_NOT_FOUND,
-    },
-    "with invalid UUID format": {
-      POST: MESSAGES.DATA_LAYER_ID_REQUIRED,
-      GET: MESSAGES.DATA_LAYER_ID_REQUIRED,
     },
     "with invalid string format": {
       POST: MESSAGES.DATA_LAYER_ID_REQUIRED,
@@ -78,7 +68,6 @@ const ENDPOINT_MESSAGES = {
       PUT: MESSAGES.RESOURCE_NOT_FOUND,
       DELETE: MESSAGES.RESOURCE_NOT_FOUND,
     },
-    "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
   },
   MAPS_REPORTS: {
@@ -87,19 +76,16 @@ const ENDPOINT_MESSAGES = {
       POST: undefined,
       PUT: undefined,
     },
-    "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
   },
   INSTANCES: {
     "with non-existent UUID": { GET: "Instance not found" },
-    "with invalid UUID format": { GET: undefined },
     "with invalid string format": { GET: undefined },
   },
   COOKIES_POLICY: {
     "with non-existent UUID": {
       GET: "Unauthorized access to user cookies policy",
     },
-    "with invalid UUID format": { GET: "UserId is required" },
     "with invalid string format": { GET: "UserId is required" },
   },
   REPORTS: {
@@ -116,7 +102,6 @@ const ENDPOINT_MESSAGES = {
       DELETE: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
       PUT: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
     },
-    "with invalid UUID format": ALL_UNDEFINED,
     "with invalid string format": ALL_UNDEFINED,
   }
 };
@@ -125,11 +110,6 @@ const unknownIdCases = [
   {
     name: "with non-existent UUID",
     id: TEST_UUID,
-    expectedStatus: 400,
-  },
-  {
-    name: "with invalid UUID format",
-    id: "invalid-uuid-test-format-1234",
     expectedStatus: 400,
   },
   {
@@ -188,7 +168,6 @@ const endpoints = [
     methods: ["GET"],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.DATALAYERS,
-      "with invalid UUID format": { GET: undefined },
       "with invalid string format": { GET: undefined },
     },
   },
@@ -291,7 +270,6 @@ const endpoints = [
     },
     expectedMessages: {
       "with non-existent UUID": { POST: MESSAGES.RESOURCE_NOT_FOUND },
-      "with invalid UUID format": { POST: MESSAGES.RESOURCE_NOT_FOUND },
       "with invalid string format": { POST: MESSAGES.RESOURCE_NOT_FOUND },
     },
   },

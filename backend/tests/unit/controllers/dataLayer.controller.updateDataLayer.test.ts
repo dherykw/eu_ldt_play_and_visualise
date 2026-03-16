@@ -12,8 +12,8 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { updateDataLayerService } from '../../../src/services/dataLayer.service';
 import {
-  DataLayerBody,
-  DataLayerType,
+    DataLayerBody,
+    DataLayerType,
 } from '../../../src/types/dataLayer.types';
 import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
@@ -426,6 +426,47 @@ describe('updateDataLayer', () => {
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
       details: 'The requested resource was not found',
+    });
+  });
+
+  test('should return status 409 if updateDataLayerService throws "Data layer name already exists" error', async () => {
+    const dataLayerId = VALID_DATA_LAYER_ID;
+    const requestBody: DataLayerBody = {
+      name: 'Duplicate DataLayer',
+      dataSource: 'updated-data-source',
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest = createMockRequest({
+      params: { dataLayerId },
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(updateDataLayerService).mockRejectedValue(
+      new Error('Data layer name already exists')
+    );
+
+    await updateDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(updateDataLayerService).toHaveBeenCalledWith(
+      dataLayerId,
+      requestBody,
+      'user-id-123',
+      mockTransaction
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(409);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'Data layer name already exists',
     });
   });
 

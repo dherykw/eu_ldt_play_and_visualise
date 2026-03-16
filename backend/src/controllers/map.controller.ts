@@ -25,6 +25,7 @@ import {
 } from '@services/mapExport.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
@@ -34,9 +35,8 @@ import {
   getFilters,
 } from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
-import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import { validateExportData } from '../utils/mapExport.js';
-import { validate as isValidUUID } from 'uuid';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'map.controller.ts';
 
@@ -68,19 +68,20 @@ export const createMap = async (
   } catch (error) {
     const errorMessage = String(error);
 
-    if (
-      errorMessage.includes('already exists') ||
-      errorMessage.includes('not found')
-    ) {
+    if (errorMessage.includes('already exists')) {
       req.raw.context!.errorMessage = errorMessage;
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating map',
+        details: 'A map with this name already exists',
+      });
+      return;
+    }
 
-      const details = errorMessage.includes('already exists')
-        ? 'A map with this name already exists'
-        : 'The referenced resource was not found';
-
+    if (errorMessage.includes('not found')) {
+      req.raw.context!.errorMessage = errorMessage;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating map',
-        details: details,
+        details: 'The referenced resource was not found',
       });
       return;
     }
@@ -274,6 +275,15 @@ export const updateMap = async (
         details: 'The requested resource was not found',
       });
     }
+
+    if (errorMessage.includes('already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error updating map',
+        details: 'A map with this name already exists',
+      });
+    }
+
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating map',

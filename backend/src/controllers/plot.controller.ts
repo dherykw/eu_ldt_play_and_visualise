@@ -85,6 +85,14 @@ export const createPlot = async (
       });
     }
 
+    if(errorMessage.includes('Plot name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating plot',
+        details: 'Plot name already exists',
+      });
+    }
+
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating plot',
@@ -309,6 +317,14 @@ export const updatePlot = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating plot',
         details: 'Plot or DataLayer not found',
+      });
+    }
+
+    if(errorMessage.includes('Plot name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error updating plot',
+        details: 'Plot name already exists',
       });
     }
 

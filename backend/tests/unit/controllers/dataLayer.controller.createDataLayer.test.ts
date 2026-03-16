@@ -367,4 +367,41 @@ describe('createDataLayer', () => {
       details: 'The requested resource was not found',
     });
   });
+
+  test('should return status 409 if createDataLayerService throws "Data layer name already exists" error', async () => {
+    const requestBody: DataLayerBody = {
+      name: 'Duplicate DataLayer',
+      dataSource: 'test-data-source',
+      type: DataLayerType.BASE,
+      configuration: {},
+    };
+    const mockRequest = createMockRequest({
+      body: requestBody,
+      cookies: { access_token: fakeToken },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    } as unknown as FastifyReply;
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-id-123' },
+    });
+    vi.mocked(createDataLayerService).mockRejectedValue(
+      new Error('Data layer name already exists')
+    );
+
+    await createDataLayer(mockRequest, mockReply);
+
+    expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+    expect(createDataLayerService).toHaveBeenCalledWith(
+      requestBody,
+      'user-id-123'
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(409);
+    expect(mockReply.send).toHaveBeenCalledWith({
+      error: 'Error creating data layer',
+      details: 'Data layer name already exists',
+    });
+  });
 });

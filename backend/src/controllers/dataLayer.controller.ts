@@ -85,6 +85,15 @@ export const createDataLayer = async (
       return;
     }
 
+    if (errorMessage.includes('Data layer name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating data layer',
+        details: 'Data layer name already exists',
+      });
+      return;
+    }
+
     serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating data layer',
@@ -252,6 +261,15 @@ export const updateDataLayer = async (
         error: 'Error updating data layer',
         details: 'The requested resource was not found',
       });
+    }
+
+    if (errorMessage.includes('Data layer name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating data layer',
+        details: 'Data layer name already exists',
+      });
+      return;
     }
 
     serializeErrorForLogging(req, error);

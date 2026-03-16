@@ -43,9 +43,9 @@ function createSequelizeInstance(): Sequelize {
     pool: {
       max: 20,
       min: 5,
-      acquire: 60000,
-      idle: 10000,
-      evict: 1000,
+      acquire: 30000,
+      idle: 300000,
+      evict: 10000,
     },
   });
 }

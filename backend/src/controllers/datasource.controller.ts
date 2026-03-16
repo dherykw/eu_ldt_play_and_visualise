@@ -50,8 +50,7 @@ export const createDataSource = async (
 
     if (
       errorMessage === 'Invalid source type' ||
-      errorMessage === 'Invalid security type' ||
-      errorMessage === 'Data source name already exists'
+      errorMessage === 'Invalid security type'
     ) {
       req.raw.context!.errorMessage = errorMessage;
 
@@ -60,13 +59,19 @@ export const createDataSource = async (
         details = 'The provided source type is invalid';
       } else if (errorMessage === 'Invalid security type') {
         details = 'The provided security type is invalid';
-      } else if (errorMessage === 'Data source name already exists') {
-        details = 'A data source with this name already exists';
       }
 
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'Error creating data source', details: details });
+    }
+
+    if (errorMessage.toLocaleLowerCase().includes('data source name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error creating data source',
+        details: 'A data source with this name already exists',
+      });
     }
 
     serializeErrorForLogging(req, error);
@@ -320,6 +325,16 @@ export const updateDataSource = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
   } catch (error: unknown) {
+    const errorMessage = String(error);
+
+    if(errorMessage.toLocaleLowerCase().includes('data source name already exists')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
+        error: 'Error updating data source',
+        details: 'A data source with this name already exists',
+      });
+    }
+    
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating data source',

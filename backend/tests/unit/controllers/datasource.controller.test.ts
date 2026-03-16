@@ -264,7 +264,7 @@ describe('datasource.controller', () => {
       });
     });
 
-    it('should return 400 for data source name already exists', async () => {
+    it('should return 409 for data source name already exists', async () => {
       const mockBody: DataSourceBody = {
         name: 'TestSource',
         sourceConfiguration: {
@@ -289,9 +289,10 @@ describe('datasource.controller', () => {
 
       await createDataSource(mockRequest, mockReply);
 
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(409);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating data source',
+        details: 'A data source with this name already exists',
       });
     });
 
@@ -1047,6 +1048,47 @@ describe('datasource.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
+    });
+
+    it('should return 409 for data source name already exists', async () => {
+      const mockBody: DataSourceBody = {
+        name: 'UpdatedSource',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com',
+        },
+        securityConfiguration: {
+          type: SecurityType.EXTERNAL_OAUTH2,
+          clientId: 'client123',
+          clientSecret: FAKE_CLIENT_SECRET,
+          authServer: 'https://auth.example.com',
+        },
+      };
+      const mockRequest: FastifyRequest<{
+        Params: DataSourceParams;
+        Body: DataSourceBody;
+      }> = {
+        ...createMockRequest(),
+        params: { dataSourceId: '123e4567-e89b-12d3-a456-426614174000' },
+        body: mockBody,
+      } as any;
+
+      vi.mocked(updateDataSourceService).mockRejectedValue(
+        new Error('Data source name already exists')
+      );
+
+      await updateDataSource(mockRequest, mockReply);
+
+      expect(updateDataSourceService).toHaveBeenCalledWith(
+        '123e4567-e89b-12d3-a456-426614174000',
+        mockBody,
+        fakeToken
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(409);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating data source',
+        details: 'A data source with this name already exists',
+      });
     });
   });
 

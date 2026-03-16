@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import SearchFilterField from '../../../src/components/Filters/SearchFilterField';
 
 describe('SearchFilterField', () => {
@@ -16,12 +16,20 @@ describe('SearchFilterField', () => {
     expect(searchInput).toBeInTheDocument();
   });
 
-  it('calls onChange prop when the input value changes', () => {
+  it('calls onChange prop when the input value changes', async () => {
+    jest.useFakeTimers();
     const onChange = jest.fn();
     render(<SearchFilterField value="" onChange={onChange} />);
     const searchInput = screen.getByPlaceholderText('common.search');
     fireEvent.change(searchInput, { target: { value: 'test' } });
-    expect(onChange).toHaveBeenNthCalledWith(1, 'test');
+
+    jest.advanceTimersByTime(500);
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith('test');
+    });
+
+    jest.useRealTimers();
   });
 
   it('displays the placeholder text correctly', () => {

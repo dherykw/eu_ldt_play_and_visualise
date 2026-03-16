@@ -171,7 +171,7 @@ describe('Plots Component', () => {
       expect(createButton).toBeInTheDocument();
     });
 
-    act(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create_button' }));
     });
 
@@ -210,19 +210,19 @@ describe('Plots Component', () => {
       expect(mockApiService.getAll).toHaveBeenCalledTimes(1);
       const moreVertButton = screen.getByRole('button', { name: 'more' });
       expect(moreVertButton).toBeInTheDocument();
+    });
 
-      act(() => {
-        fireEvent.click(moreVertButton);
-      });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'more' }));
     });
 
     await waitFor(() => {
       const editMenuItem = screen.getByText('common.edit');
       expect(editMenuItem).toBeInTheDocument();
+    });
 
-      act(() => {
-        fireEvent.click(editMenuItem);
-      });
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.edit'));
     });
 
     await waitFor(() => {
@@ -250,7 +250,7 @@ describe('Plots Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'domains.plots.create_button' }));
     });
 

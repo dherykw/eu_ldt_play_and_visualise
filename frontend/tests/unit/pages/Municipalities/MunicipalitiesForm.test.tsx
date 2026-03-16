@@ -47,14 +47,14 @@ describe('MunicipalitiesForm Component', () => {
       setTrigger: jest.fn(),
     });
     (useValidateUnique as jest.Mock).mockReturnValue({
-      validator: jest.fn().mockResolvedValue(true),
+      validator: jest.fn().mockImplementation(() => Promise.resolve(true)),
       isValidating: false,
       ErrorUniqueSnackbar: () => null,
       currentErrorMessage: '',
     });
   });
 
-  it('should render without crashing', () => {
+  it('should render without crashing', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm
@@ -66,7 +66,9 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`)).toBeInTheDocument();
     expect(
       screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`),
@@ -136,7 +138,7 @@ describe('MunicipalitiesForm Component', () => {
     });
   });
 
-  it('should display "Saving..." when isLoading is true', () => {
+  it('should display "Saving..." when isLoading is true', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <MunicipalitiesForm
@@ -148,7 +150,9 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    });
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
   });
 
@@ -164,8 +168,10 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    const saveButton = screen.getByRole('button', { name: 'common.save' });
-    expect(saveButton).toBeDisabled();
+    await waitFor(() => {
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      expect(saveButton).toBeDisabled();
+    });
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
@@ -189,6 +195,7 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(maxLatitudeInput, '20');
     await user.type(maxLongitudeInput, '20');
     await waitFor(() => {
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
       expect(saveButton).not.toBeDisabled();
     });
 
@@ -343,7 +350,7 @@ describe('MunicipalitiesForm Component', () => {
     });
   });
 
-  it('should disable save button if no changes in edit context', () => {
+  it('should disable save button if no changes in edit context', async () => {
     const initialData = {
       name: 'Existing Municipality',
       region: 'Existing Region',
@@ -360,8 +367,10 @@ describe('MunicipalitiesForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
-    const saveButton = screen.getByRole('button', { name: 'common.save' });
-    expect(saveButton).toBeDisabled();
+    await waitFor(() => {
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      expect(saveButton).toBeDisabled();
+    });
   });
 
   it('should enable save button if changes are made in edit context', async () => {
@@ -393,7 +402,7 @@ describe('MunicipalitiesForm Component', () => {
     expect(saveButton).not.toBeDisabled();
   });
 
-  it('should populate form fields with initialData', () => {
+  it('should populate form fields with initialData', async () => {
     const initialData = {
       name: 'Initial Municipality',
       region: 'Initial Region',
@@ -416,9 +425,11 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue(
-      'Initial Municipality',
-    );
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue(
+        'Initial Municipality',
+      );
+    });
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`)).toHaveValue(
       'Initial Region',
     );
@@ -458,7 +469,9 @@ describe('MunicipalitiesForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
-    expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue('Old Name');
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toHaveValue('Old Name');
+    });
 
     const newInitialData = {
       name: 'New Name',

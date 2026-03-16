@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CustomError, GetAllParams, IApiService } from '../services/api/IApiService';
+import { deepEqual } from '../utils/deepEqual';
 
 interface UseListProps {
   trigger?: number;
@@ -60,6 +61,8 @@ function useList<T>(
   const pageSizeRef = useRef(pageSize);
   pageRef.current = page;
   pageSizeRef.current = pageSize;
+
+  const previousParamsRef = useRef<GetAllParams | undefined>(params);
 
   const getAll = useCallback(
     async (innerEndpoint: string, innerParams?: GetAllParams) => {
@@ -117,11 +120,21 @@ function useList<T>(
 
   const previousTrigger = useRef<number>(trigger);
   useEffect(() => {
+    const paramsChanged = deepEqual(previousParamsRef.current, params) === false;
+
+    if (paramsChanged && props?.enableServerPagination) {
+      setPage(1);
+      pageRef.current = 1;
+      previousParamsRef.current = params;
+      setTrigger(Date.now());
+      return;
+    }
+
     if (trigger !== previousTrigger.current) {
       getAll(endpoint, params);
       previousTrigger.current = trigger;
     }
-  }, [getAll, endpoint, params, trigger]);
+  }, [getAll, endpoint, params, trigger, props?.enableServerPagination]);
 
   if (props?.enableServerPagination) {
     return {

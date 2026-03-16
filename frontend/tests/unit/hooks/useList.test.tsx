@@ -436,5 +436,90 @@ describe('useList Hook', () => {
       expect(result.current.handlePageChange).toBeUndefined();
       expect(result.current.handlePageSizeChange).toBeUndefined();
     });
+
+    it('should reset page to 1 when params change with server pagination enabled', async () => {
+      const mockPaginatedResponse1 = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      const mockPaginatedResponse2 = createPaginatedResponse(
+        generateItems(11, DEFAULT_PAGE_SIZE),
+        2,
+        DEFAULT_PAGE_SIZE,
+        TOTAL_ITEMS,
+      );
+      const mockPaginatedResponse3 = createPaginatedResponse(
+        generateItems(1, DEFAULT_PAGE_SIZE),
+        1,
+        DEFAULT_PAGE_SIZE,
+        25,
+      );
+
+      (mockApiService.getAll as jest.Mock)
+        .mockResolvedValueOnce(mockPaginatedResponse1)
+        .mockResolvedValueOnce(mockPaginatedResponse2)
+        .mockResolvedValueOnce(mockPaginatedResponse3);
+
+      const initialFilters = [{ field: 'status', op: IFilterOperator.EQ, value: 'active' }];
+      const updatedFilters = [{ field: 'status', op: IFilterOperator.EQ, value: 'inactive' }];
+
+      const { result, rerender } = renderHook(
+        ({ filters }) =>
+          useList<MockDataType>(
+            mockApiService,
+            'municipalities',
+            { filters },
+            {
+              enableServerPagination: true,
+              initialPage: 1,
+              initialPageSize: DEFAULT_PAGE_SIZE,
+            },
+          ),
+        { initialProps: { filters: initialFilters } },
+      );
+
+      // Initial load
+      await act(async () => {
+        result.current.setTrigger(Date.now());
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(1);
+
+      // Navigate to page 2
+      await act(async () => {
+        result.current.handlePageChange?.(2);
+      });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(2);
+
+      // Change filters - should reset page to 1
+      rerender({ filters: updatedFilters });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      // Wait for the effect to complete
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(result.current.currentPage).toBe(1);
+      expect(mockApiService.getAll).toHaveBeenLastCalledWith('municipalities', {
+        filters: updatedFilters,
+        page: 1,
+        pageSize: DEFAULT_PAGE_SIZE,
+      });
+    });
   });
 });

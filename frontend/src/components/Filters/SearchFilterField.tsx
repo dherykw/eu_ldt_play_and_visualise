@@ -10,7 +10,7 @@ import ClearIcon from '@mui/icons-material/Clear';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import { Box, IconButton, InputAdornment, TextField } from '@mui/material';
 import { SxProps, Theme } from '@mui/material/styles';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface SearchFilterFieldProps {
@@ -27,11 +27,32 @@ function SearchFilterField(props: SearchFilterFieldProps) {
   const { t } = useTranslation();
   const { value, onChange, placeholder, width = defaultWidthValue, onFilterIconClick } = props;
 
+  const [localValue, setLocalValue] = useState(value ?? '');
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    setLocalValue(value ?? '');
+  }, [value]);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      onChange(localValue);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [localValue]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(e.target.value);
+    setLocalValue(e.target.value);
   };
 
   const handleClear = () => {
+    setLocalValue('');
     onChange('');
   };
 
@@ -42,7 +63,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
         placeholder={placeholder ?? t('common.search')}
         variant="filled"
         fullWidth
-        value={value ?? ''}
+        value={localValue}
         onChange={handleChange}
         slotProps={{
           input: {
@@ -63,7 +84,7 @@ function SearchFilterField(props: SearchFilterFieldProps) {
             }),
             endAdornment: (
               <InputAdornment position="end">
-                {value && (
+                {localValue && (
                   <IconButton
                     aria-label="clear search"
                     onClick={handleClear}

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
@@ -582,10 +583,9 @@ describe('InstancesFilter Component', () => {
       fireEvent.change(searchInput, { target: { value: 'New search' } });
 
       act(() => {
-        jest.advanceTimersByTime(300);
+        jest.advanceTimersByTime(800);
       });
 
-      // El date filter chip debe permanecer (son independientes)
       expect(screen.getByTestId('applied-date-filter-box')).toBeInTheDocument();
       expect(mockOnFiltersChange).toHaveBeenCalled();
     });
@@ -617,10 +617,9 @@ describe('InstancesFilter Component', () => {
       fireEvent.change(searchInput, { target: { value: 'New search' } });
 
       act(() => {
-        jest.advanceTimersByTime(300);
+        jest.advanceTimersByTime(800);
       });
 
-      // Los errores de validación permanecen porque el panel sigue abierto
       expect(screen.getByText('common.date_range_invalid')).toBeInTheDocument();
       expect(mockOnFiltersChange).toHaveBeenCalled();
     });
@@ -646,7 +645,6 @@ describe('InstancesFilter Component', () => {
 
       await fillAndApplyDates();
 
-      // El texto de búsqueda debe permanecer (son independientes)
       expect(searchInput).toHaveValue('Initial text');
       expect(mockOnDateRangeChange).toHaveBeenCalled();
     });

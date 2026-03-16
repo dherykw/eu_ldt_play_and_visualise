@@ -141,15 +141,17 @@ function MapsFormGeneral({
           </Tooltip>
         ) : (
           <Tooltip title={t('domains.maps.export.name')}>
-            <IconButton
-              aria-label="Export map"
-              onClick={onExport}
-              data-testid="export-map-button"
-              disabled={disableExportButton}
-              sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
-            >
-              <FileUploadOutlinedIcon />
-            </IconButton>
+            <span>
+              <IconButton
+                aria-label="Export map"
+                onClick={onExport}
+                data-testid="export-map-button"
+                disabled={disableExportButton}
+                sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
+              >
+                <FileUploadOutlinedIcon />
+              </IconButton>
+            </span>
           </Tooltip>
         )}
       </Box>

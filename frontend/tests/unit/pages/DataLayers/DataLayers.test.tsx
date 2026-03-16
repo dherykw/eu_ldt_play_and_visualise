@@ -160,8 +160,9 @@ describe('DataLayers Component', () => {
       expect(createButton).toBeInTheDocument();
     });
 
-    act(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create_button' }));
+      jest.runAllTimersAsync();
     });
 
     await waitFor(() => {
@@ -196,19 +197,22 @@ describe('DataLayers Component', () => {
       expect(mockApiService.getAll).toHaveBeenCalled();
       const moreVertButton = screen.getByRole('button', { name: 'more' });
       expect(moreVertButton).toBeInTheDocument();
+    });
 
-      act(() => {
-        fireEvent.click(moreVertButton);
-      });
+    await act(async () => {
+      const moreVertButton = screen.getByRole('button', { name: 'more' });
+      fireEvent.click(moreVertButton);
+      jest.runAllTimersAsync();
     });
 
     await waitFor(() => {
       const editMenuItem = screen.getByText('common.edit');
       expect(editMenuItem).toBeInTheDocument();
+    });
 
-      act(() => {
-        fireEvent.click(editMenuItem);
-      });
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.edit'));
+      jest.runAllTimersAsync();
     });
 
     await waitFor(() => {
@@ -238,8 +242,9 @@ describe('DataLayers Component', () => {
       await mockGetAllPromise;
     });
 
-    await waitFor(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'domains.dataLayers.create_button' }));
+      jest.runAllTimersAsync();
     });
 
     await waitFor(() => {
@@ -375,10 +380,12 @@ describe('DataLayers Component', () => {
         name: 'domains.dataLayers.create_button',
       });
       fireEvent.click(createButtons[0]);
+      jest.runAllTimersAsync();
     });
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+      jest.runAllTimersAsync();
     });
 
     await waitFor(() => {

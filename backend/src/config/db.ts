@@ -40,6 +40,13 @@ function createSequelizeInstance(): Sequelize {
     port: process.env.DB_PORT as unknown as number,
     database: process.env.DB_NAME,
     logging: false,
+    pool: {
+      max: 20,
+      min: 5,
+      acquire: 30000,
+      idle: 300000,
+      evict: 10000,
+    },
   });
 }
 

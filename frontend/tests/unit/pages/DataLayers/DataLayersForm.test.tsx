@@ -89,7 +89,7 @@ describe('DataLayersForm Component', () => {
     });
   });
 
-  it('should render without crashing', () => {
+  it('should render without crashing', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <DataLayersForm
@@ -100,6 +100,10 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
@@ -119,7 +123,7 @@ describe('DataLayersForm Component', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('should display "Saving..." when isLoading is true', () => {
+  it('should display "Saving..." when isLoading is true', async () => {
     render(
       <ApiServiceContext.Provider value={mockApiService}>
         <DataLayersForm
@@ -131,11 +135,15 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    });
+
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
   });
 
-  it('should render configuration information section when data layer type is SCHEDULED', () => {
+  it('should render configuration information section when data layer type is SCHEDULED', async () => {
     const initialData = {
       name: 'Test Data Layer',
       dataSource: 'test-source',
@@ -155,6 +163,12 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(
+        screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+      ).toBeInTheDocument();
+    });
+
     expect(
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
@@ -163,7 +177,7 @@ describe('DataLayersForm Component', () => {
     ).toBeInTheDocument();
   });
 
-  it('should render configuration information section when data layer type is SCHEDULED', () => {
+  it('should render configuration information section when data layer type is SCHEDULED', async () => {
     const initialData = {
       name: 'Test Data Layer',
       dataSource: 'test-source',
@@ -183,6 +197,12 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(
+        screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+      ).toBeInTheDocument();
+    });
+
     expect(
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
@@ -191,7 +211,7 @@ describe('DataLayersForm Component', () => {
     ).toBeInTheDocument();
   });
 
-  it('should render configuration information section when data layer type is REALTIME', () => {
+  it('should render configuration information section when data layer type is REALTIME', async () => {
     const initialData = {
       id: 'test-id',
       name: 'Test Data Layer',
@@ -214,6 +234,12 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(
+        screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+      ).toBeInTheDocument();
+    });
+
     expect(
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
     ).toBeInTheDocument();
@@ -225,7 +251,7 @@ describe('DataLayersForm Component', () => {
     ).toBeInTheDocument();
   });
 
-  it('should display "saveToGenerateUrl" message when data layer type is REAL_TIME and no dataLayerId', () => {
+  it('should display "saveToGenerateUrl" message when data layer type is REAL_TIME and no dataLayerId', async () => {
     const initialData = {
       name: 'Test Data Layer',
       dataSource: 'test-source',
@@ -246,6 +272,12 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+      ).toBeInTheDocument();
+    });
 
     expect(
       screen.getByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
@@ -272,6 +304,10 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Existing Data Layer Name');
@@ -308,6 +344,10 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Name');
     fireEvent.blur(nameInput);
@@ -337,6 +377,10 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Test Name');
     fireEvent.blur(nameInput);
@@ -357,6 +401,10 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    });
 
     const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
     await act(async () => {
@@ -419,6 +467,10 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.clear(nameInput);
     await user.type(nameInput, 'New Name');
@@ -446,6 +498,10 @@ describe('DataLayersForm Component', () => {
       </ApiServiceContext.Provider>,
     );
 
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+    });
+
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
 
@@ -465,7 +521,7 @@ describe('DataLayersForm Component', () => {
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 
-  it('should disable save button if no changes in edit context', () => {
+  it('should disable save button if no changes in edit context', async () => {
     const initialData = {
       name: 'Existing Data Layer',
       dataSource: 'existing-source',
@@ -483,6 +539,11 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
+    });
+
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).toBeDisabled();
   });
@@ -505,6 +566,11 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
     await user.type(nameInput, 'Updated Name');
 
@@ -532,6 +598,10 @@ describe('DataLayersForm Component', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    });
 
     const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
     await user.click(typeSelect);
@@ -575,7 +645,7 @@ describe('DataLayersFormAdapter', () => {
     });
   });
 
-  it('should render DataLayersForm with correct props', () => {
+  it('should render DataLayersForm with correct props', async () => {
     const initialData = {
       name: 'Test Data Layer',
       dataSource: 'test-source',
@@ -595,6 +665,10 @@ describe('DataLayersFormAdapter', () => {
         />
       </ApiServiceContext.Provider>,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('domains.dataLayers.fields.name *')).toBeInTheDocument();
+    });
 
     // Verify that DataLayersForm is rendered by checking for an element it renders
     expect(screen.getByLabelText('domains.dataLayers.fields.name *')).toBeInTheDocument();

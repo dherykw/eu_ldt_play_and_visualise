@@ -3,8 +3,9 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import InstancesSearchField from '../../../../src/pages/Instances/InstancesSearchField';
 
 describe('InstancesSearchField Component', () => {
@@ -13,6 +14,11 @@ describe('InstancesSearchField Component', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('should render without crashing', () => {
@@ -54,7 +60,10 @@ describe('InstancesSearchField Component', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} />);
     const input = screen.getByPlaceholderText('common.search');
 
-    fireEvent.change(input, { target: { value: 'new search text' } });
+    act(() => {
+      fireEvent.change(input, { target: { value: 'new search text' } });
+      jest.runAllTimers();
+    });
 
     expect(mockOnChange).toHaveBeenCalledTimes(1);
     expect(mockOnChange).toHaveBeenCalledWith('new search text');
@@ -116,9 +125,20 @@ describe('InstancesSearchField Component', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} />);
     const input = screen.getByPlaceholderText('common.search');
 
-    fireEvent.change(input, { target: { value: 'first' } });
-    fireEvent.change(input, { target: { value: 'second' } });
-    fireEvent.change(input, { target: { value: 'third' } });
+    act(() => {
+      fireEvent.change(input, { target: { value: 'first' } });
+      jest.runAllTimers();
+    });
+
+    act(() => {
+      fireEvent.change(input, { target: { value: 'second' } });
+      jest.runAllTimers();
+    });
+
+    act(() => {
+      fireEvent.change(input, { target: { value: 'third' } });
+      jest.runAllTimers();
+    });
 
     expect(mockOnChange).toHaveBeenCalledTimes(3);
     expect(mockOnChange).toHaveBeenNthCalledWith(1, 'first');
@@ -130,7 +150,10 @@ describe('InstancesSearchField Component', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} />);
     const input = screen.getByPlaceholderText('common.search');
 
-    fireEvent.change(input, { target: { value: '!@#$%^&*()' } });
+    act(() => {
+      fireEvent.change(input, { target: { value: '!@#$%^&*()' } });
+      jest.runAllTimers();
+    });
 
     expect(mockOnChange).toHaveBeenCalledWith('!@#$%^&*()');
   });
@@ -139,7 +162,10 @@ describe('InstancesSearchField Component', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} />);
     const input = screen.getByPlaceholderText('common.search');
 
-    fireEvent.change(input, { target: { value: '12345' } });
+    act(() => {
+      fireEvent.change(input, { target: { value: '12345' } });
+      jest.runAllTimers();
+    });
 
     expect(mockOnChange).toHaveBeenCalledWith('12345');
   });
@@ -148,7 +174,10 @@ describe('InstancesSearchField Component', () => {
     render(<InstancesSearchField value="existing value" onChange={mockOnChange} />);
     const input = screen.getByPlaceholderText('common.search');
 
-    fireEvent.change(input, { target: { value: '' } });
+    act(() => {
+      fireEvent.change(input, { target: { value: '' } });
+      jest.runAllTimers();
+    });
 
     expect(mockOnChange).toHaveBeenCalledWith('');
   });

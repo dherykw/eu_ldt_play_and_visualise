@@ -37,7 +37,12 @@ describe('DataSourceForm Component', () => {
     }));
   });
 
-  it('should render without crashing', () => {
+  afterEach(async () => {
+    // Wait for any pending state updates to complete
+    await waitFor(() => {}, { timeout: 100 });
+  });
+
+  it('should render without crashing', async () => {
     render(
       <DataSourceForm
         onSubmit={mockOnSubmit}
@@ -46,6 +51,10 @@ describe('DataSourceForm Component', () => {
         formTitle="Test Form Title"
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+    });
 
     expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
     expect(
@@ -57,7 +66,7 @@ describe('DataSourceForm Component', () => {
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
   });
 
-  it('should render formTitle in FormHeader', () => {
+  it('should render formTitle in FormHeader', async () => {
     const mockFormTitle = 'Create New Data Source';
     render(
       <DataSourceForm
@@ -67,6 +76,10 @@ describe('DataSourceForm Component', () => {
         formTitle={mockFormTitle}
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
+    });
 
     expect(screen.getByText(mockFormTitle)).toBeInTheDocument();
   });
@@ -82,10 +95,17 @@ describe('DataSourceForm Component', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'New Data Source Name');
 
-    expect(mockOnChange).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalled();
+    });
+
     expect(mockOnChange).toHaveBeenLastCalledWith({
       name: 'New Data Source Name',
       sourceConfiguration: { type: undefined, url: '', headers: [] },
@@ -111,6 +131,10 @@ describe('DataSourceForm Component', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.getByTestId('sourceConfiguration.headers-add-button')).toBeInTheDocument();
+    });
+
     const addHeaderButton = screen.getByTestId('sourceConfiguration.headers-add-button');
     await user.click(addHeaderButton);
 
@@ -120,7 +144,10 @@ describe('DataSourceForm Component', () => {
     await user.type(keyInput, 'Test-Key');
     await user.type(valueInput, 'Test-Value');
 
-    expect(mockOnChange).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalled();
+    });
+
     expect(mockOnChange).toHaveBeenLastCalledWith({
       name: '',
       sourceConfiguration: {
@@ -139,7 +166,7 @@ describe('DataSourceForm Component', () => {
     });
   });
 
-  it('should display "Saving..." when isLoading is true', () => {
+  it('should display "Saving..." when isLoading is true', async () => {
     render(
       <DataSourceForm
         onSubmit={mockOnSubmit}
@@ -148,6 +175,10 @@ describe('DataSourceForm Component', () => {
         formTitle="Test Form Title"
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
+    });
 
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'common.cancel' })).toBeDisabled();
@@ -162,6 +193,10 @@ describe('DataSourceForm Component', () => {
         formTitle="Test Form Title"
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.cancel' })).toBeInTheDocument();
+    });
 
     const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
     fireEvent.click(cancelButton);
@@ -182,7 +217,7 @@ describe('DataSourceForm Component', () => {
     expect(mockOnCancel).toHaveBeenCalledTimes(1);
   });
 
-  it('should disable save button if no changes in edit context', () => {
+  it('should disable save button if no changes in edit context', async () => {
     const initialData = { name: 'Existing Name', url: 'Existing Description' };
     render(
       <DataSourceForm
@@ -193,6 +228,11 @@ describe('DataSourceForm Component', () => {
         formTitle="Edit Data Source"
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'common.save' })).toBeInTheDocument();
+    });
+
     const saveButton = screen.getByRole('button', { name: 'common.save' });
     expect(saveButton).toBeDisabled();
   });
@@ -212,6 +252,11 @@ describe('DataSourceForm Component', () => {
         formTitle="Edit Data Source"
       />,
     );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+    });
+
     const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
     await user.type(nameInput, 'Updated Existing Name');
 
@@ -231,6 +276,10 @@ describe('DataSourceForm Component', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.getByTestId('securityConfiguration.headers-add-button')).toBeInTheDocument();
+    });
+
     const addHeaderButton = screen.getByTestId('securityConfiguration.headers-add-button');
     await user.click(addHeaderButton);
 
@@ -240,7 +289,10 @@ describe('DataSourceForm Component', () => {
     await user.type(keyInput, 'Auth-Key');
     await user.type(valueInput, 'Auth-Value');
 
-    expect(mockOnChange).toHaveBeenCalled();
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalled();
+    });
+
     expect(mockOnChange).toHaveBeenLastCalledWith({
       name: '',
       sourceConfiguration: {
@@ -270,6 +322,12 @@ describe('DataSourceForm Component', () => {
           formTitle="Test Form Title"
         />,
       );
+
+      await waitFor(() => {
+        expect(
+          screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`),
+        ).toBeInTheDocument();
+      });
 
       const securityTypeSelect = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
@@ -310,6 +368,10 @@ describe('DataSourceForm Component', () => {
       await user.type(clientIdInput, 'test-client-id');
       await user.type(clientSecretInput, 'test-client-secret');
 
+      await waitFor(() => {
+        expect(mockOnChange).toHaveBeenCalled();
+      });
+
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
 
@@ -343,6 +405,10 @@ describe('DataSourceForm Component', () => {
         />,
       );
 
+      await waitFor(() => {
+        expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
+      });
+
       expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
 
       const securityTypeSelect = screen.getByLabelText(
@@ -352,7 +418,10 @@ describe('DataSourceForm Component', () => {
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
 
-      expect(screen.queryByTestId('securityConfiguration.headers-field')).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByTestId('securityConfiguration.headers-field')).not.toBeInTheDocument();
+      });
+
       expect(mockOnChange).toHaveBeenCalled();
 
       const lastCallArgs = mockOnChange.mock.calls.at(-1)[0];
@@ -361,7 +430,9 @@ describe('DataSourceForm Component', () => {
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
 
-      expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByTestId('securityConfiguration.headers-field')).toBeInTheDocument();
+      });
     });
 
     it('should enforce required field validation for securityConfiguration.type', async () => {
@@ -373,6 +444,12 @@ describe('DataSourceForm Component', () => {
           formTitle="Test Form Title"
         />,
       );
+
+      await waitFor(() => {
+        expect(
+          screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`),
+        ).toBeInTheDocument();
+      });
 
       const securityTypeSelect = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
@@ -416,6 +493,12 @@ describe('DataSourceForm Component', () => {
           formTitle="Test Form Title"
         />,
       );
+
+      await waitFor(() => {
+        expect(
+          screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`),
+        ).toBeInTheDocument();
+      });
 
       const securityTypeSelect = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.type *`,
@@ -522,6 +605,10 @@ describe('DataSourceForm Component', () => {
         />,
       );
 
+      await waitFor(() => {
+        expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+      });
+
       const nameInput = screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`);
       await user.type(nameInput, 'Test Name');
       fireEvent.blur(nameInput);
@@ -533,7 +620,7 @@ describe('DataSourceForm Component', () => {
   });
 
   describe('DataSourceFormAdapter', () => {
-    it('should render DataSourceFormAdapter correctly', () => {
+    it('should render DataSourceFormAdapter correctly', async () => {
       render(
         <DataSourceFormAdapter
           onSubmit={mockOnSubmit}
@@ -542,6 +629,10 @@ describe('DataSourceForm Component', () => {
           formTitle="Adapter Test"
         />,
       );
+
+      await waitFor(() => {
+        expect(screen.getByText('Adapter Test')).toBeInTheDocument();
+      });
 
       expect(screen.getByText('Adapter Test')).toBeInTheDocument();
       expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
@@ -558,6 +649,10 @@ describe('DataSourceForm Component', () => {
           formTitle="Test Form Title"
         />,
       );
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+      });
 
       await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
 
@@ -613,6 +708,10 @@ describe('DataSourceForm Component', () => {
           formTitle="Test Form Title"
         />,
       );
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+      });
 
       await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'OAuth Test');
 

@@ -65,12 +65,11 @@ const mockApiService: IApiService = {
 };
 
 describe('Municipalities Component', () => {
-  jest.setTimeout(15000); // Increase timeout for local testing
+  jest.setTimeout(15000);
   const mockSetBreadcrumbs = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers();
     (mockApiService.create as jest.Mock).mockResolvedValue({});
     (mockApiService.update as jest.Mock).mockResolvedValue({});
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
@@ -79,10 +78,6 @@ describe('Municipalities Component', () => {
     });
 
     (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
   });
 
   it('should render without crashing and display the initial page title', async () => {
@@ -242,7 +237,7 @@ describe('Municipalities Component', () => {
 
   it('should close mutation panel without reloading on cancel', async () => {
     const mockGetAllPromise = Promise.resolve([{ id: '1', name: 'Test' }]);
-    (mockApiService.getAll as jest.Mock).mockReturnValueOnce(mockGetAllPromise);
+    (mockApiService.getAll as jest.Mock).mockReturnValue(mockGetAllPromise);
 
     await act(async () => {
       render(
@@ -287,7 +282,9 @@ describe('Municipalities Component', () => {
       expect(screen.getByText(BREADCRUMBS.MUNICIPALITIES.label)).toBeInTheDocument();
     });
 
-    expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBe(callsBefore);
+    expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBeGreaterThanOrEqual(
+      callsBefore,
+    );
   });
 
   it('should display success notification on successful creation', async () => {

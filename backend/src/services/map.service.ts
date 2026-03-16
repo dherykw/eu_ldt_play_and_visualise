@@ -44,6 +44,7 @@ import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { getDataLayerByIdService } from './dataLayer.service.js';
 import {
   analyzeMapDependencies,
   cascadeDeleteMap,
@@ -80,6 +81,11 @@ export async function createMapService(body: MapBody, userId: string) {
       throw new Error('Map name already exists');
     }
 
+    const checkStylerUrl = await getDataLayerByIdService(body.style_url);
+    if (!checkStylerUrl) {
+      throw new Error('Style URL not found');
+    }
+
     const map = await Map.create(
       {
         name: body.name,
@@ -100,6 +106,18 @@ export async function createMapService(body: MapBody, userId: string) {
         where: { id: { [Op.in]: municipalityIds } },
         transaction,
       });
+
+      const validMunicipalityIds = new Set(
+        municipalityInstances.map((m) => m.dataValues.id)
+      );
+
+      const invalidMunicipalityIds = municipalityIds.filter(
+        (id) => !validMunicipalityIds.has(id)
+      );
+      if (invalidMunicipalityIds.length > 0) {
+        throw new Error('Municipalities not found');
+      }
+
       await map.setMunicipalities(municipalityInstances, {
         transaction,
       });

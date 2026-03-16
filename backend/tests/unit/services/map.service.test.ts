@@ -19,6 +19,7 @@ import {
   insertAsset,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service';
+import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
 import {
   createMapService,
   deleteMapService,
@@ -129,6 +130,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+vi.mock('../../../src/services/dataLayer.service', () => ({
+  getDataLayerByIdService: vi.fn(),
+}));
+
 describe('map.service', () => {
   let mockTransaction: {
     commit: () => Promise<void>;
@@ -150,6 +155,10 @@ describe('map.service', () => {
     vi.mocked(DataLayer.findAll).mockResolvedValue([]);
     vi.mocked(Plot.findAll).mockResolvedValue([]);
     vi.mocked(MapPlot.findAll).mockResolvedValue([]);
+    vi.mocked(getDataLayerByIdService).mockResolvedValue({
+      id: 'style-layer-id',
+      name: 'Style Layer',
+    } as any);
   });
 
   afterEach(() => {
@@ -447,6 +456,29 @@ describe('map.service', () => {
       await expect(
         createMapService(bodyWithInvalidPlot, 'user-id-123')
       ).rejects.toThrow('Plots not found');
+    });
+
+    it('should throw an error if style_url DataLayer is not found', async () => {
+      vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
+
+      await expect(createMapService(mockBody, 'user-id-123')).rejects.toThrow(
+        'Style URL not found'
+      );
+    });
+
+    it('should throw an error if invalid Municipality IDs are provided', async () => {
+      const bodyWithInvalidMunicipality = {
+        ...mockBody,
+        municipalities: ['invalid-mun'],
+      };
+      vi.mocked(getDataLayerByIdService).mockResolvedValue({
+        id: 'style-layer-id',
+      } as any);
+      vi.mocked(Municipality.findAll).mockResolvedValue([]);
+
+      await expect(
+        createMapService(bodyWithInvalidMunicipality, 'user-id-123')
+      ).rejects.toThrow('Municipalities not found');
     });
   });
 

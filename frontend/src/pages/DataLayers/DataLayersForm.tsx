@@ -8,11 +8,11 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, Typography, useTheme } from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../assets/styles/components.scss';
+import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
@@ -56,7 +56,7 @@ function DataLayersForm({
   const TRANSLATION_PREFIX = 'domains.dataLayers';
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { config: appConfig } = useAppConfig();
-
+  const theme = useTheme();
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const dataLayerId = initialData?.id;
 
@@ -79,9 +79,9 @@ function DataLayersForm({
     trigger,
     setValue,
     getValues,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<DataLayersFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),
@@ -137,7 +137,8 @@ function DataLayersForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const handleActualSubmit: SubmitHandler<DataLayersFormData> = (data) => {
     onSubmit(data);
@@ -176,9 +177,11 @@ function DataLayersForm({
         onValidate={handleValidateBeforeSave}
       />
 
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.dataLayerInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box
           sx={{
@@ -193,7 +196,7 @@ function DataLayersForm({
               name="name"
               control={control as Control<DataLayersFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-              placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+              placeholder={t(`${TRANSLATION_PREFIX}.placeholders.name`)}
               validateSpecialCharacters
               rules={{
                 required: t('common.required_field'),
@@ -209,7 +212,7 @@ function DataLayersForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
                 },
               }}
@@ -229,23 +232,25 @@ function DataLayersForm({
               rules={{ required: t('common.required_field') }}
               textFieldProps={{
                 fullWidth: true,
-                InputProps: { className: 'input-style' },
+                InputProps: { sx: inputStyleSx },
                 placeholder: t(`${TRANSLATION_PREFIX}.placeholders.type`),
               }}
             />
           </Box>
         </Box>
       </Accordion>
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.dataSourceInformation`)}
+          </Typography>
         </AccordionSummary>
         <Box sx={{ maxWidth: '402px', paddingLeft: '16px', paddingBottom: '16px' }}>
           <PVDataSelect
             name="dataSource"
             control={control as Control<DataLayersFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.dataSource`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.dataSource`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.dataSource`)}
             DOMAIN="dataSources"
             width="100%"
             rules={{
@@ -256,9 +261,11 @@ function DataLayersForm({
         </Box>
       </Accordion>
       {(dataLayerType === 'SCHEDULED' || dataLayerType === 'REAL_TIME') && (
-        <Accordion className="accordion-style" defaultExpanded>
+        <Accordion sx={accordionStyleSx} defaultExpanded>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography>{t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}</Typography>
+            <Typography sx={{ ...theme.typography.labelLarge }}>
+              {t(`${TRANSLATION_PREFIX}.sections.configurationInformation`)}
+            </Typography>
           </AccordionSummary>
           <Box
             sx={{
@@ -289,7 +296,7 @@ function DataLayersForm({
                   }}
                   muiProps={{
                     InputProps: {
-                      className: 'input-style',
+                      sx: inputStyleSx,
                     },
                   }}
                 />

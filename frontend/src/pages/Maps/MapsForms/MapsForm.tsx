@@ -7,13 +7,12 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-import { Box } from '@mui/material';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
-import '../../../assets/styles/components.scss';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import PVConfirmDeleteWrapper from '../../../components/Forms/PVConfirmDeleteWrapper';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
@@ -92,6 +91,10 @@ function MapsForm({
   onMapStyleData,
   mapStyleInfo,
 }: MapsFormProps): React.ReactElement {
+  const theme = useTheme();
+
+  const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'lg'));
+
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
@@ -122,9 +125,9 @@ function MapsForm({
     getValues,
     setValue,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MapsFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
@@ -376,7 +379,8 @@ function MapsForm({
   const isDisabledByEditState: boolean = isEditContext
     ? !Object.keys(dirtyFields).length
     : isFormEmpty;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const [itemToDelete, setItemToDelete] = useState<{
     type: 'layer' | 'plot';
@@ -475,6 +479,17 @@ function MapsForm({
     toggleMapPlotVisibility(plot, { plotFields, updatePlot });
   };
 
+  const handleSetMapMode = useCallback(
+    (mode: string) => {
+      if (mode === MAP_MODES.REPORT && initialData?.id) {
+        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
+      } else {
+        setCurrentMapMode(mode);
+      }
+    },
+    [navigate, initialData?.id],
+  );
+
   const [activeSection, setActiveSection] = useState<'map' | 'layersPlots'>('map');
 
   const handleClickShowMapInformation = () => setActiveSection('map');
@@ -542,19 +557,11 @@ function MapsForm({
         handleReorderLayers(activeKey, overKey, layerFields, getValues, setValue)}
       onExport={handleOpenExportModal}
       onEdit={handleSwitchToEdit}
+      onSummaryClick={handleOpenSummaryDialog}
+      onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
       disableExportButton={disableExportButton}
+      isTablet={isTablet}
     />
-  );
-
-  const handleSetMapMode = useCallback(
-    (mode: string) => {
-      if (mode === MAP_MODES.REPORT && initialData?.id) {
-        navigate(APP_ROUTES.REPORTS.replace(':mapId', initialData.id));
-      } else {
-        setCurrentMapMode(mode);
-      }
-    },
-    [navigate, initialData?.id],
   );
 
   const [trackingState, setTrackingState] = useState<MapTrackingState>({
@@ -583,8 +590,8 @@ function MapsForm({
       enable3D={is3DEnabled}
       enableFirstPersonView={isFirstPersonViewEnabled}
       mapId={initialData?.id}
-      onTrackingChange={setTrackingState}
       onSummaryClick={handleOpenSummaryDialog}
+      isTablet={isTablet}
     />
   );
 
@@ -677,6 +684,7 @@ function MapsForm({
           onFeatureClick={handleFeatureClick}
           currentMapMode={currentMapMode}
           plots={currentPlots}
+          onTrackingChange={setTrackingState}
         />
       </form>
       {itemToDelete && (

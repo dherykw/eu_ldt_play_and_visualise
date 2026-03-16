@@ -4,12 +4,19 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import {
   commonErrorExamples,
   commonForbiddenExamples,
 } from './common-examples.js';
+import {
+  listAllDescription,
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const plotItemSchema = {
   type: 'object',
@@ -86,6 +93,7 @@ export const createPlotSchema: FastifySchema = {
         description: 'Configuration settings for the plot',
       },
     },
+    additionalProperties: false,
   },
   params: {
     type: 'object',
@@ -129,7 +137,9 @@ export const createPlotSchema: FastifySchema = {
 export const listPlotsSchema: FastifySchema = {
   tags: ['Plots'],
   summary: 'List all plots for a data layer',
-  description: 'Retrieves all plots associated with a specific data layer.',
+  description:
+    'Retrieves all plots associated with a specific data layer.' +
+    listAllDescription,
   params: {
     type: 'object',
     properties: {
@@ -145,24 +155,64 @@ export const listPlotsSchema: FastifySchema = {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: plotItemSchema,
-      example: [
+      oneOf: [
         {
-          id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
-          name: 'Traffic Flow Chart',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-          plotType: 'TIME_SERIES_PLOT',
-          configuration: {
-            xAxis: 'timestamp',
-            yAxis: 'vehicle_count',
-            color: '#3366cc',
+          type: 'array',
+          items: plotItemSchema,
+          example: [
+            {
+              id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+              name: 'Traffic Flow Chart',
+              owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+              plotType: 'TIME_SERIES_PLOT',
+              configuration: {
+                xAxis: 'timestamp',
+                yAxis: 'vehicle_count',
+                color: '#3366cc',
+              },
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: { type: 'array', items: plotItemSchema },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
+                name: 'Traffic Flow Chart',
+                owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+                plotType: 'TIME_SERIES_PLOT',
+                configuration: {
+                  xAxis: 'timestamp',
+                  yAxis: 'vehicle_count',
+                  color: '#3366cc',
+                },
+              },
+            ],
+            pagination: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {
@@ -313,6 +363,7 @@ export const updatePlotSchema: FastifySchema = {
         additionalProperties: true,
       },
     },
+    additionalProperties: false,
     required: ['name', 'plotType', 'configuration'],
   },
   response: {

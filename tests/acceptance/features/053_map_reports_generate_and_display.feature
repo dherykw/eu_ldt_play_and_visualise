@@ -9,6 +9,7 @@ Feature: [P&V-REP04] Generate a scheduled report
   Background:
     Given I am logged in as technician
     And I navigate to "Maps"
+    And I set filter with "testMap2" 
     And I open more "testMap2" in maps
     And I click "Reports" menu item
 

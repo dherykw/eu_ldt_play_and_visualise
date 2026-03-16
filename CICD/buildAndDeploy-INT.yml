@@ -25,7 +25,7 @@ jobs:
       inputs:
         command: buildAndPush
         repository: eu-ldt-pv-int
-        dockerfile: backend/Dockerfile
+        dockerfile: Dockerfile.backend
         containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           be-$(tag)
@@ -35,7 +35,7 @@ jobs:
       inputs:
         command: buildAndPush
         repository: eu-ldt-pv-int
-        dockerfile: frontend/Dockerfile
+        dockerfile: Dockerfile.frontend
         containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           fe-$(tag)

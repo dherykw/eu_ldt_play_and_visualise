@@ -15,6 +15,8 @@ import {
   RelationType,
 } from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
+import { SelectResponse } from '../types/filter.type.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -121,28 +123,78 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   return toDataLayerResponse(dataLayer, (dataLayer as any).datasource);
 }
 
-export async function listDataLayersService(filters: any) {
-  const filter = buildQuery(filters, DataLayer);
+function buildDataLayerFilters(filters: any) {
+  return buildQuery(filters, DataLayer);
+}
 
-  const dataLayers = await DataLayer.findAll({
-    where: filter,
-    include: [
-      {
-        model: DataSource,
-        as: 'datasource',
-      },
-    ],
-    order: [['updated_at', 'DESC']],
-  });
+function buildDataLayerIncludes() {
+  return [
+    {
+      model: DataSource,
+      as: 'datasource',
+    },
+  ];
+}
+
+export async function listDataLayersService(
+  filters: any,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | SelectResponse[]
+  | any[]
+  | {
+      dataLayers: SelectResponse[] | any[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
+  const whereClause = buildDataLayerFilters(filters);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildDataLayerIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
+
+  const queryOptions = {
+    where: whereClause,
+    attributes,
+    include: includes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
+
+  let dataLayers: DataLayer[];
+  let total: number | undefined;
+
+  if (isPaginated) {
+    const { rows, count } = await DataLayer.findAndCountAll({
+      ...queryOptions,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    });
+    dataLayers = rows;
+    total = count;
+  } else {
+    dataLayers = await DataLayer.findAll(queryOptions);
+  }
 
   if (!dataLayers || dataLayers.length === 0) {
-    return [];
+    return isPaginated ? { dataLayers: [], total: 0, page, pageSize } : [];
+  }
+
+  if (select) {
+    const responses = dataLayers.map(toSelectResponse);
+    return isPaginated
+      ? { dataLayers: responses, total: total!, page, pageSize }
+      : responses;
   }
 
   const dataLayersWithPlots = await Promise.all(
     dataLayers.map(async (dataLayer) => {
       const plots = await listPlotsService(dataLayer.dataValues.id, []);
-      const plotsCount = plots.length;
+      const plotsCount = Array.isArray(plots)
+        ? plots.length
+        : plots.plots.length;
 
       return {
         ...toDataLayerResponse(dataLayer, (dataLayer as any).datasource),
@@ -151,7 +203,9 @@ export async function listDataLayersService(filters: any) {
     })
   );
 
-  return dataLayersWithPlots;
+  return isPaginated
+    ? { dataLayers: dataLayersWithPlots, total: total!, page, pageSize }
+    : dataLayersWithPlots;
 }
 
 export function buildUpdateData(body: DataLayerBody): Partial<DataLayer> {

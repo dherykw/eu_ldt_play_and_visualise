@@ -4,23 +4,24 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Op } from 'sequelize';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { sequelize } from '../../../src/config/db';
 import { Instance } from '../../../src/models/instance.model';
+import * as documentService from '../../../src/services/document.service';
 import {
   createInstanceService,
   createInstanceWithDocumentService,
   getInstanceByIdService,
   listInstancesService,
 } from '../../../src/services/instance.service';
-import { sequelize } from '../../../src/config/db';
-import * as documentService from '../../../src/services/document.service';
 
 vi.mock('../../../src/models/instance.model', () => ({
   Instance: {
     create: vi.fn(),
     findByPk: vi.fn(),
     findAll: vi.fn(),
+    findAndCountAll: vi.fn(),
     getAttributes: vi.fn(() => ({
       id: {
         type: { constructor: { name: 'UUID' } },
@@ -131,9 +132,20 @@ describe('InstanceService', () => {
         id: mockInstanceId,
         created_at: mockCreatedAt,
         report_id: mockReportId,
+        report: {
+          id: mockReportId,
+          name: 'Test Report',
+          owner_id: mockUserId,
+          scope: 'PUBLIC',
+          map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
+        },
         document: {
           id: mockDocumentId,
           created_at: mockCreatedAt,
+          content: mockPdfBuffer,
         },
       };
 
@@ -275,6 +287,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
         },
         document: {
           id: mockDocumentId,
@@ -309,6 +324,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Test Map',
+          },
         },
         document: {
           id: mockDocumentId,
@@ -377,6 +395,9 @@ describe('InstanceService', () => {
           owner_id: '888e4567-e89b-12d3-a456-426614674020',
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Public Map',
+          },
         },
       };
 
@@ -397,6 +418,9 @@ describe('InstanceService', () => {
           owner_id: '888e4567-e89b-12d3-a456-426614674020',
           scope: 'PUBLIC',
           map_id: '523e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Public Map',
+          },
         },
       });
     });
@@ -435,6 +459,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PRIVATE',
           map_id: '723e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Private Map',
+          },
         },
       };
 
@@ -452,6 +479,9 @@ describe('InstanceService', () => {
           owner_id: mockUserId,
           scope: 'PRIVATE',
           map_id: '723e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Private Map',
+          },
         },
       });
     });
@@ -469,6 +499,9 @@ describe('InstanceService', () => {
           owner_id: ownerId,
           scope: 'RESTRICTED',
           map_id: '823e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Restricted Map',
+          },
         },
       };
 
@@ -489,6 +522,9 @@ describe('InstanceService', () => {
           owner_id: ownerId,
           scope: 'RESTRICTED',
           map_id: '823e4567-e89b-12d3-a456-426614674020',
+          map: {
+            name: 'Restricted Map',
+          },
         },
       });
     });
@@ -507,6 +543,9 @@ describe('InstanceService', () => {
             owner_id: '523e4567-e89b-12d3-a456-426614674020',
             scope: 'PUBLIC',
             map_id: '523e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Public Map',
+            },
           },
         },
       ];
@@ -521,6 +560,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -548,6 +593,9 @@ describe('InstanceService', () => {
             owner_id: mockInstances[0].report.owner_id,
             scope: 'PUBLIC',
             map_id: '523e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Public Map',
+            },
           },
         },
       ]);
@@ -566,6 +614,9 @@ describe('InstanceService', () => {
             owner_id: restrictedUserId,
             scope: 'RESTRICTED',
             map_id: '623e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Restricted Map',
+            },
           },
         },
       ];
@@ -580,6 +631,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -607,6 +664,9 @@ describe('InstanceService', () => {
             owner_id: restrictedUserId,
             scope: 'RESTRICTED',
             map_id: '623e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Restricted Map',
+            },
           },
         },
       ]);
@@ -624,6 +684,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PRIVATE',
             map_id: '723e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Private Map',
+            },
           },
         },
       ];
@@ -638,6 +701,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -665,6 +734,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PRIVATE',
             map_id: '723e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Private Map',
+            },
           },
         },
       ]);
@@ -695,6 +767,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -733,6 +811,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -770,6 +854,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -800,6 +890,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -836,6 +932,9 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PUBLIC',
             map_id: '923e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Test Map',
+            },
           },
         },
       ];
@@ -850,6 +949,12 @@ describe('InstanceService', () => {
             association: 'report',
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
           },
         ],
         order: [['created_at', 'DESC']],
@@ -877,9 +982,139 @@ describe('InstanceService', () => {
             owner_id: mockUserId,
             scope: 'PUBLIC',
             map_id: '923e4567-e89b-12d3-a456-426614674020',
+            map: {
+              name: 'Test Map',
+            },
           },
         },
       ]);
+    });
+
+    it('should return paginated instances with page and pageSize', async () => {
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Test Report',
+            owner_id: mockUserId,
+            scope: 'PUBLIC',
+            map_id: '923e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAndCountAll).mockResolvedValue({
+        rows: mockInstances as any,
+        count: 15,
+      } as any);
+
+      const result = await listInstancesService([], mockUserId, 1, 10);
+
+      expect(Instance.findAndCountAll).toHaveBeenCalledWith({
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result).toEqual({
+          instances: mockInstances,
+          total: 15,
+          page: 1,
+          pageSize: 10,
+        });
+      }
+    });
+
+    it('should handle pagination with page 2', async () => {
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Test Report',
+            owner_id: mockUserId,
+            scope: 'PUBLIC',
+            map_id: '923e4567-e89b-12d3-a456-426614674020',
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAndCountAll).mockResolvedValue({
+        rows: mockInstances as any,
+        count: 25,
+      } as any);
+
+      const result = await listInstancesService([], mockUserId, 2, 10);
+
+      expect(Instance.findAndCountAll).toHaveBeenCalledWith({
+        where: {
+          [Op.or]: [
+            { '$report.scope$': 'PUBLIC' },
+            { '$report.scope$': 'RESTRICTED' },
+            {
+              [Op.and]: [
+                { '$report.scope$': 'PRIVATE' },
+                { '$report.owner_id$': mockUserId },
+              ],
+            },
+          ],
+        },
+        include: [
+          {
+            association: 'report',
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            required: true,
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
+          },
+        ],
+        order: [['created_at', 'DESC']],
+        limit: 10,
+        offset: 10,
+      });
+
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result.total).toBe(25);
+        expect(result.page).toBe(2);
+        expect(result.pageSize).toBe(10);
+      }
     });
   });
 });

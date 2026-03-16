@@ -6,6 +6,7 @@
  */
 import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
+import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
 import formatString from '../../../../utils/formatString';
@@ -48,7 +49,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
-              InputProps: { className: 'input-style' },
+              InputProps: { sx: inputStyleSx },
               placeholder: t(`${TRANSLATION_PREFIX}.placeholders.values`),
             }}
           />

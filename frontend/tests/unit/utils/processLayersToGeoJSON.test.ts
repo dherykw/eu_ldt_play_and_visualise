@@ -309,4 +309,214 @@ describe('processLayersToGeoJSON', () => {
       },
     });
   });
+
+  it('should use feature field value when height is a field name', () => {
+    const layers = [
+      {
+        id: 'buildings',
+        rhfId: 'buildings-rhf',
+        configuration: {
+          type: 'fill-extrusion',
+          height: 'AREA',
+          color: '#ff0000',
+          unit: 'M',
+          visibility: 'true',
+        },
+      } as LayerConfig,
+    ];
+
+    const layerSources: MapSource[] = [
+      {
+        id: 'buildings',
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [0, 0],
+                    [1, 0],
+                    [1, 1],
+                    [0, 1],
+                    [0, 0],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: 10,
+              },
+            },
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [2, 2],
+                    [3, 2],
+                    [3, 3],
+                    [2, 3],
+                    [2, 2],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: '30',
+              },
+            },
+          ],
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
+
+    const result = processLayersToGeoJSON(layers, layerSources);
+
+    expect(result).not.toBeNull();
+    const heights = result?.features.map((feature) => feature.properties?.vr_height);
+    expect(heights).toEqual([10, 30]);
+  });
+
+  it('should use fixed numeric value when height is a numeric string and apply unit conversion', () => {
+    const layers = [
+      {
+        id: 'buildings',
+        rhfId: 'buildings-rhf',
+        configuration: {
+          type: 'fill-extrusion',
+          height: '20',
+          color: '#ff0000',
+          unit: 'DM',
+          visibility: 'true',
+        },
+      } as LayerConfig,
+    ];
+
+    const layerSources: MapSource[] = [
+      {
+        id: 'buildings',
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [0, 0],
+                    [1, 0],
+                    [1, 1],
+                    [0, 1],
+                    [0, 0],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: 10,
+              },
+            },
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [2, 2],
+                    [3, 2],
+                    [3, 3],
+                    [2, 3],
+                    [2, 2],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: '30',
+              },
+            },
+          ],
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
+
+    const result = processLayersToGeoJSON(layers, layerSources);
+
+    expect(result).not.toBeNull();
+    const heights = result?.features.map((feature) => feature.properties?.vr_height);
+    expect(heights).toEqual([2, 2]);
+  });
+
+  it('should use fixed numeric value when height is a number and apply unit conversion', () => {
+    const layers = [
+      {
+        id: 'buildings',
+        rhfId: 'buildings-rhf',
+        configuration: {
+          type: 'fill-extrusion',
+          height: 20 as unknown as string,
+          color: '#ff0000',
+          unit: 'CM',
+          visibility: 'true',
+        },
+      } as LayerConfig,
+    ];
+
+    const layerSources: MapSource[] = [
+      {
+        id: 'buildings',
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [0, 0],
+                    [1, 0],
+                    [1, 1],
+                    [0, 1],
+                    [0, 0],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: 10,
+              },
+            },
+            {
+              type: 'Feature',
+              geometry: {
+                type: 'Polygon',
+                coordinates: [
+                  [
+                    [2, 2],
+                    [3, 2],
+                    [3, 3],
+                    [2, 3],
+                    [2, 2],
+                  ],
+                ],
+              },
+              properties: {
+                AREA: '30',
+              },
+            },
+          ],
+        } as GeoJSON.FeatureCollection,
+      },
+    ];
+
+    const result = processLayersToGeoJSON(layers, layerSources);
+
+    expect(result).not.toBeNull();
+    const heights = result?.features.map((feature) => feature.properties?.vr_height);
+    expect(heights).toEqual([0.2, 0.2]);
+  });
 });

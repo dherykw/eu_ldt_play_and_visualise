@@ -4,14 +4,21 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
-// eslint-disable-next-line prettier/prettier
-import { fetchDataLayerData, getDataFromAPI, getDataFromDB } from '@services/dataLayerData.service.js';
+import {
+  fetchDataLayerData,
+  getDataFromAPI,
+  getDataFromDB,
+} from '@services/dataLayerData.service.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { MapLayersPlots } from '../types/map.types.js';
 import { getAPIAuthInfo } from './dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from './dataLayerData/getUCSToken.js';
 import { Municipality } from './maps.mapper.js';
+import { getLegendSVG } from './getLegendSVG.js';
+import { ExportParams } from '../types/export.type.js';
+import { validate as isValidUUID } from 'uuid';
 
 export interface Boundary {
   minLatitude: number;
@@ -198,27 +205,68 @@ export function createLegend(
     finalHeight = itemsPerColumn * itemHeight + padding * 2;
   }
 
-  let svgContent = '';
-  let currentXOffset = padding;
-  columns.forEach((column) => {
-    column.forEach((item, index) => {
-      const y = padding + index * itemHeight;
-      const textX = currentXOffset + boxSize + textLeftMargin;
-      svgContent += `
-        <rect x="${currentXOffset}" y="${y}" width="${boxSize}" height="${boxSize}" fill="${item.color}" />
-        <text x="${textX}" y="${y + boxSize * 0.8}" font-family="Liberation Sans" font-size="12" fill="black">${item.label}</text>
-      `;
-    });
+  const legendSVG = getLegendSVG(
+    columns,
+    { width: finalWidth, height: finalHeight },
+    {
+      itemHeight,
+      padding,
+      boxSize,
+      textLeftMargin,
+      columnGap,
+      charWidthMultiplier,
+    }
+  );
+  return legendSVG;
+}
 
-    const longestLabelInColumn = Math.max(
-      ...column.map((item) => item.label.length)
-    );
-    const textWidth = longestLabelInColumn * charWidthMultiplier;
-    currentXOffset += boxSize + textLeftMargin + textWidth + columnGap;
-  });
+const VALID_EXPORT_FORMATS = ['png', 'jpeg', 'svg', 'gif'] as const;
+const MAX_EXPORT_DIMENSION = 4096;
 
-  return `<svg width="${finalWidth}" height="${finalHeight}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="rgba(255, 255, 255, 0.85)" stroke="black" stroke-width="1" />
-      ${svgContent}
-    </svg>`;
+function isValidDimension(value: unknown, maxDimension: number): boolean {
+  return typeof value === 'number' && value > 0 && value <= maxDimension;
+}
+
+function isInArray<T>(value: unknown, array: readonly T[]): value is T {
+  return array.includes(value as T);
+}
+
+export function validateExportData(data: string): ExportParams | false {
+  let parsedData;
+
+  try {
+    parsedData = JSON.parse(data) as Record<string, unknown>;
+  } catch {
+    return false;
+  }
+
+  if (typeof parsedData !== 'object' || parsedData === null) {
+    return false;
+  }
+
+  const hasValidFormat = isInArray(parsedData.format, VALID_EXPORT_FORMATS);
+  const hasValidDimensions =
+    isValidDimension(parsedData.width, MAX_EXPORT_DIMENSION) &&
+    isValidDimension(parsedData.height, MAX_EXPORT_DIMENSION);
+  const hasValidLegend = typeof parsedData.legend === 'boolean';
+  const hasValidLayers =
+    Array.isArray(parsedData.layers) &&
+    parsedData.layers.every((layer) => isValidUUID(layer));
+
+  if (
+    !hasValidFormat ||
+    !hasValidDimensions ||
+    !hasValidLegend ||
+    !hasValidLayers
+  ) {
+    return false;
+  }
+
+  return {
+    format: parsedData.format,
+    width: parsedData.width,
+    height: parsedData.height,
+    legend: parsedData.legend,
+    layers: parsedData.layers,
+  } as ExportParams;
 }

@@ -10,14 +10,43 @@
  *   Elena Mengual Mesa
  */
 import cors from '@fastify/cors';
-import { FastifyInstance } from 'fastify';
+import { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import ssePlugin from 'fastify-sse-v2';
+import { authProvider } from '../providers/provider-resolver.js';
+import { Roles } from '../types/roles.enum.js';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
 import { setupMorganLogger } from './logging/logger.js';
 
+async function authenticateSwaggerAccess(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
+  const loginUrl = await authProvider.getLoginUrl();
+
+  try {
+    const { roles } = await authProvider.getUserInfo(request.cookies.access_token);
+    
+    if (![Roles.ADMIN, Roles.TECHNICIAN].some((role) => roles.includes(role))) {
+      return reply.redirect(loginUrl);
+    }
+  } catch {
+    return reply.redirect(loginUrl);
+  }
+}
+
 export async function registerPlugins(server: FastifyInstance) {
-  // CORS
+  server.setErrorHandler((error: FastifyError, _request, reply) => {
+    if (error.validation) {
+      return reply.status(400).send({ error: 'Invalid attributes' });
+    }
+    return reply.send(error);
+  });
+
+  server.addHook('onSend', async (request, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+  });
+
   await server.register(cors, {
     origin: [process.env.FRONTEND_URL!],
     credentials: true,
@@ -25,7 +54,9 @@ export async function registerPlugins(server: FastifyInstance) {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  // Swagger
+  await server.register(authPlugin);
+  await server.register(cookiePlugin);
+
   await server.register(import('@fastify/swagger'), {
     swagger: {
       info: {
@@ -34,19 +65,15 @@ export async function registerPlugins(server: FastifyInstance) {
       },
     },
   });
-  await server.register(import('@fastify/swagger-ui'), {
-    routePrefix: '/api/docs',
+
+  await server.register(async (instance: FastifyInstance) => {
+    instance.addHook('onRequest', authenticateSwaggerAccess);
+
+    await instance.register(import('@fastify/swagger-ui'), {
+      routePrefix: '/api/docs',
+    });
   });
 
-  // Auth
-  await server.register(authPlugin);
-
-  // Logger
   setupMorganLogger(server);
-
-  // Cookie
-  await server.register(cookiePlugin);
-
-  // SSE
   await server.register(ssePlugin);
 }

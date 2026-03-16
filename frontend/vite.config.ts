@@ -35,6 +35,15 @@ function localConfig404() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), localConfig404()],
+  mode: 'production',
+  optimizeDeps: {
+    esbuildOptions: {
+      target: browserslistToEsbuild(),
+    },
+  },
+  esbuild: {
+    target: browserslistToEsbuild(),
+  },
   build: {
     target: browserslistToEsbuild(),
     rollupOptions: {

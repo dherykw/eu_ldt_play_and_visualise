@@ -7,10 +7,15 @@
 import { listInstancesService } from '@services/instance.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { Instance } from '../models/instance.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 
 const FILE = 'instance.controller.ts';
 const LIST_ERROR_MESSAGE = 'Error fetching instances';
@@ -22,18 +27,15 @@ export const listInstances = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'listInstances';
   try {
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage = 'Invalid filters format';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: LIST_ERROR_MESSAGE,
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Instance);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: LIST_ERROR_MESSAGE,
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
     const { userInfo } = await authProvider.getUserInfo(
@@ -48,10 +50,38 @@ export const listInstances = async (
       });
     }
 
-    const responses = await listInstancesService(filters, userInfo.sub);
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const result = await listInstancesService(
+      filters,
+      userInfo.sub,
+      page,
+      pageSize
+    );
+
+    const instances = Array.isArray(result) ? result : result.instances;
+    const response = instances;
+
+    const responseData = Array.isArray(result)
+      ? response
+      : {
+          data: response,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(responses));
+      .send(sanitizeResponse(responseData));
   } catch (error) {
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({

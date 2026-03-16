@@ -8,22 +8,25 @@
  */
 import { Instance } from '@models/instance.model.js';
 import { Map } from '@models/map.model.js';
-import { MapDatalayer } from '@models/mapDatalayer.model.js';
-import { MapPlot } from '@models/mapPlot.model.js';
+import {
+  MapDatalayer,
+  MapDatalayerAttributes,
+} from '@models/mapDatalayer.model.js';
+import { MapPlot, MapPlotAttributes } from '@models/mapPlot.model.js';
 import { Plot } from '@models/plot.model.js';
-import { Report } from '@models/report.model.js';
+import { Report, ReportAttributes } from '@models/report.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
-import { FilterParams } from '../types/filter.type.js';
+import { ExportParams } from '../types/export.type.js';
+import { FilterParams, SelectResponse } from '../types/filter.type.js';
 import {
   ReportBody,
   ReportCreationData,
   ReportResponseData,
-  ReportWithMapResponse,
 } from '../types/report.types.js';
 import { Roles } from '../types/roles.enum.js';
 import {
@@ -32,23 +35,20 @@ import {
   updateAssetHandler,
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
+import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
-import {
-  toReportResponse,
-  toReportWithMapResponse,
-} from '../utils/report.mapper.js';
+import { toReportResponse } from '../utils/report.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
-import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
-import { ExportParams } from '../types/export.type.js';
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -117,7 +117,7 @@ export function validateMapAccess(
 export async function getReportDataById(
   mapId: string,
   reportId: string
-): Promise<{ report: any; map: any }> {
+): Promise<{ report: Report; map: Map }> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -148,7 +148,12 @@ export async function getReportDataById(
 export async function getReportDataWithMapById(
   mapId: string,
   reportId: string
-): Promise<{ report: any; map: any; mapDatalayers: any[]; mapPlots: any[] }> {
+): Promise<{
+  report: ReportAttributes;
+  mapData: MapResponse;
+  mapDatalayers: MapDatalayerAttributes[];
+  mapPlots: MapPlotAttributes[];
+}> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -157,8 +162,8 @@ export async function getReportDataWithMapById(
     throw new Error('ReportId is required');
   }
 
-  const map = await Map.findByPk(mapId);
-  if (!map) {
+  const mapData = await getMapByIdService(mapId);
+  if (!mapData) {
     throw new Error('Map not found');
   }
 
@@ -193,47 +198,12 @@ export async function getReportDataWithMapById(
 
   const result = {
     report: report.dataValues,
-    map: map.dataValues,
+    mapData,
     mapDatalayers: filteredMapDatalayers.map((layer) => layer.dataValues),
     mapPlots: mapPlots.map((plot) => plot.dataValues),
   };
 
   return result;
-}
-
-export async function getAllReportsData(
-  mapId: string
-): Promise<{ reports: any[]; map: any }> {
-  if (!mapId) {
-    throw new Error('MapId is required');
-  }
-
-  const map = await Map.findByPk(mapId);
-  if (!map) {
-    throw new Error('Map not found');
-  }
-
-  const reports = await Report.findAll({
-    where: {
-      map_id: mapId,
-    },
-    order: [['created_at', 'DESC']],
-  });
-
-  return { reports, map };
-}
-
-export async function getAllReportsDataWithFilter(
-  filters: FilterParams[]
-): Promise<any[]> {
-  const filter = buildQuery(filters, Report);
-
-  const reports = await Report.findAll({
-    where: filter,
-    order: [['created_at', 'DESC']],
-  });
-
-  return reports;
 }
 
 async function validateLayersAndPlots(
@@ -376,6 +346,10 @@ export async function createReportService(
     const map = await Map.findByPk(mapId);
     if (!map) throw new Error('Map not found');
 
+    if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
+      throw new Error('Insufficient permissions to access this map');
+    }
+
     const existingReport = await getReportByNameService(body.name, mapId);
     if (existingReport) throw new Error('Report name already exists');
 
@@ -413,7 +387,6 @@ export async function createReportService(
 function buildReportPermissionFilter(userId: string, userRoles: string[]) {
   const isAdmin = userRoles.includes(Roles.ADMIN);
   const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-  const isUser = userRoles.includes(Roles.USER);
 
   if (isAdmin || isTechnician) {
     return {
@@ -425,16 +398,7 @@ function buildReportPermissionFilter(userId: string, userRoles: string[]) {
     };
   }
 
-  if (isUser) {
-    return {
-      [Op.or]: [
-        { scope: 'PUBLIC' },
-        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-      ],
-    };
-  }
-
-  return { id: { [Op.eq]: null } };
+  throw new Error('User must have at least one valid role');
 }
 
 async function getInstanceCountByReportIds(
@@ -461,39 +425,100 @@ async function getInstanceCountByReportIds(
   return countMap;
 }
 
+function buildReportFilters(
+  filters: FilterParams[],
+  userId: string,
+  userRoles: string[]
+) {
+  const filter = buildQuery(filters, Report);
+  const permissionFilter = buildReportPermissionFilter(userId, userRoles);
+  return { [Op.and]: [filter, permissionFilter] };
+}
+
+function buildReportIncludes() {
+  return [
+    {
+      model: Map,
+      as: 'map',
+    },
+  ];
+}
+
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
-  userRoles?: string[]
-): Promise<ReportResponseData[]> {
+  userRoles?: string[],
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | ReportResponseData[]
+  | SelectResponse[]
+  | {
+      reports: ReportResponseData[] | SelectResponse[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   if (!userId) {
     throw new Error('UserId is required');
   }
 
   const roles = userRoles ?? [];
+  const combinedFilter = buildReportFilters(filters, userId, roles);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildReportIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
 
-  const filter = buildQuery(filters, Report);
-  const permissionFilter = buildReportPermissionFilter(userId, roles);
-
-  const combinedFilter = filters
-    ? { [Op.and]: [filter, permissionFilter] }
-    : permissionFilter;
-
-  const reports = await Report.findAll({
+  const queryOptions = {
     where: combinedFilter,
-    order: [['updated_at', 'DESC']],
-  });
+    attributes,
+    include: includes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
 
-  const reportIds = reports.map((report) => report.dataValues.id);
+  let reportRows: Report[];
+  let total: number | undefined;
+
+  if (isPaginated) {
+    const { rows, count } = await Report.findAndCountAll({
+      ...queryOptions,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    });
+    reportRows = rows;
+    total = count;
+  } else {
+    reportRows = await Report.findAll(queryOptions);
+  }
+
+  if (select) {
+    const responses = reportRows.map(toSelectResponse);
+    return isPaginated
+      ? { reports: responses, total: total!, page, pageSize }
+      : responses;
+  }
+
+  const reportIds = reportRows.map((report) => report.dataValues.id);
   const instanceCounts = await getInstanceCountByReportIds(reportIds);
 
-  const reportsResponse: ReportResponseData[] = reports.map((report) => {
+  const reportsResponse: ReportResponseData[] = reportRows.map((report) => {
     const reportId = report.dataValues.id;
     const instanceCount = instanceCounts[reportId] ?? 0;
-    return toReportResponse(report, instanceCount);
+    const response = toReportResponse(report, instanceCount);
+
+    if (response.map) {
+      response.map.isOwner =
+        (report as Report & { map?: Map }).map?.owner_id === userId;
+    }
+
+    return response;
   });
 
-  return reportsResponse;
+  return isPaginated
+    ? { reports: reportsResponse, total: total!, page, pageSize }
+    : reportsResponse;
 }
 
 export async function getReportsService(
@@ -509,8 +534,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const roles = userRoles ?? [Roles.ADMIN];
-  const permissionFilter = buildReportPermissionFilter(userId, roles);
+  const permissionFilter = buildReportPermissionFilter(userId, userRoles ?? []);
 
   const filteredReports = await Report.findAll({
     where: {
@@ -543,13 +567,10 @@ export async function getReportByIdService(
 export async function getReportWithMapAndPlotsByIdService(
   mapId: string,
   reportId: string
-): Promise<ReportWithMapResponse> {
-  const { report, mapDatalayers, mapPlots } = await getReportDataWithMapById(
-    mapId,
-    reportId
-  );
+): Promise<ReportResponseData> {
+  const { report, mapData } = await getReportDataWithMapById(mapId, reportId);
 
-  const mapInfo = toReportWithMapResponse(report, mapDatalayers, mapPlots);
+  const mapInfo = toReportResponse(report, 0, mapData);
 
   return mapInfo;
 }
@@ -591,12 +612,7 @@ export async function updateReportService(
 
     const nextRunValue = disableNextRun
       ? null
-      : calculateNextRun(
-          body.frecuency,
-          new Date(),
-          existingReport.dataValues.next_run,
-          lastRunDateUtc
-        );
+      : calculateNextRun(body.frecuency, new Date(), null, lastRunDateUtc);
 
     const updateData = {
       name: body.name,
@@ -672,17 +688,10 @@ export async function deleteReportService(
 export async function generateReportWithInstanceService(
   mapId: string,
   reportId: string,
-  userId: string,
   logger: { error: (message: string, error?: unknown) => void }
 ): Promise<Buffer> {
   const map = await getMapByIdService(mapId);
   if (!map) throw new Error('Map not found');
-
-  if (map.owner !== userId) {
-    const error = new Error('Forbidden access to private map');
-    (error as any).statusCode = 403;
-    throw error;
-  }
 
   let pdfBuffer: Buffer;
   try {

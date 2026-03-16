@@ -173,11 +173,9 @@ describe('CookieBanner', () => {
     await waitFor(() => {
       expect(createCookiesPolicy).toHaveBeenCalledWith(mockApiService, [
         {
-          acceptance_datetime: expect.any(Date),
           cookie_id: '1',
         },
         {
-          acceptance_datetime: expect.any(Date),
           cookie_id: '2',
         },
       ]);
@@ -330,6 +328,194 @@ describe('CookieBanner', () => {
     await waitFor(() => {
       expect(mockOnManualClose).toHaveBeenCalled();
       expect(updateCookiesPolicy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Cookie banner open logic', () => {
+    test('should show banner automatically when user has no accepted cookies policy', async () => {
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue([]);
+
+      render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={undefined} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+      });
+
+      expect(screen.getByText('domains.cookies.banner.title')).toBeVisible();
+    });
+
+    test('should respect explicit open={true} property to show banner', async () => {
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1', '2']);
+
+      render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+      });
+    });
+
+    test('should use showBanner state when open={false} (automatic mode)', async () => {
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue([]);
+
+      render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={false} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+      });
+    });
+
+    test('should not show banner when user has existing policy and open is not explicitly true', async () => {
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1', '2']);
+
+      render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={false} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByText('domains.cookies.banner.title')).not.toBeInTheDocument();
+      });
+    });
+
+    test('should skip fetchCookies when apiService is not provided', async () => {
+      const nullApiService = null as unknown as IApiService;
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+
+      render(
+        <AppConfigProvider>
+          <CookieBanner apiService={nullApiService} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(getCookies).not.toHaveBeenCalled();
+      });
+    });
+
+    test('should reload accepted cookies when open prop changes to true', async () => {
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1']);
+
+      const { rerender } = render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={false} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(getUserAcceptedCookies).toHaveBeenCalled();
+      });
+
+      const initialCallCount = (getUserAcceptedCookies as jest.Mock).mock.calls.length;
+
+      rerender(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect((getUserAcceptedCookies as jest.Mock).mock.calls.length).toBeGreaterThan(
+          initialCallCount,
+        );
+      });
+    });
+  });
+
+  describe('Second useEffect dependencies', () => {
+    test('should reload cookies when user changes', async () => {
+      const mockUser1 = { sub: 'user-1' };
+      const mockUser2 = { sub: 'user-2' };
+
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser1 });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1']);
+
+      const { rerender } = render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(getUserAcceptedCookies).toHaveBeenCalledWith(mockApiService, mockUser1.sub);
+      });
+
+      const initialCallCount = (getUserAcceptedCookies as jest.Mock).mock.calls.length;
+
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser2 });
+
+      rerender(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect((getUserAcceptedCookies as jest.Mock).mock.calls.length).toBeGreaterThan(
+          initialCallCount,
+        );
+        expect(getUserAcceptedCookies).toHaveBeenCalledWith(mockApiService, mockUser2.sub);
+      });
+    });
+
+    test('should reload cookies when apiService changes', async () => {
+      const mockApiService2: IApiService = {
+        getAll: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+        request: jest.fn(),
+        subscribeToSse: jest.fn(),
+      };
+
+      (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+      (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+      (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1']);
+
+      const { rerender } = render(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(getUserAcceptedCookies).toHaveBeenCalledWith(mockApiService, mockUser.sub);
+      });
+
+      (getUserAcceptedCookies as jest.Mock).mockClear();
+
+      rerender(
+        <AppConfigProvider>
+          <CookieBanner apiService={mockApiService2} open={true} />
+        </AppConfigProvider>,
+      );
+
+      await waitFor(() => {
+        expect(getUserAcceptedCookies).toHaveBeenCalledWith(mockApiService2, mockUser.sub);
+      });
     });
   });
 });

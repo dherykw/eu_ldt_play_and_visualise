@@ -1,13 +1,10 @@
 name: Tests-Execution-$(date:yyyyMMdd)$(rev:.r)
-
 trigger:
   - main
-
 variables:
   - group: "TOOL1 - Acceptance Tests"
   - name: NODE_VERSION
     value: '22.x'
-
 jobs:
   - job: BrowserTests
     pool:
@@ -25,7 +22,6 @@ jobs:
         inputs:
           versionSpec: '$(NODE_VERSION)'
         displayName: 'Install Node.js'
-
       - task: Bash@3
         inputs:
           targetType: 'inline'

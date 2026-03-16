@@ -144,7 +144,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
     const createButtons = screen.getAllByRole('button', { name: DATASOURCES_CREATE_BUTTON });
     expect(createButtons.length).toBeGreaterThanOrEqual(1);
     createButtons.forEach((button) => {
@@ -239,7 +239,7 @@ describe('DataSources component', () => {
     const article = screen.getByTestId('main-page-article');
     expect(article).toBeInTheDocument();
     expect(article).toHaveClass('main-page-article');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render a list of data sources when dataSources is not empty', () => {
@@ -266,7 +266,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByText('Source 1')).toBeInTheDocument();
     expect(screen.getByText('Source 2')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: DATASOURCES_CREATE_BUTTON })).not.toBeDisabled();
   });
@@ -289,7 +289,7 @@ describe('DataSources component', () => {
 
     expect(screen.getByTestId('dataSources-container')).toBeInTheDocument();
     expect(screen.getByTestId('main-page-article')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should display the error message when useList returns an error', async () => {
@@ -345,7 +345,7 @@ describe('DataSources component', () => {
     });
 
     expect(mockCreate).toHaveBeenCalledWith({ name: 'New Source' });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should handle data source removal', async () => {
@@ -490,7 +490,7 @@ describe('DataSources component', () => {
       isMutating: true,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render DELETE_ERROR state with correct h1', () => {
@@ -516,7 +516,7 @@ describe('DataSources component', () => {
       isMutating: false,
     });
     renderWithContext(<DataSources />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(DATASOURCES_HOME_TITLE);
+    expect(screen.getByText(DATASOURCES_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should handle edit action when edit button is clicked', async () => {
@@ -690,6 +690,91 @@ describe('DataSources component', () => {
     await waitFor(() => {
       expect(mockRequest).toHaveBeenCalledWith('dataSources/test-id/check-dependencies', 'GET');
     });
+  });
+
+  it('should call useList with enableServerPagination enabled', () => {
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      pagination: undefined,
+      handlePageChange: jest.fn(),
+      handlePageSizeChange: jest.fn(),
+      currentPageSize: 10,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(useList).toHaveBeenCalledWith(
+      mockApiService,
+      'dataSources',
+      expect.objectContaining({ filters: [] }),
+      expect.objectContaining({
+        enableServerPagination: true,
+        initialPage: 1,
+        initialPageSize: 10,
+      }),
+    );
+  });
+
+  it('should pass pagination data from useList to the list component', () => {
+    const mockPagination = { total: 30, page: 1, pageSize: 10, totalPages: 3 };
+    const mockHandlePageChange = jest.fn();
+    const mockHandlePageSizeChange = jest.fn();
+    const testData: DataSourceModel[] = [{ id: '1', name: 'Paginated Source' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      pagination: mockPagination,
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: mockHandlePageSizeChange,
+      currentPageSize: 10,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(screen.getByText('Paginated Source')).toBeInTheDocument();
+  });
+
+  it('should pass undefined pagination when useList returns no pagination', () => {
+    const testData: DataSourceModel[] = [{ id: '1', name: 'Source Without Pagination' }];
+
+    (useList as jest.Mock).mockReturnValue({
+      data: testData,
+      pagination: undefined,
+      handlePageChange: undefined,
+      handlePageSizeChange: undefined,
+      currentPageSize: undefined,
+      loading: false,
+      error: null,
+      setTrigger: jest.fn(),
+    });
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.LIST_VIEW,
+      items: testData,
+      isLoadingList: false,
+      isMutating: false,
+    });
+
+    renderWithContext(<DataSources />);
+
+    expect(screen.getByText('Source Without Pagination')).toBeInTheDocument();
   });
 
   it('should display delete dialog content correctly', () => {

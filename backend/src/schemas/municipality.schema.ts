@@ -5,10 +5,16 @@
  *   Luis Aviles
  *   Diego Urseira
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, municipalityExample } from './common-examples.js';
-import { paginationSchema } from './common-schemas.js';
+import {
+  listAllDescription,
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const municipalityItemSchema = {
   type: 'object',
@@ -38,11 +44,13 @@ const municipalityBodySchema = {
     name: {
       type: 'string',
       minLength: 1,
+      maxLength: 50,
       description: 'Name of the municipality',
     },
     region: {
       type: 'string',
       minLength: 1,
+      maxLength: 50,
       description: 'Region of the municipality',
     },
     geographicalBoundary: {
@@ -51,26 +59,34 @@ const municipalityBodySchema = {
       properties: {
         minLatitude: {
           type: 'number',
+          minimum: -90,
+          maximum: 90,
           description: 'Minimun latitude of the municipality',
         },
         minLongitude: {
           type: 'number',
+          minimum: -180,
+          maximum: 180,
           description: 'Minimun longitude of the municipality',
         },
         maxLatitude: {
           type: 'number',
+          minimum: -90,
+          maximum: 90,
           description: 'Maximum latitude of the municipality',
         },
         maxLongitude: {
           type: 'number',
+          minimum: -180,
+          maximum: 180,
           description: 'Maximun longitude of the municipality',
         },
       },
     },
   },
+  additionalProperties: false,
   required: ['name', 'region', 'geographicalBoundary'],
 };
-
 const municipalityParamsSchema = {
   type: 'object',
   required: ['id'],
@@ -157,7 +173,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
   tags: ['Municipalities'],
   summary: 'Get municipalities by filter',
   description:
-    'Returns all municipalities with the filter. Include page and pageSize query parameters for paginated results.',
+    'Returns all municipalities with the filter.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {
@@ -166,6 +182,11 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
       pageSize: {
         type: 'string',
         description: 'Items per page (optional, max 50)',
+      },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
       },
     },
   },
@@ -224,6 +245,8 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
             },
           },
         },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {

@@ -48,14 +48,16 @@ export async function createUserCookiesPolicyService(
   const cookieIds = body.map((policy) => policy.cookie_id);
   await validateCookieIds(cookieIds);
 
+  const acceptanceDateTime = new Date();
   const cookiePolicies = body.map((policy) => ({
     ...policy,
+    acceptance_datetime: acceptanceDateTime,
     user_id: userId,
   }));
 
   try {
     await CookiePolicy.bulkCreate(cookiePolicies);
-    return cookiePolicies;
+    return await findCookiePolicyByUserIdService(userId);
   } catch (error) {
     throw new Error(`Error creating cookie policies: ${error}`);
   }
@@ -88,18 +90,43 @@ export async function updateUserCookiesPolicyService(
   const cookieIds = body.map((policy) => policy.cookie_id);
   await validateCookieIds(cookieIds);
 
-  await CookiePolicy.destroy({
+  const existingPolicies = await CookiePolicy.findAll({
     where: { user_id: userId },
   });
 
-  const cookiePolicies = body.map((policy) => ({
-    ...policy,
-    user_id: userId,
-  }));
+  const existingCookieIds = new Set(
+    existingPolicies.map((p) => p.dataValues.cookie_id)
+  );
+  const requestedCookieIds = new Set(cookieIds);
+
+  const cookiesToDelete = existingPolicies
+    .filter((p) => !requestedCookieIds.has(p.dataValues.cookie_id))
+    .map((p) => p.dataValues.cookie_id);
+
+  const cookiesToCreate = body.filter(
+    (policy) => !existingCookieIds.has(policy.cookie_id)
+  );
 
   try {
-    await CookiePolicy.bulkCreate(cookiePolicies);
-    return cookiePolicies;
+    if (cookiesToDelete.length > 0) {
+      await CookiePolicy.destroy({
+        where: {
+          user_id: userId,
+          cookie_id: cookiesToDelete,
+        },
+      });
+    }
+
+    if (cookiesToCreate.length > 0) {
+      const cookiePoliciesToCreate = cookiesToCreate.map((policy) => ({
+        ...policy,
+        acceptance_datetime: new Date(),
+        user_id: userId,
+      }));
+      await CookiePolicy.bulkCreate(cookiePoliciesToCreate);
+    }
+
+    return await findCookiePolicyByUserIdService(userId);
   } catch (error) {
     throw new Error(`Error updating cookie policies: ${error}`);
   }

@@ -198,7 +198,11 @@ describe('DataSourceForm Component', () => {
   });
 
   it('should enable save button if changes are made in edit context', async () => {
-    const initialData = { name: 'Existing Name', url: 'Existing Description' };
+    const initialData = {
+      name: 'Existing Name',
+      sourceConfiguration: { type: 'EXTERNAL' as never, url: 'http://existing.url' },
+      securityConfiguration: { type: 'OTHER' as never },
+    };
     render(
       <DataSourceForm
         initialData={initialData}
@@ -212,7 +216,9 @@ describe('DataSourceForm Component', () => {
     await user.type(nameInput, 'Updated Existing Name');
 
     const saveButton = screen.getByRole('button', { name: 'common.save' });
-    expect(saveButton).not.toBeDisabled();
+    await waitFor(() => {
+      expect(saveButton).not.toBeDisabled();
+    });
   });
   it('should call onChange with updated form data when security headers are added', async () => {
     render(
@@ -373,31 +379,32 @@ describe('DataSourceForm Component', () => {
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
-      // Ensure other required fields are filled to isolate security type validation
       await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
+      await user.click(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`),
+      );
+      await user.click(screen.getByText('domains.dataSources.sourceType.EXTERNAL'));
       await user.type(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
       );
 
-      await user.click(saveButton);
-
-      expect(
-        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${securityTypeSelect.id}-helper-text`,
-        }),
-      ).toBeInTheDocument();
+      await waitFor(() => {
+        expect(saveButton).toBeDisabled();
+      });
       expect(mockOnSubmit).not.toHaveBeenCalled();
 
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.OTHER'));
-      await user.click(saveButton);
 
-      expect(
-        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${securityTypeSelect.id}-helper-text`,
-        }),
-      ).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(saveButton).not.toBeDisabled();
+        expect(
+          screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${securityTypeSelect.id}-helper-text`,
+          }),
+        ).not.toBeInTheDocument();
+      });
     });
 
     it('should enforce required field validation only when securityConfiguration.type is EXTERNAL_OAUTH2', async () => {
@@ -415,8 +422,11 @@ describe('DataSourceForm Component', () => {
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
-      // Ensure other required fields are filled to isolate OAuth2 validation
       await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
+      await user.click(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`),
+      );
+      await user.click(screen.getByText('domains.dataSources.sourceType.EXTERNAL'));
       await user.type(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
         'http://test.url',
@@ -424,8 +434,6 @@ describe('DataSourceForm Component', () => {
 
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
-
-      await user.click(saveButton);
 
       const authServerInput = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer *`,
@@ -437,44 +445,63 @@ describe('DataSourceForm Component', () => {
         `${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`,
       );
 
-      expect(
-        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${authServerInput.id}-helper-text`,
-        }),
-      ).toBeInTheDocument();
-      expect(
-        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${clientIdInput.id}-helper-text`,
-        }),
-      ).toBeInTheDocument();
-      expect(
-        await screen.findByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${clientSecretInput.id}-helper-text`,
-        }),
-      ).toBeInTheDocument();
+      await waitFor(() => {
+        expect(saveButton).toBeDisabled();
+      });
+
+      await user.type(authServerInput, 'x');
+      await user.clear(authServerInput);
+      fireEvent.blur(authServerInput);
+
+      await user.type(clientIdInput, 'x');
+      await user.clear(clientIdInput);
+      fireEvent.blur(clientIdInput);
+
+      await user.type(clientSecretInput, 'x');
+      await user.clear(clientSecretInput);
+      fireEvent.blur(clientSecretInput);
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${authServerInput.id}-helper-text`,
+          }),
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${clientIdInput.id}-helper-text`,
+          }),
+        ).toBeInTheDocument();
+        expect(
+          screen.getByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${clientSecretInput.id}-helper-text`,
+          }),
+        ).toBeInTheDocument();
+      });
       expect(mockOnSubmit).not.toHaveBeenCalled();
 
       await user.type(authServerInput, 'https://valid.auth.server');
       await user.type(clientIdInput, 'valid-client-id');
       await user.type(clientSecretInput, 'valid-client-secret');
 
-      await user.click(saveButton);
-
-      expect(
-        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${authServerInput.id}-helper-text`,
-        }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${clientIdInput.id}-helper-text`,
-        }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
-          selector: `#${clientSecretInput.id}-helper-text`,
-        }),
-      ).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(saveButton).not.toBeDisabled();
+        expect(
+          screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${authServerInput.id}-helper-text`,
+          }),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${clientIdInput.id}-helper-text`,
+          }),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.queryByText(`${COMMON_ERRORS_PREFIX}.required_field`, {
+            selector: `#${clientSecretInput.id}-helper-text`,
+          }),
+        ).not.toBeInTheDocument();
+      });
     });
 
     it('should use currentErrorMessage callback when validation throws non-Error exception', async () => {

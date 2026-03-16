@@ -8,11 +8,11 @@
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import Box from '@mui/material/Box';
 import { useTheme } from '@mui/material/styles';
-import TablePagination from '@mui/material/TablePagination';
 import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import getComponentStyles from '../../theme/getComponentStyles';
+import PVPagination from '../PVPagination/PVPagination';
 
 export interface PVDataGridProps {
   variants: {
@@ -41,8 +41,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
 
 const DEFAULT_PAGE_SIZE = 10;
 
-const SortedAscendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
-const SortedDescendingIcon = () => <UnfoldMoreIcon fontSize="small" />;
+const SortIcon = () => <UnfoldMoreIcon fontSize="small" />;
 
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
@@ -90,10 +89,6 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     ...variants,
   });
 
-  const tablePaginationStyles = getComponentStyles(theme, 'TablePagination', {
-    ...variants,
-  });
-
   const handlePageChange = (_event: unknown, newPage: number) => {
     if (serverPagination && onPageChange) {
       onPageChange(newPage);
@@ -103,7 +98,7 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
   };
 
   const handlePageSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newSize = parseInt(event.target.value, 10);
+    const newSize = Number.parseInt(event.target.value, 10);
     if (serverPagination && onPageSizeChange) {
       onPageSizeChange(newSize);
     } else {
@@ -135,22 +130,20 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         hideFooter
         getRowId={getRowId}
         slots={{
-          columnSortedAscendingIcon: SortedAscendingIcon,
-          columnSortedDescendingIcon: SortedDescendingIcon,
+          columnSortedAscendingIcon: SortIcon,
+          columnSortedDescendingIcon: SortIcon,
         }}
       />
       {!hidePagination && (
-        <TablePagination
-          sx={tablePaginationStyles}
-          component="div"
+        <PVPagination
           count={count}
           page={activePage}
-          onPageChange={handlePageChange}
           rowsPerPage={activeRowsPerPage}
+          onPageChange={handlePageChange}
           onRowsPerPageChange={handlePageSizeChange}
           rowsPerPageOptions={variants.scope === 'mapDetails' ? [] : rowsPerPageOptions}
-          labelRowsPerPage={variants.scope === 'mapDetails' ? '' : t('common.rowsPerPage')}
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('common.of')} ${count}`}
+          hideRowsPerPage={variants.scope === 'mapDetails'}
+          variants={variants}
         />
       )}
     </Box>

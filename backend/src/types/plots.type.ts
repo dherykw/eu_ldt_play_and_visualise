@@ -56,6 +56,9 @@ export interface PlotListRoute extends RouteGenericInterface {
   Params: PlotParams;
   Querystring: {
     filters?: string;
+    page?: string;
+    pageSize?: string;
+    select?: string;
   };
 }
 

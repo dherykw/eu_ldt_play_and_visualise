@@ -103,13 +103,13 @@
         "associatedDataSources": "Fuentes de Datos"
       },
       "placeholders": {
-        "name": "Ingrese el nombre del municipio",
-        "region": "Ingrese la región",
+        "name": "Nombre del Municipio",
+        "region": "Región del Municipio",
         "geographicalBoundary": {
-          "minLatitude": "Ingrese latitud mínima",
-          "minLongitude": "Ingrese longitud mínima",
-          "maxLatitude": "Ingrese latitud máxima",
-          "maxLongitude": "Ingrese longitud máxima"
+          "minLatitude": "Latitud Mínima",
+          "minLongitude": "Longitud Mínima",
+          "maxLatitude": "Latitud Máxima",
+          "maxLongitude": "Longitud Máxima"
         },
         "dataSources": "Seleccione fuentes de datos asociadas"
       },
@@ -156,7 +156,7 @@
         "configurationInformation": "Configuración"
       },
       "fields": {
-        "name": "Nombre",
+        "name": "Nombre de la Capa de Datos",
         "owner": "Propietario",
         "dataSource": "Fuente de Datos",
         "type": "Tipo",
@@ -502,6 +502,7 @@
       "export": {
         "title": "Exportar Gráfico: {{plotName}}",
         "format": "Formato",
+        "dataFormat": "Formato de datos",
         "image": "Como una Imagen",
         "data": "Como un Archivo de Datos",
         "exporting": "Exportando...",
@@ -649,6 +650,7 @@
     "cancelBody2": "Esta acción no se puede deshacer."
   },
   "common": {
+    "actions": "Acciones",
     "search": "Buscar",
     "cancel": "Cancelar",
     "clear": "Limpiar",

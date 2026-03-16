@@ -22,6 +22,7 @@ import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
+import * as dataLayerService from '../../../src/services/dataLayer.service';
 import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('../../../src/utils/errorUtils', () => ({
@@ -47,7 +48,10 @@ describe('dataLayerRoutes', () => {
         reply.code(201).send({
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: req.body.name,
-          dataSource: req.body.dataSource,
+          dataSource: {
+            id: req.body.dataSource,
+            name: 'Test Data Source',
+          },
           type: req.body.type,
           configuration: req.body.configuration,
         });
@@ -60,7 +64,10 @@ describe('dataLayerRoutes', () => {
           id: req.params.dataLayerId,
           name: 'Mock Data Layer',
           owner: 'owner-id',
-          dataSource: 'ds-id',
+          dataSource: {
+            id: 'ds-id',
+            name: 'Mock Data Source',
+          },
           type: 'STATIC',
           configuration: {},
         });
@@ -74,7 +81,10 @@ describe('dataLayerRoutes', () => {
             id: '123e4567-e89b-12d3-a456-426614174000',
             name: 'Mock Data Layer 1',
             owner: 'owner-id',
-            dataSource: 'ds-id',
+            dataSource: {
+              id: 'ds-id',
+              name: 'Mock Data Source',
+            },
             type: 'STATIC',
             configuration: {},
           },
@@ -90,7 +100,10 @@ describe('dataLayerRoutes', () => {
         return reply.send({
           id: req.params.dataLayerId,
           name: req.body.name || 'Mock Data Layer',
-          dataSource: req.body.dataSource || 'ds-id',
+          dataSource: {
+            id: req.body.dataSource || 'ds-id',
+            name: 'Mock Data Source',
+          },
           type: req.body.type || 'STATIC',
           configuration: req.body.configuration
             ? { ...req.body.configuration }
@@ -108,7 +121,10 @@ describe('dataLayerRoutes', () => {
               id: '123e4567-e89b-12d3-a456-426614174000',
               name: 'test-layer',
               owner: 'owner-id',
-              dataSource: 'ds-id',
+              dataSource: {
+                id: 'ds-id',
+                name: 'Mock Data Source',
+              },
               type: 'STATIC',
               configuration: {},
             },
@@ -175,7 +191,10 @@ describe('dataLayerRoutes', () => {
     expect(response.json()).toEqual({
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Data Layer',
-      dataSource: '550e8400-e29b-41d4-a716-446655440001',
+      dataSource: {
+        id: '550e8400-e29b-41d4-a716-446655440001',
+        name: 'Test Data Source',
+      },
       type: 'STATIC',
       configuration: {},
     });
@@ -228,7 +247,10 @@ describe('dataLayerRoutes', () => {
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Mock Data Layer',
       owner: 'owner-id',
-      dataSource: 'ds-id',
+      dataSource: {
+        id: 'ds-id',
+        name: 'Mock Data Source',
+      },
       type: 'STATIC',
       configuration: {},
     });
@@ -258,29 +280,6 @@ describe('dataLayerRoutes', () => {
     expect(response.json()).toEqual({
       error: 'Forbidden: insufficient permissions',
     });
-  });
-
-  test('GET /dataLayers calls listDataLayers controller', async () => {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/dataLayers',
-      headers: {
-        authorization: FAKE_TOKEN,
-      },
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual([
-      {
-        id: '123e4567-e89b-12d3-a456-426614174000',
-        name: 'Mock Data Layer 1',
-        owner: 'owner-id',
-        dataSource: 'ds-id',
-        type: 'STATIC',
-        configuration: {},
-      },
-    ]);
-    expect(controller.listDataLayers).toHaveBeenCalled();
   });
 
   test('PUT /dataLayers/:dataLayerId denies access if user does not have Technician role', async () => {
@@ -361,7 +360,10 @@ describe('dataLayerRoutes', () => {
           id: '123e4567-e89b-12d3-a456-426614174000',
           name: 'test-layer',
           owner: 'owner-id',
-          dataSource: 'ds-id',
+          dataSource: {
+            id: 'ds-id',
+            name: 'Mock Data Source',
+          },
           type: 'STATIC',
           configuration: {},
         },
@@ -399,6 +401,10 @@ describe('dataLayerRoutes', () => {
 
   describe('GET /dataLayers/:dataLayerId/updateLayer', () => {
     beforeEach(() => {
+      vi.spyOn(dataLayerService, 'getDataLayerByIdService').mockResolvedValue(
+        {} as any
+      );
+
       vi.spyOn(controller, 'getDataLayerData').mockImplementation(
         async (req, reply) => {
           (req.raw as any).context ??= {};

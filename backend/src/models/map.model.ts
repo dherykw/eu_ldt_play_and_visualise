@@ -36,7 +36,6 @@ interface MapCreationAttributes
 
 export class Map
   extends BaseModel<MapAttributes, MapCreationAttributes>
-  // eslint-disable-next-line prettier/prettier
   implements MapAttributes {
   [x: string]: any;
 

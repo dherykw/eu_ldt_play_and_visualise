@@ -12,8 +12,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
   play_and_visualise_backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.backend
     container_name: play_and_visualise_backend
     env_file: ./backend/.env
     depends_on:
@@ -23,8 +23,8 @@ services:
     restart: unless-stopped
   play_and_visualise_frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.frontend
     container_name: play_and_visualise_frontend
     ports:
       - "8080:8080"

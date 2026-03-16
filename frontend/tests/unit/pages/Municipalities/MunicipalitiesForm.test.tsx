@@ -168,7 +168,26 @@ describe('MunicipalitiesForm Component', () => {
     expect(saveButton).toBeDisabled();
 
     const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
+    const minLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
+    );
+    const minLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
+    );
+    const maxLatitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
+    );
+    const maxLongitudeInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
+    );
+
     await user.type(nameInput, 'Test Municipality');
+    await user.type(regionInput, 'Test Region');
+    await user.type(minLatitudeInput, '10');
+    await user.type(minLongitudeInput, '10');
+    await user.type(maxLatitudeInput, '20');
+    await user.type(maxLongitudeInput, '20');
     await waitFor(() => {
       expect(saveButton).not.toBeDisabled();
     });
@@ -176,45 +195,20 @@ describe('MunicipalitiesForm Component', () => {
     await user.clear(nameInput);
     fireEvent.blur(nameInput);
 
-    const regionInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.region *`);
-    await user.type(regionInput, 'Test Region');
     await user.clear(regionInput);
     fireEvent.blur(regionInput);
 
-    const minLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude *`,
-    );
-    await user.type(minLatitudeInput, '1');
     await user.clear(minLatitudeInput);
     fireEvent.blur(minLatitudeInput);
 
-    const minLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude *`,
-    );
-    await user.type(minLongitudeInput, '1');
     await user.clear(minLongitudeInput);
     fireEvent.blur(minLongitudeInput);
 
-    const maxLatitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude *`,
-    );
-    await user.type(maxLatitudeInput, '1');
     await user.clear(maxLatitudeInput);
     fireEvent.blur(maxLatitudeInput);
 
-    const maxLongitudeInput = screen.getByLabelText(
-      `${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude *`,
-    );
-    await user.type(maxLongitudeInput, '1');
     await user.clear(maxLongitudeInput);
     fireEvent.blur(maxLongitudeInput);
-
-    await user.type(nameInput, 'Test Municipality');
-    await waitFor(() => {
-      expect(saveButton).not.toBeDisabled();
-    });
-
-    fireEvent.click(saveButton);
 
     await waitFor(() => {
       expect(screen.getAllByText('common.required_field').length).toBe(6);
@@ -318,7 +312,7 @@ describe('MunicipalitiesForm Component', () => {
     await user.type(minLongitudeInput, '200'); // Invalid longitude
     fireEvent.blur(minLongitudeInput);
     await waitFor(() => {
-      expect(screen.getByText('common.invalid')).toBeInTheDocument();
+      expect(screen.getAllByText('common.invalid').length).toBeGreaterThanOrEqual(1);
     });
   });
 
@@ -374,7 +368,12 @@ describe('MunicipalitiesForm Component', () => {
     const initialData = {
       name: 'Existing Municipality',
       region: 'Existing Region',
-      geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 0, maxLongitude: 0 },
+      geographicalBoundary: {
+        minLatitude: 10,
+        minLongitude: 10,
+        maxLatitude: 20,
+        maxLongitude: 20,
+      },
     };
     render(
       <ApiServiceContext.Provider value={mockApiService}>

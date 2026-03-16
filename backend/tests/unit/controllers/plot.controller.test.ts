@@ -44,6 +44,9 @@ import {
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
 
+const MOCK_DATA_LAYER_UUID = '123e4567-e89b-12d3-a456-426614174000';
+const MOCK_PLOT_UUID = '123e4567-e89b-12d3-a456-426614174001';
+
 vi.mock('../../../src/services/plot.service');
 vi.mock('../../../src/services/plotExport.service');
 vi.mock('../../../src/providers/provider-resolver');
@@ -53,6 +56,16 @@ vi.mock('../../../src/models/plot.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      plotType: { type: { constructor: { name: 'STRING' } } },
+      associationType: { type: { constructor: { name: 'STRING' } } },
+      configuration: { type: { constructor: { name: 'JSONB' } } },
+      createdBy: { type: { constructor: { name: 'STRING' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 vi.mock('../../../src/models/dataLayer.model', () => ({
@@ -93,7 +106,7 @@ describe('createPlot controller', () => {
         configuration: { x: 'column1', y: 'column2' },
       },
       params: {
-        dataLayerId: 'data-layer-123',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
       },
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
@@ -153,13 +166,13 @@ describe('createPlot controller', () => {
     const createdPlot = {
       id: 'plot-id',
       name: 'Test Plot',
-      dataLayerId: 'data-layer-123',
+      dataLayerId: MOCK_DATA_LAYER_UUID,
       userId: 'user-123',
     };
     const sanitizedPlot = {
       id: 'plot-id',
       name: 'Test Plot',
-      dataLayerId: 'data-layer-123',
+      dataLayerId: MOCK_DATA_LAYER_UUID,
     };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -173,7 +186,7 @@ describe('createPlot controller', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(createPlotService).toHaveBeenCalledWith(
       req.body,
-      'data-layer-123',
+      MOCK_DATA_LAYER_UUID,
       'user-123'
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(createdPlot);
@@ -301,7 +314,7 @@ describe('listPlots controller', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'data-layer-123',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
       },
       query: {},
       cookies: {
@@ -370,7 +383,13 @@ describe('listPlots controller', () => {
 
     await listPlots(req as any, res);
 
-    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', []);
+    expect(listPlotsService).toHaveBeenCalledWith(
+      MOCK_DATA_LAYER_UUID,
+      [],
+      undefined,
+      undefined,
+      false
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockPlots);
@@ -378,7 +397,8 @@ describe('listPlots controller', () => {
 
   it('should return 200 with filtered plots if filters are provided', async () => {
     const mockPlots = [{ id: 'plot1', name: 'Plot 1' }];
-    req.query.filters = JSON.stringify([{ field: 'name', value: 'Plot 1' }]);
+    const filters = [{ field: 'name', op: 'lk', value: 'Plot 1' }];
+    req.query.filters = JSON.stringify(filters);
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'test-user-id' },
     } as any);
@@ -387,9 +407,13 @@ describe('listPlots controller', () => {
 
     await listPlots(req as any, res);
 
-    expect(listPlotsService).toHaveBeenCalledWith('data-layer-123', [
-      { field: 'name', value: 'Plot 1' },
-    ]);
+    expect(listPlotsService).toHaveBeenCalledWith(
+      MOCK_DATA_LAYER_UUID,
+      filters,
+      undefined,
+      undefined,
+      false
+    );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlots);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockPlots);
@@ -413,12 +437,12 @@ describe('listPlots controller', () => {
     });
   });
 
-  it('should handle DataLayer not found error and return 400', async () => {
+  it('should handle Data layer not found error and return 400', async () => {
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: 'test-user-id' },
     } as any);
     vi.mocked(listPlotsService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await listPlots(req as any, res);
@@ -428,7 +452,7 @@ describe('listPlots controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error fetching plots',
-      details: 'DataLayer not found',
+      details: 'Data layer not found',
     });
   });
 
@@ -480,6 +504,71 @@ describe('listPlots controller', () => {
       error: 'Error listing plots',
       details: 'UserId is required',
     });
+  });
+
+  it('should return paginated plots when page and pageSize are provided', async () => {
+    const mockResult = {
+      plots: [
+        { id: 'plot1', name: 'Plot 1' },
+        { id: 'plot2', name: 'Plot 2' },
+      ],
+      total: 2,
+      page: 1,
+      pageSize: 10,
+    };
+
+    req.query = { page: '1', pageSize: '10' };
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listPlotsService).mockResolvedValue(mockResult as any);
+    vi.mocked(sanitizeResponse).mockImplementation((data) => data);
+
+    await listPlots(req as any, res);
+
+    expect(listPlotsService).toHaveBeenCalledWith(
+      MOCK_DATA_LAYER_UUID,
+      [],
+      1,
+      10,
+      false
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith({
+      data: mockResult.plots,
+      pagination: {
+        total: 2,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
+      },
+    });
+  });
+
+  it('should return 200 with plots when select=true is provided', async () => {
+    const mockPlots = [
+      { id: 'plot1', name: 'Plot 1' },
+      { id: 'plot2', name: 'Plot 2' },
+    ];
+
+    req.query = { select: 'true' };
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'test-user-id' },
+    } as any);
+    vi.mocked(listPlotsService).mockResolvedValue(mockPlots);
+    vi.mocked(sanitizeResponse).mockImplementation((data) => data);
+
+    await listPlots(req as any, res);
+
+    expect(listPlotsService).toHaveBeenCalledWith(
+      MOCK_DATA_LAYER_UUID,
+      [],
+      undefined,
+      undefined,
+      true
+    );
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
+    expect(sendMock).toHaveBeenCalledWith(mockPlots);
   });
 });
 
@@ -562,9 +651,9 @@ describe('findDataLayerByName controller', () => {
     expect(sendMock).toHaveBeenCalledWith([sanitizedPlot]);
   });
 
-  it('should handle DataLayer not found error and return 400', async () => {
+  it('should handle Data layer not found error and return 400', async () => {
     vi.mocked(findPlotByNameService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await findDataLayerByName(req as any, res);
@@ -574,7 +663,7 @@ describe('findDataLayerByName controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error fetching plot by name',
-      details: 'DataLayer not found',
+      details: 'Data layer not found',
     });
   });
 
@@ -619,8 +708,8 @@ describe('listPlotById controller', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'data-layer-123',
-        plotId: 'plot-id-456',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
@@ -628,7 +717,7 @@ describe('listPlotById controller', () => {
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
-    req.params = { plotId: 'plot-id-456' } as PlotParams;
+    req.params = { plotId: MOCK_PLOT_UUID } as PlotParams;
 
     await listPlotById(req as any, res);
 
@@ -642,7 +731,7 @@ describe('listPlotById controller', () => {
   });
 
   it('should return 400 if plotId is missing', async () => {
-    req.params = { dataLayerId: 'data-layer-123' } as PlotParams;
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID } as PlotParams;
 
     await listPlotById(req as any, res);
 
@@ -656,15 +745,15 @@ describe('listPlotById controller', () => {
   });
 
   it('should return 200 with the plot by ID', async () => {
-    const mockPlot = { id: 'plot-id-456', name: 'Specific Plot' };
+    const mockPlot = { id: MOCK_PLOT_UUID, name: 'Specific Plot' };
     vi.mocked(listPlotByIdService).mockResolvedValue(mockPlot as any);
     vi.mocked(sanitizeResponse).mockImplementation((data) => data);
 
     await listPlotById(req as any, res);
 
     expect(listPlotByIdService).toHaveBeenCalledWith(
-      'data-layer-123',
-      'plot-id-456'
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(mockPlot);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -682,14 +771,14 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'Plot not found',
+      error: 'Error fetching plot',
+      details: 'Plot or DataLayer not found',
     });
   });
 
-  it('should handle DataLayer not found error and return 400', async () => {
+  it('should handle Data layer not found error and return 400', async () => {
     vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await listPlotById(req as any, res);
@@ -698,8 +787,8 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'DataLayer not found',
+      error: 'Error fetching plot',
+      details: 'Plot or DataLayer not found',
     });
   });
 
@@ -756,8 +845,8 @@ describe('updatePlot controller', () => {
         configuration: { x: 'columnA', y: 'columnB' },
       },
       params: {
-        dataLayerId: 'data-layer-123',
-        plotId: 'plot-id-456',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
@@ -771,7 +860,7 @@ describe('updatePlot controller', () => {
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
-    req.params = { plotId: 'plot-id-456' } as PlotParams;
+    req.params = { plotId: MOCK_PLOT_UUID } as PlotParams;
 
     await updatePlot(req as any, res);
 
@@ -785,7 +874,7 @@ describe('updatePlot controller', () => {
   });
 
   it('should return 400 if plotId is missing', async () => {
-    req.params = { dataLayerId: 'data-layer-123' } as PlotParams;
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID } as PlotParams;
 
     await updatePlot(req as any, res);
 
@@ -801,15 +890,15 @@ describe('updatePlot controller', () => {
   it('should return 200 with the updated plot', async () => {
     const mockUserInfo = { sub: 'user-123' };
     const updatedPlot = {
-      id: 'plot-id-456',
+      id: MOCK_PLOT_UUID,
       name: 'Updated Plot',
-      dataLayerId: 'data-layer-123',
+      dataLayerId: MOCK_DATA_LAYER_UUID,
       userId: 'user-123',
     };
     const sanitizedPlot = {
-      id: 'plot-id-456',
+      id: MOCK_PLOT_UUID,
       name: 'Updated Plot',
-      dataLayerId: 'data-layer-123',
+      dataLayerId: MOCK_DATA_LAYER_UUID,
     };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -823,9 +912,9 @@ describe('updatePlot controller', () => {
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(updatePlotService).toHaveBeenCalledWith(
       req.body,
-      'data-layer-123',
+      MOCK_DATA_LAYER_UUID,
       'user-123',
-      'plot-id-456'
+      MOCK_PLOT_UUID
     );
     expect(sanitizeResponse).toHaveBeenCalledWith(updatedPlot);
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -847,14 +936,14 @@ describe('updatePlot controller', () => {
     });
   });
 
-  it('should handle DataLayer not found error from updatePlotService and return 400', async () => {
+  it('should handle Data layer not found error from updatePlotService and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
     vi.mocked(updatePlotService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await updatePlot(req as any, res);
@@ -997,8 +1086,8 @@ describe('deletePlot controller', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'data-layer-123',
-        plotId: 'plot-id-456',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
       cookies: {
         access_token: ACCESS_TOKEN_MOCK,
@@ -1013,7 +1102,7 @@ describe('deletePlot controller', () => {
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
-    req.params = { plotId: 'plot-id-456' } as PlotParams;
+    req.params = { plotId: MOCK_PLOT_UUID } as PlotParams;
 
     await deletePlot(req as any, res);
 
@@ -1027,7 +1116,7 @@ describe('deletePlot controller', () => {
   });
 
   it('should return 400 if plotId is missing', async () => {
-    req.params = { dataLayerId: 'data-layer-123' } as PlotParams;
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID } as PlotParams;
 
     await deletePlot(req as any, res);
 
@@ -1052,8 +1141,8 @@ describe('deletePlot controller', () => {
 
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(ACCESS_TOKEN_MOCK);
     expect(deletePlotService).toHaveBeenCalledWith(
-      'data-layer-123',
-      'plot-id-456',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'user-123',
       mockTransaction
     );
@@ -1078,14 +1167,14 @@ describe('deletePlot controller', () => {
     });
   });
 
-  it('should handle DataLayer not found error from deletePlotService and return 400', async () => {
+  it('should handle Data layer not found error from deletePlotService and return 400', async () => {
     const mockUserInfo = { sub: 'user-123' };
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: mockUserInfo,
     });
     vi.mocked(deletePlotService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await deletePlot(req as any, res);
@@ -1227,8 +1316,8 @@ describe('exportPlotAsDataFile', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'mock-data-layer-id',
-        plotId: 'mock-plot-id',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
       query: {
         format: 'json',
@@ -1257,8 +1346,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'json'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1292,8 +1381,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'csv'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1329,8 +1418,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'xml'
     );
     expect(headerMock).toHaveBeenCalledWith(
@@ -1354,8 +1443,8 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(exportPlotAsDataFileService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'json'
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -1376,7 +1465,7 @@ describe('exportPlotAsDataFile', () => {
     });
   });
 
-  it('should return 404 when plot is not found', async () => {
+  it('should return 400 when plot is not found', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
       new Error('Plot not found')
     );
@@ -1384,30 +1473,30 @@ describe('exportPlotAsDataFile', () => {
     await exportPlotAsDataFile(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith(
       sanitizeResponse({
         error: 'Not Found',
-        details: 'Plot not found',
+        details: 'Plot or Data layer not found',
       })
     );
   });
 
-  it('should return 404 when DataLayer is not found', async () => {
+  it('should return 400 when DataLayer is not found', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
-      new Error('DataLayer not found')
+      new Error('Data layer not found')
     );
 
     await exportPlotAsDataFile(req, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith(
       sanitizeResponse({
         error: 'Not Found',
-        details: 'DataLayer not found',
+        details: 'Plot or Data layer not found',
       })
     );
   });
@@ -1427,7 +1516,7 @@ describe('exportPlotAsDataFile', () => {
     });
   });
 
-  it('should handle non-Error exceptions', async () => {
+  it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(exportPlotAsDataFileService).mockRejectedValue(
       'String error message'
     );
@@ -1469,8 +1558,8 @@ describe('exportPlotAsImage', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'mock-data-layer-id',
-        plotId: 'mock-plot-id',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
       query: {
         format: 'png',
@@ -1494,8 +1583,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'png',
       undefined,
       undefined
@@ -1503,7 +1592,7 @@ describe('exportPlotAsImage', () => {
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/png');
     expect(headerMock).toHaveBeenCalledWith(
       'Content-Disposition',
-      'attachment; filename="plot_mock-plot-id.png"'
+      `attachment; filename="plot_${MOCK_PLOT_UUID}.png"`
     );
     expect(headerMock).toHaveBeenCalledWith('Cache-Control', 'no-cache');
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
@@ -1518,8 +1607,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'jpeg',
       undefined,
       undefined
@@ -1527,7 +1616,7 @@ describe('exportPlotAsImage', () => {
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/jpeg');
     expect(headerMock).toHaveBeenCalledWith(
       'Content-Disposition',
-      'attachment; filename="plot_mock-plot-id.jpg"'
+      `attachment; filename="plot_${MOCK_PLOT_UUID}.jpg"`
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockImageBuffer);
@@ -1541,8 +1630,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'svg',
       undefined,
       undefined
@@ -1550,7 +1639,7 @@ describe('exportPlotAsImage', () => {
     expect(headerMock).toHaveBeenCalledWith('Content-Type', 'image/svg+xml');
     expect(headerMock).toHaveBeenCalledWith(
       'Content-Disposition',
-      'attachment; filename="plot_mock-plot-id.svg"'
+      `attachment; filename="plot_${MOCK_PLOT_UUID}.svg"`
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith(mockImageBuffer);
@@ -1564,8 +1653,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'png',
       undefined,
       undefined
@@ -1574,7 +1663,7 @@ describe('exportPlotAsImage', () => {
   });
 
   it('should return 400 if dataLayerId is missing', async () => {
-    req.params = { plotId: 'mock-plot-id' };
+    req.params = { plotId: MOCK_PLOT_UUID };
 
     await exportPlotAsImage(req, res);
 
@@ -1589,7 +1678,7 @@ describe('exportPlotAsImage', () => {
   });
 
   it('should return 400 if plotId is missing', async () => {
-    req.params = { dataLayerId: 'mock-data-layer-id' };
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID };
 
     await exportPlotAsImage(req, res);
 
@@ -1647,32 +1736,7 @@ describe('exportPlotAsImage', () => {
     });
   });
 
-  // Removed test: "should log errors when export fails" - controller now uses serializeErrorForLogging
-  // it('should log errors when export fails', async () => {
-  //   const error = new Error('Rendering error');
-  //   vi.mocked(exportPlotAsImageService).mockRejectedValue(error);
-  //
-  //   await exportPlotAsImage(req, res);
-  //
-  //   expect(req.log.error).toHaveBeenCalledWith(error);
-  // });
-
-  it('should handle service errors gracefully', async () => {
-    vi.mocked(exportPlotAsImageService).mockRejectedValue(
-      new Error('Plot not found')
-    );
-
-    await exportPlotAsImage(req, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error exporting plot as image',
-    });
-  });
-
-  it('should handle non-Error exceptions', async () => {
+  it('should handle non-Error exceptions and return 500', async () => {
     vi.mocked(exportPlotAsImageService).mockRejectedValue(
       'String error message'
     );
@@ -1695,8 +1759,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'png',
       1024,
       768
@@ -1712,8 +1776,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'png',
       1920,
       undefined
@@ -1729,8 +1793,8 @@ describe('exportPlotAsImage', () => {
     await exportPlotAsImage(req, res);
 
     expect(exportPlotAsImageService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id',
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID,
       'png',
       undefined,
       1080
@@ -1751,8 +1815,8 @@ describe('checkPlotDependencies controller', () => {
     req = {
       raw: { context: {} },
       params: {
-        dataLayerId: 'mock-data-layer-id',
-        plotId: 'mock-plot-id',
+        dataLayerId: MOCK_DATA_LAYER_UUID,
+        plotId: MOCK_PLOT_UUID,
       },
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
@@ -1774,7 +1838,7 @@ describe('checkPlotDependencies controller', () => {
   });
 
   it('should return 400 if plotId is missing', async () => {
-    req.params = { dataLayerId: 'mock-data-layer-id' } as PlotParams;
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID } as PlotParams;
 
     await checkPlotDependencies(req as any, res);
 
@@ -1871,8 +1935,8 @@ describe('checkPlotDependencies controller', () => {
     await checkPlotDependencies(req as any, res);
 
     expect(checkPlotDependenciesService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id'
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith({
@@ -1895,8 +1959,8 @@ describe('checkPlotDependencies controller', () => {
     await checkPlotDependencies(req as any, res);
 
     expect(checkPlotDependenciesService).toHaveBeenCalledWith(
-      'mock-data-layer-id',
-      'mock-plot-id'
+      MOCK_DATA_LAYER_UUID,
+      MOCK_PLOT_UUID
     );
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
     expect(sendMock).toHaveBeenCalledWith({
@@ -1935,41 +1999,9 @@ describe('checkPlotDependencies controller', () => {
     });
   });
 
-  it('should handle Plot not found error and return 404', async () => {
+  it('should handle Plot not found error and return 400', async () => {
     vi.mocked(checkPlotDependenciesService).mockRejectedValue(
       new Error('Plot not found')
-    );
-
-    await checkPlotDependencies(req as any, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error checking Plot dependencies',
-      details: 'Plot or DataLayer not found',
-    });
-  });
-
-  it('should handle DataLayer not found error and return 404', async () => {
-    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
-      new Error('DataLayer not found')
-    );
-
-    await checkPlotDependencies(req as any, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error checking Plot dependencies',
-      details: 'Plot or DataLayer not found',
-    });
-  });
-
-  it('should handle validation error and return 400', async () => {
-    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
-      new Error('Invalid plotId is required')
     );
 
     await checkPlotDependencies(req as any, res);
@@ -1979,7 +2011,38 @@ describe('checkPlotDependencies controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error checking Plot dependencies',
-      details: 'Id is required',
+      details: 'Plot or DataLayer not found',
+    });
+  });
+
+  it('should handle Data layer not found error and return 400', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('Data layer not found')
+    );
+
+    await checkPlotDependencies(req as any, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking Plot dependencies',
+      details: 'Plot or DataLayer not found',
+    });
+  });
+
+  it('should handle other service errors and return 500', async () => {
+    vi.mocked(checkPlotDependenciesService).mockRejectedValue(
+      new Error('Invalid plotId is required')
+    );
+
+    await checkPlotDependencies(req as any, res);
+
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error checking plot dependencies',
     });
   });
 
@@ -2049,7 +2112,7 @@ describe('checkPlotDependencies controller', () => {
   it('should handle null dataLayerId and return 400', async () => {
     req.params = {
       dataLayerId: null,
-      plotId: 'mock-plot-id',
+      plotId: MOCK_PLOT_UUID,
     } as unknown as PlotParams;
 
     await checkPlotDependencies(req as any, res);
@@ -2065,7 +2128,7 @@ describe('checkPlotDependencies controller', () => {
 
   it('should handle null plotId and return 400', async () => {
     req.params = {
-      dataLayerId: 'mock-data-layer-id',
+      dataLayerId: MOCK_DATA_LAYER_UUID,
       plotId: null,
     } as unknown as PlotParams;
 

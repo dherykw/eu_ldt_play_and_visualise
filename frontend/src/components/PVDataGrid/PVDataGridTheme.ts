@@ -31,6 +31,9 @@ export default function PVDataGridTheme(theme: Theme) {
         '& .MuiDataGrid-row': {
           height: '48px !important',
         },
+        '& .MuiDataGrid-sortButton:hover': {
+          backgroundColor: '#0000000a !important',
+        },
       },
       variants: {
         crud: {},

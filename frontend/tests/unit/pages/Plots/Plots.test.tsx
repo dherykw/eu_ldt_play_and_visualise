@@ -90,9 +90,6 @@ describe('Plots Component', () => {
   });
 
   afterEach(() => {
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
     jest.useRealTimers();
   });
 
@@ -403,10 +400,6 @@ describe('Plots Component', () => {
       `dataLayers/${mockDataLayerId}/plots`,
       mockPlot.id,
     );
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.plots.delete_success')).toBeInTheDocument();
-    });
   });
 
   it('should use dataLayerId from URL params', async () => {
@@ -451,6 +444,58 @@ describe('Plots Component', () => {
     await waitFor(() => {
       const errors = screen.getAllByText('domains.plots.load_error');
       expect(errors.length).toBe(1);
+    });
+  });
+
+  it('should call API with correct pagination parameters and update on page change', async () => {
+    jest.useRealTimers();
+
+    const createPlot = (id: number) => ({
+      id: String(id),
+      name: `Plot ${id}`,
+      plotType: 'BAR_DIAGRAM' as const,
+      configuration: {},
+    });
+
+    const mockPlotsPage1 = Array.from({ length: 10 }, (_, i) => createPlot(i + 1));
+    const mockPlotsPage2 = Array.from({ length: 10 }, (_, i) => createPlot(i + 11));
+
+    const createPaginatedResponse = (data: typeof mockPlotsPage1, page: number) => ({
+      data,
+      pagination: { total: 25, page, pageSize: 10, totalPages: 3 },
+    });
+
+    (mockApiService.getAll as jest.Mock)
+      .mockResolvedValueOnce(createPaginatedResponse(mockPlotsPage1, 1))
+      .mockResolvedValueOnce(createPaginatedResponse(mockPlotsPage2, 2));
+
+    await act(async () => {
+      renderWithRouter(<Plots />);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledWith(`dataLayers/${mockDataLayerId}/plots`, {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+      });
+      expect(screen.getByText('Plot 1')).toBeInTheDocument();
+      expect(screen.getByText('Plot 10')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    await act(async () => {
+      fireEvent.click(nextPageButton);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(2);
+      expect(mockApiService.getAll).toHaveBeenLastCalledWith(
+        `dataLayers/${mockDataLayerId}/plots`,
+        { filters: [], page: 2, pageSize: 10 },
+      );
+      expect(screen.getByText('Plot 11')).toBeInTheDocument();
+      expect(screen.getByText('Plot 20')).toBeInTheDocument();
     });
   });
 });

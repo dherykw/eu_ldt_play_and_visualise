@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,6 +42,13 @@ vi.mock('../../../src/models/asset.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 

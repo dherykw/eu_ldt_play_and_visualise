@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
@@ -14,12 +15,13 @@ import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
-import { useApiService } from '../../context/ApiServiceContext';
+import useServerAutocomplete from '../../hooks/useServerAutocomplete';
 
 interface ReportsFilterProps {
   readonly onFiltersChange: (filters: IFilter[]) => void;
   readonly currentFilters: IFilter[];
   readonly showMapFilter?: boolean;
+  readonly providedMaps?: MapOption[];
 }
 
 interface MapOption {
@@ -33,7 +35,7 @@ const FREQUENCY_FIELD_NAME = 'frecuency';
 const REPORT_SCOPES = ['PRIVATE', 'RESTRICTED', 'PUBLIC'];
 const FREQUENCY_TYPES = ['ONE_TIME', 'WEEKLY', 'MONTHLY', 'CUSTOM'];
 
-const getFrequencyFromFilterValue = (filterValue: string): string => {
+export const getFrequencyFromFilterValue = (filterValue: string): string => {
   if (filterValue === 'COUNT=1') return 'ONE_TIME';
   if (filterValue === 'WKST=MO') return 'CUSTOM';
   if (filterValue === 'WKST=SU') return 'WEEKLY';
@@ -43,7 +45,7 @@ const getFrequencyFromFilterValue = (filterValue: string): string => {
   return filterValue;
 };
 
-const getFilterValueForFrequency = (frequency: string): string => {
+export const getFilterValueForFrequency = (frequency: string): string => {
   if (frequency === 'ONE_TIME') return 'COUNT=1';
   if (frequency === 'CUSTOM') return 'WKST=MO';
   if (frequency === 'WEEKLY') return 'WKST=SU';
@@ -54,10 +56,18 @@ function ReportsFilter({
   onFiltersChange,
   currentFilters,
   showMapFilter = true,
+  providedMaps,
 }: ReportsFilterProps) {
   const { t } = useTranslation();
-  const apiService = useApiService();
-  const [maps, setMaps] = useState<MapOption[]>([]);
+  const {
+    options: fetchedMaps,
+    loading: loadingMaps,
+    search: searchMaps,
+  } = useServerAutocomplete<MapOption>({
+    resourceName: 'maps',
+    pageSize: 10,
+  });
+  const [maps, setMaps] = useState<MapOption[]>(providedMaps ?? []);
   const [tempMap, setTempMap] = useState<string>('');
   const [tempScope, setTempScope] = useState<string>('');
   const [tempFrequency, setTempFrequency] = useState<string>('');
@@ -78,16 +88,12 @@ function ReportsFilter({
   const nameFilter = currentFilters.find((filter) => filter.field === 'name');
 
   useEffect(() => {
-    const fetchMaps = async () => {
-      const response = await apiService.getAll<MapOption>('maps');
-      if (response && typeof response === 'object' && 'data' in response) {
-        setMaps(response.data ?? []);
-      } else {
-        setMaps(response ?? []);
-      }
-    };
-    void fetchMaps();
-  }, [apiService]);
+    if (providedMaps) {
+      setMaps(providedMaps);
+    } else if (showMapFilter) {
+      setMaps(fetchedMaps);
+    }
+  }, [providedMaps, showMapFilter, fetchedMaps]);
 
   useEffect(() => {
     if (showFiltersPanel) {
@@ -214,6 +220,8 @@ function ReportsFilter({
               getOptionLabel={getMapLabel}
               label={t('domains.reports.fields.map')}
               isOptionEqualToValue={isMapEqual}
+              onInputChange={searchMaps}
+              loading={loadingMaps}
             />
           )}
 

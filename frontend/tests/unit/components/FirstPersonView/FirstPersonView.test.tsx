@@ -393,14 +393,20 @@ describe('FirstPersonView', () => {
     const ref = createRef<FirstPersonViewHandle>();
     const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
     const onXRSessionEndedAdd = jest.fn();
+    const enableFeature = jest.fn();
+    const enterXRAsync = jest.fn().mockResolvedValue(undefined);
     const mockXRHelper = {
       baseExperience: {
+        featuresManager: {
+          getEnabledFeatures: jest.fn(() => []),
+          enableFeature,
+        },
         sessionManager: {
           onXRSessionEnded: {
             add: onXRSessionEndedAdd,
           },
         },
-        enterXRAsync: jest.fn().mockResolvedValue(undefined),
+        enterXRAsync,
       },
       dispose: jest.fn(),
     };
@@ -429,9 +435,106 @@ describe('FirstPersonView', () => {
     });
 
     await waitFor(() => {
+      expect(enableFeature).toHaveBeenCalledWith(
+        'xr-dom-overlay',
+        'latest',
+        expect.objectContaining({
+          supressXRSelectEvents: false,
+        }),
+      );
       expect(mockXRManagerInstance.onXRReady).toHaveBeenCalledWith(mockXRHelper, 'immersive-ar');
       expect(mockXRManagerInstance.setVRMeshSelectionCallback).toHaveBeenCalled();
     });
+
+    expect(enableFeature.mock.invocationCallOrder[0]).toBeLessThan(
+      enterXRAsync.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('does not enable DOM overlay feature again when it is already enabled', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const enableFeature = jest.fn();
+    const enterXRAsync = jest.fn().mockResolvedValue(undefined);
+    const mockXRHelper = {
+      baseExperience: {
+        featuresManager: {
+          getEnabledFeatures: jest.fn(() => ['xr-dom-overlay']),
+          enableFeature,
+        },
+        sessionManager: {
+          onXRSessionEnded: {
+            add: jest.fn(),
+          },
+        },
+        enterXRAsync,
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-ar"
+          ref={ref}
+        />,
+      );
+    });
+
+    await waitForXRManagerReady();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
+
+    expect(enableFeature).not.toHaveBeenCalled();
+    expect(enterXRAsync).toHaveBeenCalledWith('immersive-ar', 'local-floor');
+  });
+
+  it('starts AR session even when featuresManager is unavailable', async () => {
+    const ref = createRef<FirstPersonViewHandle>();
+    const WebXRMock = jest.requireMock('@babylonjs/core/XR/webXRDefaultExperience');
+    const enterXRAsync = jest.fn().mockResolvedValue(undefined);
+    const mockXRHelper = {
+      baseExperience: {
+        sessionManager: {
+          onXRSessionEnded: {
+            add: jest.fn(),
+          },
+        },
+        enterXRAsync,
+      },
+      dispose: jest.fn(),
+    };
+
+    WebXRMock.WebXRDefaultExperience.CreateAsync.mockResolvedValue(mockXRHelper);
+
+    await act(async () => {
+      render(
+        <FirstPersonView
+          width="100%"
+          height="600px"
+          antialias
+          geoData={{ type: 'FeatureCollection', features: [] }}
+          onError={jest.fn()}
+          xrSessionMode="immersive-ar"
+          ref={ref}
+        />,
+      );
+    });
+
+    await waitForXRManagerReady();
+    await act(async () => {
+      await ref.current?.initXR();
+    });
+
+    expect(enterXRAsync).toHaveBeenCalledWith('immersive-ar', 'local-floor');
   });
 
   it('sets up voice command callback with teleport, turn-left, and turn-right commands in VR mode', async () => {

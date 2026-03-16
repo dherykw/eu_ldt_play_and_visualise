@@ -13,6 +13,12 @@ import {
   commonUUIDs,
   dataSourceExample,
 } from './common-examples.js';
+import {
+  listAllDescription,
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const sourceConfigurationSchema = {
   type: 'object',
@@ -30,6 +36,8 @@ export const sourceConfigurationSchema = {
     url: {
       type: 'string',
       format: 'uri',
+      minLength: 1,
+      pattern: '^https?://',
       description: 'URL of the data source',
     },
     headers: {
@@ -60,6 +68,8 @@ export const securityConfigurationSchema = {
     authServer: {
       type: 'string',
       format: 'uri',
+      minLength: 1,
+      pattern: '^https?://',
       description: 'URL of the authentication server',
       nullable: true,
     },
@@ -91,6 +101,7 @@ export const securityConfigurationSchema = {
     {
       anyOf: [
         {
+          type: 'object',
           properties: {
             type: {
               not: {
@@ -100,6 +111,7 @@ export const securityConfigurationSchema = {
           },
         },
         {
+          type: 'object',
           required: ['authServer', 'clientId', 'clientSecret'],
         },
       ],
@@ -130,9 +142,35 @@ export const dataSourceItemSchema = {
 };
 
 export const listResponseSchema = {
-  type: 'array',
-  items: dataSourceItemSchema,
-  example: [dataSourceExample],
+  oneOf: [
+    {
+      type: 'array',
+      items: dataSourceItemSchema,
+      example: [dataSourceExample],
+    },
+    {
+      type: 'object',
+      properties: {
+        data: {
+          type: 'array',
+          items: dataSourceItemSchema,
+        },
+        pagination: paginationSchema,
+      },
+      required: ['data', 'pagination'],
+      example: {
+        data: [dataSourceExample],
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
+      },
+    },
+    selectArrayResponseSchema,
+    selectPaginatedResponseSchema,
+  ],
 };
 
 export const singleResponseSchema = dataSourceItemSchema;
@@ -157,6 +195,38 @@ export const unauthorizedResponseSchema = {
     error: { type: 'string' },
   },
   example: commonErrorExamples.unauthorized,
+};
+
+export const getAllDataSourcesSchema: FastifySchema = {
+  tags: ['DataSources'],
+  summary: 'List all data sources',
+  description:
+    'Returns all data sources with optional filters.' + listAllDescription,
+  querystring: {
+    type: 'object',
+    properties: {
+      filters: {
+        type: 'string',
+        description: 'JSON string of filters to apply',
+      },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
+    },
+  },
+  response: {
+    200: listResponseSchema,
+    400: errorResponseSchema,
+    401: unauthorizedResponseSchema,
+    500: errorResponseSchema,
+  },
 };
 
 export const deleteDataSourceSchema = {
@@ -218,6 +288,7 @@ export const DataSourceSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
+        maxLength: 50,
         description: 'Name of the data source',
       },
       attribution: {
@@ -229,6 +300,7 @@ export const DataSourceSchema: FastifySchema = {
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     201: {
@@ -363,6 +435,7 @@ export const updateDataSourceSchema: FastifySchema = {
       name: {
         type: 'string',
         minLength: 1,
+        maxLength: 50,
         description: 'Name of the data source',
       },
       attribution: {
@@ -374,6 +447,7 @@ export const updateDataSourceSchema: FastifySchema = {
       sourceConfiguration: sourceConfigurationSchema,
       securityConfiguration: securityConfigurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     200: {

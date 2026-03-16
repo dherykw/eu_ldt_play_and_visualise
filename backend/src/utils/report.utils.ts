@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import sharp from 'sharp';
-import { ReportWithMapResponse } from '../types/report.types.js';
+import { ReportResponseData } from '../types/report.types.js';
 import {
   PDF_CONFIG_DEFAULT,
   PdfBuilder,
@@ -41,14 +41,14 @@ export interface PlotConfiguration {
 }
 
 export function preparePlotConfigurations(
-  report: ReportWithMapResponse
+  report: ReportResponseData
 ): PlotConfiguration[] {
   if (!report.plots || report.plots.length === 0) {
     return [];
   }
 
   return report.plots.map((plotId) => {
-    const plotConfig = report.map.plots.find((p) => p.plot_id === plotId);
+    const plotConfig = report.map?.plots?.find((p) => p.id === plotId);
 
     if (!plotConfig?.configuration?.dataLayerId) {
       return {
@@ -114,12 +114,16 @@ export async function generatePlotImages(
 }
 
 export async function generatePdf(
-  report: ReportWithMapResponse,
+  report: ReportResponseData,
   mapImage: Buffer,
   mainImageDimensions: { width: number; height: number },
   reportDate: Date,
   secondaryImages: ReportImageInput[]
 ) {
+  if (!report.map?.plots) {
+    throw new Error('Report map data is required for PDF generation');
+  }
+
   const mainImage: ReportImageInput = {
     buffer: mapImage,
     dimensions: mainImageDimensions,

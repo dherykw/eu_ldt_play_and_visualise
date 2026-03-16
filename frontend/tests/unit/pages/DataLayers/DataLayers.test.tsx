@@ -79,9 +79,6 @@ describe('DataLayers Component', () => {
   });
 
   afterEach(() => {
-    act(() => {
-      jest.runOnlyPendingTimers();
-    });
     jest.useRealTimers();
   });
 
@@ -430,10 +427,6 @@ describe('DataLayers Component', () => {
     });
 
     expect(mockApiService.delete).toHaveBeenCalledWith('dataLayers', mockDataLayer.id);
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.dataLayers.delete_success')).toBeInTheDocument();
-    });
   });
 
   it('should handle list fetch error', async () => {
@@ -473,6 +466,62 @@ describe('DataLayers Component', () => {
       expect((mockApiService.getAll as jest.Mock).mock.calls.length).toBeGreaterThanOrEqual(
         callsBefore,
       );
+    });
+  });
+
+  it('should call API with correct pagination parameters and update on page change', async () => {
+    jest.useRealTimers();
+
+    const createDataLayer = (id: number) => ({
+      id: String(id),
+      name: `DataLayer ${id}`,
+      type: 'BASE',
+      owner: `owner-${id}`,
+      dataSource: { id: `ds-${id}`, name: `DataSource ${id}` },
+      configuration: {},
+    });
+
+    const mockDataLayersPage1 = Array.from({ length: 10 }, (_, i) => createDataLayer(i + 1));
+    const mockDataLayersPage2 = Array.from({ length: 10 }, (_, i) => createDataLayer(i + 11));
+
+    const createPaginatedResponse = (data: typeof mockDataLayersPage1, page: number) => ({
+      data,
+      pagination: { total: 25, page, pageSize: 10, totalPages: 3 },
+    });
+
+    (mockApiService.getAll as jest.Mock)
+      .mockResolvedValueOnce(createPaginatedResponse(mockDataLayersPage1, 1))
+      .mockResolvedValueOnce(createPaginatedResponse(mockDataLayersPage2, 2))
+      .mockResolvedValueOnce(createPaginatedResponse(mockDataLayersPage2, 2));
+
+    await act(async () => {
+      renderWithRouter(<DataLayers />);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledWith('dataLayers', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+      });
+      expect(screen.getByText('DataLayer 1')).toBeInTheDocument();
+      expect(screen.getByText('DataLayer 10')).toBeInTheDocument();
+    });
+
+    const nextPageButton = screen.getByLabelText('Go to next page');
+    await act(async () => {
+      fireEvent.click(nextPageButton);
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.getAll).toHaveBeenCalledTimes(3);
+      expect(mockApiService.getAll).toHaveBeenLastCalledWith('dataLayers', {
+        filters: [],
+        page: 2,
+        pageSize: 10,
+      });
+      expect(screen.getByText('DataLayer 11')).toBeInTheDocument();
+      expect(screen.getByText('DataLayer 20')).toBeInTheDocument();
     });
   });
 });

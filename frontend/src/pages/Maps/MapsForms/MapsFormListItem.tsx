@@ -23,12 +23,12 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../../assets/styles/components.scss';
+import { accordionStyleSx } from '../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
-import MapsSortableFormItem from './MapsSortableFormItem';
 import { getDefaultLayerColor } from '../../../utils/getFeatureColor';
+import MapsSortableFormItem from './MapsSortableFormItem';
 
 type ItemsType = ItemType[];
 type ItemType =
@@ -96,7 +96,7 @@ function MapsFormListItem({
   return (
     <Box data-testid={`maps-form-list-${title}`} minWidth="225px" width="100%">
       <Accordion
-        className="accordion-style"
+        sx={accordionStyleSx}
         defaultExpanded
         expanded={expanded}
         onChange={() => onToggle()}

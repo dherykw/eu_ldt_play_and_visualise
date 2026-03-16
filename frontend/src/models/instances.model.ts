@@ -11,6 +11,9 @@ export interface ReportData {
   owner_id: string;
   scope: string;
   map_id: string;
+  map?: {
+    name: string;
+  };
 }
 
 export interface InstanceModel {

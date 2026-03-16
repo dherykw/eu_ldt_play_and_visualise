@@ -13,7 +13,6 @@ import { useTranslation } from 'react-i18next';
 import ArrowRightIcon from '../../../assets/icons/ArrowRightIcon';
 import FormButtons from '../../../components/Forms/FormButtons';
 import MapButtons from '../../../components/Maps/MapButtons';
-import { MapTrackingState } from '../../../components/Maps/maps.interfaces';
 import PVButton from '../../../components/PVButton/PVButton';
 import { MAP_MODES } from '../../../config/config.const';
 
@@ -33,8 +32,8 @@ interface MapsFormToolbarProps {
   readonly enable3D: boolean;
   readonly enableFirstPersonView: boolean;
   readonly mapId?: string;
-  readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly onSummaryClick?: () => void;
+  readonly isTablet: boolean;
 }
 
 function MapsFormToolbar({
@@ -53,8 +52,8 @@ function MapsFormToolbar({
   enable3D,
   enableFirstPersonView,
   mapId,
-  onTrackingChange,
   onSummaryClick,
+  isTablet,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -84,8 +83,8 @@ function MapsFormToolbar({
           enable3D={enable3D}
           enableFirstPersonView={enableFirstPersonView}
           mapId={mapId}
-          onTrackingChange={onTrackingChange}
           onSummaryClick={onSummaryClick}
+          isTablet={isTablet}
         />
         <FormButtons
           onCancel={onCancel}

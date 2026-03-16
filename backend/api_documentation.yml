@@ -388,10 +388,12 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the municipality
               region:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Region of the municipality
               geographicalBoundary:
                 type: object
@@ -403,16 +405,25 @@ paths:
                 properties:
                   minLatitude:
                     type: number
+                    minimum: -90
+                    maximum: 90
                     description: Minimun latitude of the municipality
                   minLongitude:
                     type: number
+                    minimum: -180
+                    maximum: 180
                     description: Minimun longitude of the municipality
                   maxLatitude:
                     type: number
+                    minimum: -90
+                    maximum: 90
                     description: Maximum latitude of the municipality
                   maxLongitude:
                     type: number
+                    minimum: -180
+                    maximum: 180
                     description: Maximun longitude of the municipality
+            additionalProperties: false
             required:
               - name
               - region
@@ -445,7 +456,7 @@ paths:
             example:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
-                region: Catalonia
+                region: Europe
                 geographicalBoundary:
                   minLatitude: 41.32
                   minLongitude: 2.052
@@ -496,8 +507,19 @@ paths:
     get:
       summary: Get municipalities by filter
       description: >-
-        Returns all municipalities with the filter. Include page and pageSize
-        query parameters for paginated results.
+        Returns all municipalities with the filter.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Municipalities
       parameters:
@@ -515,6 +537,14 @@ paths:
           required: false
           in: query
           name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
@@ -546,7 +576,7 @@ paths:
                 example:
                   - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                     name: Barcelona
-                    region: Catalonia
+                    region: Europe
                     geographicalBoundary:
                       minLatitude: 41.32
                       minLongitude: 2.052
@@ -609,7 +639,7 @@ paths:
                   data:
                     - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                       name: Barcelona
-                      region: Catalonia
+                      region: Europe
                       geographicalBoundary:
                         minLatitude: 41.32
                         minLongitude: 2.052
@@ -628,6 +658,66 @@ paths:
                     page: 1
                     pageSize: 10
                     totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -696,7 +786,7 @@ paths:
             example:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
-                region: Catalonia
+                region: Europe
                 geographicalBoundary:
                   minLatitude: 41.32
                   minLongitude: 2.052
@@ -814,10 +904,12 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the municipality
               region:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Region of the municipality
               geographicalBoundary:
                 type: object
@@ -829,16 +921,25 @@ paths:
                 properties:
                   minLatitude:
                     type: number
+                    minimum: -90
+                    maximum: 90
                     description: Minimun latitude of the municipality
                   minLongitude:
                     type: number
+                    minimum: -180
+                    maximum: 180
                     description: Minimun longitude of the municipality
                   maxLatitude:
                     type: number
+                    minimum: -90
+                    maximum: 90
                     description: Maximum latitude of the municipality
                   maxLongitude:
                     type: number
+                    minimum: -180
+                    maximum: 180
                     description: Maximun longitude of the municipality
+            additionalProperties: false
             required:
               - name
               - region
@@ -876,7 +977,7 @@ paths:
             example:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona Updated
-                region: Catalonia
+                region: Europe
                 geographicalBoundary:
                   minLatitude: 41.32
                   minLongitude: 2.052
@@ -965,7 +1066,7 @@ paths:
             example:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
-                region: Catalonia
+                region: Europe
                 geographicalBoundary:
                   minLatitude: 41.32
                   minLongitude: 2.052
@@ -1122,49 +1223,36 @@ paths:
             items:
               type: object
               required:
-                - acceptance_datetime
                 - cookie_id
               properties:
                 cookie_id:
                   type: string
                   description: Cookie ID
-                acceptance_datetime:
-                  type: string
-                  format: date-time
-                  description: Date of acceptance
+              additionalProperties: false
             minItems: 1
       responses:
-        '200':
+        '201':
           description: Default Response
           schema:
             type: array
             items:
               type: object
               properties:
-                data:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                      user_id:
-                        type: string
-                      cookie_id:
-                        type: string
-                      acceptance_datetime:
-                        type: string
-                        format: date-time
-              required:
-                - cookie_id
-                - acceptance_datetime
+                id:
+                  type: string
+                  format: uuid
+                user_id:
+                  type: string
+                cookie_id:
+                  type: string
+                acceptance_datetime:
+                  type: string
+                  format: date-time
             example:
-              - data:
-                  - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
-                    user_id: '1234567890'
-                    cookie_id: analytics_cookie
-                    acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                user_id: '1234567890'
+                cookie_id: analytics_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1209,52 +1297,36 @@ paths:
             items:
               type: object
               required:
-                - acceptance_datetime
                 - cookie_id
               properties:
                 cookie_id:
                   type: string
                   description: Cookie ID
-                acceptance_datetime:
-                  type: string
-                  format: date-time
-                  description: Date of acceptance
+              additionalProperties: false
             minItems: 1
       responses:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              data:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    data:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            format: uuid
-                          user_id:
-                            type: string
-                          cookie_id:
-                            type: string
-                          acceptance_datetime:
-                            type: string
-                            format: date-time
-                  required:
-                    - cookie_id
-                    - acceptance_datetime
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                user_id:
+                  type: string
+                cookie_id:
+                  type: string
+                acceptance_datetime:
+                  type: string
+                  format: date-time
             example:
-              data:
-                - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
-                  user_id: '1234567890'
-                  cookie_id: analytics_cookie
-                  acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+                user_id: '1234567890'
+                cookie_id: analytics_cookie
+                acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1417,7 +1489,20 @@ paths:
   /api/dataSources:
     get:
       summary: List all data sources
-      description: Returns a list of all configured data sources
+      description: >-
+        Returns all data sources with optional filters.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - DataSources
       parameters:
@@ -1426,123 +1511,355 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                attribution:
-                  type: string
-                  nullable: true
-                sourceConfiguration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  required:
-                    - type
-                    - url
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the data source
+                    attribution:
+                      type: string
                       nullable: true
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                        - OTHER
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                      nullable: true
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                      nullable: true
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
-                      nullable: true
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the security configuration
-                      nullable: true
-                  allOf:
-                    - anyOf:
-                        - properties:
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          minLength: 1
+                          pattern: ^https?://
+                          description: URL of the data source
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the data source
+                          nullable: true
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                            - OTHER
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          minLength: 1
+                          pattern: ^https?://
+                          description: URL of the authentication server
+                          nullable: true
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                          nullable: true
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                          nullable: true
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the security configuration
+                          nullable: true
+                      allOf:
+                        - anyOf:
+                            - type: object
+                              properties:
+                                type:
+                                  not:
+                                    enum:
+                                      - EXTERNAL_OAUTH2
+                            - type: object
+                              required:
+                                - authServer
+                                - clientId
+                                - clientSecret
+                      example:
+                        type: EU_LDT_DATA_PLATFORM
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                example:
+                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                    name: EU LDT Platform
+                    attribution: Example attribution text
+                    sourceConfiguration:
+                      type: EU_LDT_DATA_PLATFORM
+                      url: https://data.platform.eu
+                      headers: []
+                    securityConfiguration:
+                      type: EU_LDT_IDENTITY_MANAGEMENT
+                      authServer: null
+                      clientId: null
+                      clientSecret: null
+                      headers: []
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        attribution:
+                          type: string
+                          nullable: true
+                        sourceConfiguration:
+                          type: object
+                          required:
+                            - type
+                            - url
+                          properties:
                             type:
-                              not:
-                                enum:
-                                  - EXTERNAL_OAUTH2
-                        - required:
-                            - authServer
-                            - clientId
-                            - clientSecret
-                  example:
-                    type: EU_LDT_DATA_PLATFORM
-                    authServer: null
-                    clientId: null
-                    clientSecret: null
-                    headers: []
-            example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  clientSecret: null
-                  headers: []
+                              type: string
+                              enum:
+                                - EU_LDT_DATA_PLATFORM
+                                - EU_LDT_USE_CASES_&_SCENARIOS
+                                - EXTERNAL
+                              description: Type of the data source
+                            url:
+                              type: string
+                              format: uri
+                              minLength: 1
+                              pattern: ^https?://
+                              description: URL of the data source
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the data source
+                              nullable: true
+                        securityConfiguration:
+                          type: object
+                          required:
+                            - type
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - EU_LDT_IDENTITY_MANAGEMENT
+                                - EXTERNAL_OAUTH2
+                                - OTHER
+                              description: Type of security configuration
+                            authServer:
+                              type: string
+                              format: uri
+                              minLength: 1
+                              pattern: ^https?://
+                              description: URL of the authentication server
+                              nullable: true
+                            clientId:
+                              type: string
+                              description: Client ID for authentication
+                              nullable: true
+                            clientSecret:
+                              type: string
+                              description: Client secret for authentication
+                              nullable: true
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the security configuration
+                              nullable: true
+                          allOf:
+                            - anyOf:
+                                - type: object
+                                  properties:
+                                    type:
+                                      not:
+                                        enum:
+                                          - EXTERNAL_OAUTH2
+                                - type: object
+                                  required:
+                                    - authServer
+                                    - clientId
+                                    - clientSecret
+                          example:
+                            type: EU_LDT_DATA_PLATFORM
+                            authServer: null
+                            clientId: null
+                            clientSecret: null
+                            headers: []
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                      name: EU LDT Platform
+                      attribution: Example attribution text
+                      sourceConfiguration:
+                        type: EU_LDT_DATA_PLATFORM
+                        url: https://data.platform.eu
+                        headers: []
+                      securityConfiguration:
+                        type: EU_LDT_IDENTITY_MANAGEMENT
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -1599,6 +1916,7 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the data source
               attribution:
                 type: string
@@ -1621,6 +1939,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -1651,6 +1971,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -1677,118 +1999,349 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
+            additionalProperties: false
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                name:
-                  type: string
-                attribution:
-                  type: string
-                  nullable: true
-                sourceConfiguration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  required:
-                    - type
-                    - url
                   properties:
-                    type:
+                    id:
                       type: string
-                      enum:
-                        - EU_LDT_DATA_PLATFORM
-                        - EU_LDT_USE_CASES_&_SCENARIOS
-                        - EXTERNAL
-                      description: Type of the data source
-                    url:
+                      format: uuid
+                    name:
                       type: string
-                      format: uri
-                      description: URL of the data source
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the data source
+                    attribution:
+                      type: string
                       nullable: true
-                securityConfiguration:
-                  type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - EU_LDT_IDENTITY_MANAGEMENT
-                        - EXTERNAL_OAUTH2
-                        - OTHER
-                      description: Type of security configuration
-                    authServer:
-                      type: string
-                      format: uri
-                      description: URL of the authentication server
-                      nullable: true
-                    clientId:
-                      type: string
-                      description: Client ID for authentication
-                      nullable: true
-                    clientSecret:
-                      type: string
-                      description: Client secret for authentication
-                      nullable: true
-                    headers:
-                      type: array
-                      items:
-                        type: object
-                        properties:
-                          key:
-                            type: string
-                          value:
-                            type: string
-                        required:
-                          - key
-                          - value
-                      description: Headers for the security configuration
-                      nullable: true
-                  allOf:
-                    - anyOf:
-                        - properties:
+                    sourceConfiguration:
+                      type: object
+                      required:
+                        - type
+                        - url
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_DATA_PLATFORM
+                            - EU_LDT_USE_CASES_&_SCENARIOS
+                            - EXTERNAL
+                          description: Type of the data source
+                        url:
+                          type: string
+                          format: uri
+                          minLength: 1
+                          pattern: ^https?://
+                          description: URL of the data source
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the data source
+                          nullable: true
+                    securityConfiguration:
+                      type: object
+                      required:
+                        - type
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - EU_LDT_IDENTITY_MANAGEMENT
+                            - EXTERNAL_OAUTH2
+                            - OTHER
+                          description: Type of security configuration
+                        authServer:
+                          type: string
+                          format: uri
+                          minLength: 1
+                          pattern: ^https?://
+                          description: URL of the authentication server
+                          nullable: true
+                        clientId:
+                          type: string
+                          description: Client ID for authentication
+                          nullable: true
+                        clientSecret:
+                          type: string
+                          description: Client secret for authentication
+                          nullable: true
+                        headers:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              key:
+                                type: string
+                              value:
+                                type: string
+                            required:
+                              - key
+                              - value
+                          description: Headers for the security configuration
+                          nullable: true
+                      allOf:
+                        - anyOf:
+                            - type: object
+                              properties:
+                                type:
+                                  not:
+                                    enum:
+                                      - EXTERNAL_OAUTH2
+                            - type: object
+                              required:
+                                - authServer
+                                - clientId
+                                - clientSecret
+                      example:
+                        type: EU_LDT_DATA_PLATFORM
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                example:
+                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                    name: EU LDT Platform
+                    attribution: Example attribution text
+                    sourceConfiguration:
+                      type: EU_LDT_DATA_PLATFORM
+                      url: https://data.platform.eu
+                      headers: []
+                    securityConfiguration:
+                      type: EU_LDT_IDENTITY_MANAGEMENT
+                      authServer: null
+                      clientId: null
+                      clientSecret: null
+                      headers: []
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        attribution:
+                          type: string
+                          nullable: true
+                        sourceConfiguration:
+                          type: object
+                          required:
+                            - type
+                            - url
+                          properties:
                             type:
-                              not:
-                                enum:
-                                  - EXTERNAL_OAUTH2
-                        - required:
-                            - authServer
-                            - clientId
-                            - clientSecret
-                  example:
-                    type: EU_LDT_DATA_PLATFORM
-                    authServer: null
-                    clientId: null
-                    clientSecret: null
-                    headers: []
+                              type: string
+                              enum:
+                                - EU_LDT_DATA_PLATFORM
+                                - EU_LDT_USE_CASES_&_SCENARIOS
+                                - EXTERNAL
+                              description: Type of the data source
+                            url:
+                              type: string
+                              format: uri
+                              minLength: 1
+                              pattern: ^https?://
+                              description: URL of the data source
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the data source
+                              nullable: true
+                        securityConfiguration:
+                          type: object
+                          required:
+                            - type
+                          properties:
+                            type:
+                              type: string
+                              enum:
+                                - EU_LDT_IDENTITY_MANAGEMENT
+                                - EXTERNAL_OAUTH2
+                                - OTHER
+                              description: Type of security configuration
+                            authServer:
+                              type: string
+                              format: uri
+                              minLength: 1
+                              pattern: ^https?://
+                              description: URL of the authentication server
+                              nullable: true
+                            clientId:
+                              type: string
+                              description: Client ID for authentication
+                              nullable: true
+                            clientSecret:
+                              type: string
+                              description: Client secret for authentication
+                              nullable: true
+                            headers:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                  value:
+                                    type: string
+                                required:
+                                  - key
+                                  - value
+                              description: Headers for the security configuration
+                              nullable: true
+                          allOf:
+                            - anyOf:
+                                - type: object
+                                  properties:
+                                    type:
+                                      not:
+                                        enum:
+                                          - EXTERNAL_OAUTH2
+                                - type: object
+                                  required:
+                                    - authServer
+                                    - clientId
+                                    - clientSecret
+                          example:
+                            type: EU_LDT_DATA_PLATFORM
+                            authServer: null
+                            clientId: null
+                            clientSecret: null
+                            headers: []
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                      name: EU LDT Platform
+                      attribution: Example attribution text
+                      sourceConfiguration:
+                        type: EU_LDT_DATA_PLATFORM
+                        url: https://data.platform.eu
+                        headers: []
+                      securityConfiguration:
+                        type: EU_LDT_IDENTITY_MANAGEMENT
+                        authServer: null
+                        clientId: null
+                        clientSecret: null
+                        headers: []
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
             example:
               - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
                 name: EU LDT Platform
@@ -1832,6 +2385,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -1862,6 +2417,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -1888,12 +2445,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2010,6 +2569,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2040,6 +2601,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2066,12 +2629,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2220,6 +2785,7 @@ paths:
               name:
                 type: string
                 minLength: 1
+                maxLength: 50
                 description: Name of the data source
               attribution:
                 type: string
@@ -2242,6 +2808,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2272,6 +2840,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2298,15 +2868,18 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data source to update
@@ -2343,6 +2916,8 @@ paths:
                   url:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the data source
                   headers:
                     type: array
@@ -2373,6 +2948,8 @@ paths:
                   authServer:
                     type: string
                     format: uri
+                    minLength: 1
+                    pattern: ^https?://
                     description: URL of the authentication server
                     nullable: true
                   clientId:
@@ -2399,12 +2976,14 @@ paths:
                     nullable: true
                 allOf:
                   - anyOf:
-                      - properties:
+                      - type: object
+                        properties:
                           type:
                             not:
                               enum:
                                 - EXTERNAL_OAUTH2
-                      - required:
+                      - type: object
+                        required:
                           - authServer
                           - clientId
                           - clientSecret
@@ -2922,6 +3501,7 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            additionalProperties: false
       responses:
         '201':
           description: Default Response
@@ -2941,13 +3521,15 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                id:
-                  type: string
-                  format: uuid
-                  description: Data source ID
-                name:
-                  type: string
-                  description: Name of the data source
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
               type:
                 type: string
                 enum:
@@ -3003,7 +3585,20 @@ paths:
                 details: An unexpected error occurred
     get:
       summary: List all data layers
-      description: Retrieves a list of all data layers
+      description: >-
+        Retrieves a list of all data layers.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - DataLayers
       parameters:
@@ -3011,63 +3606,227 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the data layer
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the data layer
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                dataSource:
-                  id:
-                    type: string
-                    format: uuid
-                    description: Data source ID
-                  name:
-                    type: string
-                    description: Name of the data source
-                type:
-                  type: string
-                  enum:
-                    - BASE
-                    - STATIC
-                    - SCHEDULED
-                    - REAL_TIME
-                  description: Type of the data layer
-                configuration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  additionalProperties:
-                    type: string
-                  description: Configuration object for the data layer
-                  maxProperties: 250
-                plotsCount:
-                  type: integer
-                  description: Number of plots associated with the data layer
-            example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: REAL_TIME
-                configuration:
-                  updateInterval: '30'
-                  dataFormat: json
-                plotsCount: 3
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the data layer
+                    name:
+                      type: string
+                      maxLength: 50
+                      description: Name of the data layer
+                    owner:
+                      type: string
+                      format: uuid
+                      description: Owner ID
+                    dataSource:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Data source ID
+                        name:
+                          type: string
+                          description: Name of the data source
+                    type:
+                      type: string
+                      enum:
+                        - BASE
+                        - STATIC
+                        - SCHEDULED
+                        - REAL_TIME
+                      description: Type of the data layer
+                    configuration:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Configuration object for the data layer
+                      maxProperties: 250
+                    plotsCount:
+                      type: integer
+                      description: Number of plots associated with the data layer
+                example:
+                  - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    name: Traffic Flow Data
+                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                    dataSource:
+                      id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                      name: EU LDT Platform
+                    type: REAL_TIME
+                    configuration:
+                      updateInterval: '30'
+                      dataFormat: json
+                    plotsCount: 3
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the data layer
+                        name:
+                          type: string
+                          maxLength: 50
+                          description: Name of the data layer
+                        owner:
+                          type: string
+                          format: uuid
+                          description: Owner ID
+                        dataSource:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              description: Data source ID
+                            name:
+                              type: string
+                              description: Name of the data source
+                        type:
+                          type: string
+                          enum:
+                            - BASE
+                            - STATIC
+                            - SCHEDULED
+                            - REAL_TIME
+                          description: Type of the data layer
+                        configuration:
+                          type: object
+                          additionalProperties:
+                            type: string
+                          description: Configuration object for the data layer
+                          maxProperties: 250
+                        plotsCount:
+                          type: integer
+                          description: Number of plots associated with the data layer
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      name: Traffic Flow Data
+                      owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                      dataSource:
+                        id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                        name: EU LDT Platform
+                      type: REAL_TIME
+                      configuration:
+                        updateInterval: '30'
+                        dataFormat: json
+                      plotsCount: 3
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -3128,13 +3887,15 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                id:
-                  type: string
-                  format: uuid
-                  description: Data source ID
-                name:
-                  type: string
-                  description: Name of the data source
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
               type:
                 type: string
                 enum:
@@ -3224,6 +3985,7 @@ paths:
                   type: string
                 description: Configuration object for the data layer
                 maxProperties: 250
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer to update
@@ -3249,13 +4011,15 @@ paths:
                 format: uuid
                 description: Owner ID
               dataSource:
-                id:
-                  type: string
-                  format: uuid
-                  description: Data source ID
-                name:
-                  type: string
-                  description: Name of the data source
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: Data source ID
+                  name:
+                    type: string
+                    description: Name of the data source
               type:
                 type: string
                 enum:
@@ -3409,13 +4173,15 @@ paths:
                   format: uuid
                   description: Owner ID
                 dataSource:
-                  id:
-                    type: string
-                    format: uuid
-                    description: Data source ID
-                  name:
-                    type: string
-                    description: Name of the data source
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: Data source ID
+                    name:
+                      type: string
+                      description: Name of the data source
                 type:
                   type: string
                   enum:
@@ -3475,13 +4241,15 @@ paths:
                   format: uuid
                   description: Owner ID
                 dataSource:
-                  id:
-                    type: string
-                    format: uuid
-                    description: Data source ID
-                  name:
-                    type: string
-                    description: Name of the data source
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: Data source ID
+                    name:
+                      type: string
+                      description: Name of the data source
                 type:
                   type: string
                   enum:
@@ -3754,6 +4522,7 @@ paths:
                 type: object
                 additionalProperties: true
                 description: Configuration settings for the plot
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer to associate with the plot
@@ -3828,7 +4597,20 @@ paths:
                 details: An unexpected error occurred
     get:
       summary: List all plots for a data layer
-      description: Retrieves all plots associated with a specific data layer.
+      description: >-
+        Retrieves all plots associated with a specific data layer.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Plots
       parameters:
@@ -3836,6 +4618,24 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
         - type: string
           format: uuid
           description: ID of the data layer to retrieve plots for
@@ -3846,42 +4646,167 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: Unique identifier for the plot
-                name:
-                  type: string
-                  description: Name of the plot
-                owner:
-                  type: string
-                  description: Owner of the plot
-                plotType:
-                  type: string
-                  enum:
-                    - BAR_DIAGRAM
-                    - PIE_CHART
-                    - HISTOGRAM
-                    - SCATTERPLOT
-                    - TIME_SERIES_PLOT
-                  description: Type of plot
-                configuration:
+            oneOf:
+              - type: array
+                items:
                   type: object
-                  additionalProperties: true
-                  description: Configuration settings for the plot
-            example:
-              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                name: Traffic Flow Chart
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                plotType: TIME_SERIES_PLOT
-                configuration:
-                  xAxis: timestamp
-                  yAxis: vehicle_count
-                  color: '#3366cc'
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier for the plot
+                    name:
+                      type: string
+                      description: Name of the plot
+                    owner:
+                      type: string
+                      description: Owner of the plot
+                    plotType:
+                      type: string
+                      enum:
+                        - BAR_DIAGRAM
+                        - PIE_CHART
+                        - HISTOGRAM
+                        - SCATTERPLOT
+                        - TIME_SERIES_PLOT
+                      description: Type of plot
+                    configuration:
+                      type: object
+                      additionalProperties: true
+                      description: Configuration settings for the plot
+                example:
+                  - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                    name: Traffic Flow Chart
+                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                    plotType: TIME_SERIES_PLOT
+                    configuration:
+                      xAxis: timestamp
+                      yAxis: vehicle_count
+                      color: '#3366cc'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: Unique identifier for the plot
+                        name:
+                          type: string
+                          description: Name of the plot
+                        owner:
+                          type: string
+                          description: Owner of the plot
+                        plotType:
+                          type: string
+                          enum:
+                            - BAR_DIAGRAM
+                            - PIE_CHART
+                            - HISTOGRAM
+                            - SCATTERPLOT
+                            - TIME_SERIES_PLOT
+                          description: Type of plot
+                        configuration:
+                          type: object
+                          additionalProperties: true
+                          description: Configuration settings for the plot
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                      name: Traffic Flow Chart
+                      owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                      plotType: TIME_SERIES_PLOT
+                      configuration:
+                        xAxis: timestamp
+                        yAxis: vehicle_count
+                        color: '#3366cc'
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -4023,6 +4948,7 @@ paths:
               configuration:
                 type: object
                 additionalProperties: true
+            additionalProperties: false
             required:
               - name
               - plotType
@@ -4633,8 +5559,11 @@ paths:
             required:
               - name
               - scope
+              - description
+              - style_url
               - layers
               - plots
+              - municipalities
             properties:
               name:
                 type: string
@@ -4650,13 +5579,13 @@ paths:
                 description: Type of the scope
               description:
                 type: string
+                maxLength: 160
+                minLength: 1
                 description: Description of the map
               style_url:
                 type: string
+                format: uuid
                 description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
               layers:
                 type: array
                 items:
@@ -4671,11 +5600,128 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: boolean
+                              description: Layer visibility
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: boolean
+                              description: Layer visibility
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -4697,115 +5743,44 @@ paths:
                   type: string
                   format: uuid
                 description: List of municipalities IDs
+            additionalProperties: false
       responses:
         '201':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      visibility: visible
-                      opacity: '1.0'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -4836,7 +5811,20 @@ paths:
                 details: An unexpected error occurred
     get:
       summary: List all maps
-      description: Retrieves a list of all maps
+      description: >-
+        Retrieves a list of all maps.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Maps
       parameters:
@@ -4844,101 +5832,28 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Type of the scope
-                description:
-                  type: string
-                  description: Description of the map
-                data:
-                  type: string
-                  description: Data of the map
-                style_url:
-                  type: string
-                  description: Style URL of the map
-                map_image:
-                  type: string
-                  description: Image of the map
-                municipalities:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the municipality
-                      name:
-                        type: string
-                      geographicalBoundary:
-                        type: object
-                        properties:
-                          minLatitude:
-                            type: number
-                          minLongitude:
-                            type: number
-                          maxLatitude:
-                            type: number
-                          maxLongitude:
-                            type: number
-                layers:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the data layer
-                      layerId:
-                        type: string
-                        format: uuid
-                        description: ID of the map data layer
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
-                plots:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the plot
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
             example:
               - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                 name: Traffic Analysis Map
@@ -4947,14 +5862,31 @@ paths:
                   - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                     layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
                     configuration:
-                      visibility: visible
-                      opacity: '1.0'
-                plots: []
-                municipalities: []
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
+                      name: Pinkie
+                      type: circle
+                      unit: M
+                      color: '{"default":"#000000ff","type":"FIX"}'
+                      height: '0'
+                      opacity: '100'
+                      beforeKey: ''
+                      visibility: 'true'
+                      interactive: 'false'
+                plots:
+                  - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                    configuration:
+                      key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      name: Duplicated_Plot
+                      visibility: 'true'
+                      dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                municipalities:
+                  - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                    name: Barcelona
+                    region: Europe
+                    geographicalBoundary:
+                      minLatitude: 41.32
+                      minLongitude: 2.052
+                      maxLatitude: 41.469
+                      maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -5000,111 +5932,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      visibility: visible
-                      opacity: '1.0'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -5143,6 +6003,14 @@ paths:
           in: body
           schema:
             type: object
+            required:
+              - name
+              - scope
+              - description
+              - style_url
+              - layers
+              - plots
+              - municipalities
             properties:
               name:
                 type: string
@@ -5156,12 +6024,15 @@ paths:
                   - RESTRICTED
                   - PUBLIC
                 description: Type of the scope
+              description:
+                type: string
+                maxLength: 160
+                minLength: 1
+                description: Description of the map
               style_url:
                 type: string
+                format: uuid
                 description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
               layers:
                 type: array
                 items:
@@ -5176,11 +6047,128 @@ paths:
                       format: uuid
                       description: ID of the map data layer
                     configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
+                      oneOf:
+                        - type: object
+                          required:
+                            - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: boolean
+                              description: Layer visibility
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                            type:
+                              type: string
+                              enum:
+                                - fill
+                                - line
+                                - circle
+                                - fill-extrusion
+                          additionalProperties: false
+                        - type: object
+                          required:
+                            - key
+                            - type
+                            - name
+                            - opacity
+                            - visibility
+                            - interactive
+                            - beforeKey
+                            - color
+                            - height
+                            - unit
+                            - mapFonts
+                            - propField
+                          properties:
+                            key:
+                              type: string
+                              description: Layer configuration key
+                            name:
+                              type: string
+                              minLength: 1
+                              maxLength: 50
+                              description: Layer configuration name
+                            opacity:
+                              type: number
+                              minimum: 0
+                              maximum: 100
+                              description: Layer opacity value between 0 and 100
+                            visibility:
+                              type: boolean
+                              description: Layer visibility
+                            interactive:
+                              type: string
+                              enum:
+                                - 'true'
+                                - 'false'
+                            beforeKey:
+                              type:
+                                - string
+                                - 'null'
+                              description: Key of layer to render before
+                            color:
+                              type: string
+                              description: Color configuration
+                            height:
+                              type: string
+                            unit:
+                              type: string
+                              enum:
+                                - M
+                                - DM
+                                - CM
+                                - MM
+                            type:
+                              type: string
+                              enum:
+                                - symbol
+                            mapFonts:
+                              type: string
+                            propField:
+                              type: string
+                          additionalProperties: false
               plots:
                 type: array
                 items:
@@ -5196,6 +6184,13 @@ paths:
                         type: string
                       description: Configuration object
                       maxProperties: 250
+              municipalities:
+                type: array
+                items:
+                  type: string
+                  format: uuid
+                description: List of municipalities IDs
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the map to update
@@ -5206,111 +6201,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              id:
-                type: string
-                format: uuid
-                description: ID of the map
-              name:
-                type: string
-                maxLength: 50
-                description: Name of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID
-              scope:
-                type: string
-                enum:
-                  - PRIVATE
-                  - RESTRICTED
-                  - PUBLIC
-                description: Type of the scope
-              description:
-                type: string
-                description: Description of the map
-              data:
-                type: string
-                description: Data of the map
-              style_url:
-                type: string
-                description: Style URL of the map
-              map_image:
-                type: string
-                description: Image of the map
-              municipalities:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the municipality
-                    name:
-                      type: string
-                    geographicalBoundary:
-                      type: object
-                      properties:
-                        minLatitude:
-                          type: number
-                        minLongitude:
-                          type: number
-                        maxLatitude:
-                          type: number
-                        maxLongitude:
-                          type: number
-              layers:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the data layer
-                    layerId:
-                      type: string
-                      format: uuid
-                      description: ID of the map data layer
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
-              plots:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: ID of the plot
-                    configuration:
-                      type: object
-                      additionalProperties:
-                        type: string
-                      description: Configuration object
-                      maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map Updated
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: RESTRICTED
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic-v2.json
-                map_image: https://example.com/images/traffic-map-v2.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      visibility: visible
-                      opacity: '0.8'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -5419,113 +6342,39 @@ paths:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Type of the scope
-                description:
-                  type: string
-                  description: Description of the map
-                data:
-                  type: string
-                  description: Data of the map
-                style_url:
-                  type: string
-                  description: Style URL of the map
-                map_image:
-                  type: string
-                  description: Image of the map
-                municipalities:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the municipality
-                      name:
-                        type: string
-                      geographicalBoundary:
-                        type: object
-                        properties:
-                          minLatitude:
-                            type: number
-                          minLongitude:
-                            type: number
-                          maxLatitude:
-                            type: number
-                          maxLongitude:
-                            type: number
-                layers:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the data layer
-                      layerId:
-                        type: string
-                        format: uuid
-                        description: ID of the map data layer
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
-                plots:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the plot
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: Real-time traffic monitoring map
-                style_url: https://example.com/styles/traffic.json
-                map_image: https://example.com/images/traffic-map.png
-                municipalities: []
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      visibility: visible
-                      opacity: '1.0'
-                plots: []
+              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                  name: Traffic Analysis Map
+                  scope: PUBLIC
+                  layers:
+                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                      configuration:
+                        name: Pinkie
+                        type: circle
+                        unit: M
+                        color: '{"default":"#000000ff","type":"FIX"}'
+                        height: '0'
+                        opacity: '100'
+                        beforeKey: ''
+                        visibility: 'true'
+                        interactive: 'false'
+                  plots:
+                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      configuration:
+                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                        name: Duplicated_Plot
+                        visibility: 'true'
+                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                  municipalities:
+                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                      name: Barcelona
+                      region: Europe
+                      geographicalBoundary:
+                        minLatitude: 41.32
+                        minLongitude: 2.052
+                        maxLatitude: 41.469
+                        maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -5540,103 +6389,6 @@ paths:
             example:
               - error: Bad request
                 details: Invalid parameter
-        '404':
-          description: Returns empty array when no map is found
-          schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Type of the scope
-                description:
-                  type: string
-                  description: Description of the map
-                data:
-                  type: string
-                  description: Data of the map
-                style_url:
-                  type: string
-                  description: Style URL of the map
-                map_image:
-                  type: string
-                  description: Image of the map
-                municipalities:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the municipality
-                      name:
-                        type: string
-                      geographicalBoundary:
-                        type: object
-                        properties:
-                          minLatitude:
-                            type: number
-                          minLongitude:
-                            type: number
-                          maxLatitude:
-                            type: number
-                          maxLongitude:
-                            type: number
-                layers:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the data layer
-                      layerId:
-                        type: string
-                        format: uuid
-                        description: ID of the map data layer
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
-                plots:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      id:
-                        type: string
-                        format: uuid
-                        description: ID of the plot
-                      configuration:
-                        type: object
-                        additionalProperties:
-                          type: string
-                        description: Configuration object
-                        maxProperties: 250
-            description: Returns empty array when no map is found
-            example:
-              - []
         '500':
           description: Default Response
           schema:
@@ -5661,7 +6413,7 @@ paths:
         - Maps
       parameters:
         - type: string
-          description: A URL-encoded JSON string with export parameters.
+          description: A URL-encoded JSON object with export parameters.
           required: true
           in: query
           name: exportData
@@ -6246,7 +6998,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'
@@ -6261,24 +7012,95 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+              map:
+                type: object
+                description: map information
+                properties:
+                  name:
+                    type: string
+                    description: Name of the map
+                  scope:
+                    type: string
+                    enum:
+                      - PRIVATE
+                      - RESTRICTED
+                      - PUBLIC
+                    description: Scope type of the report
+                  map_image:
+                    type: string
+                    description: Image of the map
+                  layers:
+                    type: array
+                    description: Map data layers with layerId and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - layerId
+                        - configuration
+                      properties:
+                        layerId:
+                          type: string
+                          format: uuid
+                          description: ID of the layer
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
+                  plots:
+                    type: array
+                    description: Map plots with id and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - configuration
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the plot
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
             example:
-              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                name: Monthly Traffic Report
-                description: Monthly summary of traffic data
-                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+              name: Monthly Traffic Report
+              description: Monthly summary of traffic data
+              map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              scope: PUBLIC
+              layers:
+                - traffic_flow
+              plots:
+                - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              frecuency: |-
+                DTSTART:20251106T090000Z
+                RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+              instances: 0
+              next_run: '2025-02-01T09:00:00Z'
+              createdAt: '2025-01-01T10:00:00Z'
+              updatedAt: '2025-01-15T14:30:00Z'
+              map:
+                name: Traffic Analysis Map
                 scope: PUBLIC
+                map_image: base64-encoded-image-data
                 layers:
-                  - traffic_flow
+                  - layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      name: Traffic Flow Layer
                 plots:
-                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                frecuency: |-
-                  DTSTART:20251106T090000Z
-                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
-                instances: 5
-                next_run: '2025-02-01T09:00:00Z'
-                createdAt: '2025-01-01T10:00:00Z'
-                updatedAt: '2025-01-15T14:30:00Z'
+                  - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                    configuration:
+                      name: Traffic Volume Plot
         '400':
           description: Default Response
           schema:
@@ -6360,6 +7182,7 @@ paths:
                 type: array
                 items:
                   type: string
+                  format: uuid
                   description: Layer configuration key
                 minItems: 1
                 description: >-
@@ -6369,6 +7192,7 @@ paths:
                 type: array
                 items:
                   type: string
+                  format: uuid
                   description: Plot ID
                 description: Array of plot IDs for the report (optional)
               frecuency:
@@ -6381,6 +7205,9 @@ paths:
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1
+                pattern: >-
+                  ^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the map
@@ -6441,7 +7268,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'
@@ -6456,25 +7282,84 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+              map:
+                type: object
+                description: map information
+                properties:
+                  name:
+                    type: string
+                    description: Name of the map
+                  scope:
+                    type: string
+                    enum:
+                      - PRIVATE
+                      - RESTRICTED
+                      - PUBLIC
+                    description: Scope type of the report
+                  map_image:
+                    type: string
+                    description: Image of the map
+                  layers:
+                    type: array
+                    description: Map data layers with layerId and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - layerId
+                        - configuration
+                      properties:
+                        layerId:
+                          type: string
+                          format: uuid
+                          description: ID of the layer
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
+                  plots:
+                    type: array
+                    description: Map plots with id and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - configuration
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the plot
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
             example:
-              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                name: Monthly Traffic Report Updated
-                description: Updated monthly summary of traffic data
-                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: RESTRICTED
-                layers:
-                  - traffic_flow
-                  - congestion
-                plots:
-                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                frecuency: |-
-                  DTSTART:20251106T090000Z
-                  RRULE:FREQ=WEEKLY;BYDAY=MO
-                instances: 5
-                next_run: '2025-02-03T09:00:00Z'
-                createdAt: '2025-01-01T10:00:00Z'
-                updatedAt: '2025-01-20T16:45:00Z'
+              id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+              name: Monthly Traffic Report Updated
+              description: Updated monthly summary of traffic data
+              map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              scope: RESTRICTED
+              layers:
+                - traffic_flow
+                - congestion
+              plots:
+                - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              frecuency: |-
+                DTSTART:20251106T090000Z
+                RRULE:FREQ=WEEKLY;BYDAY=MO
+              instances: 0
+              next_run: '2025-02-03T09:00:00Z'
+              createdAt: '2025-01-01T10:00:00Z'
+              updatedAt: '2025-01-20T16:45:00Z'
         '400':
           description: Default Response
           schema:
@@ -6678,7 +7563,6 @@ paths:
                 instances:
                   type: integer
                   description: Count of generated report instances
-                  default: 0
                 next_run:
                   type:
                     - 'null'
@@ -6693,26 +7577,69 @@ paths:
                   type: string
                   format: date-time
                   description: Last update date/time in UTC
+                map:
+                  type: object
+                  description: map information
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the map
+                    scope:
+                      type: string
+                      enum:
+                        - PRIVATE
+                        - RESTRICTED
+                        - PUBLIC
+                      description: Scope type of the report
+                    map_image:
+                      type: string
+                      description: Image of the map
+                    layers:
+                      type: array
+                      description: Map data layers with layerId and configuration.name
+                      items:
+                        type: object
+                        required:
+                          - layerId
+                          - configuration
+                        properties:
+                          layerId:
+                            type: string
+                            format: uuid
+                            description: ID of the layer
+                          configuration:
+                            type: object
+                            required:
+                              - name
+                            properties:
+                              name:
+                                type: string
+                                description: Name of the layer/plot
+                    plots:
+                      type: array
+                      description: Map plots with id and configuration.name
+                      items:
+                        type: object
+                        required:
+                          - id
+                          - configuration
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                            description: ID of the plot
+                          configuration:
+                            type: object
+                            required:
+                              - name
+                            properties:
+                              name:
+                                type: string
+                                description: Name of the layer/plot
             description: Returns array with report if found, empty array if not found
             example:
-              - - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                  name: Monthly Traffic Report
-                  description: Monthly summary of traffic data
-                  map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  layers:
-                    - traffic_flow
-                    - congestion
-                  plots:
-                    - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                  frecuency: |-
-                    DTSTART:20251106T090000Z
-                    RRULE:FREQ=MONTHLY;BYMONTHDAY=1
-                  instances: 5
-                  next_run: '2025-02-01T09:00:00Z'
-                  createdAt: '2025-01-01T10:00:00Z'
-                  updatedAt: '2025-01-15T14:30:00Z'
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report
         '400':
           description: Default Response
           schema:
@@ -6744,7 +7671,20 @@ paths:
   /api/reports:
     get:
       summary: List all reports
-      description: Retrieves a list of all reports
+      description: >-
+        Retrieves a list of all reports.
+
+
+        **Response formats:**
+
+        - Default: Returns array directly `[{...}]`
+
+        - With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`
+
+        - With `select=true` (no pagination): Returns `[{ id, name }]`
+
+        - With `select=true` + pagination: Returns `{ data: [{ id, name }],
+        pagination: {...} }`
       tags:
         - Reports
       parameters:
@@ -6752,89 +7692,411 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
+        - type: string
+          enum:
+            - 'true'
+            - 'false'
+          description: Return only id and name fields (optional)
+          required: false
+          in: query
+          name: select
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the report
-                name:
-                  type: string
-                  description: Name of the report
-                  maxLength: 100
-                description:
-                  type: string
-                  description: Description of the report
-                map_id:
-                  type: string
-                  format: uuid
-                  description: ID of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID of the report
-                scope:
-                  type: string
-                  enum:
-                    - PRIVATE
-                    - RESTRICTED
-                    - PUBLIC
-                  description: Scope type of the report
-                layers:
-                  type: array
-                  items:
-                    type: string
-                  description: Layer configuration keys for the report
-                plots:
-                  type: array
-                  items:
-                    type: string
-                  description: Plot IDs for the report
-                frecuency:
-                  type: string
-                  description: iCalendar recurrence rule (RRULE format)
-                instances:
-                  type: integer
-                  description: Count of generated report instances
-                  default: 0
-                next_run:
-                  type:
-                    - 'null'
-                    - string
-                  format: date-time
-                  description: Next scheduled run date/time in UTC
-                createdAt:
-                  type: string
-                  format: date-time
-                  description: Creation date/time in UTC
-                updatedAt:
-                  type: string
-                  format: date-time
-                  description: Last update date/time in UTC
-            example:
-              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                name: Monthly Traffic Report
-                description: Monthly summary of traffic data
-                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                layers:
-                  - traffic_flow
-                plots:
-                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                frecuency: |-
-                  DTSTART:20251106T090000Z
-                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
-                instances: 5
-                next_run: '2025-02-01T09:00:00Z'
-                createdAt: '2025-01-01T10:00:00Z'
-                updatedAt: '2025-01-15T14:30:00Z'
+            oneOf:
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: ID of the report
+                    name:
+                      type: string
+                      description: Name of the report
+                      maxLength: 100
+                    description:
+                      type: string
+                      description: Description of the report
+                    map_id:
+                      type: string
+                      format: uuid
+                      description: ID of the map
+                    owner:
+                      type: string
+                      format: uuid
+                      description: Owner ID of the report
+                    scope:
+                      type: string
+                      enum:
+                        - PRIVATE
+                        - RESTRICTED
+                        - PUBLIC
+                      description: Scope type of the report
+                    layers:
+                      type: array
+                      items:
+                        type: string
+                      description: Layer configuration keys for the report
+                    plots:
+                      type: array
+                      items:
+                        type: string
+                      description: Plot IDs for the report
+                    frecuency:
+                      type: string
+                      description: iCalendar recurrence rule (RRULE format)
+                    instances:
+                      type: integer
+                      description: Count of generated report instances
+                    next_run:
+                      type:
+                        - 'null'
+                        - string
+                      format: date-time
+                      description: Next scheduled run date/time in UTC
+                    createdAt:
+                      type: string
+                      format: date-time
+                      description: Creation date/time in UTC
+                    updatedAt:
+                      type: string
+                      format: date-time
+                      description: Last update date/time in UTC
+                    map:
+                      type: object
+                      description: map information
+                      properties:
+                        name:
+                          type: string
+                          description: Name of the map
+                        scope:
+                          type: string
+                          enum:
+                            - PRIVATE
+                            - RESTRICTED
+                            - PUBLIC
+                          description: Scope type of the report
+                        map_image:
+                          type: string
+                          description: Image of the map
+                        layers:
+                          type: array
+                          description: Map data layers with layerId and configuration.name
+                          items:
+                            type: object
+                            required:
+                              - layerId
+                              - configuration
+                            properties:
+                              layerId:
+                                type: string
+                                format: uuid
+                                description: ID of the layer
+                              configuration:
+                                type: object
+                                required:
+                                  - name
+                                properties:
+                                  name:
+                                    type: string
+                                    description: Name of the layer/plot
+                        plots:
+                          type: array
+                          description: Map plots with id and configuration.name
+                          items:
+                            type: object
+                            required:
+                              - id
+                              - configuration
+                            properties:
+                              id:
+                                type: string
+                                format: uuid
+                                description: ID of the plot
+                              configuration:
+                                type: object
+                                required:
+                                  - name
+                                properties:
+                                  name:
+                                    type: string
+                                    description: Name of the layer/plot
+                        isOwner:
+                          type: boolean
+                          description: >-
+                            Indicates if the current user is the owner of the
+                            map
+                example:
+                  - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                    name: Monthly Traffic Report
+                    description: Monthly summary of traffic data
+                    map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                    scope: PUBLIC
+                    layers:
+                      - traffic_flow
+                    plots:
+                      - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                    frecuency: |-
+                      DTSTART:20251106T090000Z
+                      RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                    instances: 5
+                    next_run: '2025-02-01T09:00:00Z'
+                    createdAt: '2025-01-01T10:00:00Z'
+                    updatedAt: '2025-01-15T14:30:00Z'
+                    map:
+                      name: Traffic Analysis Map
+                      scope: PUBLIC
+                      isOwner: false
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the report
+                        name:
+                          type: string
+                          description: Name of the report
+                          maxLength: 100
+                        description:
+                          type: string
+                          description: Description of the report
+                        map_id:
+                          type: string
+                          format: uuid
+                          description: ID of the map
+                        owner:
+                          type: string
+                          format: uuid
+                          description: Owner ID of the report
+                        scope:
+                          type: string
+                          enum:
+                            - PRIVATE
+                            - RESTRICTED
+                            - PUBLIC
+                          description: Scope type of the report
+                        layers:
+                          type: array
+                          items:
+                            type: string
+                          description: Layer configuration keys for the report
+                        plots:
+                          type: array
+                          items:
+                            type: string
+                          description: Plot IDs for the report
+                        frecuency:
+                          type: string
+                          description: iCalendar recurrence rule (RRULE format)
+                        instances:
+                          type: integer
+                          description: Count of generated report instances
+                        next_run:
+                          type:
+                            - 'null'
+                            - string
+                          format: date-time
+                          description: Next scheduled run date/time in UTC
+                        createdAt:
+                          type: string
+                          format: date-time
+                          description: Creation date/time in UTC
+                        updatedAt:
+                          type: string
+                          format: date-time
+                          description: Last update date/time in UTC
+                        map:
+                          type: object
+                          description: map information
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the map
+                            scope:
+                              type: string
+                              enum:
+                                - PRIVATE
+                                - RESTRICTED
+                                - PUBLIC
+                              description: Scope type of the report
+                            map_image:
+                              type: string
+                              description: Image of the map
+                            layers:
+                              type: array
+                              description: >-
+                                Map data layers with layerId and
+                                configuration.name
+                              items:
+                                type: object
+                                required:
+                                  - layerId
+                                  - configuration
+                                properties:
+                                  layerId:
+                                    type: string
+                                    format: uuid
+                                    description: ID of the layer
+                                  configuration:
+                                    type: object
+                                    required:
+                                      - name
+                                    properties:
+                                      name:
+                                        type: string
+                                        description: Name of the layer/plot
+                            plots:
+                              type: array
+                              description: Map plots with id and configuration.name
+                              items:
+                                type: object
+                                required:
+                                  - id
+                                  - configuration
+                                properties:
+                                  id:
+                                    type: string
+                                    format: uuid
+                                    description: ID of the plot
+                                  configuration:
+                                    type: object
+                                    required:
+                                      - name
+                                    properties:
+                                      name:
+                                        type: string
+                                        description: Name of the layer/plot
+                            isOwner:
+                              type: boolean
+                              description: >-
+                                Indicates if the current user is the owner of
+                                the map
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                      name: Monthly Traffic Report
+                      description: Monthly summary of traffic data
+                      map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                      owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                      scope: PUBLIC
+                      layers:
+                        - traffic_flow
+                      plots:
+                        - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                      frecuency: |-
+                        DTSTART:20251106T090000Z
+                        RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                      instances: 5
+                      next_run: '2025-02-01T09:00:00Z'
+                      createdAt: '2025-01-01T10:00:00Z'
+                      updatedAt: '2025-01-15T14:30:00Z'
+                      map:
+                        name: Traffic Analysis Map
+                        scope: PUBLIC
+                        isOwner: false
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
+              - type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                  required:
+                    - id
+                    - name
+                example:
+                  - id: uuid-1
+                    name: Example 1
+                  - id: uuid-2
+                    name: Example 2
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                      required:
+                        - id
+                        - name
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: uuid-1
+                      name: Example 1
+                    - id: uuid-2
+                      name: Example 2
+                  pagination:
+                    total: 100
+                    page: 1
+                    pageSize: 10
+                    totalPages: 10
         '400':
           description: Default Response
           schema:
@@ -6926,7 +8188,6 @@ paths:
                 instances:
                   type: integer
                   description: Count of generated report instances
-                  default: 0
                 next_run:
                   type:
                     - 'null'
@@ -6941,24 +8202,83 @@ paths:
                   type: string
                   format: date-time
                   description: Last update date/time in UTC
+                map:
+                  type: object
+                  description: map information
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the map
+                    scope:
+                      type: string
+                      enum:
+                        - PRIVATE
+                        - RESTRICTED
+                        - PUBLIC
+                      description: Scope type of the report
+                    map_image:
+                      type: string
+                      description: Image of the map
+                    layers:
+                      type: array
+                      description: Map data layers with layerId and configuration.name
+                      items:
+                        type: object
+                        required:
+                          - layerId
+                          - configuration
+                        properties:
+                          layerId:
+                            type: string
+                            format: uuid
+                            description: ID of the layer
+                          configuration:
+                            type: object
+                            required:
+                              - name
+                            properties:
+                              name:
+                                type: string
+                                description: Name of the layer/plot
+                    plots:
+                      type: array
+                      description: Map plots with id and configuration.name
+                      items:
+                        type: object
+                        required:
+                          - id
+                          - configuration
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                            description: ID of the plot
+                          configuration:
+                            type: object
+                            required:
+                              - name
+                            properties:
+                              name:
+                                type: string
+                                description: Name of the layer/plot
             example:
-              - - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                  name: Monthly Traffic Report
-                  description: Monthly summary of traffic data
-                  map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  layers:
-                    - traffic_flow
-                  plots:
-                    - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                  frecuency: |-
-                    DTSTART:20251106T090000Z
-                    RRULE:FREQ=MONTHLY;BYMONTHDAY=1
-                  instances: 5
-                  next_run: '2025-02-01T09:00:00Z'
-                  createdAt: '2025-01-01T10:00:00Z'
-                  updatedAt: '2025-01-15T14:30:00Z'
+              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                name: Monthly Traffic Report
+                description: Monthly summary of traffic data
+                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                layers:
+                  - traffic_flow
+                plots:
+                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                frecuency: |-
+                  DTSTART:20251106T090000Z
+                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+                instances: 0
+                next_run: '2025-02-01T09:00:00Z'
+                createdAt: '2025-01-01T10:00:00Z'
+                updatedAt: '2025-01-15T14:30:00Z'
         '400':
           description: Default Response
           schema:
@@ -7040,6 +8360,7 @@ paths:
                 type: array
                 items:
                   type: string
+                  format: uuid
                   description: Layer configuration key
                 minItems: 1
                 description: >-
@@ -7049,6 +8370,7 @@ paths:
                 type: array
                 items:
                   type: string
+                  format: uuid
                   description: Plot ID
                 description: Array of plot IDs for the report (optional)
               frecuency:
@@ -7061,6 +8383,9 @@ paths:
 
                   RRULE:FREQ=DAILY;COUNT=10"
                 minLength: 1
+                pattern: >-
+                  ^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$
+            additionalProperties: false
         - type: string
           format: uuid
           description: ID of the map
@@ -7115,7 +8440,6 @@ paths:
               instances:
                 type: integer
                 description: Count of generated report instances
-                default: 0
               next_run:
                 type:
                   - 'null'
@@ -7130,24 +8454,83 @@ paths:
                 type: string
                 format: date-time
                 description: Last update date/time in UTC
+              map:
+                type: object
+                description: map information
+                properties:
+                  name:
+                    type: string
+                    description: Name of the map
+                  scope:
+                    type: string
+                    enum:
+                      - PRIVATE
+                      - RESTRICTED
+                      - PUBLIC
+                    description: Scope type of the report
+                  map_image:
+                    type: string
+                    description: Image of the map
+                  layers:
+                    type: array
+                    description: Map data layers with layerId and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - layerId
+                        - configuration
+                      properties:
+                        layerId:
+                          type: string
+                          format: uuid
+                          description: ID of the layer
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
+                  plots:
+                    type: array
+                    description: Map plots with id and configuration.name
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - configuration
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the plot
+                        configuration:
+                          type: object
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                              description: Name of the layer/plot
             example:
-              - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                name: Monthly Traffic Report
-                description: Monthly summary of traffic data
-                map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                layers:
-                  - traffic_flow
-                plots:
-                  - p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                frecuency: |-
-                  DTSTART:20251106T090000Z
-                  RRULE:FREQ=MONTHLY;BYMONTHDAY=1
-                instances: 0
-                next_run: '2025-02-01T09:00:00Z'
-                createdAt: '2025-01-01T10:00:00Z'
-                updatedAt: '2025-01-01T10:00:00Z'
+              id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+              name: Monthly Traffic Report
+              description: Monthly summary of traffic data
+              map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              scope: PUBLIC
+              layers:
+                - traffic_flow
+              plots:
+                - p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              frecuency: |-
+                DTSTART:20251106T090000Z
+                RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+              instances: 0
+              next_run: '2025-02-01T09:00:00Z'
+              createdAt: '2025-01-01T10:00:00Z'
+              updatedAt: '2025-01-01T10:00:00Z'
         '400':
           description: Default Response
           schema:
@@ -7216,8 +8599,7 @@ paths:
             type: string
             format: binary
             description: PDF report file
-            example:
-              - <binary PDF data>
+            example: <binary PDF data>
         '400':
           description: Default Response
           schema:
@@ -7263,7 +8645,9 @@ paths:
   /api/instances:
     get:
       summary: List all instances
-      description: Retrieves a list of all instances
+      description: >-
+        Retrieves a list of all instances. Include page and pageSize query
+        parameters for paginated results.
       tags:
         - Instances
       parameters:
@@ -7271,53 +8655,149 @@ paths:
           required: false
           in: query
           name: filters
+        - type: string
+          description: Page number (optional)
+          required: false
+          in: query
+          name: page
+        - type: string
+          description: Items per page (optional, max 50)
+          required: false
+          in: query
+          name: pageSize
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                created_at:
-                  type: string
-                  format: date-time
-                report_id:
-                  type: string
-                  format: uuid
-                report:
+            oneOf:
+              - type: array
+                items:
                   type: object
                   properties:
                     id:
                       type: string
                       format: uuid
-                    name:
+                    created_at:
                       type: string
-                    owner_id:
-                      type: string
-                      format: uuid
-                    scope:
-                      type: string
-                      enum:
-                        - PUBLIC
-                        - RESTRICTED
-                        - PRIVATE
-                    map_id:
+                      format: date-time
+                    report_id:
                       type: string
                       format: uuid
-            example:
-              - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
-                created_at: '2025-12-09T07:21:54.661Z'
-                report_id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
-                report:
-                  id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
-                  name: Example Report
-                  owner_id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                    report:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        owner_id:
+                          type: string
+                          format: uuid
+                        scope:
+                          type: string
+                          enum:
+                            - PUBLIC
+                            - RESTRICTED
+                            - PRIVATE
+                        map_id:
+                          type: string
+                          format: uuid
+                        map:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                example:
+                  - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
+                    created_at: '2025-12-09T07:21:54.661Z'
+                    report_id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
+                    report:
+                      id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
+                      name: Example Report
+                      owner_id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      scope: PUBLIC
+                      map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                      map:
+                        name: Example Map
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        created_at:
+                          type: string
+                          format: date-time
+                        report_id:
+                          type: string
+                          format: uuid
+                        report:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            name:
+                              type: string
+                            owner_id:
+                              type: string
+                              format: uuid
+                            scope:
+                              type: string
+                              enum:
+                                - PUBLIC
+                                - RESTRICTED
+                                - PRIVATE
+                            map_id:
+                              type: string
+                              format: uuid
+                            map:
+                              type: object
+                              properties:
+                                name:
+                                  type: string
+                  pagination:
+                    type: object
+                    properties:
+                      total:
+                        type: number
+                      page:
+                        type: number
+                      pageSize:
+                        type: number
+                      totalPages:
+                        type: number
+                    required:
+                      - total
+                      - page
+                      - pageSize
+                      - totalPages
+                required:
+                  - data
+                  - pagination
+                example:
+                  data:
+                    - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
+                      created_at: '2025-12-09T07:21:54.661Z'
+                      report_id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
+                      report:
+                        id: fd893e4e-dde5-448e-9744-5b3c1945f0a0
+                        name: Example Report
+                        owner_id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                        scope: PUBLIC
+                        map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                        map:
+                          name: Example Map
+                  pagination:
+                    total: 1
+                    page: 1
+                    pageSize: 10
+                    totalPages: 1
         '400':
           description: Default Response
           schema:
@@ -7378,33 +8858,14 @@ paths:
             properties:
               error:
                 type: string
-                example: Bad Request
-              message:
+              details:
                 type: string
-                example: DATALAYER_ID and API_KEY are required
             required:
               - error
             description: Bad Request - Missing or invalid parameters
             example:
               - error: Bad Request
-                message: DATALAYER_ID and API_KEY are required
-        '401':
-          description: Unauthorized - Invalid API Key
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                example: Unauthorized
-              message:
-                type: string
-                example: Invalid API Key
-            required:
-              - error
-            description: Unauthorized - Invalid API Key
-            example:
-              - error: Unauthorized
-                message: Invalid API Key
+                details: DATALAYER_ID and API_KEY are required
         '500':
           description: Internal Server Error
           schema:

@@ -7,8 +7,12 @@
  *   Diego Urseira
  */
 import { describe, expect, test } from 'vitest';
-import { Op } from 'sequelize';
-import { buildQuery } from '../../../src/utils/buildQueryFilter';
+import { Model, ModelStatic, Op } from 'sequelize';
+import {
+  buildQuery,
+  getFilters,
+  FILTERS_ERROR_MESSAGE,
+} from '../../../src/utils/buildQueryFilter';
 
 const mockModel = {
   getAttributes: () => ({
@@ -17,9 +21,12 @@ const mockModel = {
     active: { type: { constructor: { name: 'BOOLEAN' } } },
     createdAt: { type: { constructor: { name: 'DATE' } } },
     price: { type: { constructor: { name: 'FLOAT' } } },
+    entity_id: { type: { constructor: { name: 'UUID' } } },
+    status: { type: { constructor: { name: 'ENUM' } } },
+    metadata: { type: { constructor: { name: 'JSONB' } } },
     unknownField: undefined,
   }),
-};
+} as unknown as ModelStatic<Model>;
 
 describe('buildQuery', () => {
   test('should handle eq operator with string field', () => {
@@ -106,5 +113,133 @@ describe('buildQuery', () => {
     expect(result.createdAt[Op.lte].toISOString()).toEqual(
       '2025-12-24T23:59:59.999Z'
     );
+  });
+});
+
+describe('getFilters', () => {
+  test('should return empty array when filtersQuery is undefined', () => {
+    const result = getFilters(undefined, mockModel);
+    expect(result).toEqual([]);
+  });
+
+  test('should parse valid JSON filters with valid fields', () => {
+    const filters = [
+      { field: 'name', op: 'eq', value: 'John' },
+      { field: 'age', op: 'gt', value: '30' },
+    ];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
+  });
+
+  test('should throw error when filter contains unknown field', () => {
+    const filters = [{ field: 'unknown_field', op: 'lk', value: 'val' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when using lk operator on UUID field', () => {
+    const filters = [{ field: 'entity_id', op: 'lk', value: 'val' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when filters is not an array', () => {
+    const filters = { field: 'unknown_field', op: 'lk', value: 'val' };
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when filter has invalid format', () => {
+    const filters = { test: 'unknown_field', value: 'val' };
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when filter has invalid operator', () => {
+    const filters = [{ field: 'name', op: 'invalid_op', value: 'test' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when filtersQuery is invalid JSON', () => {
+    const filtersQuery = '"name","op":"lk","value":"val"}]';
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when FLOAT field receives invalid number value', () => {
+    const filters = [{ field: 'price', op: 'eq', value: 'invalid' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when BOOLEAN field receives invalid boolean value', () => {
+    const filters = [{ field: 'active', op: 'eq', value: 'not-a-boolean' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error when DATE field receives invalid date value', () => {
+    const filters = [{ field: 'createdAt', op: 'eq', value: 'invalid-date' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should throw error for unsupported field type', () => {
+    const filters = [{ field: 'metadata', op: 'eq', value: 'test' }];
+    const filtersQuery = JSON.stringify(filters);
+    expect(() => getFilters(filtersQuery, mockModel)).toThrow(
+      FILTERS_ERROR_MESSAGE
+    );
+  });
+
+  test('should accept valid ENUM field with string value', () => {
+    const filters = [{ field: 'status', op: 'eq', value: 'ACTIVE' }];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
+  });
+
+  test('should accept ENUM field with like operator', () => {
+    const filters = [{ field: 'status', op: 'lk', value: 'ACT' }];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
+  });
+
+  test('should accept nested fields for related models', () => {
+    const filters = [
+      {
+        field: 'sourceConfiguration.source_type_id',
+        op: 'eq',
+        value: 'EU_LDT_DATA_PLATFORM',
+      },
+      {
+        field: 'securityConfiguration.security_type_id',
+        op: 'eq',
+        value: 'EU_LDT_IDENTITY_MANAGEMENT',
+      },
+    ];
+    const filtersQuery = JSON.stringify(filters);
+    const result = getFilters(filtersQuery, mockModel);
+    expect(result).toEqual(filters);
   });
 });

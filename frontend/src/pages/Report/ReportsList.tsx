@@ -4,11 +4,11 @@
  * Authors:
  *   Pablo Bruixola
  */
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import { GridColDef } from '@mui/x-data-grid';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
 import {
   createDefaultPVActions,
   PVActionsMenuItem,
@@ -16,24 +16,47 @@ import {
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { ListActions } from '../../crud/CrudView';
 import { ReportsModel } from '../../models/reports.model';
-import { getFrequencyLabel } from './utils/reportsList.utils';
 import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 import {
-  createScopeColumn,
-  createInstancesColumn,
-  createFrequencyColumn,
-  createNextRunColumn,
   createActionsColumn,
+  createFrequencyColumn,
+  createInstancesColumn,
+  createNextRunColumn,
+  createScopeColumn,
 } from './utils/reportsColumns.utils';
+import { getFrequencyLabel } from './utils/reportsList.utils';
 
 interface ReportsListProps {
   readonly data: ReportsModel[];
   readonly actions: ListActions<ReportsModel>;
   readonly checkboxSelection: boolean;
+  readonly pagination?: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  readonly currentPageSize?: number;
+  readonly onPageChange?: (page: number) => void;
+  readonly onPageSizeChange?: (pageSize: number) => void;
 }
 
-function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
+function ReportsList({
+  data,
+  actions,
+  checkboxSelection,
+  pagination,
+  currentPageSize,
+  onPageChange,
+  onPageSizeChange,
+}: ReportsListProps) {
   const { t } = useTranslation();
+
+  const muiPage = pagination ? pagination.page - 1 : 0;
+
+  const handlePageChange = (muiPage: number) => {
+    onPageChange?.(muiPage + 1);
+  };
 
   const getFrequencyLabelCallback = useCallback(
     (record: ReportsModel): string => getFrequencyLabel(record, t),
@@ -99,6 +122,12 @@ function ReportsList({ data, actions, checkboxSelection }: ReportsListProps) {
       checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
+      serverPagination={!!pagination}
+      totalRows={pagination?.total}
+      currentPage={muiPage}
+      currentPageSize={currentPageSize}
+      onPageChange={handlePageChange}
+      onPageSizeChange={onPageSizeChange}
     />
   );
 }

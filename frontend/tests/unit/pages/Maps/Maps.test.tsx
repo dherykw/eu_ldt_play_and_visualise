@@ -237,7 +237,7 @@ describe('Maps component', () => {
     });
 
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
     expect(createButton).toBeEnabled();
   });
@@ -285,7 +285,7 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
 
     expect(screen.getByText('domains.maps.no_data')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     const createButton = screen.getByRole('button', { name: MAPS_CREATE_TITLE });
     expect(createButton).toBeEnabled();
   });
@@ -335,7 +335,7 @@ describe('Maps component', () => {
     renderWithContext(<Maps />);
 
     expect(screen.getByTestId('mock-map-grid')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
   });
@@ -422,7 +422,7 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 
   it('should render SAVING_EDIT state', () => {
@@ -465,7 +465,7 @@ describe('Maps component', () => {
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 
   describe('pageTitle logic', () => {
@@ -480,7 +480,7 @@ describe('Maps component', () => {
       });
       mockIsReadOnly = false;
       renderWithContext(<Maps />);
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MAPS_HOME_TITLE);
+      expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     });
 
     it('should show mutation panel without header for form states', () => {
@@ -904,7 +904,7 @@ describe('Maps component', () => {
       fireEvent.click(saveButton);
     });
 
-    it('should dispatch EDIT_FORM_REQ when handleEditMaps is called', async () => {
+    it('should fetch map by id from API and open edit form when id param exists in URL', async () => {
       const testRecord: MapsModel = {
         id: 'edit-test-id',
         name: 'Map To Edit',
@@ -919,8 +919,10 @@ describe('Maps component', () => {
 
       mockParamsId = 'edit-test-id';
 
+      (mockApiService.request as jest.Mock).mockResolvedValue(testRecord);
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -928,11 +930,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -945,12 +947,18 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/edit-test-id', 'GET');
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      });
 
       mockParamsId = undefined;
     });
 
-    it('should call handleEditMaps with record when id param exists and record is found (line 360 coverage)', async () => {
+    it('should set read-only mode and display edit form when fetching map by id succeeds', async () => {
       const testRecord: MapsModel = {
         id: 'map-123',
         name: 'Test Map for Edit',
@@ -965,8 +973,10 @@ describe('Maps component', () => {
 
       mockParamsId = 'map-123';
 
+      (mockApiService.request as jest.Mock).mockResolvedValue(testRecord);
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -974,11 +984,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -991,30 +1001,28 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/map-123', 'GET');
+      });
 
-      expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockSetIsReadOnly).toHaveBeenCalledWith(true);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId('mock-maps-mutations')).toBeInTheDocument();
+      });
 
       mockParamsId = undefined;
     });
 
     it('should navigate to /404 when id param exists but record is not found', async () => {
-      const testRecord: MapsModel = {
-        id: 'different-id',
-        name: 'Different Map',
-        scope: 'PRIVATE',
-        style_url: 'positron',
-        description: '',
-        map_image: '',
-        layers: [],
-        plots: [],
-        municipalities: [],
-      };
-
       mockParamsId = 'non-existent-id';
 
+      (mockApiService.request as jest.Mock).mockRejectedValue(new Error('Not found'));
+
       (useList as jest.Mock).mockReturnValue({
-        data: [testRecord],
+        data: [],
         loading: false,
         error: null,
         getAll: jest.fn(),
@@ -1022,11 +1030,11 @@ describe('Maps component', () => {
       });
 
       (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LIST_VIEW,
-        items: [testRecord],
+        status: CS.LOADING,
+        items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        isLoadingList: true,
         isMutating: false,
         form: null,
         current: null,
@@ -1039,7 +1047,13 @@ describe('Maps component', () => {
         renderWithContext(<Maps />);
       });
 
-      expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+      await waitFor(() => {
+        expect(mockApiService.request).toHaveBeenCalledWith('maps/non-existent-id', 'GET');
+      });
+
+      await waitFor(() => {
+        expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+      });
 
       mockParamsId = undefined;
     });
@@ -1401,5 +1415,37 @@ describe('Maps component', () => {
         { timeout: 1000 },
       );
     });
+  });
+
+  it('should pass server-side pagination data to the view without crashing', async () => {
+    const mockHandlePageChange = jest.fn();
+    const mockHandlePageSizeChange = jest.fn();
+
+    (useList as jest.Mock).mockReturnValue({
+      data: [],
+      loading: false,
+      error: null,
+      getAll: jest.fn(),
+      setTrigger: jest.fn(),
+      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
+      handlePageChange: mockHandlePageChange,
+      handlePageSizeChange: mockHandlePageSizeChange,
+      currentPageSize: 10,
+    });
+
+    (getInitialState as jest.Mock).mockReturnValue({
+      status: CS.EMPTY_VIEW,
+      items: [],
+      isLoadingList: false,
+      isMutating: false,
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+
+    await act(async () => {
+      renderWithContext(<Maps />);
+    });
+
+    expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
   });
 });

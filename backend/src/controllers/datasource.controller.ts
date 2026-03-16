@@ -9,6 +9,7 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { DataSource } from '../models/dataSource.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
@@ -21,10 +22,15 @@ import {
   updateDataSourceService,
 } from '../services/data-source.service.js';
 import { DataSourceBody, DataSourceParams } from '../types/dataSource.types.js';
-import { FilterParams, FilterRoute } from '../types/filter.type.js';
+import { FilterRoute } from '../types/filter.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 
 const FILE = 'datasource.controller.ts';
+const ERROR_NOT_FOUND = 'Data source not found for the provided dataSourceId'
 
 export const createDataSource = async (
   req: FastifyRequest<{ Body: DataSourceBody }>,
@@ -90,25 +96,49 @@ export const listDataSources = async (
       });
     }
 
-    let filters: FilterParams[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Request parsing failed: invalid filters format provided';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, DataSource);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error listing data sources',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
-    const responses = await listDataSourcesService(
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const select = req.query.select === 'true';
+
+    const result = await listDataSourcesService(
       filters,
-      req.cookies.access_token
+      req.cookies.access_token,
+      page,
+      pageSize,
+      select
     );
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responses);
+
+    const dataSources = Array.isArray(result) ? result : result.dataSources;
+
+    const responseData = Array.isArray(result)
+      ? dataSources
+      : {
+          data: dataSources,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responseData);
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
@@ -123,14 +153,15 @@ export const getDataSourceById = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'getDataSourceById';
+  const ERROR_FETCHING = 'Error fetching data source';
   try {
     const { dataSourceId } = req.params;
 
-    if (!dataSourceId) {
+    if (!isValidUUID(dataSourceId)) {
       req.raw.context!.errorMessage =
-        'Request validation failed: required path parameter "dataSourceId" is missing';
+        'Request validation failed: "dataSourceId" is not a valid UUID';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching data source by id',
+        error: ERROR_FETCHING,
         details: 'dataSourceId is required',
       });
     }
@@ -141,11 +172,10 @@ export const getDataSourceById = async (
     );
 
     if (!response) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
+      req.raw.context!.errorMessage = ERROR_NOT_FOUND;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching data source by id',
-        details: 'No data source found for the provided dataSourceId',
+        error: ERROR_FETCHING,
+        details: ERROR_NOT_FOUND,
       });
     }
 
@@ -153,17 +183,17 @@ export const getDataSourceById = async (
   } catch (error: unknown) {
     const errorMessage = String(error);
 
-    if (errorMessage === 'Data source not found') {
+    if (errorMessage.toLocaleLowerCase().includes('data source not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching data source',
-        details: 'Data source not found for the provided dataSourceId',
+        error: ERROR_FETCHING,
+        details: ERROR_NOT_FOUND,
       });
     }
 
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching data source',
+      error: ERROR_FETCHING,
     });
   }
 };
@@ -176,10 +206,21 @@ export const deleteDataSource = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'deleteDataSource';
+  
+  const { dataSourceId } = req.params;
+
+  if (!isValidUUID(dataSourceId)) {
+    req.raw.context!.errorMessage =
+      'Request validation failed: "dataSourceId" is not a valid UUID';
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error deleting data source',
+      details: 'dataSourceId is required',
+    });
+  }
+
   const transaction = await DataSource.sequelize?.transaction();
 
   try {
-    const { dataSourceId } = req.params;
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
@@ -197,11 +238,11 @@ export const deleteDataSource = async (
     await transaction?.rollback();
     const errorMessage = String(error);
 
-    if (errorMessage === 'dataSource not found') {
+    if (errorMessage.toLocaleLowerCase().includes('datasource not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error deleting data source',
-        details: 'Data source not found for the provided dataSourceId',
+        details: ERROR_NOT_FOUND,
       });
     }
 
@@ -253,7 +294,7 @@ export const updateDataSource = async (
   try {
     const { dataSourceId } = req.params;
 
-    if (!dataSourceId) {
+    if (!isValidUUID(dataSourceId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataSourceId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -271,9 +312,9 @@ export const updateDataSource = async (
     if (!updated) {
       req.raw.context!.errorMessage =
         'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating data source',
-        details: 'Data source not found for the provided dataSourceId',
+        details: ERROR_NOT_FOUND,
       });
     }
 
@@ -297,7 +338,7 @@ export const checkDataSourceDependencies = async (
   try {
     const { dataSourceId } = req.params;
 
-    if (!dataSourceId) {
+    if (!isValidUUID(dataSourceId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataSourceId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -317,11 +358,11 @@ export const checkDataSourceDependencies = async (
   } catch (error: unknown) {
     const errorMessage = String(error);
 
-    if (errorMessage === 'Data source not found') {
+    if (errorMessage.toLocaleLowerCase().includes('data source not found')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error checking data source dependencies',
-        details: 'Data source not found for the provided dataSourceId',
+        details: ERROR_NOT_FOUND,
       });
     }
 

@@ -41,7 +41,14 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   const [error, setError] = useState<string | null>(null);
   const [exportPlotType, setExportPlotType] = useState(true);
 
-  const { control, setValue, watch, getValues, trigger } = useForm<PlotExportFormData>({
+  const {
+    control,
+    setValue,
+    watch,
+    getValues,
+    trigger,
+    formState: { errors },
+  } = useForm<PlotExportFormData>({
     defaultValues: {
       format: PLOT_EXPORT_DATA_FORMAT.JSON || PLOT_EXPORT_IMAGE_FORMAT.PNG,
       width: 800,
@@ -70,7 +77,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   };
 
   useEffect(() => {
-    if (exportPlotType && watchWidth && watchHeight) {
+    if (exportPlotType) {
       trigger(['width', 'height']);
     }
   }, [watchWidth, watchHeight, exportPlotType, trigger]);
@@ -251,6 +258,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
             });
           },
           variants: { type: 'primary', scope: 'export' },
+          modifiers: { disabled: exportPlotType && (!!errors.width || !!errors.height) },
         },
       ]}
       variants={{ scope: 'export' }}

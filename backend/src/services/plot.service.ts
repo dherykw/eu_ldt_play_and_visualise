@@ -14,6 +14,7 @@ import {
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
+import { SelectResponse } from '../types/filter.type.js';
 import { PlotBody } from '../types/plots.type.js';
 import {
   createAssetHandler,
@@ -22,6 +23,7 @@ import {
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toPlotResponse } from '../utils/plots.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { analyzePlotDependencies } from './deleteDependencies/deletePlot.service.js';
 
@@ -38,7 +40,7 @@ export async function findPlotByNameService(
 
   const dataLayer = await DataLayer.findByPk(datalayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findOne({
@@ -63,7 +65,7 @@ export async function createPlotService(
     const dataLayer = await DataLayer.findByPk(dataLayerId);
 
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
     const findPlotByName = await findPlotByNameService(dataLayerId, body.name);
@@ -106,8 +108,27 @@ export async function createPlotService(
   }
 }
 
-export async function listPlotsService(dataLayerId: string, filters: any) {
+function buildPlotFilters(dataLayerId: string, filters: any) {
   const filter = buildQuery(filters, Plot);
+  return { data_layer_id: dataLayerId, ...filter };
+}
+
+export async function listPlotsService(
+  dataLayerId: string,
+  filters: any,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | SelectResponse[]
+  | any[]
+  | {
+      plots: SelectResponse[] | any[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
   if (!dataLayerId) {
     throw new Error('dataLayerId is required');
   }
@@ -115,15 +136,46 @@ export async function listPlotsService(dataLayerId: string, filters: any) {
   try {
     const dataLayer = await DataLayer.findByPk(dataLayerId);
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
-    const plots = await Plot.findAll({
-      where: { data_layer_id: dataLayerId, ...filter },
-      order: [['updated_at', 'DESC']],
-    });
+    const whereClause = buildPlotFilters(dataLayerId, filters);
+    const attributes = select ? ['id', 'name'] : undefined;
+    const isPaginated = page !== undefined && pageSize !== undefined;
 
-    return plots.map((plot) => toPlotResponse(plot.dataValues));
+    const queryOptions = {
+      where: whereClause,
+      attributes,
+      order: [['updated_at', 'DESC']] as [string, string][],
+    };
+
+    let plots: Plot[];
+    let total: number | undefined;
+
+    if (isPaginated) {
+      const { rows, count } = await Plot.findAndCountAll({
+        ...queryOptions,
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
+      });
+      plots = rows;
+      total = count;
+    } else {
+      plots = await Plot.findAll(queryOptions);
+    }
+
+    if (select) {
+      const responses = plots.map(toSelectResponse);
+      return isPaginated
+        ? { plots: responses, total: total!, page, pageSize }
+        : responses;
+    }
+
+    const mappedPlots = plots.map((plot) => toPlotResponse(plot.dataValues));
+
+    return isPaginated
+      ? { plots: mappedPlots, total: total!, page, pageSize }
+      : mappedPlots;
   } catch (err) {
     throw new Error(
       `Failed to list plots: ${err instanceof Error ? err.message : String(err)}`
@@ -141,7 +193,7 @@ export async function listPlotByIdService(dataLayerId: string, plotId: string) {
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findOne({
@@ -173,7 +225,7 @@ export async function updatePlotService(
   try {
     const dataLayer = await DataLayer.findByPk(dataLayerId);
     if (!dataLayer) {
-      throw new Error('DataLayer not found');
+      throw new Error('Data layer not found');
     }
 
     const plot = await Plot.findByPk(plotId, { transaction });
@@ -243,7 +295,7 @@ export async function deletePlotService(
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findByPk(plotId);
@@ -281,7 +333,7 @@ export async function checkPlotDependenciesService(
 
   const dataLayer = await DataLayer.findByPk(dataLayerId);
   if (!dataLayer) {
-    throw new Error('DataLayer not found');
+    throw new Error('Data layer not found');
   }
 
   const plot = await Plot.findByPk(plotId);

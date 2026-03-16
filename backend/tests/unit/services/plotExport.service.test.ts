@@ -272,6 +272,294 @@ describe('exportPlotAsDataFileService', () => {
     });
   });
 
+  describe('data filtering by plot configuration', () => {
+    it('should filter data when values is an array', async () => {
+      const plotWithArrayValues = {
+        ...mockPlotInfo,
+        configuration: {
+          values: ['POP_EST', 'GDP_MD'],
+          categories: 'ADMIN',
+        },
+      };
+      const fullData = [
+        { ADMIN: 'Country1', POP_EST: 1000, GDP_MD: 500, EXTRA: 'ignore' },
+        { ADMIN: 'Country2', POP_EST: 2000, GDP_MD: 600, EXTRA: 'ignore' },
+      ];
+      const filteredData = [
+        { ADMIN: 'Country1', POP_EST: 1000, GDP_MD: 500 },
+        { ADMIN: 'Country2', POP_EST: 2000, GDP_MD: 600 },
+      ];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithArrayValues);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['ADMIN', 'POP_EST', 'GDP_MD', 'EXTRA'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(filteredData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should filter data when values is a string', async () => {
+      const plotWithStringValue = {
+        ...mockPlotInfo,
+        configuration: {
+          values: 'ELEVATION',
+          categories: 'ADM0_A3',
+        },
+      };
+      const fullData = [
+        { ADM0_A3: 'USA', ELEVATION: 500, POPULATION: 1000, OTHER: 'data' },
+        { ADM0_A3: 'CAN', ELEVATION: 800, POPULATION: 2000, OTHER: 'data' },
+      ];
+      const filteredData = [
+        { ADM0_A3: 'USA', ELEVATION: 500 },
+        { ADM0_A3: 'CAN', ELEVATION: 800 },
+      ];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithStringValue);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['ADM0_A3', 'ELEVATION', 'POPULATION', 'OTHER'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(filteredData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should filter data for scatter plots using xAxis and yAxis', async () => {
+      const scatterPlot = {
+        ...mockPlotInfo,
+        plotType: PlotType.SCATTERPLOT,
+        configuration: {
+          xAxis: 'ADMIN1_COD',
+          yAxis: 'CHANGED',
+        },
+      };
+      const fullData = [
+        { ADMIN1_COD: 'A1', CHANGED: 100, UNUSED: 'value1', OTHER: 'data' },
+        { ADMIN1_COD: 'A2', CHANGED: 200, UNUSED: 'value2', OTHER: 'data' },
+      ];
+      const filteredData = [
+        { ADMIN1_COD: 'A1', CHANGED: 100 },
+        { ADMIN1_COD: 'A2', CHANGED: 200 },
+      ];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(scatterPlot);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['ADMIN1_COD', 'CHANGED', 'UNUSED', 'OTHER'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(filteredData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should filter data with mixed configuration (values array + categories)', async () => {
+      const plotWithMixedConfig = {
+        ...mockPlotInfo,
+        configuration: {
+          values: ['VALUE1', 'VALUE2'],
+          categories: 'CATEGORY',
+        },
+      };
+      const fullData = [
+        {
+          CATEGORY: 'Cat1',
+          VALUE1: 10,
+          VALUE2: 20,
+          IGNORED1: 'x',
+          IGNORED2: 'y',
+        },
+        {
+          CATEGORY: 'Cat2',
+          VALUE1: 30,
+          VALUE2: 40,
+          IGNORED1: 'x',
+          IGNORED2: 'y',
+        },
+      ];
+      const filteredData = [
+        { CATEGORY: 'Cat1', VALUE1: 10, VALUE2: 20 },
+        { CATEGORY: 'Cat2', VALUE1: 30, VALUE2: 40 },
+      ];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithMixedConfig);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['CATEGORY', 'VALUE1', 'VALUE2', 'IGNORED1', 'IGNORED2'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(filteredData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should return all data when configuration has no column specifications', async () => {
+      const plotNoConfig = {
+        ...mockPlotInfo,
+        configuration: {},
+      };
+      const fullData = [
+        { col1: 'a', col2: 'b', col3: 'c' },
+        { col1: 'd', col2: 'e', col3: 'f' },
+      ];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotNoConfig);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['col1', 'col2', 'col3'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(fullData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(fullData);
+    });
+
+    it('should handle missing columns gracefully', async () => {
+      const plotWithConfig = {
+        ...mockPlotInfo,
+        configuration: {
+          values: 'EXISTING',
+          categories: 'MISSING',
+        },
+      };
+      const fullData = [
+        { EXISTING: 100, OTHER: 'data' },
+        { EXISTING: 200, OTHER: 'data' },
+      ];
+      const filteredData = [{ EXISTING: 100 }, { EXISTING: 200 }];
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithConfig);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['EXISTING', 'OTHER'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToJSON).mockReturnValue(JSON.stringify(filteredData));
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.JSON
+      );
+
+      expect(convertToJSON).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should filter CSV format with values as string', async () => {
+      const plotWithStringValue = {
+        ...mockPlotInfo,
+        configuration: {
+          values: 'ELEVATION',
+          categories: 'ADM0_A3',
+        },
+      };
+      const fullData = [
+        { ADM0_A3: 'USA', ELEVATION: 500, EXTRA: 'ignore' },
+        { ADM0_A3: 'CAN', ELEVATION: 800, EXTRA: 'ignore' },
+      ];
+      const filteredData = [
+        { ADM0_A3: 'USA', ELEVATION: 500 },
+        { ADM0_A3: 'CAN', ELEVATION: 800 },
+      ];
+      const mockCsvData = 'ADM0_A3,ELEVATION\nUSA,500\nCAN,800';
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(plotWithStringValue);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['ADM0_A3', 'ELEVATION', 'EXTRA'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToCSV).mockReturnValue(mockCsvData);
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.CSV
+      );
+
+      expect(convertToCSV).toHaveBeenCalledWith(filteredData);
+    });
+
+    it('should filter XML format with scatter plot configuration', async () => {
+      const scatterPlot = {
+        ...mockPlotInfo,
+        plotType: PlotType.SCATTERPLOT,
+        configuration: {
+          xAxis: 'X_COORD',
+          yAxis: 'Y_COORD',
+        },
+      };
+      const fullData = [
+        { X_COORD: 10, Y_COORD: 20, IGNORE: 'data' },
+        { X_COORD: 30, Y_COORD: 40, IGNORE: 'data' },
+      ];
+      const filteredData = [
+        { X_COORD: 10, Y_COORD: 20 },
+        { X_COORD: 30, Y_COORD: 40 },
+      ];
+      const mockXmlData = '<root><item><X_COORD>10</X_COORD></item></root>';
+
+      vi.mocked(listPlotByIdService).mockResolvedValue(scatterPlot);
+      vi.mocked(fetchDataLayerData).mockResolvedValue({
+        data: fullData,
+        properties: ['X_COORD', 'Y_COORD', 'IGNORE'],
+        errors: [],
+        bounds: null,
+      });
+      vi.mocked(convertToXML).mockReturnValue(mockXmlData);
+
+      await exportPlotAsDataFileService(
+        mockDataLayerId,
+        mockPlotId,
+        ExportFormat.XML
+      );
+
+      expect(convertToXML).toHaveBeenCalledWith(filteredData);
+    });
+  });
+
   describe('edge cases', () => {
     beforeEach(() => {
       vi.mocked(listPlotByIdService).mockResolvedValue(mockPlotInfo);

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -60,7 +61,12 @@ describe('DataLayersFilter Component', () => {
     });
 
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('dataSources');
+      expect(mockGetAll).toHaveBeenCalledWith('dataSources', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+        select: true,
+      });
     });
   });
 
@@ -71,7 +77,12 @@ describe('DataLayersFilter Component', () => {
     });
 
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('dataSources');
+      expect(mockGetAll).toHaveBeenCalledWith('dataSources', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+        select: true,
+      });
     });
   });
 
@@ -376,7 +387,12 @@ describe('DataLayersFilter Component', () => {
     render(<DataLayersFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
 
     await waitFor(() => {
-      expect(mockGetAll).toHaveBeenCalledWith('dataSources');
+      expect(mockGetAll).toHaveBeenCalledWith('dataSources', {
+        filters: [],
+        page: 1,
+        pageSize: 10,
+        select: true,
+      });
     });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });

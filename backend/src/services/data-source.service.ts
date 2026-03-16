@@ -20,6 +20,7 @@ import {
   SecurityType,
   SourceType,
 } from '../types/dataSource.types.js';
+import { SelectResponse } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
@@ -31,6 +32,7 @@ import {
   toDataSourceResponse,
   toDataSourceTechnicianResponse,
 } from '../utils/datasources.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   analyzeDataSourcesDependencies,
@@ -179,7 +181,7 @@ export async function createDataSourceService(
   }
 }
 
-export async function listDataSourcesService(params: any, token: any) {
+function buildDataSourceFilters(params: any) {
   const mainFilters = params.filter(
     (f: any) =>
       !f.field.includes('sourceConfiguration.') &&
@@ -198,13 +200,17 @@ export async function listDataSourcesService(params: any, token: any) {
       field: f.field.replace('securityConfiguration.', ''),
     }));
 
-  const mainWhere = buildQuery(mainFilters, DataSource);
-  const sourceConfigWhere = buildQuery(sourceConfigFilters, SourceConfigModel);
-  const securityConfigWhere = buildQuery(
-    securityConfigFilters,
-    SecurityConfigModel
-  );
+  return {
+    mainWhere: buildQuery(mainFilters, DataSource),
+    sourceConfigWhere: buildQuery(sourceConfigFilters, SourceConfigModel),
+    securityConfigWhere: buildQuery(securityConfigFilters, SecurityConfigModel),
+  };
+}
 
+function buildDataSourceIncludes(
+  sourceConfigWhere: any,
+  securityConfigWhere: any
+) {
   const includes: any[] = [{ model: DataLayer, as: 'DataLayers' }];
 
   if (Object.keys(sourceConfigWhere).length > 0) {
@@ -237,19 +243,16 @@ export async function listDataSourcesService(params: any, token: any) {
     });
   }
 
-  const dataSources = await DataSource.findAll({
-    where: mainWhere,
-    include: includes,
-    order: [['updated_at', 'DESC']],
-  });
+  return includes;
+}
 
-  const { roles } = await authProvider.getUserInfo(token);
-
+async function mapDataSourceResults(
+  dataSources: DataSource[],
+  roles: string[]
+) {
   if (roles.includes(Roles.TECHNICIAN)) {
     return Promise.all(
-      dataSources.map(async (ds) => {
-        return toDataSourceTechnicianResponse(ds);
-      })
+      dataSources.map(async (ds) => toDataSourceTechnicianResponse(ds))
     );
   }
 
@@ -265,6 +268,68 @@ export async function listDataSourcesService(params: any, token: any) {
       return toDataSourceResponse(ds, sourceConfig, securityConfig);
     })
   );
+}
+
+export async function listDataSourcesService(
+  params: any,
+  token: any,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | SelectResponse[]
+  | any[]
+  | {
+      dataSources: SelectResponse[] | any[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
+  const { mainWhere, sourceConfigWhere, securityConfigWhere } =
+    buildDataSourceFilters(params);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select
+    ? []
+    : buildDataSourceIncludes(sourceConfigWhere, securityConfigWhere);
+  const { roles } = await authProvider.getUserInfo(token);
+  const isPaginated = page !== undefined && pageSize !== undefined;
+
+  const queryOptions = {
+    where: mainWhere,
+    attributes,
+    include: includes,
+    order: [['updated_at', 'DESC']] as [string, string][],
+  };
+
+  let dataSources: DataSource[];
+  let total: number | undefined;
+
+  if (isPaginated) {
+    const { rows, count } = await DataSource.findAndCountAll({
+      ...queryOptions,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+      distinct: true,
+    });
+    dataSources = rows;
+    total = count;
+  } else {
+    dataSources = await DataSource.findAll(queryOptions);
+  }
+
+  if (select) {
+    const responses = dataSources.map(toSelectResponse);
+    return isPaginated
+      ? { dataSources: responses, total: total!, page, pageSize }
+      : responses;
+  }
+
+  const mapped = await mapDataSourceResults(dataSources, roles);
+
+  return isPaginated
+    ? { dataSources: mapped, total: total!, page, pageSize }
+    : mapped;
 }
 
 export async function getDataSourceByIdService(

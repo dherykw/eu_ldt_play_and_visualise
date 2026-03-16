@@ -13,6 +13,7 @@ import mbgl, {
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
+import { getProcessedMapSource } from './getProcessedMapSource.js';
 import {
   calculateZoomFromBounds,
   combineBoundaries,
@@ -20,7 +21,6 @@ import {
 } from './mapExport.js';
 import { MapResponse } from './maps.mapper.js';
 import { mapLayerConfigToLayerProps, sortLayers } from './mapsLayers.js';
-import { getProcessedMapSource } from './getProcessedMapSource.js';
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
 
@@ -69,6 +69,30 @@ export function customMapRequest(
   });
 }
 
+export const BLANK_STYLE = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': '#f0f0f0' },
+    },
+  ],
+};
+
+export async function loadBaseStyle(styleUrl: string): Promise<object> {
+  try {
+    const result = await getData(styleUrl, DataLayerDataType.BASE);
+    if (result && typeof result === 'object') {
+      return result;
+    }
+    return BLANK_STYLE;
+  } catch {
+    return BLANK_STYLE;
+  }
+}
+
 export async function renderMap(
   mapData: MapResponse,
   width: number,
@@ -81,8 +105,9 @@ export async function renderMap(
   };
 
   const map = new mbgl.Map(options);
+
   try {
-    const dataStyle = await getData(mapData.style_url, DataLayerDataType.BASE);
+    const dataStyle = await loadBaseStyle(mapData.style_url);
 
     const combineBoundary = combineBoundaries(mapData?.municipalities ?? []);
     const zoomLevel = calculateZoomFromBounds(

@@ -175,16 +175,10 @@ export class CommonPage {
     async setFilterWith(name: string) {
         await this.page.waitForLoadState("networkidle");
         if (!await this.page.getByRole("grid").isVisible()) await this.page.waitForTimeout(500);
-        let retries = 0
-        while (!await this.filterContainer.isVisible() && retries < 5) {
-            await this.page.waitForTimeout(500)
-            await this.filterButton.click();
-            retries++
-        }
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .fill(name);
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
-            .press('Tab');
+            .press('Enter');
         await this.page.waitForLoadState("networkidle");
     }
 

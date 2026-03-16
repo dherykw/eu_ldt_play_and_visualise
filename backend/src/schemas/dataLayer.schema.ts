@@ -9,6 +9,12 @@
  */
 import { FastifySchema } from 'fastify';
 import { commonErrorExamples, dataLayerExample } from './common-examples.js';
+import {
+  listAllDescription,
+  paginationSchema,
+  selectArrayResponseSchema,
+  selectPaginatedResponseSchema,
+} from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -43,14 +49,17 @@ export const dataLayerItemSchema = {
     },
     owner: { type: 'string', format: 'uuid', description: 'Owner ID' },
     dataSource: {
-      id: {
-        type: 'string',
-        format: 'uuid',
-        description: 'Data source ID',
-      },
-      name: {
-        type: 'string',
-        description: 'Name of the data source',
+      type: 'object',
+      properties: {
+        id: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Data source ID',
+        },
+        name: {
+          type: 'string',
+          description: 'Name of the data source',
+        },
       },
     },
     type: dataTypeSchema,
@@ -58,34 +67,77 @@ export const dataLayerItemSchema = {
   },
 };
 
+const dataLayerItemWithPlotsSchema = {
+  ...dataLayerItemSchema,
+  properties: {
+    ...dataLayerItemSchema.properties,
+    plotsCount: {
+      type: 'integer',
+      description: 'Number of plots associated with the data layer',
+    },
+  },
+};
+
 export const listDataLayerSchema: FastifySchema = {
   tags: ['DataLayers'],
   summary: 'List all data layers',
-  description: 'Retrieves a list of all data layers',
+  description: 'Retrieves a list of all data layers.' + listAllDescription,
   querystring: {
     type: 'object',
     properties: {
       filters: { type: 'string' },
+      page: { type: 'string', description: 'Page number (optional)' },
+      pageSize: {
+        type: 'string',
+        description: 'Items per page (optional, max 50)',
+      },
+      select: {
+        type: 'string',
+        enum: ['true', 'false'],
+        description: 'Return only id and name fields (optional)',
+      },
     },
   },
   response: {
     200: {
-      type: 'array',
-      items: {
-        ...dataLayerItemSchema,
-        properties: {
-          ...dataLayerItemSchema.properties,
-          plotsCount: {
-            type: 'integer',
-            description: 'Number of plots associated with the data layer',
+      oneOf: [
+        {
+          type: 'array',
+          items: dataLayerItemWithPlotsSchema,
+          example: [
+            {
+              ...dataLayerExample,
+              plotsCount: 3,
+            },
+          ],
+        },
+        {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'array',
+              items: dataLayerItemWithPlotsSchema,
+            },
+            pagination: paginationSchema,
+          },
+          required: ['data', 'pagination'],
+          example: {
+            data: [
+              {
+                ...dataLayerExample,
+                plotsCount: 3,
+              },
+            ],
+            pagination: {
+              total: 1,
+              page: 1,
+              pageSize: 10,
+              totalPages: 1,
+            },
           },
         },
-      },
-      example: [
-        {
-          ...dataLayerExample,
-          plotsCount: 3,
-        },
+        selectArrayResponseSchema,
+        selectPaginatedResponseSchema,
       ],
     },
     400: {
@@ -121,6 +173,7 @@ export const createDataLayerSchema: FastifySchema = {
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     201: {
@@ -203,6 +256,7 @@ export const updateDataLayerSchema: FastifySchema = {
       type: dataTypeSchema,
       configuration: configurationSchema,
     },
+    additionalProperties: false,
   },
   response: {
     200: {

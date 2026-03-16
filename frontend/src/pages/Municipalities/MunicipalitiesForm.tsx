@@ -8,11 +8,24 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  SxProps,
+  Theme,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import React, { useContext, useEffect } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import '../../assets/styles/components.scss';
+import {
+  accordionStyleSx,
+  inputStyleSx,
+  numberInputStyleSx,
+} from '../../assets/styles/ComponentStyles';
+import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVTextField from '../../components/Forms/PVTextField';
 import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
@@ -24,7 +37,6 @@ import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { IApiService } from '../../services/api/IApiService';
-import FormHeader from '../../components/Forms/FormHeader';
 
 export interface MunicipalitiesFormData {
   name: string;
@@ -56,7 +68,7 @@ function MunicipalitiesForm({
 }: MunicipalitiesFormProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
-
+  const theme = useTheme();
   const TRANSLATION_PREFIX = 'domains.municipalities';
 
   const isEditContext: boolean = !!initialData && 'name' in initialData;
@@ -79,9 +91,9 @@ function MunicipalitiesForm({
     watch,
     getValues,
     trigger,
-    formState: { isSubmitting, dirtyFields },
+    formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MunicipalitiesFormData>({
-    mode: 'onBlur',
+    mode: 'onChange',
     defaultValues: {
       name: initialData?.name ?? '',
       region: initialData?.region ?? '',
@@ -118,7 +130,8 @@ function MunicipalitiesForm({
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
-  const isSubmitDisabled: boolean = actualIsSubmitting || isDisabledByEditState || isValidating;
+  const isSubmitDisabled: boolean =
+    actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   const latErrorMsg = t('common.max_must_be_greater_than_min');
   const validationHooks = usePairedValidation({
@@ -175,9 +188,11 @@ function MunicipalitiesForm({
         onValidate={handleValidateBeforeSave}
       />
 
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.municipalityInformation`)}
+          </Typography>
         </AccordionSummary>
 
         <Box
@@ -194,7 +209,7 @@ function MunicipalitiesForm({
             name="name"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.name`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.name`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.name`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -210,7 +225,7 @@ function MunicipalitiesForm({
             }}
             muiProps={{
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
@@ -219,7 +234,7 @@ function MunicipalitiesForm({
             name="region"
             control={control as Control<MunicipalitiesFormData>}
             label={t(`${TRANSLATION_PREFIX}.fields.region`) + ' *'}
-            placeholder={t(`${TRANSLATION_PREFIX}.fields.region`)}
+            placeholder={t(`${TRANSLATION_PREFIX}.placeholders.region`)}
             validateSpecialCharacters
             rules={{
               required: t('common.required_field'),
@@ -230,7 +245,7 @@ function MunicipalitiesForm({
             }}
             muiProps={{
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
@@ -238,9 +253,11 @@ function MunicipalitiesForm({
         </Box>
       </Accordion>
 
-      <Accordion className="accordion-style" defaultExpanded>
+      <Accordion sx={accordionStyleSx} defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>{t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}</Typography>
+          <Typography sx={{ ...theme.typography.labelLarge }}>
+            {t(`${TRANSLATION_PREFIX}.sections.geographicalBoundary`)}
+          </Typography>
         </AccordionSummary>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
@@ -261,9 +278,12 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style number-input-style',
+                  sx: { ...inputStyleSx, ...numberInputStyleSx } as SxProps<Theme>,
                 },
-                sx: { marginBottom: '16px' },
+                sx: {
+                  marginBottom: '16px',
+                  '& .MuiFormHelperText-root': { backgroundColor: 'transparent' },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.maxLatitude')}
             />
@@ -286,9 +306,12 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style number-input-style',
+                  sx: { ...inputStyleSx, ...numberInputStyleSx } as SxProps<Theme>,
                 },
-                sx: { marginBottom: '16px' },
+                sx: {
+                  marginBottom: '16px',
+                  '& .MuiFormHelperText-root': { backgroundColor: 'transparent' },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.minLatitude')}
             />
@@ -313,9 +336,12 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style number-input-style',
+                  sx: { ...inputStyleSx, ...numberInputStyleSx } as SxProps<Theme>,
                 },
-                sx: { marginBottom: '16px' },
+                sx: {
+                  marginBottom: '16px',
+                  '& .MuiFormHelperText-root': { backgroundColor: 'transparent' },
+                },
               }}
               onChange={() => trigger('geographicalBoundary.maxLongitude')}
             />
@@ -338,8 +364,9 @@ function MunicipalitiesForm({
               }}
               muiProps={{
                 InputProps: {
-                  className: 'input-style number-input-style',
+                  sx: { ...inputStyleSx, ...numberInputStyleSx } as SxProps<Theme>,
                 },
+                sx: { '& .MuiFormHelperText-root': { backgroundColor: 'transparent' } },
               }}
               onChange={() => trigger('geographicalBoundary.minLongitude')}
             />

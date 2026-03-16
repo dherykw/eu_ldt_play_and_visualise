@@ -6,17 +6,17 @@
  *   Fernando Navarro Páez
  */
 import { Report } from '@models/report.model.js';
+import { getMapByIdService } from '@services/map.service.js';
 import {
   createReportService,
   deleteReportService,
   generateReportWithInstanceService,
-  getAllReportsData,
   getReportByNameService,
   getReportDataById,
   getReportsService,
+  getReportWithMapAndPlotsByIdService,
   listReportsService,
   updateReportService,
-  validateMapAccess,
   validateReportAccess,
 } from '@services/report.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
@@ -24,27 +24,61 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { ReportBody, ReportResponseData } from '../types/report.types.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'report.controller.ts';
 
+function sendError(
+  req: FastifyRequest,
+  res: FastifyReply,
+  statusCode: number,
+  operation: string,
+  details: string
+): void {
+  req.raw.context!.errorMessage = details;
+  res.status(statusCode).send({
+    error: `Error ${operation} report`,
+    details,
+  });
+}
+
 function validateMapId(mapId: string): string | null {
-  if (!mapId) return 'Map ID is required';
+  if (!isValidUUID(mapId)) return 'Map ID is required';
   return null;
 }
 
 function validateReportId(reportId: string): string | null {
-  if (!reportId) return 'Report ID is required';
+  if (!isValidUUID(reportId)) return 'Report ID is required';
   return null;
 }
 
-function validateRequestBody(body: any): string | null {
-  if (!body || Object.keys(body).length === 0)
-    return 'Request body is required';
-  return null;
+function handleNotFoundError(
+  req: FastifyRequest,
+  res: FastifyReply,
+  error: unknown,
+  operation: string
+): boolean {
+  const errorMessage = String(error);
+
+  if (errorMessage.includes('Map not found')) {
+    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, 'Map not found');
+    return true;
+  }
+
+  if (errorMessage.includes('Report not found')) {
+    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, 'Report not found');
+    return true;
+  }
+
+  return false;
 }
 
 function validateMapAndReportIds(
@@ -56,21 +90,13 @@ function validateMapAndReportIds(
 ): boolean {
   const mapIdError = validateMapId(mapId);
   if (mapIdError) {
-    req.raw.context!.errorMessage = mapIdError;
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: `Error ${operation} report`,
-      details: mapIdError,
-    });
+    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, mapIdError);
     return false;
   }
 
   const reportIdError = validateReportId(reportId);
   if (reportIdError) {
-    req.raw.context!.errorMessage = reportIdError;
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-      error: `Error ${operation} report`,
-      details: reportIdError,
-    });
+    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, reportIdError);
     return false;
   }
 
@@ -95,26 +121,14 @@ async function validateReportAccessWithAuth(
 
     const { report, map } = await getReportDataById(mapId, reportId);
 
-    if (!validateMapAccess(map, userInfo.sub, roles)) {
-      req.raw.context!.errorMessage = 'Forbidden access to map report';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: `Error ${operation} report`,
-        details: 'Forbidden access to map report',
-      });
-      return { success: false };
-    }
-
     if (!validateReportAccess(report, userInfo.sub, roles)) {
-      req.raw.context!.errorMessage = 'Forbidden access to report';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: `Error ${operation} report`,
-        details: 'Forbidden access to report',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, operation, 'Forbidden access to report');
       return { success: false };
     }
 
     return { success: true, userInfo, report, map };
-  } catch {
+  } catch (error: unknown) {
+    handleNotFoundError(req, res, error, operation);
     return { success: false };
   }
 }
@@ -133,21 +147,7 @@ export const createReport = async (
 
     const mapIdError = validateMapId(mapId);
     if (mapIdError) {
-      req.raw.context!.errorMessage = mapIdError;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating report',
-        details: mapIdError,
-      });
-      return;
-    }
-
-    const bodyError = validateRequestBody(req.body);
-    if (bodyError) {
-      req.raw.context!.errorMessage = bodyError;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating report',
-        details: bodyError,
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'creating', mapIdError);
       return;
     }
 
@@ -156,11 +156,7 @@ export const createReport = async (
       !Array.isArray(req.body.layers) ||
       req.body.layers.length === 0
     ) {
-      req.raw.context!.errorMessage = 'At least one layer is required';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating report',
-        details: 'At least one layer is required',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'creating', 'At least one layer is required');
       return;
     }
 
@@ -179,6 +175,23 @@ export const createReport = async (
       .send(sanitizeResponse(response));
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
+    const errorMessage = String(error);
+
+    if (errorMessage.includes('permissions')) {
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error creating report',
+        details: 'Insufficient permissions to access this map',
+      });
+    }
+
+    if (errorMessage.toLocaleLowerCase().includes('map not found')) {
+      req.raw.context!.errorMessage = errorMessage;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error creating report',
+        details: 'Map not found',
+      });
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error creating report',
     });
@@ -195,20 +208,12 @@ export const getReportByName = async (
     const { mapId, name } = req.params;
 
     if (!mapId) {
-      req.raw.context!.errorMessage = 'Map ID is required';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: 'Map ID is required',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Map ID is required');
       return;
     }
 
     if (!name) {
-      req.raw.context!.errorMessage = 'Name is required';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report',
-        details: 'Name is required',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Name is required');
       return;
     }
 
@@ -263,23 +268,51 @@ export const listReports = async (
       });
     }
 
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage = 'Invalid filters format';
-        res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error fetching reports',
-          details: 'Invalid filters format',
-        });
-        return;
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, Report);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error fetching reports',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
-    const responses = await listReportsService(filters, userInfo.sub, roles);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(responses));
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const select = req.query.select === 'true';
+
+    const result = await listReportsService(
+      filters,
+      userInfo.sub,
+      roles,
+      page,
+      pageSize,
+      select
+    );
+
+    const reports = Array.isArray(result) ? result : result.reports;
+    const responseData = Array.isArray(result)
+      ? reports
+      : {
+          data: reports,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(sanitizeResponse(responseData));
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
@@ -299,13 +332,9 @@ export const getReports = async (
   try {
     const { mapId } = req.params;
 
-    const mapIdError = validateMapId(mapId);
-    if (mapIdError) {
-      req.raw.context!.errorMessage = mapIdError;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching reports',
-        details: mapIdError,
-      });
+    const map = await getMapByIdService(mapId);
+    if (!map) {
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Map not found');
       return;
     }
 
@@ -318,17 +347,6 @@ export const getReports = async (
       res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching reports',
         details: 'UserId is required',
-      });
-      return;
-    }
-
-    const { map } = await getAllReportsData(mapId);
-
-    if (!validateMapAccess(map, userInfo.sub, roles)) {
-      req.raw.context!.errorMessage = 'Forbidden access to map reports';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error fetching reports',
-        details: 'Forbidden access to map reports',
       });
       return;
     }
@@ -352,16 +370,36 @@ export const getReportById = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'getReportById';
   try {
-    const validation = await validateReportAccessWithAuth(req, res, 'fetching');
-    if (!validation.success) return;
+    const { mapId, reportId } = req.params;
 
-    const { report } = validation;
-    const reportResponse = toReportResponse(report);
+    if (!validateMapAndReportIds(req, mapId, reportId, res, 'fetching')) {
+      return;
+    }
+
+    const reportResponse = await getReportWithMapAndPlotsByIdService(
+      mapId,
+      reportId
+    );
+
+    const { userInfo, roles } = await authProvider.getUserInfo(
+      req.cookies.access_token
+    );
+
+    if (!validateReportAccess(reportResponse, userInfo.sub, roles)) {
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, 'fetching', 'Forbidden access to report');
+      return;
+    }
+
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(reportResponse));
   } catch (error: unknown) {
     serializeErrorForLogging(req, error);
+
+    if (handleNotFoundError(req, res, error, 'fetching')) {
+      return;
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error fetching report by Id',
     });
@@ -386,28 +424,13 @@ export const updateReport = async (
       return;
     }
 
-    const bodyError = validateRequestBody(req.body);
-    if (bodyError) {
-      await transaction.rollback();
-      req.raw.context!.errorMessage = bodyError;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: bodyError,
-      });
-      return;
-    }
-
     if (
       !req.body.layers ||
       !Array.isArray(req.body.layers) ||
       req.body.layers.length === 0
     ) {
       await transaction.rollback();
-      req.raw.context!.errorMessage = 'At least one layer is required';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating report',
-        details: 'At least one layer is required',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'updating', 'At least one layer is required');
       return;
     }
 
@@ -430,6 +453,11 @@ export const updateReport = async (
   } catch (error: unknown) {
     await transaction.rollback();
     serializeErrorForLogging(req, error);
+
+    if (handleNotFoundError(req, res, error, 'updating')) {
+      return;
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error updating report',
     });
@@ -455,14 +483,9 @@ export const getReportFile = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
     const pdfBuffer = await generateReportWithInstanceService(
       mapId,
       reportId,
-      userInfo.sub,
       req.log
     );
 
@@ -524,11 +547,7 @@ export const deleteReport = async (
 
     if (!result) {
       await transaction.rollback();
-      req.raw.context!.errorMessage = 'Report not found';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting report',
-        details: 'Report not found',
-      });
+      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'deleting', 'Report not found');
       return;
     }
 
@@ -538,6 +557,11 @@ export const deleteReport = async (
   } catch (error: unknown) {
     await transaction.rollback();
     serializeErrorForLogging(req, error);
+
+    if (handleNotFoundError(req, res, error, 'deleting')) {
+      return;
+    }
+
     res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
       error: 'Error deleting report',
     });

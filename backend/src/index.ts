@@ -45,6 +45,13 @@ import {
 } from './utils/notifications/startNotificationService.js';
 
 const server = fastify({
+  requestTimeout: 30_000,
+  connectionTimeout: 60_000,
+  keepAliveTimeout: 5_000,
+  http: {
+    headersTimeout: 10_000,
+    connectionsCheckingInterval: 1_000,
+  },
   logger: {
     formatters: {
       log: fastifyConsoleLogFormat,
@@ -62,6 +69,7 @@ const server = fastify({
     customOptions: {
       allErrors: true,
       strict: false,
+      removeAdditional: false,
     },
     plugins: [ajvErrors as any],
   },

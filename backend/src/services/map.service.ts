@@ -23,7 +23,7 @@ import {
   IMapLayerDependenciesResponse,
   IMapPlotDependenciesResponse,
 } from '../types/deleteDependencies.types.js';
-import { FilterParams } from '../types/filter.type.js';
+import { FilterParams, SelectResponse } from '../types/filter.type.js';
 import {
   MapBody,
   MapLayersPlots,
@@ -42,6 +42,7 @@ import {
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   analyzeMapDependencies,
@@ -278,7 +279,7 @@ export async function getMapByIdService(mapId: string) {
   return toMapResponse(map, { dlRows, plotRows });
 }
 
-export async function listMapsService(filters: FilterParams[], userId: string) {
+function buildMapFilters(filters: FilterParams[], userId: string) {
   const filter = buildQuery(filters, Map);
 
   const permissionFilter = {
@@ -289,77 +290,135 @@ export async function listMapsService(filters: FilterParams[], userId: string) {
     ],
   };
 
-  const combinedFilter = filters
-    ? { [Op.and]: [filter, permissionFilter] }
-    : permissionFilter;
+  return { [Op.and]: [filter, permissionFilter] };
+}
 
-  const maps = (await Map.findAll({
+function buildMapIncludes() {
+  return [
+    {
+      model: Municipality,
+      as: 'Municipalities',
+      through: { attributes: [] },
+    },
+  ];
+}
+
+async function fetchMapLayersAndPlots(mapIds: string[]) {
+  const [dlRows, plotRows] = await Promise.all([
+    Map.findAll({
+      where: { id: { [Op.in]: mapIds } },
+      include: [
+        {
+          model: DataLayer,
+          as: 'DataLayers',
+          through: { attributes: ['id', 'configuration'] },
+          required: false,
+        },
+      ],
+      raw: true,
+      nest: true,
+      subQuery: false,
+    }),
+    Map.findAll({
+      where: { id: { [Op.in]: mapIds } },
+      include: [
+        {
+          model: Plot,
+          as: 'Plots',
+          through: { attributes: ['configuration'] },
+          required: false,
+        },
+      ],
+      raw: true,
+      nest: true,
+      subQuery: false,
+    }),
+  ]);
+
+  return { dlRows, plotRows };
+}
+
+function groupByMapId(rows: any[]): Record<string, any[]> {
+  return rows.reduce<Record<string, any[]>>((acc, row) => {
+    const key = String(row.id);
+    if (!acc[key]) {
+      acc[key] = [];
+    }
+    acc[key].push(row);
+    return acc;
+  }, {});
+}
+
+export async function listMapsService(
+  filters: FilterParams[],
+  userId: string,
+  page?: number,
+  pageSize?: number,
+  select?: boolean
+): Promise<
+  | MapResponse[]
+  | SelectResponse[]
+  | {
+      maps: MapResponse[] | SelectResponse[];
+      total: number;
+      page: number;
+      pageSize: number;
+    }
+> {
+  const combinedFilter = buildMapFilters(filters, userId);
+  const attributes = select ? ['id', 'name'] : undefined;
+  const includes = select ? [] : buildMapIncludes();
+  const isPaginated = page !== undefined && pageSize !== undefined;
+
+  const queryOptions = {
     where: combinedFilter,
-    order: [['updated_at', 'DESC']],
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-    ],
-  })) as MapWithDataLayerPlot[];
+    order: [['updated_at', 'DESC']] as [string, string][],
+    attributes,
+    include: includes,
+  };
 
-  if (maps.length === 0) {
-    return [];
+  let maps: MapWithDataLayerPlot[];
+  let total: number | undefined;
+
+  if (isPaginated) {
+    const { rows, count } = await Map.findAndCountAll({
+      ...queryOptions,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+      distinct: true,
+    });
+    maps = rows as MapWithDataLayerPlot[];
+    total = count;
+  } else {
+    maps = (await Map.findAll(queryOptions)) as MapWithDataLayerPlot[];
   }
 
-  const mapIds = maps.map((m) => m.id);
+  if (maps.length === 0) {
+    return isPaginated ? { maps: [], total: 0, page, pageSize } : [];
+  }
 
-  const dlRows = await Map.findAll({
-    where: { id: { [Op.in]: mapIds } },
-    include: [
-      {
-        model: DataLayer,
-        as: 'DataLayers',
-        through: { attributes: ['id', 'configuration'] },
-        required: false,
-      },
-    ],
-    raw: true,
-    nest: true,
-    subQuery: false,
-  });
+  let mapResponses: (MapResponse | SelectResponse)[];
 
-  const plotRows = await Map.findAll({
-    where: { id: { [Op.in]: mapIds } },
-    include: [
-      {
-        model: Plot,
-        as: 'Plots',
-        through: { attributes: ['configuration'] },
-        required: false,
-      },
-    ],
-    raw: true,
-    nest: true,
-    subQuery: false,
-  });
+  if (select) {
+    mapResponses = maps.map(toSelectResponse);
+  } else {
+    const mapIds = maps.map((m) => m.id);
+    const { dlRows, plotRows } = await fetchMapLayersAndPlots(mapIds);
 
-  const groupByMapId = (rows: any[]) =>
-    rows.reduce<Record<string, any[]>>((acc, row) => {
-      const key = String(row.id);
-      if (!acc[key]) {
-        acc[key] = [];
-      }
-      acc[key].push(row);
-      return acc;
-    }, {});
+    const dlByMapId = groupByMapId(dlRows);
+    const plotByMapId = groupByMapId(plotRows);
 
-  const dlByMapId = groupByMapId(dlRows);
-  const plotByMapId = groupByMapId(plotRows);
+    mapResponses = maps.map((map) =>
+      toMapResponse(map, {
+        dlRows: dlByMapId[map.id] ?? [],
+        plotRows: plotByMapId[map.id] ?? [],
+      })
+    );
+  }
 
-  return maps.map((map) =>
-    toMapResponse(map, {
-      dlRows: dlByMapId[map.id] ?? [],
-      plotRows: plotByMapId[map.id] ?? [],
-    })
-  );
+  return isPaginated
+    ? { maps: mapResponses, total: total!, page, pageSize }
+    : mapResponses;
 }
 
 export async function buildUpdateData(
@@ -650,6 +709,11 @@ export async function updateMapService(
     }
 
     mapData.plots = body.plots;
+
+    if (body.style_url) {
+      mapData.style_url = body.style_url;
+    }
+
     const updateData = await buildUpdateData(mapData, body);
     await map.update(updateData, { transaction });
 

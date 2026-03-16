@@ -75,6 +75,7 @@ describe('MapsFormLayout', () => {
     onCloseDetailsPanel: jest.fn(),
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     plots: [],
+    onTrackingChange: jest.fn(),
   };
 
   beforeEach(() => {
@@ -95,6 +96,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -115,6 +117,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -135,6 +138,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -155,6 +159,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={MAP_MODES.COMPARE}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -175,6 +180,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -195,6 +201,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -216,6 +223,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -250,6 +258,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={plotsData}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -277,6 +286,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={mockOnCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -313,6 +323,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={MAP_MODES.COMPARE}
         plots={plotsData}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 
@@ -346,6 +357,7 @@ describe('MapsFormLayout', () => {
         onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
         currentMapMode={defaultProps.currentMapMode}
         plots={plotsData}
+        onTrackingChange={defaultProps.onTrackingChange}
       />,
     );
 

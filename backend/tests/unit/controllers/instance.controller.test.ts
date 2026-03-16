@@ -27,13 +27,23 @@ vi.mock('../../../src/utils/errorUtils.js', () => ({
   serializeErrorForLogging: vi.fn(),
 }));
 
+vi.mock('../../../src/models/instance.model.js', () => ({
+  Instance: {
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      report_id: { type: { constructor: { name: 'UUID' } } },
+    })),
+  },
+}));
+
 const FAKE_BEARER_TOKEN = `Bearer fake-jwt-token-${Date.now()}`;
 
 describe('instance.controller', () => {
   let mockReply: FastifyReply;
   let mockRequest: FastifyRequest<{
     Params: { instanceId: string };
-    Querystring: { filters?: string };
+    Querystring: { filters?: string; page?: string; pageSize?: string };
     Cookies: { access_token?: string };
   }>;
 
@@ -55,7 +65,7 @@ describe('instance.controller', () => {
       } as any,
     } as unknown as FastifyRequest<{
       Params: { instanceId: string };
-      Querystring: { filters?: string };
+      Querystring: { filters?: string; page?: string; pageSize?: string };
       Cookies: { access_token?: string };
     }>;
 
@@ -100,7 +110,12 @@ describe('instance.controller', () => {
       await listInstances(mockRequest, mockReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(FAKE_BEARER_TOKEN);
-      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id');
+      expect(listInstancesService).toHaveBeenCalledWith(
+        [],
+        'user-id',
+        undefined,
+        undefined
+      );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalled();
     });
@@ -156,7 +171,13 @@ describe('instance.controller', () => {
     });
 
     it('should parse filters when provided as JSON string', async () => {
-      const filters = [{ field: 'id', op: 'eq', value: '123' }];
+      const filters = [
+        {
+          field: 'id',
+          op: 'eq',
+          value: 'f2f8b288-d193-47aa-98fc-b43d0b55f683',
+        },
+      ];
       mockRequest.query = { filters: JSON.stringify(filters) };
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
@@ -167,8 +188,42 @@ describe('instance.controller', () => {
 
       await listInstances(mockRequest, mockReply);
 
-      expect(listInstancesService).toHaveBeenCalledWith(filters, 'user-id');
+      expect(listInstancesService).toHaveBeenCalledWith(
+        filters,
+        'user-id',
+        undefined,
+        undefined
+      );
       expect(mockReply.status).toHaveBeenCalledWith(200);
+    });
+
+    it('should handle pagination parameters', async () => {
+      mockRequest.query = { page: '2', pageSize: '20' };
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id' },
+      } as any);
+      vi.mocked(listInstancesService).mockResolvedValue({
+        instances: [],
+        total: 50,
+        page: 2,
+        pageSize: 20,
+      } as any);
+
+      await listInstances(mockRequest, mockReply);
+
+      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id', 2, 20);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        data: [],
+        pagination: {
+          total: 50,
+          page: 2,
+          pageSize: 20,
+          totalPages: 3,
+        },
+      });
     });
   });
 });

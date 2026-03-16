@@ -6,15 +6,11 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
+import { MapScope } from '../types/map.types.js';
 import type { Map } from '../models/map.model.js';
 import type { ReportAttributes } from '../models/report.model.js';
-import {
-  MapDatalayerData,
-  MapPlotData,
-  MapResponseData,
-  ReportResponseData,
-  ReportWithMapResponse,
-} from '../types/report.types.js';
+import { ReportResponseData } from '../types/report.types.js';
+import { MapResponse } from './maps.mapper.js';
 
 interface ReportSetup extends Partial<ReportAttributes> {
   dataValues?: Partial<ReportAttributes>;
@@ -23,40 +19,57 @@ interface ReportSetup extends Partial<ReportAttributes> {
 
 export function toReportResponse(
   report: ReportSetup,
-  instanceCount: number = 0
+  instanceCount: number = 0,
+  mapData?: MapResponse
 ): ReportResponseData {
-  return {
-    id: (report?.dataValues?.id ?? report?.id) as string,
-    name: (report?.dataValues?.name ?? report?.name) as string,
-    description: (report?.dataValues?.description ??
-      report?.description) as string,
-    map_id: (report?.dataValues?.map_id ?? report?.map_id) as string,
-    owner: (report?.dataValues?.owner_id ?? report?.owner_id) as string,
-    scope: (report?.dataValues?.scope ??
-      report?.scope) as ReportAttributes['scope'],
-    layers: report?.dataValues?.layers ?? report?.layers ?? [],
-    plots: report?.dataValues?.plots ?? report?.plots ?? [],
-    frecuency: (report?.dataValues?.frecuency ?? report?.frecuency) as string,
+  const data = report?.dataValues ?? report ?? {};
+  const baseResponse = {
+    id: data.id as string,
+    name: data.name as string,
+    description: data.description as string,
+    map_id: data.map_id as string,
+    owner: data.owner_id as string,
+    scope: data.scope as ReportAttributes['scope'],
+    layers: data.layers ?? [],
+    plots: data.plots ?? [],
+    frecuency: data.frecuency as string,
     instances: instanceCount,
-    next_run: report?.dataValues?.next_run ?? report?.next_run ?? null,
-    createdAt: (report?.dataValues?.created_at ?? report?.created_at) as Date,
-    updatedAt: (report?.dataValues?.updated_at ?? report?.updated_at) as Date,
+    next_run: data.next_run ?? null,
+    createdAt: data.created_at as Date,
+    updatedAt: data.updated_at as Date,
   };
-}
 
-export function toReportWithMapResponse(
-  report: ReportSetup,
-  mapDatalayers: MapDatalayerData[],
-  mapPlots: MapPlotData[]
-): ReportWithMapResponse {
-  const reportResponse = toReportResponse(report);
-  const mapResponse: MapResponseData = {
-    ...report?.map?.dataValues,
-    layers: mapDatalayers,
-    plots: mapPlots,
-  };
-  return {
-    ...reportResponse,
-    map: mapResponse,
-  };
+  if (mapData) {
+    return {
+      ...baseResponse,
+      map: {
+        name: mapData.name,
+        scope: mapData.scope,
+        map_image: mapData.map_image,
+        layers:
+          mapData.layers.map((layer) => ({
+            layerId: layer.layerId!,
+            configuration: layer.configuration,
+          })) ?? [],
+        plots:
+          mapData.plots.map((plot) => ({
+            id: plot.id,
+            configuration: plot.configuration,
+          })) ?? [],
+      },
+    };
+  }
+
+  if (report?.map?.dataValues || report?.map) {
+    const mapData = report?.map?.dataValues ?? report?.map;
+    return {
+      ...baseResponse,
+      map: {
+        name: mapData.name,
+        scope: mapData.scope_type as MapScope,
+      },
+    };
+  }
+
+  return baseResponse;
 }

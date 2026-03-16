@@ -26,6 +26,7 @@ import {
 } from '@services/dataLayerDataStream.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   DataLayerBody,
@@ -33,6 +34,10 @@ import {
   DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
+import {
+  FILTERS_ERROR_MESSAGE,
+  getFilters,
+} from '../utils/buildQueryFilter.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
@@ -75,7 +80,7 @@ export const createDataLayer = async (
       req.raw.context!.errorMessage = errorMessage;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating data layer',
-        details: 'The referenced resource was not found',
+        details: 'The requested resource was not found',
       });
       return;
     }
@@ -96,12 +101,12 @@ export const getDataLayerById = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'dataLayerId is required' });
+        .send({ error: 'Error fetching data layer', details: 'Data layer not found'});
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
@@ -111,7 +116,7 @@ export const getDataLayerById = async (
         'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Data layer not found' });
+        .send({ error: 'Error fetching data layer', details: 'Data layer not found' });
     }
 
     return res
@@ -145,25 +150,43 @@ export const listDataLayers = async (
       });
     }
 
-    let filters: any[] = [];
-
-    if (req.query.filters) {
-      try {
-        filters = JSON.parse(req.query.filters);
-      } catch {
-        req.raw.context!.errorMessage =
-          'Request validation failed: invalid JSON format in filters query parameter';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error retrieving data layers',
-          details: 'Invalid filters format',
-        });
-      }
+    let filters;
+    try {
+      filters = getFilters(req.query.filters, DataLayer);
+    } catch {
+      req.raw.context!.errorMessage = FILTERS_ERROR_MESSAGE;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error listing data layers',
+        details: FILTERS_ERROR_MESSAGE,
+      });
     }
 
-    const responses = await listDataLayersService(filters);
+    const page = req.query.page
+      ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
+      : undefined;
+    const pageSize = req.query.pageSize
+      ? Math.min(50, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 10))
+      : undefined;
+
+    const select = req.query.select === 'true';
+
+    const result = await listDataLayersService(filters, page, pageSize, select);
+
+    const responseData = Array.isArray(result)
+      ? result
+      : {
+          data: result.dataLayers,
+          pagination: {
+            total: result.total,
+            page: result.page,
+            pageSize: result.pageSize,
+            totalPages: Math.ceil(result.total / result.pageSize),
+          },
+        };
+
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(responses));
+      .send(sanitizeResponse(responseData));
   } catch (error) {
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
@@ -183,7 +206,7 @@ export const updateDataLayer = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId || !req.body) {
+    if (!isValidUUID(dataLayerId) || !req.body) {
       await t!.rollback();
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" or request body is missing';
@@ -248,7 +271,7 @@ export const deleteDataLayer = async (
 
   const transaction = await DataLayer.sequelize?.transaction();
 
-  if (!dataLayerId) {
+  if (!isValidUUID(dataLayerId)) {
     req.raw.context!.errorMessage =
       'Request validation failed: required path parameter "dataLayerId" is missing';
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -346,12 +369,24 @@ export const getDataLayerData = async (
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error retrieving data layer data',
         details: 'dataLayerId is required',
+      });
+      return undefined;
+    }
+
+    const dataLayer = await getDataLayerByIdService(dataLayerId);
+
+    if (!dataLayer) {
+      req.raw.context!.errorMessage =
+        'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error retrieving data layer data',
+        details: 'Data layer not found',
       });
       return undefined;
     }
@@ -448,14 +483,16 @@ export const checkDataLayerDependencies = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkDataLayerDependencies';
+  const ERROR_MESSAGE = 'Error checking data layer dependencies';
+ 
   try {
     const { dataLayerId } = req.params;
 
-    if (!dataLayerId) {
+    if (!isValidUUID(dataLayerId)) {
       req.raw.context!.errorMessage =
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error checking data layer dependencies',
+        error: ERROR_MESSAGE,
         details: 'dataLayerId is required',
       });
     }
@@ -474,14 +511,14 @@ export const checkDataLayerDependencies = async (
       if (error.message === 'Data layer not found') {
         req.raw.context!.errorMessage = 'Data layer not found in database';
         return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_NOT_FOUND)
-          .send({ error: 'Data layer not found' });
+          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+          .send({ error: ERROR_MESSAGE, details: 'Data layer not found' });
       }
     }
 
     serializeErrorForLogging(req, error);
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking data layer dependencies',
+      error: ERROR_MESSAGE,
     });
   }
 };

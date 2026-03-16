@@ -84,7 +84,10 @@ export default function PVDataSelect<
 }: PVDataSelectProps<TF, TN, TOption>) {
   const { t } = useTranslation();
   const apiService = useApiService();
-  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN, { filters });
+  const { data, loading, error, setTrigger } = useList<TOption>(apiService, DOMAIN, {
+    filters,
+    select: true,
+  });
 
   useEffect(() => {
     setTrigger(Date.now());

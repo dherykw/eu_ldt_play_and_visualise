@@ -43,27 +43,15 @@ export const createNotificationSchema: FastifySchema = {
       ...errorResponseSchema,
       description: 'Bad Request - Missing or invalid parameters',
       properties: {
-        error: { type: 'string', example: 'Bad Request' },
-        message: {
-          type: 'string',
-          example: 'DATALAYER_ID and API_KEY are required',
-        },
+        error: { type: 'string' },
+        details: { type: 'string' },
       },
       example: [
         {
           error: 'Bad Request',
-          message: 'DATALAYER_ID and API_KEY are required',
+          details: 'DATALAYER_ID and API_KEY are required',
         },
       ],
-    },
-    401: {
-      ...errorResponseSchema,
-      description: 'Unauthorized - Invalid API Key',
-      properties: {
-        error: { type: 'string', example: 'Unauthorized' },
-        message: { type: 'string', example: 'Invalid API Key' },
-      },
-      example: [{ error: 'Unauthorized', message: 'Invalid API Key' }],
     },
     500: {
       ...errorResponseSchema,

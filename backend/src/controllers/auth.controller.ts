@@ -153,7 +153,7 @@ export async function refreshToken(
   } catch (error: any) {
     serializeErrorForLogging(request, error);
     return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'Failed to refresh token' });
   }
 }

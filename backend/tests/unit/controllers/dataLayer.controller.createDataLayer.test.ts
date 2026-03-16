@@ -255,7 +255,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'The referenced resource was not found',
+      details: 'The requested resource was not found',
     });
   });
   test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
@@ -291,7 +291,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'The referenced resource was not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -328,7 +328,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'The referenced resource was not found',
+      details: 'The requested resource was not found',
     });
   });
   test('should return status 400 if createDataLayerService throws "Municipality not found" error', async () => {
@@ -364,7 +364,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'The referenced resource was not found',
+      details: 'The requested resource was not found',
     });
   });
 });

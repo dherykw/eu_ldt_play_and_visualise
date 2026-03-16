@@ -103,13 +103,13 @@
         "associatedDataSources": "Datenquellen"
       },
       "placeholders": {
-        "name": "Gemeindename eingeben",
-        "region": "Region eingeben",
+        "name": "Name der Gemeinde",
+        "region": "Region der Gemeinde",
         "geographicalBoundary": {
-          "minLatitude": "Minimale Breite eingeben",
-          "minLongitude": "Minimale Länge eingeben",
-          "maxLatitude": "Maximale Breite eingeben",
-          "maxLongitude": "Maximale Länge eingeben"
+          "minLatitude": "Minimale Breite",
+          "minLongitude": "Minimale Länge",
+          "maxLatitude": "Maximale Breite",
+          "maxLongitude": "Maximale Länge"
         },
         "dataSources": "Zugehörige Datenquellen auswählen"
       },
@@ -164,7 +164,7 @@
         "scheduledInterval": "Geplantes Intervall (Minuten)"
       },
       "placeholders": {
-        "name": "Geben Sie den Namen der Datenebene ein",
+        "name": "Name der Datenebene",
         "owner": "Geben Sie die Eigentümer-ID ein",
         "dataSource": "Datenquelle auswählen",
         "type": "Datenebenentyp auswählen",
@@ -501,6 +501,7 @@
       "export": {
         "title": "Diagramm exportieren: {{plotName}}",
         "format": "Format",
+        "dataFormat": "Datenformat",
         "image": "Als Bild",
         "data": "Als Datendatei",
         "exporting": "Exportiere...",
@@ -648,6 +649,7 @@
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "common": {
+    "actions": "Aktionen",
     "search": "Suche",
     "cancel": "Abbrechen",
     "clear": "Löschen",

@@ -75,6 +75,13 @@ vi.mock('../../../src/models/map.model', () => ({
     sequelize: {
       transaction: vi.fn(),
     },
+    getAttributes: vi.fn(() => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'TEXT' } } },
+      createdAt: { type: { constructor: { name: 'DATE' } } },
+      updatedAt: { type: { constructor: { name: 'DATE' } } },
+    })),
   },
 }));
 
@@ -373,7 +380,10 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         [],
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined,
+        false
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -394,9 +404,7 @@ describe('map.controller', () => {
           municipalities: [],
         },
       ];
-      const mockFilters = [
-        { field: 'name', operator: 'eq', value: 'FilteredMap' },
-      ];
+      const mockFilters = [{ field: 'name', op: 'eq', value: 'FilteredMap' }];
       (mockRequest as any).query = {
         filters: JSON.stringify(mockFilters),
       };
@@ -411,7 +419,10 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         mockFilters,
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined,
+        false
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -452,7 +463,10 @@ describe('map.controller', () => {
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(listMapsService).toHaveBeenCalledWith(
         [],
-        '123e4567-e89b-12d3-a456-426614175000'
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined,
+        false
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -499,6 +513,89 @@ describe('map.controller', () => {
         error: 'Error fetching maps',
         details: 'UserId is required',
       });
+    });
+
+    it('should return paginated maps when page and pageSize are provided', async () => {
+      const mockMaps = [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
+          scope: MapScope.PRIVATE,
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (mockRequest as any).query = { page: '1', pageSize: '10' };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(listMapsService).mockResolvedValue({
+        maps: mockMaps,
+        total: 1,
+        page: 1,
+        pageSize: 10,
+      } as any);
+
+      await listMaps(mockRequest as any, mockReply);
+
+      expect(listMapsService).toHaveBeenCalledWith(
+        [],
+        '123e4567-e89b-12d3-a456-426614175000',
+        1,
+        10,
+        false
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        data: mockMaps,
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
+        },
+      });
+    });
+
+    it('should list maps with select=true and return 200', async () => {
+      const mockResponse = [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          owner: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
+          scope: MapScope.PRIVATE,
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+      (mockRequest as any).query = { select: 'true' };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(listMapsService).mockResolvedValue(mockResponse);
+
+      await listMaps(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('listMaps');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(listMapsService).toHaveBeenCalledWith(
+        [],
+        '123e4567-e89b-12d3-a456-426614175000',
+        undefined,
+        undefined,
+        true
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
   });
 
@@ -595,13 +692,12 @@ describe('map.controller', () => {
       expect(getMapByIdService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000'
       );
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
         details: 'Map not found',
       });
     });
-
     it('should return 500 for unexpected errors', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
@@ -639,11 +735,11 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('getMapById');
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(authProvider.getUserInfo).not.toHaveBeenCalledWith(fakeToken);
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
-        details: 'MapId parameter is required',
+        details: 'MapId is required',
       });
     });
 
@@ -657,10 +753,11 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('getMapById');
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(authProvider.getUserInfo).not.toHaveBeenCalledWith(fakeToken);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching map',
+        error: 'Error fetching map by Id',
+        details: 'MapId is required',
       });
     });
 
@@ -1388,8 +1485,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Missing export data',
-        details: 'exportData query parameter is required.',
+        error: 'Error exporting maps',
+        details: 'Invalid exportData query format',
       });
     });
 
@@ -1938,7 +2035,7 @@ describe('map.controller', () => {
       expect(checkMapDependenciesService).not.toHaveBeenCalled();
     });
 
-    it('should return 404 if map is not found', async () => {
+    it('should return 400 if map is not found', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };
@@ -1953,9 +2050,10 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map dependencies',
+        details: 'Map not found',
       });
     });
 
@@ -1976,7 +2074,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId is required',
+        error: 'Error checking map dependencies',
+        details: 'mapId is required',
       });
     });
 
@@ -2004,7 +2103,7 @@ describe('map.controller', () => {
 
   describe('checkMapLayerDependencies', () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
-    const layerKey = 'datalayer-123-circle';
+    const layerKey = '223e4567-e89b-12d3-a456-426614174001';
 
     it('should return layer dependencies with hasDependencies true', async () => {
       (mockRequest as any).params = { mapId, layerKey };
@@ -2110,7 +2209,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 404 when map is not found', async () => {
+    it('should return 400 when map is not found', async () => {
       (mockRequest as any).params = { mapId, layerKey };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
@@ -2125,9 +2224,10 @@ describe('map.controller', () => {
         'checkMapLayerDependencies'
       );
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map layer dependencies',
+        details: 'Map not found',
       });
     });
 
@@ -2258,7 +2358,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 404 when map is not found', async () => {
+    it('should return 400 when map is not found', async () => {
       (mockRequest as any).params = { mapId, plotId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
@@ -2271,9 +2371,30 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapPlotDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(404);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Map not found',
+        error: 'Error checking map plot dependencies',
+        details: 'Map not found',
+      });
+    });
+
+    it('should return 400 when plot is not found', async () => {
+      (mockRequest as any).params = { mapId, plotId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(checkMapPlotDependenciesService).mockRejectedValue(
+        new Error('Plot not found')
+      );
+
+      await checkMapPlotDependencies(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('checkMapPlotDependencies');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error checking map plot dependencies',
+        details: 'Plot not found',
       });
     });
 

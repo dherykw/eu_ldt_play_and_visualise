@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
@@ -86,6 +87,9 @@ Given("I am logged in( as admin)( as technician)( as no access user)", async ({p
         userPassword = process.env.TOOL1_NOACCESS || ''
     }
     const tokens = await returnGeneratedToken(userName, userPassword)
+    if (!tokens) {
+        throw new Error(`Failed to generate token for user: ${userName}`);
+    }
     await page.context().addCookies([
         {
             name: "access_token",
@@ -107,6 +111,7 @@ Given("I am logged in( as admin)( as technician)( as no access user)", async ({p
         }
     ]);
     await page.goto(homePageUrl);
+    await loginPage.acceptCookiesIfVisible();
 });
 
 Then('I should( not) see Tool menu button', async ({$step}) => {

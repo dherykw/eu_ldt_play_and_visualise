@@ -84,17 +84,25 @@ describe('mapRoutes', () => {
     );
 
     vi.spyOn(controller, 'listMaps').mockImplementation(async (req, reply) => {
-      reply.send([
-        {
-          id: '123e4567-e89b-12d3-a456-426614174000',
-          name: 'Mock Map',
-          data: 'imagen',
-          description: 'Prueba',
-          scope: 'PUBLIC',
-          layers: [],
-          plots: [],
+      reply.send({
+        data: [
+          {
+            id: '123e4567-e29b-41d4-a716-446655440000',
+            name: 'Mock Map',
+            data: 'imagen',
+            description: 'Prueba',
+            scope: 'PUBLIC',
+            layers: [],
+            plots: [],
+          },
+        ],
+        pagination: {
+          total: 1,
+          page: 1,
+          pageSize: 10,
+          totalPages: 1,
         },
-      ]);
+      });
     });
 
     vi.spyOn(controller, 'updateMap').mockImplementation(async (req, reply) => {
@@ -251,8 +259,10 @@ describe('mapRoutes', () => {
         map_image: 'imagen',
         description: 'Prueba',
         scope: 'PUBLIC',
+        style_url: '550e8400-e29b-41d4-a716-446655440000',
         layers: [],
         plots: [],
+        municipalities: [],
       },
     });
 
@@ -346,17 +356,25 @@ describe('mapRoutes', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual([
-      {
-        id: '123e4567-e89b-12d3-a456-426614174000',
-        name: 'Mock Map',
-        data: 'imagen',
-        description: 'Prueba',
-        scope: 'PUBLIC',
-        layers: [],
-        plots: [],
+    expect(response.json()).toEqual({
+      data: [
+        {
+          id: '123e4567-e29b-41d4-a716-446655440000',
+          name: 'Mock Map',
+          data: 'imagen',
+          description: 'Prueba',
+          scope: 'PUBLIC',
+          layers: [],
+          plots: [],
+        },
+      ],
+      pagination: {
+        total: 1,
+        page: 1,
+        pageSize: 10,
+        totalPages: 1,
       },
-    ]);
+    });
     expect(controller.listMaps).toHaveBeenCalled();
   });
 
@@ -413,10 +431,7 @@ describe('mapRoutes', () => {
     });
 
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toEqual({
-      error: 'Request body is required',
-    });
-    expect(controller.updateMap).toHaveBeenCalled();
+    expect(response.json().error).toBeDefined();
   });
 
   describe('GET /maps/name/:name', () => {

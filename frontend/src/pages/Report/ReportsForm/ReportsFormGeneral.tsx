@@ -20,6 +20,7 @@ import {
 import React from 'react';
 import { Control, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { accordionStyleSx, inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVTextField from '../../../components/Forms/PVTextField';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
@@ -62,7 +63,7 @@ function ReportsFormGeneral({
   }
 
   return (
-    <Accordion className="accordion-style" defaultExpanded>
+    <Accordion defaultExpanded sx={accordionStyleSx}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>{t(`${TRANSLATION_PREFIX}.sections.information`)}</Typography>
       </AccordionSummary>
@@ -96,7 +97,7 @@ function ReportsFormGeneral({
             muiProps={{
               disabled: isReadOnly,
               InputProps: {
-                className: 'input-style',
+                sx: inputStyleSx,
                 inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
               },
             }}
@@ -119,7 +120,7 @@ function ReportsFormGeneral({
                 multiline: true,
                 rows: 4,
                 InputProps: {
-                  className: 'input-style',
+                  sx: inputStyleSx,
                   inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
               }}

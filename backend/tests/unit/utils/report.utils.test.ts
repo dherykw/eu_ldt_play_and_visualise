@@ -11,10 +11,14 @@ import {
   generateErrorPlotImage,
   preparePlotConfigurations,
   generatePlotImages,
+  generatePdf,
 } from '../../../src/utils/report.utils';
+import { ReportImageInput } from '../../../src/utils/PdfBuilder';
 import { exportPlotAsImageService } from '../../../src/services/plotExport.service';
+import { PdfBuilder } from '../../../src/utils/PdfBuilder';
 
 vi.mock('../../../src/services/plotExport.service');
+vi.mock('../../../src/utils/PdfBuilder');
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -132,8 +136,7 @@ describe('preparePlotConfigurations', () => {
       map: {
         plots: [
           {
-            map_id: 'map-1',
-            plot_id: 'plot-1',
+            id: 'plot-1',
             configuration: { dataLayerId: 'layer-123' },
           },
         ],
@@ -174,13 +177,11 @@ describe('preparePlotConfigurations', () => {
       map: {
         plots: [
           {
-            map_id: 'map-1',
-            plot_id: 'plot-1',
+            id: 'plot-1',
             configuration: { dataLayerId: 'layer-1' },
           },
           {
-            map_id: 'map-1',
-            plot_id: 'plot-2',
+            id: 'plot-2',
             configuration: { dataLayerId: 'layer-2' },
           },
         ],
@@ -229,8 +230,7 @@ describe('preparePlotConfigurations', () => {
       map: {
         plots: [
           {
-            map_id: 'map-1',
-            plot_id: 'plot-1',
+            id: 'plot-1',
             configuration: { otherKey: 'value' },
           },
         ],
@@ -419,5 +419,66 @@ describe('generatePlotImages', () => {
     expect(result[0].buffer).toBe(validBuffer);
     expect(result[1].buffer).toBeInstanceOf(Buffer);
     expect(result[2].buffer).toBeInstanceOf(Buffer);
+  });
+});
+
+describe('generatePdf', () => {
+  it('should throw error when report map data is required for PDF generation', async () => {
+    const report = {
+      name: 'Test Report',
+      map: null,
+    } as any;
+    const mapImage = Buffer.from('test-image');
+    const mainImageDimensions = { width: 800, height: 600 };
+    const reportDate = new Date();
+    const secondaryImages: ReportImageInput[] = [];
+
+    await expect(
+      generatePdf(
+        report,
+        mapImage,
+        mainImageDimensions,
+        reportDate,
+        secondaryImages
+      )
+    ).rejects.toThrow('Report map data is required for PDF generation');
+  });
+
+  it('should successfully generate and return PDF buffer', async () => {
+    const mockPdfBuffer = Buffer.from('mock-pdf-data');
+    const mockBuild = vi.fn().mockResolvedValue(mockPdfBuffer);
+    const mockAddSecondaryImages = vi
+      .fn()
+      .mockReturnValue({ build: mockBuild });
+    const mockAddMainImage = vi
+      .fn()
+      .mockReturnValue({ addSecondaryImages: mockAddSecondaryImages });
+    const mockAddTitle = vi
+      .fn()
+      .mockReturnValue({ addMainImage: mockAddMainImage });
+
+    vi.mocked(PdfBuilder).mockImplementation(function (this: any) {
+      this.addTitle = mockAddTitle;
+      return this;
+    } as any);
+
+    const report = {
+      name: 'Test Report',
+      map: { plots: [] },
+    } as any;
+    const mapImage = Buffer.from('test-image');
+    const mainImageDimensions = { width: 800, height: 600 };
+    const reportDate = new Date();
+    const secondaryImages: ReportImageInput[] = [];
+
+    const result = await generatePdf(
+      report,
+      mapImage,
+      mainImageDimensions,
+      reportDate,
+      secondaryImages
+    );
+
+    expect(result).toBe(mockPdfBuffer);
   });
 });

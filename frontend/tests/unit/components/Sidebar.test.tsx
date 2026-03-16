@@ -131,33 +131,6 @@ describe('Sidebar', () => {
     });
   });
 
-  it('marks Maps item as active when navigating to PLOTS route', () => {
-    render(
-      <MemoryRouter initialEntries={['/plots']}>
-        <Sidebar />
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
-  });
-
-  it('marks Maps item as active via fallback logic (includes maps & reports) when startsWith fails', () => {
-    render(
-      <MemoryRouter initialEntries={['/legacy/maps/123/reports']}>
-        <Sidebar />
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
-  });
-
-  it('marks Maps item as active when navigating to a standard report sub-route', () => {
-    render(
-      <MemoryRouter initialEntries={['/custom-maps-path/123/reports']}>
-        <Sidebar />
-      </MemoryRouter>,
-    );
-    expect(screen.getByTestId('maps_sidebar_link')).toHaveAttribute('data-active', 'true');
-  });
-
   it('No User sees no links', () => {
     mockUseActiveSession.mockReturnValue({
       user: null,

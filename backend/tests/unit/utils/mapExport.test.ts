@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import {
   createSvgWrapper,
   DEFAULT_BOUNDARY,
   getCombinedBoundary,
+  validateExportData,
 } from '../../../src/utils/mapExport';
 import { Municipality } from '../../../src/utils/maps.mapper';
 
@@ -51,17 +53,19 @@ const munPoint: Municipality = {
 
 describe('createLegendSvg', () => {
   it('should create a single-column legend for a few items', () => {
-    const items = [{ label: 'Water', color: '#0000ff' }];
+    const items = [
+      { label: 'Water', color: '{"type":"FIX","default":"#4a90e2ff"}' },
+    ];
     const svg = createLegend(items, 500, 500);
     expect(svg).toContain('Water');
-    expect(svg).toContain('fill="#0000ff"');
+    expect(svg).toContain('fill="#4a90e2ff"');
     expect(svg).not.toContain('x="150"');
   });
 
   it('should create a multi-column legend for many items', () => {
     const items = Array.from({ length: 20 }, (_, i) => ({
       label: `Item ${i + 1}`,
-      color: `#${i.toString().padStart(6, '0')}`,
+      color: `{"type":"FIX","default":"#${i.toString().padStart(6, '0')}}`,
     }));
 
     const svg = createLegend(items, 800, 200);
@@ -189,5 +193,97 @@ describe('createSvgWrapper', () => {
     const base64Image = imageBuffer.toString('base64');
     expect(svg).toContain('xlink:href="data:image/png;base64,');
     expect(svg).toContain(base64Image);
+  });
+});
+
+describe('validateExportData', () => {
+  it('should return parsed object for valid export data', () => {
+    const testData = {
+      format: 'png',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['cd44ec4c-942f-42cd-86b6-315bab2353a6'],
+    };
+
+    const result = validateExportData(JSON.stringify(testData));
+    expect(result).toEqual(testData);
+  });
+
+  it('should return parsed object for valid export data without layers', () => {
+    const testData = {
+      format: 'jpeg',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: [],
+    };
+
+    const result = validateExportData(JSON.stringify(testData));
+    expect(result).toEqual(testData);
+  });
+
+  it('should return parsed object for valid export data without legend', () => {
+    const testData = {
+      format: 'svg',
+      width: 1312,
+      height: 914,
+      legend: false,
+      layers: [],
+    };
+
+    const result = validateExportData(JSON.stringify(testData));
+    expect(result).toEqual(testData);
+  });
+
+  it('should return false for invalid export data', () => {
+    const testData = JSON.stringify({
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['cd44ec4c-942f-42cd-86b6-315bab2353a6'],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
+  it('should return false for unknown format', () => {
+    const testData = JSON.stringify({
+      format: 'unknown',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['cd44ec4c-942f-42cd-86b6-315bab2353a6'],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
+  it('should return false for non uuids in layers', () => {
+    const testData = JSON.stringify({
+      format: 'png',
+      width: 1312,
+      height: 914,
+      legend: true,
+      layers: ['invalid-uuid'],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
+  it('should return false for out of range dimensions', () => {
+    const testData = JSON.stringify({
+      format: 'png',
+      width: 13120,
+      height: 914,
+      legend: true,
+      layers: [],
+    });
+
+    expect(validateExportData(testData)).toBe(false);
+  });
+
+  it('should return false for invalid JSON data', () => {
+    expect(validateExportData('not-valid-json')).toBe(false);
   });
 });

@@ -14,6 +14,12 @@
     "name": {
       "type": "string"
     },
+    "attribution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "sourceConfiguration": {
       "type": "object",
       "required": [

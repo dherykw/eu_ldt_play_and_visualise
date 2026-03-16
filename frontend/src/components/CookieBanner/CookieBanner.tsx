@@ -27,7 +27,7 @@ import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
 
 interface CookieBannerProps {
   readonly apiService: IApiService;
-  readonly open?: boolean;
+  readonly open?: boolean | null;
   readonly onManualClose?: () => void;
 }
 
@@ -70,16 +70,19 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
         setAcceptedCookies(defaultAcceptedCookies);
         if (user) {
           setShowBanner(true);
+          setHasExistingPolicy(false);
         }
       }
     };
 
-    fetchCookies();
+    if (apiService) {
+      fetchCookies();
+    }
   }, [apiService, user]);
 
   useEffect(() => {
     const loadAcceptedCookies = async () => {
-      if (open && user) {
+      if (open && user && apiService) {
         const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
         if (userAcceptedCookies.length > 0) {
           setAcceptedCookies(userAcceptedCookies);
@@ -87,7 +90,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
       }
     };
     loadAcceptedCookies();
-  }, [open]);
+  }, [open, user, apiService]);
 
   const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
     event.stopPropagation();
@@ -102,7 +105,6 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
 
   const handleAcceptCookies = () => {
     const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
-      acceptance_datetime: new Date(),
       cookie_id: cookieId,
     }));
 
@@ -213,7 +215,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
 
   return (
     <PVDialog
-      open={open ?? showBanner}
+      open={open === true ? true : showBanner}
       title={t(`${TRANSLATION_PREFIX}.banner.title`)}
       content={cookieContent}
       buttons={buttons}

@@ -18,6 +18,7 @@ import {
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'cookies-policy.controller.ts';
 
@@ -29,8 +30,7 @@ export const createUserCookiesPolicy = async (
   req.raw.context!.function = 'createUserCookiesPolicy';
   try {
     const { body } = req;
-
-    if (!body) {
+    if (!body || !Array.isArray(body) || body.some((item) => !isValidUUID(item.cookie_id))) {
       req.raw.context!.errorMessage = 'Body is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error creating cookie policy',
@@ -54,9 +54,9 @@ export const createUserCookiesPolicy = async (
 
     const result = await createUserCookiesPolicyService(body, userInfo.sub);
 
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send({
-      data: result,
-    });
+    const sanitizedResult = result.length > 0 ? sanitizeResponse(result) : [];
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(sanitizedResult);
   } catch (error) {
     const errorMessage = String(error);
 
@@ -99,7 +99,7 @@ export const findCookiePolicyByUserId = async (
   request.raw.context!.function = 'findCookiePolicyByUserId';
   const { userId } = request.params;
 
-  if (!userId) {
+  if (!isValidUUID(userId)) {
     request.raw.context!.errorMessage = 'UserId is required';
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error finding user cookies policy',
@@ -115,7 +115,7 @@ export const findCookiePolicyByUserId = async (
     if (userInfo.sub !== userId) {
       request.raw.context!.errorMessage =
         'Unauthorized access to user cookies policy';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
+      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error finding user cookies policy',
         details: 'Unauthorized access to user cookies policy',
       });
@@ -153,7 +153,7 @@ export const updateUserCookiesPolicy = async (
   try {
     const { body } = req;
 
-    if (!body) {
+    if (!body || !Array.isArray(body) || body.some((item) => !isValidUUID(item.cookie_id))) {
       req.raw.context!.errorMessage = 'Body is required';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error updating cookie policy',
@@ -175,9 +175,9 @@ export const updateUserCookiesPolicy = async (
 
     const result = await updateUserCookiesPolicyService(body, userInfo.sub);
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      data: result,
-    });
+    const sanitizedResult = result.length > 0 ? sanitizeResponse(result) : [];
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error: unknown) {
     const errorMessage = String(error);
 

@@ -68,8 +68,6 @@ export const createMap = async (
   } catch (error) {
     const errorMessage = String(error);
 
-    console.log('Error creating map:', errorMessage);
-
     if (errorMessage.includes('already exists')) {
       req.raw.context!.errorMessage = errorMessage;
       res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({

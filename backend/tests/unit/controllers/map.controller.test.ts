@@ -338,6 +338,35 @@ describe('map.controller', () => {
         details: 'The referenced resource was not found',
       });
     });
+
+    it('should return 409 for "already exists" error from service', async () => {
+      const mockBody: MapBody = {
+        name: 'TestMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+      (mockRequest as any).body = mockBody;
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(createMapService).mockRejectedValue(
+        new Error('Map already exists')
+      );
+
+      await createMap(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('createMap');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(409);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating map',
+        details: 'A map with this name already exists',
+      });
+    });
   });
 
   describe('listMaps', () => {
@@ -1358,6 +1387,38 @@ describe('map.controller', () => {
         error: 'Error updating map',
       });
     });
+
+    it('should return 409 for "already exists" error from service', async () => {
+      const mockBody: MapBody = {
+        name: 'UpdateMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+      (mockRequest as any).params = {
+        mapId: '123e4567-e89b-12d3-a456-426614174000',
+      };
+      (mockRequest as any).body = mockBody;
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(updateMapService).mockRejectedValue(
+        new Error('Map already exists with this name')
+      );
+
+      await updateMap(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('updateMap');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(409);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating map',
+        details: 'A map with this name already exists',
+      });
+    });
   });
 
   describe('exportMapImage', () => {
@@ -1635,6 +1696,72 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error exporting map',
       });
+    });
+
+    it('should return 403 if user attempts to export a private map they do not own', async () => {
+      (mockRequest as any).params = { mapId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+      (mockRequest as any).query = {};
+
+      const privateMap: MapResponse = {
+        id: mapId,
+        name: 'Private Map',
+        description: 'Test private map',
+        style_url: 'http://example.com/style.json',
+        map_image: VALID_MAP_IMAGE_BASE64,
+        scope: MapScope.PRIVATE,
+        owner: 'different-user-id',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(privateMap);
+
+      await exportMapData(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('exportMapData');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching map',
+        details: 'You do not have permission to access this map',
+      });
+      expect(exportMapAsData).not.toHaveBeenCalled();
+    });
+
+    it('should return 400 if layers query parameter is invalid JSON', async () => {
+      (mockRequest as any).params = { mapId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+      (mockRequest as any).query = { layers: 'invalid-json{' };
+
+      const publicMap: MapResponse = {
+        id: mapId,
+        name: 'Public Map',
+        description: 'Test public map',
+        style_url: 'http://example.com/style.json',
+        map_image: VALID_MAP_IMAGE_BASE64,
+        scope: MapScope.PUBLIC,
+        owner: '123e4567-e89b-12d3-a456-426614175000',
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(publicMap);
+
+      await exportMapData(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('exportMapData');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error exporting map',
+        details: 'Invalid layers format',
+      });
+      expect(exportMapAsData).not.toHaveBeenCalled();
     });
   });
 

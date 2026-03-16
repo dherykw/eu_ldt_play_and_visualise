@@ -152,7 +152,7 @@ function PlotsForm({
           setProperties(result.properties);
           setPlotErrors(result.errors);
         } catch {
-          console.error('Error fetching layers data');
+          // Silently fail
         }
       };
 

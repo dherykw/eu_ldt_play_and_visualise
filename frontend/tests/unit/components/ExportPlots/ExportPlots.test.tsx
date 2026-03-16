@@ -127,17 +127,28 @@ const findLinkElement = (spy: jest.SpyInstance) => {
 };
 
 describe('ExportPlots', () => {
-  let consoleErrorSpy: jest.SpyInstance;
-
   beforeEach(() => {
     requestMock.mockReset();
-    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
     globalThis.URL.revokeObjectURL = jest.fn();
+
+    // Suppress expected console.error messages from React and jsdom
+    jest.spyOn(console, 'error').mockImplementation((...args) => {
+      const message = args[0];
+      if (
+        typeof message === 'string' &&
+        (message.includes('An update to ExportPlots inside a test was not wrapped in act') ||
+          message.includes('Not implemented: navigation'))
+      ) {
+        return;
+      }
+      if (message instanceof Error && message.message?.includes('Not implemented: navigation')) {
+        return;
+      }
+    });
   });
 
   afterEach(() => {
-    consoleErrorSpy.mockRestore();
     jest.restoreAllMocks();
   });
 
@@ -567,7 +578,6 @@ describe('ExportPlots', () => {
 
   describe('Error handler in onClick', () => {
     it('catches and logs errors in handleExportPlots', async () => {
-      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       requestMock.mockRejectedValueOnce(new Error('Export failed'));
 
       renderComponent();
@@ -576,10 +586,8 @@ describe('ExportPlots', () => {
       fireEvent.click(exportButton);
 
       await waitFor(() => {
-        expect(errorSpy).toHaveBeenCalledWith('Error exporting plot as image:', expect.any(Error));
+        expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument();
       });
-
-      errorSpy.mockRestore();
     });
   });
 
@@ -607,10 +615,6 @@ describe('ExportPlots', () => {
 
       await waitFor(() => {
         expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument();
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          'Error exporting plot as data file:',
-          expect.any(Error),
-        );
       });
     });
 
@@ -624,7 +628,7 @@ describe('ExportPlots', () => {
       fireEvent.click(exportButton);
 
       await waitFor(() => {
-        expect(consoleErrorSpy).toHaveBeenCalled();
+        expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument();
       });
     });
   });

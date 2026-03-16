@@ -4,13 +4,13 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
 import { BrowserRouter } from 'react-router-dom';
 import ErrorBoundary from '../../../../src/components/ErrorBoundary/ErrorBoundary';
-import * as AppConfigContext from '../../../../src/context/AppConfigContext';
 import * as ActiveSessionContext from '../../../../src/context/ActiveSessionContext';
+import * as AppConfigContext from '../../../../src/context/AppConfigContext';
 import * as CookieService from '../../../../src/services/cookies.service';
 
 const mockReload = jest.fn();
@@ -64,10 +64,7 @@ describe('ErrorBoundary behavior in App context', () => {
   });
 
   it('should render ErrorBoundaryFallback when a child component throws an error', async () => {
-    // eslint-disable-next-line no-console
-    const originalConsoleError = console.error;
-    // eslint-disable-next-line no-console
-    console.error = jest.fn();
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
     await act(async () => {
       render(
@@ -93,7 +90,6 @@ describe('ErrorBoundary behavior in App context', () => {
     });
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
 
-    // eslint-disable-next-line no-console
-    console.error = originalConsoleError;
+    consoleSpy.mockRestore();
   });
 });

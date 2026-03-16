@@ -358,8 +358,8 @@ function MapsForm({
             selectedPlot,
             setEditPlotIndex,
           });
-        } catch (error) {
-          console.error('Error getting plot:', error);
+        } catch {
+          // Silently fail
         }
       })}
       selectedPlotIds={plotFields

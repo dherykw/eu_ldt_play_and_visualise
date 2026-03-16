@@ -1,6 +1,13 @@
 # Changelog from D03.04.1.Mar2026 to PV-1.0.0
  
 ## feat
+- update backend docker image
+- add security headers
+- build docker images to avoid dependecies issues
+- add more test cases to getFilters
+- add api tests for filters response at instances
+- add acceptance tests for filters
+- add changelog and generate new sbom file
 - Add image external
 - fix MapSource typing in processLayersToGeoJSON test
 - unify processLayersToGeoJSON tests under utils
@@ -43,7 +50,7 @@
 - add error details to logs
 
 ## PR Merge
-- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
+- fix: suppress console error logs in various components and tests- Fix Lot 5 performance issue  breaks application- fix: API name conflict- Fix search error and remove act messages on tests- fix more LOT5 issues- fix(schemas): Attribute Validation- Fix some lot5 issues- fix: Disable save button in all forms until fill all required inputs- fix: validate ratio on ExportPlots and disable export button on errors- fix(schema): municipality boundaries validation- fix(frontend): show CookieBanner until user acept cookies- fix: handle inaccessible base layers in map rendering- Add security headers- Protect api/docs endpoint- Filter data used by plot to export as a data file- Manage  acceptance_datetime on backend- Fix application crashing for invalid query parameter (exportData)- Change status code for expired token- Change status code for invalid filters parameter- Fix Wrong status code for invalid filters parameter at instances- Acceptance tests for filters on frontend- chore: add changelog and generate new sbom file- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
 
 ## refactor
 - unify response format descriptions across multiple schemas
@@ -67,6 +74,56 @@
 - handle controller errors
 
 ## fix
+- suppress console error logs in various components and tests
+- update db pool configuration
+- add db pool configuration
+- remove invalid UUID format cases from endpoint messages
+- handle conflict errors for existing data layer, data source, and plot names
+- update uselist unit tests
+- improve error handling for map creation and update operations
+- remove act messages on tests
+- fix search error
+- standardize HTTP status codes in municipality tests
+- add UUID format validation for cookie IDs and handle conflict errors for existing municipality and report names
+- undo backend docker image last changes
+- update error messages and validation for data layers and plots; enforce additionalProperties in schemas
+- update vite.config.ts
+- update schema for map responses
+- update schema for map list response
+- add timeouts to fastify
+- update status code in plot controller
+- enforce required fields in map schemas and update test cases
+- accept cookies on login
+- update layer configuration schema to enforce required fields and improve property types
+- update status code in some controllers
+- update map schemas to enforce required fields and improve visibility property types
+- update status code in more controllers
+- update municipality and layer configuration schemas with length constraints and improved validation
+- enforce additionalProperties constraint in data layer schemas
+- enforce URL format and length constraints in data source schemas
+- validation attributes in reports schema
+- update status code in map controller
+- update status code in some controllers
+- update form validation mode to 'onChange' and enhance submit button logic
+- authenticate Swagger access
+- add dataFormat key to export section in locale files
+- enhance form validation and disable export button on errors on ExportPlots
+- municipality boundaries validation
+- update CookieBanner open prop type and improve cookie loading logic
+- enhance map service to support new style_url during updates and improve loadBaseStyle function with error handling
+- fix failing unit tests
+- update playwright version
+- update lint setup on backend
+- update cookies policy response
+- manage  acceptance_datetime on backend
+- add validation to export image params
+- change status code for expired token
+- filter data used by plot to export as a data file
+- change status code for invalid filters parameter
+- fix instance mock
+- add filters validation to instances list
+- add filters validation in backend
+- updarte setup
 - update setFilterWith
 - hide map tracking button before map image comparison
 - show h1 headers on lists
@@ -152,6 +209,12 @@
 
 ## file_changes
 - Renamed frontendTest.yml to frontendTests.yml- Added frontendTest.yml- Deleted demo- Deleted demo- Deleted frontendTests.yml- Deleted buildAndDeploy.yml
+
+
+# Changelog from D03.04.Mar2026 to D03.04.1.Mar2026
+ 
+## fix
+- correct placeholder naming convention in sed substitution
 
 
 # Changelog from D03.04.Feb to D03.04.Mar2026
@@ -1890,6 +1953,9 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
+
+
 
 
 

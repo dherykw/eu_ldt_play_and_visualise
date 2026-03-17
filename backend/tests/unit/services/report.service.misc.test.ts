@@ -525,7 +525,7 @@ describe('Report Service', () => {
     });
 
     it('should allow access to PRIVATE reports for owner', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'user-123' };
+      const report = { scope: 'PRIVATE', owner: 'user-123' };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
 
@@ -535,7 +535,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access to PRIVATE reports for non-owner', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'owner-123' };
+      const report = { scope: 'PRIVATE', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
 
@@ -546,9 +546,9 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure', () => {
       const report = {
-        dataValues: { scope: 'PUBLIC', owner_id: 'owner-123' },
+        dataValues: { scope: 'PUBLIC', owner: 'owner-123' },
         scope: 'PRIVATE',
-        owner_id: 'different-owner',
+        owner: 'different-owner',
       };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
@@ -559,7 +559,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access for users without any valid roles', () => {
-      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
+      const report = { scope: 'PUBLIC', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles: string[] = [];
 
@@ -569,7 +569,7 @@ describe('Report Service', () => {
     });
 
     it('should return false for unknown scope', () => {
-      const report = { scope: 'UNKNOWN', owner_id: 'owner-123' };
+      const report = { scope: 'UNKNOWN', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
 
@@ -579,7 +579,7 @@ describe('Report Service', () => {
     });
 
     it('should allow access to PUBLIC reports for technician', () => {
-      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
+      const report = { scope: 'PUBLIC', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles = [Roles.TECHNICIAN];
 
@@ -589,7 +589,7 @@ describe('Report Service', () => {
     });
 
     it('should allow access to PUBLIC reports with multiple roles', () => {
-      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
+      const report = { scope: 'PUBLIC', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN, Roles.TECHNICIAN, Roles.USER];
 
@@ -599,7 +599,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access to RESTRICTED reports for users without roles', () => {
-      const report = { scope: 'RESTRICTED', owner_id: 'owner-123' };
+      const report = { scope: 'RESTRICTED', owner: 'owner-123' };
       const userId = 'user-123';
       const userRoles: string[] = [];
 
@@ -609,7 +609,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access to RESTRICTED reports for user even if they are the owner', () => {
-      const report = { scope: 'RESTRICTED', owner_id: 'user-123' };
+      const report = { scope: 'RESTRICTED', owner: 'user-123' };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
 
@@ -619,7 +619,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access to PRIVATE reports for admin who is not the owner', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'owner-123' };
+      const report = { scope: 'PRIVATE', owner: 'owner-123' };
       const userId = 'admin-456';
       const userRoles = [Roles.ADMIN];
 
@@ -629,7 +629,7 @@ describe('Report Service', () => {
     });
 
     it('should deny access to PRIVATE reports for technician who is not the owner', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'owner-123' };
+      const report = { scope: 'PRIVATE', owner: 'owner-123' };
       const userId = 'tech-456';
       const userRoles = [Roles.TECHNICIAN];
 
@@ -639,7 +639,7 @@ describe('Report Service', () => {
     });
 
     it('should allow access to PRIVATE reports for owner even with no roles', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'user-123' };
+      const report = { scope: 'PRIVATE', owner: 'user-123' };
       const userId = 'user-123';
       const userRoles: string[] = [];
 
@@ -649,7 +649,7 @@ describe('Report Service', () => {
     });
 
     it('should allow access to PRIVATE reports for owner with admin role', () => {
-      const report = { scope: 'PRIVATE', owner_id: 'user-123' };
+      const report = { scope: 'PRIVATE', owner: 'user-123' };
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
 
@@ -660,9 +660,9 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure for RESTRICTED scope', () => {
       const report = {
-        dataValues: { scope: 'RESTRICTED', owner_id: 'owner-123' },
+        dataValues: { scope: 'RESTRICTED', owner: 'owner-123' },
         scope: 'PUBLIC',
-        owner_id: 'different-owner',
+        owner: 'different-owner',
       };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
@@ -674,9 +674,9 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure for PRIVATE scope', () => {
       const report = {
-        dataValues: { scope: 'PRIVATE', owner_id: 'user-123' },
+        dataValues: { scope: 'PRIVATE', owner: 'user-123' },
         scope: 'PUBLIC',
-        owner_id: 'different-owner',
+        owner: 'different-owner',
       };
       const userId = 'user-123';
       const userRoles = [Roles.USER];

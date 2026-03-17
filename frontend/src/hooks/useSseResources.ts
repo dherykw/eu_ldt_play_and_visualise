@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { MapError } from '../components/Maps/maps.interfaces';
 import { SseResourceManager, SseCallbacks, SseResource } from '../services/api/sseResourceManager';
 
@@ -27,6 +27,25 @@ export const useSseResources = (
     const sortedIds = [...resourceIds].sort((a, b) => a.localeCompare(b));
     return JSON.stringify(sortedIds);
   }, [resourceIds]);
+
+  const handleResourceData = useCallback((resource: SseResource) => {
+    setResources((prev) => {
+      const exists = prev.some((r) => r.id === resource.id);
+      return exists ? prev : [...prev, resource];
+    });
+  }, []);
+
+  const handleResourceError = useCallback((error: MapError) => {
+    setErrors((prev) => [...prev, error]);
+  }, []);
+
+  const handleResourceComplete = useCallback((resourceId: string) => {
+    setLoadingIds((prev) => {
+      const nextState = new Set(prev);
+      nextState.delete(resourceId);
+      return nextState;
+    });
+  }, []);
 
   useEffect(() => {
     const parsedResourceIds = JSON.parse(resourceIdKey) as string[];
@@ -55,26 +74,13 @@ export const useSseResources = (
     });
 
     const callbacks: SseCallbacks = {
-      onData: (resource: SseResource) => {
-        setResources((prev) => {
-          const exists = prev.some((r) => r.id === resource.id);
-          return exists ? prev : [...prev, resource];
-        });
-      },
-      onError: (error: MapError) => {
-        setErrors((prev) => [...prev, error]);
-      },
-      onComplete: (resourceId: string) => {
-        setLoadingIds((prev) => {
-          const nextState = new Set(prev);
-          nextState.delete(resourceId);
-          return nextState;
-        });
-      },
+      onData: handleResourceData,
+      onError: handleResourceError,
+      onComplete: handleResourceComplete,
     };
 
     manager.startFetching(newIds, callbacks);
-  }, [manager, resourceIdKey]);
+  }, [manager, resourceIdKey, handleResourceData, handleResourceError, handleResourceComplete]);
 
   useEffect(() => {
     return () => {

@@ -22,7 +22,7 @@ jest.mock('../../../../src/hooks/useAppConfig', () => ({
   }),
 }));
 
-jest.mock('../../../../src/hooks/useNewMapSources', () => ({
+jest.mock('../../../../src/hooks/useProcessedMapSources', () => ({
   __esModule: true,
   default: jest.fn(),
 }));

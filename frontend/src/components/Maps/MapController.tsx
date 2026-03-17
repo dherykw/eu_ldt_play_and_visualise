@@ -10,7 +10,6 @@ import { Alert, Box, Typography } from '@mui/material';
 import React, { CSSProperties, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
-import useNewMapSources from '../../hooks/useNewMapSources';
 import useMapData from '../../hooks/useMapData';
 import useProcessedMapSources from '../../hooks/useProcessedMapSources';
 import { CustomError, IApiService } from '../../services/api';
@@ -23,7 +22,6 @@ import {
   MapError,
   MapInitialViewState,
   MapLibreErrorMessage,
-  MapSource,
   MapStyleInfo,
 } from './maps.interfaces';
 import { MAP_MODES } from '../../config/config.const';
@@ -122,10 +120,16 @@ function MapController({
   onFirstPersonViewStatusChange,
   combineBoundary,
 }: MapControllerProps): React.ReactElement {
-  const { mapSources, isLoadingMapData, mapErrors } = useMapData(apiService, id ?? '');
-  const [allMapSources, setAllMapSources] = useState<MapSource[]>([]);
+  const additionalLayerIds = useMemo(() => {
+    return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
+  }, [layers]);
+
+  const { mapSources, isLoadingMapData, mapErrors } = useMapData(
+    apiService,
+    id ?? '',
+    additionalLayerIds,
+  );
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
-  const [newSourceErrors, setNewSourceErrors] = useState<MapError[]>([]);
   const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
   const [resolvedMapStyleData, setResolvedMapStyleData] = useState<StyleSpecification | undefined>(
     undefined,
@@ -219,28 +223,18 @@ function MapController({
     setRetryKey((prevKey) => prevKey + 1);
   }, [currentMapMode]);
 
-  useNewMapSources({
-    apiService,
-    layers,
-    mapSources,
-    allMapSources,
-    isLoadingMapData,
-    setAllMapSources,
-    setNewSourceErrors,
-  });
-
   const errorsDisplayedInternally = useMemo(
     () => getUniqueErrorMessages(mapViewErrors),
     [mapViewErrors],
   );
 
   const errorsToPropagate = useMemo(() => {
-    const allErrors: MapError[] = [...newSourceErrors, ...mapErrors];
+    const allErrors: MapError[] = [...mapErrors];
     if (mapStyleError) {
       allErrors.unshift(mapStyleError);
     }
     return allErrors;
-  }, [mapStyleError, newSourceErrors, mapErrors]);
+  }, [mapStyleError, mapErrors]);
 
   useEffect(() => {
     onErrors(errorsToPropagate);
@@ -251,14 +245,7 @@ function MapController({
     [initialViewState, retryKey],
   );
 
-  const combinedSources = useMemo(() => {
-    const sourcesMap = new Map<string, MapSource>();
-    mapSources.forEach((source) => sourcesMap.set(source.id, source));
-    allMapSources.forEach((source) => sourcesMap.set(source.id, source));
-    return Array.from(sourcesMap.values());
-  }, [mapSources, allMapSources]);
-
-  const processedSources = useProcessedMapSources(combinedSources, layers);
+  const processedSources = useProcessedMapSources(mapSources, layers);
 
   return (
     <Box

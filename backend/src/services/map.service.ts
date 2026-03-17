@@ -68,6 +68,98 @@ export async function getMapByNameService(name: string) {
   return map;
 }
 
+export async function validateAndSetMunicipalities(map: Map, municipalities: string[], transaction: any) {
+
+  if(municipalities.length === 0) {
+    return;
+  }
+  const municipalityIds = municipalities.map((id: string) => id.trim());
+
+  const municipalityInstances = await Municipality.findAll({
+    where: { id: { [Op.in]: municipalityIds } },
+    transaction,
+  });
+  const validMunicipalityIds = new Set(
+    municipalityInstances.map((m) => m.dataValues.id)
+  );
+
+  const invalidMunicipalityIds = municipalityIds.filter(
+    (id) => !validMunicipalityIds.has(id)
+  );
+  if (invalidMunicipalityIds.length > 0) {
+    throw new Error('Municipalities not found');
+  }
+
+  await map.setMunicipalities(municipalityInstances, { transaction });
+}
+
+export async function validateAndCreateMapLayers(map: Map, layers: MapBody['layers'], transaction: any) {
+  if (layers.length === 0) {
+    return;
+  }
+
+  const layerIds: string[] = layers.map((layer) => layer.id.trim());
+  const existingDataLayers = await DataLayer.findAll({
+    where: { id: { [Op.in]: layerIds } },
+    transaction,
+  });
+  const validLayerIds = new Set(
+    existingDataLayers.map((dl) => dl.dataValues.id)
+  );
+  const invalidLayerIds = layerIds.filter((id) => !validLayerIds.has(id));
+  if (invalidLayerIds.length > 0) {
+    throw new Error('Layers not found');
+  }
+
+  const mapDataLayerEntries = layers
+    .filter((layer) => validLayerIds.has(layer.id.trim()))
+    .map((layer) => ({
+      map_id: map.dataValues.id,
+      datalayer_id: layer.id.trim(),
+      key: layer.configuration.key,
+      configuration: layer.configuration,
+    }));
+
+  if (mapDataLayerEntries.length > 0) {
+    await MapDatalayer.bulkCreate(mapDataLayerEntries, { transaction });
+  }
+
+}
+
+export async function validateAndCreateMapPlots(map: Map, plots: MapBody['plots'], transaction: any) {
+  if (plots.length === 0) {
+    return;
+  }
+
+  const plotIds: string[] = plots.map((plot) => plot.id.trim());
+
+      const existingPlots = await Plot.findAll({
+        where: { id: { [Op.in]: plotIds } },
+        transaction,
+      });
+
+      const validPlotIds = new Set(
+        existingPlots.map((plot) => plot.dataValues.id)
+      );
+
+      const invalidPlotIds = plotIds.filter((id) => !validPlotIds.has(id));
+      if (invalidPlotIds.length > 0) {
+        throw new Error('Plots not found');
+      }
+
+      const mapPlotEntries = plots
+        .filter((plot) => validPlotIds.has(plot.id.trim()))
+        .map((plot) => ({
+          map_id: map.id,
+          plot_id: plot.id.trim(),
+          configuration: plot.configuration,
+        }));
+
+      if (mapPlotEntries.length > 0) {
+        await MapPlot.bulkCreate(mapPlotEntries, { transaction });
+      }
+}
+
 export async function createMapService(body: MapBody, userId: string) {
   const transaction = await Map.sequelize!.transaction();
 
@@ -98,89 +190,11 @@ export async function createMapService(body: MapBody, userId: string) {
       { transaction }
     );
 
-    if (body.municipalities.length > 0) {
-      const municipalityIds = body.municipalities.map((id: string) =>
-        id.trim()
-      );
-      const municipalityInstances = await Municipality.findAll({
-        where: { id: { [Op.in]: municipalityIds } },
-        transaction,
-      });
+    await validateAndSetMunicipalities(map, body.municipalities, transaction);
 
-      const validMunicipalityIds = new Set(
-        municipalityInstances.map((m) => m.dataValues.id)
-      );
+    await validateAndCreateMapLayers(map, body.layers, transaction);
 
-      const invalidMunicipalityIds = municipalityIds.filter(
-        (id) => !validMunicipalityIds.has(id)
-      );
-      if (invalidMunicipalityIds.length > 0) {
-        throw new Error('Municipalities not found');
-      }
-
-      await map.setMunicipalities(municipalityInstances, {
-        transaction,
-      });
-    }
-
-    if (body.layers.length > 0) {
-      const layerIds: string[] = body.layers.map((layer) => layer.id.trim());
-
-      const existingDataLayers = await DataLayer.findAll({
-        where: { id: { [Op.in]: layerIds } },
-      });
-
-      const validLayerIds = new Set(
-        existingDataLayers.map((dl) => dl.dataValues.id)
-      );
-
-      const invalidLayerIds = layerIds.filter((id) => !validLayerIds.has(id));
-      if (invalidLayerIds.length > 0) {
-        throw new Error('Layers not found');
-      }
-
-      const mapDataLayerEntries = body.layers
-        .filter((layer) => validLayerIds.has(layer.id.trim()))
-        .map((layer) => ({
-          map_id: map.dataValues.id,
-          datalayer_id: layer.id.trim(),
-          key: layer.configuration.key,
-          configuration: layer.configuration,
-        }));
-
-      if (mapDataLayerEntries.length > 0) {
-        await MapDatalayer.bulkCreate(mapDataLayerEntries, { transaction });
-      }
-    }
-
-    if (body.plots.length > 0) {
-      const plotIds: string[] = body.plots.map((plot) => plot.id.trim());
-
-      const existingPlots = await Plot.findAll({
-        where: { id: { [Op.in]: plotIds } },
-      });
-
-      const validPlotIds = new Set(
-        existingPlots.map((plot) => plot.dataValues.id)
-      );
-
-      const invalidPlotIds = plotIds.filter((id) => !validPlotIds.has(id));
-      if (invalidPlotIds.length > 0) {
-        throw new Error('Plots not found');
-      }
-
-      const mapPlotEntries = body.plots
-        .filter((plot) => validPlotIds.has(plot.id.trim()))
-        .map((plot) => ({
-          map_id: map.id,
-          plot_id: plot.id.trim(),
-          configuration: plot.configuration,
-        }));
-
-      if (mapPlotEntries.length > 0) {
-        await MapPlot.bulkCreate(mapPlotEntries, { transaction });
-      }
-    }
+    await validateAndCreateMapPlots(map, body.plots, transaction);
 
     const relationConfigs: RelationConfig[] = [
       { relationName: 'DataLayers', relationType: RelationType.CHILD },

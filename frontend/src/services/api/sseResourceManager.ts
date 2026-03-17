@@ -10,6 +10,7 @@ import { MapError } from '../../components/Maps/maps.interfaces';
 export interface SseResource {
   id: string;
   data: unknown;
+  attribution?: string;
 }
 
 export interface SseCallbacks {
@@ -84,7 +85,11 @@ export class SseResourceManager {
             });
             this.close(resourceId);
           } else if ('data' in responseData) {
-            callbacks.onData({ id: resourceId, data: responseData.data });
+            callbacks.onData({
+              id: resourceId,
+              data: responseData.data,
+              attribution: responseData.attribution,
+            });
           }
         } catch (e: unknown) {
           const message = e instanceof Error ? e.message : String(e);

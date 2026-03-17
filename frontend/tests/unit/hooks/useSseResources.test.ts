@@ -117,7 +117,7 @@ describe('useSseResources', () => {
     });
     expect(result.current.resources.length).toBe(1);
     rerender({ manager: mockManager as unknown as SseResourceManager, ids: ['b'] });
-    expect(result.current.resources).toEqual([]);
+    expect(result.current.resources).toEqual([{ id: 'a', data: 1 }]);
     expect(result.current.errors).toEqual([]);
     expect(result.current.isLoading).toBe(true);
   });

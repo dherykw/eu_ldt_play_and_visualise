@@ -61,6 +61,8 @@ export const commonUUIDs = {
   plot: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
   municipality: 'c1i2t3y4-m5u6-7890-abcd-ef1234567890',
   layer: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
+  style_url: 'ea71e39a-39a6-4826-9f89-ddc09e6d0b8b',
 };
 
 export const dataSourceExample = {
@@ -124,14 +126,21 @@ export const mapPlotExample = {
   },
 };
 
-export const mapExample = [{
-  id: commonUUIDs.map,
-  name: 'Traffic Analysis Map',
-  scope: 'PUBLIC',
-  layers: [mapLayerExample],
-  plots: [mapPlotExample],
-  municipalities: [municipalityExample],
-}];
+export const mapExample = [
+  {
+    id: commonUUIDs.map,
+    name: 'Traffic Analysis Map',
+    owner: commonUUIDs.owner,
+    scope: 'PUBLIC',
+    description:
+      'A map showing traffic flow and congestion levels in major European cities',
+    style_url: commonUUIDs.style_url,
+    map_image: 'data:image/jpeg;base64,/9j/2wBDABQUFBQVF...',
+    layers: [mapLayerExample],
+    plots: [mapPlotExample],
+    municipalities: [municipalityExample],
+  },
+];
 
 export const plotExample = {
   id: commonUUIDs.plot,
@@ -143,4 +152,9 @@ export const plotExample = {
     yAxis: 'count',
     bins: '10',
   },
+};
+
+export const selectItemExample = {
+  id: '123e4567-e89b-12d3-a456-426614174000',
+  name: 'Example Name',
 };

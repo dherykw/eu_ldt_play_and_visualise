@@ -37,7 +37,7 @@ export const createNotificationSchema: FastifySchema = {
           example: 'Notification created successfully',
         },
       },
-      example: [{ message: 'Notification created successfully' }],
+      example: { message: 'Notification received' },
     },
     400: {
       ...errorResponseSchema,

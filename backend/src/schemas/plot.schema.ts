@@ -10,11 +10,13 @@ import { FastifySchema } from 'fastify';
 import {
   commonErrorExamples,
   commonForbiddenExamples,
+  selectItemExample,
 } from './common-examples.js';
 import {
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
+  selectItemSchema,
   selectPaginatedResponseSchema,
 } from './common-schemas.js';
 
@@ -296,21 +298,8 @@ export const findPlotByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: plotItemSchema,
-      example: [
-        [
-          {
-            id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
-            name: 'Traffic Flow Chart',
-            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-            plotType: 'TIME_SERIES_PLOT',
-            configuration: {
-              xAxis: 'timestamp',
-              yAxis: 'vehicle_count',
-            },
-          },
-        ],
-      ],
+      items: selectItemSchema,
+      example: [selectItemExample],
     },
     400: {
       ...errorResponseSchema,
@@ -496,7 +485,7 @@ export const exportPlotDataSchema: FastifySchema = {
 export const exportPlotImageSchema: FastifySchema = {
   tags: ['Plots'],
   summary: 'Export plot as image',
-  description: 'Exports a plot as an image in PNG format.',
+  description: 'Exports a plot as an image',
   params: {
     type: 'object',
     properties: {

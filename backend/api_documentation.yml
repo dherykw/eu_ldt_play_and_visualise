@@ -1067,11 +1067,6 @@ paths:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Europe
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -4164,51 +4159,14 @@ paths:
               properties:
                 id:
                   type: string
-                  format: uuid
-                  description: ID of the data layer
                 name:
                   type: string
-                  maxLength: 50
-                  description: Name of the data layer
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                dataSource:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Data source ID
-                    name:
-                      type: string
-                      description: Name of the data source
-                type:
-                  type: string
-                  enum:
-                    - BASE
-                    - STATIC
-                    - SCHEDULED
-                    - REAL_TIME
-                  description: Type of the data layer
-                configuration:
-                  type: object
-                  additionalProperties:
-                    type: string
-                  description: Configuration object for the data layer
-                  maxProperties: 250
+              required:
+                - id
+                - name
             example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: REAL_TIME
-                configuration:
-                  updateInterval: '30'
-                  dataFormat: json
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -5114,35 +5072,14 @@ paths:
               properties:
                 id:
                   type: string
-                  format: uuid
-                  description: Unique identifier for the plot
                 name:
                   type: string
-                  description: Name of the plot
-                owner:
-                  type: string
-                  description: Owner of the plot
-                plotType:
-                  type: string
-                  enum:
-                    - BAR_DIAGRAM
-                    - PIE_CHART
-                    - HISTOGRAM
-                    - SCATTERPLOT
-                    - TIME_SERIES_PLOT
-                  description: Type of plot
-                configuration:
-                  type: object
-                  additionalProperties: true
-                  description: Configuration settings for the plot
+              required:
+                - id
+                - name
             example:
-              - - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                  name: Traffic Flow Chart
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  plotType: TIME_SERIES_PLOT
-                  configuration:
-                    xAxis: timestamp
-                    yAxis: vehicle_count
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -5272,7 +5209,7 @@ paths:
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export/image:
     get:
       summary: Export plot as image
-      description: Exports a plot as an image in PNG format.
+      description: Exports a plot as an image
       tags:
         - Plots
       parameters:
@@ -5753,7 +5690,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -5859,7 +5802,13 @@ paths:
             example:
               - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                 name: Traffic Analysis Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 scope: PUBLIC
+                description: >-
+                  A map showing traffic flow and congestion levels in major
+                  European cities
+                style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                 layers:
                   - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                     layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -5937,7 +5886,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -6206,7 +6161,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -6345,38 +6306,8 @@ paths:
           description: Default Response
           schema:
             example:
-              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                  name: Traffic Analysis Map
-                  scope: PUBLIC
-                  layers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                      configuration:
-                        name: Pinkie
-                        type: circle
-                        unit: M
-                        color: '{"default":"#000000ff","type":"FIX"}'
-                        height: '0'
-                        opacity: '100'
-                        beforeKey: ''
-                        visibility: 'true'
-                        interactive: 'false'
-                  plots:
-                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      configuration:
-                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                        name: Duplicated_Plot
-                        visibility: 'true'
-                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                  municipalities:
-                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                      name: Barcelona
-                      region: Europe
-                      geographicalBoundary:
-                        minLatitude: 41.32
-                        minLongitude: 2.052
-                        maxLatitude: 41.469
-                        maxLongitude: 2.228
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -8852,7 +8783,7 @@ paths:
                 type: string
                 example: Notification created successfully
             example:
-              - message: Notification created successfully
+              message: Notification received
         '400':
           description: Bad Request - Missing or invalid parameters
           schema:

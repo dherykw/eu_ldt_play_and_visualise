@@ -8,11 +8,12 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { commonErrorExamples, dataLayerExample } from './common-examples.js';
+import { commonErrorExamples, dataLayerExample, selectItemExample } from './common-examples.js';
 import {
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
+  selectItemSchema,
   selectPaginatedResponseSchema,
 } from './common-schemas.js';
 
@@ -348,8 +349,8 @@ export const getDataLayerByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: dataLayerItemSchema,
-      example: [dataLayerExample],
+      items: selectItemSchema,
+      example: [selectItemExample],
     },
     400: {
       ...errorResponseSchema,

@@ -13,6 +13,7 @@ import {
   commonForbiddenExamples,
   commonUUIDs,
   mapExample,
+  selectItemExample,
 } from './common-examples.js';
 import { listAllDescription } from './common-schemas.js';
 
@@ -272,7 +273,7 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      example: [ mapExample ],
+      example: [mapExample],
     },
     400: {
       ...errorResponseSchema,
@@ -303,7 +304,7 @@ export const getMapByIdSchema: FastifySchema = {
 
   response: {
     200: {
-            example: [ mapExample ],
+      example: [mapExample],
     },
     400: {
       ...errorResponseSchema,
@@ -335,7 +336,7 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      example: [ mapExample ],
+      example: [mapExample],
     },
     400: {
       ...errorResponseSchema,
@@ -410,7 +411,7 @@ export const getMapByNameSchema: FastifySchema = {
   },
   response: {
     200: {
-      example: [ mapExample ],
+      example: [selectItemExample],
     },
     400: {
       ...errorResponseSchema,

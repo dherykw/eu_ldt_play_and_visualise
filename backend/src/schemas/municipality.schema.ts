@@ -345,8 +345,8 @@ export const getMunicipalityByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: municipalityItemSchema,
-      example: [municipalityExample],
+      items: { ...municipalityItemSchema, geographicalBoundary: undefined },
+      example: [{...municipalityExample, geographicalBoundary: undefined} ],
     },
     400: {
       ...errorResponseSchema,

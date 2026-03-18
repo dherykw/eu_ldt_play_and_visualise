@@ -161,26 +161,6 @@ export const plotSchema = {
   },
 };
 
-const geoJsonFeatureCollectionSchema = {
-  type: 'object',
-  properties: {
-    type: { type: 'string', const: 'FeatureCollection' },
-    features: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          type: { type: 'string', const: 'Feature' },
-          geometry: true,
-          properties: true,
-        },
-        required: ['type', 'geometry', 'properties'],
-      },
-    },
-  },
-  required: ['type', 'features'],
-};
-
 export const listMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'List all maps',
@@ -517,26 +497,17 @@ export const exportMapDataSchema: FastifySchema = {
   },
   response: {
     200: {
-      ...geoJsonFeatureCollectionSchema,
-      example: [
-        {
-          type: 'FeatureCollection',
-          features: [
-            {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [2.1734, 41.3851],
-              },
-              properties: {
-                name: 'Madrid',
-                traffic: 'high',
-              },
-            },
-          ],
+      description: 'The rendered map data file as GeoJSON.',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
         },
-      ],
-    },
+      },
+      example: ['<binary GeoJSON data>'],
+    },    
     400: {
       ...errorResponseSchema,
       example: [commonErrorExamples.badRequest],

@@ -108,8 +108,9 @@ export async function exportMapAsData(
 
   for (const layer of uniqueLayers) {
     const dataSource = await getData(layer.id, DataLayerDataType.GEO);
-
-    allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);
+    if (dataSource){
+      allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);
+    }
   }
 
   const combinedFeatures = allFeatureCollections.flatMap(

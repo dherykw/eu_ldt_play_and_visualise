@@ -6451,44 +6451,16 @@ paths:
           name: mapId
       responses:
         '200':
-          description: Default Response
+          description: The rendered map data file as GeoJSON.
           schema:
-            type: object
-            properties:
-              type:
-                type: string
-                enum:
-                  - FeatureCollection
-              features:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - Feature
-                    geometry: true
-                    properties: true
-                  required:
-                    - type
-                    - geometry
-                    - properties
-            required:
-              - type
-              - features
+            description: The rendered map data file as GeoJSON.
+            content:
+              application/json:
+                schema:
+                  type: string
+                  format: binary
             example:
-              - type: FeatureCollection
-                features:
-                  - type: Feature
-                    geometry:
-                      type: Point
-                      coordinates:
-                        - 2.1734
-                        - 41.3851
-                    properties:
-                      name: Madrid
-                      traffic: high
+              - <binary GeoJSON data>
         '400':
           description: Default Response
           schema:

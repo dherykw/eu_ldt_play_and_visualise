@@ -6,6 +6,8 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
+import { errorResponse500, errorResponseSchema401 } from "@schemas/common-schemas";
+
 export const RefreshTokenSchema = {
   summary: 'Refresh User Session',
   description: 'Resresh user session using refresh acess_token',
@@ -27,21 +29,7 @@ export const RefreshTokenSchema = {
         },
       ],
     },
-    401: {
-      description: 'Unauthorized',
-      type: 'object',
-      properties: {
-        error: { type: 'string' },
-      },
-      example: [{ error: 'Refresh token is missing or invalid' }],
-    },
-    500: {
-      description: 'Internal Server Error',
-      type: 'object',
-      properties: {
-        error: { type: 'string' },
-      },
-      example: [{ error: 'Failed to refresh token' }],
-    },
+    ...errorResponseSchema401,
+    ...errorResponse500,
   },
 };

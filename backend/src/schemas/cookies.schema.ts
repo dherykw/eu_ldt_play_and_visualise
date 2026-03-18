@@ -5,14 +5,8 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
+
+import { standardErrors } from "./common-schemas";
 
 export const getCookiesSchema = {
   tags: ['Cookies'],
@@ -48,23 +42,6 @@ export const getCookiesSchema = {
         ],
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid request',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve cookies',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };

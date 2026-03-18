@@ -9,36 +9,20 @@ export const commonErrorExamples = {
   unauthorized: {
     error: 'Authentication required',
   },
-  notFound: {
-    error: 'Not found',
-    details: 'Resource not found',
-  },
-  validation: {
-    error: 'Validation error',
+  badRequest: {
+    error: 'Invalid attributes',
     details: 'Invalid request data',
+  },
+  forbidden: {
+    error: 'Forbidden',
+    details: 'No permission to do this action',
+  },
+  conflict: {
+    error: 'Conflict',
+    details: 'Resource already exists',
   },
   internalError: {
     error: 'Internal server error',
-    details: 'An unexpected error occurred',
-  },
-  badRequest: {
-    error: 'Bad request',
-    details: 'Invalid parameter',
-  },
-};
-
-export const commonForbiddenExamples = {
-  exportMap: {
-    error: 'Forbidden',
-    details: 'No permission to export this map',
-  },
-  exportPlot: {
-    error: 'Forbidden',
-    details: 'No permission to export this plot',
-  },
-  accessFile: {
-    error: 'Forbidden',
-    details: 'No permission to access this file',
   },
 };
 

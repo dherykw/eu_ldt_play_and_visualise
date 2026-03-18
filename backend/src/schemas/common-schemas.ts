@@ -6,6 +6,8 @@
  *   Luis Avilés Carrión
  */
 
+import { commonErrorExamples } from './common-examples.js';
+
 export const paginationSchema = {
   type: 'object',
   properties: {
@@ -62,3 +64,68 @@ export const listAllDescription =
   '- With `page`/`pageSize`: Returns `{ data: [{...}], pagination: {...} }`\n' +
   '- With `select=true` (no pagination): Returns `[{ id, name }]`\n' +
   '- With `select=true` + pagination: Returns `{ data: [{ id, name }], pagination: {...} }`';
+
+export const errorResponseSchema = {
+  type: 'object',
+  properties: {
+    error: { type: 'string' },
+    details: { type: 'string' },
+  },
+  required: ['error'],
+};
+
+export const errorResponse400 = {
+  400: {
+    ...errorResponseSchema,
+    example: commonErrorExamples.badRequest,
+  },
+} as const;
+
+const errorResponse401 = {
+  401: {
+    ...errorResponseSchema,
+    example: commonErrorExamples.unauthorized,
+  },
+} as const;
+
+export const errorResponse403 = {
+  403: {
+    ...errorResponseSchema,
+    example: commonErrorExamples.forbidden,
+  },
+} as const;
+
+export const errorResponse409 = {
+  409: {
+    ...errorResponseSchema,
+    example: commonErrorExamples.conflict,
+  },
+} as const;
+
+export const errorResponse500 = {
+  500: {
+    ...errorResponseSchema,
+    example: commonErrorExamples.internalError,
+  },
+} as const;
+
+export const errorResponseSchema401 = errorResponse401;
+export const errorResponseSchema500 = errorResponse500;
+
+export const standardErrors = {
+  ...errorResponse400,
+  ...errorResponse401,
+  ...errorResponse500,
+} as const;
+
+export const publicErrors = {
+  ...errorResponse400,
+  ...errorResponse500,
+} as const;
+
+export const standardErrorsByName = {
+  ...errorResponse400,
+  ...errorResponse401,
+  ...errorResponse409,
+  ...errorResponse500,
+} as const;

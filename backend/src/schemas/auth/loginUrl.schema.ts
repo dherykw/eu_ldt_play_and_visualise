@@ -47,7 +47,7 @@ export const AuthLoginUrlSchema: FastifySchema = {
         error: { type: 'string' },
       },
       required: ['error'],
-      example: [{ error: 'Failed to generate login URL' }],
+      example: { error: 'Failed to generate login URL' },
     },
   },
 };

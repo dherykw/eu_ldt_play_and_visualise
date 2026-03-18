@@ -65,17 +65,15 @@ export const AuthUserSchema: FastifySchema = {
     401: {
       ...BaseErrorSchemaPart,
       description: 'Authentication error. The token is nonexistent or invalid.',
-      example: [{ error: 'Access token is missing or expired' }],
+      example: { error: 'Access token is missing or expired' },
     },
     500: {
       ...DetailedErrorSchemaPart,
       description: 'Error fetching user information.',
-      example: [
-        {
-          error: 'Failed to fetch user info',
-          detail: 'Invalid access token',
-        },
-      ],
+      example: {
+        error: 'Failed to fetch user info',
+        detail: 'Invalid access token',
+      },
     },
   },
 };

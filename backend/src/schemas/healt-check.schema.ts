@@ -9,6 +9,7 @@
  */
 import { FastifySchema } from 'fastify';
 import { HealthStatus } from '../types/health-status.enum.js';
+import { errorResponseSchema500 } from './common-schemas.js';
 
 export const HealthCheckSchema: FastifySchema = {
   tags: ['health'],
@@ -49,34 +50,16 @@ export const HealthCheckSchema: FastifySchema = {
         },
       },
       required: ['status', 'checks'],
-      example: [
-        {
-          status: HealthStatus.HEALTHY,
-          checks: [
-            { name: 'CPU', status: HealthStatus.HEALTHY },
-            { name: 'Memory', status: HealthStatus.HEALTHY },
-            { name: 'Disk', status: HealthStatus.HEALTHY },
-            { name: 'Database', status: HealthStatus.HEALTHY },
-          ],
-        },
-      ],
-    },
-    500: {
-      description: 'Health check failed due to internal error',
-      type: 'object',
-      properties: {
-        error: { type: 'string', example: 'Internal Server Error' },
-        message: {
-          type: 'string',
-          example: 'Unexpected error during health check',
-        },
+      example: {
+        status: HealthStatus.HEALTHY,
+        checks: [
+          { name: 'CPU', status: HealthStatus.HEALTHY },
+          { name: 'Memory', status: HealthStatus.HEALTHY },
+          { name: 'Disk', status: HealthStatus.HEALTHY },
+          { name: 'Database', status: HealthStatus.HEALTHY },
+        ],
       },
-      example: [
-        {
-          error: 'Internal Server Error',
-          message: 'Unexpected error during health check',
-        },
-      ],
     },
+    ...errorResponseSchema500,
   },
 };

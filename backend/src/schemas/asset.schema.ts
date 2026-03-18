@@ -6,6 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
+import { standardErrors } from './common-schemas';
 
 export const assetItemSchema = {
   type: 'object',
@@ -76,15 +77,6 @@ const assetParamsSchema = {
   },
 };
 
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
-
 export const getAssetSchema: FastifySchema = {
   tags: ['Assets'],
   summary: 'Get asset by ID',
@@ -120,23 +112,7 @@ export const getAssetSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid asset ID format' }],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Asset not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve asset',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };
 
@@ -174,14 +150,6 @@ export const getAllAssetsSchema: FastifySchema = {
         },
       ],
     },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve assets',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };

@@ -473,6 +473,44 @@ describe('mapExport.service', () => {
       expect(result.features).toHaveLength(0);
     });
 
+    it('should skip layers with no data and only include layers with valid data', async () => {
+      vi.mocked(dataLayerDataService.fetchDataLayerData).mockImplementation(
+        async (layerId) => {
+          if (layerId === 'layer-1') {
+            return {
+              data: mockGeoJsonLayer1,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          if (layerId === 'layer-2') {
+            // Simulate no data for layer-2
+            return {
+              data: null,
+              properties: [],
+              errors: [],
+              bounds: null,
+            };
+          }
+          return {
+            data: { type: 'FeatureCollection', features: [] },
+            properties: [],
+            errors: [],
+            bounds: null,
+          };
+        }
+      );
+
+      const result = await exportMapAsData(mockMapData);
+
+      expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
+      expect(result.type).toBe('FeatureCollection');
+      // Only features from layer-1 should be included
+      expect(result.features).toHaveLength(1);
+      expect(result.features).toEqual(mockGeoJsonLayer1.features);
+    });
+
     it('should throw an error if the map is not found', async () => {
       vi.mocked(mapService.getMapByIdService).mockResolvedValue(null);
 

@@ -598,28 +598,26 @@ async function syncPlots(
     });
   }
 
-  await Promise.all(
-    plots.map(async (plot) => {
-      const updated = await MapPlot.update(
-        { configuration: plot.configuration },
-        {
-          where: { map_id: mapId, plot_id: plot.id.trim() },
-          transaction,
-        }
-      );
-
-      if (updated[0] === 0) {
-        await MapPlot.create(
-          {
-            map_id: mapId,
-            plot_id: plot.id.trim(),
-            configuration: plot.configuration,
-          },
-          { transaction }
-        );
+  for (const plot of plots) {
+    const updated = await MapPlot.update(
+      { configuration: plot.configuration },
+      {
+        where: { map_id: mapId, plot_id: plot.id.trim() },
+        transaction,
       }
-    })
-  );
+    );
+
+    if (updated[0] === 0) {
+      await MapPlot.create(
+        {
+          map_id: mapId,
+          plot_id: plot.id.trim(),
+          configuration: plot.configuration,
+        },
+        { transaction }
+      );
+    }
+  }
 }
 
 export async function updateMapService(
@@ -1011,28 +1009,26 @@ export async function syncMapReportLayers(
     return;
   }
 
-  await Promise.all(
-    map.Reports.map(async (report: Report) => {
-      const reportLayers = report.layers as string[] | undefined;
-      if (!reportLayers || !Array.isArray(reportLayers)) {
-        return;
+  for (const report of map.Reports) {
+    const reportLayers = report.layers as string[] | undefined;
+    if (!reportLayers || !Array.isArray(reportLayers)) {
+      continue;
+    }
+
+    const updatedLayers = reportLayers.filter((layerId: string) =>
+      validDatalayerIds.has(layerId)
+    );
+
+    if (updatedLayers.length !== reportLayers.length) {
+      const updateData: Record<string, any> = { layers: updatedLayers };
+
+      if (updatedLayers.length === 0) {
+        updateData.next_run = null;
       }
 
-      const updatedLayers = reportLayers.filter((layerId: string) =>
-        validDatalayerIds.has(layerId)
-      );
-
-      if (updatedLayers.length !== reportLayers.length) {
-        const updateData: Record<string, any> = { layers: updatedLayers };
-
-        if (updatedLayers.length === 0) {
-          updateData.next_run = null;
-        }
-
-        await report.update(updateData, { transaction });
-      }
-    })
-  );
+      await report.update(updateData, { transaction });
+    }
+  }
 }
 
 export async function syncMapReportPlots(
@@ -1068,26 +1064,24 @@ export async function syncMapReportPlots(
     return;
   }
 
-  await Promise.all(
-    map.Reports.map(async (report: Report) => {
-      const reportPlots = report.plots as string[] | undefined;
-      if (!reportPlots || !Array.isArray(reportPlots)) {
-        return;
+  for (const report of map.Reports) {
+    const reportPlots = report.plots as string[] | undefined;
+    if (!reportPlots || !Array.isArray(reportPlots)) {
+      continue;
+    }
+
+    const updatedPlots = reportPlots.filter((plotId: string) =>
+      validPlotIds.has(plotId)
+    );
+
+    if (updatedPlots.length !== reportPlots.length) {
+      const updateData: Record<string, any> = { plots: updatedPlots };
+
+      if (updatedPlots.length === 0) {
+        updateData.next_run = null;
       }
 
-      const updatedPlots = reportPlots.filter((plotId: string) =>
-        validPlotIds.has(plotId)
-      );
-
-      if (updatedPlots.length !== reportPlots.length) {
-        const updateData: Record<string, any> = { plots: updatedPlots };
-
-        if (updatedPlots.length === 0) {
-          updateData.next_run = null;
-        }
-
-        await report.update(updateData, { transaction });
-      }
-    })
-  );
+      await report.update(updateData, { transaction });
+    }
+  }
 }

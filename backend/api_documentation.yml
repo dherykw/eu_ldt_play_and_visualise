@@ -5880,10 +5880,24 @@ paths:
                       description: ID of the plot
                     configuration:
                       type: object
-                      additionalProperties:
-                        type: string
+                      properties:
+                        key:
+                          type: string
+                          description: Configuration key
+                        name:
+                          type: string
+                          description: Configuration name
+                        visibility:
+                          type: boolean
+                          description: Visibility flag
+                        dataLayerId:
+                          type: string
+                          format: uuid
+                          description: ID of the data layer
+                      additionalProperties: false
                       description: Configuration object
                       maxProperties: 250
+                  additionalProperties: false
               municipalities:
                 type: array
                 items:
@@ -6409,10 +6423,24 @@ paths:
                       description: ID of the plot
                     configuration:
                       type: object
-                      additionalProperties:
-                        type: string
+                      properties:
+                        key:
+                          type: string
+                          description: Configuration key
+                        name:
+                          type: string
+                          description: Configuration name
+                        visibility:
+                          type: boolean
+                          description: Visibility flag
+                        dataLayerId:
+                          type: string
+                          format: uuid
+                          description: ID of the data layer
+                      additionalProperties: false
                       description: Configuration object
                       maxProperties: 250
+                  additionalProperties: false
               municipalities:
                 type: array
                 items:

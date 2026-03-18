@@ -7,20 +7,14 @@
  */
 import { FastifySchema } from 'fastify';
 import {
+  errorResponse403,
+  errorResponse409,
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
+  standardErrors,
 } from './common-schemas.js';
-
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
 
 export const scopeSchema = {
   type: 'string',
@@ -111,16 +105,6 @@ export const reportItemSchema = {
       type: ['string', 'null'],
       format: 'date-time',
       description: 'Next scheduled run date/time in UTC',
-    },
-    createdAt: {
-      type: 'string',
-      format: 'date-time',
-      description: 'Creation date/time in UTC',
-    },
-    updatedAt: {
-      type: 'string',
-      format: 'date-time',
-      description: 'Last update date/time in UTC',
     },
     map: {
       type: 'object',
@@ -277,7 +261,7 @@ export const getReportByNameSchema: FastifySchema = {
       type: 'array',
       items: reportItemSchema,
       description:
-        'Returns array with report if found, empty array if not found',
+        'Returns array with report if found, empty array if not found, sorted by name in ascending order',
       example: [
         {
           id: REPORT_ID_EXAMPLE,
@@ -285,19 +269,9 @@ export const getReportByNameSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid name parameter' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to search report',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -363,19 +337,7 @@ export const listReportsSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve reports',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };
 
@@ -404,23 +366,9 @@ export const createReportSchema: FastifySchema = {
         updatedAt: '2025-01-01T10:00:00Z',
       },
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Validation error', details: 'Invalid RRULE format' }],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to create report',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -445,23 +393,8 @@ export const getReportsSchema: FastifySchema = {
       items: reportItemSchema,
       example: [baseReportExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid map ID format' }],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Map not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve reports',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -493,23 +426,8 @@ export const getReportByIdSchema: FastifySchema = {
         map: mapInfoComplete,
       },
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid report or map ID' }],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Report not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve report',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -549,34 +467,9 @@ export const updateReportSchema: FastifySchema = {
         updatedAt: '2025-01-20T16:45:00Z',
       },
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        { error: 'Validation error', details: 'Invalid update parameters' },
-      ],
-    },
-    401: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Unauthorized',
-          details: 'Not authorized to update this report',
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Report not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to update report',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -606,37 +499,8 @@ export const deleteReportSchema: FastifySchema = {
       type: 'null',
       description: 'Report deleted successfully',
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Cannot delete report',
-          details: 'Report has active dependencies',
-        },
-      ],
-    },
-    401: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Unauthorized',
-          details: 'Not authorized to delete this report',
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Report not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to delete report',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -667,22 +531,7 @@ export const getReportFileSchema: FastifySchema = {
       description: 'PDF report file',
       example: '<binary PDF data>',
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid report or map ID' }],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Report file not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve report file',
-        },
-      ],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };

@@ -18,7 +18,7 @@ import { AuthLoginUrlSchema } from '@schemas/auth/loginUrl.schema.js';
 import { AuthLogoutSchema } from '@schemas/auth/logout.schema.js';
 import { AuthUserSchema } from '@schemas/auth/user.schema.js';
 import { FastifyInstance } from 'fastify';
-import { RefreshTokenSchema } from '../validation/auth.schema.js';
+import { RefreshTokenSchema } from '../schemas/auth/auth.schema.js';
 
 export async function authRoutes(server: FastifyInstance) {
   server.get('/getUser', { schema: AuthUserSchema }, (request, reply) =>

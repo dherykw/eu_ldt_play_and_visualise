@@ -515,7 +515,7 @@ export const exportMapData = async (
 
     res.header('Content-Disposition', 'attachment; filename="data.json"');
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(geoJson);
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(JSON.stringify(geoJson));
   } catch (error) {
     const errorMessage = String(error);
 

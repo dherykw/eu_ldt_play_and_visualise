@@ -7,7 +7,7 @@
  *   Fernando Navarro Páez
  */
 
-import { standardErrors } from "./common-schemas";
+import { standardErrors } from "./common-schemas.js";
 
 export const getCookiesSchema = {
   tags: ['Cookies'],

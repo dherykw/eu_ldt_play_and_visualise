@@ -7,7 +7,7 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import { standardErrors } from './common-schemas';
+import { standardErrors } from './common-schemas.js';
 
 export const assetItemSchema = {
   type: 'object',

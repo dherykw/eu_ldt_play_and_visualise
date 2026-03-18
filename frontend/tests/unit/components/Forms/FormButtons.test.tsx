@@ -209,6 +209,9 @@ describe('FormButtons Component', () => {
 
     await waitFor(() => {
       expect(onSaveMock).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'save.saveTitle' })).not.toBeInTheDocument();
     });
   });
@@ -232,6 +235,9 @@ describe('FormButtons Component', () => {
 
     await waitFor(() => {
       expect(onCancelMock).toHaveBeenCalledTimes(1);
+    });
+
+    await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'cancel.cancelTitle' })).not.toBeInTheDocument();
     });
   });
@@ -259,6 +265,9 @@ describe('FormButtons Component', () => {
 
     await waitFor(() => {
       expect(onCancelMock).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'cancel.cancelTitle' })).not.toBeInTheDocument();
     });
   });
@@ -284,6 +293,9 @@ describe('FormButtons Component', () => {
 
     await waitFor(() => {
       expect(onSaveMock).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'save.saveTitle' })).not.toBeInTheDocument();
     });
   });
@@ -309,6 +321,9 @@ describe('FormButtons Component', () => {
 
     await waitFor(() => {
       expect(onCancelMock).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: 'cancel.cancelTitle' })).not.toBeInTheDocument();
     });
   });

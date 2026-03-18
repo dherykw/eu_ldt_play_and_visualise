@@ -1427,15 +1427,6 @@ describe('map.service', () => {
       const mapId = 'test-id';
       const userId = 'user-id-123';
 
-      const transformLayerForMock = (
-        layer: { id: string; configuration: { key: string } },
-        index: number
-      ) => ({
-        id: `mdl-${index}`,
-        datalayer_id: layer.id,
-        key: layer.configuration.key,
-      });
-
       const mockMap = {
         id: mapId,
         name: 'OriginalMapName',
@@ -1566,17 +1557,18 @@ describe('map.service', () => {
         ).rejects.toThrow('Plots not found');
       });
 
-      it('should throw an error if a datalayer is missing configuration.key', async () => {
-        const bodyWithMissingKey = {
-          layers: [{ id: 'lay1', configuration: {} }],
+      it('should throw an error if a layerId does not belong to this map', async () => {
+        const bodyWithInvalidLayerId = {
+          layers: [{ id: 'lay1', layerId: 'non-existent-layer-id', configuration: { key: 'key1' } }],
         } as any;
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
         vi.mocked(DataLayer.findAll).mockResolvedValue([
           { dataValues: { id: 'lay1' } },
         ] as any);
 
         await expect(
-          updateMapService(mapId, bodyWithMissingKey, userId, mockTransaction)
-        ).rejects.toThrow('Missing configuration.key for datalayer_id=lay1');
+          updateMapService(mapId, bodyWithInvalidLayerId, userId, mockTransaction)
+        ).rejects.toThrow('Layer IDs not found in this map');
       });
 
       it('should update existing plots and create new ones', async () => {
@@ -1612,15 +1604,15 @@ describe('map.service', () => {
         );
       });
 
-      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
+      it('should throw an error if duplicate layerIds are provided during update', async () => {
         const bodyWithDuplicateLayer = {
           layers: [
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'lay1', layerId: 'same-layer-id', configuration: { key: 'key1' } },
+            { id: 'lay2', layerId: 'same-layer-id', configuration: { key: 'key2' } },
           ],
         } as any;
-        vi.mocked(DataLayer.findAll).mockResolvedValue([
-          { dataValues: { id: 'lay1' } },
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'same-layer-id', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
         ] as any);
 
         await expect(
@@ -1631,50 +1623,40 @@ describe('map.service', () => {
             mockTransaction
           )
         ).rejects.toThrow(
-          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
+          'Duplicate layer ID in payload: same-layer-id'
         );
       });
 
-      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
-        const bodyWithDuplicateLayer = {
+      it('should throw an error if datalayer_id does not exist', async () => {
+        const bodyWithInvalidDl = {
           layers: [
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'non-existent-dl', configuration: { key: 'key1' } },
           ],
         } as any;
-        vi.mocked(DataLayer.findAll).mockResolvedValue([
-          { dataValues: { id: 'lay1' } },
-        ] as any);
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([] as any);
 
         await expect(
           updateMapService(
             mapId,
-            bodyWithDuplicateLayer,
+            bodyWithInvalidDl,
             userId,
             mockTransaction
           )
-        ).rejects.toThrow(
-          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
-        );
+        ).rejects.toThrow('Layers not found');
       });
 
       it('should delete datalayers that are no longer in the payload', async () => {
-        const initialLayers = [
-          { id: 'lay1', configuration: { key: 'key1' } },
-          { id: 'lay2', configuration: { key: 'key2' } },
-        ];
         const bodyWithFewerLayers = {
-          layers: [{ id: 'lay1', configuration: { key: 'key1' } }],
+          layers: [{ id: 'lay1', layerId: 'mdl-0', configuration: { key: 'key1' } }],
         } as any;
 
-        const mockLayers = initialLayers.map((layer, index) => transformLayerForMock(layer, index));
-
-        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce(
-          mockLayers as any
-        );
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'mdl-0', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { id: 'mdl-1', datalayer_id: 'lay2', key: 'key2', configuration: { key: 'key2' } },
+        ] as any);
         vi.mocked(DataLayer.findAll).mockResolvedValue([
           { dataValues: { id: 'lay1' } },
-          { dataValues: { id: 'lay2' } },
         ] as any);
 
         await updateMapService(
@@ -1692,6 +1674,63 @@ describe('map.service', () => {
           },
           transaction: mockTransaction,
         });
+      });
+
+      it('should only update layers that actually changed', async () => {
+        const body = {
+          layers: [
+            { id: 'lay1', layerId: 'mdl-0', configuration: { key: 'key1', color: 'red' } },
+            { id: 'lay2', layerId: 'mdl-1', configuration: { key: 'key2' } },
+          ],
+        } as any;
+
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'mdl-0', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { id: 'mdl-1', datalayer_id: 'lay2', key: 'key2', configuration: { key: 'key2' } },
+        ] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+          { dataValues: { id: 'lay2' } },
+        ] as any);
+
+        await updateMapService(
+          mapId,
+          body,
+          userId,
+          mockTransaction
+        );
+
+        expect(MapDatalayer.update).toHaveBeenCalledTimes(1);
+        expect(MapDatalayer.update).toHaveBeenCalledWith(
+          { configuration: { key: 'key1', color: 'red' }, datalayer_id: 'lay1', key: 'key1' },
+          { where: { id: 'mdl-0', map_id: mapId }, transaction: mockTransaction }
+        );
+        expect(MapDatalayer.create).not.toHaveBeenCalled();
+      });
+
+      it('should create new layers without layerId', async () => {
+        const body = {
+          layers: [
+            { id: 'lay1', configuration: { key: 'key1' } },
+          ],
+        } as any;
+
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+        ] as any);
+
+        await updateMapService(
+          mapId,
+          body,
+          userId,
+          mockTransaction
+        );
+
+        expect(MapDatalayer.create).toHaveBeenCalledWith(
+          { map_id: mapId, datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { transaction: mockTransaction }
+        );
       });
 
       it('should update municipalities if provided in body', async () => {
@@ -1715,6 +1754,7 @@ describe('map.service', () => {
 
         expect(Municipality.findAll).toHaveBeenCalledWith({
           where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+          transaction: mockTransaction,
         });
         expect(mockMap.setMunicipalities).toHaveBeenCalledWith(
           mockMunicipalities,

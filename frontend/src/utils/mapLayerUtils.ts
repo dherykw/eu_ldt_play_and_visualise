@@ -184,6 +184,7 @@ export const getFormLayersToDB = (layers: MapLayer[]): MapLayer[] => {
 
     return {
       id: layer.id,
+      ...(layer.layerId ? { layerId: layer.layerId } : {}),
       configuration: {
         ...config,
         color: normalizeLayerColor(layer.configuration.color),

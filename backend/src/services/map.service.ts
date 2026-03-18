@@ -8,7 +8,7 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
-import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { MapDatalayer, MapDatalayerAttributes } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
@@ -469,10 +469,6 @@ export async function buildUpdateData(
   return updateData;
 }
 
-function makeKey(datalayerid: string, key: string): string {
-  return `${datalayerid.trim()}::${key}`;
-}
-
 type DesiredLayer = {
   datalayerid: string;
   key: string;
@@ -491,124 +487,86 @@ async function syncDataLayers(
 
   const current = await MapDatalayer.findAll({
     where: { map_id: mapId },
-    attributes: ['id', 'datalayer_id', 'key'],
+    attributes: ['id', 'datalayer_id', 'key', 'configuration'],
     raw: true,
     transaction,
-  });
+  }) as unknown as MapDatalayerAttributes[];
+  const currentById: Record<string, MapDatalayerAttributes> = {};
+  for (const c of current) {
+    currentById[c.id] = c;
+  }
 
-  const desiredList = layers.map((l) => {
-    const datalayerId = l.id.trim();
-    const key = l.configuration?.key;
-    const intermediateId = l.layerId ?? null;
+  const desiredList = layers.map((l) => ({
+    id: l.layerId,             
+    datalayerId: l.id.trim(),
+    key: l.configuration?.key,
+    configuration: l.configuration,
+  }));
 
-    if (!key) {
-      throw new Error(
-        `Missing configuration.key for datalayer_id=${datalayerId}`
-      );
+  const seenIds = new Set<string>();
+  for (const d of desiredList) {
+    if (d.id && seenIds.has(d.id)) {
+      throw new Error(`Duplicate layer ID in payload: ${d.id}`);
     }
+    if (d.id) seenIds.add(d.id);
+  }
 
-    return {
-      datalayerId,
-      key,
-      intermediateId,
-      configuration: l.configuration,
-    };
+  const providedLayerIds = desiredList
+    .map((d) => d.id)
+    .filter((id): id is string => Boolean(id));
+  const invalidLayerIds = providedLayerIds.filter((id) => !(id in currentById));
+  if (invalidLayerIds.length > 0) {
+    throw new Error('Layer IDs not found in this map');
+  }
+
+  const datalayerIds = [...new Set(desiredList.map((d) => d.datalayerId))];
+  const existingDataLayers = await DataLayer.findAll({
+    where: { id: { [Op.in]: datalayerIds } },
+    attributes: ['id'],
+    transaction,
   });
+  const validDlIds = new Set(existingDataLayers.map((dl) => dl.dataValues.id));
+  const invalidDlIds = datalayerIds.filter((id) => !validDlIds.has(id));
+  if (invalidDlIds.length > 0) {
+    throw new Error('Layers not found');
+  }
 
-  const seen: Record<string, true> = {};
-  desiredList.forEach((d) => {
-    const k = makeKey(d.datalayerId, d.key);
-    if (seen[k]) {
-      throw new Error(
-        `Duplicate (datalayer_id, key) in payload: (${d.datalayerId}, ${d.key})`
-      );
-    }
-    seen[k] = true;
-  });
+  const desiredIds = new Set(desiredList.map((d) => d.id).filter(Boolean));
 
-  const desiredIntermediateIds = new Set(
-    desiredList.filter((d) => d.intermediateId).map((d) => d.intermediateId)
-  );
+  const toDelete = current.filter((c) => !desiredIds.has(c.id));
 
-  const toDelete = current.filter((c) => {
+  const toCreate = desiredList.filter((d) => !d.id || !(d.id in currentById));
+
+  const toUpdate = desiredList.filter((d) => {
+    if (!d.id || !(d.id in currentById)) return false;
+    const curr = currentById[d.id];
     return (
-      !desiredIntermediateIds.has(c.id) &&
-      !desiredList.some(
-        (d) =>
-          d.datalayerId === c.datalayer_id &&
-          d.key === c.key &&
-          !d.intermediateId
-      )
+      curr.datalayer_id !== d.datalayerId ||
+      curr.key !== d.key ||
+      JSON.stringify(curr.configuration) !== JSON.stringify(d.configuration)
     );
   });
 
   if (toDelete.length > 0) {
     await MapDatalayer.destroy({
-      where: {
-        id: {
-          [Op.in]: toDelete.map((t) => t.id),
-        },
-      },
+      where: { id: { [Op.in]: toDelete.map((t) => t.id) } },
       transaction,
     });
   }
 
-  await Promise.all(
-    desiredList.map(async (d) => {
-      if (d.intermediateId) {
-        const [affected] = await MapDatalayer.update(
-          {
-            configuration: d.configuration,
-            datalayer_id: d.datalayerId,
-            key: d.key,
-          },
-          {
-            where: {
-              id: d.intermediateId,
-              map_id: mapId,
-            },
-            transaction,
-          }
-        );
+  for (const d of toUpdate) {
+    await MapDatalayer.update(
+      { configuration: d.configuration, datalayer_id: d.datalayerId, key: d.key },
+      { where: { id: d.id, map_id: mapId }, transaction }
+    );
+  }
 
-        if (affected === 0) {
-          await MapDatalayer.create(
-            {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-              configuration: d.configuration,
-            },
-            { transaction }
-          );
-        }
-      } else {
-        const [affected] = await MapDatalayer.update(
-          { configuration: d.configuration },
-          {
-            where: {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-            },
-            transaction,
-          }
-        );
-
-        if (affected === 0) {
-          await MapDatalayer.create(
-            {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-              configuration: d.configuration,
-            },
-            { transaction }
-          );
-        }
-      }
-    })
-  );
+  for (const d of toCreate) {
+    await MapDatalayer.create(
+      { map_id: mapId, datalayer_id: d.datalayerId, key: d.key, configuration: d.configuration },
+      { transaction }
+    );
+  }
 
   return desiredList.map((d) => ({
     datalayerid: d.datalayerId,
@@ -693,18 +651,10 @@ export async function updateMapService(
 
   try {
     if (body.municipalities !== undefined) {
-      if (body.municipalities.length > 0) {
-        const municipalitiesInstances = await Municipality.findAll({
-          where: {
-            id: {
-              [Op.in]: body.municipalities.map((id) => id.trim()),
-            },
-          },
-        });
-        await map.setMunicipalities(municipalitiesInstances, { transaction });
-      } else {
-        // If dataSources is an empty array, clear all associations
+      if (body.municipalities.length === 0) {
         await map.setMunicipalities([], { transaction });
+      } else {
+        await validateAndSetMunicipalities(map, body.municipalities, transaction);
       }
     }
 

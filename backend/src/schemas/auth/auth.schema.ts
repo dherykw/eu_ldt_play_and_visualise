@@ -6,7 +6,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { errorResponse500, errorResponseSchema401 } from "@schemas/common-schemas";
+import { errorResponse500, errorResponseSchema401 } from "@schemas/common-schemas.js";
 
 export const RefreshTokenSchema = {
   summary: 'Refresh User Session',

@@ -6,6 +6,7 @@
  *   Anthony Leon
  *   Anthony Leon |NUNSYS
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import { HealthStatus } from '../types/health-status.enum.js';

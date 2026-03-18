@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 
-import { standardErrors } from "./common-schemas";
-
-
 /*
- * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
- * Authors:
- *   Luis Aviles
- *   Pablo Bruixola
- *   Fernando Navarro Páez
- */
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Luis Aviles
+*   Pablo Bruixola
+*   Fernando Navarro Páez
+*/
+import { standardErrors } from "./common-schemas";
 
 export const GetUserCookiesPolicyResponseSchema = {
   type: 'object',

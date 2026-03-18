@@ -6,6 +6,7 @@
  *   Víctor Joaquín Ruipérez Oya
  *   Anthony Leon
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 

@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
 import { standardErrors } from './common-schemas';

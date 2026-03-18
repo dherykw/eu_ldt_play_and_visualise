@@ -30,8 +30,8 @@ CA_CERT_FILE := $(CERTS_DIR)/rootCA.pem
 check-env:
 	@if [ ! -f .env ]; then \
 		echo "$(RED)❌ The .env file does not exist!$(NC)"; \
-		echo "$(YELLOW)Copy env.sample to .env and configure it:$(NC)"; \
-		echo "  cp .env.sample .env"; \
+		echo "$(YELLOW)Copy env.example to .env and configure it:$(NC)"; \
+		echo "  cp .env.example .env"; \
 		echo "  vim .env"; \
 		exit 1; \
 	fi

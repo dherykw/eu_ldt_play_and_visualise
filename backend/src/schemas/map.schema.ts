@@ -9,12 +9,17 @@
  */
 import { FastifySchema } from 'fastify';
 import {
-  commonErrorExamples,
-  commonForbiddenExamples,
   commonUUIDs,
   mapExample,
+  selectItemExample,
 } from './common-examples.js';
-import { listAllDescription } from './common-schemas.js';
+import {
+  errorResponse403,
+  errorResponse409,
+  listAllDescription,
+  standardErrors,
+  standardErrorsByName,
+} from './common-schemas.js';
 
 export const configurationSchema = {
   type: 'object',
@@ -109,15 +114,6 @@ export const scopeSchema = {
   description: 'Type of the scope',
 };
 
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
-
 export const municipalitiesSchema = {
   type: 'object',
   properties: {
@@ -160,26 +156,6 @@ export const plotSchema = {
   },
 };
 
-const geoJsonFeatureCollectionSchema = {
-  type: 'object',
-  properties: {
-    type: { type: 'string', const: 'FeatureCollection' },
-    features: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          type: { type: 'string', const: 'Feature' },
-          geometry: true,
-          properties: true,
-        },
-        required: ['type', 'geometry', 'properties'],
-      },
-    },
-  },
-  required: ['type', 'features'],
-};
-
 export const listMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'List all maps',
@@ -204,14 +180,7 @@ export const listMapSchema: FastifySchema = {
     200: {
       example: mapExample,
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -272,16 +241,10 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      example: [ mapExample ],
+      example: [mapExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -303,16 +266,10 @@ export const getMapByIdSchema: FastifySchema = {
 
   response: {
     200: {
-            example: [ mapExample ],
+      example: [mapExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -335,16 +292,11 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      example: [ mapExample ],
+      example: [mapExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -368,26 +320,8 @@ export const deleteMapSchema: FastifySchema = {
       type: 'null',
       description: 'map deleted successfully',
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Cannot delete map',
-          details: 'Map has active dependencies',
-          dependencies: {
-            reports: ['report-id-1'],
-          },
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -410,16 +344,9 @@ export const getMapByNameSchema: FastifySchema = {
   },
   response: {
     200: {
-      example: [ mapExample ],
+      example: [selectItemExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrorsByName,
   },
 };
 
@@ -480,22 +407,8 @@ export const exportMapImageSchema: FastifySchema = {
       },
       example: ['<binary image data>'],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    403: {
-      ...errorResponseSchema,
-      example: [commonForbiddenExamples.exportMap],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -516,42 +429,19 @@ export const exportMapDataSchema: FastifySchema = {
   },
   response: {
     200: {
-      ...geoJsonFeatureCollectionSchema,
-      example: [
-        {
-          type: 'FeatureCollection',
-          features: [
-            {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [2.1734, 41.3851],
-              },
-              properties: {
-                name: 'Madrid',
-                traffic: 'high',
-              },
-            },
-          ],
+      description: 'The rendered map data file as GeoJSON.',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'string',
+            format: 'binary',
+          },
         },
-      ],
+      },
+      example: ['<binary GeoJSON data>'],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    403: {
-      ...errorResponseSchema,
-      example: [commonForbiddenExamples.exportMap],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -575,18 +465,8 @@ export const getInstanceFileSchema: FastifySchema = {
       format: 'binary',
       example: ['<binary file data>'],
     },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    403: {
-      ...errorResponseSchema,
-      example: [commonForbiddenExamples.accessFile],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -632,23 +512,8 @@ export const checkMapDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    401: {
-      type: 'object',
-      additionalProperties: true,
-      example: [commonErrorExamples.unauthorized],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -683,23 +548,8 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    401: {
-      type: 'object',
-      additionalProperties: true,
-      example: [commonErrorExamples.unauthorized],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };
 
@@ -732,22 +582,7 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    401: {
-      type: 'object',
-      additionalProperties: true,
-      example: [commonErrorExamples.unauthorized],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse403,
+    ...standardErrors,
   },
 };

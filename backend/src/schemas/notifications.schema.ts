@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { errorResponseSchema } from './dataLayer.schema.js';
+import { errorResponse400, errorResponse500 } from './common-schemas.js';
 
 export const createNotificationSchema: FastifySchema = {
   tags: ['Notifications'],
@@ -37,35 +37,9 @@ export const createNotificationSchema: FastifySchema = {
           example: 'Notification created successfully',
         },
       },
-      example: [{ message: 'Notification created successfully' }],
+      example: { message: 'Notification received' },
     },
-    400: {
-      ...errorResponseSchema,
-      description: 'Bad Request - Missing or invalid parameters',
-      properties: {
-        error: { type: 'string' },
-        details: { type: 'string' },
-      },
-      example: [
-        {
-          error: 'Bad Request',
-          details: 'DATALAYER_ID and API_KEY are required',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      description: 'Internal Server Error',
-      properties: {
-        error: { type: 'string', example: 'Internal Server Error' },
-        message: { type: 'string', example: 'Failed to create notification' },
-      },
-      example: [
-        {
-          error: 'Internal Server Error',
-          message: 'Failed to create notification',
-        },
-      ],
-    },
+    ...errorResponse500,
+    ...errorResponse400
   },
 };

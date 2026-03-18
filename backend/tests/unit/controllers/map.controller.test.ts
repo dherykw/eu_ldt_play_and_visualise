@@ -1642,7 +1642,7 @@ describe('map.controller', () => {
         'attachment; filename="data.json"'
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith(mockGeoJson);
+      expect(mockReply.send).toHaveBeenCalledWith(JSON.stringify(mockGeoJson));
     });
 
     it('should return 400 if mapId is missing', async () => {

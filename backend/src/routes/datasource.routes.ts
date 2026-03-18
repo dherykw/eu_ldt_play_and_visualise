@@ -8,14 +8,12 @@
  *   Luis Aviles
  */
 import {
-  checkDataSourceDependenciesResponseSchema,
+  checkDataSourceDependenciesSchema,
   DataSourceSchema,
   deleteDataSourceSchema,
-  errorResponseSchema,
   getAllDataSourcesSchema,
   getDataSourceByNameSchema,
-  singleResponseSchema,
-  unauthorizedResponseSchema,
+  getDataSourceSchema,
   updateDataSourceSchema,
 } from '@schemas/datasource.schema.js';
 import { FastifyInstance } from 'fastify';
@@ -36,7 +34,6 @@ import { FilterRoute } from '../types/filter.type.js';
 import { Roles } from '../types/roles.enum.js';
 
 export async function datasourceRoutes(server: FastifyInstance) {
-  // Route to list all data sources
   server.get<FilterRoute>(
     '/dataSources',
     {
@@ -46,23 +43,11 @@ export async function datasourceRoutes(server: FastifyInstance) {
     listDataSources
   );
 
-  // Route to get a data source by ID
   server.get<DataSourceRoute>(
     '/dataSources/:dataSourceId',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: {
-        tags: ['DataSources'],
-        summary: 'Get a data source by ID',
-        description: 'Returns the details of a specific data source by its ID',
-        response: {
-          200: singleResponseSchema,
-          400: errorResponseSchema,
-          401: unauthorizedResponseSchema,
-          404: errorResponseSchema,
-          500: errorResponseSchema,
-        },
-      },
+      schema: getDataSourceSchema,
     },
     getDataSourceById
   );
@@ -71,47 +56,20 @@ export async function datasourceRoutes(server: FastifyInstance) {
     '/dataSources/:dataSourceId/check-dependencies',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: {
-        tags: ['DataSources'],
-        summary: 'Check data source dependencies',
-        description:
-          'Checks if a data source has dependencies (data layers associated with it)',
-        response: {
-          200: checkDataSourceDependenciesResponseSchema,
-          400: errorResponseSchema,
-          401: unauthorizedResponseSchema,
-          404: errorResponseSchema,
-          500: errorResponseSchema,
-        },
-      },
+      schema: checkDataSourceDependenciesSchema,
     },
     checkDataSourceDependencies
   );
 
-  // Route to create a new data source
   server.post<DataSourceRoute>(
     '/dataSources',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN])],
-      schema: {
-        ...DataSourceSchema,
-        summary: 'Create a new data source',
-        description:
-          'Creates a new data source with the provided configuration',
-        response: {
-          201: (DataSourceSchema.response as any)['201'],
-          200: (DataSourceSchema.response as any)['200'],
-          400: (DataSourceSchema.response as any)['400'],
-          404: (DataSourceSchema.response as any)['404'],
-          500: (DataSourceSchema.response as any)['500'],
-          401: unauthorizedResponseSchema,
-        },
-      },
+      schema: DataSourceSchema,
     },
     createDataSource
   );
 
-  // Route to delete a data source by ID
   server.delete<{
     Params: DataSourceParams;
   }>(
@@ -127,15 +85,7 @@ export async function datasourceRoutes(server: FastifyInstance) {
     '/dataSources/name/:name',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN])],
-      schema: {
-        ...getDataSourceByNameSchema,
-        response: {
-          200: (getDataSourceByNameSchema.response as any)['200'],
-          400: (getDataSourceByNameSchema.response as any)['400'],
-          500: (getDataSourceByNameSchema.response as any)['500'],
-          401: unauthorizedResponseSchema,
-        },
-      },
+      schema: getDataSourceByNameSchema,
     },
     getDataSourceByName
   );

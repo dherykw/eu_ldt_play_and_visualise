@@ -8,12 +8,15 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import { commonErrorExamples, municipalityExample } from './common-examples.js';
+import { municipalityExample } from './common-examples.js';
 import {
+  errorResponse409,
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
+  standardErrors,
+  standardErrorsByName,
 } from './common-schemas.js';
 
 export const municipalityItemSchema = {
@@ -100,15 +103,6 @@ export const listMunicipalitiesItems = {
   items: municipalityItemSchema,
 };
 
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
-
 export const municipalitySchema: FastifySchema = {
   tags: ['Municipalities'],
   summary: 'Municipality management',
@@ -119,18 +113,8 @@ export const municipalitySchema: FastifySchema = {
       ...municipalityItemSchema,
       example: [municipalityExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -144,28 +128,7 @@ export const getMunicipalitySchema: FastifySchema = {
       ...municipalityItemSchema,
       example: [municipalityExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid municipality ID format',
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Municipality with the given ID does not exist',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -195,21 +158,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
       oneOf: [
         {
           ...listMunicipalitiesItems,
-          example: [
-            municipalityExample,
-            {
-              ...municipalityExample,
-              id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
-              name: 'Madrid',
-              region: 'Community of Madrid',
-              geographicalBoundary: {
-                minLatitude: 40.383,
-                minLongitude: -3.834,
-                maxLatitude: 40.478,
-                maxLongitude: -3.525,
-              },
-            },
-          ],
+          example: [municipalityExample],
         },
         {
           type: 'object',
@@ -222,21 +171,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
           },
           required: ['data', 'pagination'],
           example: {
-            data: [
-              municipalityExample,
-              {
-                ...municipalityExample,
-                id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
-                name: 'Madrid',
-                region: 'Community of Madrid',
-                geographicalBoundary: {
-                  minLatitude: 40.383,
-                  minLongitude: -3.834,
-                  maxLatitude: 40.478,
-                  maxLongitude: -3.525,
-                },
-              },
-            ],
+            data: [municipalityExample],
             pagination: {
               total: 2,
               page: 1,
@@ -249,14 +184,7 @@ export const getAllMunicipalitiesSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -270,28 +198,7 @@ export const deleteMunicipalitySchema: FastifySchema = {
       type: 'null',
       description: 'Municipality deleted successfully',
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid municipality ID',
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Municipality not found',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -311,23 +218,8 @@ export const updateMunicipalitySchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Municipality not found',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
+    ...errorResponse409
   },
 };
 
@@ -345,26 +237,10 @@ export const getMunicipalityByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: municipalityItemSchema,
-      example: [municipalityExample],
+      items: { ...municipalityItemSchema, geographicalBoundary: undefined },
+      example: [{ ...municipalityExample, geographicalBoundary: undefined }],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Municipality with the given name not found',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrorsByName,
   },
 };
 
@@ -409,36 +285,6 @@ export const checkMunicipalityDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid municipality ID',
-        },
-      ],
-    },
-    401: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Unauthorized',
-          details: 'Authentication required',
-        },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Not found',
-          details: 'Municipality not found',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };

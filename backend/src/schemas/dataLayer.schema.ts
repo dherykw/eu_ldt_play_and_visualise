@@ -8,12 +8,19 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { commonErrorExamples, dataLayerExample } from './common-examples.js';
+import { dataLayerExample, selectItemExample } from './common-examples.js';
 import {
+  standardErrors,
+  errorResponseSchema,
+  errorResponseSchema401,
+  errorResponseSchema500,
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
+  selectItemSchema,
   selectPaginatedResponseSchema,
+  standardErrorsByName,
+  errorResponse409,
 } from './common-schemas.js';
 
 export const configurationSchema = {
@@ -27,15 +34,6 @@ export const dataTypeSchema = {
   type: 'string',
   enum: ['BASE', 'STATIC', 'SCHEDULED', 'REAL_TIME'],
   description: 'Type of the data layer',
-};
-
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
 };
 
 export const dataLayerItemSchema = {
@@ -140,14 +138,7 @@ export const listDataLayerSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -180,14 +171,8 @@ export const createDataLayerSchema: FastifySchema = {
       ...dataLayerItemSchema,
       example: [dataLayerExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -212,14 +197,7 @@ export const getDataLayerByIdSchema: FastifySchema = {
       ...dataLayerItemSchema,
       example: [dataLayerExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -273,14 +251,8 @@ export const updateDataLayerSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -306,25 +278,17 @@ export const deleteDataLayerSchema: FastifySchema = {
     },
     400: {
       ...errorResponseSchema,
-      example: [
-        {
-          error: 'Cannot delete data layer',
-          details: 'Data layer has active dependencies',
-          dependencies: {
-            maps: ['map-id-1'],
-            plots: ['plot-id-1', 'plot-id-2'],
-          },
+      example: {
+        error: 'Cannot delete data layer',
+        details: 'Data layer has active dependencies',
+        dependencies: {
+          maps: ['map-id-1'],
+          plots: ['plot-id-1', 'plot-id-2'],
         },
-      ],
+      },
     },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponseSchema401,
+    ...errorResponseSchema500,
   },
 };
 
@@ -348,23 +312,10 @@ export const getDataLayerByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: dataLayerItemSchema,
-      example: [dataLayerExample],
+      items: selectItemSchema,
+      example: [selectItemExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    404: {
-      type: 'array',
-      items: dataLayerItemSchema,
-      description: 'Returns empty array when no data layer is found',
-      example: [[]],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrorsByName,
   },
 };
 
@@ -414,22 +365,6 @@ export const checkDataLayerDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    401: {
-      type: 'object',
-      additionalProperties: true,
-      example: [commonErrorExamples.unauthorized],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };

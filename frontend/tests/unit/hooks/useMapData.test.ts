@@ -123,8 +123,8 @@ describe('useMapData', () => {
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
 
     expect(result.current.mapSources).toEqual([
-      { id: layer1Id, type: 'geojson', data: mockLayer1Data },
-      { id: layer2Id, type: 'geojson', data: mockLayer2Data },
+      { id: layer1Id, type: 'geojson', data: mockLayer1Data, attribution: '' },
+      { id: layer2Id, type: 'geojson', data: mockLayer2Data, attribution: '' },
     ]);
     expect(result.current.mapErrors).toEqual([]);
   });
@@ -257,8 +257,8 @@ describe('useMapData', () => {
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);
 
     expect(result.current.mapSources).toEqual([
-      { id: layerId, type: 'geojson', data: mockLayerData },
-      { id: anotherLayerId, type: 'geojson', data: mockAnotherLayerData },
+      { id: layerId, type: 'geojson', data: mockLayerData, attribution: '' },
+      { id: anotherLayerId, type: 'geojson', data: mockAnotherLayerData, attribution: '' },
     ]);
     expect(result.current.mapErrors).toEqual([]);
   });
@@ -318,7 +318,7 @@ describe('useMapData', () => {
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
     expect(result.current.mapSources).toEqual([
-      { id: layerId1, type: 'geojson', data: mockLayerData1 },
+      { id: layerId1, type: 'geojson', data: mockLayerData1, attribution: '' },
     ]);
     expect(mockApiService.request).toHaveBeenCalledTimes(1);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(1);
@@ -354,7 +354,8 @@ describe('useMapData', () => {
 
     await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
     expect(result.current.mapSources).toEqual([
-      { id: layerId2, type: 'geojson', data: mockLayerData2 },
+      { id: layerId1, type: 'geojson', data: mockLayerData1, attribution: '' },
+      { id: layerId2, type: 'geojson', data: mockLayerData2, attribution: '' },
     ]);
     expect(mockApiService.request).toHaveBeenCalledTimes(2);
     expect(mockApiService.subscribeToSse).toHaveBeenCalledTimes(2);

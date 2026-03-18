@@ -1,21 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 
-
 /*
- * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
- * Authors:
- *   Luis Aviles
- *   Pablo Bruixola
- *   Fernando Navarro Páez
- */
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
-};
+* Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+* Authors:
+*   Luis Aviles
+*   Pablo Bruixola
+*   Fernando Navarro Páez
+*/
+import { standardErrors } from "./common-schemas";
 
 export const GetUserCookiesPolicyResponseSchema = {
   type: 'object',
@@ -61,24 +53,7 @@ export const CreateUserCookiesPolicySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Validation error',
-          details: 'Missing required fields',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to save cookie policy',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };
 
@@ -113,24 +88,7 @@ export const GetUserCookiesPolicySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Bad request',
-          details: 'Invalid user ID',
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve cookie policy',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };
 
@@ -168,19 +126,6 @@ export const UpdateUserCookiesPolicySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: {
-        error: 'Validation error',
-        details: 'Missing required fields',
-      },
-    },
-    500: {
-      ...errorResponseSchema,
-      example: {
-        error: 'Internal server error',
-        details: 'Failed to update cookie policy',
-      },
-    },
+    ...standardErrors,
   },
 };

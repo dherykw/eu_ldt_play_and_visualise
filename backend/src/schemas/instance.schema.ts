@@ -6,15 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { paginationSchema } from './common-schemas.js';
-
-const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-};
+import { paginationSchema, standardErrors } from './common-schemas.js';
 
 const instanceItemSchema = {
   type: 'object',
@@ -119,18 +111,6 @@ export const listInstanceSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [{ error: 'Bad request', details: 'Invalid filter format' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve instances',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };

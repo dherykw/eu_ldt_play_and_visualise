@@ -6,16 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-    message: { type: 'string' },
-  },
-  required: ['error'],
-};
+import { standardErrors } from './common-schemas';
 
 export const getDataLayerDataSchema: FastifySchema = {
   tags: ['DataLayers'],
@@ -85,24 +76,6 @@ export const getDataLayerDataSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [
-        { error: 'Bad request', details: 'Invalid data layer ID format' },
-      ],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [{ error: 'Not found', details: 'Data layer not found' }],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Internal server error',
-          details: 'Failed to retrieve data layer data',
-        },
-      ],
-    },
+    ...standardErrors,
   },
 };

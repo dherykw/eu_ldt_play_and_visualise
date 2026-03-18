@@ -62,6 +62,38 @@ describe('useSseResources', () => {
     expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 1 } }]);
   });
 
+  it('should not add duplicate resources on onData', () => {
+    const ids = ['x'];
+    let onData: SseCallbacks['onData'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
+      onData = callbacks.onData;
+    });
+    const manager = mockManager as unknown as SseResourceManager;
+    const { result } = renderHook(() => useSseResources(manager, ids));
+    act(() => {
+      onData({ id: 'x', data: { foo: 1 } });
+    });
+    expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 1 } }]);
+    act(() => {
+      onData({ id: 'x', data: { foo: 2 } });
+    });
+    expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 1 } }]);
+    expect(result.current.resources.length).toBe(1);
+  });
+
+  it('should return early when all ids already fetched', () => {
+    const manager = mockManager as unknown as SseResourceManager;
+    const { rerender } = renderHook(({ ids }) => useSseResources(manager, ids), {
+      initialProps: { ids: ['a', 'b'] },
+    });
+    expect(mockManager.startFetching).toHaveBeenCalledTimes(1);
+    expect(mockManager.startFetching).toHaveBeenCalledWith(['a', 'b'], expect.any(Object));
+
+    rerender({ ids: ['a'] });
+
+    expect(mockManager.startFetching).toHaveBeenCalledTimes(1);
+  });
+
   it('should update errors on onError', () => {
     const ids = ['y'];
     let onError: SseCallbacks['onError'] = () => {};
@@ -117,7 +149,7 @@ describe('useSseResources', () => {
     });
     expect(result.current.resources.length).toBe(1);
     rerender({ manager: mockManager as unknown as SseResourceManager, ids: ['b'] });
-    expect(result.current.resources).toEqual([]);
+    expect(result.current.resources).toEqual([{ id: 'a', data: 1 }]);
     expect(result.current.errors).toEqual([]);
     expect(result.current.isLoading).toBe(true);
   });

@@ -70,7 +70,7 @@ paths:
               - error
             description: Authentication error. The token is nonexistent or invalid.
             example:
-              - error: Access token is missing or expired
+              error: Access token is missing or expired
         '500':
           description: Error fetching user information.
           schema:
@@ -85,8 +85,8 @@ paths:
               - detail
             description: Error fetching user information.
             example:
-              - error: Failed to fetch user info
-                detail: Invalid access token
+              error: Failed to fetch user info
+              detail: Invalid access token
   /api/auth/login-url:
     get:
       summary: Get OAuth2 Login URL
@@ -123,7 +123,7 @@ paths:
             required:
               - error
             example:
-              - error: Failed to generate login URL
+              error: Failed to generate login URL
   /api/auth/callback:
     get:
       summary: OAuth2 Callback
@@ -174,7 +174,7 @@ paths:
               - error
             description: Missing or invalid "code" parameter.
             example:
-              - error: Missing authorization code
+              error: Missing authorization code
         '500':
           description: Failed to exchange authorization code or internal error.
           schema:
@@ -186,7 +186,7 @@ paths:
               - error
             description: Failed to exchange authorization code or internal error.
             example:
-              - error: Invalid auth configuration
+              error: Invalid auth configuration
   /api/auth/refresh-token:
     post:
       summary: Refresh User Session
@@ -211,25 +211,31 @@ paths:
                 refresh_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
                 id_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
         '401':
-          description: Unauthorized
+          description: Default Response
           schema:
-            description: Unauthorized
             type: object
             properties:
               error:
                 type: string
+              details:
+                type: string
+            required:
+              - error
             example:
-              - error: Refresh token is missing or invalid
+              error: Authentication required
         '500':
-          description: Internal Server Error
+          description: Default Response
           schema:
-            description: Internal Server Error
             type: object
             properties:
               error:
                 type: string
+              details:
+                type: string
+            required:
+              - error
             example:
-              - error: Failed to refresh token
+              error: Internal server error
   /api/auth/logout:
     post:
       summary: Logout user
@@ -285,7 +291,7 @@ paths:
               - error
             description: Missing ID token cookie.
             example:
-              - error: ID token is missing, cannot log out
+              error: ID token is missing, cannot log out
         '500':
           description: Error during logout or token revocation.
           schema:
@@ -300,8 +306,8 @@ paths:
               - detail
             description: Error during logout or token revocation.
             example:
-              - error: Failed to log out
-                detail: Invalid ID token
+              error: Failed to log out
+              detail: Invalid ID token
   /api/healthz:
     get:
       summary: Application health check
@@ -348,31 +354,29 @@ paths:
               - status
               - checks
             example:
-              - status: HEALTHY
-                checks:
-                  - name: CPU
-                    status: HEALTHY
-                  - name: Memory
-                    status: HEALTHY
-                  - name: Disk
-                    status: HEALTHY
-                  - name: Database
-                    status: HEALTHY
+              status: HEALTHY
+              checks:
+                - name: CPU
+                  status: HEALTHY
+                - name: Memory
+                  status: HEALTHY
+                - name: Disk
+                  status: HEALTHY
+                - name: Database
+                  status: HEALTHY
         '500':
-          description: Health check failed due to internal error
+          description: Default Response
           schema:
-            description: Health check failed due to internal error
             type: object
             properties:
               error:
                 type: string
-                example: Internal Server Error
-              message:
+              details:
                 type: string
-                example: Unexpected error during health check
+            required:
+              - error
             example:
-              - error: Internal Server Error
-                message: Unexpected error during health check
+              error: Internal server error
   /api/municipalities:
     post:
       summary: Municipality management
@@ -474,9 +478,9 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -488,8 +492,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -502,8 +519,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     get:
       summary: Get municipalities by filter
       description: >-
@@ -582,14 +598,6 @@ paths:
                       minLongitude: 2.052
                       maxLatitude: 41.469
                       maxLongitude: 2.228
-                  - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
-                    name: Madrid
-                    region: Community of Madrid
-                    geographicalBoundary:
-                      minLatitude: 40.383
-                      minLongitude: -3.834
-                      maxLatitude: 40.478
-                      maxLongitude: -3.525
               - type: object
                 properties:
                   data:
@@ -645,14 +653,6 @@ paths:
                         minLongitude: 2.052
                         maxLatitude: 41.469
                         maxLongitude: 2.228
-                    - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
-                      name: Madrid
-                      region: Community of Madrid
-                      geographicalBoundary:
-                        minLatitude: 40.383
-                        minLongitude: -3.834
-                        maxLatitude: 40.478
-                        maxLongitude: -3.525
                   pagination:
                     total: 2
                     page: 1
@@ -730,8 +730,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -744,8 +757,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/municipalities/{id}:
     get:
       summary: Get municipality by ID
@@ -804,9 +816,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid municipality ID format
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -818,8 +830,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Municipality with the given ID does not exist
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -832,8 +843,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     delete:
       summary: Delete municipality by ID
       description: Delete a single municipality by its ID
@@ -860,9 +870,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid municipality ID
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -874,8 +884,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Municipality not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -888,8 +897,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     put:
       summary: Update municipality by ID
       description: Update a single municipality by its ID
@@ -995,9 +1003,9 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -1009,8 +1017,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Municipality not found
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -1023,8 +1044,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/municipalities/name/{name}:
     get:
       summary: Get municipality by name
@@ -1067,11 +1087,6 @@ paths:
               - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
                 name: Barcelona
                 region: Europe
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -1084,9 +1099,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -1098,8 +1113,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Municipality with the given name not found
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -1112,8 +1140,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/municipalities/{id}/check-dependencies:
     get:
       summary: Check municipality dependencies
@@ -1163,8 +1190,8 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid municipality ID
+              error: Invalid attributes
+              details: Invalid request data
         '401':
           description: Default Response
           schema:
@@ -1177,22 +1204,7 @@ paths:
             required:
               - error
             example:
-              - error: Unauthorized
-                details: Authentication required
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              - error: Not found
-                details: Municipality not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1205,8 +1217,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/cookies/cookiePolicy:
     post:
       summary: Saves the cookie policies accepted by the user
@@ -1266,8 +1277,21 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Missing required fields
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1280,8 +1304,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to save cookie policy
+              error: Internal server error
     put:
       summary: Updates the cookie policies for the authenticated user
       description: >-
@@ -1341,8 +1364,21 @@ paths:
             required:
               - error
             example:
-              error: Validation error
-              details: Missing required fields
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1356,7 +1392,6 @@ paths:
               - error
             example:
               error: Internal server error
-              details: Failed to update cookie policy
   /api/cookies/cookiePolicy/{userId}:
     get:
       summary: Retrieve the cookie policy (acepted cookies) for a specific user
@@ -1410,8 +1445,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid user ID
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1424,8 +1472,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve cookie policy
+              error: Internal server error
   /api/cookies:
     get:
       summary: Retrieve all available cookies
@@ -1472,8 +1519,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid request
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -1486,8 +1546,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve cookies
+              error: Internal server error
   /api/dataSources:
     get:
       summary: List all data sources
@@ -1874,16 +1933,19 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Unauthorized
+          description: Default Response
           schema:
-            description: Unauthorized
             type: object
             properties:
               error:
                 type: string
+              details:
+                type: string
+            required:
+              - error
             example:
               error: Authentication required
         '500':
@@ -1898,11 +1960,10 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Internal server error
     post:
-      summary: Create a new data source
-      description: Creates a new data source with the provided configuration
+      summary: Data Source management
+      description: Schema for managing data sources
       tags:
         - DataSources
       parameters:
@@ -2490,19 +2551,9 @@ paths:
             required:
               - error
             example:
-              error: Validation error
+              error: Invalid attributes
               details: Invalid request data
         '401':
-          description: Unauthorized
-          schema:
-            description: Unauthorized
-            type: object
-            properties:
-              error:
-                type: string
-            example:
-              error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -2514,8 +2565,21 @@ paths:
             required:
               - error
             example:
-              error: Not found
-              details: Resource not found
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -2529,15 +2593,16 @@ paths:
               - error
             example:
               error: Internal server error
-              details: An unexpected error occurred
   /api/dataSources/{dataSourceId}:
     get:
-      summary: Get a data source by ID
-      description: Returns the details of a specific data source by its ID
+      summary: Get data source by ID
+      description: Returns a single data source by its ID
       tags:
         - DataSources
       parameters:
         - type: string
+          format: uuid
+          description: ID of the data source to retrieve
           required: true
           in: path
           name: dataSourceId
@@ -2648,6 +2713,20 @@ paths:
                   clientId: null
                   clientSecret: null
                   headers: []
+            example:
+              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+                attribution: Example attribution text
+                sourceConfiguration:
+                  type: EU_LDT_DATA_PLATFORM
+                  url: https://data.platform.eu
+                  headers: []
+                securityConfiguration:
+                  type: EU_LDT_IDENTITY_MANAGEMENT
+                  authServer: null
+                  clientId: null
+                  clientSecret: null
+                  headers: []
         '400':
           description: Default Response
           schema:
@@ -2660,19 +2739,9 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Unauthorized
-          schema:
-            description: Unauthorized
-            type: object
-            properties:
-              error:
-                type: string
-            example:
-              error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -2684,8 +2753,7 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -2698,8 +2766,7 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Internal server error
     delete:
       summary: Delete a data source
       description: Deletes a data source by its ID
@@ -2723,9 +2790,6 @@ paths:
                 type: string
               details:
                 type: string
-              dependencies:
-                type: object
-                additionalProperties: true
             required:
               - error
             example:
@@ -2736,16 +2800,6 @@ paths:
                   - layer1
                   - layer2
         '401':
-          description: Unauthorized
-          schema:
-            description: Unauthorized
-            type: object
-            properties:
-              error:
-                type: string
-            example:
-              error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -2757,8 +2811,7 @@ paths:
             required:
               - error
             example:
-              error: Not found
-              details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -2772,7 +2825,6 @@ paths:
               - error
             example:
               error: Internal server error
-              details: An unexpected error occurred
     put:
       summary: Update a data source
       description: Updates an existing data source by its ID
@@ -3021,19 +3073,9 @@ paths:
             required:
               - error
             example:
-              error: Validation error
+              error: Invalid attributes
               details: Invalid request data
         '401':
-          description: Unauthorized
-          schema:
-            description: Unauthorized
-            type: object
-            properties:
-              error:
-                type: string
-            example:
-              error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -3045,8 +3087,21 @@ paths:
             required:
               - error
             example:
-              error: Not found
-              details: Resource not found
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -3060,7 +3115,6 @@ paths:
               - error
             example:
               error: Internal server error
-              details: An unexpected error occurred
   /api/dataSources/{dataSourceId}/check-dependencies:
     get:
       summary: Check data source dependencies
@@ -3094,11 +3148,11 @@ paths:
               - hasDependencies
               - dependencies
             example:
-              - hasDependencies: true
-                dependencies:
-                  dataLayers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      name: Traffic Flow Data
+              hasDependencies: true
+              dependencies:
+                dataLayers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    name: Traffic Flow Data
         '400':
           description: Default Response
           schema:
@@ -3111,19 +3165,9 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Unauthorized
-          schema:
-            description: Unauthorized
-            type: object
-            properties:
-              error:
-                type: string
-            example:
-              error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -3135,8 +3179,7 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -3149,8 +3192,7 @@ paths:
             required:
               - error
             example:
-              error: Invalid request data
-              details: The provided data does not match the required schema
+              error: Internal server error
   /api/dataSources/name/{name}:
     get:
       summary: Get a data source by name
@@ -3197,18 +3239,35 @@ paths:
             required:
               - error
             example:
-              error: Bad request
-              details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Unauthorized
+          description: Default Response
           schema:
-            description: Unauthorized
             type: object
             properties:
               error:
                 type: string
+              details:
+                type: string
+            required:
+              - error
             example:
               error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -3222,7 +3281,6 @@ paths:
               - error
             example:
               error: Internal server error
-              details: An unexpected error occurred
   /api/assets:
     get:
       summary: Get assets by filter
@@ -3314,6 +3372,33 @@ paths:
                     fields:
                       - name
                       - type
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -3326,8 +3411,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve assets
+              error: Internal server error
   /api/assets/{id}:
     get:
       summary: Get asset by ID
@@ -3433,9 +3517,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid asset ID format
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -3447,8 +3531,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Asset not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -3461,8 +3544,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve asset
+              error: Internal server error
   /api/dataLayers:
     post:
       summary: Create a new data layer
@@ -3569,8 +3651,35 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -3583,8 +3692,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     get:
       summary: List all data layers
       description: >-
@@ -3841,8 +3949,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -3855,8 +3976,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}:
     get:
       summary: Get data layer by ID
@@ -3935,8 +4055,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -3949,8 +4082,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     put:
       summary: Update an existing data layer
       description: >-
@@ -4059,8 +4191,35 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -4073,8 +4232,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     delete:
       summary: Delete a data layer
       description: Deletes a data layer identified by its unique ID
@@ -4102,15 +4260,15 @@ paths:
             required:
               - error
             example:
-              - error: Cannot delete data layer
-                details: Data layer has active dependencies
-                dependencies:
-                  maps:
-                    - map-id-1
-                  plots:
-                    - plot-id-1
-                    - plot-id-2
-        '404':
+              error: Cannot delete data layer
+              details: Data layer has active dependencies
+              dependencies:
+                maps:
+                  - map-id-1
+                plots:
+                  - plot-id-1
+                  - plot-id-2
+        '401':
           description: Default Response
           schema:
             type: object
@@ -4122,8 +4280,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -4136,8 +4293,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/name/{name}:
     get:
       summary: Get data layer by name
@@ -4164,51 +4320,14 @@ paths:
               properties:
                 id:
                   type: string
-                  format: uuid
-                  description: ID of the data layer
                 name:
                   type: string
-                  maxLength: 50
-                  description: Name of the data layer
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                dataSource:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Data source ID
-                    name:
-                      type: string
-                      description: Name of the data source
-                type:
-                  type: string
-                  enum:
-                    - BASE
-                    - STATIC
-                    - SCHEDULED
-                    - REAL_TIME
-                  description: Type of the data layer
-                configuration:
-                  type: object
-                  additionalProperties:
-                    type: string
-                  description: Configuration object for the data layer
-                  maxProperties: 250
+              required:
+                - id
+                - name
             example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: REAL_TIME
-                configuration:
-                  updateInterval: '30'
-                  dataFormat: json
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -4221,54 +4340,35 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
-        '404':
-          description: Returns empty array when no data layer is found
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  format: uuid
-                  description: ID of the data layer
-                name:
-                  type: string
-                  maxLength: 50
-                  description: Name of the data layer
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID
-                dataSource:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      format: uuid
-                      description: Data source ID
-                    name:
-                      type: string
-                      description: Name of the data source
-                type:
-                  type: string
-                  enum:
-                    - BASE
-                    - STATIC
-                    - SCHEDULED
-                    - REAL_TIME
-                  description: Type of the data layer
-                configuration:
-                  type: object
-                  additionalProperties:
-                    type: string
-                  description: Configuration object for the data layer
-                  maxProperties: 250
-            description: Returns empty array when no data layer is found
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
             example:
-              - []
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -4281,8 +4381,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/check-dependencies:
     get:
       summary: Check data layer dependencies
@@ -4334,16 +4433,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Default Response
-          schema:
-            type: object
-            additionalProperties: true
-            example:
-              - error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -4355,8 +4447,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -4369,8 +4460,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/updateLayer:
     get:
       summary: Get data for a specific data layer
@@ -4451,14 +4541,12 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid data layer ID format
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -4467,13 +4555,10 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
             example:
-              - error: Not found
-                details: Data layer not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -4483,13 +4568,10 @@ paths:
                 type: string
               details:
                 type: string
-              message:
-                type: string
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve data layer data
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots:
     post:
       summary: Create a new plot for a data layer
@@ -4581,8 +4663,35 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -4595,8 +4704,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     get:
       summary: List all plots for a data layer
       description: >-
@@ -4821,8 +4929,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -4835,8 +4956,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots/{plotId}:
     get:
       summary: Get a plot by ID
@@ -4906,8 +5026,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -4920,8 +5053,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     put:
       summary: Update a plot by ID
       description: >-
@@ -5017,8 +5149,35 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -5031,8 +5190,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     delete:
       summary: Delete a plot by ID
       description: Deletes a specific plot related with a specific data layer.
@@ -5067,11 +5225,21 @@ paths:
             required:
               - error
             example:
-              - error: Cannot delete plot
-                details: Plot has active dependencies
-                dependencies:
-                  maps:
-                    - map-id-1
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -5084,8 +5252,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots/name/{plotName}:
     get:
       summary: Find a plot by name
@@ -5114,35 +5281,14 @@ paths:
               properties:
                 id:
                   type: string
-                  format: uuid
-                  description: Unique identifier for the plot
                 name:
                   type: string
-                  description: Name of the plot
-                owner:
-                  type: string
-                  description: Owner of the plot
-                plotType:
-                  type: string
-                  enum:
-                    - BAR_DIAGRAM
-                    - PIE_CHART
-                    - HISTOGRAM
-                    - SCATTERPLOT
-                    - TIME_SERIES_PLOT
-                  description: Type of plot
-                configuration:
-                  type: object
-                  additionalProperties: true
-                  description: Configuration settings for the plot
+              required:
+                - id
+                - name
             example:
-              - - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                  name: Traffic Flow Chart
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  plotType: TIME_SERIES_PLOT
-                  configuration:
-                    xAxis: timestamp
-                    yAxis: vehicle_count
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -5155,8 +5301,35 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -5169,8 +5342,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export:
     get:
       summary: Export plot data
@@ -5225,9 +5397,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
-        '403':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -5239,22 +5411,7 @@ paths:
             required:
               - error
             example:
-              - error: Forbidden
-                details: No permission to export this plot
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -5267,12 +5424,11 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots/{plotId}/export/image:
     get:
       summary: Export plot as image
-      description: Exports a plot as an image in PNG format.
+      description: Exports a plot as an image
       tags:
         - Plots
       parameters:
@@ -5332,9 +5488,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -5346,8 +5502,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -5360,8 +5515,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/dataLayers/{dataLayerId}/plots/{plotId}/check-dependencies:
     get:
       summary: Check plot dependencies
@@ -5416,16 +5570,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Default Response
-          schema:
-            type: object
-            additionalProperties: true
-            example:
-              - error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -5437,8 +5584,7 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -5451,8 +5597,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -5753,7 +5898,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -5795,8 +5946,35 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -5809,8 +5987,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     get:
       summary: List all maps
       description: >-
@@ -5859,7 +6036,13 @@ paths:
             example:
               - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                 name: Traffic Analysis Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 scope: PUBLIC
+                description: >-
+                  A map showing traffic flow and congestion levels in major
+                  European cities
+                style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                 layers:
                   - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                     layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -5901,8 +6084,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -5915,8 +6111,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}:
     get:
       summary: Get map by ID
@@ -5937,7 +6132,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -5979,8 +6180,35 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -5993,8 +6221,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     put:
       summary: Update an existing map
       description: Updates a map identified by its unique ID with the provided details
@@ -6206,7 +6433,13 @@ paths:
             example:
               - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                   name: Traffic Analysis Map
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                   scope: PUBLIC
+                  description: >-
+                    A map showing traffic flow and congestion levels in major
+                    European cities
+                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                   layers:
                     - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
                       layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
@@ -6248,8 +6481,49 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid request data
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -6262,8 +6536,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
     delete:
       summary: Delete a map
       description: Deletes a map identified by its unique ID
@@ -6291,12 +6564,9 @@ paths:
             required:
               - error
             example:
-              - error: Cannot delete map
-                details: Map has active dependencies
-                dependencies:
-                  reports:
-                    - report-id-1
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -6308,8 +6578,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6322,8 +6605,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/name/{name}:
     get:
       summary: Get map by name
@@ -6345,38 +6627,8 @@ paths:
           description: Default Response
           schema:
             example:
-              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                  name: Traffic Analysis Map
-                  scope: PUBLIC
-                  layers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                      configuration:
-                        name: Pinkie
-                        type: circle
-                        unit: M
-                        color: '{"default":"#000000ff","type":"FIX"}'
-                        height: '0'
-                        opacity: '100'
-                        beforeKey: ''
-                        visibility: 'true'
-                        interactive: 'false'
-                  plots:
-                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      configuration:
-                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                        name: Duplicated_Plot
-                        visibility: 'true'
-                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                  municipalities:
-                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                      name: Barcelona
-                      region: Europe
-                      geographicalBoundary:
-                        minLatitude: 41.32
-                        minLongitude: 2.052
-                        maxLatitude: 41.469
-                        maxLongitude: 2.228
+              - id: 123e4567-e89b-12d3-a456-426614174000
+                name: Example Name
         '400':
           description: Default Response
           schema:
@@ -6389,8 +6641,35 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -6403,8 +6682,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/image:
     get:
       summary: Export a map as an image
@@ -6461,8 +6739,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '403':
           description: Default Response
           schema:
@@ -6475,22 +6766,8 @@ paths:
             required:
               - error
             example:
-              - error: Forbidden
-                details: No permission to export this map
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              - error: Not found
-                details: Resource not found
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6503,8 +6780,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/data:
     get:
       summary: Export a map as a data
@@ -6520,44 +6796,16 @@ paths:
           name: mapId
       responses:
         '200':
-          description: Default Response
+          description: The rendered map data file as GeoJSON.
           schema:
-            type: object
-            properties:
-              type:
-                type: string
-                enum:
-                  - FeatureCollection
-              features:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    type:
-                      type: string
-                      enum:
-                        - Feature
-                    geometry: true
-                    properties: true
-                  required:
-                    - type
-                    - geometry
-                    - properties
-            required:
-              - type
-              - features
+            description: The rendered map data file as GeoJSON.
+            content:
+              application/json:
+                schema:
+                  type: string
+                  format: binary
             example:
-              - type: FeatureCollection
-                features:
-                  - type: Feature
-                    geometry:
-                      type: Point
-                      coordinates:
-                        - 2.1734
-                        - 41.3851
-                    properties:
-                      name: Madrid
-                      traffic: high
+              - <binary GeoJSON data>
         '400':
           description: Default Response
           schema:
@@ -6570,8 +6818,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '403':
           description: Default Response
           schema:
@@ -6584,22 +6845,8 @@ paths:
             required:
               - error
             example:
-              - error: Forbidden
-                details: No permission to export this map
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              - error: Not found
-                details: Resource not found
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6612,8 +6859,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/reports/{reportId}/instances/{instanceId}/file:
     get:
       summary: Get instance file for download
@@ -6645,6 +6891,33 @@ paths:
             format: binary
             example:
               - <binary file data>
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '403':
           description: Default Response
           schema:
@@ -6657,22 +6930,8 @@ paths:
             required:
               - error
             example:
-              - error: Forbidden
-                details: No permission to access this file
-        '404':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              - error: Not found
-                details: Resource not found
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6685,8 +6944,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/check-dependencies:
     get:
       summary: Check map dependencies
@@ -6739,16 +6997,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Default Response
-          schema:
-            type: object
-            additionalProperties: true
-            example:
-              - error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -6760,8 +7011,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6774,8 +7038,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
     get:
       summary: Check map layer dependencies
@@ -6819,16 +7082,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Default Response
-          schema:
-            type: object
-            additionalProperties: true
-            example:
-              - error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -6840,8 +7096,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6854,8 +7123,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/check-plot-dependencies/{plotId}:
     get:
       summary: Check map plot dependencies
@@ -6896,16 +7164,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid parameter
+              error: Invalid attributes
+              details: Invalid request data
         '401':
-          description: Default Response
-          schema:
-            type: object
-            additionalProperties: true
-            example:
-              - error: Authentication required
-        '404':
           description: Default Response
           schema:
             type: object
@@ -6917,8 +7178,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Resource not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -6931,8 +7205,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: An unexpected error occurred
+              error: Internal server error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID
@@ -7006,14 +7279,6 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
-              createdAt:
-                type: string
-                format: date-time
-                description: Creation date/time in UTC
-              updatedAt:
-                type: string
-                format: date-time
-                description: Last update date/time in UTC
               map:
                 type: object
                 description: map information
@@ -7115,9 +7380,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid report or map ID
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -7129,8 +7394,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Report not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -7143,8 +7421,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve report
+              error: Internal server error
     put:
       summary: Update an existing report
       description: >-
@@ -7276,14 +7553,6 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
-              createdAt:
-                type: string
-                format: date-time
-                description: Creation date/time in UTC
-              updatedAt:
-                type: string
-                format: date-time
-                description: Last update date/time in UTC
               map:
                 type: object
                 description: map information
@@ -7374,8 +7643,8 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid update parameters
+              error: Invalid attributes
+              details: Invalid request data
         '401':
           description: Default Response
           schema:
@@ -7388,9 +7657,8 @@ paths:
             required:
               - error
             example:
-              - error: Unauthorized
-                details: Not authorized to update this report
-        '404':
+              error: Authentication required
+        '403':
           description: Default Response
           schema:
             type: object
@@ -7402,8 +7670,22 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Report not found
+              error: Forbidden
+              details: No permission to do this action
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -7416,8 +7698,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to update report
+              error: Internal server error
     delete:
       summary: Delete a report
       description: Deletes a report identified by its unique ID within a specific map
@@ -7451,8 +7732,8 @@ paths:
             required:
               - error
             example:
-              - error: Cannot delete report
-                details: Report has active dependencies
+              error: Invalid attributes
+              details: Invalid request data
         '401':
           description: Default Response
           schema:
@@ -7465,9 +7746,8 @@ paths:
             required:
               - error
             example:
-              - error: Unauthorized
-                details: Not authorized to delete this report
-        '404':
+              error: Authentication required
+        '403':
           description: Default Response
           schema:
             type: object
@@ -7479,8 +7759,8 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Report not found
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -7493,8 +7773,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to delete report
+              error: Internal server error
   /api/maps/{mapId}/reports/name/{name}:
     get:
       summary: Get report by name
@@ -7517,7 +7796,9 @@ paths:
           name: name
       responses:
         '200':
-          description: Returns array with report if found, empty array if not found
+          description: >-
+            Returns array with report if found, empty array if not found, sorted
+            by name in ascending order
           schema:
             type: array
             items:
@@ -7571,14 +7852,6 @@ paths:
                     - string
                   format: date-time
                   description: Next scheduled run date/time in UTC
-                createdAt:
-                  type: string
-                  format: date-time
-                  description: Creation date/time in UTC
-                updatedAt:
-                  type: string
-                  format: date-time
-                  description: Last update date/time in UTC
                 map:
                   type: object
                   description: map information
@@ -7638,7 +7911,9 @@ paths:
                               name:
                                 type: string
                                 description: Name of the layer/plot
-            description: Returns array with report if found, empty array if not found
+            description: >-
+              Returns array with report if found, empty array if not found,
+              sorted by name in ascending order
             example:
               - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
                 name: Monthly Traffic Report
@@ -7654,8 +7929,49 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid name parameter
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -7668,8 +7984,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to search report
+              error: Internal server error
   /api/reports:
     get:
       summary: List all reports
@@ -7769,14 +8084,6 @@ paths:
                         - string
                       format: date-time
                       description: Next scheduled run date/time in UTC
-                    createdAt:
-                      type: string
-                      format: date-time
-                      description: Creation date/time in UTC
-                    updatedAt:
-                      type: string
-                      format: date-time
-                      description: Last update date/time in UTC
                     map:
                       type: object
                       description: map information
@@ -7918,14 +8225,6 @@ paths:
                             - string
                           format: date-time
                           description: Next scheduled run date/time in UTC
-                        createdAt:
-                          type: string
-                          format: date-time
-                          description: Creation date/time in UTC
-                        updatedAt:
-                          type: string
-                          format: date-time
-                          description: Last update date/time in UTC
                         map:
                           type: object
                           description: map information
@@ -8111,8 +8410,21 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid filter format
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -8125,8 +8437,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve reports
+              error: Internal server error
   /api/maps/{mapId}/reports:
     get:
       summary: Get all reports for a map
@@ -8196,14 +8507,6 @@ paths:
                     - string
                   format: date-time
                   description: Next scheduled run date/time in UTC
-                createdAt:
-                  type: string
-                  format: date-time
-                  description: Creation date/time in UTC
-                updatedAt:
-                  type: string
-                  format: date-time
-                  description: Last update date/time in UTC
                 map:
                   type: object
                   description: map information
@@ -8293,9 +8596,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid map ID format
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -8307,8 +8610,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Map not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -8321,8 +8637,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve reports
+              error: Internal server error
     post:
       summary: Create a new report for a map
       description: >-
@@ -8448,14 +8763,6 @@ paths:
                   - string
                 format: date-time
                 description: Next scheduled run date/time in UTC
-              createdAt:
-                type: string
-                format: date-time
-                description: Creation date/time in UTC
-              updatedAt:
-                type: string
-                format: date-time
-                description: Last update date/time in UTC
               map:
                 type: object
                 description: map information
@@ -8545,9 +8852,9 @@ paths:
             required:
               - error
             example:
-              - error: Validation error
-                details: Invalid RRULE format
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -8559,8 +8866,35 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Map not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '409':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Conflict
+              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -8573,8 +8907,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to create report
+              error: Internal server error
   /api/maps/{mapId}/reports/{reportId}/file:
     get:
       summary: Get a specific report file by ID
@@ -8614,9 +8947,9 @@ paths:
             required:
               - error
             example:
-              - error: Bad request
-                details: Invalid report or map ID
-        '404':
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
           description: Default Response
           schema:
             type: object
@@ -8628,8 +8961,21 @@ paths:
             required:
               - error
             example:
-              - error: Not found
-                details: Report file not found
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -8642,8 +8988,7 @@ paths:
             required:
               - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve report file
+              error: Internal server error
   /api/instances:
     get:
       summary: List all instances
@@ -8809,9 +9154,24 @@ paths:
                 type: string
               details:
                 type: string
+            required:
+              - error
             example:
-              - error: Bad request
-                details: Invalid filter format
+              error: Invalid attributes
+              details: Invalid request data
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -8821,9 +9181,10 @@ paths:
                 type: string
               details:
                 type: string
+            required:
+              - error
             example:
-              - error: Internal server error
-                details: Failed to retrieve instances
+              error: Internal server error
   /api/notifications/{DATALAYER_ID}/{API_KEY}:
     post:
       summary: Create a new notification
@@ -8852,9 +9213,9 @@ paths:
                 type: string
                 example: Notification created successfully
             example:
-              - message: Notification created successfully
+              message: Notification received
         '400':
-          description: Bad Request - Missing or invalid parameters
+          description: Default Response
           schema:
             type: object
             properties:
@@ -8864,24 +9225,19 @@ paths:
                 type: string
             required:
               - error
-            description: Bad Request - Missing or invalid parameters
             example:
-              - error: Bad Request
-                details: DATALAYER_ID and API_KEY are required
+              error: Invalid attributes
+              details: Invalid request data
         '500':
-          description: Internal Server Error
+          description: Default Response
           schema:
             type: object
             properties:
               error:
                 type: string
-                example: Internal Server Error
-              message:
+              details:
                 type: string
-                example: Failed to create notification
             required:
               - error
-            description: Internal Server Error
             example:
-              - error: Internal Server Error
-                message: Failed to create notification
+              error: Internal server error

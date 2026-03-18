@@ -15,7 +15,11 @@ import {
 } from '../components/Maps/maps.interfaces';
 import { useSseResources } from './useSseResources';
 
-const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHookResult => {
+const useMapData = (
+  apiService: IApiService,
+  map_id: string,
+  additionalLayerIds: string[] = [],
+): UseSourcesDataHookResult => {
   const [layerIds, setLayerIds] = useState<string[]>([]);
   const [metadataError, setMetadataError] = useState<MapError | null>(null);
   const [isMetadataLoading, setIsMetadataLoading] = useState<boolean>(true);
@@ -80,15 +84,25 @@ const useMapData = (apiService: IApiService, map_id: string): UseSourcesDataHook
     };
   }, [apiService, map_id, sseManager]);
 
-  const sseResult = useSseResources(sseManager, layerIds);
+  const allLayerIds = useMemo(() => {
+    const combined = [...layerIds, ...additionalLayerIds];
+    return Array.from(new Set(combined));
+  }, [layerIds, additionalLayerIds]);
+
+  const sseResult = useSseResources(sseManager, allLayerIds);
   const { resources, errors: resourceErrors } = sseResult;
   const areResourcesLoading = sseResult.isLoading;
 
   const mapSources = useMemo((): MapSource[] => {
-    const transformResourceToSource = (resource: { id: string; data: unknown }): MapSource => ({
+    const transformResourceToSource = (resource: {
+      id: string;
+      data: unknown;
+      attribution?: string;
+    }): MapSource => ({
       id: resource.id,
       type: 'geojson',
       data: resource.data,
+      attribution: resource.attribution ?? '',
     });
     return resources.map(transformResourceToSource);
   }, [resources]);

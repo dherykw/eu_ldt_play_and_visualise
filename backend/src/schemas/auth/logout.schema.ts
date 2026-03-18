@@ -52,17 +52,12 @@ export const AuthLogoutSchema: FastifySchema = {
     400: {
       ...BaseErrorSchemaPart,
       description: 'Missing ID token cookie.',
-      example: [{ error: 'ID token is missing, cannot log out' }],
+      example: { error: 'ID token is missing, cannot log out' },
     },
     500: {
       ...DetailedErrorSchemaPart,
       description: 'Error during logout or token revocation.',
-      example: [
-        {
-          error: 'Failed to log out',
-          detail: 'Invalid ID token',
-        },
-      ],
+      example: { error: 'Failed to log out', detail: 'Invalid ID token' },
     },
   },
 };

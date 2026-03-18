@@ -59,12 +59,12 @@ export const AuthCallbackSchema: FastifySchema = {
     400: {
       ...BaseErrorSchemaPart,
       description: 'Missing or invalid "code" parameter.',
-      example: [{ error: 'Missing authorization code' }],
+      example: { error: 'Missing authorization code' },
     },
     500: {
       ...BaseErrorSchemaPart,
       description: 'Failed to exchange authorization code or internal error.',
-      example: [{ error: 'Invalid auth configuration' }],
+      example: { error: 'Invalid auth configuration' },
     },
   },
 };

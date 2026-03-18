@@ -8,14 +8,17 @@
  */
 import { FastifySchema } from 'fastify';
 import {
-  commonErrorExamples,
-  commonForbiddenExamples,
+  selectItemExample,
 } from './common-examples.js';
 import {
+  errorResponse409,
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
+  selectItemSchema,
   selectPaginatedResponseSchema,
+  standardErrors,
+  standardErrorsByName,
 } from './common-schemas.js';
 
 export const plotItemSchema = {
@@ -51,15 +54,6 @@ export const plotItemSchema = {
       description: 'Configuration settings for the plot',
     },
   },
-};
-
-export const errorResponseSchema = {
-  type: 'object',
-  properties: {
-    error: { type: 'string' },
-    details: { type: 'string' },
-  },
-  required: ['error'],
 };
 
 export const createPlotSchema: FastifySchema = {
@@ -123,14 +117,8 @@ export const createPlotSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -215,14 +203,7 @@ export const listPlotsSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -263,14 +244,7 @@ export const listPlotByIdSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -296,30 +270,10 @@ export const findPlotByNameSchema: FastifySchema = {
   response: {
     200: {
       type: 'array',
-      items: plotItemSchema,
-      example: [
-        [
-          {
-            id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
-            name: 'Traffic Flow Chart',
-            owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
-            plotType: 'TIME_SERIES_PLOT',
-            configuration: {
-              xAxis: 'timestamp',
-              yAxis: 'vehicle_count',
-            },
-          },
-        ],
-      ],
+      items: selectItemSchema,
+      example: [selectItemExample],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrorsByName,
   },
 };
 
@@ -383,14 +337,8 @@ export const updatePlotSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.validation],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...errorResponse409,
+    ...standardErrors,
   },
 };
 
@@ -416,22 +364,7 @@ export const deletePlotSchema: FastifySchema = {
   },
   response: {
     204: {},
-    400: {
-      ...errorResponseSchema,
-      example: [
-        {
-          error: 'Cannot delete plot',
-          details: 'Plot has active dependencies',
-          dependencies: {
-            maps: ['map-id-1'],
-          },
-        },
-      ],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -474,29 +407,14 @@ export const exportPlotDataSchema: FastifySchema = {
         'timestamp,vehicle_count\n2025-01-01T00:00:00Z,150\n2025-01-01T01:00:00Z,120',
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    403: {
-      ...errorResponseSchema,
-      example: [commonForbiddenExamples.exportPlot],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
 export const exportPlotImageSchema: FastifySchema = {
   tags: ['Plots'],
   summary: 'Export plot as image',
-  description: 'Exports a plot as an image in PNG format.',
+  description: 'Exports a plot as an image',
   params: {
     type: 'object',
     properties: {
@@ -543,18 +461,7 @@ export const exportPlotImageSchema: FastifySchema = {
       format: 'binary',
       example: ['<binary image data>'],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };
 
@@ -612,22 +519,6 @@ export const checkPlotDependenciesSchema: FastifySchema = {
         },
       ],
     },
-    400: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.badRequest],
-    },
-    401: {
-      type: 'object',
-      additionalProperties: true,
-      example: [commonErrorExamples.unauthorized],
-    },
-    404: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.notFound],
-    },
-    500: {
-      ...errorResponseSchema,
-      example: [commonErrorExamples.internalError],
-    },
+    ...standardErrors,
   },
 };

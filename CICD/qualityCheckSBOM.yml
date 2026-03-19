@@ -12,14 +12,37 @@ jobs:
     displayName: "SBOM File(s) generation"
     steps:
       - script: |
+
+          # View Versions
           node -v
           npm -v
+
+          #Clear cache and install
           npm cache clean --force
           npm install --prefix $(System.DefaultWorkingDirectory)
+
+          #Variable
           export CDXGEN_NO_CACHE=true
           export NO_PROXY="*"
-          npx @cyclonedx/cdxgen@^12.0.0 -r -o SBOM_Tool_1_EU_LDT_Play_and_visualise.json --deep --profile license-compliance --no-validate --ignore-composer-errors --no-native
+
+          #Path
+          OUTPUT_FILE="$(System.DefaultWorkingDirectory)/SBOM_Tool_1_EU_LDT_Play_and_visualise.json"
+
+          # Create Folder 
+          mkdir -p "$(dirname "$OUTPUT_FILE")"
+
+          #View
+          echo "Generate SBOM in : $OUTPUT_FILE"
+
+          #Execute
+          npx @cyclonedx/cdxgen@^12.0.0 -r -o "$OUTPUT_FILE" --deep --profile license-compliance --no-validate --ignore-composer-errors --no-native
+
+          if [ ! -f "$OUTPUT_FILE" ]; then
+            echo "ERROR"
+            exit 1
+          fi
         displayName: "Generate SBOM"
+
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:

@@ -41,9 +41,8 @@ jobs:
             echo "ERROR"
             exit 1
           fi
-
-
         displayName: "Generate SBOM"
+
       - task: PublishPipelineArtifact@1
         displayName: Publish SBOM
         inputs:

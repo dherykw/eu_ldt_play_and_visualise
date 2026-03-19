@@ -35,7 +35,7 @@ jobs:
           echo "Generate SBOM in : $OUTPUT_FILE"
 
           #Execute
-          npx @cyclonedx/cdxgen@^12.0.0 -r -o "$OUTPUT_FILE" --deep --profile license-compliance --no-validate --ignore-composer-errors --no-native
+          npx @cyclonedx/cdxgen@^12.0.0 -r -o "$OUTPUT_FILE"  --profile license-compliance --no-validate --ignore-composer-errors --no-native
 
           if [ ! -f "$OUTPUT_FILE" ]; then
             echo "ERROR"

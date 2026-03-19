@@ -7,7 +7,7 @@
 *   Pablo Bruixola
 *   Fernando Navarro Páez
 */
-import { standardErrors } from "./common-schemas";
+import { standardErrors } from "./common-schemas.js";
 
 export const GetUserCookiesPolicyResponseSchema = {
   type: 'object',

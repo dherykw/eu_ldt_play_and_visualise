@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { standardErrors } from './common-schemas';
+import { standardErrors } from './common-schemas.js';
 
 export const getDataLayerDataSchema: FastifySchema = {
   tags: ['DataLayers'],

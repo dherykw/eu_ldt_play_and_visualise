@@ -64,7 +64,7 @@ help: ## Shows this help
 	@echo "$(YELLOW)Example workflow:$(NC)"
 	@echo "  1. make setup              # Install system tools (one time)"
 	@echo "  2. make start-minikube     # Start Minikube cluster"
-	@echo "  3. cp .env.sample .env     # Create environment file"
+	@echo "  3. cp .env.example .env     # Create environment file"
 	@echo "  4. vim .env                # Configure variables"
 	@echo "  5. mkdir -p certs && cp ~/.local/share/mkcert/rootCA.pem certs/"
 	@echo "  6. make build-images       # Build & push images"
@@ -123,6 +123,8 @@ deploy: check-env check-certs render ## Deploys application to Kubernetes
 	echo "$(GREEN)   ✓$(NC) Namespace applied" && \
 	kubectl apply -f $(RENDERED_DIR)/file-storage.yml && \
 	echo "$(GREEN)   ✓$(NC) Storage applied" && \
+	kubectl apply -f $(RENDERED_DIR)/acr-secret.yml && \
+	echo "$(GREEN)   ✓$(NC) ACR Secret applied" && \
 	kubectl apply -f $(RENDERED_DIR)/secretsMap.yml && \
 	echo "$(GREEN)   ✓$(NC) Application Secrets applied" && \
 	kubectl apply -f $(RENDERED_DIR)/configMap.yml && \

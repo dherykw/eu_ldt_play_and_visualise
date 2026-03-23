@@ -2,7 +2,6 @@
   {
     "layerName": "AT_Test_plots_edit",
     "name": "Edit_Plot",
-    "associationType": "ELEMENT",
     "plotType": "BAR_DIAGRAM",
     "configuration": {
       "xAxisTitle": "X Title",
@@ -17,7 +16,6 @@
   {
     "layerName": "AT_Test_plots_edit",
     "name": "Duplicated_Plot",
-    "associationType": "ELEMENT",
     "plotType": "BAR_DIAGRAM",
     "configuration": {
       "xAxisTitle": "X Title",
@@ -32,7 +30,6 @@
   {
     "layerName": "AT_Test_bar",
     "name": "Map_test_bar",
-    "associationType": "ELEMENT",
     "plotType": "BAR_DIAGRAM",
     "configuration": {
       "xAxisTitle": "X Title",
@@ -47,7 +44,6 @@
   {
     "layerName": "AT_Test_pie",
     "name": "Map_test_pie",
-    "associationType": "ELEMENT",
     "plotType": "PIE_CHART",
     "configuration": {
       "categories": "CITYALT",
@@ -57,7 +53,6 @@
   {
     "layerName": "AT_Test_his",
     "name": "Map_test_his",
-    "associationType": "ELEMENT",
     "plotType": "HISTOGRAM",
     "configuration": {
       "values": "CHECKME",
@@ -73,7 +68,6 @@
   {
     "layerName": "AT_Test_sca",
     "name": "Map_test_sca",
-    "associationType": "ELEMENT",
     "plotType": "SCATTERPLOT",
     "configuration": {
       "xAxisTitle": "X Title",
@@ -85,7 +79,6 @@
   {
     "layerName": "AT_Test_tim",
     "name": "Map_test_tim",
-    "associationType": "ELEMENT",
     "plotType": "TIME_SERIES_PLOT",
     "configuration": {
       "xAxisTitle": "X Title",

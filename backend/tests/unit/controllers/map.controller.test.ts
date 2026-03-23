@@ -2230,15 +2230,15 @@ describe('map.controller', () => {
 
   describe('checkMapLayerDependencies', () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
-    const layerKey = '223e4567-e89b-12d3-a456-426614174001';
+    const layerId = '223e4567-e89b-12d3-a456-426614174001';
 
     it('should return layer dependencies with hasDependencies true', async () => {
-      (mockRequest as any).params = { mapId, layerKey };
+      (mockRequest as any).params = { mapId, layerId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
       const mockDependencies = {
         Layer: {
-          key: layerKey,
+          key: layerId,
           datalayer_id: 'datalayer-123',
           configuration: { name: 'Test Layer' },
           actions: 'remove',
@@ -2252,7 +2252,7 @@ describe('map.controller', () => {
               {
                 id: 'report-1',
                 name: 'Report 1',
-                layers: [layerKey],
+                layers: [layerId],
                 created_at: '2026-01-22T15:23:24.941Z',
                 updated_at: '2026-01-22T15:26:16.136Z',
                 actions: 'remove',
@@ -2279,12 +2279,12 @@ describe('map.controller', () => {
       });
       expect(checkMapLayerDependenciesService).toHaveBeenCalledWith(
         mapId,
-        layerKey
+        layerId
       );
     });
 
     it('should return hasDependencies false when no dependencies found', async () => {
-      (mockRequest as any).params = { mapId, layerKey };
+      (mockRequest as any).params = { mapId, layerId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
       vi.mocked(checkMapLayerDependenciesService).mockResolvedValue(null);
@@ -2303,7 +2303,7 @@ describe('map.controller', () => {
     });
 
     it('should return 400 when mapId is missing', async () => {
-      (mockRequest as any).params = { layerKey };
+      (mockRequest as any).params = { layerId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
       await checkMapLayerDependencies(mockRequest as any, mockReply);
@@ -2315,7 +2315,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId and layerKey are required',
+        error: 'mapId and layerId are required',
       });
     });
 
@@ -2332,12 +2332,12 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'mapId and layerKey are required',
+        error: 'mapId and layerId are required',
       });
     });
 
     it('should return 400 when map is not found', async () => {
-      (mockRequest as any).params = { mapId, layerKey };
+      (mockRequest as any).params = { mapId, layerId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
       vi.mocked(checkMapLayerDependenciesService).mockRejectedValue(
@@ -2359,7 +2359,7 @@ describe('map.controller', () => {
     });
 
     it('should return 500 for unexpected errors', async () => {
-      (mockRequest as any).params = { mapId, layerKey };
+      (mockRequest as any).params = { mapId, layerId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
       vi.mocked(checkMapLayerDependenciesService).mockRejectedValue(

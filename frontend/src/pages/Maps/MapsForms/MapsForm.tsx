@@ -427,7 +427,7 @@ function MapsForm({
       const response = await apiService.request<{
         hasDependencies: boolean;
         dependencies: IMapLayerDependencies | null;
-      }>(`maps/${mapId}/check-layer-dependencies/${layer.configuration.key}`, 'GET');
+      }>(`maps/${mapId}/check-layer-dependencies/${layer.layerId}`, 'GET');
 
       setItemToDelete({
         type: 'layer',

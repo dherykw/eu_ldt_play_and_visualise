@@ -2507,7 +2507,7 @@ describe('map.service', () => {
     it('should return layer dependencies when found', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const layerKey = 'datalayer-123-circle';
-      const datalayerId = 'datalayer-layer-123';
+      const layerId = 'datalayer-layer-123';
 
       const mockMap = {
         id: mapId,
@@ -2517,7 +2517,7 @@ describe('map.service', () => {
         style_url: 'style-url-123',
         MapDatalayers: [
           {
-            id: datalayerId,
+            id: layerId,
             key: layerKey,
             datalayer_id: 'datalayer-123',
             configuration: { name: 'Test Layer' },
@@ -2527,7 +2527,7 @@ describe('map.service', () => {
           {
             id: 'report-1',
             name: 'Report 1',
-            layers: [datalayerId],
+            layers: [layerId],
             plots: [],
             created_at: '2026-01-22T15:23:24.941Z',
             updated_at: '2026-01-22T15:26:16.136Z',
@@ -2541,7 +2541,7 @@ describe('map.service', () => {
           style_url: 'style-url-123',
           MapDatalayers: [
             {
-              id: datalayerId,
+              id: layerId,
               key: layerKey,
               datalayer_id: 'datalayer-123',
               configuration: { name: 'Test Layer' },
@@ -2551,7 +2551,7 @@ describe('map.service', () => {
             {
               id: 'report-1',
               name: 'Report 1',
-              layers: [datalayerId],
+              layers: [layerId],
               plots: [],
               created_at: '2026-01-22T15:23:24.941Z',
               updated_at: '2026-01-22T15:26:16.136Z',
@@ -2569,7 +2569,7 @@ describe('map.service', () => {
 
       const result = await checkMapLayerDependenciesServiceImported(
         mapId,
-        layerKey
+        layerId
       );
 
       // First call without options (validation)
@@ -2582,9 +2582,7 @@ describe('map.service', () => {
             model: MapDatalayer,
             as: 'MapDatalayers',
             where: {
-              key: {
-                [Op.like]: 'datalayer-123-%',
-              },
+              id: layerId,
             },
             required: false,
           },
@@ -2678,7 +2676,7 @@ describe('map.service', () => {
     it('should filter MapDatalayers by correct key pattern', async () => {
       const mapId = '123e4567-e89b-12d3-a456-426614174000';
       const layerKey = 'datalayer-456-polygon';
-      const datalayerId = 'datalayer-layer-456';
+      const layerId = 'datalayer-layer-456';
 
       const mockMap = {
         id: mapId,
@@ -2688,7 +2686,7 @@ describe('map.service', () => {
         style_url: 'style-url-456',
         MapDatalayers: [
           {
-            id: datalayerId,
+            id: layerId,
             key: layerKey,
             datalayer_id: 'datalayer-456',
             configuration: { name: 'Test Layer' },
@@ -2703,7 +2701,7 @@ describe('map.service', () => {
           style_url: 'style-url-456',
           MapDatalayers: [
             {
-              id: datalayerId,
+              id: layerId,
               key: layerKey,
               datalayer_id: 'datalayer-456',
               configuration: { name: 'Test Layer' },
@@ -2720,9 +2718,9 @@ describe('map.service', () => {
           checkMapLayerDependenciesServiceImported,
       } = await import('../../../src/services/map.service');
 
-      await checkMapLayerDependenciesServiceImported(mapId, layerKey);
+      await checkMapLayerDependenciesServiceImported(mapId, layerId);
 
-      // Check second call has correct key pattern in where clause
+      // Check second call uses id directly in where clause
       expect(Map.findByPk).toHaveBeenNthCalledWith(2, mapId, {
         attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
         include: [
@@ -2730,9 +2728,7 @@ describe('map.service', () => {
             model: MapDatalayer,
             as: 'MapDatalayers',
             where: {
-              key: {
-                [Op.like]: 'datalayer-456-%',
-              },
+              id: layerId,
             },
             required: false,
           },

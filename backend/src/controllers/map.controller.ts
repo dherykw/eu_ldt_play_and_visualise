@@ -650,21 +650,22 @@ export const checkMapLayerDependencies = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkMapLayerDependencies';
+  console.log('Checking map layer dependencies with params:', req.params); // Debug log
 
   try {
-    const { mapId, layerKey } = req.params;
+    const { mapId, layerId } = req.params;
 
-    if (!isValidUUID(mapId) || !isValidUUID(layerKey)) {
+    if (!isValidUUID(mapId) || !isValidUUID(layerId)) {
       req.raw.context!.errorMessage =
-        'mapId or layerKey parameters are missing';
+        'mapId or layerId parameters are missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'mapId and layerKey are required' });
+        .send({ error: 'mapId and layerId are required' });
     }
 
     const dependencies = await checkMapLayerDependenciesService(
       mapId,
-      layerKey as string
+      layerId!
     );
     const hasDependencies =
       (dependencies?.Layer?.Map?.Reports?.length ?? 0) > 0;

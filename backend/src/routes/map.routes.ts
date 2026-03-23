@@ -139,7 +139,7 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<{
     Params: MapParams;
   }>(
-    '/maps/:mapId/check-layer-dependencies/:layerKey',
+    '/maps/:mapId/check-layer-dependencies/:layerId',
     {
       preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: checkMapLayerDependenciesSchema,

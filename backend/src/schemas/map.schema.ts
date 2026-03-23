@@ -533,9 +533,9 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     type: 'object',
     properties: {
       mapId: { type: 'string', format: 'uuid' },
-      layerKey: { type: 'string' },
+      layerId: { type: 'string', format: 'uuid' },
     },
-    required: ['mapId', 'layerKey'],
+    required: ['mapId', 'layerId'],
   },
   response: {
     200: {

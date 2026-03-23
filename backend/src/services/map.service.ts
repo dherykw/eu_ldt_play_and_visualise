@@ -8,7 +8,7 @@
  */
 import { DataLayer } from '@models/dataLayer.model.js';
 import { Map } from '@models/map.model.js';
-import { MapDatalayer } from '@models/mapDatalayer.model.js';
+import { MapDatalayer, MapDatalayerAttributes } from '@models/mapDatalayer.model.js';
 import { MapPlot } from '@models/mapPlot.model.js';
 import { Municipality } from '@models/municipality.model.js';
 import { Plot } from '@models/plot.model.js';
@@ -44,6 +44,7 @@ import { generateMapImage } from '../utils/generateMapImage.js';
 import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import { getDataLayerByIdService } from './dataLayer.service.js';
 import {
   analyzeMapDependencies,
   cascadeDeleteMap,
@@ -67,6 +68,98 @@ export async function getMapByNameService(name: string) {
   return map;
 }
 
+export async function validateAndSetMunicipalities(map: Map, municipalities: string[], transaction: any) {
+
+  if(municipalities.length === 0) {
+    return;
+  }
+  const municipalityIds = municipalities.map((id: string) => id.trim());
+
+  const municipalityInstances = await Municipality.findAll({
+    where: { id: { [Op.in]: municipalityIds } },
+    transaction,
+  });
+  const validMunicipalityIds = new Set(
+    municipalityInstances.map((m) => m.dataValues.id)
+  );
+
+  const invalidMunicipalityIds = municipalityIds.filter(
+    (id) => !validMunicipalityIds.has(id)
+  );
+  if (invalidMunicipalityIds.length > 0) {
+    throw new Error('Municipalities not found');
+  }
+
+  await map.setMunicipalities(municipalityInstances, { transaction });
+}
+
+export async function validateAndCreateMapLayers(map: Map, layers: MapBody['layers'], transaction: any) {
+  if (layers.length === 0) {
+    return;
+  }
+
+  const layerIds: string[] = layers.map((layer) => layer.id.trim());
+  const existingDataLayers = await DataLayer.findAll({
+    where: { id: { [Op.in]: layerIds } },
+    transaction,
+  });
+  const validLayerIds = new Set(
+    existingDataLayers.map((dl) => dl.dataValues.id)
+  );
+  const invalidLayerIds = layerIds.filter((id) => !validLayerIds.has(id));
+  if (invalidLayerIds.length > 0) {
+    throw new Error('Layers not found');
+  }
+
+  const mapDataLayerEntries = layers
+    .filter((layer) => validLayerIds.has(layer.id.trim()))
+    .map((layer) => ({
+      map_id: map.dataValues.id,
+      datalayer_id: layer.id.trim(),
+      key: layer.configuration.key,
+      configuration: layer.configuration,
+    }));
+
+  if (mapDataLayerEntries.length > 0) {
+    await MapDatalayer.bulkCreate(mapDataLayerEntries, { transaction });
+  }
+
+}
+
+export async function validateAndCreateMapPlots(map: Map, plots: MapBody['plots'], transaction: any) {
+  if (plots.length === 0) {
+    return;
+  }
+
+  const plotIds: string[] = plots.map((plot) => plot.id.trim());
+
+      const existingPlots = await Plot.findAll({
+        where: { id: { [Op.in]: plotIds } },
+        transaction,
+      });
+
+      const validPlotIds = new Set(
+        existingPlots.map((plot) => plot.dataValues.id)
+      );
+
+      const invalidPlotIds = plotIds.filter((id) => !validPlotIds.has(id));
+      if (invalidPlotIds.length > 0) {
+        throw new Error('Plots not found');
+      }
+
+      const mapPlotEntries = plots
+        .filter((plot) => validPlotIds.has(plot.id.trim()))
+        .map((plot) => ({
+          map_id: map.id,
+          plot_id: plot.id.trim(),
+          configuration: plot.configuration,
+        }));
+
+      if (mapPlotEntries.length > 0) {
+        await MapPlot.bulkCreate(mapPlotEntries, { transaction });
+      }
+}
+
 export async function createMapService(body: MapBody, userId: string) {
   const transaction = await Map.sequelize!.transaction();
 
@@ -78,6 +171,11 @@ export async function createMapService(body: MapBody, userId: string) {
     const existingMapName = await getMapByNameService(body.name);
     if (existingMapName) {
       throw new Error('Map name already exists');
+    }
+
+    const checkStylerUrl = await getDataLayerByIdService(body.style_url);
+    if (!checkStylerUrl) {
+      throw new Error('Style URL not found');
     }
 
     const map = await Map.create(
@@ -92,77 +190,11 @@ export async function createMapService(body: MapBody, userId: string) {
       { transaction }
     );
 
-    if (body.municipalities.length > 0) {
-      const municipalityIds = body.municipalities.map((id: string) =>
-        id.trim()
-      );
-      const municipalityInstances = await Municipality.findAll({
-        where: { id: { [Op.in]: municipalityIds } },
-        transaction,
-      });
-      await map.setMunicipalities(municipalityInstances, {
-        transaction,
-      });
-    }
+    await validateAndSetMunicipalities(map, body.municipalities, transaction);
 
-    if (body.layers.length > 0) {
-      const layerIds: string[] = body.layers.map((layer) => layer.id.trim());
+    await validateAndCreateMapLayers(map, body.layers, transaction);
 
-      const existingDataLayers = await DataLayer.findAll({
-        where: { id: { [Op.in]: layerIds } },
-      });
-
-      const validLayerIds = new Set(
-        existingDataLayers.map((dl) => dl.dataValues.id)
-      );
-
-      const invalidLayerIds = layerIds.filter((id) => !validLayerIds.has(id));
-      if (invalidLayerIds.length > 0) {
-        throw new Error('Layers not found');
-      }
-
-      const mapDataLayerEntries = body.layers
-        .filter((layer) => validLayerIds.has(layer.id.trim()))
-        .map((layer) => ({
-          map_id: map.dataValues.id,
-          datalayer_id: layer.id.trim(),
-          key: layer.configuration.key,
-          configuration: layer.configuration,
-        }));
-
-      if (mapDataLayerEntries.length > 0) {
-        await MapDatalayer.bulkCreate(mapDataLayerEntries, { transaction });
-      }
-    }
-
-    if (body.plots.length > 0) {
-      const plotIds: string[] = body.plots.map((plot) => plot.id.trim());
-
-      const existingPlots = await Plot.findAll({
-        where: { id: { [Op.in]: plotIds } },
-      });
-
-      const validPlotIds = new Set(
-        existingPlots.map((plot) => plot.dataValues.id)
-      );
-
-      const invalidPlotIds = plotIds.filter((id) => !validPlotIds.has(id));
-      if (invalidPlotIds.length > 0) {
-        throw new Error('Plots not found');
-      }
-
-      const mapPlotEntries = body.plots
-        .filter((plot) => validPlotIds.has(plot.id.trim()))
-        .map((plot) => ({
-          map_id: map.id,
-          plot_id: plot.id.trim(),
-          configuration: plot.configuration,
-        }));
-
-      if (mapPlotEntries.length > 0) {
-        await MapPlot.bulkCreate(mapPlotEntries, { transaction });
-      }
-    }
+    await validateAndCreateMapPlots(map, body.plots, transaction);
 
     const relationConfigs: RelationConfig[] = [
       { relationName: 'DataLayers', relationType: RelationType.CHILD },
@@ -437,10 +469,6 @@ export async function buildUpdateData(
   return updateData;
 }
 
-function makeKey(datalayerid: string, key: string): string {
-  return `${datalayerid.trim()}::${key}`;
-}
-
 type DesiredLayer = {
   datalayerid: string;
   key: string;
@@ -459,124 +487,86 @@ async function syncDataLayers(
 
   const current = await MapDatalayer.findAll({
     where: { map_id: mapId },
-    attributes: ['id', 'datalayer_id', 'key'],
+    attributes: ['id', 'datalayer_id', 'key', 'configuration'],
     raw: true,
     transaction,
-  });
+  }) as unknown as MapDatalayerAttributes[];
+  const currentById: Record<string, MapDatalayerAttributes> = {};
+  for (const c of current) {
+    currentById[c.id] = c;
+  }
 
-  const desiredList = layers.map((l) => {
-    const datalayerId = l.id.trim();
-    const key = l.configuration?.key;
-    const intermediateId = l.layerId ?? null;
+  const desiredList = layers.map((l) => ({
+    id: l.layerId,             
+    datalayerId: l.id.trim(),
+    key: l.configuration?.key,
+    configuration: l.configuration,
+  }));
 
-    if (!key) {
-      throw new Error(
-        `Missing configuration.key for datalayer_id=${datalayerId}`
-      );
+  const seenIds = new Set<string>();
+  for (const d of desiredList) {
+    if (d.id && seenIds.has(d.id)) {
+      throw new Error(`Duplicate layer ID in payload: ${d.id}`);
     }
+    if (d.id) seenIds.add(d.id);
+  }
 
-    return {
-      datalayerId,
-      key,
-      intermediateId,
-      configuration: l.configuration,
-    };
+  const providedLayerIds = desiredList
+    .map((d) => d.id)
+    .filter((id): id is string => Boolean(id));
+  const invalidLayerIds = providedLayerIds.filter((id) => !(id in currentById));
+  if (invalidLayerIds.length > 0) {
+    throw new Error('Layer IDs not found in this map');
+  }
+
+  const datalayerIds = [...new Set(desiredList.map((d) => d.datalayerId))];
+  const existingDataLayers = await DataLayer.findAll({
+    where: { id: { [Op.in]: datalayerIds } },
+    attributes: ['id'],
+    transaction,
   });
+  const validDlIds = new Set(existingDataLayers.map((dl) => dl.dataValues.id));
+  const invalidDlIds = datalayerIds.filter((id) => !validDlIds.has(id));
+  if (invalidDlIds.length > 0) {
+    throw new Error('Layers not found');
+  }
 
-  const seen: Record<string, true> = {};
-  desiredList.forEach((d) => {
-    const k = makeKey(d.datalayerId, d.key);
-    if (seen[k]) {
-      throw new Error(
-        `Duplicate (datalayer_id, key) in payload: (${d.datalayerId}, ${d.key})`
-      );
-    }
-    seen[k] = true;
-  });
+  const desiredIds = new Set(desiredList.map((d) => d.id).filter(Boolean));
 
-  const desiredIntermediateIds = new Set(
-    desiredList.filter((d) => d.intermediateId).map((d) => d.intermediateId)
-  );
+  const toDelete = current.filter((c) => !desiredIds.has(c.id));
 
-  const toDelete = current.filter((c) => {
+  const toCreate = desiredList.filter((d) => !d.id || !(d.id in currentById));
+
+  const toUpdate = desiredList.filter((d) => {
+    if (!d.id || !(d.id in currentById)) return false;
+    const curr = currentById[d.id];
     return (
-      !desiredIntermediateIds.has(c.id) &&
-      !desiredList.some(
-        (d) =>
-          d.datalayerId === c.datalayer_id &&
-          d.key === c.key &&
-          !d.intermediateId
-      )
+      curr.datalayer_id !== d.datalayerId ||
+      curr.key !== d.key ||
+      JSON.stringify(curr.configuration) !== JSON.stringify(d.configuration)
     );
   });
 
   if (toDelete.length > 0) {
     await MapDatalayer.destroy({
-      where: {
-        id: {
-          [Op.in]: toDelete.map((t) => t.id),
-        },
-      },
+      where: { id: { [Op.in]: toDelete.map((t) => t.id) } },
       transaction,
     });
   }
 
-  await Promise.all(
-    desiredList.map(async (d) => {
-      if (d.intermediateId) {
-        const [affected] = await MapDatalayer.update(
-          {
-            configuration: d.configuration,
-            datalayer_id: d.datalayerId,
-            key: d.key,
-          },
-          {
-            where: {
-              id: d.intermediateId,
-              map_id: mapId,
-            },
-            transaction,
-          }
-        );
+  for (const d of toUpdate) {
+    await MapDatalayer.update(
+      { configuration: d.configuration, datalayer_id: d.datalayerId, key: d.key },
+      { where: { id: d.id, map_id: mapId }, transaction }
+    );
+  }
 
-        if (affected === 0) {
-          await MapDatalayer.create(
-            {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-              configuration: d.configuration,
-            },
-            { transaction }
-          );
-        }
-      } else {
-        const [affected] = await MapDatalayer.update(
-          { configuration: d.configuration },
-          {
-            where: {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-            },
-            transaction,
-          }
-        );
-
-        if (affected === 0) {
-          await MapDatalayer.create(
-            {
-              map_id: mapId,
-              datalayer_id: d.datalayerId,
-              key: d.key,
-              configuration: d.configuration,
-            },
-            { transaction }
-          );
-        }
-      }
-    })
-  );
+  for (const d of toCreate) {
+    await MapDatalayer.create(
+      { map_id: mapId, datalayer_id: d.datalayerId, key: d.key, configuration: d.configuration },
+      { transaction }
+    );
+  }
 
   return desiredList.map((d) => ({
     datalayerid: d.datalayerId,
@@ -608,28 +598,26 @@ async function syncPlots(
     });
   }
 
-  await Promise.all(
-    plots.map(async (plot) => {
-      const updated = await MapPlot.update(
-        { configuration: plot.configuration },
-        {
-          where: { map_id: mapId, plot_id: plot.id.trim() },
-          transaction,
-        }
-      );
-
-      if (updated[0] === 0) {
-        await MapPlot.create(
-          {
-            map_id: mapId,
-            plot_id: plot.id.trim(),
-            configuration: plot.configuration,
-          },
-          { transaction }
-        );
+  for (const plot of plots) {
+    const updated = await MapPlot.update(
+      { configuration: plot.configuration },
+      {
+        where: { map_id: mapId, plot_id: plot.id.trim() },
+        transaction,
       }
-    })
-  );
+    );
+
+    if (updated[0] === 0) {
+      await MapPlot.create(
+        {
+          map_id: mapId,
+          plot_id: plot.id.trim(),
+          configuration: plot.configuration,
+        },
+        { transaction }
+      );
+    }
+  }
 }
 
 export async function updateMapService(
@@ -661,18 +649,10 @@ export async function updateMapService(
 
   try {
     if (body.municipalities !== undefined) {
-      if (body.municipalities.length > 0) {
-        const municipalitiesInstances = await Municipality.findAll({
-          where: {
-            id: {
-              [Op.in]: body.municipalities.map((id) => id.trim()),
-            },
-          },
-        });
-        await map.setMunicipalities(municipalitiesInstances, { transaction });
-      } else {
-        // If dataSources is an empty array, clear all associations
+      if (body.municipalities.length === 0) {
         await map.setMunicipalities([], { transaction });
+      } else {
+        await validateAndSetMunicipalities(map, body.municipalities, transaction);
       }
     }
 
@@ -1029,28 +1009,26 @@ export async function syncMapReportLayers(
     return;
   }
 
-  await Promise.all(
-    map.Reports.map(async (report: Report) => {
-      const reportLayers = report.layers as string[] | undefined;
-      if (!reportLayers || !Array.isArray(reportLayers)) {
-        return;
+  for (const report of map.Reports) {
+    const reportLayers = report.layers as string[] | undefined;
+    if (!reportLayers || !Array.isArray(reportLayers)) {
+      continue;
+    }
+
+    const updatedLayers = reportLayers.filter((layerId: string) =>
+      validDatalayerIds.has(layerId)
+    );
+
+    if (updatedLayers.length !== reportLayers.length) {
+      const updateData: Record<string, any> = { layers: updatedLayers };
+
+      if (updatedLayers.length === 0) {
+        updateData.next_run = null;
       }
 
-      const updatedLayers = reportLayers.filter((layerId: string) =>
-        validDatalayerIds.has(layerId)
-      );
-
-      if (updatedLayers.length !== reportLayers.length) {
-        const updateData: Record<string, any> = { layers: updatedLayers };
-
-        if (updatedLayers.length === 0) {
-          updateData.next_run = null;
-        }
-
-        await report.update(updateData, { transaction });
-      }
-    })
-  );
+      await report.update(updateData, { transaction });
+    }
+  }
 }
 
 export async function syncMapReportPlots(
@@ -1086,26 +1064,24 @@ export async function syncMapReportPlots(
     return;
   }
 
-  await Promise.all(
-    map.Reports.map(async (report: Report) => {
-      const reportPlots = report.plots as string[] | undefined;
-      if (!reportPlots || !Array.isArray(reportPlots)) {
-        return;
+  for (const report of map.Reports) {
+    const reportPlots = report.plots as string[] | undefined;
+    if (!reportPlots || !Array.isArray(reportPlots)) {
+      continue;
+    }
+
+    const updatedPlots = reportPlots.filter((plotId: string) =>
+      validPlotIds.has(plotId)
+    );
+
+    if (updatedPlots.length !== reportPlots.length) {
+      const updateData: Record<string, any> = { plots: updatedPlots };
+
+      if (updatedPlots.length === 0) {
+        updateData.next_run = null;
       }
 
-      const updatedPlots = reportPlots.filter((plotId: string) =>
-        validPlotIds.has(plotId)
-      );
-
-      if (updatedPlots.length !== reportPlots.length) {
-        const updateData: Record<string, any> = { plots: updatedPlots };
-
-        if (updatedPlots.length === 0) {
-          updateData.next_run = null;
-        }
-
-        await report.update(updateData, { transaction });
-      }
-    })
-  );
+      await report.update(updateData, { transaction });
+    }
+  }
 }

@@ -23,7 +23,13 @@ import {
 
 export const configurationSchema = {
   type: 'object',
-  additionalProperties: { type: 'string' },
+  properties: {
+    key: { type: 'string', description: 'Configuration key' },
+    name: { type: 'string', description: 'Configuration name' },
+    visibility: { type: 'boolean', description: 'Visibility flag' },
+    dataLayerId: { type: 'string', format: 'uuid', description: 'ID of the data layer' },
+  },
+  additionalProperties: false,
   description: 'Configuration object',
   maxProperties: 250,
 };
@@ -154,6 +160,7 @@ export const plotSchema = {
     id: { type: 'string', format: 'uuid', description: 'ID of the plot' },
     configuration: configurationSchema,
   },
+  additionalProperties: false,
 };
 
 export const listMapSchema: FastifySchema = {

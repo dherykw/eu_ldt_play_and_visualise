@@ -19,6 +19,7 @@ import {
   insertAsset,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service';
+import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
 import {
   createMapService,
   deleteMapService,
@@ -26,6 +27,9 @@ import {
   getMapByNameService,
   listMapsService,
   updateMapService,
+  validateAndCreateMapLayers,
+  validateAndCreateMapPlots,
+  validateAndSetMunicipalities,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { FilterParams } from '../../../src/types/filter.type';
@@ -129,6 +133,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+vi.mock('../../../src/services/dataLayer.service', () => ({
+  getDataLayerByIdService: vi.fn(),
+}));
+
 describe('map.service', () => {
   let mockTransaction: {
     commit: () => Promise<void>;
@@ -150,6 +158,10 @@ describe('map.service', () => {
     vi.mocked(DataLayer.findAll).mockResolvedValue([]);
     vi.mocked(Plot.findAll).mockResolvedValue([]);
     vi.mocked(MapPlot.findAll).mockResolvedValue([]);
+    vi.mocked(getDataLayerByIdService).mockResolvedValue({
+      id: 'style-layer-id',
+      name: 'Style Layer',
+    } as any);
   });
 
   afterEach(() => {
@@ -265,9 +277,11 @@ describe('map.service', () => {
       );
       expect(Plot.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['plot1'] } },
+        transaction: mockTransaction,
       });
       expect(DataLayer.findAll).toHaveBeenCalledWith({
         where: { id: { [Op.in]: ['lay1'] } },
+        transaction: mockTransaction,
       });
       expect(createAssetHandler).toHaveBeenCalledWith(
         mockBody,
@@ -447,6 +461,29 @@ describe('map.service', () => {
       await expect(
         createMapService(bodyWithInvalidPlot, 'user-id-123')
       ).rejects.toThrow('Plots not found');
+    });
+
+    it('should throw an error if style_url DataLayer is not found', async () => {
+      vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
+
+      await expect(createMapService(mockBody, 'user-id-123')).rejects.toThrow(
+        'Style URL not found'
+      );
+    });
+
+    it('should throw an error if invalid Municipality IDs are provided', async () => {
+      const bodyWithInvalidMunicipality = {
+        ...mockBody,
+        municipalities: ['invalid-mun'],
+      };
+      vi.mocked(getDataLayerByIdService).mockResolvedValue({
+        id: 'style-layer-id',
+      } as any);
+      vi.mocked(Municipality.findAll).mockResolvedValue([]);
+
+      await expect(
+        createMapService(bodyWithInvalidMunicipality, 'user-id-123')
+      ).rejects.toThrow('Municipalities not found');
     });
   });
 
@@ -1390,15 +1427,6 @@ describe('map.service', () => {
       const mapId = 'test-id';
       const userId = 'user-id-123';
 
-      const transformLayerForMock = (
-        layer: { id: string; configuration: { key: string } },
-        index: number
-      ) => ({
-        id: `mdl-${index}`,
-        datalayer_id: layer.id,
-        key: layer.configuration.key,
-      });
-
       const mockMap = {
         id: mapId,
         name: 'OriginalMapName',
@@ -1529,17 +1557,18 @@ describe('map.service', () => {
         ).rejects.toThrow('Plots not found');
       });
 
-      it('should throw an error if a datalayer is missing configuration.key', async () => {
-        const bodyWithMissingKey = {
-          layers: [{ id: 'lay1', configuration: {} }],
+      it('should throw an error if a layerId does not belong to this map', async () => {
+        const bodyWithInvalidLayerId = {
+          layers: [{ id: 'lay1', layerId: 'non-existent-layer-id', configuration: { key: 'key1' } }],
         } as any;
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
         vi.mocked(DataLayer.findAll).mockResolvedValue([
           { dataValues: { id: 'lay1' } },
         ] as any);
 
         await expect(
-          updateMapService(mapId, bodyWithMissingKey, userId, mockTransaction)
-        ).rejects.toThrow('Missing configuration.key for datalayer_id=lay1');
+          updateMapService(mapId, bodyWithInvalidLayerId, userId, mockTransaction)
+        ).rejects.toThrow('Layer IDs not found in this map');
       });
 
       it('should update existing plots and create new ones', async () => {
@@ -1575,15 +1604,15 @@ describe('map.service', () => {
         );
       });
 
-      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
+      it('should throw an error if duplicate layerIds are provided during update', async () => {
         const bodyWithDuplicateLayer = {
           layers: [
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'lay1', layerId: 'same-layer-id', configuration: { key: 'key1' } },
+            { id: 'lay2', layerId: 'same-layer-id', configuration: { key: 'key2' } },
           ],
         } as any;
-        vi.mocked(DataLayer.findAll).mockResolvedValue([
-          { dataValues: { id: 'lay1' } },
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'same-layer-id', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
         ] as any);
 
         await expect(
@@ -1594,50 +1623,40 @@ describe('map.service', () => {
             mockTransaction
           )
         ).rejects.toThrow(
-          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
+          'Duplicate layer ID in payload: same-layer-id'
         );
       });
 
-      it('should throw an error if duplicate (datalayer_id, key) are provided during update', async () => {
-        const bodyWithDuplicateLayer = {
+      it('should throw an error if datalayer_id does not exist', async () => {
+        const bodyWithInvalidDl = {
           layers: [
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
-            { id: 'lay1', configuration: { key: 'duplicate-key' } },
+            { id: 'non-existent-dl', configuration: { key: 'key1' } },
           ],
         } as any;
-        vi.mocked(DataLayer.findAll).mockResolvedValue([
-          { dataValues: { id: 'lay1' } },
-        ] as any);
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([] as any);
 
         await expect(
           updateMapService(
             mapId,
-            bodyWithDuplicateLayer,
+            bodyWithInvalidDl,
             userId,
             mockTransaction
           )
-        ).rejects.toThrow(
-          'Duplicate (datalayer_id, key) in payload: (lay1, duplicate-key)'
-        );
+        ).rejects.toThrow('Layers not found');
       });
 
       it('should delete datalayers that are no longer in the payload', async () => {
-        const initialLayers = [
-          { id: 'lay1', configuration: { key: 'key1' } },
-          { id: 'lay2', configuration: { key: 'key2' } },
-        ];
         const bodyWithFewerLayers = {
-          layers: [{ id: 'lay1', configuration: { key: 'key1' } }],
+          layers: [{ id: 'lay1', layerId: 'mdl-0', configuration: { key: 'key1' } }],
         } as any;
 
-        const mockLayers = initialLayers.map(transformLayerForMock);
-
-        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce(
-          mockLayers as any
-        );
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'mdl-0', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { id: 'mdl-1', datalayer_id: 'lay2', key: 'key2', configuration: { key: 'key2' } },
+        ] as any);
         vi.mocked(DataLayer.findAll).mockResolvedValue([
           { dataValues: { id: 'lay1' } },
-          { dataValues: { id: 'lay2' } },
         ] as any);
 
         await updateMapService(
@@ -1655,6 +1674,63 @@ describe('map.service', () => {
           },
           transaction: mockTransaction,
         });
+      });
+
+      it('should only update layers that actually changed', async () => {
+        const body = {
+          layers: [
+            { id: 'lay1', layerId: 'mdl-0', configuration: { key: 'key1', color: 'red' } },
+            { id: 'lay2', layerId: 'mdl-1', configuration: { key: 'key2' } },
+          ],
+        } as any;
+
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([
+          { id: 'mdl-0', datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { id: 'mdl-1', datalayer_id: 'lay2', key: 'key2', configuration: { key: 'key2' } },
+        ] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+          { dataValues: { id: 'lay2' } },
+        ] as any);
+
+        await updateMapService(
+          mapId,
+          body,
+          userId,
+          mockTransaction
+        );
+
+        expect(MapDatalayer.update).toHaveBeenCalledTimes(1);
+        expect(MapDatalayer.update).toHaveBeenCalledWith(
+          { configuration: { key: 'key1', color: 'red' }, datalayer_id: 'lay1', key: 'key1' },
+          { where: { id: 'mdl-0', map_id: mapId }, transaction: mockTransaction }
+        );
+        expect(MapDatalayer.create).not.toHaveBeenCalled();
+      });
+
+      it('should create new layers without layerId', async () => {
+        const body = {
+          layers: [
+            { id: 'lay1', configuration: { key: 'key1' } },
+          ],
+        } as any;
+
+        vi.mocked(MapDatalayer.findAll).mockResolvedValueOnce([] as any);
+        vi.mocked(DataLayer.findAll).mockResolvedValue([
+          { dataValues: { id: 'lay1' } },
+        ] as any);
+
+        await updateMapService(
+          mapId,
+          body,
+          userId,
+          mockTransaction
+        );
+
+        expect(MapDatalayer.create).toHaveBeenCalledWith(
+          { map_id: mapId, datalayer_id: 'lay1', key: 'key1', configuration: { key: 'key1' } },
+          { transaction: mockTransaction }
+        );
       });
 
       it('should update municipalities if provided in body', async () => {
@@ -1678,6 +1754,7 @@ describe('map.service', () => {
 
         expect(Municipality.findAll).toHaveBeenCalledWith({
           where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+          transaction: mockTransaction,
         });
         expect(mockMap.setMunicipalities).toHaveBeenCalledWith(
           mockMunicipalities,
@@ -3538,6 +3615,290 @@ describe('map.service', () => {
       await syncMapReportPlotsImported(mapId, transaction);
 
       expect(mockReport.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('validateAndSetMunicipalities', () => {
+    const mockTransaction = { commit: vi.fn(), rollback: vi.fn() };
+
+    it('should return early when municipalities array is empty', async () => {
+      const mockMap = { setMunicipalities: vi.fn() } as any;
+
+      await validateAndSetMunicipalities(mockMap, [], mockTransaction);
+
+      expect(Municipality.findAll).not.toHaveBeenCalled();
+      expect(mockMap.setMunicipalities).not.toHaveBeenCalled();
+    });
+
+    it('should set municipalities when all IDs are valid', async () => {
+      const mockMap = { setMunicipalities: vi.fn() } as any;
+      const mockMunicipalities = [
+        { dataValues: { id: 'mun1' } },
+        { dataValues: { id: 'mun2' } },
+      ];
+
+      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities as any);
+
+      await validateAndSetMunicipalities(mockMap, ['mun1', 'mun2'], mockTransaction);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1', 'mun2'] } },
+        transaction: mockTransaction,
+      });
+      expect(mockMap.setMunicipalities).toHaveBeenCalledWith(
+        mockMunicipalities,
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should throw error when some municipality IDs are invalid', async () => {
+      const mockMap = { setMunicipalities: vi.fn() } as any;
+      vi.mocked(Municipality.findAll).mockResolvedValue([
+        { dataValues: { id: 'mun1' } },
+      ] as any);
+
+      await expect(
+        validateAndSetMunicipalities(mockMap, ['mun1', 'mun-invalid'], mockTransaction)
+      ).rejects.toThrow('Municipalities not found');
+
+      expect(mockMap.setMunicipalities).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when no municipality IDs are found', async () => {
+      const mockMap = { setMunicipalities: vi.fn() } as any;
+      vi.mocked(Municipality.findAll).mockResolvedValue([]);
+
+      await expect(
+        validateAndSetMunicipalities(mockMap, ['mun1'], mockTransaction)
+      ).rejects.toThrow('Municipalities not found');
+    });
+
+    it('should trim municipality IDs before querying', async () => {
+      const mockMap = { setMunicipalities: vi.fn() } as any;
+      const mockMunicipalities = [{ dataValues: { id: 'mun1' } }];
+      vi.mocked(Municipality.findAll).mockResolvedValue(mockMunicipalities as any);
+
+      await validateAndSetMunicipalities(mockMap, ['  mun1  '], mockTransaction);
+
+      expect(Municipality.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['mun1'] } },
+        transaction: mockTransaction,
+      });
+    });
+  });
+
+  describe('validateAndCreateMapLayers', () => {
+    const mockTransaction = { commit: vi.fn(), rollback: vi.fn() };
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+    it('should return early when layers array is empty', async () => {
+      const mockMap = { dataValues: { id: mapId } } as any;
+
+      await validateAndCreateMapLayers(mockMap, [], mockTransaction);
+
+      expect(DataLayer.findAll).not.toHaveBeenCalled();
+      expect(MapDatalayer.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it('should create map datalayers when all layer IDs are valid', async () => {
+      const mockMap = { dataValues: { id: mapId } } as any;
+      const layers = [
+        { id: 'lay1', configuration: { key: 'lay1-key', color: 'red' } },
+        { id: 'lay2', configuration: { key: 'lay2-key', color: 'blue' } },
+      ];
+      const mockDataLayers = [
+        { dataValues: { id: 'lay1' } },
+        { dataValues: { id: 'lay2' } },
+      ];
+
+      vi.mocked(DataLayer.findAll).mockResolvedValue(mockDataLayers as any);
+      vi.mocked(MapDatalayer.bulkCreate).mockResolvedValue([]);
+
+      await validateAndCreateMapLayers(mockMap, layers, mockTransaction);
+
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['lay1', 'lay2'] } },
+        transaction: mockTransaction,
+      });
+      expect(MapDatalayer.bulkCreate).toHaveBeenCalledWith(
+        [
+          {
+            map_id: mapId,
+            datalayer_id: 'lay1',
+            key: 'lay1-key',
+            configuration: { key: 'lay1-key', color: 'red' },
+          },
+          {
+            map_id: mapId,
+            datalayer_id: 'lay2',
+            key: 'lay2-key',
+            configuration: { key: 'lay2-key', color: 'blue' },
+          },
+        ],
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should throw error when some layer IDs are invalid', async () => {
+      const mockMap = { dataValues: { id: mapId } } as any;
+      const layers = [
+        { id: 'lay1', configuration: { key: 'lay1-key' } },
+        { id: 'lay-invalid', configuration: { key: 'invalid-key' } },
+      ];
+
+      vi.mocked(DataLayer.findAll).mockResolvedValue([
+        { dataValues: { id: 'lay1' } },
+      ] as any);
+
+      await expect(
+        validateAndCreateMapLayers(mockMap, layers, mockTransaction)
+      ).rejects.toThrow('Layers not found');
+
+      expect(MapDatalayer.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when no layer IDs are found', async () => {
+      const mockMap = { dataValues: { id: mapId } } as any;
+      const layers = [{ id: 'lay1', configuration: { key: 'lay1-key' } }];
+
+      vi.mocked(DataLayer.findAll).mockResolvedValue([]);
+
+      await expect(
+        validateAndCreateMapLayers(mockMap, layers, mockTransaction)
+      ).rejects.toThrow('Layers not found');
+    });
+
+    it('should trim layer IDs before querying', async () => {
+      const mockMap = { dataValues: { id: mapId } } as any;
+      const layers = [{ id: '  lay1  ', configuration: { key: 'lay1-key' } }];
+      vi.mocked(DataLayer.findAll).mockResolvedValue([
+        { dataValues: { id: 'lay1' } },
+      ] as any);
+      vi.mocked(MapDatalayer.bulkCreate).mockResolvedValue([]);
+
+      await validateAndCreateMapLayers(mockMap, layers, mockTransaction);
+
+      expect(DataLayer.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['lay1'] } },
+        transaction: mockTransaction,
+      });
+      expect(MapDatalayer.bulkCreate).toHaveBeenCalledWith(
+        [
+          {
+            map_id: mapId,
+            datalayer_id: 'lay1',
+            key: 'lay1-key',
+            configuration: { key: 'lay1-key' },
+          },
+        ],
+        { transaction: mockTransaction }
+      );
+    });
+  });
+
+  describe('validateAndCreateMapPlots', () => {
+    const mockTransaction = { commit: vi.fn(), rollback: vi.fn() };
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+
+    it('should return early when plots array is empty', async () => {
+      const mockMap = { id: mapId } as any;
+
+      await validateAndCreateMapPlots(mockMap, [], mockTransaction);
+
+      expect(Plot.findAll).not.toHaveBeenCalled();
+      expect(MapPlot.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it('should create map plots when all plot IDs are valid', async () => {
+      const mockMap = { id: mapId } as any;
+      const plots = [
+        { id: 'plot1', configuration: { key: 'plot1-key', visible: 'true' } },
+        { id: 'plot2', configuration: { key: 'plot2-key', visible: 'false' } },
+      ];
+      const mockPlots = [
+        { dataValues: { id: 'plot1' } },
+        { dataValues: { id: 'plot2' } },
+      ];
+
+      vi.mocked(Plot.findAll).mockResolvedValue(mockPlots as any);
+      vi.mocked(MapPlot.bulkCreate).mockResolvedValue([]);
+
+      await validateAndCreateMapPlots(mockMap, plots, mockTransaction);
+
+      expect(Plot.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['plot1', 'plot2'] } },
+        transaction: mockTransaction,
+      });
+      expect(MapPlot.bulkCreate).toHaveBeenCalledWith(
+        [
+          {
+            map_id: mapId,
+            plot_id: 'plot1',
+            configuration: { key: 'plot1-key', visible: 'true' },
+          },
+          {
+            map_id: mapId,
+            plot_id: 'plot2',
+            configuration: { key: 'plot2-key', visible: 'false' },
+          },
+        ],
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should throw error when some plot IDs are invalid', async () => {
+      const mockMap = { id: mapId } as any;
+      const plots = [
+        { id: 'plot1', configuration: { key: 'plot1-key' } },
+        { id: 'plot-invalid', configuration: { key: 'invalid-key' } },
+      ];
+
+      vi.mocked(Plot.findAll).mockResolvedValue([
+        { dataValues: { id: 'plot1' } },
+      ] as any);
+
+      await expect(
+        validateAndCreateMapPlots(mockMap, plots, mockTransaction)
+      ).rejects.toThrow('Plots not found');
+
+      expect(MapPlot.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when no plot IDs are found', async () => {
+      const mockMap = { id: mapId } as any;
+      const plots = [{ id: 'plot1', configuration: { key: 'plot1-key' } }];
+
+      vi.mocked(Plot.findAll).mockResolvedValue([]);
+
+      await expect(
+        validateAndCreateMapPlots(mockMap, plots, mockTransaction)
+      ).rejects.toThrow('Plots not found');
+    });
+
+    it('should trim plot IDs before querying', async () => {
+      const mockMap = { id: mapId } as any;
+      const plots = [{ id: '  plot1  ', configuration: { key: 'plot1-key' } }];
+      vi.mocked(Plot.findAll).mockResolvedValue([
+        { dataValues: { id: 'plot1' } },
+      ] as any);
+      vi.mocked(MapPlot.bulkCreate).mockResolvedValue([]);
+
+      await validateAndCreateMapPlots(mockMap, plots, mockTransaction);
+
+      expect(Plot.findAll).toHaveBeenCalledWith({
+        where: { id: { [Op.in]: ['plot1'] } },
+        transaction: mockTransaction,
+      });
+      expect(MapPlot.bulkCreate).toHaveBeenCalledWith(
+        [
+          {
+            map_id: mapId,
+            plot_id: 'plot1',
+            configuration: { key: 'plot1-key' },
+          },
+        ],
+        { transaction: mockTransaction }
+      );
     });
   });
 });

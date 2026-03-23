@@ -10,6 +10,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { buildErrorMessage } from '../../crud/crud.utils';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 import { Cookie } from '../../models/cookie.model';
@@ -24,6 +25,7 @@ import {
 } from '../../services/cookies.service';
 import CustomSwitch from '../CustomSwitch';
 import PVDialog, { ButtonConfig } from '../PVDialog/PVDialog';
+import PVSnackbar from '../PVSnackbar/PVSnackbar';
 
 interface CookieBannerProps {
   readonly apiService: IApiService;
@@ -103,6 +105,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
   const [initialAcceptedCookies, setInitialAcceptedCookies] = useState<string[]>([]);
   const [showBanner, setShowBanner] = useState(false);
   const [hasExistingPolicy, setHasExistingPolicy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { user } = useActiveSession();
   const { config } = useAppConfigContext();
   const { t } = useTranslation();
@@ -168,10 +171,17 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
         ? updateCookiesPolicy(apiService, cookiesPolicy)
         : createCookiesPolicy(apiService, cookiesPolicy);
 
-    apiCall.then(() => {
-      setShowBanner(false);
-      onManualClose?.();
-    });
+    setError(null);
+
+    apiCall
+      .then(() => {
+        setShowBanner(false);
+        onManualClose?.();
+      })
+      .catch((error) => {
+        const baseMessage = t(`${TRANSLATION_PREFIX}.errors.saveFailed`);
+        setError(buildErrorMessage(error, baseMessage, t));
+      });
   };
 
   const handleLogout = () => {
@@ -239,6 +249,11 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
         {'. '}
       </Typography>
       {cookies.map(renderCookieItem)}
+      {error && (
+        <Box sx={{ mt: 2 }} data-testid="cookie-banner-error-message">
+          <PVSnackbar severity="error" message={error} />
+        </Box>
+      )}
     </>
   );
 

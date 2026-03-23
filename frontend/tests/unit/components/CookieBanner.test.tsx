@@ -23,11 +23,6 @@ import {
   updateCookiesPolicy,
 } from '../../../src/services/cookies.service';
 
-jest.mock('../../../src/config/config.const', () => ({
-  __esModule: true,
-  default: 'https://mocked-api.com',
-}));
-
 jest.mock('../../../src/context/ActiveSessionContext');
 jest.mock('../../../src/services/cookies.service');
 jest.mock('../../../src/services/auth.service');
@@ -39,7 +34,6 @@ jest.mock('../../../src/context/AppConfigContext', () => ({
 
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';
 
-// Mock IApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),
@@ -300,6 +294,64 @@ describe('CookieBanner', () => {
     });
   });
 
+  test('should display error message when createCookiesPolicy fails', async () => {
+    const mockError = new Error('Network error');
+    (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+    (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+    (getUserAcceptedCookies as jest.Mock).mockResolvedValue([]);
+    (createCookiesPolicy as jest.Mock).mockRejectedValue(mockError);
+
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} />
+      </AppConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    const acceptButton = screen.getByRole('button', { name: /domains.cookies.buttons.accept/i });
+    fireEvent.click(acceptButton);
+
+    await waitFor(() => {
+      const errorContainer = screen.getByTestId('cookie-banner-error-message');
+      expect(errorContainer).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.errors.saveFailed')).toBeInTheDocument();
+    });
+
+    expect(createCookiesPolicy).toHaveBeenCalled();
+  });
+
+  test('should display error message when updateCookiesPolicy fails', async () => {
+    const mockError = new Error('Update failed');
+    (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
+    (getCookies as jest.Mock).mockResolvedValue(mockCookies);
+    (getUserAcceptedCookies as jest.Mock).mockResolvedValue(['1', '2']);
+    (updateCookiesPolicy as jest.Mock).mockRejectedValue(mockError);
+
+    render(
+      <AppConfigProvider>
+        <CookieBanner apiService={mockApiService} open={true} />
+      </AppConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.cookies.banner.title')).toBeInTheDocument();
+    });
+
+    const acceptButton = screen.getByRole('button', { name: /domains.cookies.buttons.accept/i });
+    fireEvent.click(acceptButton);
+
+    await waitFor(() => {
+      const errorContainer = screen.getByTestId('cookie-banner-error-message');
+      expect(errorContainer).toBeInTheDocument();
+      expect(screen.getByText('domains.cookies.errors.saveFailed')).toBeInTheDocument();
+    });
+
+    expect(updateCookiesPolicy).toHaveBeenCalled();
+  });
+
   describe('Cookie banner open logic', () => {
     test('should show banner automatically when user has no accepted cookies policy', async () => {
       (useActiveSession as jest.Mock).mockReturnValue({ user: mockUser });
@@ -520,6 +572,42 @@ describe('CookieBanner', () => {
       await waitFor(() => {
         expect(getUserAcceptedCookies).toHaveBeenCalledWith(mockApiService2, mockUser.sub);
       });
+    });
+  });
+
+  describe('handleSwitchChange', () => {
+    test('should add cookieId to array when not present', () => {
+      const mockSetAcceptedCookies = jest.fn();
+      const mockEvent = {
+        stopPropagation: jest.fn(),
+      } as unknown as React.ChangeEvent<HTMLInputElement>;
+
+      handleSwitchChange('cookie3', mockEvent, mockSetAcceptedCookies);
+
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
+      expect(mockSetAcceptedCookies).toHaveBeenCalled();
+
+      const updaterFunction = mockSetAcceptedCookies.mock.calls[0][0];
+      const result = updaterFunction(['cookie1', 'cookie2']);
+
+      expect(result).toEqual(['cookie1', 'cookie2', 'cookie3']);
+    });
+
+    test('should remove cookieId from array when present', () => {
+      const mockSetAcceptedCookies = jest.fn();
+      const mockEvent = {
+        stopPropagation: jest.fn(),
+      } as unknown as React.ChangeEvent<HTMLInputElement>;
+
+      handleSwitchChange('cookie2', mockEvent, mockSetAcceptedCookies);
+
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
+      expect(mockSetAcceptedCookies).toHaveBeenCalled();
+
+      const updaterFunction = mockSetAcceptedCookies.mock.calls[0][0];
+      const result = updaterFunction(['cookie1', 'cookie2', 'cookie3']);
+
+      expect(result).toEqual(['cookie1', 'cookie3']);
     });
   });
 

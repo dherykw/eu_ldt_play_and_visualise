@@ -39,12 +39,12 @@ import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
 import { toReportResponse } from '../utils/report.mapper.js';
-import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
@@ -74,7 +74,7 @@ export function validateReportAccess(
   userRoles: string[]
 ): boolean {
   const scope = report.dataValues?.scope ?? report.scope;
-  const ownerId = report.dataValues?.owner ?? report.owner;
+  const ownerId = report.dataValues?.owner_id ?? report.owner;
   const isAdmin = userRoles.includes(Roles.ADMIN);
   const isTechnician = userRoles.includes(Roles.TECHNICIAN);
   const isUser = userRoles.includes(Roles.USER);

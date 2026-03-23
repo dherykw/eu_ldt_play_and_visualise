@@ -478,6 +478,9 @@
       },
       "links": {
         "cookiesPolicy": "Cookie-Richtlinien-Dokument"
+      },
+      "errors": {
+        "saveFailed": "Fehler beim Speichern der Cookie-Einstellungen"
       }
     },
     "plots": {

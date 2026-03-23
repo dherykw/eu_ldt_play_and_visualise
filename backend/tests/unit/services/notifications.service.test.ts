@@ -14,6 +14,7 @@ vi.mock('../../../src/models/notification.model.js', () => ({
   Notification: {
     create: vi.fn(),
     destroy: vi.fn(),
+    findOne: vi.fn(),
   },
 }));
 
@@ -25,6 +26,7 @@ vi.mock('../../../src/models/dataLayer.model.js', () => ({
 
 const mockNotificationCreate = vi.mocked(Notification.create);
 const mockNotificationDestroy = vi.mocked(Notification.destroy);
+const mockNotificationFindOne = vi.mocked(Notification.findOne);
 const mockDataLayerFindByPk = vi.mocked(DataLayer.findByPk);
 
 describe('NotificationsService', () => {
@@ -52,6 +54,7 @@ describe('NotificationsService', () => {
 
     it('should create a new notification and return it if datalayer and api key are valid', async () => {
       mockDataLayerFindByPk.mockResolvedValue(mockDataLayer as any);
+      mockNotificationFindOne.mockResolvedValue(null);
       const mockNotification = {
         id: 1,
         datalayer_id: dataLayerId,
@@ -73,6 +76,59 @@ describe('NotificationsService', () => {
         datalayer_id: dataLayerId,
         api_key: apiKey,
         payload,
+        received_at: receivedAt,
+      });
+      expect(result).toEqual(mockNotification);
+    });
+
+    it('should return existing notification if duplicate found within 60 seconds', async () => {
+      mockDataLayerFindByPk.mockResolvedValue(mockDataLayer as any);
+      const existingNotification = {
+        id: 999,
+        datalayer_id: dataLayerId,
+        api_key: apiKey,
+        payload: { different: 'payload' },
+        received_at: new Date(receivedAt.getTime() - 30000),
+      };
+      mockNotificationFindOne.mockResolvedValue(existingNotification as any);
+
+      const result = await NotificationsService.createNotification(
+        dataLayerId,
+        apiKey,
+        payload,
+        receivedAt
+      );
+
+      expect(mockDataLayerFindByPk).toHaveBeenCalledWith(dataLayerId);
+      expect(mockNotificationFindOne).toHaveBeenCalled();
+      expect(mockNotificationCreate).not.toHaveBeenCalled();
+      expect(result).toEqual(existingNotification);
+    });
+
+    it('should create a notification with empty object when payload is undefined', async () => {
+      mockDataLayerFindByPk.mockResolvedValue(mockDataLayer as any);
+      mockNotificationFindOne.mockResolvedValue(null);
+      const mockNotification = {
+        id: 1,
+        datalayer_id: dataLayerId,
+        api_key: apiKey,
+        payload: {},
+        received_at: receivedAt,
+      };
+      mockNotificationCreate.mockResolvedValue(mockNotification as any);
+
+      const result = await NotificationsService.createNotification(
+        dataLayerId,
+        apiKey,
+        undefined,
+        receivedAt
+      );
+
+      expect(mockDataLayerFindByPk).toHaveBeenCalledWith(dataLayerId);
+      expect(mockNotificationCreate).toHaveBeenCalledWith({
+        datalayer_id: dataLayerId,
+        api_key: apiKey,
+        payload: {},
         received_at: receivedAt,
       });
       expect(result).toEqual(mockNotification);

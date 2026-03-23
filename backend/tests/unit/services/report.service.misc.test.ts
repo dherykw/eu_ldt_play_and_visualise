@@ -674,7 +674,7 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure for PRIVATE scope', () => {
       const report = {
-        dataValues: { scope: 'PRIVATE', owner: 'user-123' },
+        dataValues: { scope: 'PRIVATE', owner_id: 'user-123' },
         scope: 'PUBLIC',
         owner: 'different-owner',
       };

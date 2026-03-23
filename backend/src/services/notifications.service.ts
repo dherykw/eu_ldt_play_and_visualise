@@ -9,12 +9,31 @@ import { Notification } from '../models/notification.model.js';
 import { DataLayer } from '../models/dataLayer.model.js';
 
 const ERROR_MESSAGE = 'Invalid request for DataLayer';
+const DUPLICATE_CHECK_MS = 30000;
 
 export class NotificationsService {
+  private static async findRecentDuplicate(
+    dataLayerId: string,
+    apiKey: string,
+    receivedAt: Date
+  ): Promise<Notification | null> {
+    const cutoffTime = new Date(receivedAt.getTime() - DUPLICATE_CHECK_MS).toISOString();
+
+    return Notification.findOne({
+      where: {
+        datalayer_id: dataLayerId,
+        api_key: apiKey,
+        received_at: {
+          [Op.gte]: cutoffTime,
+        },
+      },
+    });
+  }
+
   public static async createNotification(
     dataLayerId: string,
     apiKey: string,
-    payload: object | null,
+    payload: object | undefined,
     receivedAt: Date
   ): Promise<Notification> {
     const datalayer = await DataLayer.findByPk(dataLayerId);
@@ -26,20 +45,28 @@ export class NotificationsService {
       throw new Error(ERROR_MESSAGE);
     }
 
-    const notification = await Notification.create({
+    const existing = await NotificationsService.findRecentDuplicate(
+      dataLayerId,
+      apiKey,
+      receivedAt
+    );
+    if (existing) {
+      return existing;
+    }
+
+    return Notification.create({
       datalayer_id: dataLayerId,
       api_key: apiKey,
       payload: payload ?? {},
-      received_at: receivedAt,
+      received_at: new Date(receivedAt.toISOString()),
     });
-    return notification;
   }
 
   public static async cleanOldNotifications(olderThan: Date): Promise<number> {
     const deletedCount = await Notification.destroy({
       where: {
         received_at: {
-          [Op.lt]: olderThan,
+          [Op.lt]: new Date(olderThan.toISOString()),
         },
       },
     });

@@ -31,16 +31,88 @@ interface CookieBannerProps {
   readonly onManualClose?: () => void;
 }
 
+const TRANSLATION_PREFIX = 'domains.cookies';
+
+const STYLES = {
+  cookieItemBox: {
+    position: 'relative',
+    borderRadius: '8px',
+    boxShadow: 'none',
+    backgroundColor: '#f2f4f5',
+    marginBottom: '8px',
+    marginTop: '0px',
+  },
+  accordion: {
+    borderRadius: '8px',
+    boxShadow: 'none',
+    backgroundColor: 'transparent',
+    '&::before': {
+      display: 'none',
+    },
+  },
+  typography: {
+    fontSize: '16px',
+  },
+  switchContainer: {
+    position: 'absolute',
+    top: '0',
+    right: '0',
+    height: '48px',
+    display: 'flex',
+    alignItems: 'center',
+    paddingRight: '48px',
+    pointerEvents: 'none',
+  },
+  switchWrapper: {
+    pointerEvents: 'auto',
+  },
+  label: {
+    position: 'absolute' as const,
+    width: '1px',
+    height: '1px',
+    padding: '0',
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap' as const,
+    border: '0',
+  },
+  contentTypography: {
+    marginBottom: '16px',
+  },
+  link: {
+    color: '#004494',
+    textDecoration: 'none',
+  },
+};
+
+export const handleSwitchChange = (
+  cookieId: string,
+  event: React.ChangeEvent<HTMLInputElement>,
+  setAcceptedCookies: React.Dispatch<React.SetStateAction<string[]>>,
+) => {
+  event.stopPropagation();
+  setAcceptedCookies((prev) =>
+    prev.includes(cookieId) ? prev.filter((id) => id !== cookieId) : [...prev, cookieId],
+  );
+};
+
 export default function CookieBanner({ apiService, open, onManualClose }: CookieBannerProps) {
   const [cookies, setCookies] = useState<Cookie[]>([]);
   const [acceptedCookies, setAcceptedCookies] = useState<string[]>([]);
-  const { user } = useActiveSession();
+  const [initialAcceptedCookies, setInitialAcceptedCookies] = useState<string[]>([]);
   const [showBanner, setShowBanner] = useState(false);
   const [hasExistingPolicy, setHasExistingPolicy] = useState(false);
+  const { user } = useActiveSession();
   const { config } = useAppConfigContext();
   const { t } = useTranslation();
 
-  const TRANSLATION_PREFIX = 'domains.cookies';
+  const getDefaultCookieIds = (cookieList: Cookie[]) => cookieList.map((cookie) => cookie.id);
+
+  const updateCookieStates = (cookieIds: string[]) => {
+    setAcceptedCookies(cookieIds);
+    setInitialAcceptedCookies(cookieIds);
+  };
 
   useEffect(() => {
     const fetchCookies = async () => {
@@ -54,20 +126,14 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
           setHasExistingPolicy(hasPolicy);
           setShowBanner(!hasPolicy);
 
-          if (hasPolicy) {
-            setAcceptedCookies(userAcceptedCookies);
-          } else {
-            const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
-            setAcceptedCookies(defaultAcceptedCookies);
-          }
+          const cookieIds = hasPolicy ? userAcceptedCookies : getDefaultCookieIds(data);
+          updateCookieStates(cookieIds);
         } else {
           setShowBanner(false);
-          const defaultAcceptedCookies = data.map((cookie: Cookie) => cookie.id);
-          setAcceptedCookies(defaultAcceptedCookies);
+          updateCookieStates(getDefaultCookieIds(data));
         }
       } catch {
-        const defaultAcceptedCookies: string[] = [];
-        setAcceptedCookies(defaultAcceptedCookies);
+        updateCookieStates([]);
         if (user) {
           setShowBanner(true);
           setHasExistingPolicy(false);
@@ -84,24 +150,13 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
     const loadAcceptedCookies = async () => {
       if (open && user && apiService) {
         const userAcceptedCookies = await getUserAcceptedCookies(apiService, user.sub);
-        if (userAcceptedCookies.length > 0) {
-          setAcceptedCookies(userAcceptedCookies);
-        }
+        const cookieIds =
+          userAcceptedCookies.length > 0 ? userAcceptedCookies : getDefaultCookieIds(cookies);
+        updateCookieStates(cookieIds);
       }
     };
     loadAcceptedCookies();
-  }, [open, user, apiService]);
-
-  const handleSwitchChange = (cookieId: string, event: React.ChangeEvent<HTMLInputElement>) => {
-    event.stopPropagation();
-
-    setAcceptedCookies((prevAcceptedCookies) => {
-      if (prevAcceptedCookies.includes(cookieId)) {
-        return prevAcceptedCookies.filter((id) => id !== cookieId);
-      }
-      return [...prevAcceptedCookies, cookieId];
-    });
-  };
+  }, [open, user, apiService, cookies]);
 
   const handleAcceptCookies = () => {
     const cookiesPolicy: CookiePolicy[] = acceptedCookies.map((cookieId) => ({
@@ -115,9 +170,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
 
     apiCall.then(() => {
       setShowBanner(false);
-      if (onManualClose) {
-        onManualClose();
-      }
+      onManualClose?.();
     });
   };
 
@@ -129,74 +182,63 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
     }
   };
 
-  const cookieContent = (
-    <>
-      <Typography
-        sx={{
-          marginBottom: '16px',
-        }}
-      >
-        {t(`${TRANSLATION_PREFIX}.banner.content`)}{' '}
-        <a
-          href="https://ldttoolbox.eu"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            color: '#1976d2',
-            textDecoration: 'none',
-          }}
-        >
-          {t(`${TRANSLATION_PREFIX}.links.cookiesPolicy`)}
-        </a>
-        {'. '}
-      </Typography>
-      {cookies.map((cookie, index) => (
-        <Accordion
-          key={cookie.id}
-          sx={{
-            borderRadius: '8px',
-            boxShadow: 'none',
-            backgroundColor: '#f2f4f5',
-            marginBottom: '8px',
-            marginTop: '0px',
-            '&::before': {
-              display: 'none',
-            },
-          }}
-        >
+  const handleClose = () => {
+    setAcceptedCookies(initialAcceptedCookies);
+    onManualClose?.();
+  };
+
+  const renderCookieItem = (cookie: Cookie, index: number) => {
+    const cookieNameKey = cookie.name.toLowerCase();
+    const isEssential = cookieNameKey === 'essential';
+
+    return (
+      <Box key={cookie.id} sx={STYLES.cookieItemBox}>
+        <Accordion sx={STYLES.accordion}>
           <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
             aria-controls={`panel${index}-content`}
             id={`panel${index}-header`}
           >
-            <Box
-              className="cookie-banner-accordion"
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                width: '100%',
-              }}
-            >
-              <Typography variant="h5" sx={{ fontSize: '16px' }} component="span">
-                {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.name`)}
-              </Typography>
-              <Box sx={{ marginRight: '16px' }}>
-                <CustomSwitch
-                  checked={acceptedCookies.includes(cookie.id)}
-                  disabled={cookie.name.toLowerCase() === 'essential'}
-                  className="cookie-banner-switch"
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={(event) => handleSwitchChange(cookie.id, event)}
-                />
-              </Box>
-            </Box>
+            <Typography variant="h5" sx={STYLES.typography} component="span">
+              {t(`${TRANSLATION_PREFIX}.${cookieNameKey}.name`)}
+            </Typography>
           </AccordionSummary>
           <AccordionDetails>
-            {t(`${TRANSLATION_PREFIX}.${cookie.name.toLowerCase()}.description`)}
+            {t(`${TRANSLATION_PREFIX}.${cookieNameKey}.description`)}
           </AccordionDetails>
         </Accordion>
-      ))}
+        <Box sx={STYLES.switchContainer}>
+          <label htmlFor={`cookie-switch-${cookie.id}`} style={STYLES.label}>
+            {t(`${TRANSLATION_PREFIX}.${cookieNameKey}.name`)}
+          </label>
+          <Box sx={STYLES.switchWrapper}>
+            <CustomSwitch
+              id={`cookie-switch-${cookie.id}`}
+              checked={acceptedCookies.includes(cookie.id)}
+              disabled={isEssential}
+              onChange={(event) => handleSwitchChange(cookie.id, event, setAcceptedCookies)}
+            />
+          </Box>
+        </Box>
+      </Box>
+    );
+  };
+
+  const cookieContent = (
+    <>
+      <Typography sx={STYLES.contentTypography}>
+        {t(`${TRANSLATION_PREFIX}.banner.content`)}{' '}
+        <a
+          href="https://ldttoolbox.eu"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={STYLES.link}
+        >
+          {t(`${TRANSLATION_PREFIX}.links.cookiesPolicy`)}
+        </a>
+        {'. '}
+      </Typography>
+      {cookies.map(renderCookieItem)}
     </>
   );
 
@@ -213,13 +255,16 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
     },
   ];
 
+  const isOpen = open === true || showBanner;
+  const onCloseHandler = open === true ? handleClose : handleLogout;
+
   return (
     <PVDialog
-      open={open === true ? true : showBanner}
+      open={isOpen}
       title={t(`${TRANSLATION_PREFIX}.banner.title`)}
       content={cookieContent}
       buttons={buttons}
-      onClose={onManualClose ?? handleLogout}
+      onClose={onCloseHandler}
       variants={{ scope: 'cookies' }}
     />
   );

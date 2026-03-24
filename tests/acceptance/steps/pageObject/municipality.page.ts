@@ -44,8 +44,14 @@ export class MunicipalityPage extends CommonPage {
     }
 
     async fillMunicipalityForm(name: string) {
-        await this.page.getByRole("textbox", {name: UI.NAME_LABEL})
-            .fill(name);
+        if (name !== undefined) {
+            await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(name);
+            await this.page.keyboard.press('Tab');
+            if (name !== '') {
+            await this.page.waitForResponse(response => response.url().includes('name') && response.status() === 200);
+            }
+        }
+
         await this.page.getByRole("textbox", {name: UI.REGION_LABEL})
             .fill("AT_test");
         await this.spinButtonLocator(UI.MAX_LATITUDE_LABEL)
@@ -110,7 +116,7 @@ export class MunicipalityPage extends CommonPage {
             .press("Tab");
         if (options.fieldName) {
             await this.spinButtonLocator(options.fieldName)
-                .fill(boundaries[toCamelCase(options.fieldName)].toFixed(options.lengthAfterDot)
+                .fill(boundaries[toCamelCase(options.fieldName) as keyof typeof boundaries].toFixed(options.lengthAfterDot)
                     .slice(0, -1) + "1");
             await this.spinButtonLocator(options.fieldName)
                 .press("Shift+Tab");

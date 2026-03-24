@@ -83,7 +83,6 @@ Feature: [P&V-DAT04] Modify a data source
     And I add headers for Source Configuration:
       | key | value  |
       |     | value2 |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
   @admin

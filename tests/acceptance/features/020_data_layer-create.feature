@@ -34,6 +34,8 @@ Feature: [P&V-LAY01] Create and configure a new data layer
       | FTC08 | Base            | AT_DS_layers |
     And maps data layer is unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12656 @technician

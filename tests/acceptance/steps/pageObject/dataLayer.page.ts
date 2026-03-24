@@ -12,7 +12,7 @@ const UI = {
     NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
     DATA_SOURCE_LABEL: "Data Source" + UI_REQ_LABEL_SUFFIX,
     TYPE_LABEL: "Type" + UI_REQ_LABEL_SUFFIX,
-    SCHEDULED_INTERVAL_LABEL: "Scheduled Interval" + UI_REQ_LABEL_SUFFIX,
+    SCHEDULED_INTERVAL_LABEL: "Scheduled Interval (minutes)" + UI_REQ_LABEL_SUFFIX,
 } as const;
 
 export class DataLayerPage extends CommonPage {
@@ -33,7 +33,10 @@ export class DataLayerPage extends CommonPage {
             await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
             await this.page.keyboard.press('Tab');
             if (data.Name !== '') {
-            await this.page.waitForResponse(response => response.url().includes('name') && response.status() === 200);
+                await this.page.waitForResponse(
+                    response => response.url().includes('name') && response.status() === 200,
+                    { timeout: 3000 }
+                ).catch(() => {});
             }
         }
         
@@ -54,7 +57,11 @@ export class DataLayerPage extends CommonPage {
         }
         
         if (data['Scheduled Interval'] !== undefined) {
-            await this.page.getByRole('textbox', {name: UI.SCHEDULED_INTERVAL_LABEL}).fill(data['Scheduled Interval']);
+            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).fill(data['Scheduled Interval']);
+        } else if (await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).isVisible()) {
+            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).focus();
+            await this.page.keyboard.press('Tab');
         }
+
     }
 }

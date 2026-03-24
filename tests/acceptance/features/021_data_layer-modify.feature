@@ -58,9 +58,7 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     When I fill required fields for data layer:
       | Name   | Data Source   | Data Layer Type | Interval   |
       | <name> | <dataSources> | Scheduled       | <interval> |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
-
 
     Examples:
       | name    | dataSources    | interval |
@@ -80,6 +78,8 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
       | FTC08 | Base            |
     And maps data layer is unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12656 @technician
@@ -107,7 +107,6 @@ Feature: [P&V-LAY02] Modify the configuration of a data layer (ID: 12659)
     When I fill required fields for data layer:
       | Name  | Data Layer Type |
       | FTC02 | Base            |
-    And I click "Save" button
     Then error message "Data Layer name already exists" appear for field
 
 

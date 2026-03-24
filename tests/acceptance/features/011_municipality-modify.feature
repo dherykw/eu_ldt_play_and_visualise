@@ -16,7 +16,6 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   @TC12607
   Scenario Outline: P&V-MUN02-FTC02 - The system displays a validation error when attempting to modify a municipality with missing required fields
     When I fill municipality without "<missingField>" value
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:

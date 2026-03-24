@@ -161,6 +161,7 @@ export default function PVDataSelect<
                   field.onChange((newValue as TOption | null)?.[valueKey] ?? '');
                 }
               }}
+              onBlur={field.onBlur}
               isOptionEqualToValue={(option, value) => {
                 if (!value) return false;
                 const isEqual = String(option[valueKey]) === String(value[valueKey]);

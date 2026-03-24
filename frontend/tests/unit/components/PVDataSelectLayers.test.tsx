@@ -161,7 +161,7 @@ describe('PVDataSelectLayers', () => {
     function ErrorWrapper() {
       const { control } = useForm<FieldValues>({
         defaultValues: { layers: [] },
-        mode: 'onBlur',
+        mode: 'all',
       });
 
       return (

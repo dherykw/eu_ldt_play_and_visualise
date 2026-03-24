@@ -93,7 +93,7 @@ function MunicipalitiesForm({
     trigger,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MunicipalitiesFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       region: initialData?.region ?? '',

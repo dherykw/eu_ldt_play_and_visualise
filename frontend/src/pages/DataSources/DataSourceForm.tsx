@@ -93,7 +93,7 @@ function DataSourceForm({
     trigger,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<DataSourceFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       sourceConfiguration: {

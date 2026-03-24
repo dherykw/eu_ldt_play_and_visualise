@@ -107,7 +107,7 @@ async function validateReportAccessWithAuth(
   req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
   res: FastifyReply,
   operation: string
-): Promise<{ success: boolean; userInfo?: any; report?: any; map?: any }> {
+): Promise<{ success: boolean; userInfo?: any }> {
   try {
     const { mapId, reportId } = req.params;
 
@@ -119,14 +119,14 @@ async function validateReportAccessWithAuth(
       req.cookies.access_token
     );
 
-    const { report, map } = await getReportDataById(mapId, reportId);
+    const report = await getReportDataById(mapId, reportId);
 
     if (!validateReportAccess(report, userInfo.sub, roles)) {
       sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, operation, 'Forbidden access to report');
       return { success: false };
     }
 
-    return { success: true, userInfo, report, map };
+    return { success: true, userInfo };
   } catch (error: unknown) {
     handleNotFoundError(req, res, error, operation);
     return { success: false };

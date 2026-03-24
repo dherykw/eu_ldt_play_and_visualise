@@ -117,7 +117,7 @@ export function validateMapAccess(
 export async function getReportDataById(
   mapId: string,
   reportId: string
-): Promise<{ report: Report; map: Map }> {
+): Promise<ReportResponseData> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -142,7 +142,7 @@ export async function getReportDataById(
     throw new Error('Report not found');
   }
 
-  return { report, map };
+  return toReportResponse(report);
 }
 
 export async function getReportDataWithMapById(
@@ -558,10 +558,9 @@ export async function getReportByIdService(
   if (!userId) {
     throw new Error('UserId is required');
   }
-
-  const { report } = await getReportDataById(mapId, reportId);
-
-  return toReportResponse(report);
+  
+  const report = await getReportDataById(mapId, reportId);
+  return report;
 }
 
 export async function getReportWithMapAndPlotsByIdService(

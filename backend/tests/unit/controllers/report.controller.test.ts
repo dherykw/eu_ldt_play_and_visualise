@@ -955,16 +955,11 @@ describe('Report Controller', () => {
           frecuency: 'weekly',
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
 
       const toReportResponseError = new Error('Mapping error');
       vi.mocked(toReportResponse).mockImplementation(() => {
@@ -1252,16 +1247,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(updateReportService).mockResolvedValue(
         mockCreatedReport as any
       );
@@ -1303,16 +1293,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PRIVATE', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.TECHNICIAN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(updateReportService).mockResolvedValue(
         mockCreatedReport as any
       );
@@ -1350,16 +1335,11 @@ describe('Report Controller', () => {
           owner: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.USER],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
       expect(mockReply.status).toHaveBeenCalledWith(
@@ -1429,9 +1409,8 @@ describe('Report Controller', () => {
         roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID }, scope: MapScope.PUBLIC, owner: VALID_USER_ID },
-        map: { scope_type: 'PUBLIC' },
-      });
+        id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID,
+      } as any);
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
@@ -1459,9 +1438,8 @@ describe('Report Controller', () => {
         roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID }, scope: MapScope.PUBLIC, owner: VALID_USER_ID },
-        map: { scope_type: 'PUBLIC' },
-      });
+        id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID,
+      } as any);
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
@@ -1512,16 +1490,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
 
       const error = new Error('Update service error');
       vi.mocked(updateReportService).mockRejectedValue(error);
@@ -1578,16 +1551,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       const error = new Error('Report name already exists');
       vi.mocked(updateReportService).mockRejectedValue(error);
 
@@ -1849,16 +1817,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(deleteReportService).mockResolvedValue(true);
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
@@ -1899,16 +1862,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PRIVATE', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
         roles,
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(deleteReportService).mockResolvedValue(true);
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
@@ -1939,16 +1897,11 @@ describe('Report Controller', () => {
           owner: ANOTHER_USER_ID,
         },
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.USER],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
       expect(mockReply.status).toHaveBeenCalledWith(
@@ -2015,16 +1968,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(deleteReportService).mockResolvedValue(false);
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
@@ -2072,16 +2020,11 @@ describe('Report Controller', () => {
         scope: MapScope.PUBLIC,
         owner: ANOTHER_USER_ID,
       };
-      const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
-
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: VALID_USER_ID },
         roles: [Roles.ADMIN],
       } as any);
-      vi.mocked(getReportDataById).mockResolvedValue({
-        report: mockReport,
-        map: mockMap,
-      });
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
 
       const error = new Error('Delete service error');
       vi.mocked(deleteReportService).mockRejectedValue(error);

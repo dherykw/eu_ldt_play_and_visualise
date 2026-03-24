@@ -72,7 +72,6 @@ Feature: [P&V-DAT04] Modify a data source
       | key   | value  |
       | test1 |        |
       | test2 | value2 |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
   @admin

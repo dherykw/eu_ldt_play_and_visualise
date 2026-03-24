@@ -45,7 +45,6 @@ export function toReportResponse(
       map: {
         name: mapData.name,
         scope: mapData.scope,
-        owner: mapData.owner,
         map_image: mapData.map_image,
         layers:
           mapData.layers.map((layer) => ({

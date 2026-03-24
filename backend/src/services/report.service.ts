@@ -73,8 +73,8 @@ export function validateReportAccess(
   userId: string,
   userRoles: string[]
 ): boolean {
-  const scope = report.dataValues?.scope ?? report.scope;
-  const ownerId = report.dataValues?.owner_id ?? report.owner;
+  const scope = report.scope;
+  const ownerId = report.owner;
   const isAdmin = userRoles.includes(Roles.ADMIN);
   const isTechnician = userRoles.includes(Roles.TECHNICIAN);
   const isUser = userRoles.includes(Roles.USER);

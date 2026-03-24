@@ -205,11 +205,6 @@ export const reportBodySchema = {
       description: 'Description of the report',
     },
     scope: scopeSchema,
-    map_id: {
-      type: 'string',
-      format: 'uuid',
-      description: 'ID of the map (optional, used when updating a report)',
-    },
     layers: {
       type: 'array',
       items: {

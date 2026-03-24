@@ -7485,10 +7485,6 @@ paths:
                   - RESTRICTED
                   - PUBLIC
                 description: Scope type of the report
-              map_id:
-                type: string
-                format: uuid
-                description: ID of the map (optional, used when updating a report)
               layers:
                 type: array
                 items:
@@ -8705,10 +8701,6 @@ paths:
                   - RESTRICTED
                   - PUBLIC
                 description: Scope type of the report
-              map_id:
-                type: string
-                format: uuid
-                description: ID of the map (optional, used when updating a report)
               layers:
                 type: array
                 items:

@@ -248,7 +248,6 @@ describe('useAllReportsCrud', () => {
             name: 'New Report',
             description: 'New Description',
             scope: 'PUBLIC',
-            map_id: 'map-1',
             frecuency: expect.stringContaining('RRULE:FREQ=WEEKLY'),
             layers: [],
             plots: [],

@@ -1249,6 +1249,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 
@@ -1298,6 +1300,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PRIVATE', owner: ANOTHER_USER_ID };
 
@@ -1425,7 +1429,7 @@ describe('Report Controller', () => {
         roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID } },
+        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID }, scope: MapScope.PUBLIC, owner: VALID_USER_ID },
         map: { scope_type: 'PUBLIC' },
       });
 
@@ -1455,7 +1459,7 @@ describe('Report Controller', () => {
         roles: [Roles.ADMIN],
       } as any);
       vi.mocked(getReportDataById).mockResolvedValue({
-        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID } },
+        report: { dataValues: { id: VALID_REPORT_ID, scope: MapScope.PUBLIC, owner: VALID_USER_ID }, scope: MapScope.PUBLIC, owner: VALID_USER_ID },
         map: { scope_type: 'PUBLIC' },
       });
 
@@ -1505,6 +1509,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 
@@ -1569,6 +1575,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 
@@ -1838,6 +1846,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 
@@ -1886,6 +1896,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PRIVATE', owner: ANOTHER_USER_ID };
 
@@ -2000,6 +2012,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 
@@ -2055,6 +2069,8 @@ describe('Report Controller', () => {
           scope: MapScope.PUBLIC,
           owner: ANOTHER_USER_ID,
         },
+        scope: MapScope.PUBLIC,
+        owner: ANOTHER_USER_ID,
       };
       const mockMap = { scope_type: 'PUBLIC', owner: ANOTHER_USER_ID };
 

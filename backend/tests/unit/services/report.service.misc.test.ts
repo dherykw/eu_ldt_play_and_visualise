@@ -546,9 +546,9 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure', () => {
       const report = {
-        dataValues: { scope: 'PUBLIC', owner: 'owner-123' },
-        scope: 'PRIVATE',
-        owner: 'different-owner',
+        dataValues: { scope: 'PRIVATE', owner: 'different-owner' },
+        scope: 'PUBLIC',
+        owner: 'owner-123',
       };
       const userId = 'user-123';
       const userRoles = [Roles.USER];
@@ -660,9 +660,9 @@ describe('Report Service', () => {
 
     it('should handle reports with dataValues structure for RESTRICTED scope', () => {
       const report = {
-        dataValues: { scope: 'RESTRICTED', owner: 'owner-123' },
-        scope: 'PUBLIC',
-        owner: 'different-owner',
+        dataValues: { scope: 'PUBLIC', owner: 'different-owner' },
+        scope: 'RESTRICTED',
+        owner: 'owner-123',
       };
       const userId = 'user-123';
       const userRoles = [Roles.USER];

@@ -102,10 +102,11 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     async (payload: ModelPayload): Promise<DSModel> => {
       setMutateHookLoading(true);
       setMutateHookError(null);
+      const { map_id, ...body } = payload;
       try {
-        const response = await apiService.create<ModelPayload, DSModel>(
-          `maps/${payload.map_id}/reports`,
-          payload,
+        const response = await apiService.create<typeof body, DSModel>(
+          `maps/${map_id}/reports`,
+          body,
         );
         return response;
       } catch (error) {
@@ -122,11 +123,12 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
     async (id: string, payload: ModelPayload): Promise<DSModel> => {
       setMutateHookLoading(true);
       setMutateHookError(null);
+      const { map_id, ...body } = payload;
       try {
-        const response = await apiService.update<ModelPayload, DSModel>(
-          `maps/${payload.map_id}/reports`,
+        const response = await apiService.update<typeof body, DSModel>(
+          `maps/${map_id}/reports`,
           id,
-          payload,
+          body,
         );
         return response;
       } catch (error) {

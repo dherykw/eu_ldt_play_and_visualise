@@ -39,12 +39,12 @@ import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
 import { toReportResponse } from '../utils/report.mapper.js';
-import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
@@ -73,8 +73,8 @@ export function validateReportAccess(
   userId: string,
   userRoles: string[]
 ): boolean {
-  const scope = report.dataValues?.scope ?? report.scope;
-  const ownerId = report.dataValues?.owner ?? report.owner;
+  const scope = report.scope;
+  const ownerId = report.owner;
   const isAdmin = userRoles.includes(Roles.ADMIN);
   const isTechnician = userRoles.includes(Roles.TECHNICIAN);
   const isUser = userRoles.includes(Roles.USER);
@@ -117,7 +117,7 @@ export function validateMapAccess(
 export async function getReportDataById(
   mapId: string,
   reportId: string
-): Promise<{ report: Report; map: Map }> {
+): Promise<ReportResponseData> {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -142,7 +142,7 @@ export async function getReportDataById(
     throw new Error('Report not found');
   }
 
-  return { report, map };
+  return toReportResponse(report);
 }
 
 export async function getReportDataWithMapById(
@@ -558,10 +558,9 @@ export async function getReportByIdService(
   if (!userId) {
     throw new Error('UserId is required');
   }
-
-  const { report } = await getReportDataById(mapId, reportId);
-
-  return toReportResponse(report);
+  
+  const report = await getReportDataById(mapId, reportId);
+  return report;
 }
 
 export async function getReportWithMapAndPlotsByIdService(

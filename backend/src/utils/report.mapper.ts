@@ -6,9 +6,9 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import { MapScope } from '../types/map.types.js';
 import type { Map } from '../models/map.model.js';
 import type { ReportAttributes } from '../models/report.model.js';
+import { MapScope } from '../types/map.types.js';
 import { ReportResponseData } from '../types/report.types.js';
 import { MapResponse } from './maps.mapper.js';
 

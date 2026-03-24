@@ -134,7 +134,7 @@ function ReportsForm({
     setValue,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<ReportsFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',

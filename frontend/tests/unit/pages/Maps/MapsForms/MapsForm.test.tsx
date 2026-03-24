@@ -309,7 +309,7 @@ describe('MapsForm', () => {
     });
 
     expect(useForm).toHaveBeenCalledWith({
-      mode: 'onChange',
+      mode: 'all',
       defaultValues: {
         name: '',
         description: '',

@@ -86,7 +86,7 @@ function PlotsForm({
     trigger,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<PlotsFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',

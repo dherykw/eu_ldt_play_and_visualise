@@ -66,7 +66,7 @@ function TestComponent({
   onSubmit = jest.fn().mockResolvedValue(undefined),
 }: TestComponentProps) {
   const { control } = useForm<PlotFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       id: '',
       configuration: {},

@@ -127,7 +127,7 @@ function MapsForm({
     trigger,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<MapsFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
@@ -179,7 +179,7 @@ function MapsForm({
     reset: resetLayerForm,
     setValue: setLayerValue,
   } = useForm<LayerFormData>({
-    mode: 'onBlur',
+    mode: 'all',
     defaultValues: {
       id: '',
       configuration: {
@@ -194,8 +194,7 @@ function MapsForm({
     reset: resetPlotForm,
     formState: { dirtyFields: plotDirtyFields, isValid: isPlotFormValid },
   } = useForm<PlotFormData>({
-    mode: 'onChange',
-    reValidateMode: 'onBlur',
+    mode: 'all',
     defaultValues: {
       id: '',
       configuration: {},

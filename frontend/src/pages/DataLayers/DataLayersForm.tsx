@@ -81,7 +81,7 @@ function DataLayersForm({
     getValues,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<DataLayersFormData>({
-    mode: 'onChange',
+    mode: 'all',
     defaultValues: {
       name: initialData?.name ?? '',
       dataSource: getIdFromObjectOrString(initialData?.dataSource),

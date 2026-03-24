@@ -22,23 +22,32 @@ export class ReportsPage extends CommonPage {
         if (data.Name !== undefined) {
             if (data.Name === '') {
                 await this.page.getByRole('textbox', {name: 'Name'}).clear();
-                await this.page.getByRole('textbox', {name: 'Name'}).press('Tab');
-            } else await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+            } else {
+                await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+                await this.page.waitForResponse(response => response.url().includes('name') && response.status() === 200);                
+            }
+            await this.page.getByRole('textbox', {name: 'Name'}).press('Tab');
         }
         if (data.Description !== undefined) {
             if (data.Description === '') {
                 await this.page.getByRole('textbox', {name: 'Description'}).clear();
                 await this.page.getByRole('textbox', {name: 'Description'}).press('Tab');
-            } else await this.page.getByRole('textbox', {name: 'Description'}).fill(data.Description);
+            } 
         }
         if (data['Scope'] !== undefined) {
-            await this.page.getByRole('radio', {name: data['Scope']}).check();
+            const currentRadio = this.page.getByRole('radio', {name: data['Scope']});
+            if (!await currentRadio.isChecked()) {
+                await currentRadio.click();
+            }
         }
     }
 
     async addPlotOrLayer(dataType: string, data: any[]) {
-        if (data.length === 0 || data[0].Name === '') return;
         await this.page.getByRole('combobox', {name: dataType}).click()
+        if (data.length === 0 || data[0].Name === '') {
+            await this.page.keyboard.press('Tab');
+            return;
+        }
         for (const row of data) {
             if (row.Name !== '') await this.page.getByRole('option', {name: row.Name}).click();
         }
@@ -53,12 +62,14 @@ export class ReportsPage extends CommonPage {
             await this.page.getByRole('button', {name: 'Choose date'}).click()
             await this.page.getByRole('gridcell', {name: day, exact: true}).click({delay: 100})
             if (await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).isVisible()) await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click()
-        }
+            await this.page.keyboard.press('Tab');
+            }
         if (frequencyObject.Time !== undefined && frequencyObject.Time !== '') {
             const time = String((new Date()).getHours() + 1);
             await this.page.getByRole('button', {name: 'Choose time'}).click()
             await this.page.getByRole('option', {name: `${time} hours`, exact: true}).click()
             await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click({delay: 100});
+            await this.page.keyboard.press('Tab');
         }
     }
 

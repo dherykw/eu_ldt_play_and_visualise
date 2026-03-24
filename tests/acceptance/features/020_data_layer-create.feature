@@ -16,9 +16,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I fill required fields for data layer:
       | Name   | Data Layer Type | Data Source   |
       | <name> | Base            | <dataSources> |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
-
 
     Examples:
       | name    | dataSources  |
@@ -61,5 +59,4 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I fill required fields for data layer:
       | Name | Data Layer Type | Data Source  |
       | Fake | Base            | AT_DS_layers |
-    And I click "Save" button
     Then error message "Data Layer name already exists" appear for field

@@ -152,7 +152,6 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Categories   | <Categories> |
       | Values       | <Values>     |
       | Bar style    | <BarType>    |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:

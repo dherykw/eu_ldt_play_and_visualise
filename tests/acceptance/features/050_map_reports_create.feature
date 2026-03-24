@@ -76,7 +76,6 @@ Feature: [P&V-REP01] Create and configure a new report for a map
       | Frequency  | One Time |
       | Start Date | <date>   |
       | Time       | <time>   |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -159,5 +158,4 @@ Feature: [P&V-REP01] Create and configure a new report for a map
       | Frequency  | One Time |
       | Start Date | Today    |
       | Time       | Now      |
-    And I click "Save" button
     Then error message "Report name already exists" appear for field

@@ -837,7 +837,7 @@ export async function checkMapDependenciesService(mapId: string) {
 
 export async function checkMapLayerDependenciesService(
   mapId: string,
-  layerKey: string
+  layerId: string
 ): Promise<IMapLayerDependenciesResponse | null> {
   if (!mapId) {
     throw new Error('mapId is required');
@@ -849,8 +849,6 @@ export async function checkMapLayerDependenciesService(
     throw new Error('Map not found');
   }
 
-  const layerBaseKey = layerKey.substring(0, layerKey.lastIndexOf('-'));
-
   const mapWithLayer = await Map.findByPk(mapId, {
     attributes: ['id', 'name', 'created_at', 'updated_at', 'style_url'],
     include: [
@@ -858,9 +856,7 @@ export async function checkMapLayerDependenciesService(
         model: MapDatalayer,
         as: 'MapDatalayers',
         where: {
-          key: {
-            [Op.like]: `${layerBaseKey}-%`,
-          },
+          id: layerId,
         },
         required: false,
       },
@@ -885,7 +881,7 @@ export async function checkMapLayerDependenciesService(
   }
 
   const matchingDatalayer = mapWithLayer.MapDatalayers.find(
-    (dl: MapDatalayer) => dl.key === layerKey
+    (dl: MapDatalayer) => dl.id === layerId
   );
 
   if (!matchingDatalayer) {

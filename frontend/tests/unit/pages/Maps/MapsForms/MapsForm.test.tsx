@@ -1601,6 +1601,7 @@ describe('MapsForm', () => {
 
       if (generalProps?.onDeleteLayer) {
         const mockLayer = {
+          layerId: 'test-key',
           configuration: { key: 'test-key' },
         };
         await act(async () => {

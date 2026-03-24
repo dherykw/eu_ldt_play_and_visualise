@@ -206,12 +206,12 @@ describe('mapRoutes', () => {
 
     vi.spyOn(controller, 'checkMapLayerDependencies').mockImplementation(
       async (req, reply) => {
-        const { mapId, layerKey } = req.params;
+        const { mapId, layerId } = req.params;
         reply.send({
           hasDependencies: true,
           dependencies: {
             Layer: {
-              key: layerKey,
+              key: layerId,
               datalayer_id: 'datalayer-123',
               configuration: { name: 'Test Layer' },
               actions: 'remove',
@@ -225,7 +225,7 @@ describe('mapRoutes', () => {
                   {
                     id: 'report-1',
                     name: 'Report 1',
-                    layers: [layerKey],
+                    layers: [layerId],
                     created_at: '2026-01-22T15:23:24.941Z',
                     updated_at: '2026-01-22T15:26:16.136Z',
                     actions: 'remove',
@@ -700,9 +700,9 @@ describe('mapRoutes', () => {
     });
   });
 
-  describe('GET /maps/:mapId/check-layer-dependencies/:layerKey', () => {
+  describe('GET /maps/:mapId/check-layer-dependencies/:layerId', () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
-    const layerKey = 'datalayer-123-circle';
+    const layerId = '223e4567-e89b-12d3-a456-426614174001';
 
     test('allows Technician to check map layer dependencies', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
@@ -711,7 +711,7 @@ describe('mapRoutes', () => {
 
       const response = await server.inject({
         method: 'GET',
-        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        url: `/maps/${mapId}/check-layer-dependencies/${layerId}`,
         headers: {
           authorization: fakeBearerToken,
         },
@@ -722,7 +722,7 @@ describe('mapRoutes', () => {
         hasDependencies: true,
         dependencies: {
           Layer: {
-            key: layerKey,
+            key: layerId,
             datalayer_id: 'datalayer-123',
             configuration: { name: 'Test Layer' },
             actions: 'remove',
@@ -736,7 +736,7 @@ describe('mapRoutes', () => {
                 {
                   id: 'report-1',
                   name: 'Report 1',
-                  layers: [layerKey],
+                  layers: [layerId],
                   created_at: '2026-01-22T15:23:24.941Z',
                   updated_at: '2026-01-22T15:26:16.136Z',
                   actions: 'remove',
@@ -756,7 +756,7 @@ describe('mapRoutes', () => {
 
       const response = await server.inject({
         method: 'GET',
-        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        url: `/maps/${mapId}/check-layer-dependencies/${layerId}`,
         headers: {
           authorization: fakeBearerToken,
         },
@@ -773,7 +773,7 @@ describe('mapRoutes', () => {
 
       const response = await server.inject({
         method: 'GET',
-        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        url: `/maps/${mapId}/check-layer-dependencies/${layerId}`,
         headers: {
           authorization: fakeBearerToken,
         },
@@ -788,7 +788,7 @@ describe('mapRoutes', () => {
     test('denies access if no authorization header is provided', async () => {
       const response = await server.inject({
         method: 'GET',
-        url: `/maps/${mapId}/check-layer-dependencies/${layerKey}`,
+        url: `/maps/${mapId}/check-layer-dependencies/${layerId}`,
       });
 
       expect(response.statusCode).toBe(401);
@@ -895,7 +895,7 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall6[2]).toBe(checkMapDependencies);
 
     const getCall7 = mockGet.mock.calls[7];
-    expect(getCall7[0]).toBe('/maps/:mapId/check-layer-dependencies/:layerKey');
+    expect(getCall7[0]).toBe('/maps/:mapId/check-layer-dependencies/:layerId');
     expect(getCall7[1]).toHaveProperty('preValidation');
     expect(getCall7[1].preValidation).toHaveLength(1);
     expect(getCall7[1]).toHaveProperty('schema');

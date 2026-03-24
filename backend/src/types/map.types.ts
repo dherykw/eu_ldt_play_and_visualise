@@ -38,7 +38,7 @@ export interface MapBody {
 
 export interface MapParams {
   mapId: string;
-  layerKey?: string;
+  layerId?: string;
 }
 
 export interface MapRoute extends RouteGenericInterface {

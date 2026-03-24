@@ -7067,7 +7067,7 @@ paths:
               - error
             example:
               error: Internal server error
-  /api/maps/{mapId}/check-layer-dependencies/{layerKey}:
+  /api/maps/{mapId}/check-layer-dependencies/{layerId}:
     get:
       summary: Check map layer dependencies
       description: >-
@@ -7082,9 +7082,10 @@ paths:
           in: path
           name: mapId
         - type: string
+          format: uuid
           required: true
           in: path
-          name: layerKey
+          name: layerId
       responses:
         '200':
           description: Default Response

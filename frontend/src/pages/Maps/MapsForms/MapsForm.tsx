@@ -195,7 +195,6 @@ function MapsForm({
     formState: { dirtyFields: plotDirtyFields, isValid: isPlotFormValid },
   } = useForm<PlotFormData>({
     mode: 'all',
-    reValidatemode: 'all',
     defaultValues: {
       id: '',
       configuration: {},

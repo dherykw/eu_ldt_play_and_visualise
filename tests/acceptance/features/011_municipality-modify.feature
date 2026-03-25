@@ -37,6 +37,9 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   Scenario: P&V-MUN02-FTC04 - The system handles a database error during the municipality modification process
     When I edit required fields for municipality "AT_Mun_edited"
     And municipality connection to database is unavailable
+    And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12610

@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TP12611 @TS12621 @mode:serial @technician @webGL
 Feature: [P&V-REP01] Create and configure a new report for a map
 
@@ -109,6 +110,8 @@ Feature: [P&V-REP01] Create and configure a new report for a map
       | Time       | Now      |
     And reports are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
 

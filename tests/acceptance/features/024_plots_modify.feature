@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12690 @TP12521 @mode:serial @technician
 Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data layer (ID: 12690)
 
@@ -54,8 +55,9 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Bar style    | Horizontal |
     And plots are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
-
 
   @TC12697
   Scenario: P&V-PLO02-FTC04 - The system does not modify a plot when the modification is cancelled
@@ -85,7 +87,6 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
     When I fill general plot details:
       | Name            |
       | Duplicated_Plot |
-    And I click "Save" button
     Then error message "Plot name already exists" appear for field
 
 

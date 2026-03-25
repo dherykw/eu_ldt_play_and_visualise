@@ -63,8 +63,11 @@ export class DataLayerPage extends CommonPage {
         if (data['Interval'] !== undefined && data['Interval'] !== '') {
             await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).fill(data['Interval']);
         } else {
-            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).click();
-            await this.page.keyboard.press('Tab');
+            const spinButton = this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL);
+            if (await spinButton.isVisible()) {
+                await spinButton.click();
+                await this.page.keyboard.press('Tab');
+            }
         }
     }
 }

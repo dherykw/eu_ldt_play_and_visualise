@@ -66,7 +66,10 @@ export class ReportsPage extends CommonPage {
             await this.page.getByRole('gridcell', {name: day, exact: true}).click({delay: 100})
             if (await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).isVisible()) await this.page.getByRole('dialog').getByRole('button', {name: 'OK'}).click()
             await this.page.keyboard.press('Tab');
-            }
+        } else {
+            await this.page.getByRole('button', {name: 'Choose date'}).click()
+            await this.page.keyboard.press('Tab');
+        }
         if (frequencyObject.Time !== undefined && frequencyObject.Time !== '') {
             const time = String((new Date()).getHours() + 1);
             await this.page.getByRole('button', {name: 'Choose time'}).click()

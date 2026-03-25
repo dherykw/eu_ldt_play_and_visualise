@@ -302,4 +302,24 @@ describe('PieDiagramForm', () => {
       expect(fieldNames).toContain('configuration.values');
     });
   });
+
+  describe('Filtering', () => {
+    it('excludes the selected category from values options', () => {
+      function WrapperWithCategory() {
+        const { control } = useForm<PlotsFormData>({
+          defaultValues: { configuration: { categories: 'category' } },
+        });
+        return <PieDiagramForm control={control} t={mockT} properties={mockProperties} />;
+      }
+
+      render(<WrapperWithCategory />);
+
+      const valuesOptions = Array.from(
+        screen.getByTestId('select-configuration.values').querySelectorAll('option'),
+      );
+
+      expect(valuesOptions).toHaveLength(mockProperties.length - 1);
+      expect(valuesOptions.map((o) => o.getAttribute('value'))).not.toContain('category');
+    });
+  });
 });

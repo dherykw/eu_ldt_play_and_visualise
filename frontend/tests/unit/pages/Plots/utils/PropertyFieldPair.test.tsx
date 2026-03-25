@@ -229,4 +229,32 @@ describe('PropertyFieldPair Component', () => {
     expect(categoriesOptions).toHaveLength(valuesOptions.length);
     expect(categoriesOptions[0].textContent).toBe(valuesOptions[0].textContent);
   });
+
+  it('should exclude the selected category from values options', () => {
+    function WrapperWithCategory({ properties }: { readonly properties: string[] }) {
+      const { control } = useForm<TestFormData>({
+        defaultValues: { categories: 'property1', values: [] },
+      });
+      return (
+        <PropertyFieldPair
+          control={control}
+          t={(key: string) => key}
+          properties={properties}
+          translationPrefix="domains.plots"
+          categoriesFieldName="categories"
+          valuesFieldName="values"
+        />
+      );
+    }
+
+    const properties = ['property1', 'property2', 'property3'];
+    render(<WrapperWithCategory properties={properties} />);
+
+    const valuesOptions = Array.from(
+      screen.getByTestId('select-values').querySelectorAll('option'),
+    );
+
+    expect(valuesOptions).toHaveLength(2);
+    expect(valuesOptions.map((o) => o.getAttribute('value'))).not.toContain('property1');
+  });
 });

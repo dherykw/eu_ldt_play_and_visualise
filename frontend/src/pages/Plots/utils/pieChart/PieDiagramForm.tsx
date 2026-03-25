@@ -5,7 +5,7 @@
  *   Luis Aviles
  */
 import { Box } from '@mui/material';
-import { Control } from 'react-hook-form';
+import { Control, useWatch } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
@@ -20,6 +20,12 @@ interface Props {
 export default function PieDiagramForm({ control, t, properties }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
 
+  const propertyOptions = properties.map((prop) => ({ label: formatString(prop), value: prop }));
+
+  const selectedCategory = useWatch({ control, name: 'configuration.categories' });
+
+  const valuesOptions = propertyOptions.filter((opt) => opt.value !== selectedCategory);
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="pie-chart-form">
       <Box sx={{ display: 'flex', gap: 2 }}>
@@ -28,7 +34,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
             name="configuration.categories"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.categories`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={propertyOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -42,7 +48,7 @@ export default function PieDiagramForm({ control, t, properties }: Props) {
             name="configuration.values"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.values`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={valuesOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

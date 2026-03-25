@@ -305,4 +305,42 @@ describe('ScatterDiagramForm', () => {
       expect(fieldNames).toContain('configuration.yAxis');
     });
   });
+
+  describe('Filtering', () => {
+    it('excludes the selected xAxis value from yAxis options', () => {
+      function WrapperWithXAxis() {
+        const { control } = useForm<PlotsFormData>({
+          defaultValues: { configuration: { xAxis: 'energy' } },
+        });
+        return <ScatterDiagramForm control={control} t={mockT} properties={mockProperties} />;
+      }
+
+      render(<WrapperWithXAxis />);
+
+      const yAxisOptions = Array.from(
+        screen.getByTestId('select-configuration.yAxis').querySelectorAll('option'),
+      );
+
+      expect(yAxisOptions).toHaveLength(mockProperties.length - 1);
+      expect(yAxisOptions.map((o) => o.getAttribute('value'))).not.toContain('energy');
+    });
+
+    it('excludes the selected yAxis value from xAxis options', () => {
+      function WrapperWithYAxis() {
+        const { control } = useForm<PlotsFormData>({
+          defaultValues: { configuration: { yAxis: 'cost' } },
+        });
+        return <ScatterDiagramForm control={control} t={mockT} properties={mockProperties} />;
+      }
+
+      render(<WrapperWithYAxis />);
+
+      const xAxisOptions = Array.from(
+        screen.getByTestId('select-configuration.xAxis').querySelectorAll('option'),
+      );
+
+      expect(xAxisOptions).toHaveLength(mockProperties.length - 1);
+      expect(xAxisOptions.map((o) => o.getAttribute('value'))).not.toContain('cost');
+    });
+  });
 });

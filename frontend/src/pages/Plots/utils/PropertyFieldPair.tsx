@@ -5,7 +5,7 @@
  *   Luis Aviles
  */
 import { Box } from '@mui/material';
-import { Control, FieldValues, Path } from 'react-hook-form';
+import { Control, FieldValues, Path, useWatch } from 'react-hook-form';
 import { inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../components/Forms/PVSelect';
 import formatString from '../../../utils/formatString';
@@ -32,6 +32,10 @@ export default function PropertyFieldPair<T extends FieldValues>({
     value: prop,
   }));
 
+  const selectedCategory = useWatch({ control, name: categoriesFieldName });
+
+  const valuesOptions = propertyOptions.filter((opt) => opt.value !== selectedCategory);
+
   return (
     <Box sx={{ display: 'flex', gap: 2 }}>
       <Box width="calc(50% - 8px)">
@@ -53,7 +57,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           name={valuesFieldName}
           control={control}
           label={t(`${translationPrefix}.fields.values`) + ' *'}
-          options={propertyOptions}
+          options={valuesOptions}
           multiple
           maxChips={1}
           rules={{ required: t('common.required_field') }}

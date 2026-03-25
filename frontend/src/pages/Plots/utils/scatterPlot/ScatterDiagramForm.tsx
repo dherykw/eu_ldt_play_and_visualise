@@ -5,7 +5,7 @@
  *   Luis Aviles
  */
 import { Box } from '@mui/material';
-import { Control } from 'react-hook-form';
+import { Control, useWatch } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
@@ -20,6 +20,14 @@ interface Props {
 export default function ScatterDiagramForm({ control, t, properties }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
 
+  const propertyOptions = properties.map((prop) => ({ label: formatString(prop), value: prop }));
+
+  const selectedXAxis = useWatch({ control, name: 'configuration.xAxis' });
+  const selectedYAxis = useWatch({ control, name: 'configuration.yAxis' });
+
+  const xAxisOptions = propertyOptions.filter((opt) => opt.value !== selectedYAxis);
+  const yAxisOptions = propertyOptions.filter((opt) => opt.value !== selectedXAxis);
+
   return (
     <Box
       sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
@@ -31,7 +39,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.xAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.xAxis`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={xAxisOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -45,7 +53,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.yAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.yAxis`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={yAxisOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

@@ -4,6 +4,7 @@
  * Authors:
  *   Piotr Gajownik
  *   Blanca Conceiçao San frutos
+ *   Fernando Navarro Páez
  */
 import {Locator, Page, expect} from "@playwright/test";
 import {fileURLToPath} from "url";
@@ -22,7 +23,8 @@ const UI = {
     LOGOUT_HEADING: "Log out",
     FILTER_SEARCH_LABEL: "Search",
     FORBIDDEN_ERROR_TEXT: "Error Code: 403",
-    FORBIDDEN_HEADING: "Oops! It seems you don't have permission to access."
+    FORBIDDEN_HEADING: "Oops! It seems you don't have permission to access.",
+    KANBAN_CONTAINER: "map-grid-container"
 } as const;
 
 type AlertType = "success" | "error" | "warning" | "info";
@@ -182,7 +184,7 @@ export class CommonPage {
         
         await this.page.waitForLoadState("networkidle");
         
-        if (await this.page.getByRole('group', { name: 'view toggle' }).isVisible()) {
+        if (await this.page.getByTestId(UI.KANBAN_CONTAINER).isVisible()) {
             await expect(this.page.getByLabel(name).first()).toBeVisible({timeout: 5000});
         } else {
             await expect(this.page.getByRole('gridcell', { name }).first()).toBeVisible({timeout: 5000});

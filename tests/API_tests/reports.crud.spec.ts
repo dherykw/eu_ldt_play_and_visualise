@@ -16,17 +16,21 @@ test.describe('Reports CRUD', () => {
         const api = await newApiContext();
         const reportName = `test-report-${randSuffix()}`;
 
-        const filters = [{"field":"name","op":"lk","value":"testmap0"}];
-        const getMapsRes = await api.get(baseURL + `/maps?filters=${encodeURIComponent(JSON.stringify(filters))}`);
+        const getMapsRes = await api.get(baseURL + `/maps?page=1&pageSize=5`);
         expect(getMapsRes.status()).toBe(200);
         
         const mapsData = await getMapsRes.json();
         const maps = mapsData?.data || mapsData?.maps || mapsData;
-        expect(maps.length, 'Should find testMap0').toBe(1);
+        expect(maps.length, 'Should have at least one map').toBeGreaterThan(0);
 
-        const existingMap = maps[0];        
+        const existingMap = maps.find((map: any) => {
+            const layerIds = map.layers?.map((l: any) => l?.layerId).filter(Boolean);
+            return layerIds && layerIds.length > 0;
+        });
+        expect(existingMap, 'Should find a map with at least one layer with layerId').toBeDefined();
+        
         const mapId = existingMap.id;
-        const layerIds = existingMap.layers?.map((l: any) => l?.layerId);
+        const layerIds = existingMap.layers?.map((l: any) => l?.layerId).filter(Boolean);
         expect(layerIds.length, 'Map should have at least one layer').toBeGreaterThan(0);
 
         const createReportPayload: any = {
@@ -35,7 +39,7 @@ test.describe('Reports CRUD', () => {
             scope: "PUBLIC",
             layers: layerIds,
             plots: [],
-            frecuency: "DTSTART:20260326T090000Z\nRRULE:FREQ=DAILY;COUNT=1"
+            frecuency: "DTSTART:20300701T090000Z\nRRULE:FREQ=DAILY;COUNT=1"
         };
         
         const createReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, {data: createReportPayload});

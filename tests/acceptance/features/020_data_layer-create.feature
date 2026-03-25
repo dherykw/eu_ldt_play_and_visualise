@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12647 @TP12518 @mode:serial
 Feature: [P&V-LAY01] Create and configure a new data layer
 

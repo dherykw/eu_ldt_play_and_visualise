@@ -25,7 +25,6 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | X Axis Title | <XAxisTitle> |
       | Y Axis Title | <YAxisTitle> |
       | Bar style    | Horizontal   |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:

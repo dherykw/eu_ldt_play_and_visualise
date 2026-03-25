@@ -77,4 +77,6 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
       | FTC06 | test        | Liberty_layer         |
     And maps are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button    
     Then error message "Error processing the request on the server. Please try again later" appear for field

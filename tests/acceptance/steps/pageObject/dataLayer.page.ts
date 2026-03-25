@@ -48,20 +48,23 @@ export class DataLayerPage extends CommonPage {
         if (data['Data Source'] !== undefined) {
             await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).click();
             if (data['Data Source'] === '') {
-                await this.page.keyboard.press('Escape');
-                await this.page.keyboard.press('Tab');
+                const clearBtn = this.clearButton(UI.DATA_SOURCE_LABEL);
+                if (await clearBtn.isVisible()) {
+                    await clearBtn.click();
+                } else {
+                    await this.page.keyboard.press('Tab');
+                }
             } else {
                 await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).fill(data['Data Source']);
                 await this.page.getByRole('option', {name: data['Data Source'], exact: true}).click();
             }
         }
         
-        if (data['Scheduled Interval'] !== undefined) {
-            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).fill(data['Scheduled Interval']);
-        } else if (await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).isVisible()) {
-            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).focus();
+        if (data['Interval'] !== undefined && data['Interval'] !== '') {
+            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).fill(data['Interval']);
+        } else {
+            await this.spinButtonLocator(UI.SCHEDULED_INTERVAL_LABEL).click();
             await this.page.keyboard.press('Tab');
         }
-
     }
 }

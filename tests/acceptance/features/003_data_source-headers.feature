@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12576 @TP12536 @mode:serial
 Feature: [P&V-DAT04] Modify a data source
 
@@ -93,7 +94,6 @@ Feature: [P&V-DAT04] Modify a data source
     And I modify headers for Source Configuration:
       | key   | value | index |
       | test1 |       | 0     |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
   @admin
@@ -104,5 +104,4 @@ Feature: [P&V-DAT04] Modify a data source
     And I modify headers for Source Configuration:
       | key | value | index |
       |     | test1 | 0     |
-    And I click "Save" button
     Then error message "This field is required" appear for required field

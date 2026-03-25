@@ -3,6 +3,7 @@
 * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 * Authors:
 *   Piotr Gajownik
+*   Fernando Navarro Páez
 */
 import {Locator, Page, expect} from "@playwright/test";
 import {CommonPage} from "./common.page";
@@ -31,8 +32,10 @@ export class ReportsPage extends CommonPage {
         if (data.Description !== undefined) {
             if (data.Description === '') {
                 await this.page.getByRole('textbox', {name: 'Description'}).clear();
-                await this.page.getByRole('textbox', {name: 'Description'}).press('Tab');
-            } 
+            } else {
+                await this.page.getByRole('textbox', {name: 'Description'}).fill(data.Description);
+            }
+            await this.page.getByRole('textbox', {name: 'Description'}).press('Tab');
         }
         if (data['Scope'] !== undefined) {
             const currentRadio = this.page.getByRole('radio', {name: data['Scope']});

@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12680 @TP12520 @technician @retries:1
 Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680)
 
@@ -182,8 +183,9 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Values     | Pop Other |
     And plots are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
-
 
   @TC12691
   Scenario: P&V-PLO01-FTC11 - The system does not create a new plot when the creation is cancelled
@@ -219,5 +221,4 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Option     | Value     |
       | Categories | Capin     |
       | Values     | Pop Other |
-    And I click "Save" button
     Then error message "Plot name already exists" appear for field

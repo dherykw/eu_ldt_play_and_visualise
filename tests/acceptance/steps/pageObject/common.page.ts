@@ -179,7 +179,14 @@ export class CommonPage {
             .fill(name);
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
             .press('Enter');
+        
         await this.page.waitForLoadState("networkidle");
+        
+        if (await this.page.getByRole('group', { name: 'view toggle' }).isVisible()) {
+            await expect(this.page.getByLabel(name).first()).toBeVisible({timeout: 5000});
+        } else {
+            await expect(this.page.getByRole('gridcell', { name }).first()).toBeVisible({timeout: 5000});
+        }
     }
 
     async openMoreInTable(name: string, expectedMenuItems = true) {

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {test, expect} from '@playwright/test';
 import {__dirname, baseURL, newApiContext} from './utils/apiClient';
@@ -28,7 +29,7 @@ test.describe('Maps CRUD', () => {
             municipalities:[]
         };
         const createRes = await api.post(baseURL + '/maps', {data: createPayload});
-        expect([201]).toContain(createRes.status());
+        expect(createRes.status()).toBe(201);
         const duplicateRes = await api.post(baseURL + '/maps', {data: createPayload});
 
         const created = await createRes.json();
@@ -41,11 +42,11 @@ test.describe('Maps CRUD', () => {
                 description: 'Updated map description',
             },
         });
-        expect([200, 204]).toContain(updateRes.status());
+        expect(updateRes.status()).toBe(200);
 
         const deleteRes = await api.delete(baseURL + `/maps/${id}`);
-        expect([200, 204]).toContain(deleteRes.status());
-        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
+        expect(deleteRes.status()).toBe(204);
+        expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409)
 
     });
 });

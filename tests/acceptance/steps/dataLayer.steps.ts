@@ -7,28 +7,31 @@
 import {When, Then, Before} from "../support/hooks";
 import {checkAxeIfTagged} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
+import {DataLayerPage} from "./pageObject/dataLayer.page";
 import {DataTable} from "playwright-bdd";
 import {blockResponses, updateResponse} from "../support/commonFunctions";
 
 
 let mapsPage: MapsPage
+let dataLayerPage: DataLayerPage
 
 Before(async ({page}) => {
     mapsPage = new MapsPage(page);
+    dataLayerPage = new DataLayerPage(page);
 });
 
 
 Then('a form to add a new data layer is displayed', async ({page, $tags}) => {
-    await mapsPage.dataLayerFormDisplayed()
+    await dataLayerPage.dataLayerFormDisplayed()
     await checkAxeIfTagged(page, { tags: $tags, waitForNetworkIdle: true });
+});
+
+When(/^I fill required fields for data layer:$/, async ({}, dataLayerTable: DataTable) => {
+    await dataLayerPage.fillDataLayerForm(dataLayerTable.hashes()[0])
 });
 
 When('I navigate to maps {string}', async ({}, name: string) => {
     await mapsPage.navigateToMapsSubpage(name)
-});
-
-When(/^I fill required fields for data layer:$/, async ({}, dataLayerTable: DataTable) => {
-    await mapsPage.fillDataLayerForm(dataLayerTable.hashes()[0])
 });
 
 When(/^maps data layer is unavailable$/, async ({page}) => {

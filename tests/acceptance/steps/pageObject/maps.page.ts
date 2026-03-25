@@ -125,56 +125,23 @@ export class MapsPage extends CommonPage {
         await this.mapsSubmenu.getByRole('link', {name}).click();
     }
 
-    async dataLayerFormDisplayed() {
-        await expect(this.dataLayerForm)
-            .toBeVisible();
-    }
-
     async mapVisualisationFormDisplayed() {
         await expect(this.mapVisualisationForm)
             .toBeVisible();
     }
 
-    async fillDataLayerForm(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
-        if (data['Data Layer Type'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.TYPE_LABEL}).click();
-            await this.page.getByRole('option', {name: data['Data Layer Type']}).click();
-        }
-        if (data['Data Source'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).click();
-            if (data['Data Source'] === '') {
-                if (await this.clearButton(UI.DATA_SOURCE_LABEL).isVisible()) {
-                    await this.clearButton(UI.DATA_SOURCE_LABEL).click();
-                }
-            } else {
-                await this.page.getByRole('combobox', {name: UI.DATA_SOURCE_LABEL}).fill(data['Data Source']);
-                await this.page.getByRole('option', {name: data['Data Source'], exact: true}).click();
-            }
-
-        }
-        if (data['Scope'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.SCOPE_TYPE_LABEL}).click();
-            await this.page.getByRole('option', {name: data['Scope']}).click();
-        }
-        if (data['Interval']) {
-            await this.page.getByRole('spinbutton').fill(data['Interval']);
-        }
-        if (data['Municipality'] !== undefined) {
-            await this.page.getByRole('combobox', {name: UI.MUNICIPALITY_LABEL}).click();
-            if (data['Municipality'] === '') {
-                if (await this.clearButton(UI.MUNICIPALITY_LABEL).isVisible()) {
-                    await this.clearButton(UI.MUNICIPALITY_LABEL).click();
-                }
-            } else {
-                await this.page.getByRole('combobox', {name: UI.MUNICIPALITY_LABEL}).fill(data['Municipality']);
-                await this.page.getByRole('option', {name: data['Municipality'], exact: true}).click();
-            }
-        }
-    }
-
     async fillMapVisualisationForm(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
+        if (data.Name !== undefined) {
+            await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
+            await this.page.keyboard.press('Tab');
+            if (data.Name !== '') {
+                await this.page.waitForResponse(
+                    response => response.url().includes('name') && response.status() === 200,
+                    { timeout: 3000 }
+                ).catch(() => {});
+            }
+        }
+
         if (data.Description !== undefined) await this.page.getByRole('textbox', {name: UI.DESCRIPTION_LABEL}).fill(data.Description);
         if (data['Scope'] !== undefined) {
             if (data['Scope'] === '') {
@@ -489,7 +456,7 @@ export class MapsPage extends CommonPage {
     async moveMap(direction: string) {
         const horizontal = direction === 'left' ? -100 : direction === 'right' ? 100 : 0;
         const vertical = direction === 'up' ? -100 : direction === 'down' ? 100 : 0;
-        const box = await this.mapLocator.boundingBox();
+        const box = await this.mapLocator.boundingBox() ?? {x: 0, y: 0, width: 0, height: 0};
         await this.mapLocator.hover();
         await this.page.mouse.down();
         await this.page.mouse.move(box.x + box.width / 2 + horizontal, box.y + box.height / 2 + vertical, {steps: 10})
@@ -506,7 +473,7 @@ export class MapsPage extends CommonPage {
     async pitchMap(direction: 'up' | 'down') {
         const vertical = direction === 'up' ? -100 : direction === 'down' ? 100 : 0;
         await this.mapLocator.click()
-        const box = await this.mapLocator.boundingBox();
+        const box = await this.mapLocator.boundingBox() ?? {x: 0, y: 0, width: 0, height: 0};
         await this.mapLocator.hover();
         await this.page.mouse.down({button: 'right'});
         await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + vertical, {steps: 10})
@@ -522,7 +489,7 @@ export class MapsPage extends CommonPage {
         } else {
             const buttonLocator = this.page.getByRole('button', {name})
             await buttonLocator.scrollIntoViewIfNeeded();
-            const box = await buttonLocator.boundingBox();
+            const box = await buttonLocator.boundingBox() ?? {x: 0, y: 0, width: 0, height: 0};
             await buttonLocator.click({position: {x: box.width - 10, y: box.height - 10}});
         }
     }

@@ -47,7 +47,7 @@ test.describe('DataSources CRUD', () => {
                 ...createPayload,
                 sourceConfiguration: {
                     "type": "EXTERNAL",
-                    "url": "localhost:8080/test.geojson",
+                    "url": "https://localhost:8080/test.geojson",
                     "headers": []
                 },
             },
@@ -55,7 +55,7 @@ test.describe('DataSources CRUD', () => {
         expect([200]).toContain(updateRes.status());
         const deleteRes = await api.delete(baseURL + `/dataSources/${id}`);
         expect([204]).toContain(deleteRes.status());
-        expect([201], 'Resource with same name should not be created.').not.toContain(duplicateRes.status())
+        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
 
     });
     test('[P&V-DAT04] - Verify Headers are added correctly', async () => {

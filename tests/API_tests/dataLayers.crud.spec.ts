@@ -21,9 +21,6 @@ test.describe('DataLayers CRUD', () => {
         const createPayload: any = {
             name,
             "dataSource": dataSource.id,
-            "scope": {
-                "type": "UNIVERSAL",
-            },
             "type": "BASE",
             "configuration": {}
         };
@@ -39,14 +36,14 @@ test.describe('DataLayers CRUD', () => {
         const updateRes = await api.put(baseURL + `/dataLayers/${id}`, {
             data: {
                 ...createPayload,
-                description: 'Updated description',
+                name: 'Updated name',
             },
         });
         expect([200]).toContain(updateRes.status());
 
         const deleteRes = await api.delete(baseURL + `/dataLayers/${id}`);
         expect([204]).toContain(deleteRes.status());
-        expect([201], 'Resource with same name should not be created.').not.toContain(duplicateRes.status())
+        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
     });
     test('POST without existing data source', async () => {
         const api = await newApiContext();

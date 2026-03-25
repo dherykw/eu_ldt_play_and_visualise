@@ -3,11 +3,16 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {expect, Locator, Page} from "@playwright/test";
 import {CommonPage, UI_REQ_LABEL_SUFFIX} from "./common.page";
 
-const diagramFields = {
+const UI = {
+    NAME_LABEL: "Name" + UI_REQ_LABEL_SUFFIX,
+} as const;
+
+const diagramFields: Record<string, string[]> = {
     "Bar Diagram": [
         "X Axis Title" + UI_REQ_LABEL_SUFFIX,
         "Y Axis Title" + UI_REQ_LABEL_SUFFIX,
@@ -78,39 +83,61 @@ export class PlotsPage extends CommonPage {
     }
 
     async fillPlotDetails(data: any) {
-        if (data.Name !== undefined) await this.page.getByRole('textbox', {name: 'Name'}).fill(data.Name);
+        if (data.Name !== undefined) {
+            await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(data.Name);
+            await this.page.keyboard.press('Tab');
+            if (data.Name !== '') {
+                await this.page.waitForResponse(
+                    response => response.url().includes('name') && response.status() === 200,
+                    { timeout: 3000 }
+                ).catch(() => {});
+            }
+        }
 
     }
 
     async fillPlotOptions(data: any) {
         for (const field of data) {
-            const label = field.Option;
-            const value = field.Value;
-            const textbox = this.plotConfigurationAccordion.getByRole('textbox', {name: label}).first();
-            const combobox = this.plotConfigurationAccordion.getByRole('combobox', {name: label}).first();
-            const spinbutton = this.plotConfigurationAccordion.getByRole('spinbutton', {name: label}).first();
-            if (await textbox.count() > 0) {
-                await textbox.fill(value);
-            } else if (await combobox.count() > 0) {
-                if (value) {
-                    await combobox.click();
-                    if (value === '') {
-                        if (await this.clearButton(label).isVisible()) {
-                            await this.clearButton(label).click();
-                        } else {
-                            await combobox.press('Tab');
-                        }
-                    } else {
-                        await this.page.getByRole('option', {name: value}).click();
-                    }
-                }
-            } else if (await spinbutton.count() > 0) {
-                if (value) {
-                    await spinbutton.fill(value);
-                }
-            } else {
-                throw new Error(`No field with label ${label} found`);
+            await this.fillField(field.Option, field.Value);
+        }
+    }
+
+    private async fillField(label: string, value: string) {
+        const fieldHandlers = [
+            { role: 'textbox', handler: (locator: Locator) => locator.fill(value) },
+            { role: 'combobox', handler: (locator: Locator) => this.handleCombobox(locator, label, value) },
+            { role: 'spinbutton', handler: (locator: Locator) => value && locator.fill(value) }
+        ];
+
+        for (const {role, handler} of fieldHandlers) {
+            const locator = this.plotConfigurationAccordion.getByRole(role as any, {name: label}).first();
+            if (await locator.count() > 0) {
+                await handler(locator);
+                return;
             }
+        }
+
+        throw new Error(`No field with label ${label} found`);
+    }
+
+    private async handleCombobox(combobox: Locator, label: string, value: string) {        
+        await combobox.click();
+
+        if (!value) {
+            await this.page.keyboard.press('Escape');
+            await this.page.keyboard.press('Tab');
+            return;
+        }
+        
+        if (value === '') {
+            const clearBtn = this.clearButton(label);
+            if (await clearBtn.isVisible()) {
+                await clearBtn.click();
+            } else {
+                await combobox.press('Tab');
+            }
+        } else {
+            await this.page.getByRole('option', {name: value}).click();
         }
     }
 

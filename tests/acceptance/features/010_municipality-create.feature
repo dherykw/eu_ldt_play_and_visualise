@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12598 @TP12512
 Feature: [P&V-MUN01] Create and configure a new municipality
 
@@ -27,7 +28,6 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     Then a form to add a new municipality is displayed
     When I fill required fields for municipality "AT_Mun_test"
     When I fill municipality without "<missingField>" value
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -62,6 +62,8 @@ Feature: [P&V-MUN01] Create and configure a new municipality
     When I fill required fields for municipality "AT_Mun"
     And municipality connection to database is unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12603 @admin

@@ -122,7 +122,6 @@ Feature: [P&V-REP02] Modify the configuration of an existing report for a map
     When I fill general report details:
       | Name              |
       | Duplicated_Report |
-    And I click "Save" button
     Then error message "Report name already exists" appear for field
 
 

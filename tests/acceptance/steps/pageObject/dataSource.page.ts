@@ -75,9 +75,13 @@ export class DataSourcePage extends CommonPage {
     }
 
     async fillDataSourceDetails(name: string, type: string, sourceUrl: string) {
-
-        await this.page.getByRole("textbox", {name: UI.NAME_LABEL})
-            .fill(name);
+        if (name !== undefined) {
+            await this.page.getByRole('textbox', {name: UI.NAME_LABEL}).fill(name);
+            await this.page.keyboard.press('Tab');
+            if (name !== '') {
+            await this.page.waitForResponse(response => response.url().includes('name') && response.status() === 200);
+            }
+        }
         if (type !== "") {
             await this.page.getByRole("combobox", {name: UI.SOURCE_TYPE_LABEL})
                 .click();

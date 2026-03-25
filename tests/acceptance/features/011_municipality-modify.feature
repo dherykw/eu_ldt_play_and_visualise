@@ -16,7 +16,6 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
   @TC12607
   Scenario Outline: P&V-MUN02-FTC02 - The system displays a validation error when attempting to modify a municipality with missing required fields
     When I fill municipality without "<missingField>" value
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -39,6 +38,8 @@ Feature: [P&V-MUN02] Modify the configuration of a municipality
     When I edit required fields for municipality "AT_Mun_edited"
     And municipality connection to database is unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12610

@@ -24,6 +24,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12727
   Scenario: P&V-MAP02-FTC03 - The system displays an error when the map hasn’t been saved
+    And I set filter with "testMap0" 
     And I open more "testMap0" in maps
     And I click "Edit" menu item
     When I fill maps visualisation form with:
@@ -31,6 +32,8 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
       | FTC03-e | newDescription1 |
     And maps are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12725

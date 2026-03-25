@@ -23,7 +23,6 @@ test.describe('Maps CRUD', () => {
             "scope": "PUBLIC",
             "description": "string",
             "style_url": layer.id,
-            "map_image": "data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",
             "layers": [],
             "plots": [],
             municipalities:[]
@@ -46,7 +45,7 @@ test.describe('Maps CRUD', () => {
 
         const deleteRes = await api.delete(baseURL + `/maps/${id}`);
         expect([200, 204]).toContain(deleteRes.status());
-        expect([201], 'Resource with same name should not be created.').not.toContain(duplicateRes.status())
+        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
 
     });
 });

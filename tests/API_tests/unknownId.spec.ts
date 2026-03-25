@@ -50,7 +50,7 @@ const ENDPOINT_MESSAGES = {
       PUT: MESSAGES.DATA_SOURCE_NOT_FOUND,
       DELETE: MESSAGES.DATA_SOURCE_NOT_FOUND,
     },
-    "with invalid string format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
+    "with invalid string format": { GET: undefined },
   },
   DATALAYERS: {
     "with non-existent UUID": {
@@ -96,14 +96,14 @@ const ENDPOINT_MESSAGES = {
       DELETE: MESSAGES.MAP_NOT_FOUND,
     },
   },
-  PLOTS : {
+  PLOTS: {
     "with non-existent UUID": {
       GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
       DELETE: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
       PUT: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
     },
     "with invalid string format": ALL_UNDEFINED,
-  }
+  },
 };
 
 const unknownIdCases = [
@@ -216,8 +216,8 @@ const endpoints = [
       name: TEST_NAME,
       plotType: "BAR_DIAGRAM",
       configuration: {
-        additionalProp1: {}
-      }
+        additionalProp1: {},
+      },
     },
     expectedMessages: ENDPOINT_MESSAGES.PLOTS,
   },
@@ -229,11 +229,14 @@ const endpoints = [
       name: TEST_NAME,
       plotType: "BAR_DIAGRAM",
       configuration: {
-        additionalProp1: {}
-      }
+        additionalProp1: {},
+      },
     },
     expectedMessages: {
-      "with non-existent UUID": { POST: MESSAGES.DATA_LAYER_NOT_FOUND, GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+      "with non-existent UUID": {
+        POST: MESSAGES.DATA_LAYER_NOT_FOUND,
+        GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+      },
     },
   },
   {
@@ -247,11 +250,15 @@ const endpoints = [
       configuration: {
         additionalProp1: "string",
         additionalProp2: "string",
-        additionalProp3: "string"
-      }
+        additionalProp3: "string",
+      },
     },
     expectedMessages: {
-      "with non-existent UUID": { DELETE: MESSAGES.RESOURCE_NOT_FOUND, PUT: MESSAGES.RESOURCE_NOT_FOUND, GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+      "with non-existent UUID": {
+        DELETE: MESSAGES.RESOURCE_NOT_FOUND,
+        PUT: MESSAGES.RESOURCE_NOT_FOUND,
+        GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+      },
     },
   },
   {
@@ -265,8 +272,8 @@ const endpoints = [
       configuration: {
         additionalProp1: "string",
         additionalProp2: "string",
-        additionalProp3: "string"
-      }
+        additionalProp3: "string",
+      },
     },
     expectedMessages: {
       "with non-existent UUID": { POST: MESSAGES.RESOURCE_NOT_FOUND },
@@ -333,7 +340,10 @@ const endpoints = [
     name: "Data Sources check dependencies",
     path: "/dataSources/:dataSourceId/check-dependencies",
     methods: ["GET"],
-    expectedMessages: ENDPOINT_MESSAGES.DATA_SOURCES,
+    expectedMessages: {
+      ...ENDPOINT_MESSAGES.DATA_SOURCES,
+      "with invalid string format": { GET: MESSAGES.DATA_SOURCE_ID_REQUIRED },
+    },
   },
   {
     name: "Map check dependencies",
@@ -540,7 +550,6 @@ async function getPath(endpoint: any) {
     : endpoint.path;
 }
 
-// filter((endpoint) => endpoint.name.includes("Maps")).
 endpoints.forEach((endpoint) => {
   test.describe(endpoint.name, () => {
     unknownIdCases.forEach((testCase) => {

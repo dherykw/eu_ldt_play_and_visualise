@@ -52,7 +52,6 @@ Feature: [P&V-DAT01] Create and configure a new data source
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | <SourceConfigurationType> | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -69,7 +68,6 @@ Feature: [P&V-DAT01] Create and configure a new data source
     When I fill required fields for data source:
       | Name   | Source Configuration Type | Source Configuration Url | Security Configuration Type | Auth Server  | Client ID  | Client secret  |
       | <Name> | EU LDT Data Platform      | <SourceConfigurationUrl> | EXTERNAL OAUTH2             | <AuthServer> | <ClientID> | <ClientSecret> |
-    And I click "Save" button
     Then error message "<ErrorMessage>" appear for field
 
     Examples:

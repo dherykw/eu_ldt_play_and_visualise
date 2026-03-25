@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12647 @TP12518 @mode:serial
 Feature: [P&V-LAY01] Create and configure a new data layer
 
@@ -16,9 +17,7 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I fill required fields for data layer:
       | Name   | Data Layer Type | Data Source   |
       | <name> | Base            | <dataSources> |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
-
 
     Examples:
       | name    | dataSources  |
@@ -36,6 +35,8 @@ Feature: [P&V-LAY01] Create and configure a new data layer
       | FTC08 | Base            | AT_DS_layers |
     And maps data layer is unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button
     Then error message "Error processing the request on the server. Please try again later" appear for field
 
   @TC12656 @technician
@@ -61,5 +62,4 @@ Feature: [P&V-LAY01] Create and configure a new data layer
     When I fill required fields for data layer:
       | Name | Data Layer Type | Data Source  |
       | Fake | Base            | AT_DS_layers |
-    And I click "Save" button
     Then error message "Data Layer name already exists" appear for field

@@ -30,7 +30,6 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I fill maps visualisation form with:
       | Name   | Description   | Scope   | Map Style Information   | Municipalities   |
       | <Name> | <Description> | <Scope> | <Map Style Information> | MUN_Populated_places |
-    And I click "Save" button
     Then error message "This field is required" appear for required field
 
     Examples:
@@ -49,7 +48,6 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I fill maps visualisation form with:
       | Name   | Description   |
       | <Name> | <Description> |
-    And I click "Save" button
     Then error message "<errorMessage>" appear for required field
 
     Examples:
@@ -66,7 +64,6 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
     When I fill maps visualisation form with:
       | Name  | Description | Map Style Information |
       | FTC01 | test        | Liberty_layer         |
-    And I click "Save" button
     Then error message "The map name already exists" appear for field
 
   @TC12722
@@ -80,4 +77,6 @@ Feature: [P&V-MAP01] Create and configure a new map (ID: 12716)
       | FTC06 | test        | Liberty_layer         |
     And maps are unavailable
     And I click "Save" button
+    Then warning dialog "Save" appear
+    When I click "Save" button    
     Then error message "Error processing the request on the server. Please try again later" appear for field

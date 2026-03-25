@@ -32,7 +32,7 @@ export default defineConfig({
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
     retries: 0,
-    maxFailures: process.env.CI ? 5 : 0,
+    maxFailures: process.env.CI ? 15 : 0,
     /* Opt out of parallel tests on CI. */
     workers: process.env.CI ? 2 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */

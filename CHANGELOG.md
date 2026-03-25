@@ -1,6 +1,7 @@
-# Changelog from D03.04.1.Mar2026 to PV-1.0.0
+# Changelog from D03.04.1.Mar2026 to HEAD
  
 ## feat
+- Add changelog and update sbom file
 - update backend docker image
 - add security headers
 - build docker images to avoid dependecies issues
@@ -50,9 +51,14 @@
 - add error details to logs
 
 ## PR Merge
-- fix: suppress console error logs in various components and tests- Fix Lot 5 performance issue  breaks application- fix: API name conflict- Fix search error and remove act messages on tests- fix more LOT5 issues- fix(schemas): Attribute Validation- Fix some lot5 issues- fix: Disable save button in all forms until fill all required inputs- fix: validate ratio on ExportPlots and disable export button on errors- fix(schema): municipality boundaries validation- fix(frontend): show CookieBanner until user acept cookies- fix: handle inaccessible base layers in map rendering- Add security headers- Protect api/docs endpoint- Filter data used by plot to export as a data file- Manage  acceptance_datetime on backend- Fix application crashing for invalid query parameter (exportData)- Change status code for expired token- Change status code for invalid filters parameter- Fix Wrong status code for invalid filters parameter at instances- Acceptance tests for filters on frontend- chore: add changelog and generate new sbom file- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
+- fix: update report issues- Show validation error when a field losses focus- refactor: update API to use layerId instead of layerKey for layer dependency- fix: Change backend and frontend docker file location in build-images.sh scri...- Prevent redundant SSE client updates- Fix API problems- Fix accesibility issues in Cookies dialog- fix: Id validations in create/update map- Chore: Resolved Problem in Sbom- Update import path in some schemas- Update backend schemas- Return JSON string in exportMapData response- Fix export map as data when a datasource is null- Fix some swagger examples- Fix duplicated SSE API calls- Fix access to private reports on private maps- chore: Add changelog and update sbom file- fix: suppress console error logs in various components and tests- Fix Lot 5 performance issue  breaks application- fix: API name conflict- Fix search error and remove act messages on tests- fix more LOT5 issues- fix(schemas): Attribute Validation- Fix some lot5 issues- fix: Disable save button in all forms until fill all required inputs- fix: validate ratio on ExportPlots and disable export button on errors- fix(schema): municipality boundaries validation- fix(frontend): show CookieBanner until user acept cookies- fix: handle inaccessible base layers in map rendering- Add security headers- Protect api/docs endpoint- Filter data used by plot to export as a data file- Manage  acceptance_datetime on backend- Fix application crashing for invalid query parameter (exportData)- Change status code for expired token- Change status code for invalid filters parameter- Fix Wrong status code for invalid filters parameter at instances- Acceptance tests for filters on frontend- chore: add changelog and generate new sbom file- update setFilterWith in acceptance tests- Chore: Add image external- Hide map tracking button before map image comparison- refactor: ListAll api descriptions- show page header on list as h1 headers- fix: Recovery File Testing- Deploy: Delete Demo- Fix acceptance tests- Fix: styles issues- Correcting setup-system script issues- [ISSUE] Allow fixed numeric height in XR- Fix failing tests- Change legend display in maps export- Remove paginated query in PVDataSelect- Disable FPV Button when no building layer visible- Return in filters and data selects paginated data with id and name only- Pagination in Kanban View- Fix breadcrumb and sidebar on report instancies- Fix public reports on private maps- Pagination in all missing entities- refactor: remove all .scss files and fix styles erros in reports frequency form- fix(xr): delay FirstPersonView init and reload geo data- Fix validateTimeNotInPast function- Remove toggleFilter button- Fix flaky test and remove console.warn- fix(deps): update dependencies- Revert "fix(backend, frontend): fix tokens management"- fix tokens management- fix: error loading maps- feat: add character counter for description field- Server side pagination on municipalities- fix inconsistency wirh required field suffix *- refactor: remove css styles and implement max length for SideBar content- feat: implement edit functionality in Maps- Map Summary Details- fix: lists handle error- feat: dataSources attribution- fix layers colors issues- add api/assets allowed roles- Translate maplibre errors- fix(): Resolved problem in Demo- Sort list records by date desc- fix(frontend): fix Request Header Or Cookie Too Large- fix(infra): add namespace to ingress definitions- Change error status to BAD_REQUEST on token refresh failure- Fix environment inconsistency- Reduce the size of the main bundle on frontend- fix some security and other issues and update ajv- Add error details to logs- Fix One Time reports- fix: breadcrumb navigation- Reports end date is not required- fix(manifests): correct placeholder naming convention in sed substitution- Remove check for outputs.name on UCS experiments- Remove i18next banner from browser console- fix: Deletion flow erros due to transactions and non-updated id- fix: prevent duplicate Datalayers- fix: Deletion Flow
 
 ## refactor
+- simplify report access validation and remove unused map data
+- remove map_id from report schema and related files
+- update API to use layerId instead of layerKey for layer dependency checks
+- update configuration schema to use properties and improve validation logic
+- modularize map creation logic with validation functions for municipalities, layers, and plots
 - unify response format descriptions across multiple schemas
 - enhance API documentation with detailed response formats for various endpoints
 - reorganize imports and update Box component layout in ReportsForm
@@ -74,6 +80,27 @@
 - handle controller errors
 
 ## fix
+- remove reValidatemode property in MapsForm
+- show validations when a field losses focus
+- update report owner field to use owner_id in PRIVATE scope test
+- authorization error and missing map_id in schema
+- ignore duplicated SSE notifications
+- manage api errors on create or update cookies
+- fix accesibility issues in Cookies dialog
+- update import path in some schemas
+- Change backend and frontend docker file location in build-images.sh script and  change Makefile when create the .env.example file
+- fix authors in some schemas
+- return JSON string in exportMapData response
+- update backend schemas
+- enhance map layer validation and error handling in updateMapService
+- fix export map as data when a datasource is null
+- fix faling test in backend
+- fix faling test on pipeline
+- fix some swagger examples
+- fix sonarq issue
+- fix duplicated SSE API calls
+- fix access to private reports on private maps
+- enhance createMapService with additional validation for style URL and municipality IDs
 - suppress console error logs in various components and tests
 - update db pool configuration
 - add db pool configuration
@@ -1953,6 +1980,7 @@
 - :busts_in_silhouette: Add CONTRIBUTORS #11915
 - :page_facing_up: Add LICENSE #10432
 - Add .gitignore
+
 
 
 

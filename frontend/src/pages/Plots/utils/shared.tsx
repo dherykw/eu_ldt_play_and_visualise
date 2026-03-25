@@ -38,6 +38,26 @@ export const DEFAULT_COLORS = [
   'rgba(255, 159, 64, 0.7)',
 ];
 
+export function isConfigurationComplete(
+  plotType: PlotType,
+  configuration: Record<string, unknown>,
+): boolean {
+  const values = convertValuesToArray(configuration.values);
+
+  switch (plotType) {
+    case PlotType.BAR_DIAGRAM:
+    case PlotType.PIE_CHART:
+    case PlotType.TIME_SERIES_PLOT:
+      return !!configuration.categories && values.length > 0;
+    case PlotType.HISTOGRAM:
+      return !!configuration.values;
+    case PlotType.SCATTERPLOT:
+      return !!configuration.xAxis && !!configuration.yAxis;
+    default:
+      return false;
+  }
+}
+
 export function convertValuesToArray(values: unknown): string[] {
   let result: string[] = [];
 

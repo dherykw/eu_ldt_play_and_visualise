@@ -9,16 +9,25 @@ import { Control } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
+import {
+  getNonDateNonEmptyProperties,
+  getNumericProperties,
+} from '../../../../utils/filterNumericProperties';
 import PropertyFieldPair from '../PropertyFieldPair';
+import { DataItem } from '../shared';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
   readonly t: (key: string) => string;
   readonly properties: string[];
+  readonly data?: DataItem[] | null;
 }
 
-export default function BarDiagramForm({ control, t, properties }: Props) {
+export default function BarDiagramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
+
+  const categoryProperties = getNonDateNonEmptyProperties(properties, data);
+  const valueProperties = getNumericProperties(properties, data);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }} data-testid="bar-diagram-form">
@@ -26,7 +35,8 @@ export default function BarDiagramForm({ control, t, properties }: Props) {
         data-testid="property-field-pair"
         control={control}
         t={t}
-        properties={properties}
+        categoryOptions={categoryProperties}
+        valueOptions={valueProperties}
         translationPrefix={TRANSLATION_PREFIX}
         categoriesFieldName="configuration.categories"
         valuesFieldName="configuration.values"

@@ -521,7 +521,8 @@
         "noVisiblePlots": "No visible plots available",
         "fetchingError": "Error fetching data: ",
         "noData": "No data available. Please select a different data layer or check the data source.",
-        "plotPreview" : "Unable to show plot preview"
+        "plotPreview" : "Unable to show plot preview",
+        "invalidConfiguration": "Error rendering the plot. Invalid configuration."
       },
       "sections": {
         "plotInformation": "Basic Information",

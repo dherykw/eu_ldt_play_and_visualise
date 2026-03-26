@@ -522,7 +522,8 @@
         "noVisiblePlots": "Keine sichtbaren Diagramme verfügbar",
         "fetchingError": "Fehler beim Abrufen der Daten: ",
         "noData": "Keine Daten verfügbar. Bitte wählen Sie eine andere Datenebene oder überprüfen Sie die Datenquelle.",
-        "plotPreview" : "Vorschau des Diagramms kann nicht angezeigt werden"
+        "plotPreview" : "Vorschau des Diagramms kann nicht angezeigt werden",
+        "invalidConfiguration": "Fehler beim Rendern des Diagramms. Ungültige Konfiguration."
       },
       "sections": {
         "plotInformation": "Grundlegende Informationen",

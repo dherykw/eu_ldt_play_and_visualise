@@ -9,18 +9,25 @@ import { Control, useWatch } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
+import { getNumericProperties } from '../../../../utils/filterNumericProperties';
 import formatString from '../../../../utils/formatString';
+import { DataItem } from '../shared';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
   readonly t: (key: string) => string;
   readonly properties: string[];
+  readonly data?: DataItem[] | null;
 }
 
-export default function ScatterDiagramForm({ control, t, properties }: Props) {
+export default function ScatterDiagramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
 
-  const propertyOptions = properties.map((prop) => ({ label: formatString(prop), value: prop }));
+  const numericProperties = getNumericProperties(properties, data);
+  const propertyOptions = numericProperties.map((prop) => ({
+    label: formatString(prop),
+    value: prop,
+  }));
 
   const selectedXAxis = useWatch({ control, name: 'configuration.xAxis' });
   const selectedYAxis = useWatch({ control, name: 'configuration.yAxis' });

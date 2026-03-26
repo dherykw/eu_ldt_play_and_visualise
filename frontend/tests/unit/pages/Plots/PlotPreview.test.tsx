@@ -95,6 +95,11 @@ jest.mock('../../../../src/pages/Plots/utils/timeSeries/TimeSeriesDataProcessor'
   })),
 }));
 
+jest.mock('../../../../src/pages/Plots/utils/validatePlotConfiguration', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({ valid: true })),
+}));
+
 const mockConfiguration: ConfigurationModel = {
   title: 'Test Chart',
   xAxis: 'category',

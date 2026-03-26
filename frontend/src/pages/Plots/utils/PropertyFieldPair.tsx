@@ -13,7 +13,8 @@ import formatString from '../../../utils/formatString';
 interface PropertyFieldPairProps<T extends FieldValues> {
   readonly control: Control<T>;
   readonly t: (key: string) => string;
-  readonly properties: string[];
+  readonly categoryOptions: string[];
+  readonly valueOptions: string[];
   readonly translationPrefix: string;
   readonly categoriesFieldName: Path<T>;
   readonly valuesFieldName: Path<T>;
@@ -22,19 +23,22 @@ interface PropertyFieldPairProps<T extends FieldValues> {
 export default function PropertyFieldPair<T extends FieldValues>({
   control,
   t,
-  properties,
+  categoryOptions,
+  valueOptions,
   translationPrefix,
   categoriesFieldName,
   valuesFieldName,
 }: PropertyFieldPairProps<T>) {
-  const propertyOptions = properties.map((prop) => ({
+  const categorySelectOptions = categoryOptions.map((prop) => ({
     label: formatString(prop),
     value: prop,
   }));
 
   const selectedCategory = useWatch({ control, name: categoriesFieldName });
 
-  const valuesOptions = propertyOptions.filter((opt) => opt.value !== selectedCategory);
+  const valuesSelectOptions = valueOptions
+    .filter((prop) => prop !== selectedCategory)
+    .map((prop) => ({ label: formatString(prop), value: prop }));
 
   return (
     <Box sx={{ display: 'flex', gap: 2 }}>
@@ -43,7 +47,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           name={categoriesFieldName}
           control={control}
           label={t(`${translationPrefix}.fields.categories`) + ' *'}
-          options={propertyOptions}
+          options={categorySelectOptions}
           rules={{ required: t('common.required_field') }}
           textFieldProps={{
             fullWidth: true,
@@ -57,7 +61,7 @@ export default function PropertyFieldPair<T extends FieldValues>({
           name={valuesFieldName}
           control={control}
           label={t(`${translationPrefix}.fields.values`) + ' *'}
-          options={valuesOptions}
+          options={valuesSelectOptions}
           multiple
           maxChips={1}
           rules={{ required: t('common.required_field') }}

@@ -24,7 +24,12 @@ export default function renderPlotForm(
   switch (plotTypeSelected) {
     case PlotType.BAR_DIAGRAM:
       return (
-        <BarDiagramForm control={formControl} t={translate} properties={availableProperties} />
+        <BarDiagramForm
+          control={formControl}
+          t={translate}
+          properties={availableProperties}
+          data={data}
+        />
       );
     case PlotType.HISTOGRAM:
       return (
@@ -37,11 +42,21 @@ export default function renderPlotForm(
       );
     case PlotType.PIE_CHART:
       return (
-        <PieDiagramForm control={formControl} t={translate} properties={availableProperties} />
+        <PieDiagramForm
+          control={formControl}
+          t={translate}
+          properties={availableProperties}
+          data={data}
+        />
       );
     case PlotType.SCATTERPLOT:
       return (
-        <ScatterDiagramForm control={formControl} t={translate} properties={availableProperties} />
+        <ScatterDiagramForm
+          control={formControl}
+          t={translate}
+          properties={availableProperties}
+          data={data}
+        />
       );
     case PlotType.TIME_SERIES_PLOT:
       return (
@@ -49,6 +64,7 @@ export default function renderPlotForm(
           control={formControl}
           t={translate}
           properties={availableProperties}
+          data={data}
         />
       );
     default:

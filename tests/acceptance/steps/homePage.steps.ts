@@ -111,6 +111,9 @@ Given("I am logged in( as admin)( as technician)( as no access user)", async ({p
         }
     ]);
     await page.goto(homePageUrl);
+    await page.waitForResponse(response => 
+        response.url().includes('cookies') && response.status() === 200
+    );
     await loginPage.acceptCookiesIfVisible();
 });
 

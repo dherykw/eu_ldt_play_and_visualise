@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {test, expect} from '@playwright/test';
 import {baseURL, newApiContext, __dirname} from './utils/apiClient';
@@ -30,8 +31,7 @@ test.describe('DataSources CRUD', () => {
             }
         };
         const createRes = await api.post(baseURL + '/dataSources', {data: createPayload});
-        const allowedCreateStatuses = [201];
-        expect(allowedCreateStatuses).toContain(createRes.status());
+        expect(createRes.status()).toBe(201);
         const duplicateRes = await api.post(baseURL + '/dataSources', {data: createPayload});
         const createdJson = await createRes.json();
         const id = createdJson?.data?.id || createdJson?.id || createdJson?.dataSourceId || createdJson?.dataSource?.id;
@@ -52,10 +52,10 @@ test.describe('DataSources CRUD', () => {
                 },
             },
         });
-        expect([200]).toContain(updateRes.status());
+        expect(updateRes.status()).toBe(200);
         const deleteRes = await api.delete(baseURL + `/dataSources/${id}`);
-        expect([204]).toContain(deleteRes.status());
-        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
+        expect(deleteRes.status()).toBe(204);
+        expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
 
     });
     test('[P&V-DAT04] - Verify Headers are added correctly', async () => {
@@ -76,7 +76,7 @@ test.describe('DataSources CRUD', () => {
             }
         };
         const createRes = await api.post(baseURL + '/dataSources', {data: createPayload});
-        expect(createRes.status()).toEqual(201);
+        expect(createRes.status()).toBe(201);
         const createdJson = await createRes.json();
         const id = createdJson?.data?.id || createdJson?.id || createdJson?.dataSourceId || createdJson?.dataSource?.id;
         const getRes = await api.get(baseURL + `/dataSources/${id}`);

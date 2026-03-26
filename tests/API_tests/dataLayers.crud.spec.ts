@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {test, expect} from '@playwright/test';
 import {__dirname, baseURL, newApiContext} from './utils/apiClient';
@@ -26,7 +27,7 @@ test.describe('DataLayers CRUD', () => {
         };
 
         const createRes = await api.post(baseURL + '/dataLayers', {data: createPayload});
-        expect([201]).toContain(createRes.status());
+        expect(createRes.status()).toBe(201);
         const duplicateRes = await api.post(baseURL + '/dataLayers', {data: createPayload});
 
         const created = await createRes.json();
@@ -39,11 +40,12 @@ test.describe('DataLayers CRUD', () => {
                 name: 'Updated name',
             },
         });
-        expect([200]).toContain(updateRes.status());
+        expect(updateRes.status()).toBe(200);
 
         const deleteRes = await api.delete(baseURL + `/dataLayers/${id}`);
-        expect([204]).toContain(deleteRes.status());
-        expect([409], 'Resource with same name should not be created.').toContain(duplicateRes.status())
+        expect(deleteRes.status()).toBe(204);
+
+        expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
     });
     test('POST without existing data source', async () => {
         const api = await newApiContext();

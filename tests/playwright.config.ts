@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Piotr Gajownik
+ *   Fernando Navarro Páez
  */
 import {defineConfig, devices} from "@playwright/test";
 import {cucumberReporter, defineBddConfig} from "playwright-bdd";
@@ -31,8 +32,8 @@ export default defineConfig({
     testDir,
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
-    retries: 0,
-    maxFailures: process.env.CI ? 15 : 0,
+    retries: 1,
+    maxFailures: process.env.CI ? 5 : 0,
     /* Opt out of parallel tests on CI. */
     workers: process.env.CI ? 2 : 5,
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */

@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS127541 @TP12613 @mode:serial @webGL
 Feature: [P&V-VIZ01] Select map to display
 
@@ -85,9 +86,10 @@ Feature: [P&V-VIZ01] Select map to display
     And I set filter with "MAP_admin_pub" 
     And I open more "MAP_admin_pub" in maps
     And I click "Edit" menu item
-    And I open Layers information
+    Then a form to add a new map visualisation is displayed
+    When I open Layers information
     And visibility icon display show value for "VIS_Pinkie" layer
-    When I click visibility on "VIS_Pinkie" layer
+    And I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
     And visibility icon display hidden value for "VIS_Pinkie" layer
     And I click "Save" button

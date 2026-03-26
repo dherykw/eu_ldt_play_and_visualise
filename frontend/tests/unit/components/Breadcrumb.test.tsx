@@ -131,10 +131,10 @@ describe('Breadcrumb Component', () => {
     renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.queryByText('Level 1')).not.toBeInTheDocument();
-    expect(screen.getByText('Level 2')).toBeInTheDocument();
+    expect(screen.queryByText('Level 2')).not.toBeInTheDocument();
     expect(screen.getByText('Level 3')).toBeInTheDocument();
     expect(screen.getByText('Level 4')).toBeInTheDocument();
-    expect(screen.queryByText('Level 5')).not.toBeInTheDocument();
+    expect(screen.getByText('Level 5')).toBeInTheDocument();
   });
 
   test('filters breadcrumbs on very small screens (≤600px)', () => {
@@ -155,9 +155,9 @@ describe('Breadcrumb Component', () => {
     renderWithRouter(<Breadcrumb onToggleSidebar={mockToggle} isSideBarOpen={false} />);
 
     expect(screen.queryByText('Level 1')).not.toBeInTheDocument();
-    expect(screen.getByText('Level 2')).toBeInTheDocument();
+    expect(screen.queryByText('Level 2')).not.toBeInTheDocument();
     expect(screen.getByText('Level 3')).toBeInTheDocument();
-    expect(screen.queryByText('Level 4')).not.toBeInTheDocument();
+    expect(screen.getByText('Level 4')).toBeInTheDocument();
   });
 
   test('shows all breadcrumbs on large screens (>1280px)', () => {

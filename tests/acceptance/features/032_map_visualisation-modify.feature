@@ -11,8 +11,10 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12730
   Scenario: P&V-MAP02-FTC04 - The system does not modify a map when the modification is cancelled
+    And I set filter with "testMap0"
     And I open more "testMap0" in maps
     And I click "Edit" menu item
+    Then a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC04-e | newDescription1 |
@@ -27,6 +29,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And I set filter with "testMap0" 
     And I open more "testMap0" in maps
     And I click "Edit" menu item
+    Then a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC03-e | newDescription1 |
@@ -38,8 +41,10 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12725
   Scenario: P&V-MAP02-FTC02 - The system displays an error when the base layer isn’t compatible
+    And I set filter with "testMap0"
     And I open more "testMap0" in maps
     And I click "Edit" menu item
+    Then a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description | Scope | Map Style Information |
       | FTC01-e | test        | Private    | fake_layer            |
@@ -49,8 +54,10 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   @TC12724
   Scenario: P&V-MAP02-FTC01 - The system successfully updates a map
+    And I set filter with "testMap0"
     And I open more "testMap0" in maps
     And I click "Edit" menu item
+    Then a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description    | Scope | Map Style Information |
       | FTC01-e | newDescription | Private    | Liberty_layer         |

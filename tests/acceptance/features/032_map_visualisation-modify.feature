@@ -27,6 +27,7 @@ Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
     And I set filter with "testMap0" 
     And I open more "testMap0" in maps
     And I click "Edit" menu item
+    Then a form to add a new map visualisation is displayed
     When I fill maps visualisation form with:
       | Name    | Description     |
       | FTC03-e | newDescription1 |

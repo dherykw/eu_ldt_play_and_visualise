@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: tool1-ingress-api
-  namespace: playvisualise
+  namespace: _%NAMESPACE%_
   annotations:
     kubernetes.io/ingress.class: nginx
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
@@ -20,7 +20,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: tool1.server.example
+  - host: _%FRONTEND_URL%_
     http:
       paths:
       - path: /api(/|$)(.*)
@@ -35,7 +35,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: tool1-ingress
-  namespace: playvisualise
+  namespace: _%NAMESPACE%_
   annotations:
     kubernetes.io/ingress.class: nginx
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
@@ -47,7 +47,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-  - host: tool1.server.example
+  - host:  _%FRONTEND_URL%_
     http:
       paths:
       - path: /(.*)

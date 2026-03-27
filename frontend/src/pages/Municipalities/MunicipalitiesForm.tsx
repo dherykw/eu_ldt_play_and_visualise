@@ -27,8 +27,9 @@ import {
 } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import PVNumberField from '../../components/Forms/PVNumberField';
 import PVTextField from '../../components/Forms/PVTextField';
-import isDecimalPlacesValid from '../../components/Forms/validations/isDecimalPlacesValid';
+import { isValidNumber } from '../../components/Forms/validations/isValidNumber';
 import isLessThan from '../../components/Forms/validations/isLessThan';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
@@ -261,19 +262,18 @@ function MunicipalitiesForm({
         </AccordionSummary>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
+            <PVNumberField
               name="geographicalBoundary.minLatitude"
               control={control as Control<MunicipalitiesFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLatitude`)}
-              type="number"
               rules={{
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
                 validate: {
                   paired: validateMinLatitude,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                  valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
                 },
               }}
               muiProps={{
@@ -289,19 +289,18 @@ function MunicipalitiesForm({
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
+            <PVNumberField
               name="geographicalBoundary.maxLatitude"
               control={control as Control<MunicipalitiesFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLatitude`)}
-              type="number"
               rules={{
                 required: t('common.required_field'),
                 min: { value: -90, message: t('common.invalid') },
                 max: { value: 90, message: t('common.invalid') },
                 validate: {
                   paired: validateMaxLatitude,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                  valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
                 },
               }}
               muiProps={{
@@ -319,19 +318,18 @@ function MunicipalitiesForm({
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, paddingLeft: '16px' }}>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
+            <PVNumberField
               name="geographicalBoundary.minLongitude"
               control={control as Control<MunicipalitiesFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.minLongitude`)}
-              type="number"
               rules={{
                 required: t('common.required_field'),
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
                 validate: {
                   paired: validateMinLong,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                  valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
                 },
               }}
               muiProps={{
@@ -347,19 +345,18 @@ function MunicipalitiesForm({
             />
           </Box>
           <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-            <PVTextField
+            <PVNumberField
               name="geographicalBoundary.maxLongitude"
               control={control as Control<MunicipalitiesFormData>}
               label={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`) + ' *'}
               placeholder={t(`${TRANSLATION_PREFIX}.fields.geographicalBoundary.maxLongitude`)}
-              type="number"
               rules={{
                 required: t('common.required_field'),
                 min: { value: -180, message: t('common.invalid') },
                 max: { value: 180, message: t('common.invalid') },
                 validate: {
                   paired: validateMaxLong,
-                  decimalPlaces: (value) => isDecimalPlacesValid(value, 6) || t('common.invalid'),
+                  valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
                 },
               }}
               muiProps={{

@@ -522,7 +522,8 @@
         "noVisiblePlots": "Aucun graphique visible disponible",
         "fetchingError": "Erreur lors de la récupération des données : ",
         "noData": "Aucune donnée disponible. Veuillez sélectionner une autre couche de données ou vérifier la source des données.",
-        "plotPreview" : "Impossible d'afficher l'aperçu du graphique"
+        "plotPreview" : "Impossible d'afficher l'aperçu du graphique",
+        "invalidConfiguration": "Erreur lors du rendu du graphique. Configuration invalide."
       },
       "sections": {
         "plotInformation": "Informations de Base",

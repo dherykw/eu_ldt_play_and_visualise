@@ -16,7 +16,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Control, SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
@@ -36,7 +36,7 @@ import fetchLayersData from '../../utils/fetchLayersData';
 import formatString from '../../utils/formatString';
 import PlotPreview from './PlotPreview';
 import renderPlotForm from './utils/renderPlotForm';
-import { DataItem, PlotType } from './utils/shared';
+import { DataItem, isConfigurationComplete, PlotType } from './utils/shared';
 
 interface PlotsFormProps {
   readonly initialData?: Partial<PlotsFormData>;
@@ -84,6 +84,7 @@ function PlotsForm({
     reset,
     watch,
     trigger,
+    setValue,
     formState: { isSubmitting, dirtyFields, isValid },
   } = useForm<PlotsFormData>({
     mode: 'all',
@@ -138,6 +139,15 @@ function PlotsForm({
   };
 
   const plotType = watch('plotType') || 'BAR_DIAGRAM';
+
+  const previousPlotTypeRef = useRef(plotType);
+
+  useEffect(() => {
+    if (previousPlotTypeRef.current !== plotType) {
+      previousPlotTypeRef.current = plotType;
+      setValue('configuration', {}, { shouldDirty: true, shouldValidate: true });
+    }
+  }, [plotType, setValue]);
 
   const [plotData, setPlotData] = useState<DataItem[] | null>(null);
   const [properties, setProperties] = useState<string[]>([]);
@@ -206,6 +216,7 @@ function PlotsForm({
 
   const hasErrors = plotErrors && plotErrors.length > 0;
   const isEmpty = plotData?.length === 0;
+  const isConfigComplete = isConfigurationComplete(plotType as PlotType, configuration);
 
   return (
     <Box
@@ -377,7 +388,7 @@ function PlotsForm({
                 </Typography>
               </Box>
             ))}
-          {!hasErrors && !isEmpty && plotData && plotType && (
+          {!hasErrors && !isEmpty && plotData && plotType && isConfigComplete && (
             <Box sx={{ width: '100%', maxWidth: '100%', height: '100%', minHeight: '360px' }}>
               <PlotPreview
                 data={plotData}

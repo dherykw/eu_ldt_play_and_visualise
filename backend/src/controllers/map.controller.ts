@@ -650,7 +650,6 @@ export const checkMapLayerDependencies = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkMapLayerDependencies';
-  console.log('Checking map layer dependencies with params:', req.params); // Debug log
 
   try {
     const { mapId, layerId } = req.params;

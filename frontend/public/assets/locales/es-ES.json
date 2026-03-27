@@ -523,7 +523,8 @@
         "noVisiblePlots": "No hay gráficos visibles disponibles",
         "fetchingError": "Error fetching data: ",
         "noData": "No hay datos disponibles. Seleccione una capa de datos diferente o verifique la fuente de datos.",
-        "plotPreview" : "No se puede mostrar la vista previa del gráfico"
+        "plotPreview" : "No se puede mostrar la vista previa del gráfico",
+        "invalidConfiguration": "Error al renderizar el plot. Configuración invalida."
       },
       "sections": {
         "plotInformation": "Información Básica",

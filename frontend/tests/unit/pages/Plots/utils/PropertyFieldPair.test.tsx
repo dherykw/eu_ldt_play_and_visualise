@@ -56,7 +56,13 @@ interface TestFormData {
   values: string[];
 }
 
-function TestWrapper({ properties }: { readonly properties: string[] }) {
+function TestWrapper({
+  categoryOptions,
+  valueOptions,
+}: {
+  readonly categoryOptions: string[];
+  readonly valueOptions?: string[];
+}) {
   const { control } = useForm<TestFormData>({
     defaultValues: {
       categories: '',
@@ -70,7 +76,8 @@ function TestWrapper({ properties }: { readonly properties: string[] }) {
     <PropertyFieldPair
       control={control}
       t={mockT}
-      properties={properties}
+      categoryOptions={categoryOptions}
+      valueOptions={valueOptions ?? categoryOptions}
       translationPrefix="domains.plots"
       categoriesFieldName="categories"
       valuesFieldName="values"
@@ -82,7 +89,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render without crashing', () => {
     const properties = ['property1', 'property2', 'property3'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     expect(screen.getByTestId('pv-select-categories')).toBeInTheDocument();
     expect(screen.getByTestId('pv-select-values')).toBeInTheDocument();
@@ -91,7 +98,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render categories field (PVSelect) with correct props', () => {
     const properties = ['building_id', 'cost', 'initial_co2'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const selectElement = screen.getByTestId('pv-select-categories');
     expect(selectElement).toBeInTheDocument();
@@ -102,7 +109,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render values field (PVSelect multiple) with correct props', () => {
     const properties = ['building_id', 'cost', 'initial_co2'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const multiSelectElement = screen.getByTestId('pv-select-values');
     expect(multiSelectElement).toBeInTheDocument();
@@ -113,7 +120,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render categories field in single select mode', () => {
     const properties = ['property1'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const categoriesSelect = screen.getByTestId('select-categories');
     expect(categoriesSelect).toHaveAttribute('data-multiple', 'false');
@@ -122,7 +129,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render values field in multiple select mode', () => {
     const properties = ['property1'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const valuesSelect = screen.getByTestId('select-values');
     expect(valuesSelect).toHaveAttribute('data-multiple', 'true');
@@ -131,7 +138,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render values field with maxChips=1', () => {
     const properties = ['property1'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const valuesSelect = screen.getByTestId('select-values');
     expect(valuesSelect).toHaveAttribute('data-maxchips', '1');
@@ -140,7 +147,7 @@ describe('PropertyFieldPair Component', () => {
   it('should format properties correctly as options', () => {
     const properties = ['building_id', 'cost', 'initial_co2'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const selectElement = screen.getByTestId('select-categories');
     const options = Array.from(selectElement.querySelectorAll('option'));
@@ -154,7 +161,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render with empty properties array', () => {
     const properties: string[] = [];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const selectElement = screen.getByTestId('select-categories');
     const options = Array.from(selectElement.querySelectorAll('option'));
@@ -165,7 +172,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render both fields side by side', () => {
     const properties = ['property1', 'property2'];
 
-    const { container } = render(<TestWrapper properties={properties} />);
+    const { container } = render(<TestWrapper categoryOptions={properties} />);
 
     const boxContainer = container.querySelector('.MuiBox-root');
     expect(boxContainer).toBeInTheDocument();
@@ -174,7 +181,7 @@ describe('PropertyFieldPair Component', () => {
   it('should pass correct field names to components', () => {
     const properties = ['property1'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     expect(screen.getByTestId('pv-select-categories')).toBeInTheDocument();
     expect(screen.getByTestId('pv-select-values')).toBeInTheDocument();
@@ -183,7 +190,7 @@ describe('PropertyFieldPair Component', () => {
   it('should handle properties with special characters', () => {
     const properties = ['property_with_underscore', 'property-with-dash', 'property.with.dot'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const selectElement = screen.getByTestId('select-categories');
     const options = Array.from(selectElement.querySelectorAll('option'));
@@ -197,7 +204,7 @@ describe('PropertyFieldPair Component', () => {
   it('should render with large number of properties', () => {
     const properties = Array.from({ length: 50 }, (_, i) => `property_${i}`);
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const selectElement = screen.getByTestId('select-categories');
     const options = Array.from(selectElement.querySelectorAll('option'));
@@ -208,7 +215,7 @@ describe('PropertyFieldPair Component', () => {
   it('should apply translation prefix correctly', () => {
     const properties = ['property1'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     expect(screen.getByText('domains.plots.fields.categories *')).toBeInTheDocument();
     expect(screen.getByText('domains.plots.fields.values *')).toBeInTheDocument();
@@ -217,7 +224,7 @@ describe('PropertyFieldPair Component', () => {
   it('should pass same options to both fields', () => {
     const properties = ['property1', 'property2'];
 
-    render(<TestWrapper properties={properties} />);
+    render(<TestWrapper categoryOptions={properties} />);
 
     const categoriesOptions = Array.from(
       screen.getByTestId('select-categories').querySelectorAll('option'),
@@ -228,5 +235,34 @@ describe('PropertyFieldPair Component', () => {
 
     expect(categoriesOptions).toHaveLength(valuesOptions.length);
     expect(categoriesOptions[0].textContent).toBe(valuesOptions[0].textContent);
+  });
+
+  it('should exclude the selected category from values options', () => {
+    function WrapperWithCategory({ categoryOptions }: { readonly categoryOptions: string[] }) {
+      const { control } = useForm<TestFormData>({
+        defaultValues: { categories: 'property1', values: [] },
+      });
+      return (
+        <PropertyFieldPair
+          control={control}
+          t={(key: string) => key}
+          categoryOptions={categoryOptions}
+          valueOptions={categoryOptions}
+          translationPrefix="domains.plots"
+          categoriesFieldName="categories"
+          valuesFieldName="values"
+        />
+      );
+    }
+
+    const properties = ['property1', 'property2', 'property3'];
+    render(<WrapperWithCategory categoryOptions={properties} />);
+
+    const valuesOptions = Array.from(
+      screen.getByTestId('select-values').querySelectorAll('option'),
+    );
+
+    expect(valuesOptions).toHaveLength(2);
+    expect(valuesOptions.map((o) => o.getAttribute('value'))).not.toContain('property1');
   });
 });

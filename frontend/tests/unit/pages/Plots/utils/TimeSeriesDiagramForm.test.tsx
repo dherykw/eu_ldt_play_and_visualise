@@ -9,6 +9,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import PVSelect from '../../../../../src/components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../../src/models/plots.model';
+import { DataItem } from '../../../../../src/pages/Plots/utils/shared';
 import TimeSeriesDiagramForm from '../../../../../src/pages/Plots/utils/timeSeries/TimesSeriesDiagramForm';
 import formatString from '../../../../../src/utils/formatString';
 
@@ -52,6 +53,10 @@ function TestWrapper({ children }: TestWrapperProps) {
 describe('TimeSeriesDiagramForm', () => {
   const mockT = jest.fn((key: string) => key);
   const mockProperties = ['date', 'temperature', 'humidity', 'pressure'];
+  const mockData: DataItem[] = [
+    { date: '2024-01-15', temperature: 20, humidity: 55, pressure: 1013 },
+    { date: '2024-02-20', temperature: 22, humidity: 60, pressure: 1015 },
+  ];
 
   beforeEach(() => {
     mockedPVSelect.mockClear();
@@ -64,7 +69,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -77,7 +87,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -89,7 +104,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -101,7 +121,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -116,7 +141,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -124,18 +154,21 @@ describe('TimeSeriesDiagramForm', () => {
       const select = screen.getByTestId('select-configuration.categories');
       const options = select.querySelectorAll('option');
 
-      expect(options).toHaveLength(4);
+      // Only date columns should appear as categories
+      expect(options).toHaveLength(1);
       expect(options[0].textContent).toBe('Date');
-      expect(options[1].textContent).toBe('Temperature');
-      expect(options[2].textContent).toBe('Humidity');
-      expect(options[3].textContent).toBe('Pressure');
     });
 
     it('passes required validation rule', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -157,21 +190,30 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
 
-      mockProperties.forEach((prop) => {
-        expect(mockedFormatString).toHaveBeenCalledWith(prop);
-      });
+      // Only date properties are passed to formatString for categories
+      expect(mockedFormatString).toHaveBeenCalledWith('date');
     });
 
     it('renders categories field in single select mode', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -189,7 +231,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -197,16 +244,22 @@ describe('TimeSeriesDiagramForm', () => {
       const select = screen.getByTestId('select-configuration.values');
       const options = select.querySelectorAll('option');
 
-      expect(options).toHaveLength(4);
-      expect(options[0].textContent).toBe('Date');
-      expect(options[1].textContent).toBe('Temperature');
+      expect(options).toHaveLength(3);
+      expect(options[0].textContent).toBe('Temperature');
+      expect(options[1].textContent).toBe('Humidity');
+      expect(options[2].textContent).toBe('Pressure');
     });
 
     it('passes required validation rule', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -228,7 +281,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -244,7 +302,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -262,7 +325,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -274,7 +342,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -287,7 +360,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -312,10 +390,17 @@ describe('TimeSeriesDiagramForm', () => {
     });
 
     it('handles single property', () => {
+      const singleData: DataItem[] = [{ date: '2024-01-15' }, { date: '2024-02-20' }];
+
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={['date']} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={['date']}
+              data={singleData}
+            />
           )}
         </TestWrapper>,
       );
@@ -328,18 +413,38 @@ describe('TimeSeriesDiagramForm', () => {
     });
 
     it('handles many properties', () => {
-      const manyProps = Array.from({ length: 20 }, (_, i) => `metric${i}`);
+      const manyProps = ['date', ...Array.from({ length: 19 }, (_, i) => `metric${i}`)];
+      const manyData: DataItem[] = [
+        {
+          date: '2024-01-15',
+          ...Object.fromEntries(Array.from({ length: 19 }, (_, i) => [`metric${i}`, i])),
+        },
+        {
+          date: '2024-02-20',
+          ...Object.fromEntries(Array.from({ length: 19 }, (_, i) => [`metric${i}`, i + 10])),
+        },
+      ];
 
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={manyProps} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={manyProps}
+              data={manyData}
+            />
           )}
         </TestWrapper>,
       );
 
+      // Only 'date' is a date column
       const categoriesSelect = screen.getByTestId('select-configuration.categories');
-      expect(categoriesSelect.querySelectorAll('option')).toHaveLength(20);
+      expect(categoriesSelect.querySelectorAll('option')).toHaveLength(1);
+
+      // 19 numeric columns
+      const valuesSelect = screen.getByTestId('select-configuration.values');
+      expect(valuesSelect.querySelectorAll('option')).toHaveLength(19);
     });
   });
 
@@ -348,7 +453,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );
@@ -368,7 +478,12 @@ describe('TimeSeriesDiagramForm', () => {
       render(
         <TestWrapper>
           {({ control }) => (
-            <TimeSeriesDiagramForm control={control} t={mockT} properties={mockProperties} />
+            <TimeSeriesDiagramForm
+              control={control}
+              t={mockT}
+              properties={mockProperties}
+              data={mockData}
+            />
           )}
         </TestWrapper>,
       );

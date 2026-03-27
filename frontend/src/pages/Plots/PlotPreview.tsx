@@ -4,6 +4,8 @@
  * Authors:
  *   Luis Aviles
  */
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Box, Typography, useTheme } from '@mui/material';
 import {
   ArcElement,
   BarElement,
@@ -17,6 +19,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Line, Pie, Scatter } from 'react-chartjs-2';
+import { useTranslation } from 'react-i18next';
 import { ConfigurationModel, PlotType } from '../../models/plots.model';
 import getBarDiagramData, { BarDiagramResult } from './utils/barDiagram/BarDiagramDataProcessor';
 import getHistogramChartData, { HistogramResult } from './utils/histogram/HistrogramDataProcessor';
@@ -28,6 +31,7 @@ import { DataItem } from './utils/shared';
 import getTimeSeriesPlotData, {
   TimeSeriesResult,
 } from './utils/timeSeries/TimeSeriesDataProcessor';
+import validatePlotConfiguration from './utils/validatePlotConfiguration';
 
 ChartJS.register(
   CategoryScale,
@@ -86,6 +90,31 @@ function PlotPreview({
   compactMode = false,
   color,
 }: PlotPreviewProps) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  const validation = validatePlotConfiguration(plotType, configuration, data);
+
+  if (!validation.valid) {
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 1,
+          width: '100%',
+          height: '100%',
+        }}
+      >
+        <InfoOutlinedIcon fontSize="small" sx={{ color: '#D32F2F' }} />
+        <Typography sx={{ ...theme.typography.subtitle2, color: '#D32F2F', fontSize: '12px' }}>
+          {t('domains.plots.errors.invalidConfiguration')}
+        </Typography>
+      </Box>
+    );
+  }
+
   let plotResult: PlotResult;
 
   switch (plotType) {

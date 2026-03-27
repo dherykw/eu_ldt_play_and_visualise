@@ -4,7 +4,11 @@
  * Authors:
  *   Luis Aviles
  */
-import { convertValuesToArray } from '../../../../../src/pages/Plots/utils/shared';
+import {
+  convertValuesToArray,
+  isConfigurationComplete,
+  PlotType,
+} from '../../../../../src/pages/Plots/utils/shared';
 
 describe('convertValuesToArray', () => {
   describe('when input is already an array', () => {
@@ -172,6 +176,105 @@ describe('convertValuesToArray', () => {
       const input = '123';
       const result = convertValuesToArray(input);
       expect(result).toEqual([]);
+    });
+  });
+});
+
+describe('isConfigurationComplete', () => {
+  describe('BAR_DIAGRAM', () => {
+    it('should return true when categories and values are provided', () => {
+      const config = { categories: 'country', values: '["population"]' };
+      expect(isConfigurationComplete(PlotType.BAR_DIAGRAM, config)).toBe(true);
+    });
+
+    it('should return false when only categories is provided', () => {
+      const config = { categories: 'country', values: '' };
+      expect(isConfigurationComplete(PlotType.BAR_DIAGRAM, config)).toBe(false);
+    });
+
+    it('should return false when only values is provided', () => {
+      const config = { categories: '', values: '["population"]' };
+      expect(isConfigurationComplete(PlotType.BAR_DIAGRAM, config)).toBe(false);
+    });
+
+    it('should return false when neither is provided', () => {
+      const config = {};
+      expect(isConfigurationComplete(PlotType.BAR_DIAGRAM, config)).toBe(false);
+    });
+  });
+
+  describe('PIE_CHART', () => {
+    it('should return true when categories and values are provided', () => {
+      const config = { categories: 'region', values: '["sales"]' };
+      expect(isConfigurationComplete(PlotType.PIE_CHART, config)).toBe(true);
+    });
+
+    it('should return false when categories is missing', () => {
+      const config = { values: '["sales"]' };
+      expect(isConfigurationComplete(PlotType.PIE_CHART, config)).toBe(false);
+    });
+
+    it('should return false when values is missing', () => {
+      const config = { categories: 'region' };
+      expect(isConfigurationComplete(PlotType.PIE_CHART, config)).toBe(false);
+    });
+  });
+
+  describe('TIME_SERIES_PLOT', () => {
+    it('should return true when categories and values are provided', () => {
+      const config = { categories: 'date', values: '["temperature"]' };
+      expect(isConfigurationComplete(PlotType.TIME_SERIES_PLOT, config)).toBe(true);
+    });
+
+    it('should return false when incomplete', () => {
+      const config = { categories: 'date' };
+      expect(isConfigurationComplete(PlotType.TIME_SERIES_PLOT, config)).toBe(false);
+    });
+  });
+
+  describe('HISTOGRAM', () => {
+    it('should return true when values is provided', () => {
+      const config = { values: 'height' };
+      expect(isConfigurationComplete(PlotType.HISTOGRAM, config)).toBe(true);
+    });
+
+    it('should return false when values is missing', () => {
+      const config = {};
+      expect(isConfigurationComplete(PlotType.HISTOGRAM, config)).toBe(false);
+    });
+
+    it('should return false when values is empty string', () => {
+      const config = { values: '' };
+      expect(isConfigurationComplete(PlotType.HISTOGRAM, config)).toBe(false);
+    });
+  });
+
+  describe('SCATTERPLOT', () => {
+    it('should return true when both xAxis and yAxis are provided', () => {
+      const config = { xAxis: 'height', yAxis: 'weight' };
+      expect(isConfigurationComplete(PlotType.SCATTERPLOT, config)).toBe(true);
+    });
+
+    it('should return false when only xAxis is provided', () => {
+      const config = { xAxis: 'height' };
+      expect(isConfigurationComplete(PlotType.SCATTERPLOT, config)).toBe(false);
+    });
+
+    it('should return false when only yAxis is provided', () => {
+      const config = { yAxis: 'weight' };
+      expect(isConfigurationComplete(PlotType.SCATTERPLOT, config)).toBe(false);
+    });
+
+    it('should return false when neither is provided', () => {
+      const config = {};
+      expect(isConfigurationComplete(PlotType.SCATTERPLOT, config)).toBe(false);
+    });
+  });
+
+  describe('unknown plot type', () => {
+    it('should return false for an unsupported plot type', () => {
+      const config = { categories: 'x', values: '["y"]' };
+      expect(isConfigurationComplete('UNKNOWN_TYPE' as PlotType, config)).toBe(false);
     });
   });
 });

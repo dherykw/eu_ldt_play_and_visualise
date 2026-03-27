@@ -5,20 +5,35 @@
  *   Luis Aviles
  */
 import { Box } from '@mui/material';
-import { Control } from 'react-hook-form';
+import { Control, useWatch } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import { PlotsFormData } from '../../../../models/plots.model';
+import { getNumericProperties } from '../../../../utils/filterNumericProperties';
 import formatString from '../../../../utils/formatString';
+import { DataItem } from '../shared';
 
 interface Props {
   readonly control: Control<PlotsFormData>;
   readonly t: (key: string) => string;
   readonly properties: string[];
+  readonly data?: DataItem[] | null;
 }
 
-export default function ScatterDiagramForm({ control, t, properties }: Props) {
+export default function ScatterDiagramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
+
+  const numericProperties = getNumericProperties(properties, data);
+  const propertyOptions = numericProperties.map((prop) => ({
+    label: formatString(prop),
+    value: prop,
+  }));
+
+  const selectedXAxis = useWatch({ control, name: 'configuration.xAxis' });
+  const selectedYAxis = useWatch({ control, name: 'configuration.yAxis' });
+
+  const xAxisOptions = propertyOptions.filter((opt) => opt.value !== selectedYAxis);
+  const yAxisOptions = propertyOptions.filter((opt) => opt.value !== selectedXAxis);
 
   return (
     <Box
@@ -31,7 +46,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.xAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.xAxis`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={xAxisOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -45,7 +60,7 @@ export default function ScatterDiagramForm({ control, t, properties }: Props) {
             name="configuration.yAxis"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.yAxis`) + ' *'}
-            options={properties.map((prop) => ({ label: formatString(prop), value: prop }))}
+            options={yAxisOptions}
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

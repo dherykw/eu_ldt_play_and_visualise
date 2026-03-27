@@ -27,15 +27,14 @@ function isValidTypeAndFormat(value: unknown, allowNegatives: boolean): boolean 
   return false;
 }
 
+const NUMBER_PATTERN = /^[+-]?\d+(\.\d+)?$/;
+
 function isValidStringNumber(value: string, allowNegatives: boolean): boolean {
   if (value !== value.trim()) return false;
   if (value.toLowerCase().includes('e')) return false;
-  const pattern = getNumberPattern(allowNegatives);
-  return pattern.test(value);
-}
-
-function getNumberPattern(allowNegatives: boolean): RegExp {
-  return allowNegatives ? /^[+-]?\d+(\.\d+)?$/ : /^\+?\d+(\.\d+)?$/;
+  if (!NUMBER_PATTERN.test(value)) return false;
+  if (!allowNegatives && value.startsWith('-')) return false;
+  return true;
 }
 
 function hasValidDecimalPlaces(numValue: number, decimalPlaces: number): boolean {

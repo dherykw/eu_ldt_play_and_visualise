@@ -19,7 +19,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
-  namespace: playvisualise
+  namespace: _%NAMESPACE%_
   labels:
     app: tool1
 spec:

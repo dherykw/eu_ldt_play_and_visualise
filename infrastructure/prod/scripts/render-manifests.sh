@@ -103,6 +103,7 @@ render_file() {
     -e "s|_%OAUTH2_CLIENT_ID%_|${OAUTH2_CLIENT_ID}|g" \
     -e "s|_%OAUTH2_REALM%_|${OAUTH2_REALM}|g" \
     -e "s|_%FRONTEND_URL%_|${FRONTEND_URL}|g" \
+    -e "s|_%TOOL1_HOSTNAME%_|${TOOL1_HOSTNAME}|g" \
     -e "s|_%COOKIE_DOMAIN%_|${COOKIE_DOMAIN}|g" \
     -e "s|_%TOOLS_LIST_API%_|${TOOLS_LIST_API}|g" \
     -e "s|_%TOOL1_API_BASE_URL%_|${TOOL1_API_BASE_URL}|g" \

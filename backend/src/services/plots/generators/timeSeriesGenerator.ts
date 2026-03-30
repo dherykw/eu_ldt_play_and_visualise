@@ -29,6 +29,10 @@ interface TimeSeriesResult {
 
 function parseCategoriesToDates(categories: unknown[]): (string | Date)[] {
   return categories.map((cat) => {
+    const numericValue = Number(cat);
+    if (!Number.isNaN(numericValue) && numericValue >= 1e12 && numericValue < 1e13) {
+      return new Date(numericValue);
+    }
     const catString = String(cat);
     const dateValue = new Date(catString);
     return Number.isNaN(dateValue.getTime()) ? catString : dateValue;

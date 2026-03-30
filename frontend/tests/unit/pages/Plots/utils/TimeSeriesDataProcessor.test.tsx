@@ -280,4 +280,88 @@ describe('getTimeSeriesPlotData', () => {
     expect(result.labels).toHaveLength(2);
     expect(typeof result.labels[0]).toBe('string');
   });
+
+  describe('epoch millisecond timestamps', () => {
+    const epochData: DataItem[] = [
+      { time: 1774600409552, value: 100 },
+      { time: 1774600286490, value: 200 },
+      { time: 1774600235300, value: 150 },
+    ];
+
+    it('converts epoch millisecond numbers to Date objects', () => {
+      const configuration = {
+        categories: 'time',
+        values: 'value',
+      } as unknown as ConfigurationModel;
+
+      const result = getTimeSeriesPlotData(configuration, epochData);
+
+      expect(result.labels).toHaveLength(3);
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+    });
+
+    it('correctly converts epoch ms to expected Date values', () => {
+      const configuration = {
+        categories: 'time',
+        values: 'value',
+      } as unknown as ConfigurationModel;
+
+      const result = getTimeSeriesPlotData(configuration, epochData);
+
+      expect(result.labels[0]).toEqual(new Date(1774600409552));
+      expect(result.labels[1]).toEqual(new Date(1774600286490));
+      expect(result.labels[2]).toEqual(new Date(1774600235300));
+    });
+
+    it('handles epoch ms as strings', () => {
+      const stringEpochData: DataItem[] = [
+        { time: '1774600409552', value: 100 },
+        { time: '1774600286490', value: 200 },
+      ];
+
+      const configuration = {
+        categories: 'time',
+        values: 'value',
+      } as unknown as ConfigurationModel;
+
+      const result = getTimeSeriesPlotData(configuration, stringEpochData);
+
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+      expect(result.labels[0]).toEqual(new Date(1774600409552));
+    });
+
+    it('does not treat small numbers as epoch ms timestamps', () => {
+      const smallNumberData: DataItem[] = [
+        { time: 2020, value: 100 },
+        { time: 2021, value: 200 },
+      ];
+
+      const configuration = {
+        categories: 'time',
+        values: 'value',
+      } as unknown as ConfigurationModel;
+
+      const result = getTimeSeriesPlotData(configuration, smallNumberData);
+
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+    });
+
+    it('returns correct datasets alongside epoch ms labels', () => {
+      const configuration = {
+        categories: 'time',
+        values: 'value',
+      } as unknown as ConfigurationModel;
+
+      const result = getTimeSeriesPlotData(configuration, epochData);
+
+      expect(result.datasets).toHaveLength(1);
+      expect(result.datasets[0].data).toEqual([100, 200, 150]);
+    });
+  });
 });

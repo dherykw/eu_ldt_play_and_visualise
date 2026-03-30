@@ -148,4 +148,81 @@ describe('buildTimeSeriesConfig', () => {
     const result = buildTimeSeriesConfig(plot, data);
     expect(result.datasets[0].data).toEqual([10, null, 30]);
   });
+
+  describe('epoch millisecond timestamps', () => {
+    it('should convert epoch ms numbers to Date objects', () => {
+      const plot = {
+        configuration: {
+          categories: 'time',
+          values: 'val',
+        },
+      };
+      const data = [
+        { time: 1774600409552, val: 10 },
+        { time: 1774600286490, val: 20 },
+        { time: 1774600235300, val: 30 },
+      ];
+      const result = buildTimeSeriesConfig(plot, data);
+      expect(result.labels).toHaveLength(3);
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+      expect(result.labels[0]).toEqual(new Date(1774600409552));
+      expect(result.labels[1]).toEqual(new Date(1774600286490));
+      expect(result.labels[2]).toEqual(new Date(1774600235300));
+    });
+
+    it('should convert epoch ms strings to Date objects', () => {
+      const plot = {
+        configuration: {
+          categories: 'time',
+          values: 'val',
+        },
+      };
+      const data = [
+        { time: '1774600409552', val: 10 },
+        { time: '1774600286490', val: 20 },
+      ];
+      const result = buildTimeSeriesConfig(plot, data);
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+      expect(result.labels[0]).toEqual(new Date(1774600409552));
+    });
+
+    it('should not treat small numbers as epoch ms', () => {
+      const plot = {
+        configuration: {
+          categories: 'year',
+          values: 'val',
+        },
+      };
+      const data = [
+        { year: 2020, val: 10 },
+        { year: 2021, val: 20 },
+      ];
+      const result = buildTimeSeriesConfig(plot, data);
+      expect(result.labels).toHaveLength(2);
+      result.labels.forEach((label) => {
+        expect(label instanceof Date).toBe(true);
+      });
+    });
+
+    it('should return correct datasets with epoch ms labels', () => {
+      const plot = {
+        configuration: {
+          categories: 'time',
+          values: ['val1', 'val2'],
+        },
+      };
+      const data = [
+        { time: 1774600409552, val1: 10, val2: 5 },
+        { time: 1774600286490, val1: 20, val2: 7 },
+      ];
+      const result = buildTimeSeriesConfig(plot, data);
+      expect(result.datasets).toHaveLength(2);
+      expect(result.datasets[0].data).toEqual([10, 20]);
+      expect(result.datasets[1].data).toEqual([5, 7]);
+    });
+  });
 });

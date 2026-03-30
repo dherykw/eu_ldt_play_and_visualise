@@ -87,6 +87,19 @@ describe('getHistogramChartData', () => {
     });
   });
 
+  it('clamps interval to 100 when a larger value is provided', () => {
+    const config = {
+      values: 'energy',
+      interval: '500',
+      histogramStyle: 'VERTICAL',
+      frequencyType: 'ABSOLUTE',
+    } as unknown as ConfigurationModel;
+
+    const result = getHistogramChartData(config, mockData);
+
+    expect(result.labels.length).toBeLessThanOrEqual(100);
+  });
+
   it('computes min/max correctly and respects configured min/max if valid', () => {
     const config = {
       values: 'cost',

@@ -364,5 +364,82 @@ describe('validatePlotConfiguration', () => {
       const result = validatePlotConfiguration(plotType, cfg({ values: 'values' }), data);
       expect(result).toEqual({ valid: false });
     });
+
+    it('returns valid when interval is within range', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '50' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns valid when interval is at minimum boundary (1)', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '1' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns valid when interval is at maximum boundary (100)', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '100' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns valid when interval is empty', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns valid when interval is not provided', () => {
+      const result = validatePlotConfiguration(plotType, cfg({ values: 'value' }), numericData());
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns invalid when interval exceeds 100', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '101' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: false });
+    });
+
+    it('returns invalid when interval is 0', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '0' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: false });
+    });
+
+    it('returns invalid when interval is negative', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: '-5' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: false });
+    });
+
+    it('returns invalid when interval is not a number', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ values: 'value', interval: 'abc' }),
+        numericData(),
+      );
+      expect(result).toEqual({ valid: false });
+    });
   });
 });

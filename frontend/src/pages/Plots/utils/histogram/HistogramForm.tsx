@@ -21,6 +21,8 @@ interface Props {
   readonly data: DataItem[] | null;
 }
 
+const MAX_INTERVAL = 100;
+
 export default function HistogramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
 
@@ -99,6 +101,16 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.interval`)}
             type="number"
+            rules={{
+              min: {
+                value: 1,
+                message: t('common.interval_out_of_range'),
+              },
+              max: {
+                value: MAX_INTERVAL,
+                message: t('common.interval_out_of_range'),
+              },
+            }}
             muiProps={{
               InputProps: { sx: inputStyleSx },
             }}

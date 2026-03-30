@@ -109,7 +109,7 @@
   },
   {
     "name": "AT_Test_tim",
-    "dataSource": "AT_Populated_places",
+    "dataSource": "AT_DS_Earthquakes",
     "type": "STATIC",
     "configuration": {}
   },
@@ -136,5 +136,13 @@
     "dataSource": "Data Platform Building",
     "type": "REAL_TIME",
     "configuration": {}
+  },
+  {
+    "name": "AT_DL_Earthquakes",
+    "dataSource": "AT_DS_Earthquakes",
+    "type": "SCHEDULED",
+    "configuration": {
+      "scheduled_interval": "10"
+    }
   }
 ]

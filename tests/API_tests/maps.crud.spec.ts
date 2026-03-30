@@ -5,48 +5,77 @@
  *   Piotr Gajownik
  *   Fernando Navarro Páez
  */
-import {test, expect} from '@playwright/test';
-import {__dirname, baseURL, newApiContext} from './utils/apiClient';
-import * as fs from "fs";
+import { test, expect } from '@playwright/test';
+import { __dirname, baseURL, newApiContext } from './utils/apiClient';
+import * as fs from 'fs';
+
+const DEFAULT_MAP_FIELDS = {
+  scope: 'PUBLIC',
+  description: 'string',
+  layers: [],
+  plots: [],
+  municipalities: [],
+};
 
 function randSuffix() {
-    return Math.random().toString(36).slice(2, 8);
+  return Math.random().toString(36).slice(2, 8);
 }
 
 test.describe('Maps CRUD', () => {
-    test('POST -> PUT -> DELETE', async () => {
-        const api = await newApiContext();
-        const name = `test-map-${randSuffix()}`;
-        const layer = JSON.parse(fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8'));
+  test('POST -> PUT -> DELETE', async () => {
+    const api = await newApiContext();
+    const name = `test-map-${randSuffix()}`;
+    const layer = JSON.parse(
+      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
+    );
 
-        const createPayload: any = {
-            name,
-            "scope": "PUBLIC",
-            "description": "string",
-            "style_url": layer.id,
-            "layers": [],
-            "plots": [],
-            municipalities:[]
-        };
-        const createRes = await api.post(baseURL + '/maps', {data: createPayload});
-        expect(createRes.status()).toBe(201);
-        const duplicateRes = await api.post(baseURL + '/maps', {data: createPayload});
+    const createPayload: any = {
+      name,
+      style_url: layer.id,
+      ...DEFAULT_MAP_FIELDS,
+    };
+    const createRes = await api.post(baseURL + '/maps', { data: createPayload });
+    expect(createRes.status()).toBe(201);
+    const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
-        const created = await createRes.json();
-        const id = created?.data?.id || created?.id || created?.mapId || created?.map?.id;
-        if (!id) return; // cannot continue without an id
+    const created = await createRes.json();
+    const id = created?.data?.id || created?.id || created?.mapId || created?.map?.id;
+    if (!id) return;
 
-        const updateRes = await api.put(baseURL + `/maps/${id}`, {
-            data: {
-                ...createPayload,
-                description: 'Updated map description',
-            },
-        });
-        expect(updateRes.status()).toBe(200);
-
-        const deleteRes = await api.delete(baseURL + `/maps/${id}`);
-        expect(deleteRes.status()).toBe(204);
-        expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409)
-
+    const updateRes = await api.put(baseURL + `/maps/${id}`, {
+      data: {
+        ...createPayload,
+        description: 'Updated map description',
+      },
     });
+    expect(updateRes.status()).toBe(200);
+
+    const deleteRes = await api.delete(baseURL + `/maps/${id}`);
+    expect(deleteRes.status()).toBe(204);
+    expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
+  });
+
+  test('PUT should return 409 when updating with an existing name', async () => {
+    const api = await newApiContext();
+
+    const getMaps = await api.get(baseURL + '/maps?page=1&pageSize=2');
+    expect(getMaps.status()).toBe(200);
+    const mapsData = await getMaps.json();
+    const maps = mapsData?.data || mapsData;
+
+    expect(maps.length).toBe(2);
+
+    const map1 = maps[0];
+    const map2 = maps[1];
+
+    const updateRes = await api.put(baseURL + `/maps/${map1.id}`, {
+      data: {
+        name: map2.name,
+        style_url: map1.style_url,
+        ...DEFAULT_MAP_FIELDS,
+      },
+    });
+
+    expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
+  });
 });

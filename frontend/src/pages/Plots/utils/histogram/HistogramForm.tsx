@@ -44,7 +44,6 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
                 value: 'RELATIVE',
               },
             ]}
-            defaultValue="ABSOLUTE"
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,
@@ -68,7 +67,6 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
                 value: 'HORIZONTAL',
               },
             ]}
-            defaultValue="VERTICAL"
             rules={{ required: t('common.required_field') }}
             textFieldProps={{
               fullWidth: true,

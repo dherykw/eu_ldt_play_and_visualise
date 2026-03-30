@@ -148,3 +148,15 @@ Given(/^I wait for name to have value "([^"]*)"( in maps|)$/, async ({page}, nam
     await expect(page.getByRole('textbox', {name: 'name'})).toHaveValue(name)
     await page.waitForTimeout(500)
 });
+
+Then(/^A "([^"]*)" dialog appears with "([^"]*)" and "([^"]*)"$/, async ({page}, title: string, cellValue1: string, cellValue2: string) => {
+    await expect(page.getByRole('heading', {name: title})).toBeVisible();
+    
+    const row = page.getByRole('row').filter({
+        has: page.getByRole('cell', {name: cellValue1})
+    }).filter({
+        has: page.getByRole('cell', {name: cellValue2})
+    });
+    
+    await expect(row).toBeVisible();
+});

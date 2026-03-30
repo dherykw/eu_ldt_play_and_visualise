@@ -142,13 +142,18 @@ jobs:
           npm install
         displayName: "Install dependencies"
       - task: SnykSecurityScan@1
+        displayName: "Snyk Code Security Analysis"
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "code"
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
+      - script: |
+          cd backend && npm install
+        displayName: "Install Backend dependencies"
       - task: SnykSecurityScan@1
+        displayName: "Snyk Backend Dependencies Security Scan"
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "app"
@@ -157,7 +162,11 @@ jobs:
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
+      - script: |
+          cd frontend && npm install
+        displayName: "Install Frontend dependencies"
       - task: SnykSecurityScan@1
+        displayName: "Snyk Frontend Dependencies Security Scan"
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "app"

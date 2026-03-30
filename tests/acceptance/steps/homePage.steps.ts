@@ -76,11 +76,12 @@ Then("I am logged out", async ({}) => {
     await loginPage.verifyUserIsLoggedIn(false);
 });
 
-Given("I am logged in( as admin)( as technician)( as no access user)", async ({page, $step}) => {
+Given("I am logged in( as admin)( as technician)( as user)", async ({page, $step}) => {
     await mockPolicy(page)
     let userName = "tool1_user"
     if ($step.title.includes('admin')) userName = "tool1_admin"
     if ($step.title.includes('technician')) userName = "tool1_technician"
+    if ($step.title.includes('user')) userName = "tool1_user"
     let userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
     if ($step.title.includes('as no access user')) {
         userName = "tool1_noaccess"

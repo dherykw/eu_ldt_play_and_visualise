@@ -91,7 +91,7 @@ export default function PVDataSelect<
 
   useEffect(() => {
     setTrigger(Date.now());
-  }, [setTrigger]);
+  }, [setTrigger, DOMAIN]);
 
   const options = useMemo(() => {
     if (!data) return [];

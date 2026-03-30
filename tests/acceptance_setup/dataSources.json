@@ -261,5 +261,21 @@
       "clientSecret": null,
       "headers": []
     }
+  },
+  {
+    "name": "AT_DS_Earthquakes",
+    "sourceConfiguration": {
+      "type": "EXTERNAL",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=20&orderby=time-asc&minlatitude=35&maxlatitude=70&minlongitude=-10&maxlongitude=40",
+      "headers": []
+    },
+    "securityConfiguration": {
+      "type": "OTHER",
+      "authServer": null,
+      "clientId": null,
+      "clientSecret": null,
+      "headers": []
+    }
   }
+
 ]

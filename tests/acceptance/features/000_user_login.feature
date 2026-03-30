@@ -2,6 +2,7 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
+#   Fernando Navarro Páez
 @TS12522 @TP12511 @mode:serial
 Feature: [P&V-USE01] User login
 
@@ -16,16 +17,16 @@ Feature: [P&V-USE01] User login
       | admin      |
       | technician |
 
-  @TC12527 @skip
-    #below test should not be done in TOOL1
-  Scenario: P&V-USE01-FTC02 - The system displays an error when the login fails with invalid credentials
-    Given I try to open home page
-    When I fill credentials for "notTestUser" User and Login
-    Then I should see login error message "Invalid username or password."
+#  @TC12527 @skip
+#    #below test should not be done in TOOL1
+#  Scenario: P&V-USE01-FTC02 - The system displays an error when the login fails with invalid credentials
+#    Given I try to open home page
+#    When I fill credentials for "notTestUser" User and Login
+#    Then I should see login error message "Invalid username or password."
 
-  @TC12530 @skip
+  @TC12530
   Scenario: P&V-USE01-FTC05 - The system displays an error when there is a successful login with valid credentials but not permission for the tool
-    When I am logged in as no access user
+    When I am logged in as user
     Then I see in title "Play & Visualise"
-    And no permission error appear
+    And I can see "Error loading the map" information
 

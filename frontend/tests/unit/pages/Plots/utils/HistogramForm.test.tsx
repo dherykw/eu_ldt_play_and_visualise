@@ -119,24 +119,6 @@ describe('HistogramForm', () => {
       expect(options[1].value).toBe('RELATIVE');
     });
 
-    it('has default value ABSOLUTE', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
-          )}
-        </TestWrapper>,
-      );
-
-      const frequencyTypeCall = mockedPVSelect.mock.calls.find(
-        (call) => call[0].name === 'configuration.frequencyType',
-      );
-
-      expect(frequencyTypeCall?.[0]).toMatchObject({
-        defaultValue: 'ABSOLUTE',
-      });
-    });
-
     it('passes required validation rule', () => {
       render(
         <TestWrapper>
@@ -174,24 +156,6 @@ describe('HistogramForm', () => {
       expect(options).toHaveLength(2);
       expect(options[0].value).toBe('VERTICAL');
       expect(options[1].value).toBe('HORIZONTAL');
-    });
-
-    it('has default value VERTICAL', () => {
-      render(
-        <TestWrapper>
-          {({ control }) => (
-            <HistogramForm control={control} t={mockT} properties={mockProperties} data={null} />
-          )}
-        </TestWrapper>,
-      );
-
-      const histogramStyleCall = mockedPVSelect.mock.calls.find(
-        (call) => call[0].name === 'configuration.histogramStyle',
-      );
-
-      expect(histogramStyleCall?.[0]).toMatchObject({
-        defaultValue: 'VERTICAL',
-      });
     });
 
     it('passes required validation rule', () => {

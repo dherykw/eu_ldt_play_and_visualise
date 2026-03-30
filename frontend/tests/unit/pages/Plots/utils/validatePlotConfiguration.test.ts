@@ -22,6 +22,13 @@ function dateData(): DataItem[] {
   ];
 }
 
+function epochMsData(): DataItem[] {
+  return [
+    { time: 1774600409552, value: 10, amount: 20 },
+    { time: 1774600286490, value: 30, amount: 40 },
+  ];
+}
+
 function emptyColumnData(): DataItem[] {
   return [
     { category: '', value: 10 },
@@ -272,6 +279,24 @@ describe('validatePlotConfiguration', () => {
         dateData(),
       );
       expect(result).toEqual({ valid: false });
+    });
+
+    it('returns valid when categories column contains epoch millisecond timestamps', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ categories: 'time', values: 'value' }),
+        epochMsData(),
+      );
+      expect(result).toEqual({ valid: true });
+    });
+
+    it('returns valid for epoch ms timestamps with multiple value columns', () => {
+      const result = validatePlotConfiguration(
+        plotType,
+        cfg({ categories: 'time', values: '["value","amount"]' }),
+        epochMsData(),
+      );
+      expect(result).toEqual({ valid: true });
     });
   });
 

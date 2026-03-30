@@ -24,12 +24,11 @@ Feature: [P&V-MAP08] Delete a map (ID: 12747)
     And I click "Cancel" button
     Then "Map deleted successfully" message is not displayed
 
-  @TC12749 @skip #TODO
-  Scenario: P&V-MAP11-FTC02 - The system displays a deletion error when trying to delete a map still being used by a report
-    And I open more "testMap1-report" in maps
+  @TC12749
+  Scenario: P&V-MAP11-FTC02 - The system displays a Delete Map dialog when trying to delete a map still being used by a report
+    And I open more "testMap2" in maps
     When I click "Delete" menu item
-    And I click "Yes, delete" button
-    Then "Map deleted successfully" message is not displayed
+    Then A "Delete Map" dialog appears with "Report" and "Remove"
 
   @TC12748
   Scenario: P&V-MAP11-FTC01 - The system successfully deleted the map

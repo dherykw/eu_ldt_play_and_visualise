@@ -35,13 +35,18 @@ export function getNumericProperties(properties: string[], data?: DataItem[] | n
   });
 }
 
+function isEpochMilliseconds(value: number): boolean {
+  return value >= 1e12 && value < 1e13;
+}
+
 function isDateValue(value: string | number): boolean {
   if (value === null || value === undefined || String(value).trim() === '') {
     return false;
   }
-  // Pure numeric values are not dates (e.g. "2024" is a number, not a date)
-  if (!Number.isNaN(Number(value))) {
-    return false;
+  const numericValue = Number(value);
+  if (!Number.isNaN(numericValue)) {
+    // Accept Unix timestamps in milliseconds (13-digit numbers)
+    return isEpochMilliseconds(numericValue);
   }
   const date = new Date(String(value));
   return !Number.isNaN(date.getTime());
@@ -62,7 +67,6 @@ export function getDateProperties(properties: string[], data?: DataItem[] | null
     }
 
     const dateCount = nonEmptyValues.filter((v) => isDateValue(v)).length;
-    // Consider it a date column if the majority of non-empty values are dates
     return dateCount / nonEmptyValues.length > 0.5;
   });
 }

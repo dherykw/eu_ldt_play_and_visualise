@@ -3,7 +3,7 @@
 # Authors:
 #   Piotr Gajownik
 #   Fernando Navarro Páez
-@TS12680 @TP12520 @technician @retries:1
+@TS12680 @TP12520 @technician
 Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680)
 
   Background:
@@ -101,8 +101,8 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Option       | Value     |
       | X Axis Title | 1         |
       | Y Axis Title | 2         |
-      | X Axis *     | Capin     |
-      | Y Axis *     | Pop Other |
+      | X Axis *     | Gn Pop    |
+      | Y Axis *     | Labelrank |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button
@@ -125,8 +125,8 @@ Feature: [P&V-PLO01] Create and configure a new plot for a data layer (ID: 12680
       | Option       | Value     |
       | X Axis Title | 1         |
       | Y Axis Title | 2         |
-      | Categories   | Capin     |
-      | Values       | Pop Other |
+      | Categories   | time      |
+      | Values       | mag       |
     And I click "Save" button
     Then warning dialog "Save" appear
     When I click "Save" button

@@ -105,8 +105,8 @@ Feature: [P&V-PLO02] Modify the configuration of an existing plot for a data lay
       | Option       | Value          |
       | X Axis Title | X Title Edited |
       | Y Axis Title | Y Title Edited |
-      | Categories   | Cityalt        |
-      | Values       | Capin          |
+      | Categories   | Adm0 A3        |
+      | Values       | Labelrank      |
       | Bar style    | Horizontal     |
     And I click "Save" button
     Then warning dialog "Save" appear

@@ -58,23 +58,28 @@ test.describe('Municipalities CRUD', () => {
   test('PUT should return 409 when updating with an existing name', async () => {
     const api = await newApiContext();
 
-    const getMunicipalities = await api.get(baseURL + '/municipalities?page=1&pageSize=2');
-    expect(getMunicipalities.status()).toBe(200);
-    const municipalitiesData = await getMunicipalities.json();
-    const municipalities = municipalitiesData?.data || municipalitiesData;
+    const name1 = `test-mun-${randSuffix()}`;
+    const name2 = `test-mun-${randSuffix()}`;
+    const payload = {
+      region: 'Test Region',
+      geographicalBoundary: DEFAULT_GEOGRAPHICAL_BOUNDARY,
+    };
 
-    expect(municipalities.length).toBe(2);
+    const createRes1 = await api.post(baseURL + '/municipalities', { data: { ...payload, name: name1 } });
+    expect(createRes1.status()).toBe(201);
+    const id1 = (await createRes1.json()).id;
 
-    const municipality1 = municipalities[0];
-    const municipality2 = municipalities[1];
+    const createRes2 = await api.post(baseURL + '/municipalities', { data: { ...payload, name: name2 } });
+    expect(createRes2.status()).toBe(201);
+    const id2 = (await createRes2.json()).id;
 
-    const updateRes = await api.put(baseURL + `/municipalities/${municipality1.id}`, {
-      data: {
-        name: municipality2.name,
-        region: 'Test Region',
-        geographicalBoundary: DEFAULT_GEOGRAPHICAL_BOUNDARY,
-      },
+    const updateRes = await api.put(baseURL + `/municipalities/${id1}`, {
+      data: { ...payload, name: name2 },
     });
+
+    await api.delete(baseURL + `/municipalities/${id1}`);
+    await api.delete(baseURL + `/municipalities/${id2}`);
+
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
 });

@@ -38,7 +38,7 @@ test.describe('DataSources CRUD', () => {
     expect(createRes.status()).toBe(201);
     const duplicateRes = await api.post(baseURL + '/dataSources', { data: createPayload });
     const createdJson = await createRes.json();
-    const id = createdJson?.data?.id || createdJson?.id || createdJson?.dataSourceId || createdJson?.dataSource?.id;
+    const id = createdJson.id;
     if (!id) {
       return;
     }
@@ -78,7 +78,7 @@ test.describe('DataSources CRUD', () => {
     const createRes = await api.post(baseURL + '/dataSources', { data: createPayload });
     expect(createRes.status()).toBe(201);
     const createdJson = await createRes.json();
-    const id = createdJson?.data?.id || createdJson?.id || createdJson?.dataSourceId || createdJson?.dataSource?.id;
+    const id = createdJson.id;
     const getRes = await api.get(baseURL + `/dataSources/${id}`);
     const dataSourceSchema = JSON.parse(fs.readFileSync(__dirname + '/../../contract/schemas/dataSource.json', 'utf8'));
 
@@ -89,24 +89,29 @@ test.describe('DataSources CRUD', () => {
   test('PUT should return 409 when updating with an existing name', async () => {
     const api = await newApiContext();
 
-    const getDataSources = await api.get(baseURL + '/dataSources?page=1&pageSize=2');
-    expect(getDataSources.status()).toBe(200);
-    const dataSourcesData = await getDataSources.json();
-    const dataSources = dataSourcesData?.data || dataSourcesData;
+    const name1 = `test-ds-${randSuffix()}`;
+    const name2 = `test-ds-${randSuffix()}`;
+    const payload = {
+      sourceConfiguration: DEFAULT_SOURCE_CONFIGURATION,
+      securityConfiguration: DEFAULT_SECURITY_CONFIGURATION,
+    };
 
-    expect(dataSources.length).toBe(2);
+    const createRes1 = await api.post(baseURL + '/dataSources', { data: { ...payload, name: name1 } });
+    expect(createRes1.status()).toBe(201);
+    const id1 = (await createRes1.json()).id;
 
-    const dataSource1 = dataSources[0];
-    const dataSource2 = dataSources[1];
+    const createRes2 = await api.post(baseURL + '/dataSources', { data: { ...payload, name: name2 } });
+    expect(createRes2.status()).toBe(201);
+    const id2 = (await createRes2.json()).id;
 
-    const updateRes = await api.put(baseURL + `/dataSources/${dataSource1.id}`, {
-      data: {
-        name: dataSource2.name,
-        sourceConfiguration: DEFAULT_SOURCE_CONFIGURATION,
-        securityConfiguration: DEFAULT_SECURITY_CONFIGURATION,
-      },
+    const updateRes = await api.put(baseURL + `/dataSources/${id1}`, {
+      data: { ...payload, name: name2 },
     });
 
+    await api.delete(baseURL + `/dataSources/${id1}`);
+    await api.delete(baseURL + `/dataSources/${id2}`);
+
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
+
   });
 });

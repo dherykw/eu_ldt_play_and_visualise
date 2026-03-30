@@ -139,7 +139,7 @@ jobs:
           version: "22.x"
         displayName: "Install Node.js"
       - script: |
-          npm install
+          npm install --omit=dev
         displayName: "Install dependencies"
       - task: SnykSecurityScan@1
         displayName: "Snyk Code Security Analysis"
@@ -149,28 +149,11 @@ jobs:
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
-      - script: |
-          cd backend && npm install
-        displayName: "Install Backend dependencies"
       - task: SnykSecurityScan@1
-        displayName: "Snyk Backend Dependencies Security Scan"
+        displayName: "Snyk Dependencies Security Scan"
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
           testType: "app"
-          targetFile: "backend/package.json"
-          monitorWhen: "always"
-          failOnIssues: false
-          projectName: "EU-LDT-Toobox-Play&Visualise"
-          organization: "eutoolbox"
-      - script: |
-          cd frontend && npm install
-        displayName: "Install Frontend dependencies"
-      - task: SnykSecurityScan@1
-        displayName: "Snyk Frontend Dependencies Security Scan"
-        inputs:
-          serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
-          testType: "app"
-          targetFile: "frontend/package.json"
           monitorWhen: "always"
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"

@@ -7,19 +7,19 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import PVNumberField from '../../../../../src/components/Forms/PVNumberField';
 import PVSelect from '../../../../../src/components/Forms/PVSelect';
-import PVTextField from '../../../../../src/components/Forms/PVTextField';
 import { PlotsFormData } from '../../../../../src/models/plots.model';
 import HistogramForm from '../../../../../src/pages/Plots/utils/histogram/HistogramForm';
 import formatString from '../../../../../src/utils/formatString';
 
 // Mock the form components
+jest.mock('../../../../../src/components/Forms/PVNumberField');
 jest.mock('../../../../../src/components/Forms/PVSelect');
-jest.mock('../../../../../src/components/Forms/PVTextField');
 jest.mock('../../../../../src/utils/formatString');
 
+const mockedPVNumberField = PVNumberField as jest.MockedFunction<typeof PVNumberField>;
 const mockedPVSelect = PVSelect as jest.MockedFunction<typeof PVSelect>;
-const mockedPVTextField = PVTextField as jest.MockedFunction<typeof PVTextField>;
 const mockedFormatString = formatString as jest.MockedFunction<typeof formatString>;
 
 // Setup mock implementations with proper label association
@@ -36,10 +36,10 @@ mockedPVSelect.mockImplementation(({ name, label, options }) => (
   </div>
 ));
 
-mockedPVTextField.mockImplementation(({ name, label }) => (
-  <div data-testid={`pv-textfield-${name}`}>
-    <label htmlFor={`textfield-${name}`}>{label}</label>
-    <input id={`textfield-${name}`} data-testid={`textfield-${name}`} />
+mockedPVNumberField.mockImplementation(({ name, label }: { name: string; label: string }) => (
+  <div data-testid={`pv-numberfield-${name}`}>
+    <label htmlFor={`numberfield-${name}`}>{label}</label>
+    <input id={`numberfield-${name}`} data-testid={`numberfield-${name}`} />
   </div>
 ));
 
@@ -60,7 +60,7 @@ describe('HistogramForm', () => {
 
   beforeEach(() => {
     mockedPVSelect.mockClear();
-    mockedPVTextField.mockClear();
+    mockedPVNumberField.mockClear();
     mockedFormatString.mockClear();
     mockT.mockClear();
   });
@@ -78,9 +78,9 @@ describe('HistogramForm', () => {
       expect(screen.getByTestId('pv-select-configuration.frequencyType')).toBeInTheDocument();
       expect(screen.getByTestId('pv-select-configuration.histogramStyle')).toBeInTheDocument();
       expect(screen.getByTestId('pv-select-configuration.values')).toBeInTheDocument();
-      expect(screen.getByTestId('pv-textfield-configuration.interval')).toBeInTheDocument();
-      expect(screen.getByTestId('pv-textfield-configuration.minValue')).toBeInTheDocument();
-      expect(screen.getByTestId('pv-textfield-configuration.maxValue')).toBeInTheDocument();
+      expect(screen.getByTestId('pv-numberfield-configuration.interval')).toBeInTheDocument();
+      expect(screen.getByTestId('pv-numberfield-configuration.minValue')).toBeInTheDocument();
+      expect(screen.getByTestId('pv-numberfield-configuration.maxValue')).toBeInTheDocument();
     });
 
     it('translates all field labels correctly', () => {
@@ -248,7 +248,7 @@ describe('HistogramForm', () => {
   });
 
   describe('Interval field', () => {
-    it('renders interval text field with number type', () => {
+    it('renders interval number field', () => {
       render(
         <TestWrapper>
           {({ control }) => (
@@ -257,19 +257,18 @@ describe('HistogramForm', () => {
         </TestWrapper>,
       );
 
-      const intervalCall = mockedPVTextField.mock.calls.find(
-        (call) => call[0].name === 'configuration.interval',
+      const intervalCall = mockedPVNumberField.mock.calls.find(
+        (call: Parameters<typeof PVNumberField>) => call[0].name === 'configuration.interval',
       );
 
       expect(intervalCall?.[0]).toMatchObject({
         name: 'configuration.interval',
-        type: 'number',
       });
     });
   });
 
   describe('Min/Max Value fields', () => {
-    it('renders minValue text field with number type', () => {
+    it('renders minValue number field', () => {
       render(
         <TestWrapper>
           {({ control }) => (
@@ -278,17 +277,16 @@ describe('HistogramForm', () => {
         </TestWrapper>,
       );
 
-      const minValueCall = mockedPVTextField.mock.calls.find(
-        (call) => call[0].name === 'configuration.minValue',
+      const minValueCall = mockedPVNumberField.mock.calls.find(
+        (call: Parameters<typeof PVNumberField>) => call[0].name === 'configuration.minValue',
       );
 
       expect(minValueCall?.[0]).toMatchObject({
         name: 'configuration.minValue',
-        type: 'number',
       });
     });
 
-    it('renders maxValue text field with number type', () => {
+    it('renders maxValue number field', () => {
       render(
         <TestWrapper>
           {({ control }) => (
@@ -297,13 +295,12 @@ describe('HistogramForm', () => {
         </TestWrapper>,
       );
 
-      const maxValueCall = mockedPVTextField.mock.calls.find(
-        (call) => call[0].name === 'configuration.maxValue',
+      const maxValueCall = mockedPVNumberField.mock.calls.find(
+        (call: Parameters<typeof PVNumberField>) => call[0].name === 'configuration.maxValue',
       );
 
       expect(maxValueCall?.[0]).toMatchObject({
         name: 'configuration.maxValue',
-        type: 'number',
       });
     });
   });

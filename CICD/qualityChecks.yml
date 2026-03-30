@@ -138,6 +138,9 @@ jobs:
         inputs:
           version: "22.x"
         displayName: "Install Node.js"
+      - script: |
+          npm install
+        displayName: "Install dependencies"
       - task: SnykSecurityScan@1
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
@@ -145,10 +148,6 @@ jobs:
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
-      - script: |
-          cd backend
-          npm install --prefix $(System.DefaultWorkingDirectory)/backend
-        displayName: "Install backend libraries"
       - task: SnykSecurityScan@1
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"
@@ -158,10 +157,6 @@ jobs:
           failOnIssues: false
           projectName: "EU-LDT-Toobox-Play&Visualise"
           organization: "eutoolbox"
-      - script: |
-          cd $(System.DefaultWorkingDirectory)/frontend
-          npm install --prefix $(System.DefaultWorkingDirectory)/frontend
-        displayName: "Install front libraries"
       - task: SnykSecurityScan@1
         inputs:
           serviceConnectionEndpoint: "EU-LDT-Toolbox-Snyk"

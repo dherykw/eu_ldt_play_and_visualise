@@ -64,7 +64,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Then a form to export map is displayed
     And export is unavailable
     When I export "PNG" Map
-    Then error alert message "Network error" appear
+    Then error alert message "There is a problem with the connection to the server. Please try again later. We encountered an issue attempting to export the file" appear
 
 
   Scenario Outline: P&V-EXP01-X - The system successfully exports a map as a image files with different settings
@@ -118,7 +118,7 @@ Feature: [P&V-EXP01] Export a map as an image (ID: 12933)
     Then a form to export map as data file is displayed
     And export data file is unavailable
     When I export "GeoJSON" Map
-    Then error alert message "Network error" appear
+    Then error alert message "There is a problem with the connection to the server. Please try again later. We encountered an issue attempting to export the file" appear
 
   @TC12943 @TC12944 @TC12945
   Scenario Outline: P&V-EXP03-FTC01 - The system successfully exports a plot as image

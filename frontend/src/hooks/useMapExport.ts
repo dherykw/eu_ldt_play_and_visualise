@@ -7,6 +7,7 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { buildErrorMessage } from '../crud/crud.utils';
 import { MapLayer } from '../models/maps.model';
 import { CustomError, IApiService } from '../services/api/IApiService';
 import { applyResolutionMultiplier, calculateBaseDimensions } from '../utils/mapExportUtils';
@@ -119,15 +120,9 @@ export function useMapExport({
       globalThis.URL.revokeObjectURL(downloadUrl);
       setIsExportModalOpen(false);
     } catch (error) {
-      let errorMessage: CustomError;
-      if (error instanceof CustomError) {
-        errorMessage = error;
-      } else if (error instanceof Error) {
-        errorMessage = new CustomError(t('domains.maps.export.errorImage'), 'API_CALL_ERROR');
-      } else {
-        errorMessage = new CustomError('An unknown error occurred', 'UNKNOWN_ERROR');
-      }
-      setExportError(errorMessage);
+      const baseMessage = t('domains.maps.export.errorImage');
+      const enrichedMessage = buildErrorMessage(error, baseMessage, t);
+      setExportError(new CustomError(enrichedMessage, 'EXPORT_ERROR'));
     } finally {
       setIsExporting(false);
     }
@@ -140,7 +135,10 @@ export function useMapExport({
     onlyLayers,
     handleExportSubmit,
     openExportModal: () => setIsExportModalOpen(true),
-    closeExportModal: () => setIsExportModalOpen(false),
+    closeExportModal: () => {
+      setIsExportModalOpen(false);
+      setExportError(null);
+    },
     clearError: () => setExportError(null),
   };
 }

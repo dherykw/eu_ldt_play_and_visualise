@@ -20,9 +20,12 @@ export interface HistogramResult {
   indexAxis?: 'x' | 'y';
 }
 
+const MAX_BINS = 100;
+
 function parsePositiveInt(value: string | undefined, fallback: number): number {
   const parsed = Number.parseInt(value ?? '', 10);
-  return !Number.isNaN(parsed) && parsed > 0 ? parsed : fallback;
+  if (Number.isNaN(parsed) || parsed < 1) return fallback;
+  return Math.min(parsed, MAX_BINS);
 }
 
 function computeMinMax(configuration: ConfigurationModel, values: number[]) {

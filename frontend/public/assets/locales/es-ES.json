@@ -670,6 +670,7 @@
     "invalid_characters": "Caracteres no válidos introducidos. Solo se permiten letras, números y símbolos permitidos.",
     "max_must_be_greater_than_min": "El valor máximo debe ser mayor que el valor mínimo",
     "positive_number_required": "El valor debe ser un número positivo",
+    "interval_out_of_range": "El intervalo debe ser entre 1 y 100",
     "allSelected": "Todas las opciones seleccionadas",
     "noOptions": "No hay más opciones",
     "fetchError": "Hay un problema con la conexión al servidor. Por favor, inténtelo de nuevo más tarde",

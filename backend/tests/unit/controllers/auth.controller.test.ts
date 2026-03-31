@@ -362,10 +362,10 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should return 500 when exchangeCodeForTokens throws error', async () => {
-      mockRequest.query = { code: 'auth_code' };
+    test('should return 400 when exchangeCodeForTokens throws "code not valid" error', async () => {
+      mockRequest.query = { code: 'invalid_auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
-        new Error('Exchange error')
+        new Error('Authorization code not valid')
       );
 
       await callback(
@@ -373,13 +373,13 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.code).toHaveBeenCalledWith(500);
+      expect(mockReply.code).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Invalid auth configuration',
+        error: 'Missing authorization code',
       });
     });
 
-    test('should return 500 when exchangeCodeForTokens throws error (duplicate test)', async () => {
+    test('should return 500 when exchangeCodeForTokens throws error', async () => {
       mockRequest.query = { code: 'auth_code' };
       vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
         new Error('Exchange error')
@@ -420,7 +420,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+      expect(mockRequest.log?.error).toHaveBeenCalledWith(
         'Error during logout after unauthorized user:',
         error
       );
@@ -912,7 +912,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+      expect(mockRequest.log?.error).toHaveBeenCalledWith(
         'Error during logout after unauthorized user:',
         expect.any(Error)
       );

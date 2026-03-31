@@ -22,6 +22,8 @@ interface Props {
   readonly data: DataItem[] | null;
 }
 
+const MAX_INTERVAL = 100;
+
 export default function HistogramForm({ control, t, properties, data }: Props) {
   const TRANSLATION_PREFIX = 'domains.plots';
 
@@ -100,6 +102,14 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
             rules={{
               validate: {
                 valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
+              },
+              min: {
+                value: 1,
+                message: t('common.interval_out_of_range'),
+              },
+              max: {
+                value: MAX_INTERVAL,
+                message: t('common.interval_out_of_range'),
               },
             }}
             muiProps={{

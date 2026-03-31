@@ -90,6 +90,11 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
     serializeErrorForLogging(request, err);
+    if (String(err).toLocaleLowerCase().includes('code not valid')) {
+      return reply
+        .code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+        .send({ error: 'Missing authorization code' });
+    }
     return reply
       .code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR)
       .send({ error: 'Invalid auth configuration' });

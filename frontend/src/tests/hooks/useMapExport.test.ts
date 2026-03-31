@@ -253,7 +253,7 @@ describe('useMapExport', () => {
 
       await waitFor(() => {
         expect(result.current.exportError).toBeInstanceOf(CustomError);
-        expect(result.current.exportError?.code).toBe('INVALID_FILE_TYPE');
+        expect(result.current.exportError?.code).toBe('EXPORT_ERROR');
       });
     });
   });
@@ -383,7 +383,7 @@ describe('useMapExport', () => {
 
       await waitFor(() => {
         expect(result.current.exportError).toBeInstanceOf(CustomError);
-        expect(result.current.exportError?.code).toBe('INVALID_FILE_TYPE');
+        expect(result.current.exportError?.code).toBe('EXPORT_ERROR');
       });
     });
   });
@@ -483,7 +483,7 @@ describe('useMapExport', () => {
 
       await waitFor(() => {
         expect(result.current.exportError).toBeInstanceOf(CustomError);
-        expect(result.current.exportError?.code).toBe('API_CALL_ERROR');
+        expect(result.current.exportError?.code).toBe('EXPORT_ERROR');
         expect(result.current.isExporting).toBe(false);
       });
     });
@@ -501,7 +501,7 @@ describe('useMapExport', () => {
 
       await waitFor(() => {
         expect(result.current.exportError).toBeInstanceOf(CustomError);
-        expect(result.current.exportError?.code).toBe('UNKNOWN_ERROR');
+        expect(result.current.exportError?.code).toBe('EXPORT_ERROR');
       });
     });
 

@@ -518,6 +518,12 @@ const endpoints = [
     methods: ["GET"],
     expectedMessages: ENDPOINT_MESSAGES.COOKIES_POLICY,
   },
+  {
+    name: "OAuth2 callback with invalid code",
+    path: "/auth/callback?code=:codeId",
+    methods: ["GET"],
+    expectedMessages: ALL_UNDEFINED,
+  }
 ];
 
 async function getById(endpoint: string, id: string) {

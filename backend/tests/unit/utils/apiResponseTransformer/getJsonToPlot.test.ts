@@ -20,6 +20,23 @@ describe('getJsonToPlot', () => {
     expect(result.properties).toEqual(['id', 'name', 'value']);
   });
 
+  it('should handle nested objects', () => {
+    const testData = [
+      { name: 'test', value: { info: { type: 'data', value: 'test' } } },
+    ];
+    const result = getJsonToPlot(testData);
+
+    expect(result.data).toEqual([
+      { name: 'test', 'value.info.type': 'data', 'value.info.value': 'test' },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.properties).toEqual([
+      'name',
+      'value.info.type',
+      'value.info.value',
+    ]);
+  });
+
   it('should work with a valid COLUMNAR_JSON', () => {
     const jsonData = {
       id: ['A1', 'A2', 'A3'],

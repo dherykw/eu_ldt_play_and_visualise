@@ -149,7 +149,7 @@ Given(/^I wait for name to have value "([^"]*)"( in maps|)$/, async ({page}, nam
     await page.waitForTimeout(500)
 });
 
-Then(/^A "([^"]*)" dialog appears with "([^"]*)" and "([^"]*)"$/, async ({page}, title: string, cellValue1: string, cellValue2: string) => {
+Then(/^A "([^"]*)" dialog appears with "([^"]*)" and "([^"]*)"$/, async ({page, $tags, browser}, title: string, cellValue1: string, cellValue2: string) => {
     await expect(page.getByRole('heading', {name: title})).toBeVisible();
     
     const row = page.getByRole('row').filter({
@@ -159,4 +159,5 @@ Then(/^A "([^"]*)" dialog appears with "([^"]*)" and "([^"]*)"$/, async ({page},
     });
     
     await expect(row).toBeVisible();
+    await checkAxeIfTagged(page, {tags: $tags, browserName: browser.browserType().name()});
 });

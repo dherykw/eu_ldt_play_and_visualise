@@ -4,14 +4,13 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { flattenObject } from './commonGeoJsonUtils.js';
+
 const transformColumnarJsonToRowOriented = (
   columnarData: Record<string, unknown[]>
 ): Record<string, unknown>[] => {
   const keys = Object.keys(columnarData);
-  if (keys.length === 0) {
-    return [];
-  }
-
+  
   const numRows = columnarData[keys[0]]?.length ?? 0;
 
   return Array.from({ length: numRows }).map((_, i) => {
@@ -35,12 +34,15 @@ export const getJsonToPlot = (
   }
 
   if (Array.isArray(jsonData)) {
-    const firstElement = jsonData[0];
+    const flattenedData = jsonData.map((item) => 
+      typeof item === 'object' && item !== null ? flattenObject(item) : item
+    );
+    const firstElement = flattenedData[0];
     const properties =
       firstElement && typeof firstElement === 'object'
         ? Object.keys(firstElement)
         : [];
-    return { data: jsonData, errors: [], properties };
+    return { data: flattenedData, errors: [], properties };
   }
 
   const values = Object.values(jsonData);
@@ -59,8 +61,9 @@ export const getJsonToPlot = (
   const data = transformColumnarJsonToRowOriented(
     jsonData as Record<string, unknown[]>
   );
-  const firstElement = data[0];
+  const flattenedData = data.map((item) => flattenObject(item));
+  const firstElement = flattenedData[0];
   const properties = firstElement ? Object.keys(firstElement) : [];
 
-  return { data, errors: [], properties };
+  return { data: flattenedData, errors: [], properties };
 };

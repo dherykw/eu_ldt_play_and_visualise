@@ -96,9 +96,14 @@ function validateScatterplot(
 }
 
 function validateHistogram(configuration: ConfigurationModel, data: DataItem[]): ValidationResult {
-  const { values } = configuration;
+  const { values, interval } = configuration;
 
   if (!validateNumericColumn(values, data)) return { valid: false };
+
+  if (interval !== undefined && interval !== '') {
+    const parsed = Number.parseInt(interval, 10);
+    if (Number.isNaN(parsed) || parsed < 1 || parsed > 100) return { valid: false };
+  }
 
   return { valid: true };
 }

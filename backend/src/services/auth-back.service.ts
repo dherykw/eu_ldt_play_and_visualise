@@ -94,32 +94,96 @@ export function getCookieOptions(
   return options;
 }
 
+const MAX_COOKIE_SIZE = 3900;
+
+function setChunkedCookie(
+  reply: FastifyReply,
+  name: string,
+  value: string,
+  options: CookieOptions
+): void {
+  if (value.length <= MAX_COOKIE_SIZE) {
+    reply.setCookie(name, value, options);
+    return;
+  }
+
+  const chunks: string[] = [];
+  for (let i = 0; i < value.length; i += MAX_COOKIE_SIZE) {
+    chunks.push(value.slice(i, i + MAX_COOKIE_SIZE));
+  }
+
+  reply.setCookie(`${name}_count`, String(chunks.length), options);
+  for (let i = 0; i < chunks.length; i++) {
+    reply.setCookie(`${name}_${i}`, chunks[i], options);
+  }
+}
+
+function clearChunkedCookie(
+  reply: FastifyReply,
+  name: string,
+  options: CookieOptions,
+  cookies: Record<string, string | undefined>
+): void {
+  reply.clearCookie(name, options);
+
+  const countStr = cookies[`${name}_count`];
+  if (countStr) {
+    const count = Number.parseInt(countStr, 10);
+    reply.clearCookie(`${name}_count`, options);
+    for (let i = 0; i < count; i++) {
+      reply.clearCookie(`${name}_${i}`, options);
+    }
+  }
+}
+
+export function reassembleAccessToken(
+  cookies: Record<string, string | undefined>
+): string | undefined {
+  if (cookies.access_token) {
+    return cookies.access_token;
+  }
+
+  const countStr = cookies.access_token_count;
+  if (!countStr) {
+    return undefined;
+  }
+
+  const count = Number.parseInt(countStr, 10);
+  if (!Number.isFinite(count) || count <= 0 || count > 20) {
+    return undefined;
+  }
+
+  const chunks: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const chunk = cookies[`access_token_${i}`];
+    if (!chunk) {
+      return undefined;
+    }
+    chunks.push(chunk);
+  }
+
+  return chunks.join('');
+}
+
 export function setAccessTokenCookie(
   reply: FastifyReply,
   accessToken: string,
   cookieDomain: string | undefined
 ): void {
-  reply.setCookie(
-    'access_token',
-    accessToken,
-    getCookieOptions(true, undefined)
-  );
+  setChunkedCookie(reply, 'access_token', accessToken, getCookieOptions(true, undefined));
   if (cookieDomain) {
-    reply.setCookie(
-      'access_token',
-      accessToken,
-      getCookieOptions(true, cookieDomain)
-    );
+    setChunkedCookie(reply, 'access_token', accessToken, getCookieOptions(true, cookieDomain));
   }
 }
 
 export function clearAccessTokenCookie(
   reply: FastifyReply,
-  cookieDomain: string | undefined
+  cookieDomain: string | undefined,
+  cookies: Record<string, string | undefined> = {}
 ): void {
-  reply.clearCookie('access_token', getCookieOptions(true, undefined));
+  clearChunkedCookie(reply, 'access_token', getCookieOptions(true, undefined), cookies);
   if (cookieDomain) {
-    reply.clearCookie('access_token', getCookieOptions(true, cookieDomain));
+    clearChunkedCookie(reply, 'access_token', getCookieOptions(true, cookieDomain), cookies);
   }
 }
 
@@ -156,9 +220,10 @@ export function setAuthCookies(
 
 export function clearAuthCookies(
   reply: FastifyReply,
-  cookieDomain: string | undefined
+  cookieDomain: string | undefined,
+  cookies: Record<string, string | undefined> = {}
 ): void {
-  clearAccessTokenCookie(reply, cookieDomain);
+  clearAccessTokenCookie(reply, cookieDomain, cookies);
 
   reply.clearCookie('refresh_token', getCookieOptions(true, cookieDomain));
 
@@ -191,11 +256,12 @@ export async function processAuthCallback(code: string): Promise<{
 export async function performLogout(
   idToken: string,
   reply?: FastifyReply,
-  cookieDomain?: string
+  cookieDomain?: string,
+  cookies: Record<string, string | undefined> = {}
 ): Promise<void> {
   await authProvider.logout(idToken);
 
   if (reply) {
-    clearAuthCookies(reply, cookieDomain);
+    clearAuthCookies(reply, cookieDomain, cookies);
   }
 }

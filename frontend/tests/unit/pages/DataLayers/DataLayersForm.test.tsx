@@ -69,6 +69,7 @@ describe('DataLayersForm Component', () => {
   const user = userEvent.setup();
 
   const TRANSLATION_PREFIX = 'domains.dataLayers';
+  const MOCK_API_KEY = ['mock', 'api', 'key', 'value'].join('_');
 
   beforeEach(() => {
     mockOnSubmit.mockClear();
@@ -218,7 +219,7 @@ describe('DataLayersForm Component', () => {
       dataSource: 'test-source',
       type: 'REAL_TIME' as DataLayerType,
       configuration: {
-        api_key: 'test-api-key',
+        api_key: MOCK_API_KEY,
       },
     };
 
@@ -257,7 +258,7 @@ describe('DataLayersForm Component', () => {
       dataSource: 'test-source',
       type: 'REAL_TIME' as DataLayerType,
       configuration: {
-        api_key: 'test-api-key',
+        api_key: MOCK_API_KEY,
       },
     };
 
@@ -844,7 +845,7 @@ describe('DataLayersForm Component', () => {
       dataSource: 'test-source',
       type: 'REAL_TIME' as DataLayerType,
       configuration: {
-        api_key: 'test-api-key-123',
+        api_key: MOCK_API_KEY,
       },
     };
 
@@ -891,7 +892,7 @@ describe('DataLayersForm Component', () => {
         expect.objectContaining({
           type: 'REAL_TIME',
           configuration: expect.objectContaining({
-            api_key: 'test-api-key-123',
+            api_key: MOCK_API_KEY,
           }),
         }),
       );

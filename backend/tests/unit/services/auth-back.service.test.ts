@@ -673,8 +673,8 @@ describe('auth.service', () => {
 
   describe('reassembleAccessToken', () => {
     test('should return access_token if it exists directly', () => {
-      const cookies = { access_token: 'my-token' };
-      expect(reassembleAccessToken(cookies)).toBe('my-token');
+      const cookies = { access_token: TEST_ACCESS_TOKEN };
+      expect(reassembleAccessToken(cookies)).toBe(TEST_ACCESS_TOKEN);
     });
 
     test('should return undefined when no token and no chunks exist', () => {
@@ -751,13 +751,13 @@ describe('auth.service', () => {
 
     test('should prefer direct access_token over chunks', () => {
       const cookies = {
-        access_token: 'direct-token',
+        access_token: TEST_ACCESS_TOKEN,
         access_token_count: '2',
         access_token_0: 'chunk0',
         access_token_1: 'chunk1',
       };
 
-      expect(reassembleAccessToken(cookies)).toBe('direct-token');
+      expect(reassembleAccessToken(cookies)).toBe(TEST_ACCESS_TOKEN);
     });
   });
 });

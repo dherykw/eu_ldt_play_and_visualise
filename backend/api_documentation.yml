@@ -4604,9 +4604,176 @@ paths:
                 description: Type of plot to create
               configuration:
                 type: object
-                additionalProperties: true
                 description: Configuration settings for the plot
             additionalProperties: false
+            oneOf:
+              - properties:
+                  plotType:
+                    enum:
+                      - BAR_DIAGRAM
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                      - barStyle
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Column name for X-axis categories
+                      values:
+                        type: string
+                        minLength: 1
+                        description: >-
+                          Column name(s) for Y-axis values (single value or JSON
+                          array)
+                      barStyle:
+                        type: string
+                        enum:
+                          - VERTICAL
+                          - HORIZONTAL
+                        description: Bar direction
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - PIE_CHART
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Column for pie segments
+                      values:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for segment sizes
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - HISTOGRAM
+                  configuration:
+                    type: object
+                    required:
+                      - values
+                      - frequencyType
+                      - histogramStyle
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      values:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for histogram distribution
+                      frequencyType:
+                        type: string
+                        enum:
+                          - ABSOLUTE
+                          - RELATIVE
+                        description: Frequency mode
+                      histogramStyle:
+                        type: string
+                        enum:
+                          - VERTICAL
+                          - HORIZONTAL
+                        description: Histogram direction
+                      interval:
+                        type: string
+                        pattern: ^([1-9][0-9]?|100)$
+                        description: Number of bins (1-100)
+                      minValue:
+                        type: string
+                        pattern: ^-?\d+(\.\d+)?$
+                        description: Minimum value for range
+                      maxValue:
+                        type: string
+                        pattern: ^-?\d+(\.\d+)?$
+                        description: Maximum value for range
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - SCATTERPLOT
+                  configuration:
+                    type: object
+                    required:
+                      - xAxis
+                      - yAxis
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      xAxis:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for X-axis
+                      yAxis:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for Y-axis
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - TIME_SERIES_PLOT
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Date/timestamp column for X-axis
+                      values:
+                        type: string
+                        minLength: 1
+                        description: >-
+                          Column name(s) for Y-axis values (single value or JSON
+                          array)
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer to associate with the plot
@@ -5081,12 +5248,179 @@ paths:
                   - TIME_SERIES_PLOT
               configuration:
                 type: object
-                additionalProperties: true
             additionalProperties: false
             required:
               - name
               - plotType
               - configuration
+            oneOf:
+              - properties:
+                  plotType:
+                    enum:
+                      - BAR_DIAGRAM
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                      - barStyle
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Column name for X-axis categories
+                      values:
+                        type: string
+                        minLength: 1
+                        description: >-
+                          Column name(s) for Y-axis values (single value or JSON
+                          array)
+                      barStyle:
+                        type: string
+                        enum:
+                          - VERTICAL
+                          - HORIZONTAL
+                        description: Bar direction
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - PIE_CHART
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Column for pie segments
+                      values:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for segment sizes
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - HISTOGRAM
+                  configuration:
+                    type: object
+                    required:
+                      - values
+                      - frequencyType
+                      - histogramStyle
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      values:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for histogram distribution
+                      frequencyType:
+                        type: string
+                        enum:
+                          - ABSOLUTE
+                          - RELATIVE
+                        description: Frequency mode
+                      histogramStyle:
+                        type: string
+                        enum:
+                          - VERTICAL
+                          - HORIZONTAL
+                        description: Histogram direction
+                      interval:
+                        type: string
+                        pattern: ^([1-9][0-9]?|100)$
+                        description: Number of bins (1-100)
+                      minValue:
+                        type: string
+                        pattern: ^-?\d+(\.\d+)?$
+                        description: Minimum value for range
+                      maxValue:
+                        type: string
+                        pattern: ^-?\d+(\.\d+)?$
+                        description: Maximum value for range
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - SCATTERPLOT
+                  configuration:
+                    type: object
+                    required:
+                      - xAxis
+                      - yAxis
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      xAxis:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for X-axis
+                      yAxis:
+                        type: string
+                        minLength: 1
+                        description: Numeric column for Y-axis
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
+              - properties:
+                  plotType:
+                    enum:
+                      - TIME_SERIES_PLOT
+                  configuration:
+                    type: object
+                    required:
+                      - categories
+                      - values
+                      - xAxisTitle
+                      - yAxisTitle
+                    properties:
+                      categories:
+                        type: string
+                        minLength: 1
+                        description: Date/timestamp column for X-axis
+                      values:
+                        type: string
+                        minLength: 1
+                        description: >-
+                          Column name(s) for Y-axis values (single value or JSON
+                          array)
+                      xAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: X-axis label
+                      yAxisTitle:
+                        type: string
+                        minLength: 1
+                        description: Y-axis label
+                    additionalProperties: false
         - type: string
           format: uuid
           description: ID of the data layer associated with the plot

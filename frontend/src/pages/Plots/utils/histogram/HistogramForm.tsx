@@ -7,8 +7,9 @@
 import { Box } from '@mui/material';
 import { Control } from 'react-hook-form';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
+import PVNumberField from '../../../../components/Forms/PVNumberField';
 import PVSelect from '../../../../components/Forms/PVSelect';
-import PVTextField from '../../../../components/Forms/PVTextField';
+import { isValidNumber } from '../../../../components/Forms/validations/isValidNumber';
 import { PlotsFormData } from '../../../../models/plots.model';
 import { getNumericProperties } from '../../../../utils/filterNumericProperties';
 import formatString from '../../../../utils/formatString';
@@ -94,12 +95,14 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
           />
         </Box>
         <Box width="50%">
-          <PVTextField
+          <PVNumberField
             name="configuration.interval"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.interval`)}
-            type="number"
             rules={{
+              validate: {
+                valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
+              },
               min: {
                 value: 1,
                 message: t('common.interval_out_of_range'),
@@ -117,22 +120,30 @@ export default function HistogramForm({ control, t, properties, data }: Props) {
       </Box>
       <Box sx={{ display: 'flex', gap: 2 }}>
         <Box width="50%">
-          <PVTextField
+          <PVNumberField
             name="configuration.minValue"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.minValue`)}
-            type="number"
+            rules={{
+              validate: {
+                valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
+              },
+            }}
             muiProps={{
               InputProps: { sx: inputStyleSx },
             }}
           />
         </Box>
         <Box width="50%">
-          <PVTextField
+          <PVNumberField
             name="configuration.maxValue"
             control={control}
             label={t(`${TRANSLATION_PREFIX}.fields.maxValue`)}
-            type="number"
+            rules={{
+              validate: {
+                valid: (value) => isValidNumber(value, 6, true) || t('common.invalid'),
+              },
+            }}
             muiProps={{
               InputProps: { sx: inputStyleSx },
             }}

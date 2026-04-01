@@ -4,27 +4,34 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { CookieSerializeOptions } from '@fastify/cookie';
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-  getUserPermission,
+  clearAccessTokenCookie,
+  clearAuthCookies,
   extractTokensFromRequest,
   getCookieOptions,
-  setAccessTokenCookie,
-  clearAccessTokenCookie,
-  setAuthCookies,
-  clearAuthCookies,
-  processAuthCallback,
+  getUserPermission,
   performLogout,
+  processAuthCallback,
+  reassembleAccessToken,
+  setAccessTokenCookie,
+  setAuthCookies,
 } from '../../../src/services/auth-back.service';
-import { authProvider } from '../../../src/providers/provider-resolver';
 import { Roles } from '../../../src/types/roles.enum';
 import {
   ACCESS_TOKEN_MOCK,
-  REFRESH_TOKEN_MOCK,
   ID_TOKEN_MOCK,
+  REFRESH_TOKEN_MOCK,
   TEST_ACCESS_TOKEN,
 } from '../../constants';
+
+type MockReply = FastifyReply & {
+  setCookie: (name: string, value: string, options?: CookieSerializeOptions) => FastifyReply;
+  clearCookie: (name: string, options?: CookieSerializeOptions) => FastifyReply;
+};
 
 vi.mock('../../../src/providers/provider-resolver');
 
@@ -32,6 +39,7 @@ describe('auth.service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
+    delete process.env.ENABLE_INSECURE_COOKIE;
   });
 
   describe('getUserPermission', () => {
@@ -211,7 +219,7 @@ describe('auth.service', () => {
     test('should set access token cookie without domain', () => {
       const mockReply = {
         setCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       setAccessTokenCookie(mockReply, TEST_ACCESS_TOKEN, undefined);
 
@@ -232,7 +240,7 @@ describe('auth.service', () => {
     test('should set access token cookie with domain', () => {
       const mockReply = {
         setCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       setAccessTokenCookie(mockReply, TEST_ACCESS_TOKEN, 'example.com');
 
@@ -246,13 +254,85 @@ describe('auth.service', () => {
         })
       );
     });
+
+    test('should chunk token when it exceeds 3900 bytes', () => {
+      const mockReply = {
+        setCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const largeToken = 'a'.repeat(4200);
+      setAccessTokenCookie(mockReply, largeToken, undefined);
+
+      // Should set: access_token_count + access_token_0 + access_token_1
+      expect(mockReply.setCookie).toHaveBeenCalledTimes(3);
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token_count',
+        '2',
+        expect.any(Object)
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token_0',
+        largeToken.slice(0, 3900),
+        expect.any(Object)
+      );
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token_1',
+        largeToken.slice(3900),
+        expect.any(Object)
+      );
+    });
+
+    test('should chunk token with domain when it exceeds 3900 bytes', () => {
+      const mockReply = {
+        setCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const largeToken = 'b'.repeat(4200);
+      setAccessTokenCookie(mockReply, largeToken, 'example.com');
+
+      // 3 without domain + 3 with domain = 6
+      expect(mockReply.setCookie).toHaveBeenCalledTimes(6);
+    });
+
+    test('should not chunk token at exactly 3900 bytes', () => {
+      const mockReply = {
+        setCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const exactToken = 'c'.repeat(3900);
+      setAccessTokenCookie(mockReply, exactToken, undefined);
+
+      expect(mockReply.setCookie).toHaveBeenCalledTimes(1);
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        exactToken,
+        expect.any(Object)
+      );
+    });
+
+    test('should create 3 chunks for a very large token', () => {
+      const mockReply = {
+        setCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const veryLargeToken = 'd'.repeat(8000);
+      setAccessTokenCookie(mockReply, veryLargeToken, undefined);
+
+      // access_token_count + access_token_0 + access_token_1 + access_token_2
+      expect(mockReply.setCookie).toHaveBeenCalledTimes(4);
+      expect(mockReply.setCookie).toHaveBeenCalledWith(
+        'access_token_count',
+        '3',
+        expect.any(Object)
+      );
+    });
   });
 
   describe('clearAccessTokenCookie', () => {
     test('should clear access token cookie without domain', () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       clearAccessTokenCookie(mockReply, undefined);
 
@@ -269,7 +349,7 @@ describe('auth.service', () => {
     test('should clear access token cookie with domain', () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       clearAccessTokenCookie(mockReply, 'example.com');
 
@@ -282,13 +362,77 @@ describe('auth.service', () => {
         })
       );
     });
+
+    test('should clear chunked cookies when chunks exist', () => {
+      const mockReply = {
+        clearCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const cookies = {
+        access_token_count: '2',
+        access_token_0: 'chunk0',
+        access_token_1: 'chunk1',
+      };
+
+      clearAccessTokenCookie(mockReply, undefined, cookies);
+
+      // access_token + access_token_count + access_token_0 + access_token_1
+      expect(mockReply.clearCookie).toHaveBeenCalledTimes(4);
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token',
+        expect.any(Object)
+      );
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_count',
+        expect.any(Object)
+      );
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_0',
+        expect.any(Object)
+      );
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_1',
+        expect.any(Object)
+      );
+    });
+
+    test('should clear chunked cookies with domain when chunks exist', () => {
+      const mockReply = {
+        clearCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const cookies = {
+        access_token_count: '3',
+        access_token_0: 'chunk0',
+        access_token_1: 'chunk1',
+        access_token_2: 'chunk2',
+      };
+
+      clearAccessTokenCookie(mockReply, 'example.com', cookies);
+
+      // Without domain: access_token + count + 3 chunks = 5
+      // With domain: access_token + count + 3 chunks = 5
+      // Total = 10
+      expect(mockReply.clearCookie).toHaveBeenCalledTimes(10);
+    });
+
+    test('should not clear chunks when no cookie count exists', () => {
+      const mockReply = {
+        clearCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      clearAccessTokenCookie(mockReply, undefined, {});
+
+      // Only clears the main access_token cookie
+      expect(mockReply.clearCookie).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('setAuthCookies', () => {
     test('should set all auth cookies with all tokens', () => {
       const mockReply = {
         setCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       const tokens = {
         accessToken: TEST_ACCESS_TOKEN,
@@ -326,7 +470,7 @@ describe('auth.service', () => {
     test('should set only access token and locale when other tokens absent', () => {
       const mockReply = {
         setCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       const tokens = {
         accessToken: TEST_ACCESS_TOKEN,
@@ -352,7 +496,7 @@ describe('auth.service', () => {
     test('should clear all auth cookies without domain', () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       clearAuthCookies(mockReply, undefined);
 
@@ -380,7 +524,7 @@ describe('auth.service', () => {
     test('should clear all auth cookies with domain', () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       clearAuthCookies(mockReply, 'example.com');
 
@@ -463,7 +607,7 @@ describe('auth.service', () => {
     test('should perform logout with reply and clear cookies', async () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
@@ -484,7 +628,7 @@ describe('auth.service', () => {
     test('should perform logout without cookie domain', async () => {
       const mockReply = {
         clearCookie: vi.fn(),
-      } as unknown as FastifyReply;
+      } as unknown as MockReply;
 
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
@@ -492,6 +636,128 @@ describe('auth.service', () => {
 
       expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
       expect(mockReply.clearCookie).toHaveBeenCalledTimes(4);
+    });
+
+    test('should clear chunked cookies during logout', async () => {
+      const mockReply = {
+        clearCookie: vi.fn(),
+      } as unknown as MockReply;
+
+      const cookies = {
+        access_token_count: '2',
+        access_token_0: 'chunk0',
+        access_token_1: 'chunk1',
+      };
+
+      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
+
+      await performLogout(ID_TOKEN_MOCK, mockReply, undefined, cookies);
+
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      // access_token + count + 2 chunks + refresh_token + id_token + i18next = 7
+      expect(mockReply.clearCookie).toHaveBeenCalledTimes(7);
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_count',
+        expect.any(Object)
+      );
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_0',
+        expect.any(Object)
+      );
+      expect(mockReply.clearCookie).toHaveBeenCalledWith(
+        'access_token_1',
+        expect.any(Object)
+      );
+    });
+  });
+
+  describe('reassembleAccessToken', () => {
+    test('should return access_token if it exists directly', () => {
+      const cookies = { access_token: 'my-token' };
+      expect(reassembleAccessToken(cookies)).toBe('my-token');
+    });
+
+    test('should return undefined when no token and no chunks exist', () => {
+      expect(reassembleAccessToken({})).toBeUndefined();
+    });
+
+    test('should reassemble token from 2 chunks', () => {
+      const part0 = 'a'.repeat(3900);
+      const part1 = 'b'.repeat(300);
+      const cookies = {
+        access_token_count: '2',
+        access_token_0: part0,
+        access_token_1: part1,
+      };
+
+      expect(reassembleAccessToken(cookies)).toBe(part0 + part1);
+    });
+
+    test('should reassemble token from 3 chunks', () => {
+      const part0 = 'x'.repeat(3900);
+      const part1 = 'y'.repeat(3900);
+      const part2 = 'z'.repeat(200);
+      const cookies = {
+        access_token_count: '3',
+        access_token_0: part0,
+        access_token_1: part1,
+        access_token_2: part2,
+      };
+
+      expect(reassembleAccessToken(cookies)).toBe(part0 + part1 + part2);
+    });
+
+    test('should return undefined if a chunk is missing', () => {
+      const cookies = {
+        access_token_count: '2',
+        access_token_0: 'chunk0',
+        // access_token_1 is missing
+      };
+
+      expect(reassembleAccessToken(cookies)).toBeUndefined();
+    });
+
+    test('should return undefined if count is not a valid number', () => {
+      const cookies = {
+        access_token_count: 'abc',
+      };
+
+      expect(reassembleAccessToken(cookies)).toBeUndefined();
+    });
+
+    test('should return undefined if count is zero', () => {
+      const cookies = {
+        access_token_count: '0',
+      };
+
+      expect(reassembleAccessToken(cookies)).toBeUndefined();
+    });
+
+    test('should return undefined if count is negative', () => {
+      const cookies = {
+        access_token_count: '-1',
+      };
+
+      expect(reassembleAccessToken(cookies)).toBeUndefined();
+    });
+
+    test('should return undefined if count exceeds maximum of 20', () => {
+      const cookies = {
+        access_token_count: '21',
+      };
+
+      expect(reassembleAccessToken(cookies)).toBeUndefined();
+    });
+
+    test('should prefer direct access_token over chunks', () => {
+      const cookies = {
+        access_token: 'direct-token',
+        access_token_count: '2',
+        access_token_0: 'chunk0',
+        access_token_1: 'chunk1',
+      };
+
+      expect(reassembleAccessToken(cookies)).toBe('direct-token');
     });
   });
 });

@@ -90,7 +90,6 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
     serializeErrorForLogging(request, err);
-    console.log('Token exchange failed:', err?.message ?? err);
     if (String(err).toLocaleLowerCase().includes('code not valid')) {
       return reply
         .code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)

@@ -4695,15 +4695,15 @@ paths:
                         description: Histogram direction
                       interval:
                         type: string
-                        pattern: ^([1-9][0-9]?|100)$
+                        pattern: ^$|^([1-9][0-9]?|100)$
                         description: Number of bins (1-100)
                       minValue:
                         type: string
-                        pattern: ^-?\d+(\.\d+)?$
+                        pattern: ^$|^-?\d+(\.\d+)?$
                         description: Minimum value for range
                       maxValue:
                         type: string
-                        pattern: ^-?\d+(\.\d+)?$
+                        pattern: ^$|^-?\d+(\.\d+)?$
                         description: Maximum value for range
                       xAxisTitle:
                         type: string
@@ -5342,15 +5342,15 @@ paths:
                         description: Histogram direction
                       interval:
                         type: string
-                        pattern: ^([1-9][0-9]?|100)$
+                        pattern: ^$|^([1-9][0-9]?|100)$
                         description: Number of bins (1-100)
                       minValue:
                         type: string
-                        pattern: ^-?\d+(\.\d+)?$
+                        pattern: ^$|^-?\d+(\.\d+)?$
                         description: Minimum value for range
                       maxValue:
                         type: string
-                        pattern: ^-?\d+(\.\d+)?$
+                        pattern: ^$|^-?\d+(\.\d+)?$
                         description: Maximum value for range
                       xAxisTitle:
                         type: string

@@ -21,6 +21,112 @@ import {
   standardErrorsByName,
 } from './common-schemas.js';
 
+const barDiagramConfigSchema = {
+  type: 'object',
+  required: ['categories', 'values', 'barStyle', 'xAxisTitle', 'yAxisTitle'],
+  properties: {
+    categories: { type: 'string', minLength: 1, description: 'Column name for X-axis categories' },
+    values: { type: 'string', minLength: 1, description: 'Column name(s) for Y-axis values (single value or JSON array)' },
+    barStyle: { type: 'string', enum: ['VERTICAL', 'HORIZONTAL'], description: 'Bar direction' },
+    xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
+    yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+  },
+  additionalProperties: false,
+};
+
+const pieChartConfigSchema = {
+  type: 'object',
+  required: ['categories', 'values'],
+  properties: {
+    categories: { type: 'string', minLength: 1, description: 'Column for pie segments' },
+    values: { type: 'string', minLength: 1, description: 'Numeric column for segment sizes' },
+  },
+  additionalProperties: false,
+};
+
+const histogramConfigSchema = {
+  type: 'object',
+  required: ['values', 'frequencyType', 'histogramStyle', 'xAxisTitle', 'yAxisTitle'],
+  properties: {
+    values: { type: 'string', minLength: 1, description: 'Numeric column for histogram distribution' },
+    frequencyType: { type: 'string', enum: ['ABSOLUTE', 'RELATIVE'], description: 'Frequency mode' },
+    histogramStyle: { type: 'string', enum: ['VERTICAL', 'HORIZONTAL'], description: 'Histogram direction' },
+    interval: { type: 'string', pattern: String.raw`^([1-9][0-9]?|100)$`, description: 'Number of bins (1-100)' },
+    minValue: { type: 'string', pattern: String.raw`^-?\d+(\.\d+)?$`, description: 'Minimum value for range' },
+    maxValue: { type: 'string', pattern: String.raw`^-?\d+(\.\d+)?$`, description: 'Maximum value for range' },
+    xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
+    yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+  },
+  additionalProperties: false,
+};
+
+const scatterplotConfigSchema = {
+  type: 'object',
+  required: ['xAxis', 'yAxis', 'xAxisTitle', 'yAxisTitle'],
+  properties: {
+    xAxis: { type: 'string', minLength: 1, description: 'Numeric column for X-axis' },
+    yAxis: { type: 'string', minLength: 1, description: 'Numeric column for Y-axis' },
+    xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
+    yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+  },
+  additionalProperties: false,
+};
+
+const timeSeriesConfigSchema = {
+  type: 'object',
+  required: ['categories', 'values', 'xAxisTitle', 'yAxisTitle'],
+  properties: {
+    categories: { type: 'string', minLength: 1, description: 'Date/timestamp column for X-axis' },
+    values: { type: 'string', minLength: 1, description: 'Column name(s) for Y-axis values (single value or JSON array)' },
+    xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
+    yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
+  },
+  additionalProperties: false,
+};
+
+const plotTypeEnum = [
+  'BAR_DIAGRAM',
+  'PIE_CHART',
+  'HISTOGRAM',
+  'SCATTERPLOT',
+  'TIME_SERIES_PLOT',
+];
+
+const configurationByPlotType = {
+  oneOf: [
+    {
+      properties: {
+        plotType: { const: 'BAR_DIAGRAM' },
+        configuration: barDiagramConfigSchema,
+      },
+    },
+    {
+      properties: {
+        plotType: { const: 'PIE_CHART' },
+        configuration: pieChartConfigSchema,
+      },
+    },
+    {
+      properties: {
+        plotType: { const: 'HISTOGRAM' },
+        configuration: histogramConfigSchema,
+      },
+    },
+    {
+      properties: {
+        plotType: { const: 'SCATTERPLOT' },
+        configuration: scatterplotConfigSchema,
+      },
+    },
+    {
+      properties: {
+        plotType: { const: 'TIME_SERIES_PLOT' },
+        configuration: timeSeriesConfigSchema,
+      },
+    },
+  ],
+};
+
 export const plotItemSchema = {
   type: 'object',
   properties: {
@@ -39,13 +145,7 @@ export const plotItemSchema = {
     },
     plotType: {
       type: 'string',
-      enum: [
-        'BAR_DIAGRAM',
-        'PIE_CHART',
-        'HISTOGRAM',
-        'SCATTERPLOT',
-        'TIME_SERIES_PLOT',
-      ],
+      enum: plotTypeEnum,
       description: 'Type of plot',
     },
     configuration: {
@@ -72,22 +172,16 @@ export const createPlotSchema: FastifySchema = {
       },
       plotType: {
         type: 'string',
-        enum: [
-          'BAR_DIAGRAM',
-          'PIE_CHART',
-          'HISTOGRAM',
-          'SCATTERPLOT',
-          'TIME_SERIES_PLOT',
-        ],
+        enum: plotTypeEnum,
         description: 'Type of plot to create',
       },
       configuration: {
         type: 'object',
-        additionalProperties: true,
         description: 'Configuration settings for the plot',
       },
     },
     additionalProperties: false,
+    ...configurationByPlotType,
   },
   params: {
     type: 'object',
@@ -304,21 +398,15 @@ export const updatePlotSchema: FastifySchema = {
       name: { type: 'string', maxLength: 50, minLength: 1 },
       plotType: {
         type: 'string',
-        enum: [
-          'BAR_DIAGRAM',
-          'PIE_CHART',
-          'HISTOGRAM',
-          'SCATTERPLOT',
-          'TIME_SERIES_PLOT',
-        ],
+        enum: plotTypeEnum,
       },
       configuration: {
         type: 'object',
-        additionalProperties: true,
       },
     },
     additionalProperties: false,
     required: ['name', 'plotType', 'configuration'],
+    ...configurationByPlotType,
   },
   response: {
     200: {

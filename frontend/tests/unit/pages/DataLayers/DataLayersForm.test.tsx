@@ -578,6 +578,541 @@ describe('DataLayersForm Component', () => {
     expect(saveButton).not.toBeDisabled();
   });
 
+  it('should display error when scheduled interval is a decimal number', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    });
+
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
+    await act(async () => {
+      fireEvent.mouseDown(typeSelect);
+    });
+    const scheduledOption = await screen.findByText(
+      `${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`,
+    );
+    await act(async () => {
+      fireEvent.click(scheduledOption);
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '1.5');
+    fireEvent.blur(scheduledIntervalInput);
+
+    await waitFor(() => {
+      expect(scheduledIntervalInput).toHaveAccessibleDescription('common.only_integers');
+    });
+  });
+
+  it('should display required error when scheduled interval is left empty', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    });
+
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
+    await act(async () => {
+      fireEvent.mouseDown(typeSelect);
+    });
+    const scheduledOption = await screen.findByText(
+      `${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`,
+    );
+    await act(async () => {
+      fireEvent.click(scheduledOption);
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+
+    // Focus and blur without typing anything
+    await user.click(scheduledIntervalInput);
+    fireEvent.blur(scheduledIntervalInput);
+
+    await waitFor(() => {
+      expect(scheduledIntervalInput).toHaveAccessibleDescription('common.required_field');
+    });
+  });
+
+  it('should accept a valid positive integer for scheduled interval', async () => {
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Create DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`)).toBeInTheDocument();
+    });
+
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
+    await act(async () => {
+      fireEvent.mouseDown(typeSelect);
+    });
+    const scheduledOption = await screen.findByText(
+      `${TRANSLATION_PREFIX}.dataLayerTypes.SCHEDULED`,
+    );
+    await act(async () => {
+      fireEvent.click(scheduledOption);
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '10');
+    fireEvent.blur(scheduledIntervalInput);
+
+    await waitFor(() => {
+      expect(screen.queryByText('common.positive_number_required')).not.toBeInTheDocument();
+      expect(screen.queryByText('common.only_integers')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should increment scheduled interval using spinbutton controls', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '5',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    const incrementButton = screen.getByLabelText('increment');
+    await user.click(incrementButton);
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+    expect(scheduledIntervalInput).toHaveValue('6');
+  });
+
+  it('should decrement scheduled interval using spinbutton controls', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '5',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    const decrementButton = screen.getByLabelText('decrement');
+    await user.click(decrementButton);
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+    expect(scheduledIntervalInput).toHaveValue('4');
+  });
+
+  it('should submit form with scheduled_interval in configuration when type is SCHEDULED', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '10',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    // Modify the interval to enable submit
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '15');
+    fireEvent.blur(scheduledIntervalInput);
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    // Confirm in the save dialog
+    let saveDialog;
+    await waitFor(() => {
+      saveDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(saveDialog).toBeInTheDocument();
+    });
+    const confirmSaveButton = within(saveDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'SCHEDULED',
+          configuration: expect.objectContaining({
+            scheduled_interval: '15',
+          }),
+        }),
+      );
+    });
+  });
+
+  it('should submit form with api_key in configuration when type is REAL_TIME', async () => {
+    const initialData = {
+      id: 'test-id',
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'REAL_TIME' as DataLayerType,
+      configuration: {
+        api_key: 'test-api-key-123',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
+    // Make a change to enable save
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Layer');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    // Confirm in the save dialog
+    let saveDialog;
+    await waitFor(() => {
+      saveDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(saveDialog).toBeInTheDocument();
+    });
+    const confirmSaveButton = within(saveDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'REAL_TIME',
+          configuration: expect.objectContaining({
+            api_key: 'test-api-key-123',
+          }),
+        }),
+      );
+    });
+  });
+
+  it('should submit empty configuration when type is BASE', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'BASE' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    // Confirm in the save dialog
+    let saveDialog;
+    await waitFor(() => {
+      saveDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(saveDialog).toBeInTheDocument();
+    });
+    const confirmSaveButton = within(saveDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmSaveButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'BASE',
+          configuration: {},
+        }),
+      );
+    });
+  });
+
+  it('should hide scheduled interval field when switching from SCHEDULED to BASE type', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '10',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    // Switch type to BASE
+    const typeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.type *`);
+    await act(async () => {
+      fireEvent.mouseDown(typeSelect);
+    });
+    const baseOption = await screen.findByText(`${TRANSLATION_PREFIX}.dataLayerTypes.BASE`);
+    await act(async () => {
+      fireEvent.click(baseOption);
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(`${TRANSLATION_PREFIX}.sections.configurationInformation`),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('should block non-numeric input in scheduled interval field', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {},
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+
+    await user.type(scheduledIntervalInput, 'abc');
+    expect(scheduledIntervalInput).toHaveValue('');
+
+    await user.type(scheduledIntervalInput, '123');
+    expect(scheduledIntervalInput).toHaveValue('123');
+  });
+
+  it('should call onChange when scheduled interval is modified', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '5',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          onChange={mockOnChange}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+    await user.clear(scheduledIntervalInput);
+    await user.type(scheduledIntervalInput, '20');
+
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalled();
+      const lastCall = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      expect(lastCall.configuration?.scheduled_interval).toBe('20');
+    });
+  });
+
+  it('should render scheduled interval with initial value', async () => {
+    const initialData = {
+      name: 'Test Layer',
+      dataSource: 'test-source',
+      type: 'SCHEDULED' as DataLayerType,
+      configuration: {
+        scheduled_interval: '30',
+      },
+    };
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <DataLayersForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit DataLayer"
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scheduledInterval *`),
+      ).toBeInTheDocument();
+    });
+
+    const scheduledIntervalInput = screen.getByLabelText(
+      `${TRANSLATION_PREFIX}.fields.scheduledInterval *`,
+    );
+    expect(scheduledIntervalInput).toHaveValue('30');
+  });
+
   it('should auto-generate API key when switching to REAL_TIME type without existing key', async () => {
     const initialData = {
       name: 'Test Layer',

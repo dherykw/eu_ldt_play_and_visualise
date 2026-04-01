@@ -3,12 +3,13 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Fernando Navarro Páez
+ *   Luis Avilés Carrión
  */
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
 
 const DEFAULT_PLOT_CONFIGURATION = {
-  values: ['CHANGED', 'CAPIN'],
+  values: '["CHANGED","CAPIN"]',
   barStyle: 'HORIZONTAL',
   categories: 'CITYALT',
   xAxisTitle: 'X Title',
@@ -19,21 +20,48 @@ function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
 }
 
+async function getDataLayerIdForPinkie(api: any) {
+  const filters = [{ field: 'name', op: 'eq', value: 'Pinkie' }];
+  const getDataLayersRes = await api.get(
+    baseURL + `/dataLayers?filters=${encodeURIComponent(JSON.stringify(filters))}`
+  );
+  expect(getDataLayersRes.status()).toBe(200);
+
+  const dataLayersData = await getDataLayersRes.json();
+  const dataLayers = dataLayersData?.data || dataLayersData?.dataLayers || dataLayersData;
+  expect(dataLayers.length, 'Should find Pinkie dataLayer').toBe(1);
+
+  return dataLayers[0].id;
+}
+
+async function createAndDeletePlot(
+  api: any,
+  dataLayerId: string,
+  plotType: string,
+  configuration: Record<string, string>
+) {
+  const plotName = `test-${plotType.toLowerCase()}-${randSuffix()}`;
+  const payload = { name: plotName, plotType, configuration };
+
+  const createRes = await api.post(
+    baseURL + `/dataLayers/${dataLayerId}/plots`,
+    { data: payload }
+  );
+  expect(createRes.status(), `POST ${plotType} should return 201`).toBe(201);
+
+  const created = await createRes.json();
+  const plotId = created?.id;
+  expect(plotId, `${plotType} plot ID should be returned`).toBeDefined();
+  expect(created.plotType).toBe(plotType);
+  expect(created.name).toBe(plotName);
+
+  const deleteRes = await api.delete(
+    baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`
+  );
+  expect(deleteRes.status(), `DELETE ${plotType} should return 204`).toBe(204);
+}
+
 test.describe('Plots CRUD', () => {
-  async function getDataLayerIdForPinkie(api: any) {
-    const filters = [{ field: 'name', op: 'eq', value: 'Pinkie' }];
-    const getDataLayersRes = await api.get(
-      baseURL + `/dataLayers?filters=${encodeURIComponent(JSON.stringify(filters))}`
-    );
-    expect(getDataLayersRes.status()).toBe(200);
-
-    const dataLayersData = await getDataLayersRes.json();
-    const dataLayers = dataLayersData?.data || dataLayersData?.dataLayers || dataLayersData;
-    expect(dataLayers.length, 'Should find Pinkie dataLayer').toBe(1);
-
-    return dataLayers[0].id;
-  }
-
   test('POST -> PUT -> DELETE', async () => {
     const api = await newApiContext();
     const plotName = `test-plot-${randSuffix()}`;
@@ -112,5 +140,160 @@ test.describe('Plots CRUD', () => {
     await api.delete(baseURL + `/dataLayers/${dataLayerId}/plots/${plot2Id}`);
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
+  });
+});
+
+test.describe('Plots creation by type', () => {
+  test('POST BAR_DIAGRAM with valid configuration', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+
+    await createAndDeletePlot(api, dataLayerId, 'BAR_DIAGRAM', {
+      categories: 'CITYALT',
+      values: '["CHANGED","CAPIN"]',
+      barStyle: 'VERTICAL',
+      xAxisTitle: 'Categories',
+      yAxisTitle: 'Values',
+    });
+  });
+
+  test('POST PIE_CHART with valid configuration', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+
+    await createAndDeletePlot(api, dataLayerId, 'PIE_CHART', {
+      categories: 'CITYALT',
+      values: 'CHANGED',
+    });
+  });
+
+  test('POST HISTOGRAM with valid configuration', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+
+    await createAndDeletePlot(api, dataLayerId, 'HISTOGRAM', {
+      values: 'CHECKME',
+      frequencyType: 'ABSOLUTE',
+      histogramStyle: 'VERTICAL',
+      interval: '5',
+      minValue: '',
+      maxValue: '',
+      xAxisTitle: 'Bins',
+      yAxisTitle: 'Frequency',
+    });
+  });
+
+  test('POST SCATTERPLOT with valid configuration', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+
+    await createAndDeletePlot(api, dataLayerId, 'SCATTERPLOT', {
+      xAxis: 'CHANGED',
+      yAxis: 'CAPIN',
+      xAxisTitle: 'X Values',
+      yAxisTitle: 'Y Values',
+    });
+  });
+
+  test('POST TIME_SERIES_PLOT with valid configuration', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+
+    await createAndDeletePlot(api, dataLayerId, 'TIME_SERIES_PLOT', {
+      categories: 'CHANGED',
+      values: '["CAPIN"]',
+      xAxisTitle: 'Time',
+      yAxisTitle: 'Values',
+    });
+  });
+
+  test('POST BAR_DIAGRAM with invalid configuration should return 400', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+    const plotName = `test-invalid-bar-${randSuffix()}`;
+
+    const res = await api.post(
+      baseURL + `/dataLayers/${dataLayerId}/plots`,
+      {
+        data: {
+          name: plotName,
+          plotType: 'BAR_DIAGRAM',
+          configuration: { xAxis: 'CHANGED', yAxis: 'CAPIN' },
+        },
+      }
+    );
+    expect(res.status(), 'Invalid BAR_DIAGRAM config should be rejected').toBe(400);
+  });
+
+  test('POST PIE_CHART with invalid configuration should return 400', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+    const plotName = `test-invalid-pie-${randSuffix()}`;
+
+    const res = await api.post(
+      baseURL + `/dataLayers/${dataLayerId}/plots`,
+      {
+        data: {
+          name: plotName,
+          plotType: 'PIE_CHART',
+          configuration: { barStyle: 'VERTICAL', xAxisTitle: 'X', yAxisTitle: 'Y' },
+        },
+      }
+    );
+    expect(res.status(), 'Invalid PIE_CHART config should be rejected').toBe(400);
+  });
+
+  test('POST HISTOGRAM with invalid configuration should return 400', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+    const plotName = `test-invalid-hist-${randSuffix()}`;
+
+    const res = await api.post(
+      baseURL + `/dataLayers/${dataLayerId}/plots`,
+      {
+        data: {
+          name: plotName,
+          plotType: 'HISTOGRAM',
+          configuration: { categories: 'CITYALT', values: 'CHANGED' },
+        },
+      }
+    );
+    expect(res.status(), 'Invalid HISTOGRAM config should be rejected').toBe(400);
+  });
+
+  test('POST SCATTERPLOT with invalid configuration should return 400', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+    const plotName = `test-invalid-scat-${randSuffix()}`;
+
+    const res = await api.post(
+      baseURL + `/dataLayers/${dataLayerId}/plots`,
+      {
+        data: {
+          name: plotName,
+          plotType: 'SCATTERPLOT',
+          configuration: { categories: 'CITYALT', values: 'CHANGED', barStyle: 'VERTICAL' },
+        },
+      }
+    );
+    expect(res.status(), 'Invalid SCATTERPLOT config should be rejected').toBe(400);
+  });
+
+  test('POST TIME_SERIES_PLOT with invalid configuration should return 400', async () => {
+    const api = await newApiContext();
+    const dataLayerId = await getDataLayerIdForPinkie(api);
+    const plotName = `test-invalid-ts-${randSuffix()}`;
+
+    const res = await api.post(
+      baseURL + `/dataLayers/${dataLayerId}/plots`,
+      {
+        data: {
+          name: plotName,
+          plotType: 'TIME_SERIES_PLOT',
+          configuration: { xAxis: 'X', yAxis: 'Y' },
+        },
+      }
+    );
+    expect(res.status(), 'Invalid TIME_SERIES_PLOT config should be rejected').toBe(400);
   });
 });

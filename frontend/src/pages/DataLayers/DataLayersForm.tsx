@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentStyles';
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
+import PVNumberField from '../../components/Forms/PVNumberField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
@@ -277,21 +278,27 @@ function DataLayersForm({
           >
             {dataLayerType === 'SCHEDULED' && (
               <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                <PVTextField
+                <PVNumberField
                   name="configuration.scheduled_interval"
                   control={control as Control<DataLayersFormData>}
                   label={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`) + ' *'}
                   placeholder={t(`${TRANSLATION_PREFIX}.fields.scheduledInterval`)}
-                  type="number"
                   rules={{
                     required: t('common.required_field'),
-                    min: {
-                      value: 1,
-                      message: t('common.positive_number_required'),
-                    },
-                    pattern: {
-                      value: /^\d*$/,
-                      message: t('common.only_integers'),
+                    validate: {
+                      positive: (value) => {
+                        const num = Number(value);
+                        return (
+                          (Number.isFinite(num) && num >= 1) || t('common.positive_number_required')
+                        );
+                      },
+                      integer: (value) => {
+                        const num = Number(value);
+                        return (
+                          (Number.isFinite(num) && Number.isInteger(num)) ||
+                          t('common.only_integers')
+                        );
+                      },
                     },
                   }}
                   muiProps={{

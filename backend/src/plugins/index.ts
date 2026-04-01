@@ -13,6 +13,7 @@ import cors from '@fastify/cors';
 import { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import ssePlugin from 'fastify-sse-v2';
 import { authProvider } from '../providers/provider-resolver.js';
+import { reassembleAccessToken } from '../services/auth-back.service.js';
 import { Roles } from '../types/roles.enum.js';
 import authPlugin from './auth.js';
 import cookiePlugin from './cookie.js';
@@ -56,6 +57,15 @@ export async function registerPlugins(server: FastifyInstance) {
 
   await server.register(authPlugin);
   await server.register(cookiePlugin);
+
+  server.addHook('onRequest', async (request) => {
+    if (request.cookies && !request.cookies.access_token) {
+      const token = reassembleAccessToken(request.cookies);
+      if (token) {
+        request.cookies.access_token = token;
+      }
+    }
+  });
 
   await server.register(import('@fastify/swagger'), {
     swagger: {

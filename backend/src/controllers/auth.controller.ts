@@ -11,14 +11,14 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
-import { getRefreshInterval } from '../utils/jwt.utils.js';
 import {
   extractTokensFromRequest,
   getUserPermission,
   performLogout,
   setAuthCookies,
 } from '../services/auth-back.service.js';
+import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { getRefreshInterval } from '../utils/jwt.utils.js';
 
 const FILE = 'auth.controller.ts';
 
@@ -90,6 +90,7 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
     serializeErrorForLogging(request, err);
+    console.log('Token exchange failed:', err?.message ?? err);
     if (String(err).toLocaleLowerCase().includes('code not valid')) {
       return reply
         .code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
@@ -176,7 +177,7 @@ export async function logout(request: FastifyRequest, reply: FastifyReply) {
   }
 
   try {
-    await performLogout(idToken, reply, process.env.COOKIE_DOMAIN);
+    await performLogout(idToken, reply, process.env.COOKIE_DOMAIN, request.cookies);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)

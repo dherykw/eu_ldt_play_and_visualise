@@ -354,6 +354,23 @@ describe('getExpectedResponse', () => {
       expect(result.bounds).toEqual(null);
     });
 
+    it('should return data and extract features when specificType is ROW_ORIENTED_JSON with nested properties', async () => {
+      const testData = [{ name: 'test', value: { info: { other: 'data' } } }];
+      const mockBody = stringToArrayBuffer(JSON.stringify(testData));
+
+      const result = await getExpectedResponse(
+        mockBody,
+        mockHeaders,
+        DataLayerDataType.PLOT,
+        SourceType.EXTERNAL
+      );
+
+      expect(result.errors).toEqual([]);
+      expect(result.data).toEqual([ {name: 'test', 'value.info.other': 'data' } ]);
+      expect(result.properties).toEqual(['name', 'value.info.other']);
+      expect(result.bounds).toEqual(null);
+    });
+
     it('should return data and extract features when specificType is COLUMNAR_JSON', async () => {
       const testData = {
         id: ['A1', 'A2', 'A3'],

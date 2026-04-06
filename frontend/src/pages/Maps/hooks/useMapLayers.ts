@@ -49,7 +49,7 @@ interface UseMapLayersReturn {
   handleToggleVisibility: (layer: MapLayer) => void;
   handleReorder: (activeKey: string, overKey: string | undefined) => void;
   handleCancelLayer: () => void;
-  handleLayerFormSubmit: () => void;
+  handleLayerFormSubmit: () => Promise<void>;
 
   validateLayerName: (value: string) => string | true;
   validateLayerKey: (id: string, type: string) => Promise<string | true>;

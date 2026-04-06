@@ -52,7 +52,7 @@ interface UseMapMainFormReturn {
   validateName: (value: string) => Promise<string | boolean>;
   isValidating: boolean;
   isSubmitDisabled: boolean;
-  handleFormSubmit: () => void;
+  handleFormSubmit: () => Promise<void>;
 
   ErrorUniqueSnackbar: React.ComponentType;
 

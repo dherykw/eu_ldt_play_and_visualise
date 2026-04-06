@@ -105,7 +105,7 @@ function MapsForm({
   onChange,
   onMapStyleData,
   mapStyleInfo,
-}: MapsFormProps): React.ReactElement {
+}: Readonly<MapsFormProps>): React.ReactElement {
   const theme = useTheme();
 
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'lg'));

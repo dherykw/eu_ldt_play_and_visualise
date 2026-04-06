@@ -26,7 +26,7 @@ export interface LayerFormProps {
   layerControl: Control<LayerFormData>;
   setLayerValue: UseFormSetValue<LayerFormData>;
   handleCancelLayer: () => void;
-  handleLayerFormSubmit: () => void;
+  handleLayerFormSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
   validateLayerName: (value: string) => string | true;
   validateLayerKey: (id: string, type: string) => Promise<string | true>;
   mapStyleInfo: MapStyleInfo;

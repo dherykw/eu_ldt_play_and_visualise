@@ -63,6 +63,7 @@ export interface MapLayer {
 export interface MapPlot {
   id: string;
   configuration: PlotConfiguration;
+  rhfId?: string;
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';

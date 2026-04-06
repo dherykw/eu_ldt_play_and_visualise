@@ -162,7 +162,7 @@ export function useMapMainForm({
     const updatedFormData = {
       ...formData,
       layers: cleanLayers,
-      plots: (getValues('plots') ?? []).map(({ ...rest }) => rest as MapPlot),
+      plots: (getValues('plots') ?? []).map(({ rhfId, ...rest }) => rest as MapPlot),
       municipalities: getValues('municipalities'),
     };
     const { map_image: _image, ...payload } = updatedFormData;

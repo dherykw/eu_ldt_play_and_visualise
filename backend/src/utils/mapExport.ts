@@ -101,7 +101,7 @@ export function calculateZoomFromBounds(
 
 export function getLayers(layers: MapLayersPlots[]) {
   return layers
-    .filter((layer) => layer.configuration.visibility === 'true')
+    .filter((layer) => Boolean(layer.configuration.visibility) === true)
     .map((layer) => ({
       label: layer.configuration.name,
       color: layer.configuration.color,

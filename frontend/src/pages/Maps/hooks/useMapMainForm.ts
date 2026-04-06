@@ -7,7 +7,7 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   useForm,
   SubmitHandler,
@@ -116,8 +116,7 @@ export function useMapMainForm({
   const validateName = useMemo(
     () =>
       async (value: string): Promise<string | boolean> => {
-        const result = baseValidateName(value);
-        return result instanceof Promise ? result : Promise.resolve(result);
+        return baseValidateName(value);
       },
     [baseValidateName],
   );
@@ -131,7 +130,17 @@ export function useMapMainForm({
     return () => subscription.unsubscribe();
   }, [onChange, watch]);
 
+  const prevInitialDataRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
+    const currentData = JSON.stringify(initialData);
+
+    if (prevInitialDataRef.current === currentData) {
+      return;
+    }
+
+    prevInitialDataRef.current = currentData;
+
     const ordered = sortByBeforeKey(initialData?.layers ?? []);
     const normalized = withBeforeKeysFromOrder(ordered);
     reset({
@@ -144,7 +153,7 @@ export function useMapMainForm({
       plots: initialData?.plots ?? [],
       municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
     });
-  }, [initialData, reset]);
+  }, [initialData]);
 
   const handleActualSubmit: SubmitHandler<MapsFormData> = async (formData) => {
     const rawLayers = (getValues('layers') ?? []).map(({ rhfId, ...rest }) => rest as MapLayer);

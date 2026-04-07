@@ -10,7 +10,12 @@
  *   Elena Mengual Mesa
  */
 import cors from '@fastify/cors';
-import { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+} from 'fastify';
 import ssePlugin from 'fastify-sse-v2';
 import { authProvider } from '../providers/provider-resolver.js';
 import { reassembleAccessToken } from '../services/auth-back.service.js';
@@ -26,8 +31,10 @@ async function authenticateSwaggerAccess(
   const loginUrl = await authProvider.getLoginUrl();
 
   try {
-    const { roles } = await authProvider.getUserInfo(request.cookies.access_token);
-    
+    const { roles } = await authProvider.getUserInfo(
+      request.cookies.access_token
+    );
+
     if (![Roles.ADMIN, Roles.TECHNICIAN].some((role) => roles.includes(role))) {
       return reply.redirect(loginUrl);
     }
@@ -37,12 +44,19 @@ async function authenticateSwaggerAccess(
 }
 
 export async function registerPlugins(server: FastifyInstance) {
-  server.setErrorHandler((error: FastifyError, _request, reply) => {
-    if (error.validation) {
-      return reply.status(400).send({ error: 'Invalid attributes' });
+  server.setErrorHandler(
+    (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
+      if (error.validation) {
+        request.raw.context ??= {};
+        request.raw.context.errorMessage = JSON.stringify(error.validation);
+        request.raw.context.file = 'plugins/index.ts';
+        request.raw.context.function = 'registerPlugins.error.validation';
+
+        return reply.status(400).send({ error: 'Invalid attributes' });
+      }
+      return reply.send(error);
     }
-    return reply.send(error);
-  });
+  );
 
   server.addHook('onSend', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');

@@ -34,6 +34,17 @@ describe('getFeatureColor', () => {
     expect(result).toBe('#112233');
   });
 
+  it('should extract color from numeric Category field', () => {
+    const colorJson: FeatureColor = {
+      type: 'CAT',
+      default: '#001122FF',
+      catColors: { '0': '#00AA22FF', '1': '#445566FF' },
+      propField: 'category',
+    };
+    const result = getFeatureColor(JSON.stringify(colorJson), { category: 0 });
+    expect(result).toBe('#00AA22');
+  });
+
   it('should use default color when category is not found', () => {
     const colorJson: FeatureColor = {
       default: '#00AA22FF',

@@ -73,16 +73,10 @@ const applyCategoricalStrategy = (
     return null;
   }
 
-  const categoryValue = properties[config.propField];
-  if (categoryValue && typeof categoryValue === 'string' && config.catColors[categoryValue]) {
-    return config.catColors[categoryValue];
-  }
+  const value = properties[config.propField];
+  const key = ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : null;
 
-  if (config.catColors.default) {
-    return config.catColors.default;
-  }
-
-  return null;
+  return (key && config.catColors[key]) ?? config.catColors.default ?? null;
 };
 
 const colorStrategies: Record<string, ColorStrategy> = {

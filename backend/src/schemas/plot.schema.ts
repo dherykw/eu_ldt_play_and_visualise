@@ -7,9 +7,7 @@
  *   Fernando Navarro Páez
  */
 import { FastifySchema } from 'fastify';
-import {
-  selectItemExample,
-} from './common-examples.js';
+import { selectItemExample } from './common-examples.js';
 import {
   errorResponse409,
   listAllDescription,
@@ -25,9 +23,24 @@ const barDiagramConfigSchema = {
   type: 'object',
   required: ['categories', 'values', 'barStyle', 'xAxisTitle', 'yAxisTitle'],
   properties: {
-    categories: { type: 'string', minLength: 1, description: 'Column name for X-axis categories' },
-    values: { type: 'string', minLength: 1, description: 'Column name(s) for Y-axis values (single value or JSON array)' },
-    barStyle: { type: 'string', enum: ['VERTICAL', 'HORIZONTAL'], description: 'Bar direction' },
+    categories: {
+      type: 'string',
+      minLength: 1,
+      description: 'Column name for X-axis categories',
+    },
+    values: {
+      oneOf: [
+        { type: 'string', minLength: 1 },
+        { type: 'array', items: { type: 'string' }, minItems: 2 },
+      ],
+      description:
+        'Column name(s) for Y-axis values (single value or JSON array)',
+    },
+    barStyle: {
+      type: 'string',
+      enum: ['VERTICAL', 'HORIZONTAL'],
+      description: 'Bar direction',
+    },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
   },
@@ -38,22 +51,60 @@ const pieChartConfigSchema = {
   type: 'object',
   required: ['categories', 'values'],
   properties: {
-    categories: { type: 'string', minLength: 1, description: 'Column for pie segments' },
-    values: { type: 'string', minLength: 1, description: 'Numeric column for segment sizes' },
+    categories: {
+      type: 'string',
+      minLength: 1,
+      description: 'Column for pie segments',
+    },
+    values: {
+      type: 'string',
+      minLength: 1,
+      description: 'Numeric column for segment sizes',
+    },
   },
   additionalProperties: false,
 };
 
 const histogramConfigSchema = {
   type: 'object',
-  required: ['values', 'frequencyType', 'histogramStyle', 'xAxisTitle', 'yAxisTitle'],
+  required: [
+    'values',
+    'frequencyType',
+    'histogramStyle',
+    'xAxisTitle',
+    'yAxisTitle',
+  ],
   properties: {
-    values: { type: 'string', minLength: 1, description: 'Numeric column for histogram distribution' },
-    frequencyType: { type: 'string', enum: ['ABSOLUTE', 'RELATIVE'], description: 'Frequency mode' },
-    histogramStyle: { type: 'string', enum: ['VERTICAL', 'HORIZONTAL'], description: 'Histogram direction' },
-    interval: { type: 'string', pattern: String.raw`^$|^([1-9][0-9]?|100)$`, description: 'Number of bins (1-100)' },
-    minValue: { type: 'string', pattern: String.raw`^$|^-?\d+(\.\d+)?$`, description: 'Minimum value for range' },
-    maxValue: { type: 'string', pattern: String.raw`^$|^-?\d+(\.\d+)?$`, description: 'Maximum value for range' },
+    values: {
+      type: 'string',
+      minLength: 1,
+      description: 'Numeric column for histogram distribution',
+    },
+    frequencyType: {
+      type: 'string',
+      enum: ['ABSOLUTE', 'RELATIVE'],
+      description: 'Frequency mode',
+    },
+    histogramStyle: {
+      type: 'string',
+      enum: ['VERTICAL', 'HORIZONTAL'],
+      description: 'Histogram direction',
+    },
+    interval: {
+      type: 'string',
+      pattern: String.raw`^$|^([1-9][0-9]?|100)$`,
+      description: 'Number of bins (1-100)',
+    },
+    minValue: {
+      type: 'string',
+      pattern: String.raw`^$|^-?\d+(\.\d+)?$`,
+      description: 'Minimum value for range',
+    },
+    maxValue: {
+      type: 'string',
+      pattern: String.raw`^$|^-?\d+(\.\d+)?$`,
+      description: 'Maximum value for range',
+    },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
   },
@@ -64,8 +115,16 @@ const scatterplotConfigSchema = {
   type: 'object',
   required: ['xAxis', 'yAxis', 'xAxisTitle', 'yAxisTitle'],
   properties: {
-    xAxis: { type: 'string', minLength: 1, description: 'Numeric column for X-axis' },
-    yAxis: { type: 'string', minLength: 1, description: 'Numeric column for Y-axis' },
+    xAxis: {
+      type: 'string',
+      minLength: 1,
+      description: 'Numeric column for X-axis',
+    },
+    yAxis: {
+      type: 'string',
+      minLength: 1,
+      description: 'Numeric column for Y-axis',
+    },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
   },
@@ -76,8 +135,19 @@ const timeSeriesConfigSchema = {
   type: 'object',
   required: ['categories', 'values', 'xAxisTitle', 'yAxisTitle'],
   properties: {
-    categories: { type: 'string', minLength: 1, description: 'Date/timestamp column for X-axis' },
-    values: { type: 'string', minLength: 1, description: 'Column name(s) for Y-axis values (single value or JSON array)' },
+    categories: {
+      type: 'string',
+      minLength: 1,
+      description: 'Date/timestamp column for X-axis',
+    },
+    values: {
+      oneOf: [
+        { type: 'string', minLength: 1 },
+        { type: 'array', items: { type: 'string' }, minItems: 2 },
+      ],
+      description:
+        'Column name(s) for Y-axis values (single value or JSON array)',
+    },
     xAxisTitle: { type: 'string', minLength: 1, description: 'X-axis label' },
     yAxisTitle: { type: 'string', minLength: 1, description: 'Y-axis label' },
   },

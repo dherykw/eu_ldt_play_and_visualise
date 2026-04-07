@@ -4625,8 +4625,13 @@ paths:
                         minLength: 1
                         description: Column name for X-axis categories
                       values:
-                        type: string
-                        minLength: 1
+                        oneOf:
+                          - type: string
+                            minLength: 1
+                          - type: array
+                            items:
+                              type: string
+                            minItems: 2
                         description: >-
                           Column name(s) for Y-axis values (single value or JSON
                           array)
@@ -4760,8 +4765,13 @@ paths:
                         minLength: 1
                         description: Date/timestamp column for X-axis
                       values:
-                        type: string
-                        minLength: 1
+                        oneOf:
+                          - type: string
+                            minLength: 1
+                          - type: array
+                            items:
+                              type: string
+                            minItems: 2
                         description: >-
                           Column name(s) for Y-axis values (single value or JSON
                           array)
@@ -5272,8 +5282,13 @@ paths:
                         minLength: 1
                         description: Column name for X-axis categories
                       values:
-                        type: string
-                        minLength: 1
+                        oneOf:
+                          - type: string
+                            minLength: 1
+                          - type: array
+                            items:
+                              type: string
+                            minItems: 2
                         description: >-
                           Column name(s) for Y-axis values (single value or JSON
                           array)
@@ -5407,8 +5422,13 @@ paths:
                         minLength: 1
                         description: Date/timestamp column for X-axis
                       values:
-                        type: string
-                        minLength: 1
+                        oneOf:
+                          - type: string
+                            minLength: 1
+                          - type: array
+                            items:
+                              type: string
+                            minItems: 2
                         description: >-
                           Column name(s) for Y-axis values (single value or JSON
                           array)

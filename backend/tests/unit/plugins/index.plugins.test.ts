@@ -173,7 +173,7 @@ describe('registerPlugins', () => {
       (call: any) => call[0] === 'onRequest'
     )[1];
 
-    const existingToken = 'existing-access-token';
+    const existingToken = `existing-token-${Date.now()}`;
     const mockRequest = {
       cookies: {
         access_token: existingToken,

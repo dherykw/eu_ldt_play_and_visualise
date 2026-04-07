@@ -27,7 +27,7 @@ export interface MapsFormLayerProps {
   readonly onCancel: () => void;
   readonly control: Control<LayerFormData>;
   readonly setValue: UseFormSetValue<LayerFormData>;
-  readonly onSubmit: () => void;
+  readonly onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>;
   readonly validateName: (value: string) => true | string;
   readonly validateKey: (
     id: string,

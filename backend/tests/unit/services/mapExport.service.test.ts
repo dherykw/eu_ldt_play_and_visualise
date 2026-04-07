@@ -183,6 +183,54 @@ describe('mapExport.service', () => {
       );
     });
 
+    it('should filter layers by layerId when generating legend with onlyLayers', async () => {
+      const mapWithMixedLayers = {
+        ...mockMapData,
+        layers: [
+          {
+            id: 'layer-1',
+            layerId: 'layer-1-key',
+            configuration: {
+              name: 'Layer 1',
+              color: '#ff0000',
+              visibility: 'true',
+            },
+          },
+          {
+            id: 'layer-2',
+            layerId: 'layer-2-key',
+            configuration: {
+              name: 'Layer 2',
+              color: '#00ff00',
+              visibility: 'true',
+            },
+          },
+          {
+            id: 'layer-3',
+            layerId: null,
+            configuration: {
+              name: 'Layer without layerId',
+              color: '#0000ff',
+              visibility: 'true',
+            },
+          },
+        ],
+      };
+
+      const exportData: ExportParams = {
+        format: 'png',
+        width: 800,
+        height: 600,
+        legend: true,
+        layers: ['layer-1-key'],
+      };
+
+      await exportMapAsImage(mapWithMixedLayers as any, exportData);
+
+      expect(sharp).toHaveBeenCalledTimes(2);
+      expect(mockSharpInstance.composite).toHaveBeenCalled();
+    });
+
     it('should generate a JPEG image when format is "jpeg"', async () => {
       const exportData: ExportParams = {
         format: 'jpeg',

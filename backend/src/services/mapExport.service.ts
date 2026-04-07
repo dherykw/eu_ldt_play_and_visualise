@@ -31,29 +31,33 @@ export async function exportMapAsImage(
 
   const buffer = await renderMap(mapData, width, height, onlyLayers);
 
-  const filteredLayers =
-    onlyLayers.length > 0
-      ? (mapData?.layers.filter(
-          (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
-        ) ?? [])
-      : (mapData?.layers ?? []);
-
-  const layers = getLayers(filteredLayers);
-
   let imageProcessor = sharp(buffer, {
     raw: { width, height, channels: 4 },
   });
 
-  if (legend && layers.length > 0) {
-    const leyendLayers = layers.map((layer) => ({
-      label: layer.label,
-      color: layer.color,
-    }));
-    const imageLegend = createLegend(leyendLayers, width, height);
-    const legendBuffer = await sharp(Buffer.from(imageLegend)).png().toBuffer();
-    imageProcessor = imageProcessor.composite([
-      { input: legendBuffer, gravity: 'southeast' },
-    ]);
+  if (legend) {
+    const filteredLayers =
+      onlyLayers.length > 0
+        ? (mapData?.layers.filter(
+            (layer) => layer?.layerId && onlyLayers.includes(layer.layerId)
+          ) ?? [])
+        : (mapData?.layers ?? []);
+
+    const layers = getLayers(filteredLayers);
+
+    if (layers.length > 0) {
+      const leyendLayers = layers.map((layer) => ({
+        label: layer.label,
+        color: layer.color,
+      }));
+      const imageLegend = createLegend(leyendLayers, width, height);
+      const legendBuffer = await sharp(Buffer.from(imageLegend))
+        .png()
+        .toBuffer();
+      imageProcessor = imageProcessor.composite([
+        { input: legendBuffer, gravity: 'southeast' },
+      ]);
+    }
   }
 
   let finalBuffer: Buffer;
@@ -108,7 +112,7 @@ export async function exportMapAsData(
 
   for (const layer of uniqueLayers) {
     const dataSource = await getData(layer.id, DataLayerDataType.GEO);
-    if (dataSource){
+    if (dataSource) {
       allFeatureCollections.push(dataSource as GeoJSONFeatureCollection);
     }
   }

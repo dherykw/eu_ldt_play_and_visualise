@@ -10,6 +10,7 @@ import { UseFormGetValues, UseFormReset, UseFormSetValue } from 'react-hook-form
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
 import { getMapLayerData, removeAuxiliaryColorFields } from './mapUtils';
+import { LayerConfig } from '../components/Maps/maps.interfaces';
 
 interface EditLayerDependencies {
   layerFields: MapLayer[];
@@ -192,3 +193,26 @@ export const getFormLayersToDB = (layers: MapLayer[]): MapLayer[] => {
     };
   });
 };
+
+export const applyLayerComparisonResult = (
+  layersFromCompare: LayerConfig[],
+  currentLayers: MapLayer[],
+): MapLayer[] =>
+  currentLayers.map((layer) => {
+    const compareLayer = layersFromCompare.find(
+      (cmp) => cmp.configuration.key === layer.configuration.key,
+    );
+    if (compareLayer) {
+      const newVis = toBool(compareLayer.configuration.visibility);
+      if (layer.configuration.visibility !== newVis) {
+        return {
+          ...layer,
+          configuration: {
+            ...layer.configuration,
+            visibility: newVis,
+          },
+        };
+      }
+    }
+    return layer;
+  });

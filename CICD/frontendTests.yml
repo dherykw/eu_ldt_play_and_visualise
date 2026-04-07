@@ -18,9 +18,9 @@ jobs:
         edge:
           BROWSER: 'msedge'
     steps:
-      - task: NodeTool@0
+      - task: UseNode@1
         inputs:
-          versionSpec: '$(NODE_VERSION)'
+          version: '$(NODE_VERSION)'
         displayName: 'Install Node.js'
       - task: Bash@3
         inputs:

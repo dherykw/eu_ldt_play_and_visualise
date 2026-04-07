@@ -6,7 +6,9 @@
  *   Fernando Navarro Páez
  */
 import { LayerFormData, LayerType, MapLayer } from '../../../src/models/maps.model';
+import { LayerConfig } from '../../../src/components/Maps/maps.interfaces';
 import {
+  applyLayerComparisonResult,
   deleteMapLayer,
   editMapLayer,
   getFormLayersToDB,
@@ -450,6 +452,46 @@ describe('mapLayerUtils', () => {
         ...layerWithNumColor[0].configuration,
         color: JSON.stringify(layerWithNumColor[0].configuration.color),
       });
+    });
+  });
+
+  describe('applyLayerComparisonResult', () => {
+    it('should update layer visibility when comparison layer has different visibility', () => {
+      const layersFromCompare: LayerConfig[] = [
+        {
+          id: '1',
+          configuration: {
+            key: '1-circle',
+            name: 'Layer 1',
+            type: 'circle',
+            visibility: 'false',
+          },
+          rhfId: '1',
+        },
+      ];
+
+      const result = applyLayerComparisonResult(layersFromCompare, mockLayerFields);
+
+      expect(result[0].configuration.visibility).toBe(false);
+      expect(result[0].configuration.name).toBe('Layer 1');
+      expect(result[0].configuration.key).toBe('1-circle');
+      expect(result[1]).toBe(mockLayerFields[1]);
+      expect(result[2]).toBe(mockLayerFields[2]);
+      expect(result[3]).toBe(mockLayerFields[3]);
+    });
+
+    it('should not mutate original layer when visibility unchanged', () => {
+      const layersFromCompare: LayerConfig[] = [
+        {
+          id: '1',
+          configuration: { key: '1-circle', type: 'circle', visibility: 'true' },
+          rhfId: '1',
+        },
+      ];
+
+      const result = applyLayerComparisonResult(layersFromCompare, mockLayerFields);
+
+      expect(result).toEqual(mockLayerFields);
     });
   });
 });

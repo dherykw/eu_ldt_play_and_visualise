@@ -27,7 +27,7 @@ import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
-import { toBool } from '../../../utils/mapLayerUtils';
+import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
 import { useMapLayers } from '../hooks/useMapLayers';
 import { useMapMainForm } from '../hooks/useMapMainForm';
 import { useMapViewModes } from '../hooks/useMapViewModes';
@@ -288,28 +288,14 @@ function MapsForm({
       onConfirmDeletePlot: handleDeletePlot,
     });
 
-  const handleApplyCompareResult = (layersFromCompare: LayerConfig[]) => {
-    const currentLayers = getValues('layers') ?? [];
-    const updatedLayers = currentLayers.map((layer) => {
-      const compareLayer = layersFromCompare.find(
-        (cmp) => cmp.configuration.key === layer.configuration.key,
-      );
-      if (compareLayer) {
-        const newVis = toBool(compareLayer.configuration.visibility);
-        if (layer.configuration.visibility !== newVis) {
-          return {
-            ...layer,
-            configuration: {
-              ...layer.configuration,
-              visibility: newVis,
-            },
-          };
-        }
-      }
-      return layer;
-    });
-    setValue('layers', updatedLayers, { shouldDirty: true });
-  };
+  const handleApplyCompareResult = useCallback(
+    (layersFromCompare: LayerConfig[]) => {
+      const currentLayers = getValues('layers') ?? [];
+      const updatedLayers = applyLayerComparisonResult(layersFromCompare, currentLayers);
+      setValue('layers', updatedLayers, { shouldDirty: true });
+    },
+    [getValues, setValue],
+  );
 
   const mapStyleError = useMemo(
     () => mapErrorsFromController.find((error) => error.id === 'map-style-fetch-error'),

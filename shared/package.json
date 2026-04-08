@@ -24,7 +24,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.4",
     "prettier": "^3.4.2",
-    "typescript": "^5.7.2",
+    "typescript": "^6.0.2",
     "typescript-eslint": "^8.24.1",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.0.10"

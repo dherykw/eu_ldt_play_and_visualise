@@ -9,7 +9,7 @@
  *   Víctor Joaquín Ruipérez Oya
  *   Elena Mengual Mesa
  */
-import { Sequelize } from 'sequelize/types';
+import { Sequelize } from 'sequelize';
 import Cookie from './cookie.model.js';
 import { CookiePolicy } from './cookiePolicy.model.js';
 import { DataLayer } from './dataLayer.model.js';

@@ -16,7 +16,6 @@
     "integration": "jest --testPathPattern=./tests/integration"
   },
   "dependencies": {
-    "@ldt-pv/shared": "*",
     "@babylonjs/core": "^8.39.0",
     "@babylonjs/gui": "^8.39.0",
     "@babylonjs/inspector": "^8.39.0",
@@ -27,6 +26,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@ldt-pv/shared": "*",
     "@mui/icons-material": "^7.3.2",
     "@mui/material": "^7.3.2",
     "@mui/x-data-grid": "^8.11.1",
@@ -82,7 +82,7 @@
     "prettier": "^3.5.1",
     "sass": "^1.85.0",
     "ts-jest": "^29.2.5",
-    "typescript": "~5.7.3",
+    "typescript": "^6.0.2",
     "typescript-eslint": "^8.24.1",
     "vite": "^6.1.1"
   },

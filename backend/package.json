@@ -22,7 +22,6 @@
   "license": "EUPL-1.2",
   "description": "",
   "dependencies": {
-    "@ldt-pv/shared": "*",
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^10.0.2",
     "@fastify/oauth2": "^8.1.2",
@@ -30,6 +29,7 @@
     "@fastify/session": "^11.1.0",
     "@fastify/swagger": "^9.4.2",
     "@fastify/swagger-ui": "^5.2.1",
+    "@ldt-pv/shared": "*",
     "@maplibre/maplibre-gl-native": "^6.2.0",
     "@types/geojson": "^7946.0.16",
     "@types/mapbox-gl": "^3.4.1",
@@ -104,7 +104,7 @@
     "ts-jest": "^29.2.6",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.19.3",
-    "typescript": "^5.7.3",
+    "typescript": "^6.0.2",
     "typescript-eslint": "^8.24.1",
     "vitest": "^4.0.10"
   }

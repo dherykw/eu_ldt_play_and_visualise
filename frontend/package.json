@@ -2,6 +2,7 @@
   "name": "eu-ldt-play-and-visualise-frontend",
   "private": true,
   "version": "0.0.0",
+  "license": "EUPL-1.2",
   "type": "module",
   "scripts": {
     "start": "serve -s dist -l tcp://0.0.0.0:8080",
@@ -15,6 +16,7 @@
     "integration": "jest --testPathPattern=./tests/integration"
   },
   "dependencies": {
+    "@ldt-pv/shared": "*",
     "@babylonjs/core": "^8.39.0",
     "@babylonjs/gui": "^8.39.0",
     "@babylonjs/inspector": "^8.39.0",

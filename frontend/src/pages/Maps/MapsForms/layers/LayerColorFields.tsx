@@ -18,12 +18,11 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { parseColorConfig, FeatureColor } from '@ldt-pv/shared';
 import { colorInputStyleSx, inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVColor from '../../../../components/Forms/PVColor';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVTextField from '../../../../components/Forms/PVTextField';
-import { FeatureColor } from '../../../../models/maps.model';
-import { parseColorConfig } from '../../../../utils/getFeatureColor';
 import CatColorsModal from './CatColorsModal';
 
 type CtrlR<TF extends FieldValues, TN extends Path<TF>> = Omit<RHFRO<TF, TN>, 'disabled'>;

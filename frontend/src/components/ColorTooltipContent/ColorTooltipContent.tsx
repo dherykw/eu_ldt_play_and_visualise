@@ -7,9 +7,9 @@
 import { Box, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
-import { FeatureColor, LayerConfiguration } from '../../models/maps.model';
+import { getDefaultLayerColor, parseColorConfig, FeatureColor } from '@ldt-pv/shared';
+import { LayerConfiguration } from '../../models/maps.model';
 import { truncateJson } from '../../utils/formatString';
-import { getDefaultLayerColor, parseColorConfig } from '../../utils/getFeatureColor';
 import { ColorSwatch } from '../ColorSwatch/ColorSwatch';
 
 interface DefaultColorSectionProps {
@@ -117,7 +117,7 @@ const ValueColorsSection = ({
         <Typography sx={{ ...theme.typography.bodyMedium }}>{colorProperties.maxValue}</Typography>
         <Typography sx={{ ...theme.typography.bodyMedium }}>-</Typography>
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
-          <ColorSwatch color={colorProperties.maxColor!} />
+          <ColorSwatch color={colorProperties.maxColor ?? ''} />
           <Typography sx={{ ...theme.typography.bodyMedium }}>
             {colorProperties.maxColor}
           </Typography>

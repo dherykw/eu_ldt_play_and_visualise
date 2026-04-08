@@ -17,7 +17,7 @@ import {
 } from '../components/Maps/maps.interfaces';
 import { LayerFormData, MapLayer, MapsFormData } from '../models/maps.model';
 import { withBeforeKeysFromOrder } from './layerOrder';
-import { getFeatureColor } from './getFeatureColor';
+import { getFeatureColor } from '@ldt-pv/shared';
 
 export const removeAuxiliaryColorFields = <T extends Record<string, unknown>>(config: T): T => {
   return Object.fromEntries(
@@ -308,7 +308,6 @@ export const handleReorderLayers = (
   if (!overKey || activeKey === overKey) return;
 
   const idxByKey = (key: string) =>
-    // eslint-disable-next-line implicit-arrow-linebreak
     layerFields.findIndex((l) => {
       const confKey = l.configuration?.key as string | undefined;
       return confKey === key || l.rhfId === key || l.id === key;

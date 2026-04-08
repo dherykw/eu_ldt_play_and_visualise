@@ -12,10 +12,10 @@ import VisibilityIcon from '@mui/icons-material/VisibilityOutlined';
 import { Box, IconButton, Popover, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getDefaultLayerColor } from '@ldt-pv/shared';
 import { toBool } from '../../../utils/mapLayerUtils';
 import PVButton from '../../PVButton/PVButton';
 import type { LayerConfig } from '../maps.interfaces';
-import { getDefaultLayerColor } from '../../../utils/getFeatureColor';
 
 interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];

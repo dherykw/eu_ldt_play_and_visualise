@@ -23,11 +23,11 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { getDefaultLayerColor } from '@ldt-pv/shared';
 import { accordionStyleSx } from '../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
-import { getDefaultLayerColor } from '../../../utils/getFeatureColor';
 import MapsSortableFormItem from './MapsSortableFormItem';
 
 type ItemsType = ItemType[];

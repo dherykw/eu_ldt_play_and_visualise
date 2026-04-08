@@ -10,6 +10,7 @@ import { Box } from '@mui/material';
 import React from 'react';
 import { Control, UseFormSetValue, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { LAYER_TYPES } from '@ldt-pv/shared';
 import { inputStyleSx } from '../../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../../components/Forms/PVSelect';
 import PVSwitch from '../../../../components/Forms/PVSwitch';
@@ -20,7 +21,6 @@ import PVDataSelect from '../../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../../config/config.const';
 import { IFilter, IFilterOperator } from '../../../../config/interfaces';
 import { LayerFormData } from '../../../../models/maps.model';
-import { LAYER_TYPES } from '../../../../utils/mapUtils';
 import LayerColorFields from './LayerColorFields';
 
 export interface MapsFormLayerProps {

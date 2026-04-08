@@ -141,7 +141,7 @@ export const getDefaultLayerColor = (color: string | FeatureColor): string => {
     const parsed = parseToFeatureColor(color);
     return parsed.default ?? "#000000";
   } catch {
-    return typeof color === "string" ? color : "#000000";
+    return "#000000";
   }
 };
 
@@ -152,6 +152,6 @@ export const getFeatureColor = (
   const config = parseColorConfig(color);
   const strategy = colorStrategies[config.type];
   const strategyColor = strategy?.(config, properties);
-  const currentColor = strategyColor ?? config.default ?? color;
+  const currentColor = strategyColor ?? config.default;
   return stripAlphaChannel(currentColor);
 };

@@ -12,6 +12,7 @@ import mbgl, {
 } from '@maplibre/maplibre-gl-native';
 import { IncomingMessage } from 'node:http';
 import https from 'node:https';
+import { sortLayers, mapLayerConfigToLayerProps } from '@ldt-pv/shared';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { getProcessedMapSource } from './getProcessedMapSource.js';
 import {
@@ -20,7 +21,6 @@ import {
   getData,
 } from './mapExport.js';
 import { MapResponse } from './maps.mapper.js';
-import { mapLayerConfigToLayerProps, sortLayers } from './mapsLayers.js';
 
 type RequestCallback = (error?: Error, response?: RequestResponse) => void;
 

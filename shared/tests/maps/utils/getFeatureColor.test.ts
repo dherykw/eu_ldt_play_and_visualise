@@ -189,6 +189,13 @@ describe("getDefaultLayerColor", () => {
     const result = getDefaultLayerColor(JSON.stringify(colorJson));
     expect(result).toBe("#000000");
   });
+
+  it("should return #000000 when JSON.stringify fails on non-string object", () => {
+    const objWithBigInt = { value: BigInt(123) };
+    // @ts-expect-error will throw an error when it encounters a BigInt
+    const result = getDefaultLayerColor(objWithBigInt);
+    expect(result).toBe("#000000");
+  });
 });
 
 describe("parseColorConfig", () => {
@@ -278,5 +285,11 @@ describe("parseColorConfig", () => {
     expect(result.minValue).toBe(0);
     expect(result.maxValue).toBe(50);
     expect(result.propField).toBe("temperature");
+  });
+
+  it("should return default color for non-string primitive values", () => {
+    const result = parseColorConfig(12345);
+    expect(result.type).toBe("FIX");
+    expect(result.default).toBe("#000000ff");
   });
 });

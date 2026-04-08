@@ -5,6 +5,7 @@
         "outDir": "./dist",
         "rootDir": "./src",
         "moduleResolution": "node",
+        "ignoreDeprecations": "5.0",
         "strict": true,
         "esModuleInterop": true,
         "experimentalDecorators": true,

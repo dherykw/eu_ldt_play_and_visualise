@@ -3,8 +3,10 @@
   "workspaces": [
     "frontend",
     "backend",
-    "tests"
+    "tests",
+    "shared"
   ],
+  "license": "EUPL-1.2",
   "type": "module",
   "scripts": {
     "sensitive": "docker run --rm -v $(pwd):/tmp ghcr.io/trufflesecurity/trufflehog:latest --only-verified --fail --no-update git file:///tmp/",
@@ -58,6 +60,10 @@
     "backend/**/*.{js,ts}": [
       "npm run lint --workspace=backend",
       "npm run tests --workspace=backend -- --passWithNoTests"
+    ],
+    "shared/**/*.{js,ts}": [
+      "npm run lint --workspace=shared",
+      "npm run tests --workspace=shared -- --passWithNoTests"
     ]
   }
 }

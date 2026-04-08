@@ -46,18 +46,24 @@ RUN apt-get update && \
 WORKDIR /app
 
 # Copy package files and install dependencies
-COPY backend/package*.json ./
-COPY package-lock.json ./
-RUN npm ci
+COPY package.json package-lock.json ./
+COPY backend/package*.json ./backend/
+COPY shared/package*.json ./shared/
+RUN npm ci --workspace=backend --workspace=shared
 
-# Copy source code and tsconfig
-COPY backend/tsconfig.json ./
-COPY backend/vitest.config.ts ./
-COPY backend/src/ ./src
-COPY backend/tests/ ./tests
+# Copy shared workspace
+COPY shared/tsconfig.json ./shared/
+COPY shared/src/ ./shared/src/
+RUN npm run build --workspace=shared
 
-# Build the application and validate output
-RUN npm run build
+# Copy backend source code and tsconfig
+COPY backend/tsconfig.json ./backend/
+COPY backend/vitest.config.ts ./backend/
+COPY backend/src/ ./backend/src/
+COPY backend/tests/ ./backend/tests/
+
+# Build the backend application
+RUN npm run build --workspace=backend
 
 # Production Stage
 FROM ubuntu:24.04 AS production
@@ -117,8 +123,11 @@ RUN apt-get update && \
 WORKDIR /app
 
 COPY --from=builder --chown=node:node /app/package*.json ./
+COPY --from=builder --chown=node:node /app/backend/package*.json ./
+COPY --from=builder --chown=node:node /app/shared/package*.json ./shared/
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/shared/dist ./shared/dist
+COPY --from=builder --chown=node:node /app/backend/dist ./dist
 
 RUN npm prune --production
 
@@ -131,5 +140,4 @@ USER node
 
 EXPOSE 3000
 
-# Start the app. If we use array syntax, it doesn't run, so we use xvfb-run this way
 CMD xvfb-run --auto-servernum --server-args="-screen 0 1024x768x24" npm start

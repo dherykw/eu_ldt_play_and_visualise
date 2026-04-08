@@ -6,6 +6,9 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
+
+import { FeatureColor } from '@ldt-pv/shared';
+
 export interface Configuration {
   [key: string]: string;
 }
@@ -25,16 +28,6 @@ export interface LayerPlotsCommon {
   key: string;
   name: string;
   visibility: boolean;
-}
-
-export interface FeatureColor {
-  default: string;
-  type: 'FIX' | 'CAT' | 'NUM';
-  propField?: string;
-  catColors?: Record<string, string>;
-  minValue?: number;
-  maxValue?: number;
-  maxColor?: string;
 }
 
 export interface LayerConfiguration extends LayerPlotsCommon {

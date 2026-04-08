@@ -1,0 +1,32 @@
+{
+  "name": "@ldt-pv/shared",
+  "version": "0.0.0",
+  "license": "EUPL-1.2",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "eslint \"src/**/*\" \"tests/**/*\" --fix",
+    "tests": "vitest --watch=false",
+    "coverage": "vitest run --coverage --run"
+  },
+  "devDependencies": {
+    "@eslint/compat": "^2.0.0",
+    "@eslint/js": "^9.20.0",
+    "@types/eslint": "^9.6.1",
+    "@types/node": "^22.19.1",
+    "@typescript-eslint/eslint-plugin": "^8.48.0",
+    "@typescript-eslint/parser": "^8.48.0",
+    "@vitest/coverage-v8": "^4.0.10",
+    "eslint": "^9.39.2",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "prettier": "^3.4.2",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.24.1",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.0.10"
+  }
+}

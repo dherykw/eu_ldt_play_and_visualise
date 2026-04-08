@@ -4,18 +4,33 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { FeatureColor } from '../models/maps.model';
+export interface FeatureColor {
+  default: string;
+  type: "FIX" | "CAT" | "NUM";
+  propField?: string;
+  catColors?: Record<string, string>;
+  minValue?: number;
+  maxValue?: number;
+  maxColor?: string;
+}
 
-type ColorStrategy = (config: FeatureColor, properties: Record<string, unknown>) => string | null;
+type ColorStrategy = (
+  config: FeatureColor,
+  properties: Record<string, unknown>,
+) => string | null;
 
 const stripAlphaChannel = (color: string): string => {
-  if (!color?.startsWith('#') || color.length !== 9) {
+  if (!color?.startsWith("#") || color.length !== 9) {
     return color;
   }
   return color.substring(0, 7);
 };
 
-const interpolateColor = (startColor: string, endColor: string, factor: number): string => {
+const interpolateColor = (
+  startColor: string,
+  endColor: string,
+  factor: number,
+): string => {
   const t = Math.max(0, Math.min(1, factor));
   const start = stripAlphaChannel(startColor);
   const end = stripAlphaChannel(endColor);
@@ -32,7 +47,7 @@ const interpolateColor = (startColor: string, endColor: string, factor: number):
   const g = Math.round(startG + (endG - startG) * t);
   const b = Math.round(startB + (endB - startB) * t);
 
-  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
 };
 
 const applyNumericStrategy = (
@@ -41,13 +56,22 @@ const applyNumericStrategy = (
 ): string | null => {
   const { propField, minValue, maxValue, maxColor } = config;
 
-  if (minValue === undefined || maxValue === undefined || !propField || !maxColor) {
+  if (
+    minValue === undefined ||
+    maxValue === undefined ||
+    !propField ||
+    !maxColor
+  ) {
     return null;
   }
 
   const numValue = properties[propField];
 
-  if (numValue === null || numValue === undefined || typeof numValue !== 'number') {
+  if (
+    numValue === null ||
+    numValue === undefined ||
+    typeof numValue !== "number"
+  ) {
     return null;
   }
 
@@ -74,7 +98,9 @@ const applyCategoricalStrategy = (
   }
 
   const value = properties[config.propField];
-  const key = ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : null;
+  const key = ["string", "number", "boolean"].includes(typeof value)
+    ? String(value)
+    : null;
 
   return (key && config.catColors[key]) ?? config.catColors.default ?? null;
 };
@@ -85,23 +111,23 @@ const colorStrategies: Record<string, ColorStrategy> = {
 };
 
 const parseToFeatureColor = (value: unknown): FeatureColor => {
-  if (typeof value === 'object' && value !== null && 'type' in value) {
+  if (typeof value === "object" && value !== null && "type" in value) {
     return value as FeatureColor;
   }
 
-  const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+  const stringValue = typeof value === "string" ? value : JSON.stringify(value);
   try {
     return JSON.parse(stringValue) as FeatureColor;
   } catch {
-    return { default: stringValue, type: 'FIX' };
+    return { default: stringValue, type: "FIX" };
   }
 };
 
 export const parseColorConfig = (value: unknown): FeatureColor => {
   const config = parseToFeatureColor(value);
   return {
-    type: config.type ?? 'FIX',
-    default: config.default ?? '#000000ff',
+    type: config.type ?? "FIX",
+    default: config.default ?? "#000000ff",
     propField: config.propField,
     catColors: config.catColors,
     minValue: config.minValue,
@@ -113,9 +139,9 @@ export const parseColorConfig = (value: unknown): FeatureColor => {
 export const getDefaultLayerColor = (color: string | FeatureColor): string => {
   try {
     const parsed = parseToFeatureColor(color);
-    return parsed.default ?? '#000000';
+    return parsed.default ?? "#000000";
   } catch {
-    return typeof color === 'string' ? color : '#000000';
+    return typeof color === "string" ? color : "#000000";
   }
 };
 

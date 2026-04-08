@@ -7,7 +7,7 @@
  */
 import { LayerConfig, MapSource } from '../Maps/maps.interfaces';
 import { GeographicalBoundary } from '../../models/municipalities.model';
-import { getFeatureColor } from '../../utils/getFeatureColor';
+import { getFeatureColor } from '@ldt-pv/shared';
 
 const UNIT_MULTIPLIERS: Record<string, number> = {
   M: 1,

@@ -4,8 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { getFeatureColor } from '@ldt-pv/shared';
 import { MapLayersPlots } from '../types/map.types.js';
-import { getFeatureColorBackend } from './getFeatureColorBackend.js';
 
 export const getProcessedMapSource = (
   sourceId: string,
@@ -30,7 +30,7 @@ export const getProcessedMapSource = (
       const propertyName = `pv-color-${layer.configuration.type}`;
       return (
         feature.properties?.[propertyName] ===
-        getFeatureColorBackend(
+        getFeatureColor(
           layer.configuration.color,
           feature.properties ?? {}
         )
@@ -49,7 +49,7 @@ export const getProcessedMapSource = (
 
       filteredLayers.forEach((layer) => {
         updatedProperties[`pv-color-${layer.configuration.type}`] =
-          getFeatureColorBackend(
+          getFeatureColor(
             layer.configuration.color,
             feature.properties ?? {}
           );

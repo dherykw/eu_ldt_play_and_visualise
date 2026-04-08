@@ -99,6 +99,9 @@ jobs:
           version: "22.x"
         displayName: "Install Node.js"
       - script: |
+          npm install
+        displayName: "Install dependencies"
+      - script: |
           npm run build --workspace=shared
         displayName: "Build shared"
       - script: |

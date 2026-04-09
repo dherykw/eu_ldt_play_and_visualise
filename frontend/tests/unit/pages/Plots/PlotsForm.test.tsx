@@ -805,6 +805,54 @@ describe('PlotsForm Component', () => {
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
   });
+
+  it('should reset configuration fields when plotType changes', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        xAxisTitle: 'Original X',
+        yAxisTitle: 'Original Y',
+        categories: 'cat1',
+        values: '["val1"]',
+        barStyle: 'VERTICAL',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    // Open the plotType autocomplete and select a different type
+    const plotTypeInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`);
+    await user.click(plotTypeInput);
+
+    const histogramOption = await screen.findByRole('option', {
+      name: `${TRANSLATION_PREFIX}.plotTypes.HISTOGRAM`,
+    });
+    await user.click(histogramOption);
+
+    await waitFor(() => {
+      const lastCall = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      expect(lastCall.plotType).toBe('HISTOGRAM');
+      expect(lastCall.configuration.xAxisTitle).toBe('');
+      expect(lastCall.configuration.yAxisTitle).toBe('');
+      expect(lastCall.configuration.categories).toBe('');
+      expect(lastCall.configuration.values).toBe('');
+      expect(lastCall.configuration.barStyle).toBe('');
+    });
+  });
 });
 
 describe('PlotsFormAdapter', () => {

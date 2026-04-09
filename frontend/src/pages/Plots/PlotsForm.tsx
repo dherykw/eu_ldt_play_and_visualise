@@ -401,7 +401,7 @@ function PlotsForm({
                 </Typography>
               </Box>
             ))}
-          {!hasErrors && !isEmpty && plotData && plotType && !isConfigComplete && (
+          {!isEmpty && plotType && !isConfigComplete && (
             <Box
               data-testid="plot-config-placeholder"
               sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}

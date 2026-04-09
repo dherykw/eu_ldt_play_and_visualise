@@ -104,13 +104,11 @@ export function getErrSnack(
   return null;
 }
 
-type MutCmdType = 'create' | 'edit' | 'delete';
-type MutCmdArgs<TFormData> = [TFormData] | [string, TFormData] | [string];
-type MutCmdReturn<TFormData> = {
-  type: MutCmdType;
-  args: MutCmdArgs<TFormData>;
-  opKey: 'create' | 'edit' | 'delete';
-} | null;
+type MutCmdReturn<TFormData> =
+  | { type: 'create'; args: [TFormData]; opKey: 'create' }
+  | { type: 'edit'; args: [string, TFormData]; opKey: 'edit' }
+  | { type: 'delete'; args: [string]; opKey: 'delete' }
+  | null;
 
 export function getMutCmd<TModel extends Identifiable, TFormData>(
   status: CrudStateType,

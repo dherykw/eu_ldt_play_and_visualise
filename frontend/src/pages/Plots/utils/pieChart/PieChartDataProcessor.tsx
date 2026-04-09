@@ -5,49 +5,19 @@
  *   Luis Aviles
  */
 import { ChartDataset } from 'chart.js';
+import {
+  aggregateDataByCategory,
+  createPieDatasets,
+  createLabelsWithPercentages,
+  DataRecord,
+  PieDataset,
+  PieChartResult as BasePieChartResult,
+} from '@ldt-pv/shared';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
-import { convertValuesToArray, DataItem, DEFAULT_COLORS } from '../shared';
+import { convertValuesToArray, DataItem } from '../shared';
 
-export interface PieChartResult {
-  type: 'pie';
-  title: string;
-  labels: (string | number)[];
+export interface PieChartResult extends Omit<BasePieChartResult, 'datasets'> {
   datasets: ChartDataset<'pie'>[];
-}
-
-function aggregateDataByCategory(
-  data: DataItem[],
-  categoryField: string,
-  valueFields: string[],
-): { categories: string[]; valuesBySeries: number[][] } {
-  const aggregationMap = new Map<string, Record<string, number>>();
-
-  data.forEach((item) => {
-    const category = String(item[categoryField]);
-
-    if (!aggregationMap.has(category)) {
-      const initialValues: Record<string, number> = {};
-      valueFields.forEach((field) => {
-        initialValues[field] = 0;
-      });
-      aggregationMap.set(category, initialValues);
-    }
-
-    const categoryValues = aggregationMap.get(category)!;
-    valueFields.forEach((field) => {
-      categoryValues[field] += Number(item[field]) || 0;
-    });
-  });
-
-  const categories = Array.from(aggregationMap.keys());
-  const valuesBySeries = valueFields.map(
-    (field) =>
-      // eslint-disable-next-line implicit-arrow-linebreak
-      categories.map((category) => aggregationMap.get(category)![field]),
-    // eslint-disable-next-line function-paren-newline
-  );
-
-  return { categories, valuesBySeries };
 }
 
 export default function getPieChartData(
@@ -66,7 +36,11 @@ export default function getPieChartData(
     };
   }
 
-  const { categories, valuesBySeries } = aggregateDataByCategory(data, categoryField, valuesArray);
+  const { categories, valuesBySeries } = aggregateDataByCategory(
+    data as DataRecord[],
+    categoryField,
+    valuesArray,
+  );
 
   if (categories.length === 0) {
     return {
@@ -77,35 +51,21 @@ export default function getPieChartData(
     };
   }
 
-  const datasets: ChartDataset<'pie'>[] = valuesArray.map((valueKey, idx) => {
-    const values = valuesBySeries[idx];
+  const sharedDatasets = createPieDatasets(categories, valuesArray, valuesBySeries);
 
-    const backgroundColor = categories.map(
-      (_, segmentIdx) => DEFAULT_COLORS[segmentIdx % DEFAULT_COLORS.length],
-    );
-    const borderColor = backgroundColor.map((color) => color.replace('0.7', '1'));
+  const datasets: ChartDataset<'pie'>[] = sharedDatasets.map((dataset: PieDataset) => ({
+    ...dataset,
+  }));
 
-    return {
-      label: valueKey,
-      data: values,
-      backgroundColor,
-      borderColor,
-      borderWidth: 1,
-    };
-  });
+  const firstDataset = sharedDatasets[0];
+  const labelsWithPercentages = createLabelsWithPercentages(categories, firstDataset.data);
 
-  const firstDataset = datasets[0];
-  const total = firstDataset.data.reduce((acc: number, val: number) => acc + val, 0);
-  const labelsWithPercentages = categories.map((category, idx) => {
-    const value = firstDataset.data[idx];
-    const percentage = ((value / total) * 100).toFixed(1);
-    return `${category} (${percentage}%)`;
-  });
-
-  return {
+  const result: PieChartResult = {
     type: 'pie' as const,
     title: configuration.title || '',
     labels: labelsWithPercentages,
     datasets,
   };
+
+  return result;
 }

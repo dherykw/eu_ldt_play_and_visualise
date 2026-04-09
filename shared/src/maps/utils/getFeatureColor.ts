@@ -4,6 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { getStringValue } from "../../utils.js";
+
 export interface FeatureColor {
   default: string;
   type: "FIX" | "CAT" | "NUM";
@@ -97,12 +99,11 @@ const applyCategoricalStrategy = (
     return null;
   }
 
-  const value = properties[config.propField];
-  const key = ["string", "number", "boolean"].includes(typeof value)
-    ? String(value)
-    : null;
+  const key = getStringValue(properties[config.propField]);
 
-  return (key && config.catColors[key]) ?? config.catColors.default ?? null;
+  return (
+    (key ? config.catColors[key] : null) ?? config.catColors.default ?? null
+  );
 };
 
 const colorStrategies: Record<string, ColorStrategy> = {

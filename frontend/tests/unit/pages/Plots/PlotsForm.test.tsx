@@ -431,6 +431,91 @@ describe('PlotsForm Component', () => {
     expect(screen.queryByTestId('plot-preview')).not.toBeInTheDocument();
   });
 
+  it('should show config placeholder when data is available but configuration is incomplete', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plot-config-placeholder')).toBeInTheDocument();
+    });
+  });
+
+  it('should not show config placeholder when configuration is complete', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+    });
+
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        categories: 'id',
+        values: '["value"]',
+        xAxisTitle: 'X Axis',
+        yAxisTitle: 'Y Axis',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('plot-config-placeholder')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should not show config placeholder when there is no plot data', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [],
+      properties: [],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.queryByTestId('plot-config-placeholder')).not.toBeInTheDocument();
+  });
+
   it('should show xAxis and yAxis fields when plotType is not PIE_CHART', async () => {
     renderWithProviders(
       <PlotsForm

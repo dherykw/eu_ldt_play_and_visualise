@@ -485,6 +485,8 @@
     },
     "plots": {
       "home": "Graphiques Associés à {{dataLayerName}}",
+      "configurePlot": "Configurer le Graphique",
+      "selectConfiguration": "Remplissez la configuration pour voir l'aperçu du graphique",
       "create": "Créer un Graphique",
       "create_button": "Créer",
       "create_success": "Un nouveau graphique a été ajouté",

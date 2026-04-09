@@ -95,6 +95,12 @@ const bodyVariants = {
     lineHeight: '20px',
     letterSpacing: '0.25px',
   },
+  bodySmall: {
+    fontSize: '12px',
+    fontWeight: 400,
+    lineHeight: '16px',
+    letterSpacing: '0.4px',
+  },
 };
 
 const labelVariants = {

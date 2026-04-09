@@ -145,7 +145,20 @@ function PlotsForm({
   useEffect(() => {
     if (previousPlotTypeRef.current !== plotType) {
       previousPlotTypeRef.current = plotType;
-      setValue('configuration', {}, { shouldDirty: true, shouldValidate: true });
+      const opts = { shouldDirty: true, shouldValidate: false };
+      setValue('configuration', {}, opts);
+      setValue('configuration.xAxisTitle', '', opts);
+      setValue('configuration.yAxisTitle', '', opts);
+      setValue('configuration.categories', '', opts);
+      setValue('configuration.values', '', opts);
+      setValue('configuration.barStyle', '', opts);
+      setValue('configuration.histogramStyle', '', opts);
+      setValue('configuration.frequencyType', '', opts);
+      setValue('configuration.interval', '', opts);
+      setValue('configuration.minValue', '', opts);
+      setValue('configuration.maxValue', '', opts);
+      setValue('configuration.xAxis', '', opts);
+      setValue('configuration.yAxis', '', opts);
     }
   }, [plotType, setValue]);
 
@@ -388,6 +401,31 @@ function PlotsForm({
                 </Typography>
               </Box>
             ))}
+          {!hasErrors && !isEmpty && plotData && plotType && !isConfigComplete && (
+            <Box
+              data-testid="plot-config-placeholder"
+              sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="40"
+                height="40"
+                viewBox="0 0 40 40"
+                fill="none"
+              >
+                <path
+                  d="M5 35V31.6667L8.33333 28.3333V35H5ZM11.6667 35V25L15 21.6667V35H11.6667ZM18.3333 35V21.6667L21.6667 25.0417V35H18.3333ZM25 35V25.0417L28.3333 21.7083V35H25ZM31.6667 35V18.3333L35 15V35H31.6667ZM5 26.375V21.6667L16.6667 10L23.3333 16.6667L35 5V9.70833L23.3333 21.375L16.6667 14.7083L5 26.375Z"
+                  fill="#434950"
+                />
+              </svg>
+              <Typography sx={{ ...theme.typography.labelLarge, color: '#434950' }}>
+                {t(`${TRANSLATION_PREFIX}.configurePlot`)}
+              </Typography>
+              <Typography sx={{ ...theme.typography.bodySmall, color: '#596065' }}>
+                {t(`${TRANSLATION_PREFIX}.selectConfiguration`)}
+              </Typography>
+            </Box>
+          )}
           {!hasErrors && !isEmpty && plotData && plotType && isConfigComplete && (
             <Box sx={{ width: '100%', maxWidth: '100%', height: '100%', minHeight: '360px' }}>
               <PlotPreview

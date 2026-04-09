@@ -31,6 +31,7 @@ declare module '@mui/material/styles' {
     // Bodies
     bodyMedium: React.CSSProperties;
     bodyMediumBold: React.CSSProperties;
+    bodySmall: React.CSSProperties;
 
     // Labels
     labelMedium: React.CSSProperties;

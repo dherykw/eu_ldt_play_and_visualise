@@ -321,5 +321,44 @@ describe('PieDiagramForm', () => {
       expect(valuesOptions).toHaveLength(mockProperties.length - 1);
       expect(valuesOptions.map((o) => o.getAttribute('value'))).not.toContain('category');
     });
+
+    it('excludes the selected value from categories options', () => {
+      function WrapperWithValue() {
+        const { control } = useForm<PlotsFormData>({
+          defaultValues: { configuration: { values: 'sales' } },
+        });
+        return <PieDiagramForm control={control} t={mockT} properties={mockProperties} />;
+      }
+
+      render(<WrapperWithValue />);
+
+      const categoriesOptions = Array.from(
+        screen.getByTestId('select-configuration.categories').querySelectorAll('option'),
+      );
+
+      expect(categoriesOptions).toHaveLength(mockProperties.length - 1);
+      expect(categoriesOptions.map((o) => o.getAttribute('value'))).not.toContain('sales');
+    });
+
+    it('both selects exclude each other when both have a selected value', () => {
+      function WrapperWithBoth() {
+        const { control } = useForm<PlotsFormData>({
+          defaultValues: { configuration: { categories: 'region', values: 'revenue' } },
+        });
+        return <PieDiagramForm control={control} t={mockT} properties={mockProperties} />;
+      }
+
+      render(<WrapperWithBoth />);
+
+      const categoriesOptions = Array.from(
+        screen.getByTestId('select-configuration.categories').querySelectorAll('option'),
+      );
+      const valuesOptions = Array.from(
+        screen.getByTestId('select-configuration.values').querySelectorAll('option'),
+      );
+
+      expect(categoriesOptions.map((o) => o.getAttribute('value'))).not.toContain('revenue');
+      expect(valuesOptions.map((o) => o.getAttribute('value'))).not.toContain('region');
+    });
   });
 });

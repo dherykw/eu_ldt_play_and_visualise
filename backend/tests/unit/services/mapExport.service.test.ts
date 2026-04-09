@@ -17,14 +17,12 @@ import {
 } from '../../../src/services/mapExport.service';
 import * as mapService from '../../../src/services/map.service';
 import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
-import * as mapsLayersUtils from '../../../src/utils/mapsLayers.js';
 import { ExportParams } from '../../../src/types/export.type.js';
 import { customMapRequest } from '../../../src/utils/mapRender.js';
 import { DataLayerDataType } from '../../../src/types/dataLayer.types.js';
 
 vi.mock('../../../src/services/map.service');
 vi.mock('../../../src/services/dataLayerData.service');
-vi.mock('../../../src/utils/mapsLayers.js');
 vi.mock('sharp');
 vi.mock('https');
 let globalMockMapInstance: any;
@@ -115,12 +113,6 @@ describe('mapExport.service', () => {
       properties: [],
       errors: [],
       bounds: null,
-    });
-    vi.mocked(mapsLayersUtils.sortLayers).mockImplementation(
-      (layers) => layers
-    );
-    vi.mocked(mapsLayersUtils.mapLayerConfigToLayerProps).mockReturnValue({
-      layer: { id: 'mock-layer', type: 'fill', source: 'mock-source' } as any,
     });
     vi.mocked(sharp).mockReturnValue(mockSharpInstance as any);
   });
@@ -329,7 +321,7 @@ describe('mapExport.service', () => {
       );
       expect(mockMapInstance.addLayer).toHaveBeenCalledTimes(1);
       expect(mockMapInstance.addLayer).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'mock-layer' })
+        expect.objectContaining({ id: 'layer-1-key' })
       );
 
       expect(mockMapInstance.load).toHaveBeenCalled();
@@ -481,10 +473,6 @@ describe('mapExport.service', () => {
 
     it('should fetch map, process unique layers, and combine their GeoJSON data', async () => {
       const result = await exportMapAsData(mockMapData);
-
-      expect(mapsLayersUtils.sortLayers).toHaveBeenCalledWith(
-        mockMapData.layers
-      );
 
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledTimes(2);
       expect(dataLayerDataService.fetchDataLayerData).toHaveBeenCalledWith(

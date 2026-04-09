@@ -6,6 +6,7 @@
  *   Diego Urseira
  */
 import sharp from 'sharp';
+import { sortLayers } from '@ldt-pv/shared';
 import { renderMap } from '../utils/mapRender.js';
 import {
   createLegend,
@@ -16,7 +17,6 @@ import {
 import { GeoJSONFeatureCollection } from '../utils/apiResponseTransformer/commonGeoJsonUtils.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { ExportParams } from '../types/export.type.js';
-import { sortLayers } from '../utils/mapsLayers.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 
 export async function exportMapAsImage(

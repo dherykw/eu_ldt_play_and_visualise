@@ -159,7 +159,7 @@ function PlotPreview({
       },
       title: {
         display: !compactMode,
-        text: plotResult.title || '',
+        text: plotResult.title ?? '',
         font: {
           family: 'Open Sans, sans-serif',
           size: 16,
@@ -177,7 +177,7 @@ function PlotPreview({
         x: {
           title: {
             display: true,
-            text: plotResult.xAxisTitle || '',
+            text: plotResult.xAxisTitle ?? '',
             font: {
               family: 'Open Sans, sans-serif',
               size: 14,
@@ -192,7 +192,7 @@ function PlotPreview({
         y: {
           title: {
             display: true,
-            text: plotResult.yAxisTitle || '',
+            text: plotResult.yAxisTitle ?? '',
             font: {
               family: 'Open Sans, sans-serif',
               size: 14,
@@ -207,13 +207,13 @@ function PlotPreview({
         x: {
           title: {
             display: true,
-            text: plotResult.xAxisTitle || '',
+            text: plotResult.xAxisTitle ?? '',
           },
         },
         y: {
           title: {
             display: true,
-            text: plotResult.yAxisTitle || '',
+            text: plotResult.yAxisTitle ?? '',
           },
         },
       };

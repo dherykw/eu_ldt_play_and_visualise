@@ -4,6 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import { getStringValue } from "../../utils.js";
+
 export interface FeatureColor {
   default: string;
   type: "FIX" | "CAT" | "NUM";
@@ -97,12 +99,11 @@ const applyCategoricalStrategy = (
     return null;
   }
 
-  const value = properties[config.propField];
-  const key = ["string", "number", "boolean"].includes(typeof value)
-    ? String(value)
-    : null;
+  const key = getStringValue(properties[config.propField]);
 
-  return (key && config.catColors[key]) ?? config.catColors.default ?? null;
+  return (
+    (key ? config.catColors[key] : null) ?? config.catColors.default ?? null
+  );
 };
 
 const colorStrategies: Record<string, ColorStrategy> = {
@@ -141,7 +142,7 @@ export const getDefaultLayerColor = (color: string | FeatureColor): string => {
     const parsed = parseToFeatureColor(color);
     return parsed.default ?? "#000000";
   } catch {
-    return typeof color === "string" ? color : "#000000";
+    return "#000000";
   }
 };
 
@@ -152,6 +153,6 @@ export const getFeatureColor = (
   const config = parseColorConfig(color);
   const strategy = colorStrategies[config.type];
   const strategyColor = strategy?.(config, properties);
-  const currentColor = strategyColor ?? config.default ?? color;
+  const currentColor = strategyColor ?? config.default;
   return stripAlphaChannel(currentColor);
 };

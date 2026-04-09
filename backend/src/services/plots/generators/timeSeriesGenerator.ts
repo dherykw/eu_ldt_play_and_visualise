@@ -4,85 +4,19 @@
  * Authors:
  *   Luis Aviles
  */
-import { convertValuesToArray, DEFAULT_COLORS } from './shared.js';
-
-interface TimeSeriesDataset {
-  label: string;
-  data: (number | string | null)[];
-  borderColor: string;
-  backgroundColor: string;
-  borderWidth: number;
-  fill: boolean;
-  tension: number;
-  pointRadius: number;
-  pointHoverRadius: number;
-}
-
-interface TimeSeriesResult {
-  type: 'line';
-  title: string;
-  labels: (string | Date)[];
-  datasets: TimeSeriesDataset[];
-  xAxisTitle: string;
-  yAxisTitle: string;
-}
-
-function parseCategoriesToDates(categories: unknown[]): (string | Date)[] {
-  return categories.map((cat) => {
-    const numericValue = Number(cat);
-    if (!Number.isNaN(numericValue) && numericValue >= 1e12 && numericValue < 1e13) {
-      return new Date(numericValue);
-    }
-    const catString = String(cat);
-    const dateValue = new Date(catString);
-    return Number.isNaN(dateValue.getTime()) ? catString : dateValue;
-  });
-}
-
-function createTimeSeriesDatasets(
-  categoriesColumn: string,
-  valuesColumn: string | string[],
-  data: Record<string, unknown>[]
-): {
-  labels: (string | Date)[];
-  datasets: TimeSeriesDataset[];
-} {
-  const categories = data.map((item) => item[categoriesColumn]);
-  const labels = parseCategoriesToDates(categories);
-
-  const valuesArray = convertValuesToArray(valuesColumn);
-
-  const datasets: TimeSeriesDataset[] = valuesArray.map((valueKey, idx) => {
-    const values = data.map((item) => {
-      const value = item[valueKey];
-      if (value === null || value === undefined) return null;
-      const numValue = Number(value);
-      return Number.isNaN(numValue) ? null : numValue;
-    });
-
-    const color = DEFAULT_COLORS[idx % DEFAULT_COLORS.length];
-    const backgroundColorWithAlpha = color.replace('1)', '0.1)');
-
-    return {
-      label: valueKey,
-      data: values,
-      borderColor: color,
-      backgroundColor: backgroundColorWithAlpha,
-      borderWidth: 2,
-      fill: false,
-      tension: 0.4,
-      pointRadius: 4,
-      pointHoverRadius: 6,
-    };
-  });
-
-  return { labels, datasets };
-}
+import {
+  parseCategoriesToDates,
+  createTimeSeriesDatasets,
+  DataRecord,
+  TimeSeriesResult,
+  TimeSeriesDataset,
+} from '@ldt-pv/shared';
+import { convertValuesToArray } from './shared.js';
 
 export default function buildTimeSeriesConfig(
   plot: any,
-  data: Record<string, unknown>[]
-): TimeSeriesResult {
+  data: DataRecord[],
+): TimeSeriesResult<TimeSeriesDataset> {
   const { configuration } = plot;
 
   const categoriesColumn = configuration.categories;
@@ -90,7 +24,7 @@ export default function buildTimeSeriesConfig(
 
   if (!categoriesColumn || !valuesColumn) {
     throw new Error(
-      'Both categories and values fields are required for time series plot'
+      'Both categories and values fields are required for time series plot',
     );
   }
 
@@ -98,11 +32,11 @@ export default function buildTimeSeriesConfig(
     throw new Error('No data available for time series plot');
   }
 
-  const { labels, datasets } = createTimeSeriesDatasets(
-    categoriesColumn,
-    valuesColumn,
-    data
-  );
+  const categories = data.map((item) => item[categoriesColumn]);
+  const labels = parseCategoriesToDates(categories);
+
+  const valuesArray = convertValuesToArray(valuesColumn);
+  const datasets = createTimeSeriesDatasets(data, valuesArray);
 
   const valuesLabel = Array.isArray(valuesColumn)
     ? valuesColumn.join(', ')

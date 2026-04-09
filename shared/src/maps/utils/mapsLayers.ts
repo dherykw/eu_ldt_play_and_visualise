@@ -5,19 +5,35 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { Expression, ExpressionSpecification, Layer } from 'mapbox-gl';
-import { MapLayersPlots } from '../types/map.types';
+import { Expression, ExpressionSpecification, Layer } from "mapbox-gl";
+
+export interface Configuration {
+  key: string;
+  [key: string]: string;
+}
+
+export interface MapLayersPlots {
+  id: string;
+  layerId?: string;
+  configuration: Configuration;
+}
 
 export type MappedLayerData = {
   layer: Layer;
   beforeId?: string;
 };
 
-export const LAYER_TYPES = ['fill', 'line', 'circle', 'symbol'];
-export const LAYER_TYPES_WITH_TEXT_FIELD = ['symbol'];
+export const LAYER_TYPES = [
+  "fill",
+  "line",
+  "circle",
+  "symbol",
+  "fill-extrusion",
+];
+export const LAYER_TYPES_WITH_TEXT_FIELD = ["symbol", "fill-extrusion"];
 
 const DEFAULT_OPACITY = 1;
-const DEFAULT_LINE_WIDTH = 1;
+const DEFAULT_LINE_WIDTH = 2;
 const DEFAULT_CIRCLE_RADIUS = 5;
 
 export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
@@ -43,21 +59,28 @@ export const sortLayers = (layers: MapLayersPlots[]): MapLayersPlots[] => {
   });
 
   const queue: MapLayersPlots[] = layers.filter(
-    (layer) => inDegree.get(layer.configuration.key) === 0
+    (layer) => inDegree.get(layer.configuration.key) === 0,
   );
 
   const sortedLayers: MapLayersPlots[] = [];
   while (queue.length > 0) {
-    const currentLayer = queue.shift()!;
+    const currentLayer = queue.shift();
+    if (!currentLayer) continue;
     sortedLayers.push(currentLayer);
 
     const currentKey = currentLayer.configuration.key;
     const dependents = dependentsMap.get(currentKey) ?? [];
 
     dependents.forEach((dependentKey) => {
-      inDegree.set(dependentKey, inDegree.get(dependentKey)! - 1);
-      if (inDegree.get(dependentKey) === 0) {
-        queue.push(layerMap.get(dependentKey)!);
+      const currentDegree = inDegree.get(dependentKey);
+      if (currentDegree !== undefined) {
+        inDegree.set(dependentKey, currentDegree - 1);
+        if (inDegree.get(dependentKey) === 0) {
+          const dependentLayer = layerMap.get(dependentKey);
+          if (dependentLayer) {
+            queue.push(dependentLayer);
+          }
+        }
       }
     });
   }
@@ -77,34 +100,34 @@ const getOpacity = (value: string | undefined): number => {
 };
 
 const getLayerVisibility = (
-  visibility: string | undefined
-): 'visible' | 'none' => {
-  const isVisible = visibility === 'true';
-  return isVisible ? 'visible' : 'none';
+  visibility: string | undefined,
+): "visible" | "none" => {
+  const isVisible = visibility === "true";
+  return isVisible ? "visible" : "none";
 };
 
 const getBeforeId = (value: string | undefined | null): string | undefined => {
-  if (value === null || value === undefined || value === '') {
+  if (value === null || value === undefined || value === "") {
     return undefined;
   }
   return value;
 };
 
 export const mapFillLayerProps = (
-  layer: MapLayersPlots
+  layer: MapLayersPlots,
 ): { layer: Layer; beforeId?: string } => {
   const { configuration } = layer;
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'fill',
+      type: "fill",
       source: layer.id,
       paint: {
-        'fill-color': [
-          'get',
+        "fill-color": [
+          "get",
           `pv-color-${layer.configuration.type}`,
         ] as Expression,
-        'fill-opacity': getOpacity(configuration.opacity),
+        "fill-opacity": getOpacity(configuration.opacity),
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
@@ -120,24 +143,24 @@ export const mapLineLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'line',
+      type: "line",
       source: layer.id,
       paint: {
-        'line-color': [
-          'get',
+        "line-color": [
+          "get",
           `pv-color-${layer.configuration.type}`,
         ] as Expression,
-        'line-width': Number.isNaN(Number.parseFloat(configuration.width))
+        "line-width": Number.isNaN(Number.parseFloat(configuration.width))
           ? DEFAULT_LINE_WIDTH
           : Number.parseFloat(configuration.width),
-        'line-opacity': getOpacity(configuration.opacity),
+        "line-opacity": getOpacity(configuration.opacity),
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
-        'line-cap':
-          (configuration.lineCap as 'butt' | 'round' | 'square') || 'butt',
-        'line-join':
-          (configuration.lineJoin as 'bevel' | 'round' | 'miter') || 'miter',
+        "line-cap":
+          (configuration.lineCap as "butt" | "round" | "square") || "butt",
+        "line-join":
+          (configuration.lineJoin as "bevel" | "round" | "miter") || "miter",
       },
     },
     beforeId: getBeforeId(layer.configuration.beforeKey),
@@ -150,28 +173,28 @@ export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'symbol',
+      type: "symbol",
       source: layer.id,
       paint: {
-        'text-opacity': getOpacity(configuration.opacity),
-        'text-halo-color': '#FFFFFF',
-        'text-halo-width': 1,
-        'text-color': [
-          'get',
+        "text-opacity": getOpacity(configuration.opacity),
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1,
+        "text-color": [
+          "get",
           `pv-color-${layer.configuration.type}`,
         ] as Expression,
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
-        'text-size': 12,
+        "text-size": 12,
         ...(configuration.mapFonts && {
-          'text-font': [configuration.mapFonts],
+          "text-font": [configuration.mapFonts],
         }),
-        'text-allow-overlap': false,
-        'text-anchor': 'bottom',
-        'text-offset': [0, -0.3],
+        "text-allow-overlap": false,
+        "text-anchor": "bottom",
+        "text-offset": [0, -0.3],
         ...(configuration.propField && {
-          'text-field': ['get', configuration.propField],
+          "text-field": ["get", configuration.propField],
         }),
       },
     },
@@ -183,9 +206,9 @@ export const mapSymbolLayerProps = (layer: MapLayersPlots): MappedLayerData => {
 export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   const { configuration } = layer;
   const circleRadiusExpression: Expression = [
-    'interpolate',
-    ['linear'],
-    ['zoom'],
+    "interpolate",
+    ["linear"],
+    ["zoom"],
     0,
     1,
     3,
@@ -196,15 +219,15 @@ export const mapCircleLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'circle',
+      type: "circle",
       source: layer.id,
       paint: {
-        'circle-color': [
-          'get',
+        "circle-color": [
+          "get",
           `pv-color-${layer.configuration.type}`,
         ] as Expression,
-        'circle-radius': circleRadiusExpression,
-        'circle-opacity': getOpacity(configuration.opacity),
+        "circle-radius": circleRadiusExpression,
+        "circle-opacity": getOpacity(configuration.opacity),
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
@@ -220,10 +243,10 @@ export const mapRasterLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'raster',
+      type: "raster",
       source: layer.id,
       paint: {
-        'raster-opacity': getOpacity(configuration.opacity),
+        "raster-opacity": getOpacity(configuration.opacity),
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
@@ -234,7 +257,7 @@ export const mapRasterLayerProps = (layer: MapLayersPlots): MappedLayerData => {
   return result;
 };
 
-export type LengthUnit = 'M' | 'DM' | 'CM' | 'MM';
+export type LengthUnit = "M" | "DM" | "CM" | "MM";
 
 const conversionFactors: Record<LengthUnit, number> = {
   M: 1,
@@ -244,7 +267,7 @@ const conversionFactors: Record<LengthUnit, number> = {
 };
 
 export const mapFillExtrusionLayerProps = (
-  layer: MapLayersPlots
+  layer: MapLayersPlots,
 ): MappedLayerData => {
   const { configuration } = layer;
   const unit = configuration.unit.toUpperCase() as LengthUnit;
@@ -257,22 +280,22 @@ export const mapFillExtrusionLayerProps = (
   if (divisor === 1) {
     heightExpression = isNumeric
       ? heightAsNumber
-      : ['get', configuration.height];
+      : ["get", configuration.height];
   } else {
     heightExpression = isNumeric
       ? heightAsNumber / divisor
-      : ['/', ['get', configuration.height], divisor];
+      : ["/", ["get", configuration.height], divisor];
   }
 
   const result = {
     layer: {
       id: layer.configuration.key,
-      type: 'fill-extrusion',
+      type: "fill-extrusion",
       source: layer.id,
       paint: {
-        'fill-extrusion-opacity': getOpacity(configuration.opacity),
-        'fill-extrusion-color': ['get', `pv-color-${layer.configuration.type}`],
-        'fill-extrusion-height': heightExpression as ExpressionSpecification,
+        "fill-extrusion-opacity": getOpacity(configuration.opacity),
+        "fill-extrusion-color": ["get", `pv-color-${layer.configuration.type}`],
+        "fill-extrusion-height": heightExpression as ExpressionSpecification,
       },
       layout: {
         visibility: getLayerVisibility(String(configuration.visibility)),
@@ -292,13 +315,13 @@ const layerMappers: {
   symbol: mapSymbolLayerProps,
   circle: mapCircleLayerProps,
   raster: mapRasterLayerProps,
-  'fill-extrusion': mapFillExtrusionLayerProps,
+  "fill-extrusion": mapFillExtrusionLayerProps,
 };
 
 export const mapLayerConfigToLayerProps = (
-  layer: MapLayersPlots
+  layer: MapLayersPlots,
 ): MappedLayerData => {
-  const layersWithoutSource = ['background', 'custom'];
+  const layersWithoutSource = ["background", "custom"];
   const { configuration, id } = layer;
 
   if (layersWithoutSource.includes(configuration.type)) {

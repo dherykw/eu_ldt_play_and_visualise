@@ -5,69 +5,22 @@
  *   Luis Aviles
  */
 import { ChartDataset } from 'chart.js';
+import {
+  parseCategoriesToDates,
+  createTimeSeriesDatasets,
+  DataRecord,
+  TimeSeriesDataset as SharedTimeSeriesDataset,
+  TimeSeriesResult as BaseTimeSeriesResult,
+} from '@ldt-pv/shared';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
-import { convertValuesToArray, DataItem, DEFAULT_COLORS } from '../shared';
+import { convertValuesToArray, DataItem } from '../shared';
 
 export interface TimeSeriesDataset extends ChartDataset<'line'> {
   data: (number | null)[];
 }
 
-export interface TimeSeriesResult {
-  type: 'line';
-  title: string;
-  labels: (string | Date)[];
+export interface TimeSeriesResult extends Omit<BaseTimeSeriesResult, 'datasets'> {
   datasets: TimeSeriesDataset[];
-  xAxisTitle: string;
-  yAxisTitle: string;
-}
-
-function parseCategoriesToDates(categories: unknown[]): (string | Date)[] {
-  return categories.map((cat) => {
-    const numericValue = Number(cat);
-    if (!Number.isNaN(numericValue) && numericValue >= 1e12 && numericValue < 1e13) {
-      return new Date(numericValue);
-    }
-    const catString = String(cat);
-    const dateValue = new Date(catString);
-    return Number.isNaN(dateValue.getTime()) ? catString : dateValue;
-  });
-}
-
-function createTimeSeriesData(
-  categoriesColumn: string,
-  valuesColumn: string,
-  data: DataItem[],
-): { labels: (string | Date)[]; datasets: TimeSeriesDataset[] } {
-  const categories = data.map((item) => item[categoriesColumn]);
-  const labels = parseCategoriesToDates(categories);
-
-  const valuesArray = convertValuesToArray(valuesColumn);
-
-  const datasets: TimeSeriesDataset[] = valuesArray.map((valueKey, idx) => {
-    const values = data.map((item) => {
-      const value = item[valueKey];
-      if (value === null || value === undefined) return null;
-      const numValue = Number(value);
-      return Number.isNaN(numValue) ? null : numValue;
-    });
-
-    const color = DEFAULT_COLORS[idx % DEFAULT_COLORS.length];
-    const backgroundColorWithAlpha = color.replace('1)', '0.1)');
-
-    return {
-      label: valueKey,
-      data: values,
-      borderColor: color,
-      backgroundColor: backgroundColorWithAlpha,
-      borderWidth: 2,
-      fill: false,
-      tension: 0.4,
-      pointRadius: 2,
-      pointHoverRadius: 4,
-    };
-  });
-
-  return { labels, datasets };
 }
 
 export default function getTimeSeriesPlotData(
@@ -99,11 +52,21 @@ export default function getTimeSeriesPlotData(
     };
   }
 
-  const { labels, datasets } = createTimeSeriesData(categoriesColumn, valuesColumn, data);
+  const categories = data.map((item) => item[categoriesColumn]);
+  const labels = parseCategoriesToDates(categories);
+
+  const valuesArray = convertValuesToArray(valuesColumn);
+  const sharedDatasets = createTimeSeriesDatasets(data as DataRecord[], valuesArray);
+
+  const datasets: TimeSeriesDataset[] = sharedDatasets.map((dataset: SharedTimeSeriesDataset) => ({
+    ...dataset,
+    pointRadius: 2,
+    pointHoverRadius: 4,
+  }));
 
   const valuesLabel = Array.isArray(valuesColumn) ? valuesColumn.join(', ') : valuesColumn;
 
-  return {
+  const result: TimeSeriesResult = {
     type: 'line' as const,
     title: configuration.title || `Time Series: ${valuesLabel} over ${categoriesColumn}`,
     labels,
@@ -111,4 +74,6 @@ export default function getTimeSeriesPlotData(
     xAxisTitle: configuration.xAxisTitle || categoriesColumn,
     yAxisTitle: configuration.yAxisTitle || valuesLabel,
   };
+
+  return result;
 }

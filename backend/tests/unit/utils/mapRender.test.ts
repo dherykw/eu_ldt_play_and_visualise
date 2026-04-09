@@ -22,10 +22,6 @@ import {
   renderMap,
 } from '../../../src/utils/mapRender';
 import { MapResponse } from '../../../src/utils/maps.mapper';
-import {
-  mapLayerConfigToLayerProps,
-  sortLayers,
-} from '../../../src/utils/mapsLayers';
 
 let globalMockMapInstance: any;
 function MockMap() {
@@ -44,10 +40,6 @@ vi.mock('../../../src/utils/mapExport', () => ({
   getData: vi.fn(),
   combineBoundaries: vi.fn(),
   calculateZoomFromBounds: vi.fn(),
-}));
-vi.mock('../../../src/utils/mapsLayers', () => ({
-  sortLayers: vi.fn(),
-  mapLayerConfigToLayerProps: vi.fn(),
 }));
 vi.mock('../../../src/utils/getProcessedMapSource', () => ({
   getProcessedMapSource: vi.fn(),
@@ -89,10 +81,6 @@ describe('mapHandler', () => {
       longitude: -3,
     });
     vi.mocked(calculateZoomFromBounds).mockReturnValue(10);
-    vi.mocked(sortLayers).mockImplementation((layers) => layers || []);
-    vi.mocked(mapLayerConfigToLayerProps).mockImplementation((layer) => ({
-      layer: { ...layer, id: layer.id, source: layer.id, type: 'fill' },
-    }));
     vi.mocked(getProcessedMapSource).mockImplementation(
       (_id, rawData, _layers) => rawData
     );

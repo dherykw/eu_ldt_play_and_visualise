@@ -148,7 +148,7 @@ describe('mapLayerConfigToLayerProps', () => {
       source: 'line-source-id-no-props',
       paint: {
         'line-color': ['get', 'pv-color-line'],
-        'line-width': 1,
+        'line-width': 2,
         'line-opacity': 1,
       },
       layout: {
@@ -342,7 +342,7 @@ describe('mapLayerConfigToLayerProps', () => {
       source: 'line-source-id',
       paint: {
         'line-color': ['get', 'pv-color-line'], // Expect default color
-        'line-width': 1, // Expect default width
+        'line-width': 2, // Expect default width
         'line-opacity': 1, // Expect default opacity
       },
       layout: {

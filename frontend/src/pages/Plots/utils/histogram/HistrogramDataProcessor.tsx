@@ -5,44 +5,22 @@
  *   Luis Aviles
  */
 import { ChartDataset } from 'chart.js';
+import {
+  parsePositiveInt,
+  extractNumericValues,
+  computeMinMax,
+  createHistogramBinLabels,
+  createHistogramBins,
+  applyFrequencyType,
+  createHistogramDataset,
+  DataRecord,
+  HistogramResult as BaseHistogramResult,
+} from '@ldt-pv/shared';
 import { ConfigurationModel } from '../../../../models/dataLayers.model';
 import { DataItem } from '../shared';
 
-const DEFAULT_COLOR = 'rgba(75, 192, 192, 0.7)';
-
-export interface HistogramResult {
-  type: 'bar';
-  title: string;
-  labels: string[];
+export interface HistogramResult extends Omit<BaseHistogramResult, 'datasets'> {
   datasets: ChartDataset<'bar'>[];
-  xAxisTitle: string;
-  yAxisTitle: string;
-  indexAxis?: 'x' | 'y';
-}
-
-const MAX_BINS = 100;
-
-function parsePositiveInt(value: string | undefined, fallback: number): number {
-  const parsed = Number.parseInt(value ?? '', 10);
-  if (Number.isNaN(parsed) || parsed < 1) return fallback;
-  return Math.min(parsed, MAX_BINS);
-}
-
-function computeMinMax(configuration: ConfigurationModel, values: number[]) {
-  const minData = Math.min(...values);
-  const maxData = Math.max(...values);
-
-  const parsedMin = Number.parseFloat(configuration.minValue ?? '');
-  const parsedMax = Number.parseFloat(configuration.maxValue ?? '');
-  let minValue = Number.isNaN(parsedMin) ? minData : parsedMin;
-  let maxValue = Number.isNaN(parsedMax) ? maxData : parsedMax;
-
-  if (minValue >= maxValue) {
-    minValue = minData;
-    maxValue = maxData;
-  }
-
-  return { minValue, maxValue };
 }
 
 export default function getHistogramChartData(
@@ -64,12 +42,7 @@ export default function getHistogramChartData(
   const numberOfBins = parsePositiveInt(configuration.interval, 10);
   const isHorizontal = configuration.histogramStyle === 'HORIZONTAL';
 
-  const numericValues = data
-    .map((item) => {
-      const value = item[valuesColumn];
-      return typeof value === 'number' ? value : Number.parseFloat(String(value));
-    })
-    .filter((value) => !Number.isNaN(value));
+  const numericValues = extractNumericValues(data as DataRecord[], valuesColumn);
 
   if (numericValues.length === 0) {
     return {
@@ -82,7 +55,11 @@ export default function getHistogramChartData(
     };
   }
 
-  const { minValue, maxValue } = computeMinMax(configuration, numericValues);
+  const { minValue, maxValue } = computeMinMax(
+    configuration.minValue,
+    configuration.maxValue,
+    numericValues,
+  );
 
   if (minValue >= maxValue) {
     return {
@@ -108,53 +85,31 @@ export default function getHistogramChartData(
     };
   }
 
-  const binWidth = (maxValue - minValue) / numberOfBins;
-
-  const binLabels: string[] = Array.from({ length: numberOfBins }, (_, i) => {
-    const start = minValue + i * binWidth;
-    const end = minValue + (i + 1) * binWidth;
-    return `${start.toFixed(2)}-${end.toFixed(2)}`;
-  });
-
-  const bins: number[] = filteredValues.reduce(
-    (acc, value) => {
-      let binIndex = Math.floor((value - minValue) / binWidth);
-      if (binIndex === numberOfBins) binIndex = numberOfBins - 1;
-      if (binIndex >= 0 && binIndex < numberOfBins) {
-        acc[binIndex] += 1;
-      }
-      return acc;
-    },
-    new Array(numberOfBins).fill(0) as number[],
-  );
+  const binLabels = createHistogramBinLabels(minValue, maxValue, numberOfBins);
+  const bins = createHistogramBins(filteredValues, minValue, maxValue, numberOfBins);
 
   const isRelative = configuration.frequencyType === 'RELATIVE';
-  const finalBins = isRelative ? bins.map((c) => (c / filteredValues.length) * 100) : bins;
+  const finalBins = applyFrequencyType(bins, filteredValues.length, isRelative);
 
-  const dataset: ChartDataset<'bar'> = {
-    data: finalBins,
-    backgroundColor: DEFAULT_COLOR,
-    borderColor: DEFAULT_COLOR.replace('0.7', '1'),
-    borderWidth: 1,
-    barPercentage: 1,
-    categoryPercentage: 1,
-  };
+  const sharedDataset = createHistogramDataset(finalBins, '');
 
   const labelsToUse = isHorizontal ? [...binLabels].reverse() : binLabels;
   const dataToUse = isHorizontal ? [...finalBins].reverse() : finalBins;
 
-  return {
+  const dataset: ChartDataset<'bar'> = {
+    ...sharedDataset,
+    data: dataToUse,
+  };
+
+  const result: HistogramResult = {
     type: 'bar' as const,
     title: configuration.title || `Histogram of ${valuesColumn}`,
     labels: labelsToUse,
-    datasets: [
-      {
-        ...dataset,
-        data: dataToUse,
-      },
-    ],
+    datasets: [dataset],
     xAxisTitle: isHorizontal ? configuration.yAxisTitle : configuration.xAxisTitle,
     yAxisTitle: isHorizontal ? configuration.xAxisTitle : configuration.yAxisTitle,
     indexAxis: isHorizontal ? 'y' : 'x',
   };
+
+  return result;
 }

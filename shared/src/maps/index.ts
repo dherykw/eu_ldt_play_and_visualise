@@ -5,3 +5,4 @@
  *   Fernando Navarro Páez
  */
 export * from "./utils/getFeatureColor.js";
+export * from "./utils/mapsLayers.js";

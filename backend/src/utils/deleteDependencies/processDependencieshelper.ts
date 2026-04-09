@@ -30,6 +30,43 @@ import {
   MapWithPlotDependencies,
 } from '../../types/deleteDependencies.types.js';
 
+function mapReportsWithAction(reports: any[], action: DeleteActions) {
+  return reports.map((report) => ({
+    id: report.id,
+    name: report.name,
+    layers: report.layers,
+    plots: report.plots,
+    created_at: report.created_at,
+    updated_at: report.updated_at,
+    actions: action,
+  }));
+}
+
+function mapPlotsWithAction(plots: any[], action: DeleteActions) {
+  return plots.map((plot) => ({
+    ...plot,
+    actions: action,
+  }));
+}
+
+function mapMunicipalitiesWithAction(municipalities: any[], action: DeleteActions) {
+  return municipalities.map((municipality) => ({
+    ...municipality,
+    actions: action,
+  }));
+}
+
+function createBaseMap(map: IMap, action: DeleteActions): MapWithActions {
+  return {
+    id: map.id,
+    name: map.name,
+    style_url: map.style_url,
+    created_at: map.created_at,
+    updated_at: map.updated_at,
+    actions: action,
+  };
+}
+
 export function processDataSourceDependencies(
   data: IDatasource
 ): IDataSourceDependenciesResponse {
@@ -79,10 +116,7 @@ export function processDataLayerDependencies(
   };
 
   if (dataLayer.Plots && dataLayer.Plots.length > 0) {
-    result.Plots = dataLayer.Plots.map((plot) => ({
-      ...plot,
-      actions: DeleteActions.REMOVE,
-    }));
+    result.Plots = mapPlotsWithAction(dataLayer.Plots, DeleteActions.REMOVE);
   }
 
   return result;
@@ -136,32 +170,16 @@ export function determineMapActions(dataLayerWithFullAsociations: IDataLayer): {
 
 function processRemoveMapDependencies(map: IMap): MapWithActions {
   const mapWithActions: MapWithActions = {
-    id: map.id,
-    name: map.name,
-    style_url: map.style_url,
-    created_at: map.created_at,
-    updated_at: map.updated_at,
-    actions: DeleteActions.REMOVE,
+    ...createBaseMap(map, DeleteActions.REMOVE),
     MapDatalayers: map.MapDatalayers,
   };
 
   if (map.Reports && map.Reports.length > 0) {
-    mapWithActions.Reports = map.Reports.map((report) => ({
-      id: report.id,
-      name: report.name,
-      layers: report.layers,
-      plots: report.plots,
-      created_at: report.created_at,
-      updated_at: report.updated_at,
-      actions: DeleteActions.REMOVE,
-    }));
+    mapWithActions.Reports = mapReportsWithAction(map.Reports, DeleteActions.REMOVE);
   }
 
   if (map.Plots && map.Plots.length > 0) {
-    mapWithActions.Plots = map.Plots.map((plot) => ({
-      ...plot,
-      actions: DeleteActions.REMOVE,
-    }));
+    mapWithActions.Plots = mapPlotsWithAction(map.Plots, DeleteActions.REMOVE);
   }
 
   return mapWithActions;
@@ -174,22 +192,13 @@ function processDisassociateMapDependencies(
 ): MapWithActions {
   const dataLayerPlotIds = dataLayerPlots?.map((plot) => plot.id) ?? [];
 
-  const mapWithActions: MapWithActions = {
-    id: map.id,
-    name: map.name,
-    style_url: map.style_url,
-    created_at: map.created_at,
-    updated_at: map.updated_at,
-    actions: DeleteActions.DISASSOCIATE,
-  };
+  const mapWithActions: MapWithActions = createBaseMap(map, DeleteActions.DISASSOCIATE);
 
   if (map.Plots && map.Plots.length > 0) {
-    mapWithActions.Plots = map.Plots.filter((mapPlot: any) => {
+    const filteredPlots = map.Plots.filter((mapPlot: any) => {
       return dataLayerPlotIds.includes(mapPlot.id);
-    }).map((mapPlot: any) => ({
-      ...mapPlot,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    });
+    mapWithActions.Plots = mapPlotsWithAction(filteredPlots, DeleteActions.DISASSOCIATE);
   }
 
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
@@ -207,7 +216,7 @@ function processDisassociateMapDependencies(
   }
 
   if (map.Reports && map.Reports.length > 0) {
-    mapWithActions.Reports = map.Reports.filter((report) => {
+    const filteredReports = map.Reports.filter((report) => {
       return report.layers?.some((layerId: string) => {
         return map.MapDatalayers?.some(
           (mapDatalayer) =>
@@ -215,15 +224,8 @@ function processDisassociateMapDependencies(
             mapDatalayer.datalayer_id === dataLayerId
         );
       });
-    }).map((report) => ({
-      id: report.id,
-      name: report.name,
-      layers: report.layers,
-      plots: report.plots,
-      created_at: report.created_at,
-      updated_at: report.updated_at,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    });
+    mapWithActions.Reports = mapReportsWithAction(filteredReports, DeleteActions.DISASSOCIATE);
   }
 
   return mapWithActions;
@@ -241,43 +243,18 @@ export function processMapDependencies(map: IMap): IMapDependenciesResponse {
     mapAction = DeleteActions.DISASSOCIATE;
   }
 
-  const processedMap: IProcessedMap = {
-    id: map.id,
-    name: map.name,
-    style_url: map.style_url,
-    created_at: map.created_at,
-    updated_at: map.updated_at,
-    actions: mapAction,
-  };
+  const processedMap: IProcessedMap = createBaseMap(map, mapAction);
 
   if (map.Reports && map.Reports.length > 0) {
-    processedMap.Reports = map.Reports.map((report) => ({
-      id: report.id,
-      name: report.name,
-      layers: report.layers,
-      plots: report.plots,
-      created_at: report.created_at,
-      updated_at: report.updated_at,
-      actions: DeleteActions.REMOVE,
-    }));
+    processedMap.Reports = mapReportsWithAction(map.Reports, DeleteActions.REMOVE);
   }
 
   if (map.Plots && map.Plots.length > 0) {
-    processedMap.Plots = map.Plots.map((plot) => ({
-      id: plot.id,
-      name: plot.name,
-      plot_type: plot.plot_type,
-      created_at: plot.created_at,
-      updated_at: plot.updated_at,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    processedMap.Plots = mapPlotsWithAction(map.Plots, DeleteActions.DISASSOCIATE);
   }
 
   if (map.Municipalities && map.Municipalities.length > 0) {
-    processedMap.Municipalities = map.Municipalities.map((municipality) => ({
-      ...municipality,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    processedMap.Municipalities = mapMunicipalitiesWithAction(map.Municipalities, DeleteActions.DISASSOCIATE);
   }
 
   if (map.MapDatalayers && map.MapDatalayers.length > 0) {
@@ -312,14 +289,7 @@ export function processMunicipalityDependencies(
   };
 
   if (Maps && Maps.length > 0) {
-    processedMunicipality.Maps = Maps.map((map) => ({
-      id: map.id,
-      name: map.name,
-      style_url: map.style_url,
-      created_at: map.created_at,
-      updated_at: map.updated_at,
-      actions: DeleteActions.DISASSOCIATE,
-    }));
+    processedMunicipality.Maps = Maps.map((map) => createBaseMap(map, DeleteActions.DISASSOCIATE));
   }
 
   return { Municipality: processedMunicipality };
@@ -354,34 +324,14 @@ export function processPlotDependencies(
 
   if (Maps && Maps.length > 0) {
     processedPlot.Maps = Maps.map((map: IMap): MapWithActions => {
-      const processedMap: MapWithActions = {
-        id: map.id,
-        name: map.name,
-        style_url: map.style_url,
-        created_at: map.created_at,
-        updated_at: map.updated_at,
-        actions: DeleteActions.DISASSOCIATE,
-      };
+      const processedMap: MapWithActions = createBaseMap(map, DeleteActions.DISASSOCIATE);
 
       if (map.Reports && map.Reports.length > 0) {
-        processedMap.Reports = map.Reports.map((report) => ({
-          id: report.id,
-          name: report.name,
-          layers: report.layers,
-          plots: report.plots,
-          created_at: report.created_at,
-          updated_at: report.updated_at,
-          actions: DeleteActions.DISASSOCIATE,
-        }));
+        processedMap.Reports = mapReportsWithAction(map.Reports, DeleteActions.DISASSOCIATE);
       }
 
       if (map.Municipalities && map.Municipalities.length > 0) {
-        processedMap.Municipalities = map.Municipalities.map(
-          (municipality) => ({
-            ...municipality,
-            actions: DeleteActions.DISASSOCIATE,
-          })
-        );
+        processedMap.Municipalities = mapMunicipalitiesWithAction(map.Municipalities, DeleteActions.DISASSOCIATE);
       }
 
       return processedMap;
@@ -413,15 +363,7 @@ export function processMapLayerDependencies(
       created_at: mapData.created_at,
       updated_at: mapData.updated_at,
       actions: DeleteActions.DISASSOCIATE,
-      Reports: mapData.Reports?.map((report) => ({
-        id: report.id,
-        name: report.name,
-        layers: report.layers,
-        plots: report.plots,
-        created_at: report.created_at,
-        updated_at: report.updated_at,
-        actions: DeleteActions.DISASSOCIATE,
-      })),
+      Reports: mapData.Reports ? mapReportsWithAction(mapData.Reports, DeleteActions.DISASSOCIATE) : undefined,
     },
   };
 
@@ -452,15 +394,7 @@ export function processMapPlotDependencies(
       created_at: mapData.created_at,
       updated_at: mapData.updated_at,
       actions: DeleteActions.DISASSOCIATE,
-      Reports: mapData.Reports?.map((report) => ({
-        id: report.id,
-        name: report.name,
-        layers: report.layers,
-        plots: report.plots,
-        created_at: report.created_at,
-        updated_at: report.updated_at,
-        actions: DeleteActions.DISASSOCIATE,
-      })),
+      Reports: mapData.Reports ? mapReportsWithAction(mapData.Reports, DeleteActions.DISASSOCIATE) : undefined,
     },
   };
 

@@ -4,7 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+export * from "./utils.js";
 export * from "./maps/index.js";
+export * from "./plots/index.js";
 
 export function getVersion(): string {
   return "0.0.0";

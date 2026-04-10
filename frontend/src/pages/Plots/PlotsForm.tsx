@@ -130,10 +130,34 @@ function PlotsForm({
   };
 
   const handleActualSubmit: SubmitHandler<PlotsFormData> = (data) => {
+    const configFieldsByPlotType: Record<string, string[]> = {
+      [PlotType.BAR_DIAGRAM]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values', 'barStyle'],
+      [PlotType.PIE_CHART]: ['categories', 'values'],
+      [PlotType.HISTOGRAM]: [
+        'xAxisTitle',
+        'yAxisTitle',
+        'values',
+        'histogramStyle',
+        'frequencyType',
+        'interval',
+        'minValue',
+        'maxValue',
+      ],
+      [PlotType.SCATTERPLOT]: ['xAxisTitle', 'yAxisTitle', 'xAxis', 'yAxis'],
+      [PlotType.TIME_SERIES_PLOT]: ['xAxisTitle', 'yAxisTitle', 'categories', 'values'],
+    };
+
+    const allowedFields = configFieldsByPlotType[data.plotType] ?? [];
+    const filteredConfiguration = Object.fromEntries(
+      Object.entries(data.configuration).filter(
+        ([key, value]) => allowedFields.includes(key) && value !== '',
+      ),
+    );
+
     const transformedData = {
       name: data.name,
       plotType: data.plotType,
-      configuration: data.configuration,
+      configuration: filteredConfiguration,
     };
     onSubmit(transformedData);
   };

@@ -39,6 +39,12 @@ export interface CrudPageConfig<TModel, TFormData> {
   };
   parentBreadcrumbs?: Crumb[];
   pageTitleOverride?: string;
+  isReadOnlyView?: boolean;
+  recordLoader?: {
+    recordId: string;
+    loadById: (id: string) => Promise<TModel>;
+    onNotFound: () => void;
+  };
 }
 
 export interface CrudPageResult<TModel, TFormData> {

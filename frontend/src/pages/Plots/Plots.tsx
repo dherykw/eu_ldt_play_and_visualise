@@ -10,7 +10,7 @@ import { ReactElement, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router-dom';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { CrudPageWrapper } from '../../crud/CrudPageWrapper';
+import { CrudPageManager } from '../../crud/CrudPageManager';
 import { DataLayerIdProvider } from '../../context/DataLayerIdContext';
 import { PlotsFormData as PLFormData, PlotsModel as PLModel } from '../../models/plots.model';
 import PlotsFilter from './PlotsFilter';
@@ -49,7 +49,7 @@ const Plots = function PlotsComponent(): ReactElement {
   );
 
   return (
-    <CrudPageWrapper<PLModel, PLFormData>
+    <CrudPageManager<PLModel, PLFormData>
       domain={plotsPath}
       domainKey={`domains.${DOMAIN}`}
       breadcrumb={{

@@ -7,7 +7,7 @@
  */
 import { ReactElement } from 'react';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { CrudPageWrapper } from '../../crud/CrudPageWrapper';
+import { CrudPageManager } from '../../crud/CrudPageManager';
 import { MunicipalitiesModel as MUModel } from '../../models/municipalities.model';
 import MunicipalitiesFilter from './MunicipalitiesFilter';
 import {
@@ -20,7 +20,7 @@ const DOMAIN = 'municipalities';
 
 const Municipalities = function MunicipalitiesComponent(): ReactElement {
   return (
-    <CrudPageWrapper<MUModel, MUFormData>
+    <CrudPageManager<MUModel, MUFormData>
       domain={DOMAIN}
       domainKey={`domains.${DOMAIN}`}
       breadcrumb={BREADCRUMBS.MUNICIPALITIES}

@@ -21,6 +21,14 @@ const DATASOURCES_CREATE_TITLE = 'domains.dataSources.create';
 const DATASOURCES_CREATE_BUTTON = 'domains.dataSources.create_button';
 const DATASOURCES_EDIT_TITLE = 'domains.dataSources.edit';
 
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+  useParams: () => ({}),
+}));
+
 // Mock the ApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -91,7 +99,19 @@ jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
 describe('DataSources component', () => {
   beforeEach(() => {
     mockSetBreadcrumbs.mockClear();
+    mockNavigate.mockClear();
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
+
+    (mockApiService.request as jest.Mock).mockImplementation((url: string) => {
+      if (url.includes('/check-dependencies')) {
+        return Promise.resolve({ hasDependencies: false, dependencies: null });
+      }
+      const idMatch = /dataSources\/([^/]+)$/.exec(url);
+      if (idMatch) {
+        return Promise.resolve({ id: idMatch[1], name: 'Test DataSource', url: 'http://test.com' });
+      }
+      return Promise.resolve({});
+    });
 
     (useList as jest.Mock).mockReturnValue({
       data: [],

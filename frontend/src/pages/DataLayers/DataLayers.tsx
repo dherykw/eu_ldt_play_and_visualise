@@ -9,7 +9,7 @@
 import { ReactElement, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { CrudPageWrapper } from '../../crud/CrudPageWrapper';
+import { CrudPageManager } from '../../crud/CrudPageManager';
 import { DataLayersFormData, DataLayerModel as DLModel } from '../../models/dataLayers.model';
 import DataLayersFilter from './DataLayersFilter';
 import { DataLayersFormAdapter } from './DataLayersForm';
@@ -35,7 +35,7 @@ const DataLayers = function DataLayersComponent(): ReactElement {
   );
 
   return (
-    <CrudPageWrapper<DLModel, DataLayersFormData>
+    <CrudPageManager<DLModel, DataLayersFormData>
       domain={DOMAIN}
       domainKey={`domains.${DOMAIN}`}
       breadcrumb={BREADCRUMBS.DATALAYERS}

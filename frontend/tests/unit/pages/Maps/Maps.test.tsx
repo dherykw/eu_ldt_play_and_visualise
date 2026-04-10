@@ -29,13 +29,6 @@ jest.mock('react-router-dom', () => ({
   useParams: () => ({ id: mockParamsId }),
 }));
 
-jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
-  __esModule: true,
-  default: function MockMapGrid() {
-    return <div data-testid="mock-map-grid" />;
-  },
-}));
-
 jest.mock('../../../../src/pages/Maps/MapsForms/MapsForm', () => ({
   __esModule: true,
   MapsFormAdapter: function MockMapsFormAdapter({
@@ -334,7 +327,7 @@ describe('Maps component', () => {
     });
     renderWithContext(<Maps />);
 
-    expect(screen.getByTestId('mock-map-grid')).toBeInTheDocument();
+    expect(screen.getByTestId('map-grid-container')).toBeInTheDocument();
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
@@ -929,20 +922,6 @@ describe('Maps component', () => {
         setTrigger: jest.fn(),
       });
 
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
-      });
-
       await act(async () => {
         renderWithContext(<Maps />);
       });
@@ -983,20 +962,6 @@ describe('Maps component', () => {
         setTrigger: jest.fn(),
       });
 
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
-      });
-
       await act(async () => {
         renderWithContext(<Maps />);
       });
@@ -1027,20 +992,6 @@ describe('Maps component', () => {
         error: null,
         getAll: jest.fn(),
         setTrigger: jest.fn(),
-      });
-
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
       });
 
       await act(async () => {
@@ -1134,6 +1085,56 @@ describe('Maps component', () => {
 
       const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
       fireEvent.click(cancelButton);
+    });
+
+    it('should navigate to reports page when onReports handler is called', async () => {
+      const testData: MapsModel[] = [
+        {
+          id: 'test-map-reports-id',
+          name: 'Test Map for Reports',
+          scope: 'PRIVATE',
+          style_url: 'positron',
+          description: '',
+          map_image: '',
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (useList as jest.Mock).mockReturnValue({
+        data: testData,
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: testData,
+        isLoadingList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const moreButton = screen.getByLabelText('more');
+      fireEvent.click(moreButton);
+
+      await waitFor(() => {
+        const reportsMenuItem = screen.getByText('common.reports');
+        expect(reportsMenuItem).toBeInTheDocument();
+      });
+
+      const reportsMenuItem = screen.getByText('common.reports');
+      fireEvent.click(reportsMenuItem);
+
+      expect(mockNavigateGlobal).toHaveBeenCalledWith(
+        '/maps_visualisation/test-map-reports-id/reports',
+      );
     });
   });
 

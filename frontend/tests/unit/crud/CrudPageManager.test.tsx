@@ -7,7 +7,7 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { CrudPageWrapper } from '../../../src/crud/CrudPageWrapper';
+import { CrudPageManager } from '../../../src/crud/CrudPageManager';
 
 jest.mock('../../../src/hooks/useCrudPage', () => ({
   useCrudPage: () => ({
@@ -49,14 +49,14 @@ interface TestFormData {
   name: string;
 }
 
-describe('CrudPageWrapper', () => {
+describe('CrudPageManager', () => {
   it('should apply contextWrapper when provided', () => {
     const contextWrapper = (children: ReactNode) => (
       <section aria-label="Custom Context">{children}</section>
     );
 
     render(
-      <CrudPageWrapper<TestModel, TestFormData>
+      <CrudPageManager<TestModel, TestFormData>
         domain="municipalities"
         domainKey="municipalities"
         breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}
@@ -71,7 +71,7 @@ describe('CrudPageWrapper', () => {
 
   it('should render without contextWrapper', () => {
     render(
-      <CrudPageWrapper<TestModel, TestFormData>
+      <CrudPageManager<TestModel, TestFormData>
         domain="municipalities"
         domainKey="municipalities"
         breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}

@@ -8,7 +8,7 @@
  */
 import { ReactElement } from 'react';
 import { BREADCRUMBS } from '../../config/routes.const';
-import { CrudPageWrapper } from '../../crud/CrudPageWrapper';
+import { CrudPageManager } from '../../crud/CrudPageManager';
 import { DataSourceModel as DSModel } from '../../models/datasources.model';
 import { DataSourceFormAdapter, DataSourceFormData as DSFormData } from './DataSourceForm';
 import DataList from './DataSourceList';
@@ -18,7 +18,7 @@ const DOMAIN = 'dataSources';
 
 const DataSources = function DataSourcesComponent(): ReactElement {
   return (
-    <CrudPageWrapper<DSModel, DSFormData>
+    <CrudPageManager<DSModel, DSFormData>
       domain={DOMAIN}
       domainKey={`domains.${DOMAIN}`}
       breadcrumb={BREADCRUMBS.DATASOURCES}

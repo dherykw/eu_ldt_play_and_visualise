@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useApiService } from '../context/ApiServiceContext';
 import { useBreadcrumb } from '../context/BreadcrumbContext';
 import type { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
@@ -42,8 +43,18 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   const { t } = useTranslation();
   const { setBreadcrumbs } = useBreadcrumb();
   const apiService = useApiService();
+  const navigate = useNavigate();
 
-  const { domain, domainKey, breadcrumb, components, viewMode, hasKanbanView, pagination } = config;
+  const {
+    domain,
+    domainKey,
+    breadcrumb,
+    components,
+    viewMode,
+    hasKanbanView,
+    pagination,
+    recordLoader,
+  } = config;
 
   const localReducer: React.Reducer<
     CrudState<TModel, TFormData>,
@@ -54,6 +65,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     ...getInitialState<TModel, TFormData>(CS.LOADING),
     viewMode: viewMode ?? 'list',
     hasKanbanView: hasKanbanView ?? false,
+    ...(!recordLoader ? {} : { isLoadingList: false }),
   };
 
   const [state, dispatch] = useReducer(localReducer, initialState);
@@ -99,15 +111,21 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     error: mutateHookError,
   } = useMutate<TFormData, TModel>(apiService, domain);
 
-  // Trigger list data fetch when status is LOADING
+  // Trigger list data fetch
   useEffect(() => {
     if (state.status === CS.LOADING && state.isLoadingList) {
+      if (recordLoader) {
+        navigate(breadcrumb.path);
+        return;
+      }
       setListTrigger(Date.now());
     }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
+  }, [state.status, state.isLoadingList, recordLoader, breadcrumb.path, navigate, setListTrigger]);
 
-  // Process list data response and update state
   useEffect(() => {
+    if (recordLoader) {
+      return;
+    }
     const act = getListAct<TModel, TFormData>(
       listHookLoading,
       listHookError,
@@ -120,7 +138,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
         setListFetchError(act.error);
       }
     }
-  }, [listHookData, listHookError, listHookLoading, state.status]);
+  }, [listHookData, listHookError, listHookLoading, state.status, recordLoader]);
 
   // Execute CRUD mutations (create/update/delete)
   useEffect(() => {
@@ -223,22 +241,52 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   // Update breadcrumbs based on current status
   useEffect(() => {
+    const viewLabel = config.isReadOnlyView ? t(`${domainKey}.view`) : undefined;
     const currentCrumbs = getCrumbCfg(
       state.status,
       breadcrumb,
       t(`${domainKey}.create`),
       t(`${domainKey}.edit`),
+      viewLabel,
     );
     const fullCrumbs = config.parentBreadcrumbs
       ? [...config.parentBreadcrumbs, ...currentCrumbs]
       : currentCrumbs;
     setBreadcrumbs(fullCrumbs);
-  }, [state.status, setBreadcrumbs, t, breadcrumb, domainKey, config.parentBreadcrumbs]);
+  }, [
+    state.status,
+    setBreadcrumbs,
+    t,
+    breadcrumb,
+    domainKey,
+    config.parentBreadcrumbs,
+    config.isReadOnlyView,
+  ]);
 
   // Refresh list when filters change
   useEffect(() => {
     setListTrigger(Date.now());
   }, [currentFilters, setListTrigger]);
+
+  // Load record by ID when recordLoader is provided
+  useEffect(() => {
+    const loadRecordById = async (): Promise<void> => {
+      if (recordLoader && state.status === CS.LOADING && !state.isLoadingList) {
+        try {
+          const record = await recordLoader.loadById(recordLoader.recordId);
+          const action: CrudAction<TModel, TFormData> = {
+            type: CAT.VIEW_FORM_REQ,
+            payload: record,
+          };
+          dispatch(action);
+        } catch {
+          recordLoader.onNotFound();
+        }
+      }
+    };
+
+    loadRecordById();
+  }, [recordLoader, state.status, state.isLoadingList]);
 
   // Handlers for user actions
   const handleFiltersChange = useCallback((filters: IFilter[]): void => {
@@ -250,10 +298,25 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     dispatch(action);
   }, []);
 
-  const handleEdit = useCallback((record: TModel): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.EDIT_FORM_REQ, payload: record };
-    dispatch(action);
-  }, []);
+  const handleEdit = useCallback(
+    async (record: TModel): Promise<void> => {
+      try {
+        const currentData = await apiService.request<TModel>(`${domain}/${record.id}`, 'GET');
+        const action: CrudAction<TModel, TFormData> = {
+          type: CAT.EDIT_FORM_REQ,
+          payload: currentData,
+        };
+        dispatch(action);
+      } catch (error) {
+        const errorMessage = buildErrorMessage(error, t(`${domainKey}.load_error`), t);
+        setActiveSnackbars((prevSnackbars) => [
+          ...prevSnackbars,
+          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
+        ]);
+      }
+    },
+    [apiService, domain, t, domainKey],
+  );
 
   const handleSave = useCallback(
     (formData: TFormData): void => {
@@ -318,6 +381,11 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   const handleCancelRemove = useCallback((): void => {
     const action: CrudAction<TModel, TFormData> = { type: CAT.DELETE_CONFIRM_CANCEL };
+    dispatch(action);
+  }, []);
+
+  const handleToggleView = useCallback((): void => {
+    const action: CrudAction<TModel, TFormData> = { type: CAT.TOGGLE_VIEW };
     dispatch(action);
   }, []);
 
@@ -412,6 +480,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
         onCancelRemove: handleCancelRemove,
         onPageChange: handlePageChange,
         onPageSizeChange: handlePageSizeChange,
+        onToggleView: state.hasKanbanView ? handleToggleView : undefined,
         listActions: baseListActions,
       },
       text: {
@@ -435,6 +504,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       state.isMutating,
       state.dependencies,
       state.viewMode,
+      state.hasKanbanView,
       paginationState,
       currentPageSize,
       handleFiltersChange,
@@ -446,6 +516,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       handleCancelRemove,
       handlePageChange,
       handlePageSizeChange,
+      handleToggleView,
       baseListActions,
       domain,
       t,

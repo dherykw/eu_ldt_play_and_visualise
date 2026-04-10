@@ -631,8 +631,8 @@ describe('Reports component', () => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
       const breadcrumbsArg =
         mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1][0];
-      const reportsCrumb = breadcrumbsArg.find(
-        (crumb: Breadcrumb) => crumb.label && crumb.label.includes('domains.reports.home'),
+      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
+        crumb.label?.includes('domains.reports.home'),
       );
       expect(reportsCrumb).toBeDefined();
       expect(reportsCrumb.label).toContain(mockMapName);

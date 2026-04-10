@@ -187,6 +187,7 @@ describe('useCrudPage', () => {
   it('should open edit form with record data when handleEdit is called', async () => {
     const mockItem: TestModel = { id: '1', name: 'Item 1' };
     mockUseList.mockReturnValue(createMockListHook({ data: [mockItem], loading: false }));
+    mockApiRequest.mockResolvedValue(mockItem);
 
     const config = createConfig();
     const { result } = renderHook(() => useCrudPage(config));
@@ -195,7 +196,7 @@ describe('useCrudPage', () => {
       expect(result.current.utils.status).toBe(CS.LIST_VIEW);
     });
 
-    act(() => {
+    await act(async () => {
       result.current.crudViewProps.handlers.listActions.onEdit!(mockItem);
     });
 
@@ -240,6 +241,7 @@ describe('useCrudPage', () => {
 
     const mockItem: TestModel = { id: '1', name: 'Item 1' };
     mockUseList.mockReturnValue(createMockListHook({ data: [mockItem], loading: false }));
+    mockApiRequest.mockResolvedValue(mockItem);
 
     const config = createConfig();
     const { result } = renderHook(() => useCrudPage(config));
@@ -248,7 +250,7 @@ describe('useCrudPage', () => {
       expect(result.current.utils.status).toBe(CS.LIST_VIEW);
     });
 
-    act(() => {
+    await act(async () => {
       result.current.crudViewProps.handlers.listActions.onEdit!(mockItem);
     });
 
@@ -327,7 +329,7 @@ describe('useCrudPage', () => {
     });
 
     await act(async () => {
-      await result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
+      result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
     });
 
     rerender();
@@ -358,7 +360,7 @@ describe('useCrudPage', () => {
     });
 
     await act(async () => {
-      await result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
+      result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
     });
 
     rerender();
@@ -400,7 +402,7 @@ describe('useCrudPage', () => {
     });
 
     await act(async () => {
-      await result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
+      result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
     });
 
     rerender();
@@ -476,8 +478,9 @@ describe('useCrudPage', () => {
     expect(result.current.crudViewProps.pageTitle).toBe('domains.test.create');
 
     const mockItem: TestModel = { id: '1', name: 'Item 1' };
+    mockApiRequest.mockResolvedValue(mockItem);
 
-    act(() => {
+    await act(async () => {
       result.current.crudViewProps.handlers.listActions.onEdit!(mockItem);
     });
 
@@ -700,7 +703,7 @@ describe('useCrudPage', () => {
     expect(result.current.crudViewProps.activeSnackbars).toHaveLength(0);
 
     await act(async () => {
-      await result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
+      result.current.crudViewProps.handlers.listActions.onRemove!(mockItem);
     });
 
     await waitFor(() => {

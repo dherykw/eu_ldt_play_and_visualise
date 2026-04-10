@@ -23,9 +23,14 @@ interface CrudPageWrapperProps<TModel extends { id: string }, TFormData> {
   readonly parentBreadcrumbs?: Crumb[];
   readonly pageTitleOverride?: string;
   readonly contextWrapper?: (children: ReactNode) => ReactElement;
+  readonly recordLoader?: {
+    recordId: string;
+    loadById: (id: string) => Promise<TModel>;
+    onNotFound: () => void;
+  };
 }
 
-export function CrudPageWrapper<TModel extends { id: string }, TFormData>({
+export function CrudPageManager<TModel extends { id: string }, TFormData>({
   domain,
   domainKey,
   breadcrumb,
@@ -36,6 +41,7 @@ export function CrudPageWrapper<TModel extends { id: string }, TFormData>({
   parentBreadcrumbs,
   pageTitleOverride,
   contextWrapper,
+  recordLoader,
 }: CrudPageWrapperProps<TModel, TFormData>): ReactElement {
   const { t } = useTranslation();
 
@@ -58,6 +64,8 @@ export function CrudPageWrapper<TModel extends { id: string }, TFormData>({
       customHandlers,
       parentBreadcrumbs,
       pageTitleOverride,
+      isReadOnlyView: !!recordLoader,
+      recordLoader,
     }),
     [
       t,
@@ -70,6 +78,7 @@ export function CrudPageWrapper<TModel extends { id: string }, TFormData>({
       customHandlers,
       parentBreadcrumbs,
       pageTitleOverride,
+      recordLoader,
     ],
   );
 

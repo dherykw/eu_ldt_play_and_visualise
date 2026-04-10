@@ -485,6 +485,8 @@
     },
     "plots": {
       "home": "Diagramme zu {{dataLayerName}}",
+      "configurePlot": "Diagramm konfigurieren",
+      "selectConfiguration": "Füllen Sie die Konfiguration aus, um die Diagramm-Vorschau zu sehen",
       "create": "Diagramm Erstellen",
       "create_button": "Erstellen",
       "create_success": "Ein neues Diagramm wurde hinzugefügt",

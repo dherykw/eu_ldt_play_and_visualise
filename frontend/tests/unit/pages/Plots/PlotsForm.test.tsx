@@ -431,6 +431,91 @@ describe('PlotsForm Component', () => {
     expect(screen.queryByTestId('plot-preview')).not.toBeInTheDocument();
   });
 
+  it('should show config placeholder when data is available but configuration is incomplete', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('plot-config-placeholder')).toBeInTheDocument();
+    });
+  });
+
+  it('should not show config placeholder when configuration is complete', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [{ id: 1, value: 100 }],
+      properties: ['id', 'value'],
+      errors: [],
+    });
+
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        categories: 'id',
+        values: '["value"]',
+        xAxisTitle: 'X Axis',
+        yAxisTitle: 'Y Axis',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('plot-config-placeholder')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should not show config placeholder when there is no plot data', async () => {
+    (fetchLayersData as jest.Mock).mockResolvedValue({
+      data: [],
+      properties: [],
+      errors: [],
+    });
+
+    renderWithProviders(
+      <PlotsForm
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    expect(screen.queryByTestId('plot-config-placeholder')).not.toBeInTheDocument();
+  });
+
   it('should show xAxis and yAxis fields when plotType is not PIE_CHART', async () => {
     renderWithProviders(
       <PlotsForm
@@ -719,6 +804,129 @@ describe('PlotsForm Component', () => {
     });
 
     expect(screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`)).toBeInTheDocument();
+  });
+
+  it('should filter out irrelevant configuration fields on submit', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        xAxisTitle: 'X Axis',
+        yAxisTitle: 'Y Axis',
+        categories: 'cat1',
+        values: '["val1"]',
+        barStyle: 'VERTICAL',
+        histogramStyle: '',
+        frequencyType: '',
+        interval: '',
+        minValue: '',
+        maxValue: '',
+        xAxis: '',
+        yAxis: '',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    const nameInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.name *`);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Updated Name');
+
+    const saveButton = screen.getByRole('button', { name: 'common.save' });
+    await user.click(saveButton);
+
+    let confirmDialog;
+    await waitFor(() => {
+      confirmDialog = screen.getByRole('dialog', { name: 'save.saveTitle' });
+      expect(confirmDialog).toBeInTheDocument();
+    });
+
+    const confirmButton = within(confirmDialog as unknown as HTMLElement).getByRole('button', {
+      name: 'common.save',
+    });
+    await act(async () => {
+      fireEvent.click(confirmButton);
+    });
+
+    await waitFor(() => {
+      expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+      const submittedData = mockOnSubmit.mock.calls[0][0];
+      expect(submittedData.plotType).toBe('BAR_DIAGRAM');
+      // Should include BAR_DIAGRAM-relevant fields
+      expect(submittedData.configuration).toHaveProperty('xAxisTitle', 'X Axis');
+      expect(submittedData.configuration).toHaveProperty('yAxisTitle', 'Y Axis');
+      expect(submittedData.configuration).toHaveProperty('categories', 'cat1');
+      expect(submittedData.configuration).toHaveProperty('values', '["val1"]');
+      expect(submittedData.configuration).toHaveProperty('barStyle', 'VERTICAL');
+      // Should NOT include fields from other plot types
+      expect(submittedData.configuration).not.toHaveProperty('histogramStyle');
+      expect(submittedData.configuration).not.toHaveProperty('frequencyType');
+      expect(submittedData.configuration).not.toHaveProperty('interval');
+      expect(submittedData.configuration).not.toHaveProperty('minValue');
+      expect(submittedData.configuration).not.toHaveProperty('maxValue');
+      expect(submittedData.configuration).not.toHaveProperty('xAxis');
+      expect(submittedData.configuration).not.toHaveProperty('yAxis');
+    });
+  });
+
+  it('should reset configuration fields when plotType changes', async () => {
+    const initialData = {
+      name: 'Test Plot',
+      plotType: 'BAR_DIAGRAM' as PlotTypeEnum,
+      configuration: {
+        xAxisTitle: 'Original X',
+        yAxisTitle: 'Original Y',
+        categories: 'cat1',
+        values: '["val1"]',
+        barStyle: 'VERTICAL',
+      },
+    };
+
+    renderWithProviders(
+      <PlotsForm
+        initialData={initialData}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        isLoading={false}
+        onChange={mockOnChange}
+        formTitle="Test Plot Form"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchLayersData).toHaveBeenCalled();
+    });
+
+    // Open the plotType autocomplete and select a different type
+    const plotTypeInput = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.plotType *`);
+    await user.click(plotTypeInput);
+
+    const histogramOption = await screen.findByRole('option', {
+      name: `${TRANSLATION_PREFIX}.plotTypes.HISTOGRAM`,
+    });
+    await user.click(histogramOption);
+
+    await waitFor(() => {
+      const lastCall = mockOnChange.mock.calls[mockOnChange.mock.calls.length - 1][0];
+      expect(lastCall.plotType).toBe('HISTOGRAM');
+      expect(lastCall.configuration.xAxisTitle).toBe('');
+      expect(lastCall.configuration.yAxisTitle).toBe('');
+      expect(lastCall.configuration.categories).toBe('');
+      expect(lastCall.configuration.values).toBe('');
+      expect(lastCall.configuration.barStyle).toBe('');
+    });
   });
 });
 

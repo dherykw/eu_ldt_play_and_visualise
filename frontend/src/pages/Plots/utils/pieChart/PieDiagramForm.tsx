@@ -29,12 +29,15 @@ export default function PieDiagramForm({ control, t, properties, data }: Props) 
   const categoryProperties = getNonDateNonEmptyProperties(properties, data);
   const numericProperties = getNumericProperties(properties, data);
 
-  const categoryOptions = categoryProperties.map((prop) => ({
-    label: formatString(prop),
-    value: prop,
-  }));
-
   const selectedCategory = useWatch({ control, name: 'configuration.categories' });
+  const selectedValue = useWatch({ control, name: 'configuration.values' });
+
+  const categoryOptions = categoryProperties
+    .filter((prop) => prop !== selectedValue)
+    .map((prop) => ({
+      label: formatString(prop),
+      value: prop,
+    }));
 
   const valuesOptions = numericProperties
     .filter((prop) => prop !== selectedCategory)

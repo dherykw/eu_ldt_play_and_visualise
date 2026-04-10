@@ -484,6 +484,8 @@
     },
     "plots": {
       "home": "Plots Associated to {{dataLayerName}}",
+      "configurePlot": "Configure your Plot",
+      "selectConfiguration": "Fill the configuration to see the plot preview",
       "create": "Create Plot",
       "create_button": "Create",
       "create_success": "A new plot has been added",

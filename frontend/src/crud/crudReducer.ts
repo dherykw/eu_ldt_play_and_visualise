@@ -55,11 +55,12 @@ export interface Identifiable {
 
 export interface CrudState<TModel, TFormData> {
   status: CrudStateType;
+  operatingMode: 'list' | 'record';
   items: TModel[];
   current?: TModel;
   targetId?: string;
   form?: TFormData;
-  isLoadingList: boolean;
+  shouldLoadList: boolean;
   isMutating: boolean;
   viewMode: 'list' | 'kanban';
   hasKanbanView: boolean;
@@ -95,11 +96,13 @@ export function getInitialState<TModel, TFormData>(
   initialStatus: CrudStateType = CRUD_STATE.IDLE,
   initialItems: TModel[] = [],
   hasKanbanView: boolean = false,
+  operatingMode: 'list' | 'record' = 'list',
 ): CrudState<TModel, TFormData> {
   return {
     status: initialStatus,
+    operatingMode,
     items: initialItems,
-    isLoadingList: initialStatus === CRUD_STATE.LOADING,
+    shouldLoadList: initialStatus === CRUD_STATE.LOADING && operatingMode === 'list',
     isMutating: false,
     viewMode: 'list',
     hasKanbanView,
@@ -145,7 +148,7 @@ function handleFormClose<TModel, TFormData>(
     ...state,
     ...resetState,
     status: CRUD_STATE.LOADING,
-    isLoadingList: true,
+    shouldLoadList: state.operatingMode === 'list',
   };
 }
 
@@ -172,7 +175,7 @@ function handleLoadOk<TModel, TFormData>(
     ...state,
     status: action.payload.length === 0 ? CRUD_STATE.EMPTY_VIEW : CRUD_STATE.LIST_VIEW,
     items: action.payload,
-    isLoadingList: false,
+    shouldLoadList: false,
   };
 }
 
@@ -182,13 +185,13 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
 ): CrudState<TModel, TFormData> {
   switch (action.type) {
     case CRUD_ACTION_TYPE.LOAD_REQ:
-      if (state.isLoadingList && state.status === CRUD_STATE.LOADING) {
+      if (state.shouldLoadList && state.status === CRUD_STATE.LOADING) {
         return state;
       }
       return {
         ...state,
         status: CRUD_STATE.LOADING,
-        isLoadingList: true,
+        shouldLoadList: true,
       };
     case CRUD_ACTION_TYPE.LOAD_OK:
       return handleLoadOk(
@@ -199,7 +202,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
       return {
         ...state,
         status: CRUD_STATE.LOAD_ERROR,
-        isLoadingList: false,
+        shouldLoadList: false,
       };
     case CRUD_ACTION_TYPE.TOGGLE_VIEW:
       return handleToggleView(state);
@@ -270,7 +273,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
       return {
         ...state,
         status: CRUD_STATE.LOADING,
-        isLoadingList: true,
+        shouldLoadList: state.operatingMode === 'list',
         isMutating: false,
         current: undefined,
         targetId: undefined,
@@ -287,7 +290,7 @@ export function crudReducer<TModel extends Identifiable, TFormData>(
       return {
         ...state,
         status: CRUD_STATE.LOADING,
-        isLoadingList: true,
+        shouldLoadList: state.operatingMode === 'list',
         targetId: undefined,
       };
     default:

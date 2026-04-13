@@ -30,8 +30,8 @@ export function needsReload(status: CrudStateType): boolean {
   return status === CS.DEL_ERROR;
 }
 
-export function canLoad(status: CrudStateType, shouldLoadList: boolean): boolean {
-  return status === CS.LOADING && shouldLoadList;
+export function canLoad(status: CrudStateType, isLoadingList: boolean): boolean {
+  return status === CS.LOADING && isLoadingList;
 }
 
 export function getCrumbCfg(

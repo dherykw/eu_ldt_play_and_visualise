@@ -41,7 +41,7 @@ describe('crudReducer', () => {
   it('should return initial IDLE state by default', () => {
     const initialState = createInitialState();
     expect(initialState.status).toBe(CRUD_STATE.IDLE);
-    expect(initialState.shouldLoadList).toBe(false);
+    expect(initialState.isLoadingList).toBe(false);
     expect(initialState.isMutating).toBe(false);
     expect(initialState.items).toEqual([]);
     expect(initialState.viewMode).toBe('list');
@@ -57,7 +57,7 @@ describe('crudReducer', () => {
   it('should return initial LOADING state if specified', () => {
     const initialState = createInitialState(CRUD_STATE.LOADING);
     expect(initialState.status).toBe(CRUD_STATE.LOADING);
-    expect(initialState.shouldLoadList).toBe(true);
+    expect(initialState.isLoadingList).toBe(true);
   });
 
   describe('LOAD_REQ', () => {
@@ -67,17 +67,17 @@ describe('crudReducer', () => {
       const initialState = createInitialState(CRUD_STATE.IDLE);
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
     });
 
     it('should transition to LOADING from LIST_VIEW (reload)', () => {
       const initialState = createInitialState(CRUD_STATE.LIST_VIEW, [{ id: '1', name: 'Test' }]);
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
     });
 
-    it('should not change state if already LOADING and shouldLoadList is true', () => {
+    it('should not change state if already LOADING and isLoadingList is true', () => {
       const initialState = createInitialState(CRUD_STATE.LOADING);
       const newState = crudReducer(initialState, action);
       expect(newState).toEqual(initialState);
@@ -95,7 +95,7 @@ describe('crudReducer', () => {
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LIST_VIEW);
       expect(newState.items).toEqual(items);
-      expect(newState.shouldLoadList).toBe(false);
+      expect(newState.isLoadingList).toBe(false);
     });
 
     it('should transition to EMPTY_VIEW if payload is empty', () => {
@@ -107,7 +107,7 @@ describe('crudReducer', () => {
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.EMPTY_VIEW);
       expect(newState.items).toEqual([]);
-      expect(newState.shouldLoadList).toBe(false);
+      expect(newState.isLoadingList).toBe(false);
     });
   });
 
@@ -119,7 +119,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOAD_ERROR);
-      expect(newState.shouldLoadList).toBe(false);
+      expect(newState.isLoadingList).toBe(false);
     });
   });
 
@@ -285,7 +285,7 @@ describe('crudReducer', () => {
         expect(newState.targetId).toBeUndefined();
         expect(newState.form).toBeUndefined();
         expect(newState.status).toBe(CRUD_STATE.LOADING);
-        expect(newState.shouldLoadList).toBe(true);
+        expect(newState.isLoadingList).toBe(true);
       });
     });
   });
@@ -349,7 +349,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(getBaseFormState(), action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.current).toBeUndefined();
       expect(newState.targetId).toBeUndefined();
       expect(newState.form).toBeUndefined();
@@ -367,7 +367,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(stateWithItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING); // Changed to LOADING
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.isMutating).toBe(false);
     });
 
@@ -379,7 +379,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(stateWithEmptyItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING); // Should be LOADING
-      expect(newState.shouldLoadList).toBe(true); // Should be true
+      expect(newState.isLoadingList).toBe(true); // Should be true
       expect(newState.isMutating).toBe(false);
     });
 
@@ -394,7 +394,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(testStateWithUndefinedItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.isMutating).toBe(false);
     });
 
@@ -409,7 +409,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(stateWithItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.isMutating).toBe(false);
     });
 
@@ -421,7 +421,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(stateWithEmptyItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.isMutating).toBe(false);
     });
   });
@@ -437,7 +437,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.targetId).toBeUndefined();
     });
 
@@ -448,7 +448,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(initialState, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.targetId).toBeUndefined();
     });
 
@@ -460,7 +460,7 @@ describe('crudReducer', () => {
       };
       const newState = crudReducer(testStateWithUndefinedItems, action);
       expect(newState.status).toBe(CRUD_STATE.LOADING);
-      expect(newState.shouldLoadList).toBe(true);
+      expect(newState.isLoadingList).toBe(true);
       expect(newState.targetId).toBeUndefined();
     });
   });

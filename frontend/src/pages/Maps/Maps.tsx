@@ -14,6 +14,7 @@ import { BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
 import type { ListActions, ListProps } from '../../crud/CrudView';
+import { createCrudPageConfig } from '../../crud/createCrudPageConfig';
 import { CrudPageManager } from '../../crud/CrudPageManager';
 import { MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
 import MapsFilter from './MapsFilter';
@@ -80,25 +81,40 @@ const Maps = function MapsComponent(): ReactElement {
     [id, apiService, setIsReadOnly, navigate],
   );
 
-  return (
-    <CrudPageManager<MPModel, MapsFormData>
-      domain="maps"
-      domainKey="domains.maps"
-      breadcrumb={BREADCRUMBS.MAPS}
-      components={{
-        Filters: MapsFilter,
-        List: DataList,
-        FormComponent: MapsFormAdapter,
-        kanbanViewComponent: MapGridWrapper,
-      }}
-      viewMode="kanban"
-      hasKanbanView={true}
-      recordLoader={recordLoader}
-      customHandlers={{
-        onReports: (record: MPModel) => {
-          navigate(`/maps_visualisation/${record.id}/reports`);
+  const config = useMemo(
+    () =>
+      createCrudPageConfig<MPModel, MapsFormData>({
+        domain: 'maps',
+        domainKey: 'domains.maps',
+        breadcrumb: BREADCRUMBS.MAPS,
+        components: {
+          Filters: MapsFilter,
+          List: DataList,
+          FormComponent: MapsFormAdapter,
+          kanbanViewComponent: MapGridWrapper,
         },
-      }}
+        viewMode: 'kanban',
+        hasKanbanView: true,
+        recordLoader,
+        customHandlers: {
+          onReports: (record: MPModel) => {
+            navigate(`/maps_visualisation/${record.id}/reports`);
+          },
+        },
+      }),
+    [recordLoader, navigate],
+  );
+
+  return (
+    <CrudPageManager
+      domain={config.domain}
+      domainKey={config.domainKey}
+      breadcrumb={config.breadcrumb}
+      components={config.components}
+      viewMode={config.viewMode}
+      hasKanbanView={config.hasKanbanView}
+      recordLoader={config.recordLoader}
+      customHandlers={config.customHandlers}
     />
   );
 };

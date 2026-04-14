@@ -4,7 +4,7 @@
  * Authors:
  *   Luis Aviles
  */
-import { FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 
 export const serializeErrorForLogging = (
   req: FastifyRequest,
@@ -18,3 +18,31 @@ export const serializeErrorForLogging = (
     });
   }
 };
+
+export function handleControllerError(
+  req: FastifyRequest,
+  res: FastifyReply,
+  error: unknown,
+  operation: string,
+  resource?: string,
+): void {
+  const errorMessage = String(error);
+  const r = resource ?? 'resource';
+
+  const MAPPINGS = [
+    { match: 'already exists', status: 409, details: `A ${r} with this name already exists` },
+    { match: 'Forbidden access', status: 403, details: `You do not have permission to access this ${r}` },
+    { match: 'not found', status: 400, details: 'The requested resource was not found' },
+  ];
+
+  for (const { match, status, details } of MAPPINGS) {
+    if (errorMessage.includes(match)) {
+      req.raw.context!.errorMessage = errorMessage;
+      res.status(status).send({ error: `Error ${operation}`, details });
+      return;
+    }
+  }
+
+  serializeErrorForLogging(req, error);
+  res.status(500).send({ error: `Error ${operation}` });
+}

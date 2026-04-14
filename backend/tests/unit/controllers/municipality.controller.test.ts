@@ -228,7 +228,7 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
-      details: 'Municipality name already exists',
+      details: 'A municipality with this name already exists',
     });
   });
 
@@ -883,7 +883,7 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
-      details: 'Municipality name already exists',
+      details: 'A municipality with this name already exists',
     });
   });
 });
@@ -1103,7 +1103,7 @@ describe('checkMunicipalityDependencies', () => {
     expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
-      details: 'Municipality not found',
+      details: 'The requested resource was not found',
     });
   });
 

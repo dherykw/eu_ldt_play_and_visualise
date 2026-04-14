@@ -12,6 +12,7 @@ import useMutate from '../../../src/hooks/useMutate';
 import { useMutationCompletion } from '../../../src/hooks/useMutationCompletion';
 import { IFilterOperator } from '../../../src/config/interfaces';
 import type { CrudPageConfig } from '../../../src/crud/types';
+import * as crudUtils from '../../../src/crud/crud.utils';
 
 const mockNavigate = jest.fn();
 const mockParams = {};
@@ -22,12 +23,14 @@ jest.mock('react-router-dom', () => ({
   useParams: () => mockParams,
 }));
 
+const mockSetBreadcrumbs = jest.fn();
+
 jest.mock('../../../src/hooks/useList');
 jest.mock('../../../src/hooks/useMutate');
 jest.mock('../../../src/hooks/useMutationCompletion');
 jest.mock('../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: () => ({
-    setBreadcrumbs: jest.fn(),
+    setBreadcrumbs: mockSetBreadcrumbs,
   }),
 }));
 
@@ -772,6 +775,222 @@ describe('useCrudPage', () => {
       expect(result.current.crudViewProps.activeSnackbars.some((s) => s.severity === 'error')).toBe(
         true,
       );
+    });
+  });
+
+  it('should load record by id when recordLoader is provided', async () => {
+    const mockRecord: TestModel = { id: '123', name: 'Loaded Item' };
+    const mockLoadById = jest.fn().mockResolvedValue(mockRecord);
+    const mockOnNotFound = jest.fn();
+
+    const config = createConfig({
+      isReadOnlyView: true,
+      recordLoader: {
+        recordId: '123',
+        loadById: mockLoadById,
+        onNotFound: mockOnNotFound,
+      },
+    });
+
+    renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(mockLoadById).toHaveBeenCalledWith('123');
+      expect(mockOnNotFound).not.toHaveBeenCalled();
+    });
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const calls = mockSetBreadcrumbs.mock.calls;
+      const breadcrumbs = calls[calls.length - 1][0];
+      expect(breadcrumbs).toContainEqual({ label: 'domains.test.view' });
+    });
+  });
+
+  it('should call onNotFound when record loading fails', async () => {
+    const mockLoadById = jest.fn().mockRejectedValue(new Error('Not found'));
+    const mockOnNotFound = jest.fn();
+
+    const config = createConfig({
+      recordLoader: {
+        recordId: '999',
+        loadById: mockLoadById,
+        onNotFound: mockOnNotFound,
+      },
+    });
+
+    renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(mockOnNotFound).toHaveBeenCalled();
+    });
+  });
+
+  it('should use pageTitleOverride when provided', async () => {
+    const customTitle = 'Custom Page Title';
+    const config = createConfig({
+      pageTitleOverride: customTitle,
+    });
+
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.crudViewProps.pageTitle).toBe(customTitle);
+    });
+  });
+
+  it('should toggle view when onToggleView is called', async () => {
+    const config = createConfig({
+      hasKanbanView: true,
+      viewMode: 'list',
+    });
+
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.crudViewProps.activeView).toBe('list');
+    });
+
+    act(() => {
+      result.current.crudViewProps.handlers.onToggleView!();
+    });
+
+    expect(result.current.crudViewProps.activeView).toBe('kanban');
+
+    act(() => {
+      result.current.crudViewProps.handlers.onToggleView!();
+    });
+
+    expect(result.current.crudViewProps.activeView).toBe('list');
+  });
+
+  it('should show error snackbar when edit fails to load record', async () => {
+    const mockItem: TestModel = { id: '1', name: 'Item 1' };
+    mockUseList.mockReturnValue(createMockListHook({ data: [mockItem], loading: false }));
+    mockApiRequest.mockRejectedValue(new Error('Failed to fetch'));
+
+    const config = createConfig();
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.utils.status).toBe(CS.LIST_VIEW);
+    });
+
+    expect(result.current.crudViewProps.activeSnackbars).toHaveLength(0);
+
+    await act(async () => {
+      result.current.crudViewProps.handlers.listActions.onEdit!(mockItem);
+    });
+
+    await waitFor(() => {
+      expect(result.current.crudViewProps.activeSnackbars.length).toBeGreaterThan(0);
+      expect(result.current.crudViewProps.activeSnackbars[0].severity).toBe('error');
+      expect(result.current.utils.status).toBe(CS.LIST_VIEW);
+    });
+  });
+
+  it('should navigate when closing form on FORM_VIEW', async () => {
+    const mockRecord: TestModel = { id: '1', name: 'Item' };
+    const mockLoadById = jest.fn().mockResolvedValue(mockRecord);
+    const mockOnNotFound = jest.fn();
+    mockApiRequest.mockResolvedValue(mockRecord);
+
+    const config = createConfig({
+      recordLoader: {
+        recordId: '1',
+        loadById: mockLoadById,
+        onNotFound: mockOnNotFound,
+      },
+    });
+
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.utils.status).toBe(CS.FORM_VIEW);
+    });
+
+    act(() => {
+      result.current.crudViewProps.handlers.onClosePanel();
+    });
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/test-items');
+    });
+  });
+
+  it('should combine parentBreadcrumbs with current breadcrumbs when provided', async () => {
+    const parentBreadcrumbs = [
+      { label: 'Home', path: '/home' },
+      { label: 'Parent Section', path: '/parent' },
+    ];
+
+    const config = createConfig({
+      parentBreadcrumbs,
+    });
+
+    renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+    });
+
+    const setBreadcrumbsCalls = mockSetBreadcrumbs.mock.calls;
+    const lastCall = setBreadcrumbsCalls[setBreadcrumbsCalls.length - 1];
+    const combinedBreadcrumbs = lastCall[0];
+
+    expect(combinedBreadcrumbs[0]).toEqual(parentBreadcrumbs[0]);
+    expect(combinedBreadcrumbs[1]).toEqual(parentBreadcrumbs[1]);
+
+    expect(combinedBreadcrumbs.length).toBeGreaterThan(parentBreadcrumbs.length);
+    expect(combinedBreadcrumbs[2]).toEqual({ label: 'Test Items', path: '/test-items' });
+  });
+
+  it('should call shouldReload on status changes', async () => {
+    const shouldReloadSpy = jest.spyOn(crudUtils, 'shouldReload');
+    shouldReloadSpy.mockReturnValueOnce(false);
+    shouldReloadSpy.mockReturnValueOnce(true);
+
+    const mockSetTrigger = jest.fn();
+    mockUseList.mockReturnValue(
+      createMockListHook({ data: [], loading: false, setTrigger: mockSetTrigger }),
+    );
+
+    const config = createConfig();
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.utils.status).toBe(CS.EMPTY_VIEW);
+    });
+
+    act(() => {
+      result.current.crudViewProps.handlers.onNew();
+    });
+
+    await waitFor(() => {
+      expect(shouldReloadSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('should show filters in kanban view when hasKanbanView is enabled and there are items', async () => {
+    const mockData: TestModel[] = [
+      { id: '1', name: 'Item 1' },
+      { id: '2', name: 'Item 2' },
+    ];
+    mockUseList.mockReturnValue(createMockListHook({ data: mockData, loading: false }));
+
+    const config = createConfig({
+      viewMode: 'kanban',
+      hasKanbanView: true,
+    });
+
+    const { result } = renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(result.current.utils.status).toBe(CS.LIST_VIEW);
+      expect(result.current.crudViewProps.activeView).toBe('kanban');
+      expect(result.current.crudViewProps.uiFlags.showFilters).toBe(true);
+      expect(result.current.crudViewProps.uiFlags.showKanbanView).toBe(true);
+      expect(result.current.crudViewProps.uiFlags.showList).toBe(false);
     });
   });
 });

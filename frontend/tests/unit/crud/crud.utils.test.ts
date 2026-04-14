@@ -145,7 +145,7 @@ describe('crud.utils', () => {
   });
 
   describe('canLoad', () => {
-    it('should return true if status is LOADING and isLoadingList is true', () => {
+    it('should return true if status is LOADING and shouldLoadList is true', () => {
       expect(canLoad(CS.LOADING, true)).toBe(true);
     });
 
@@ -154,11 +154,11 @@ describe('crud.utils', () => {
       expect(canLoad(CS.LIST_VIEW, true)).toBe(false);
     });
 
-    it('should return false if isLoadingList is false', () => {
+    it('should return false if shouldLoadList is false', () => {
       expect(canLoad(CS.LOADING, false)).toBe(false);
     });
 
-    it('should return false if status is not LOADING and isLoadingList is false', () => {
+    it('should return false if status is not LOADING and shouldLoadList is false', () => {
       expect(canLoad(CS.IDLE, false)).toBe(false);
     });
   });

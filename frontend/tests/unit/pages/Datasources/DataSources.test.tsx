@@ -132,7 +132,7 @@ describe('DataSources component', () => {
       items: [],
       listError: null,
       opError: null,
-      isLoadingList: initialStatus === CS.LOADING,
+      shouldLoadList: initialStatus === CS.LOADING,
       isMutating: false,
     }));
   });
@@ -160,7 +160,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: [{ id: '1', name: 'Test Data Source' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -183,7 +183,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: [{ id: '1', name: 'Test Data Source' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -207,7 +207,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LOADING,
       items: [],
-      isLoadingList: true,
+      shouldLoadList: true,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -227,7 +227,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.EMPTY_VIEW,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -252,7 +252,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: [{ id: '1', name: 'Test Data Source' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -279,7 +279,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -302,7 +302,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: [{ id: '1', name: 'Test Data Source' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -328,7 +328,7 @@ describe('DataSources component', () => {
       items: [],
       listError: mockError,
       opError: null,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -395,7 +395,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -426,7 +426,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValueOnce({
       status: CS.FORM_NEW,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -441,7 +441,7 @@ describe('DataSources component', () => {
       status: CS.FORM_EDIT,
       items: [],
       current: { id: '1', name: 'Test' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -463,7 +463,7 @@ describe('DataSources component', () => {
       status: CS.LOAD_ERROR,
       items: [],
       listError: { code: '500', message: 'Failed to load' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -481,7 +481,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.DELETING,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
     });
     renderWithContext(<DataSources />);
@@ -506,7 +506,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.SAVING_EDIT,
       items: [{ id: 'test-saving-edit-id', name: 'Saving Edit Source' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
     });
     renderWithContext(<DataSources />);
@@ -532,7 +532,7 @@ describe('DataSources component', () => {
       status: CS.DEL_ERROR,
       items: [{ id: '1', name: 'Test Data Source' }],
       opError: { code: '500', message: 'Failed to delete' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
     renderWithContext(<DataSources />);
@@ -553,7 +553,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -595,7 +595,7 @@ describe('DataSources component', () => {
       current: { id: 'test-id', name: 'Original' },
       targetId: 'test-id',
       form: { name: 'Updated Source' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
     });
 
@@ -622,7 +622,7 @@ describe('DataSources component', () => {
       items: testData,
       current: testData[0],
       targetId: 'test-id',
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -659,7 +659,7 @@ describe('DataSources component', () => {
       items: testData,
       current: testData[0],
       targetId: 'test-id',
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
     });
 
@@ -691,7 +691,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -726,7 +726,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -763,7 +763,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -788,7 +788,7 @@ describe('DataSources component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 
@@ -813,7 +813,7 @@ describe('DataSources component', () => {
       items: testData,
       current: testData[0],
       targetId: 'test-id',
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
     });
 

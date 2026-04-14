@@ -65,18 +65,22 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     ...getInitialState<TModel, TFormData>(CS.LOADING),
     viewMode: viewMode ?? 'list',
     hasKanbanView: hasKanbanView ?? false,
-    ...(!recordLoader ? {} : { isLoadingList: false }),
+    ...(!recordLoader ? {} : { shouldLoadList: false }),
   };
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [successNotification, setSuccessNotification] = useState<{
-    message: string;
-    severity: 'success';
-  } | null>(null);
-  const [operationError, setOperationError] = useState<unknown>(null);
-  const [listFetchError, setListFetchError] = useState<unknown>(null);
-  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
+  const [notifications, setNotifications] = useState<{
+    success: { message: string; severity: 'success' } | null;
+    operationError: unknown;
+    listFetchError: unknown;
+    formattedLoadError: string;
+  }>({
+    success: null,
+    operationError: null,
+    listFetchError: null,
+    formattedLoadError: '',
+  });
   const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
@@ -111,17 +115,21 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     error: mutateHookError,
   } = useMutate<TFormData, TModel>(apiService, domain);
 
-  // Trigger list data fetch
+  // Navigate when recordLoader is present and loading
   useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
-      if (recordLoader) {
-        navigate(breadcrumb.path);
-        return;
-      }
+    if (recordLoader && state.status === CS.LOADING && state.shouldLoadList) {
+      navigate(breadcrumb.path);
+    }
+  }, [recordLoader, state.status, state.shouldLoadList, navigate, breadcrumb.path]);
+
+  // Trigger list fetch when loading without recordLoader
+  useEffect(() => {
+    if (!recordLoader && state.status === CS.LOADING && state.shouldLoadList) {
       setListTrigger(Date.now());
     }
-  }, [state.status, state.isLoadingList, recordLoader, breadcrumb.path, navigate, setListTrigger]);
+  }, [recordLoader, state.status, state.shouldLoadList, setListTrigger]);
 
+  // Dispatch list actions when data changes
   useEffect(() => {
     if (recordLoader) {
       return;
@@ -134,29 +142,32 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     );
     if (act) {
       dispatch(act.dispatchAct);
-      if (act.error) {
-        setListFetchError(act.error);
-      }
     }
   }, [listHookData, listHookError, listHookLoading, state.status, recordLoader]);
 
+  // Store list fetch errors
+  useEffect(() => {
+    if (listHookError && !recordLoader) {
+      setNotifications((prev) => ({ ...prev, listFetchError: listHookError }));
+    }
+  }, [listHookError, recordLoader]);
+
   // Execute CRUD mutations (create/update/delete)
   useEffect(() => {
-    const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<TModel, TFormData>(
-        state.status,
-        state.form,
-        state.current,
-        state.targetId,
-      );
-      if (!state.isMutating || !cmd) {
-        return;
-      }
-      if (mutationTriggeredRef.current) {
-        return;
-      }
-      mutationTriggeredRef.current = true;
+    const cmd = getMutCmd<TModel, TFormData>(
+      state.status,
+      state.form,
+      state.current,
+      state.targetId,
+    );
 
+    if (!state.isMutating || !cmd || mutationTriggeredRef.current) {
+      return;
+    }
+
+    mutationTriggeredRef.current = true;
+
+    const performMutation = async (): Promise<void> => {
       if (cmd.type === 'create') {
         await create(cmd.args[0]);
       } else if (cmd.type === 'edit') {
@@ -184,8 +195,8 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     mutateLoading: mutateHookLoading,
     mutateError: mutateHookError,
     dispatch,
-    setSuccessNotification,
-    setOperationError,
+    setSuccessNotification: (notif) => setNotifications((prev) => ({ ...prev, success: notif })),
+    setOperationError: (err) => setNotifications((prev) => ({ ...prev, operationError: err })),
     prevLoadingRef: prevMutateHookLoading,
     mutationTriggeredRef,
     lastProcessedErrorRef,
@@ -198,19 +209,27 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   // Handle error messages and success notifications
   useEffect(() => {
-    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
-    if (listFetchError) {
-      setFormattedLoadError(loadErrorMsg);
-    }
-
-    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
-    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
+    const loadErrorMsg = buildErrorMessage(
+      notifications.listFetchError,
+      t(`${domainKey}.load_error`),
+      t,
+    );
+    const mutateErrorMsg = buildErrorMessage(
+      notifications.operationError,
+      t(`${domainKey}.mutate_error`),
+      t,
+    );
+    const deleteErrorMsg = buildErrorMessage(
+      notifications.operationError,
+      t(`${domainKey}.delete_error`),
+      t,
+    );
 
     const newNotif = getNotifications({
       status: state.status,
-      successInfo: successNotification,
-      operationError,
-      listFetchError,
+      successInfo: notifications.success,
+      operationError: notifications.operationError,
+      listFetchError: notifications.listFetchError,
       errorMessages: {
         mutateErrorMsg,
         deleteErrorMsg,
@@ -226,16 +245,25 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       ]);
     }
 
-    if (successNotification) setSuccessNotification(null);
-    if (operationError) setOperationError(null);
-    if (listFetchError) setListFetchError(null);
-  }, [state.status, t, successNotification, operationError, listFetchError, domainKey]);
+    // Clear processed notifications
+    const hasAnyNotification =
+      notifications.success ?? notifications.operationError ?? notifications.listFetchError;
+    if (hasAnyNotification) {
+      setNotifications({
+        success: null,
+        operationError: null,
+        listFetchError: null,
+        formattedLoadError: notifications.listFetchError
+          ? loadErrorMsg
+          : notifications.formattedLoadError,
+      });
+    }
+  }, [state.status, t, notifications, domainKey]);
 
-  // Reload list when needed after mutations
+  // Reload list when needed
   useEffect(() => {
     if (shouldReload(state.status)) {
-      const action: CrudAction<TModel, TFormData> = { type: CAT.LOAD_REQ };
-      dispatch(action);
+      dispatch({ type: CAT.LOAD_REQ });
     }
   }, [state.status]);
 
@@ -270,23 +298,21 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   // Load record by ID when recordLoader is provided
   useEffect(() => {
+    if (!recordLoader || state.status !== CS.LOADING || state.shouldLoadList) {
+      return;
+    }
+
     const loadRecordById = async (): Promise<void> => {
-      if (recordLoader && state.status === CS.LOADING && !state.isLoadingList) {
-        try {
-          const record = await recordLoader.loadById(recordLoader.recordId);
-          const action: CrudAction<TModel, TFormData> = {
-            type: CAT.VIEW_FORM_REQ,
-            payload: record,
-          };
-          dispatch(action);
-        } catch {
-          recordLoader.onNotFound();
-        }
+      try {
+        const record = await recordLoader.loadById(recordLoader.recordId);
+        dispatch({ type: CAT.VIEW_FORM_REQ, payload: record });
+      } catch {
+        recordLoader.onNotFound();
       }
     };
 
     loadRecordById();
-  }, [recordLoader, state.status, state.isLoadingList]);
+  }, [recordLoader, state.status, state.shouldLoadList]);
 
   // Handlers for user actions
   const handleFiltersChange = useCallback((filters: IFilter[]): void => {
@@ -294,8 +320,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   }, []);
 
   const handleNew = useCallback((): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.NEW_FORM_REQ };
-    dispatch(action);
+    dispatch({ type: CAT.NEW_FORM_REQ });
   }, []);
 
   const handleEdit = useCallback(
@@ -320,30 +345,22 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   const handleSave = useCallback(
     (formData: TFormData): void => {
-      const formUpdateAction: CrudAction<TModel, TFormData> = {
-        type: CAT.FORM_UPDATE,
-        payload: formData,
-      };
-      dispatch(formUpdateAction);
+      dispatch({ type: CAT.FORM_UPDATE, payload: formData });
       if (state.current?.id) {
-        const saveEditAction: CrudAction<TModel, TFormData> = { type: CAT.SAVE_EDIT_REQ };
-        dispatch(saveEditAction);
+        dispatch({ type: CAT.SAVE_EDIT_REQ });
       } else {
-        const saveNewAction: CrudAction<TModel, TFormData> = { type: CAT.SAVE_NEW_REQ };
-        dispatch(saveNewAction);
+        dispatch({ type: CAT.SAVE_NEW_REQ });
       }
     },
     [state.current],
   );
 
   const handleFormChange = useCallback((formData: TFormData): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.FORM_UPDATE, payload: formData };
-    dispatch(action);
+    dispatch({ type: CAT.FORM_UPDATE, payload: formData });
   }, []);
 
   const handleCloseMutationPanel = useCallback((): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.FORM_CLOSE, reload: false };
-    dispatch(action);
+    dispatch({ type: CAT.FORM_CLOSE, reload: false });
   }, []);
 
   const handleRemove = useCallback(
@@ -354,15 +371,14 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
           dependencies: DependencyResponse | null;
         }>(`${domain}/${record.id}/check-dependencies`, 'GET');
 
-        const action: CrudAction<TModel, TFormData> = {
+        dispatch({
           type: CAT.DELETE_CONFIRM_REQ,
           payload: {
             id: record.id,
             record,
             dependencies: result.dependencies,
           },
-        };
-        dispatch(action);
+        });
       } catch (error) {
         const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
         setActiveSnackbars((prevSnackbars) => [
@@ -375,18 +391,15 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   );
 
   const handleConfirmRemove = useCallback((): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.DELETE_REQ };
-    dispatch(action);
+    dispatch({ type: CAT.DELETE_REQ });
   }, []);
 
   const handleCancelRemove = useCallback((): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.DELETE_CONFIRM_CANCEL };
-    dispatch(action);
+    dispatch({ type: CAT.DELETE_CONFIRM_CANCEL });
   }, []);
 
   const handleToggleView = useCallback((): void => {
-    const action: CrudAction<TModel, TFormData> = { type: CAT.TOGGLE_VIEW };
-    dispatch(action);
+    dispatch({ type: CAT.TOGGLE_VIEW });
   }, []);
 
   // Props to be passed to CrudView
@@ -401,6 +414,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
         hasFormComponent: true,
         viewMode: state.viewMode,
         hasKanbanView: state.hasKanbanView,
+        showFiltersInKanban: true,
       }),
     [
       state.status,
@@ -413,22 +427,22 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   );
 
   const pageActions = useMemo(() => {
-    const result = [];
-    const isStatusEmptyView = state.status === CS.EMPTY_VIEW;
-    const isStatusListView = state.status === CS.LIST_VIEW;
-    const isStatusLoadError = state.status === CS.LOAD_ERROR;
-    const isVisibleAndActive = isStatusEmptyView || isStatusListView || isStatusLoadError;
-    const isLoading = state.status === CS.LOADING;
-    const isSaving = state.status === CS.SAVING_NEW || state.status === CS.SAVING_EDIT;
-    const isDeleting = state.status === CS.DELETING;
-    const isConfirmDel = state.status === CS.CONFIRM_DEL;
-    const isVisibleAndDisabled = isLoading || isSaving || isDeleting || isConfirmDel;
-    if (isVisibleAndActive || isVisibleAndDisabled) {
-      result.push(
-        createPageActionButton(t(`${domainKey}.create_button`), handleNew, isVisibleAndDisabled),
-      );
+    const isEmptyOrListOrError =
+      state.status === CS.EMPTY_VIEW ||
+      state.status === CS.LIST_VIEW ||
+      state.status === CS.LOAD_ERROR;
+    const isBusy =
+      state.status === CS.LOADING ||
+      state.status === CS.SAVING_NEW ||
+      state.status === CS.SAVING_EDIT ||
+      state.status === CS.DELETING ||
+      state.status === CS.CONFIRM_DEL;
+
+    if (!isEmptyOrListOrError && !isBusy) {
+      return [];
     }
-    return result;
+
+    return [createPageActionButton(t(`${domainKey}.create_button`), handleNew, isBusy)];
   }, [t, handleNew, state.status, domainKey]);
 
   const pageTitle = useMemo(() => {
@@ -453,60 +467,21 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     [handleEdit, handleRemove, config.customHandlers],
   );
 
-  const crudViewProps = useMemo(
+  const handlers = useMemo(
     () => ({
-      components,
-      uiFlags,
-      pageTitle,
-      pageActions,
-      activeSnackbars,
-      listHookError: listHookError as { code?: string; message?: string } | null,
-      loadErrorMessage: formattedLoadError,
-      items: state.items,
-      currentRecord: state.current ?? null,
-      currentFilters,
-      isMutating: state.isMutating,
-      dependencies: state.dependencies,
-      activeView: state.viewMode,
-      pagination: paginationState,
-      currentPageSize,
-      handlers: {
-        onFiltersChange: handleFiltersChange,
-        onNew: handleNew,
-        onSave: handleSave,
-        onFormChange: handleFormChange,
-        onClosePanel: handleCloseMutationPanel,
-        onConfirmRemove: handleConfirmRemove,
-        onCancelRemove: handleCancelRemove,
-        onPageChange: handlePageChange,
-        onPageSizeChange: handlePageSizeChange,
-        onToggleView: state.hasKanbanView ? handleToggleView : undefined,
-        listActions: baseListActions,
-      },
-      text: {
-        domain: domainKey.replace('domains.', ''),
-        deleteTitle: t(`${domainKey}.delete_title`),
-        deleteBody: getDeleteConfirmationContent(t, domainKey),
-      },
-      t,
+      onFiltersChange: handleFiltersChange,
+      onNew: handleNew,
+      onSave: handleSave,
+      onFormChange: handleFormChange,
+      onClosePanel: handleCloseMutationPanel,
+      onConfirmRemove: handleConfirmRemove,
+      onCancelRemove: handleCancelRemove,
+      onPageChange: handlePageChange,
+      onPageSizeChange: handlePageSizeChange,
+      onToggleView: state.hasKanbanView ? handleToggleView : undefined,
+      listActions: baseListActions,
     }),
     [
-      components,
-      uiFlags,
-      pageTitle,
-      pageActions,
-      activeSnackbars,
-      listHookError,
-      formattedLoadError,
-      state.items,
-      state.current,
-      currentFilters,
-      state.isMutating,
-      state.dependencies,
-      state.viewMode,
-      state.hasKanbanView,
-      paginationState,
-      currentPageSize,
       handleFiltersChange,
       handleNew,
       handleSave,
@@ -518,9 +493,59 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       handlePageSizeChange,
       handleToggleView,
       baseListActions,
-      domain,
+      state.hasKanbanView,
+    ],
+  );
+
+  const text = useMemo(
+    () => ({
+      domain: domainKey.replace('domains.', ''),
+      deleteTitle: t(`${domainKey}.delete_title`),
+      deleteBody: getDeleteConfirmationContent(t, domainKey),
+    }),
+    [domainKey, t],
+  );
+
+  const crudViewProps = useMemo(
+    () => ({
+      components,
+      uiFlags,
+      pageTitle,
+      pageActions,
+      activeSnackbars,
+      listHookError: listHookError as { code?: string; message?: string } | null,
+      loadErrorMessage: notifications.formattedLoadError,
+      items: state.items,
+      currentRecord: state.current ?? null,
+      currentFilters,
+      isMutating: state.isMutating,
+      dependencies: state.dependencies,
+      activeView: state.viewMode,
+      pagination: paginationState,
+      currentPageSize,
+      handlers,
+      text,
       t,
-      domainKey,
+    }),
+    [
+      components,
+      uiFlags,
+      pageTitle,
+      pageActions,
+      activeSnackbars,
+      listHookError,
+      notifications.formattedLoadError,
+      state.items,
+      state.current,
+      currentFilters,
+      state.isMutating,
+      state.dependencies,
+      state.viewMode,
+      paginationState,
+      currentPageSize,
+      handlers,
+      text,
+      t,
     ],
   );
 

@@ -158,10 +158,10 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
   );
 
   useEffect(() => {
-    if (state.status === CS.LOADING && state.isLoadingList) {
+    if (state.status === CS.LOADING && state.shouldLoadList) {
       setListTrigger(Date.now());
     }
-  }, [state.status, state.isLoadingList, setListTrigger, currentFilters]);
+  }, [state.status, state.shouldLoadList, setListTrigger, currentFilters]);
 
   useEffect(() => {
     const act = getListAct<DSModel, DSFormData>(
@@ -176,7 +176,7 @@ const useAllReportsCrud = ({ domainKey }: UseAllReportsCrudProps) => {
         setListFetchError(act.error);
       }
     }
-  }, [listHookData, listHookError, listHookLoading, state.status, state.isLoadingList]);
+  }, [listHookData, listHookError, listHookLoading, state.status, state.shouldLoadList]);
 
   useEffect(() => {
     const performMutation = async (): Promise<void> => {

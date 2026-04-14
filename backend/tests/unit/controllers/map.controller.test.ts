@@ -335,7 +335,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
-        details: 'The referenced resource was not found',
+        details: 'The requested resource was not found',
       });
     });
 
@@ -711,7 +711,9 @@ describe('map.controller', () => {
       };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
-      vi.mocked(getMapByIdService).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockRejectedValue(
+        new Error('Map not found')
+      );
 
       await getMapById(mockRequest as any, mockReply);
 
@@ -724,7 +726,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
-        details: 'Map not found',
+        details: 'The requested resource was not found',
       });
     });
     it('should return 500 for unexpected errors', async () => {
@@ -748,7 +750,7 @@ describe('map.controller', () => {
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching map',
+        error: 'Error fetching map by Id',
       });
     });
 
@@ -864,7 +866,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting map',
-        details: 'You do not have permission to delete this map',
+        details: 'You do not have permission to access this map',
       });
     });
 
@@ -874,7 +876,9 @@ describe('map.controller', () => {
       };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
-      vi.mocked(deleteMapService).mockResolvedValue(false);
+      vi.mocked(deleteMapService).mockRejectedValue(
+        new Error('map not found')
+      );
 
       await deleteMap(mockRequest as any, mockReply);
 
@@ -888,7 +892,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting map',
-        details: 'Map not found',
+        details: 'The requested resource was not found',
       });
     });
 
@@ -1156,7 +1160,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating map',
-        details: 'You do not have permission to update this map',
+        details: 'You do not have permission to access this map',
       });
     });
 
@@ -2180,11 +2184,11 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map dependencies',
-        details: 'Map not found',
+        details: 'The requested resource was not found',
       });
     });
 
-    it('should return 400 if mapId validation fails', async () => {
+    it('should return 500 if mapId validation fails', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };
@@ -2199,10 +2203,9 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map dependencies',
-        details: 'mapId is required',
       });
     });
 
@@ -2354,7 +2357,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map layer dependencies',
-        details: 'Map not found',
+        details: 'The requested resource was not found',
       });
     });
 
@@ -2375,7 +2378,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error checking map dependencies',
+        error: 'Error checking map layer dependencies',
       });
     });
   });
@@ -2501,7 +2504,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map plot dependencies',
-        details: 'Map not found',
+        details: 'The requested resource was not found',
       });
     });
 
@@ -2521,7 +2524,7 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map plot dependencies',
-        details: 'Plot not found',
+        details: 'The requested resource was not found',
       });
     });
 

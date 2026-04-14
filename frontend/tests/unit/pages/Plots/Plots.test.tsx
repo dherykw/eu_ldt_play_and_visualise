@@ -80,10 +80,15 @@ describe('Plots Component', () => {
     (mockApiService.create as jest.Mock).mockResolvedValue({});
     (mockApiService.update as jest.Mock).mockResolvedValue({});
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
-    (mockApiService.request as jest.Mock).mockResolvedValue({
-      data: [],
-      properties: [],
-      errors: [],
+    (mockApiService.request as jest.Mock).mockImplementation((url: string) => {
+      if (url.includes('/check-dependencies')) {
+        return Promise.resolve({ hasDependencies: false, dependencies: null });
+      }
+      const idMatch = /plots\/([^/]+)$/.exec(url);
+      if (idMatch) {
+        return Promise.resolve({ id: idMatch[1], name: 'Test Plot', dataLayerId: mockDataLayerId });
+      }
+      return Promise.resolve({ data: [], properties: [], errors: [] });
     });
 
     (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });

@@ -203,6 +203,7 @@
       "delete_error": "Error deleting the map",
       "delete_title": "Delete Map?",
       "delete_body": "Are you sure you want to delete this map?",
+      "delete_body_warning": "This action is irreversible.",
       "delete_title_layer": "Delete Layer?",
       "delete_body_layer": "Are you sure you want to delete?",
       "delete_body_warning_layer": "This action is irreversible.",

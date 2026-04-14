@@ -131,7 +131,7 @@ describe('ReportsViewContainer', () => {
     isMutating: false,
     viewMode: 'list',
     hasKanbanView: false,
-    isLoadingList: false,
+    shouldLoadList: false,
   };
 
   const defaultProps = {

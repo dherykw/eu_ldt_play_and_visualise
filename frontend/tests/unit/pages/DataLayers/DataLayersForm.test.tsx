@@ -19,11 +19,14 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
-jest.mock('../../../../src/hooks/useAppConfig', () => ({
-  useAppConfig: () => ({
+jest.mock('../../../../src/context/AppConfigContext', () => ({
+  useAppConfigContext: () => ({
     config: {
       apiBaseUrl: 'https://localhost:3000/api',
     },
+    loading: false,
+    error: null,
+    retry: jest.fn(),
   }),
 }));
 

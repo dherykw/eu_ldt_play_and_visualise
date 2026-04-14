@@ -29,13 +29,6 @@ jest.mock('react-router-dom', () => ({
   useParams: () => ({ id: mockParamsId }),
 }));
 
-jest.mock('../../../../src/components/KanbanView/MapGrid', () => ({
-  __esModule: true,
-  default: function MockMapGrid() {
-    return <div data-testid="mock-map-grid" />;
-  },
-}));
-
 jest.mock('../../../../src/pages/Maps/MapsForms/MapsForm', () => ({
   __esModule: true,
   MapsFormAdapter: function MockMapsFormAdapter({
@@ -206,7 +199,7 @@ describe('Maps component', () => {
       items: [],
       listError: null,
       opError: null,
-      isLoadingList: initialStatus === CS.LOADING,
+      shouldLoadList: initialStatus === CS.LOADING,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -253,7 +246,7 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LOADING,
       items: [],
-      isLoadingList: true,
+      shouldLoadList: true,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -276,7 +269,7 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.EMPTY_VIEW,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -327,14 +320,14 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.LIST_VIEW,
       items: testData,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
     });
     renderWithContext(<Maps />);
 
-    expect(screen.getByTestId('mock-map-grid')).toBeInTheDocument();
+    expect(screen.getByTestId('map-grid-container')).toBeInTheDocument();
     expect(screen.getByText(MAPS_HOME_TITLE)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: MAPS_CREATE_TITLE })).not.toBeDisabled();
@@ -356,7 +349,7 @@ describe('Maps component', () => {
       items: [],
       listError: mockError,
       opError: null,
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -386,7 +379,7 @@ describe('Maps component', () => {
       status: CS.LOAD_ERROR,
       items: [],
       listError: { code: '500', message: 'Failed to load' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -416,7 +409,7 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.DELETING,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -436,7 +429,7 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.SAVING_EDIT,
       items: [{ id: '1', name: 'Map' }],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: true,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -459,7 +452,7 @@ describe('Maps component', () => {
       status: CS.DEL_ERROR,
       items: [],
       opError: { code: '500', message: 'Failed to delete' },
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,
@@ -473,7 +466,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LIST_VIEW,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -487,7 +480,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_EDIT,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -502,7 +495,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_NEW,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -515,7 +508,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.NEW_ERROR,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -528,7 +521,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.EDIT_ERROR,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -574,7 +567,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: true,
         form: formData,
         current: null,
@@ -624,7 +617,7 @@ describe('Maps component', () => {
         items: [mockMapItem],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: true,
         form: formData,
         current: mockMapItem,
@@ -672,7 +665,7 @@ describe('Maps component', () => {
         items: [mockMapItem],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: true,
         form: null,
         current: mockMapItem,
@@ -707,7 +700,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: { name: 'New Map' },
         current: null,
@@ -742,7 +735,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: true,
         form: { name: 'New Map' },
         current: null,
@@ -782,7 +775,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: true,
         form: { name: 'New Map' },
         current: null,
@@ -826,7 +819,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: null,
         current: null,
@@ -847,7 +840,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: null,
         current: null,
@@ -868,7 +861,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: { name: 'Old Name' },
         current: { id: '1', name: 'Old Name' },
@@ -889,7 +882,7 @@ describe('Maps component', () => {
         items: [],
         listError: null,
         opError: null,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: { name: 'Existing Map' },
         current: { id: '1', name: 'Existing Map' },
@@ -927,20 +920,6 @@ describe('Maps component', () => {
         error: null,
         getAll: jest.fn(),
         setTrigger: jest.fn(),
-      });
-
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
       });
 
       await act(async () => {
@@ -983,20 +962,6 @@ describe('Maps component', () => {
         setTrigger: jest.fn(),
       });
 
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
-      });
-
       await act(async () => {
         renderWithContext(<Maps />);
       });
@@ -1027,20 +992,6 @@ describe('Maps component', () => {
         error: null,
         getAll: jest.fn(),
         setTrigger: jest.fn(),
-      });
-
-      (getInitialState as jest.Mock).mockReturnValue({
-        status: CS.LOADING,
-        items: [],
-        listError: null,
-        opError: null,
-        isLoadingList: true,
-        isMutating: false,
-        form: null,
-        current: null,
-        targetId: null,
-        viewMode: 'kanban',
-        hasKanbanView: true,
       });
 
       await act(async () => {
@@ -1084,7 +1035,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.CONFIRM_DEL,
         items: testData,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1123,7 +1074,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.CONFIRM_DEL,
         items: testData,
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1134,6 +1085,56 @@ describe('Maps component', () => {
 
       const cancelButton = screen.getByRole('button', { name: 'common.cancel' });
       fireEvent.click(cancelButton);
+    });
+
+    it('should navigate to reports page when onReports handler is called', async () => {
+      const testData: MapsModel[] = [
+        {
+          id: 'test-map-reports-id',
+          name: 'Test Map for Reports',
+          scope: 'PRIVATE',
+          style_url: 'positron',
+          description: '',
+          map_image: '',
+          layers: [],
+          plots: [],
+          municipalities: [],
+        },
+      ];
+
+      (useList as jest.Mock).mockReturnValue({
+        data: testData,
+        loading: false,
+        error: null,
+        getAll: jest.fn(),
+        setTrigger: jest.fn(),
+      });
+
+      (getInitialState as jest.Mock).mockReturnValue({
+        status: CS.LIST_VIEW,
+        items: testData,
+        shouldLoadList: false,
+        isMutating: false,
+        viewMode: 'kanban',
+        hasKanbanView: true,
+      });
+
+      renderWithContext(<Maps />);
+
+      const moreButton = screen.getByLabelText('more');
+      fireEvent.click(moreButton);
+
+      await waitFor(() => {
+        const reportsMenuItem = screen.getByText('common.reports');
+        expect(reportsMenuItem).toBeInTheDocument();
+      });
+
+      const reportsMenuItem = screen.getByText('common.reports');
+      fireEvent.click(reportsMenuItem);
+
+      expect(mockNavigateGlobal).toHaveBeenCalledWith(
+        '/maps_visualisation/test-map-reports-id/reports',
+      );
     });
   });
 
@@ -1192,7 +1193,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.FORM_EDIT,
         items: [mockMapItem],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         form: null,
         current: mockMapItem,
@@ -1270,7 +1271,7 @@ describe('Maps component', () => {
       mockParamsId = undefined;
     });
 
-    it('should call setListTrigger when status is LOADING and isLoadingList is true', async () => {
+    it('should call setListTrigger when status is LOADING and shouldLoadList is true', async () => {
       (useList as jest.Mock).mockReturnValue({
         data: [],
         loading: false,
@@ -1282,7 +1283,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LOADING,
         items: [],
-        isLoadingList: true,
+        shouldLoadList: true,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1297,7 +1298,7 @@ describe('Maps component', () => {
       });
     });
 
-    it('should NOT call setListTrigger from the loading effect when status is LOADING but isLoadingList is false', async () => {
+    it('should NOT call setListTrigger from the loading effect when status is LOADING but shouldLoadList is false', async () => {
       (useList as jest.Mock).mockReturnValue({
         data: [],
         loading: false,
@@ -1309,7 +1310,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LOADING,
         items: [],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1322,7 +1323,7 @@ describe('Maps component', () => {
       expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
     });
 
-    it('should NOT call setListTrigger from the loading effect when isLoadingList is true but status is not LOADING', async () => {
+    it('should NOT call setListTrigger from the loading effect when shouldLoadList is true but status is not LOADING', async () => {
       (useList as jest.Mock).mockReturnValue({
         data: [],
         loading: false,
@@ -1334,7 +1335,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LIST_VIEW,
         items: [],
-        isLoadingList: true,
+        shouldLoadList: true,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1347,7 +1348,7 @@ describe('Maps component', () => {
       expect(mockSetListTrigger).toHaveBeenCalledTimes(1);
     });
 
-    it('should trigger both setListTrigger and navigation logic when LOADING with isLoadingList', async () => {
+    it('should trigger both setListTrigger and navigation logic when LOADING with shouldLoadList', async () => {
       (useList as jest.Mock).mockReturnValue({
         data: [],
         loading: false,
@@ -1359,7 +1360,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LOADING,
         items: [],
-        isLoadingList: true,
+        shouldLoadList: true,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1400,7 +1401,7 @@ describe('Maps component', () => {
       (getInitialState as jest.Mock).mockReturnValue({
         status: CS.LIST_VIEW,
         items: [mockMapItem],
-        isLoadingList: false,
+        shouldLoadList: false,
         isMutating: false,
         viewMode: 'kanban',
         hasKanbanView: true,
@@ -1436,7 +1437,7 @@ describe('Maps component', () => {
     (getInitialState as jest.Mock).mockReturnValue({
       status: CS.EMPTY_VIEW,
       items: [],
-      isLoadingList: false,
+      shouldLoadList: false,
       isMutating: false,
       viewMode: 'kanban',
       hasKanbanView: true,

@@ -5,6 +5,8 @@
  *   Luis Aviles
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
+
 
 export const serializeErrorForLogging = (
   req: FastifyRequest,
@@ -27,12 +29,12 @@ export function handleControllerError(
   resource?: string,
 ): void {
   const errorMessage = String(error);
-  const r = resource ?? 'resource';
+  const opResource = resource ?? 'resource';
 
   const MAPPINGS = [
-    { match: 'already exists', status: 409, details: `A ${r} with this name already exists` },
-    { match: 'Forbidden access', status: 403, details: `You do not have permission to access this ${r}` },
-    { match: 'not found', status: 400, details: 'The requested resource was not found' },
+    { match: 'already exists', status: HTTP_CONSTANTS.HTTP_STATUS_CONFLICT, details: `A ${opResource} with this name already exists` },
+    { match: 'Forbidden access', status: HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, details: `You do not have permission to access this ${opResource}` },
+    { match: 'not found', status: HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, details: 'The requested resource was not found' },
   ];
 
   for (const { match, status, details } of MAPPINGS) {

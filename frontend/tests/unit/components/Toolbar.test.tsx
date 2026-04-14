@@ -11,12 +11,12 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Toolbar from '../../../src/components/Toolbar/Toolbar';
 import useApiCall from '../../../src/hooks/useApiCall';
-import { useAppConfig } from '../../../src/hooks/useAppConfig';
+import { useAppConfigContext } from '../../../src/context/AppConfigContext';
 import { FetchApiService } from '../../../src/services/api';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 
 jest.mock('../../../src/hooks/useApiCall');
-jest.mock('../../../src/hooks/useAppConfig');
+jest.mock('../../../src/context/AppConfigContext');
 jest.mock('../../../src/services/api/FetchApiService');
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
 jest.mock('../../../src/components/AccountMenu/AccountMenu', () => {
@@ -84,10 +84,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
-    (useAppConfig as jest.Mock).mockReturnValue({
+    (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: 'http://localhost:3000/api', helperUrl: 'https://help.example.com' },
       loading: false,
       error: null,
+      retry: jest.fn(),
     });
     (FetchApiService as jest.Mock).mockImplementation(() => ({
       request: jest.fn(),
@@ -124,10 +125,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
-    (useAppConfig as jest.Mock).mockReturnValue({
+    (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: 'http://localhost:3000/api' },
       loading: false,
       error: null,
+      retry: jest.fn(),
     });
     render(
       <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
@@ -151,10 +153,11 @@ describe('Toolbar', () => {
       error: null,
       makeCall: mockMakeCall,
     });
-    (useAppConfig as jest.Mock).mockReturnValue({
+    (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: 'http://localhost:3000/api' },
       loading: false,
       error: null,
+      retry: jest.fn(),
     });
     render(
       <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
@@ -248,10 +251,11 @@ describe('Toolbar', () => {
   });
 
   test('help button is not visible when helperUrl is not provided', async () => {
-    (useAppConfig as jest.Mock).mockReturnValue({
+    (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: 'http://localhost:3000/api' },
       loading: false,
       error: null,
+      retry: jest.fn(),
     });
 
     render(

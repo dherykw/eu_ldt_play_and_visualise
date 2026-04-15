@@ -3,10 +3,12 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { autocompleteTextFieldStyles } from '../../assets/styles/ComponentStyles';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
 import FilterPanel from '../../components/Filters/FilterPanel';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
@@ -89,29 +91,7 @@ function MunicipalitiesFilter({ onFiltersChange, currentFilters }: Municipalitie
               inputLabel: { shrink: true },
             }}
             sx={{
-              height: '48px',
-              backgroundColor: '#fff',
-              '& .MuiInputBase-root': {
-                backgroundColor: '#fff',
-                color: '#21272A',
-                height: '48px',
-              },
-              '& .MuiInputBase-input': {
-                color: '#21272A',
-              },
-              '& .MuiInputBase-input::placeholder': {
-                color: '#21272A',
-                opacity: 1,
-              },
-              '& .MuiSvgIcon-root': {
-                color: '#21272A',
-              },
-              '& .MuiInputLabel-root': {
-                color: '#3F484A',
-              },
-              '& .MuiInputLabel-root.Mui-focused': {
-                color: '#3F484A',
-              },
+              ...autocompleteTextFieldStyles,
               '& .MuiOutlinedInput-notchedOutline': {
                 borderColor: '#21272A',
               },

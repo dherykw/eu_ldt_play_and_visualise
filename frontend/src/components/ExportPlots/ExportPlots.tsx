@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { CircularProgress, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -90,64 +91,37 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
     }
   }, [exportPlotType, setValue]);
 
-  // 4:3 aspect ratio
-  const handleWidthChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newWidth = Number(event.target.value);
-    if (newWidth > 0) {
+  const handleDimensionChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    dimension: 'width' | 'height',
+  ) => {
+    const value = Number(event.target.value);
+    if (value > 0) {
       const defaultRatio = 4 / 3;
-      const calculatedHeight = Math.round(newWidth / defaultRatio);
-      setValue('height', calculatedHeight);
+      const calculatedValue =
+        dimension === 'width' ? Math.round(value / defaultRatio) : Math.round(value * defaultRatio);
+      setValue(dimension === 'width' ? 'height' : 'width', calculatedValue);
     }
   };
 
-  const handleHeightChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newHeight = Number(event.target.value);
-    if (newHeight > 0) {
-      const defaultRatio = 4 / 3;
-      const calculatedWidth = Math.round(newHeight * defaultRatio);
-      setValue('width', calculatedWidth);
-    }
+  const downloadFile = (blob: Blob, format: string) => {
+    const safePlotName = sanitizeFileName(plot!.configuration.name);
+    const fileName = `${safePlotName}-export.${format}`;
+    const downloadUrl = globalThis.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.setAttribute('href', downloadUrl);
+    link.setAttribute('download', fileName);
+    link.style.display = 'none';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    globalThis.URL.revokeObjectURL(downloadUrl);
   };
 
-  const exportAsDataFile = async () => {
-    if (!plot) return;
-
-    setIsExporting(true);
-    setError(null);
-
-    try {
-      const { format } = getValues();
-
-      const url = `dataLayers/${plot.configuration.dataLayerId}/plots/${plot.id}/export?format=${format}`;
-
-      const blob = await apiService.request<Blob>(url, 'GET', { responseFormat: 'blob' });
-
-      const safePlotName = sanitizeFileName(plot.configuration.name);
-      const fileName = `${safePlotName}-export.${format}`;
-
-      const downloadUrl = globalThis.URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.setAttribute('href', downloadUrl);
-      link.setAttribute('download', fileName);
-      link.style.display = 'none';
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      globalThis.URL.revokeObjectURL(downloadUrl);
-
-      onClose();
-    } catch {
-      // eslint-disable-next-line no-console
-      setError(t('domains.plots.export.error'));
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const exportAsImage = async () => {
+  const exportPlot = async (isImage: boolean) => {
     if (!plot) return;
 
     setIsExporting(true);
@@ -155,30 +129,15 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
 
     try {
       const { format, width, height } = getValues();
-
-      const url = `dataLayers/${plot.configuration.dataLayerId}/plots/${plot.id}/export/image?format=${format}&width=${width}&height=${height}`;
+      const baseUrl = `dataLayers/${plot.configuration.dataLayerId}/plots/${plot.id}/export`;
+      const url = isImage
+        ? `${baseUrl}/image?format=${format}&width=${width}&height=${height}`
+        : `${baseUrl}?format=${format}`;
 
       const blob = await apiService.request<Blob>(url, 'GET', { responseFormat: 'blob' });
-
-      const safePlotName = sanitizeFileName(plot.configuration.name);
-      const fileName = `${safePlotName}-export.${format}`;
-
-      const downloadUrl = globalThis.URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.setAttribute('href', downloadUrl);
-      link.setAttribute('download', fileName);
-      link.style.display = 'none';
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      globalThis.URL.revokeObjectURL(downloadUrl);
-
+      downloadFile(blob, format);
       onClose();
     } catch {
-      // eslint-disable-next-line no-console
       setError(t('domains.plots.export.error'));
     } finally {
       setIsExporting(false);
@@ -186,11 +145,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   };
 
   const handleExportPlots = async () => {
-    if (exportPlotType) {
-      await exportAsImage();
-    } else {
-      await exportAsDataFile();
-    }
+    await exportPlot(exportPlotType);
   };
 
   const handleExportPlotType = () => {
@@ -213,8 +168,8 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
           <ExportImageForm
             control={control}
             validateRatio={validateRatio}
-            handleWidthChange={handleWidthChange}
-            handleHeightChange={handleHeightChange}
+            handleWidthChange={(e) => handleDimensionChange(e, 'width')}
+            handleHeightChange={(e) => handleDimensionChange(e, 'height')}
           />
         ) : (
           <ExportDataForm control={control} />

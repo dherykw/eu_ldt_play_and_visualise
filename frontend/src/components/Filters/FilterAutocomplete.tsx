@@ -8,42 +8,8 @@
 import { ExpandMore } from '@mui/icons-material';
 import { Autocomplete, Box, CircularProgress, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { autocompleteTextFieldStyles } from '../../assets/styles/ComponentStyles';
 import { renderTextWithEllipsis } from '../../utils/ellipsis.utils';
-
-const textFieldStyles = {
-  height: '48px',
-  backgroundColor: '#fff',
-  '& .MuiInputBase-root': {
-    backgroundColor: '#fff',
-    color: '#21272A',
-    height: '48px',
-  },
-  '& .MuiInputBase-input': {
-    color: '#21272A',
-  },
-  '& .MuiInputBase-input::placeholder': {
-    color: '#21272A',
-    opacity: 1,
-  },
-  '& .MuiSvgIcon-root': {
-    color: '#21272A',
-  },
-  '& .MuiInputLabel-root': {
-    color: '#3F484A',
-  },
-  '& .MuiInputLabel-root.Mui-focused': {
-    color: '#3F484A',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#6F797A',
-  },
-  '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#6F797A',
-  },
-  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
-    borderColor: '#6F797A',
-  },
-};
 
 interface FilterAutocompleteProps<T> {
   readonly value: T | null;
@@ -131,7 +97,7 @@ function FilterAutocomplete<T>({
               ),
             },
           }}
-          sx={textFieldStyles}
+          sx={autocompleteTextFieldStyles}
         />
       )}
       isOptionEqualToValue={isOptionEqualToValue}

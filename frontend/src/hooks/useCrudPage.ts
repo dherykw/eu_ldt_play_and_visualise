@@ -46,7 +46,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   const navigate = useNavigate();
 
   const {
-    domain,
+    domain: domainConfig,
     domainKey,
     breadcrumb,
     components,
@@ -55,7 +55,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     pagination,
     recordLoader,
   } = config;
-
+  const domain = typeof domainConfig === 'function' ? domainConfig() : domainConfig;
   const localReducer: React.Reducer<
     CrudState<TModel, TFormData>,
     CrudAction<TModel, TFormData>

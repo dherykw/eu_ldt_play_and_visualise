@@ -9,19 +9,11 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
-import { CRUD_STATE as CS, getInitialState } from '../../../../src/crud/crudReducer';
 import useList from '../../../../src/hooks/useList';
+import useMutate from '../../../../src/hooks/useMutate';
 import { ReportsModel } from '../../../../src/models/reports.model';
-import useReportsCrud from '../../../../src/pages/Report/hooks/useReportsCrud';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
-
-interface Breadcrumb {
-  label: string;
-  path?: string;
-}
-
-jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
 
 jest.mock('../../../../src/pages/Report/ReportsList', () => ({
   __esModule: true,
@@ -53,7 +45,7 @@ jest.mock('../../../../src/pages/Report/ReportsList', () => ({
 }));
 
 jest.mock('../../../../src/hooks/useList');
-jest.mock('../../../../src/pages/Report/hooks/useReportsCrud');
+jest.mock('../../../../src/hooks/useMutate');
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -104,6 +96,14 @@ jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
   return PVConfirmDeleteWrapperMock;
 });
 
+jest.mock('../../../../src/pages/Report/hooks/useReportExport', () => ({
+  __esModule: true,
+  default: () => ({
+    isExporting: false,
+    handleExport: jest.fn(),
+  }),
+}));
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
@@ -141,59 +141,32 @@ describe('Reports component', () => {
     createReport('report-2', 'Monthly Report'),
   ];
 
-  const mockHandlers = {
-    onFiltersChange: jest.fn(),
-    onNew: jest.fn(),
-    onEdit: jest.fn(),
-    onSave: jest.fn(),
-    onFormChange: jest.fn(),
-    onClosePanel: jest.fn(),
-    onRemove: jest.fn(),
-    onConfirmRemove: jest.fn(),
-    onCancelRemove: jest.fn(),
-  };
-
-  const mockMapHookResult = {
-    data: [
-      {
-        id: mockMapId,
-        name: mockMapName,
-        description: 'Test Map',
-        scope: 'PUBLIC',
-        style_url: '',
-        map_image: 'img',
-        layers: [],
-        plots: [],
-        municipalities: [],
-      },
-    ],
+  const mockUseListReturn = {
+    data: testReports,
     loading: false,
     error: null,
     setTrigger: jest.fn(),
+    pagination: { total: 2, page: 1, pageSize: 10, totalPages: 1 },
+    handlePageChange: jest.fn(),
+    handlePageSizeChange: jest.fn(),
+    currentPageSize: 10,
+  };
+
+  const mockUseMutateReturn = {
+    create: jest.fn(),
+    update: jest.fn(),
+    remove: jest.fn(),
+    data: null,
+    loading: false,
+    error: null,
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
 
-    (useList as jest.Mock).mockReturnValue(mockMapHookResult);
-
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: testReports,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
+    (useList as jest.Mock).mockReturnValue(mockUseListReturn);
+    (useMutate as jest.Mock).mockReturnValue(mockUseMutateReturn);
   });
 
   function renderWithContext(component: React.ReactElement) {
@@ -210,23 +183,7 @@ describe('Reports component', () => {
     );
   }
 
-  it('should render without crashing and show map name in title', async () => {
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
-    });
-  });
-
-  it('should call setBreadcrumbs on mount', async () => {
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(mockSetBreadcrumbs).toHaveBeenCalled();
-    });
-  });
-
-  it('should render LIST_VIEW state with reports', async () => {
+  it('should render and load reports from API', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
@@ -236,22 +193,25 @@ describe('Reports component', () => {
     });
   });
 
-  it('should render EMPTY_VIEW state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.EMPTY_VIEW),
-        items: [],
-        status: CS.EMPTY_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
+  it('should display loading state while fetching data', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: true,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('mock-reports-list')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should display empty state when no reports exist', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
     });
 
     renderWithContext(<Reports />);
@@ -261,7 +221,38 @@ describe('Reports component', () => {
     });
   });
 
-  it('should handle edit report click', async () => {
+  it('should display error when API fails', async () => {
+    const errorMessage = 'API Error';
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+      error: { code: '500', message: errorMessage },
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.load_error')).toBeInTheDocument();
+    });
+  });
+
+  it('should set correct breadcrumbs with map name', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const lastCallIndex = mockSetBreadcrumbs.mock.calls.length - 1;
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[lastCallIndex][0];
+
+      expect(breadcrumbsArg.length).toBe(3);
+      expect(breadcrumbsArg[0].label).toBe('domains.maps.home');
+      expect(breadcrumbsArg[1].label).toBe(mockMapName);
+      expect(breadcrumbsArg[2].label).toBe(`domains.reports.home ${mockMapName}`);
+    });
+  });
+
+  it('should trigger edit flow when edit button is clicked', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
@@ -269,12 +260,17 @@ describe('Reports component', () => {
     });
 
     const editButtons = screen.getAllByRole('button', { name: 'edit' });
-    fireEvent.click(editButtons[0]);
 
-    expect(mockHandlers.onEdit).toHaveBeenCalledWith(testReports[0]);
+    act(() => {
+      fireEvent.click(editButtons[0]);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('mock-reports-list')).not.toBeInTheDocument();
+    });
   });
 
-  it('should handle remove report click', async () => {
+  it('should show delete confirmation dialog when remove is clicked', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
@@ -282,59 +278,79 @@ describe('Reports component', () => {
     });
 
     const removeButtons = screen.getAllByRole('button', { name: 'remove' });
-    fireEvent.click(removeButtons[0]);
 
-    expect(mockHandlers.onRemove).toHaveBeenCalledWith(testReports[0]);
-  });
-
-  it('should handle filters visibility', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: testReports,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: true,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
+    act(() => {
+      fireEvent.click(removeButtons[0]);
     });
 
-    renderWithContext(<Reports />);
-
     await waitFor(() => {
-      expect(screen.getByTestId('filters-container')).toBeInTheDocument();
+      expect(screen.getByTestId('mock-pv-confirm-delete-wrapper')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
     });
   });
 
-  it('should handle LOAD_ERROR state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LOAD_ERROR),
-        items: [],
-        status: CS.LOAD_ERROR,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-        listError: { code: '500', message: 'Load error' },
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: { code: '500', message: 'Load error' },
-      handlers: mockHandlers,
-    });
-
+  it('should call delete API when deletion is confirmed', async () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByText('Error: Load error')).toBeInTheDocument();
+      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+    });
+
+    const removeButtons = screen.getAllByRole('button', { name: 'remove' });
+
+    act(() => {
+      fireEvent.click(removeButtons[0]);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-pv-confirm-delete-wrapper')).toBeInTheDocument();
+    });
+
+    const confirmButton = screen.getByRole('button', { name: /confirm|delete/i });
+
+    act(() => {
+      fireEvent.click(confirmButton);
+    });
+
+    await waitFor(() => {
+      expect(mockUseMutateReturn.remove).toHaveBeenCalledWith('report-1');
+    });
+  });
+
+  it('should close delete dialog when cancel is clicked', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+    });
+
+    const removeButtons = screen.getAllByRole('button', { name: 'remove' });
+
+    act(() => {
+      fireEvent.click(removeButtons[0]);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mock-pv-confirm-delete-wrapper')).toBeInTheDocument();
+    });
+
+    const cancelButton = screen.getByRole('button', { name: /cancel/i });
+
+    act(() => {
+      fireEvent.click(cancelButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('mock-pv-confirm-delete-wrapper')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should extract map name from reports when available', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      const heading = screen.getByText(new RegExp(mockMapName));
+      expect(heading.textContent).toContain(mockMapName);
     });
   });
 
@@ -344,21 +360,9 @@ describe('Reports component', () => {
       createReport('report-2', 'Monthly Report', false),
     ];
 
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: reportsWithoutMap,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: reportsWithoutMap,
     });
 
     await act(async () => {
@@ -368,159 +372,6 @@ describe('Reports component', () => {
     await waitFor(() => {
       const heading = screen.getByText(/domains\.reports\.home/);
       expect(heading).toBeInTheDocument();
-      expect(heading.textContent).toContain('domains.reports.home');
-    });
-  });
-
-  it('should handle CONFIRM_DEL state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.CONFIRM_DEL),
-        items: testReports,
-        status: CS.CONFIRM_DEL,
-        targetId: 'report-1',
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
-      expect(screen.getByText('domains.reports.delete_body')).toBeInTheDocument();
-    });
-  });
-
-  it('should handle confirm delete', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.CONFIRM_DEL),
-        items: testReports,
-        status: CS.CONFIRM_DEL,
-        targetId: 'report-1',
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      const confirmButton = screen.getByRole('button', { name: /confirm|delete/i });
-      fireEvent.click(confirmButton);
-    });
-
-    expect(mockHandlers.onConfirmRemove).toHaveBeenCalled();
-  });
-
-  it('should handle cancel delete', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.CONFIRM_DEL),
-        items: testReports,
-        status: CS.CONFIRM_DEL,
-        targetId: 'report-1',
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      const cancelButton = screen.getByRole('button', { name: /cancel/i });
-      fireEvent.click(cancelButton);
-    });
-
-    expect(mockHandlers.onCancelRemove).toHaveBeenCalled();
-  });
-
-  it('should disable create button during LOADING state', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LOADING),
-        items: [],
-        status: CS.LOADING,
-        shouldLoadList: true,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    expect(screen.queryByRole('button', { name: 'domains.reports.create_button' })).toBeNull();
-  });
-
-  it('should display map name from reports when available', async () => {
-    await act(async () => {
-      renderWithContext(<Reports />);
-    });
-
-    await waitFor(() => {
-      const heading = screen.getByText(new RegExp(mockMapName));
-      expect(heading.textContent).toContain(mockMapName);
-    });
-  });
-
-  it('should set breadcrumbs with map name from reports data', async () => {
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const lastCall = mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1];
-      const breadcrumbsArg = lastCall[0];
-
-      expect(Array.isArray(breadcrumbsArg)).toBe(true);
-      expect(breadcrumbsArg.length).toBeGreaterThanOrEqual(3);
-
-      const mapNameCrumb = breadcrumbsArg.find((crumb: Breadcrumb) => crumb.label === mockMapName);
-      expect(mapNameCrumb).toBeDefined();
-      expect(mapNameCrumb).toHaveProperty('label', mockMapName);
-    });
-  });
-
-  it('should include reports breadcrumb with map name extracted from reports', async () => {
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const lastCall = mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1];
-      const breadcrumbsArg = lastCall[0];
-
-      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
-        crumb.label?.includes('domains.reports.home'),
-      );
-      expect(reportsCrumb).toBeDefined();
-      expect(reportsCrumb.label).toBe(`domains.reports.home ${mockMapName}`);
     });
   });
 
@@ -529,11 +380,11 @@ describe('Reports component', () => {
 
     expect(() => {
       render(
-        <MemoryRouter initialEntries={[`/maps/${invalidMapId}/reports`]}>
+        <MemoryRouter initialEntries={[`/maps_visualisation/${invalidMapId}/reports`]}>
           <ApiServiceContext.Provider value={mockApiService}>
             <BreadcrumbProvider>
               <Routes>
-                <Route path="/maps/:mapId/reports" element={<Reports />} />
+                <Route path="/maps_visualisation/:mapId/reports" element={<Reports />} />
               </Routes>
             </BreadcrumbProvider>
           </ApiServiceContext.Provider>
@@ -542,162 +393,38 @@ describe('Reports component', () => {
     }).toThrow('Invalid map ID');
   });
 
-  it('should return empty page actions when button is not visible', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(),
-        status: CS.FORM_VIEW,
-        items: [],
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    const { container } = renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(container).toBeInTheDocument();
-    });
-
-    const createButtons = screen.queryAllByText('domains.reports.create_button');
-    expect(createButtons.length).toBe(0);
-  });
-
-  it('should set breadcrumbs with last crumb when in form edit state', async () => {
-    const mockReport = createReport('test-report', 'Test Report');
-
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(),
-        status: CS.FORM_EDIT,
-        items: [mockReport],
-        current: mockReport,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    renderWithContext(<Reports />);
-
-    await waitFor(() => {
-      expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[0][0];
-      expect(breadcrumbsArg.length).toBeGreaterThan(3);
-    });
-  });
-
-  it('should display map name for private maps', async () => {
-    const privateMapReports = [
-      {
-        ...createReport('report-1', 'Weekly Report'),
-        map: {
-          name: mockMapName,
-          scope: 'PRIVATE' as const,
-          map_image: 'img',
-          layers: [],
-          plots: [],
-        },
-      },
-    ];
-
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: privateMapReports,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      showFilters: false,
-      activeSnackbars: [],
-      listHookError: null,
-      handlers: mockHandlers,
-    });
-
-    await act(async () => {
-      renderWithContext(<Reports />);
-    });
-
-    await waitFor(() => {
-      expect(mockSetBreadcrumbs).toHaveBeenCalled();
-      const breadcrumbsArg =
-        mockSetBreadcrumbs.mock.calls[mockSetBreadcrumbs.mock.calls.length - 1][0];
-      const reportsCrumb = breadcrumbsArg.find((crumb: Breadcrumb) =>
-        crumb.label?.includes('domains.reports.home'),
-      );
-      expect(reportsCrumb).toBeDefined();
-      expect(reportsCrumb.label).toContain(mockMapName);
-    });
-  });
-
-  it('should render correctly when pagination data is available from useReportsCrud', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: testReports,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      activeSnackbars: [],
-      listHookError: null,
+  it('should handle pagination correctly', async () => {
+    const paginatedMockReturn = {
+      ...mockUseListReturn,
       pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
-      currentPageSize: 10,
-      handlers: {
-        ...mockHandlers,
-        onPageChange: jest.fn(),
-        onPageSizeChange: jest.fn(),
-      },
-    });
+    };
+
+    (useList as jest.Mock).mockReturnValue(paginatedMockReturn);
 
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
       expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
     });
   });
 
-  it('should render correctly when pagination data is available from useReportsCrud', async () => {
-    (useReportsCrud as jest.Mock).mockReturnValue({
-      state: {
-        ...getInitialState(CS.LIST_VIEW),
-        items: testReports,
-        status: CS.LIST_VIEW,
-        shouldLoadList: false,
-        isMutating: false,
-        viewMode: 'list',
-        hasKanbanView: false,
-      },
-      currentFilters: [],
-      activeSnackbars: [],
-      listHookError: null,
-      pagination: { total: 25, page: 1, pageSize: 10, totalPages: 3 },
-      currentPageSize: 10,
-      handlers: {
-        ...mockHandlers,
-        onPageChange: jest.fn(),
-        onPageSizeChange: jest.fn(),
-      },
+  it('should reload data after successful mutation', async () => {
+    const setTriggerMock = jest.fn();
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      setTrigger: setTriggerMock,
+    });
+
+    (useMutate as jest.Mock).mockReturnValue({
+      ...mockUseMutateReturn,
+      loading: false,
+      data: testReports[0],
     });
 
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByText(/domains\.reports\.home/)).toBeInTheDocument();
-      expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
+      expect(setTriggerMock).toHaveBeenCalled();
     });
   });
 });

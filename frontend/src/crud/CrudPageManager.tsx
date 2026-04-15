@@ -13,7 +13,7 @@ import { useCrudPage } from '../hooks/useCrudPage';
 import CrudView from './CrudView';
 
 interface CrudPageWrapperProps<TModel extends { id: string }, TFormData> {
-  readonly domain: string;
+  readonly domain: string | (() => string);
   readonly domainKey: string;
   readonly breadcrumb: { label: string; path: string };
   readonly components: CrudPageConfig<TModel, TFormData>['components'];
@@ -45,9 +45,11 @@ export function CrudPageManager<TModel extends { id: string }, TFormData>({
 }: CrudPageWrapperProps<TModel, TFormData>): ReactElement {
   const { t } = useTranslation();
 
+  const domainValue = typeof domain === 'function' ? domain() : domain;
+
   const config: CrudPageConfig<TModel, TFormData> = useMemo(
     () => ({
-      domain,
+      domain: domainValue,
       domainKey,
       breadcrumb: {
         label: t(breadcrumb.label),
@@ -69,7 +71,7 @@ export function CrudPageManager<TModel extends { id: string }, TFormData>({
     }),
     [
       t,
-      domain,
+      domainValue,
       domainKey,
       breadcrumb,
       components,

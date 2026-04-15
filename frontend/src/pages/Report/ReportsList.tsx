@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import RestoreOutlinedIcon from '@mui/icons-material/RestoreOutlined';
@@ -30,6 +31,8 @@ interface ReportsListProps {
   readonly data: ReportsModel[];
   readonly actions: ListActions<ReportsModel>;
   readonly checkboxSelection: boolean;
+  readonly showMapColumn?: boolean;
+  readonly isUserRole?: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -45,6 +48,8 @@ function ReportsList({
   data,
   actions,
   checkboxSelection,
+  showMapColumn = false,
+  isUserRole = false,
   pagination,
   currentPageSize,
   onPageChange,
@@ -65,10 +70,6 @@ function ReportsList({
 
   const getActions = useCallback(
     (record: ReportsModel) => {
-      const editAction = () => actions?.onEdit?.(record);
-      const removeAction = () => actions?.onRemove?.(record);
-      const defaultActions = createDefaultPVActions(t, editAction, removeAction);
-
       const detailsAction: PVActionsMenuItem<ReportsModel> = {
         label: t('common.details'),
         icon: InfoOutlinedIcon,
@@ -85,9 +86,17 @@ function ReportsList({
         },
       };
 
+      if (isUserRole) {
+        return [detailsAction, instanceHistoryAction];
+      }
+
+      const editAction = () => actions?.onEdit?.(record);
+      const removeAction = () => actions?.onRemove?.(record);
+      const defaultActions = createDefaultPVActions(t, editAction, removeAction);
+
       return [detailsAction, instanceHistoryAction, ...defaultActions];
     },
-    [t, actions],
+    [t, actions, isUserRole],
   );
 
   const columns: GridColDef<ReportsModel>[] = [
@@ -99,14 +108,28 @@ function ReportsList({
       disableColumnMenu: true,
       renderCell: renderCellWithEllipsis,
     },
-    {
-      field: 'description',
-      headerName: t('domains.reports.fields.description'),
-      flex: 1,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: renderCellWithEllipsis,
-    },
+    ...(showMapColumn
+      ? [
+          {
+            field: 'map.name',
+            headerName: t('domains.reports.fields.map'),
+            flex: 0.6,
+            sortable: true,
+            disableColumnMenu: true,
+            valueGetter: (_value: unknown, row: ReportsModel) => row.map?.name ?? '-',
+            renderCell: renderCellWithEllipsis,
+          } as GridColDef<ReportsModel>,
+        ]
+      : [
+          {
+            field: 'description',
+            headerName: t('domains.reports.fields.description'),
+            flex: 1,
+            sortable: true,
+            disableColumnMenu: true,
+            renderCell: renderCellWithEllipsis,
+          } as GridColDef<ReportsModel>,
+        ]),
     createScopeColumn(t),
     createInstancesColumn(t),
     createFrequencyColumn(t, getFrequencyLabelCallback),

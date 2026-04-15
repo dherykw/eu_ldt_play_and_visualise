@@ -81,7 +81,12 @@ describe('Reports component', () => {
   const mockReportId1 = '550e8400-e29b-41d4-a716-446655440001';
   const mockReportId2 = '550e8400-e29b-41d4-a716-446655440002';
 
-  const createReport = (id: string, name: string, includeMap = true): ReportsModel => ({
+  const createReport = (
+    id: string,
+    name: string,
+    includeMap = true,
+    instances?: number,
+  ): ReportsModel => ({
     id,
     name,
     description: `${name} Description`,
@@ -89,8 +94,9 @@ describe('Reports component', () => {
     map_id: mockMapId,
     owner_id: 'test-owner',
     frecuency: 'DTSTART=20250101T100000Z',
-    layers: [],
+    layers: ['550e8400-e29b-41d4-a716-446655440010'],
     plots: [],
+    ...(instances !== undefined && { instances }),
     ...(includeMap && {
       map: {
         name: mockMapName,
@@ -658,6 +664,17 @@ describe('Reports component', () => {
   });
 
   it('should navigate to instance history when clicked from detail view', async () => {
+    // Mock reports with instances so the instance history link appears
+    const reportsWithInstances = [
+      createReport(mockReportId1, 'Weekly Report', true, 5),
+      createReport(mockReportId2, 'Monthly Report', true, 3),
+    ];
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: reportsWithInstances,
+    });
+
     render(
       <MemoryRouter initialEntries={[`/maps_visualisation/${mockMapId}/reports`]}>
         <BreadcrumbProvider>

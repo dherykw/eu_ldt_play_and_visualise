@@ -27,7 +27,6 @@ import { useCrudHandlersFactory } from '../../../hooks/crud/useCrudHandlersFacto
 import useList from '../../../hooks/useList';
 import useMutate from '../../../hooks/useMutate';
 import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
-import { validate as isValidUUID } from 'uuid';
 import { generateRRULE } from '../utils/reportsRules';
 import useReportExport from './useReportExport';
 
@@ -48,8 +47,10 @@ const getInitialCrudState = (): DSState => ({
 });
 
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
-  const safeMapId = mapId && isValidUUID(mapId) ? mapId : undefined;
-
+  let safeMapId = mapId;
+  if (!mapId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mapId)) {
+    safeMapId = undefined;
+  }
   const { t } = useTranslation();
   const apiService = useApiService();
   const navigate = useNavigate();
@@ -230,18 +231,28 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      const safeReportId = record.id && isValidUUID(record.id) ? record.id : undefined;
-
-      if (!safeReportId) {
+      if (
+        !record.id ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.id)
+      ) {
         return;
       }
 
-      const targetPath = safeMapId
-        ? generatePath(APP_ROUTES.INSTANCES, {
-            mapId: safeMapId,
-            reportId: safeReportId,
-          })
-        : generatePath(APP_ROUTES.INSTANCES_ALL, { reportId: safeReportId });
+      const safeReportId = record.id;
+
+      let targetPath: string;
+
+      if (
+        safeMapId &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeMapId)
+      ) {
+        targetPath = generatePath(APP_ROUTES.INSTANCES, {
+          mapId: safeMapId,
+          reportId: safeReportId,
+        });
+      } else {
+        targetPath = generatePath(APP_ROUTES.INSTANCES_ALL, { reportId: safeReportId });
+      }
 
       if (!targetPath.startsWith('/')) {
         throw new Error('Invalid navigation path');

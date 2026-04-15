@@ -19,7 +19,6 @@ import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import { ReportsFormData as REFormData, ReportsModel as REModel } from '../../models/reports.model';
-import { validate as isValidUUID } from 'uuid';
 import ReportsPageHeader from './components/ReportsPageHeader';
 import useReportsCrud from './hooks/useReportsCrud';
 import ReportsFilter from './ReportsFilter';
@@ -122,14 +121,12 @@ const Reports = function ReportsComponent(): ReactElement {
   const [mapName, setMapName] = useState<string>('');
 
   const isAllReports = !mapId;
-  const sanitizedMapId = mapId && isValidUUID(mapId) ? mapId : undefined;
-
-  if (mapId && (!sanitizedMapId || !/^[0-9a-f-]{36}$/i.test(sanitizedMapId))) {
+  if (mapId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mapId)) {
     throw new Error('Invalid map ID');
   }
 
   const crudData = useReportsCrud({
-    mapId: sanitizedMapId,
+    mapId,
     domainKey,
   });
 
@@ -318,7 +315,9 @@ const Reports = function ReportsComponent(): ReactElement {
             onDelete: () => handlers.onRemove(state.current!),
             onConfirmDelete: handlers.onConfirmRemove,
             onExport: () => handlers.onExport(state.current!.id),
-            onInstanceHistory: () => handlers.onInstanceHistory(state.current!),
+            ...(state.current.instances && state.current.instances > 0
+              ? { onInstanceHistory: () => handlers.onInstanceHistory(state.current!) }
+              : {}),
           }}
           t={t}
           isExporting={isExporting}

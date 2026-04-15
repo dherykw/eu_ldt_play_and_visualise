@@ -167,6 +167,38 @@ describe('ReportsList', () => {
     expect(screen.getByText('domains.reports.instance_history')).toBeInTheDocument();
   });
 
+  it('hides instance history action when report has no instances', async () => {
+    const user = userEvent.setup();
+    const report = createMockReport({ id: '1', name: 'Test Report', instances: 0 });
+
+    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+
+    const actionButtons = screen.getAllByRole('button', { name: /more/i });
+    await user.click(actionButtons[0]);
+
+    expect(screen.getByText('common.details')).toBeInTheDocument();
+    expect(screen.queryByText('domains.reports.instance_history')).not.toBeInTheDocument();
+    expect(screen.getByText('common.edit')).toBeInTheDocument();
+    expect(screen.getByText('common.remove')).toBeInTheDocument();
+  });
+
+  it('shows only details action when isUserRole and report has no instances', async () => {
+    const user = userEvent.setup();
+    const report = createMockReport({ id: '1', name: 'Test Report', instances: 0 });
+
+    render(
+      <ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} isUserRole />,
+    );
+
+    const actionButtons = screen.getAllByRole('button', { name: /more/i });
+    await user.click(actionButtons[0]);
+
+    expect(screen.getByText('common.details')).toBeInTheDocument();
+    expect(screen.queryByText('domains.reports.instance_history')).not.toBeInTheDocument();
+    expect(screen.queryByText('common.edit')).not.toBeInTheDocument();
+    expect(screen.queryByText('common.remove')).not.toBeInTheDocument();
+  });
+
   it('displays map name when showMapColumn is enabled and map exists', () => {
     const report = createMockReport({
       id: '1',

@@ -1219,7 +1219,7 @@ describe('useReportsCrud', () => {
         expect(result.current.state.status).toBe(CS.LIST_VIEW);
       });
 
-      mockGeneratePath.mockReturnValueOnce('http://malicious.com/path');
+      mockGeneratePath.mockReturnValueOnce('https://malicious.com/path');
 
       expect(() => {
         act(() => {

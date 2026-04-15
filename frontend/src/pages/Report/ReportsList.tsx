@@ -86,15 +86,19 @@ function ReportsList({
         },
       };
 
+      const hasInstances = record.instances && record.instances > 0;
+
       if (isUserRole) {
-        return [detailsAction, instanceHistoryAction];
+        return hasInstances ? [detailsAction, instanceHistoryAction] : [detailsAction];
       }
 
       const editAction = () => actions?.onEdit?.(record);
       const removeAction = () => actions?.onRemove?.(record);
       const defaultActions = createDefaultPVActions(t, editAction, removeAction);
 
-      return [detailsAction, instanceHistoryAction, ...defaultActions];
+      return hasInstances
+        ? [detailsAction, instanceHistoryAction, ...defaultActions]
+        : [detailsAction, ...defaultActions];
     },
     [t, actions, isUserRole],
   );

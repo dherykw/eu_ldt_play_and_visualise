@@ -35,6 +35,7 @@ export function handleControllerError(
     { match: 'already exists', status: HTTP_CONSTANTS.HTTP_STATUS_CONFLICT, details: `A ${opResource} with this name already exists` },
     { match: 'Forbidden access', status: HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, details: `You do not have permission to access this ${opResource}` },
     { match: 'not found', status: HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, details: 'The requested resource was not found' },
+    { match: 'is required', status: HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, details: 'A required field is missing' },
   ];
 
   for (const { match, status, details } of MAPPINGS) {

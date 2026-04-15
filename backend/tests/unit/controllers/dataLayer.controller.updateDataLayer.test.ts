@@ -12,8 +12,8 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { updateDataLayerService } from '../../../src/services/dataLayer.service';
 import {
-    DataLayerBody,
-    DataLayerType,
+  DataLayerBody,
+  DataLayerType,
 } from '../../../src/types/dataLayer.types';
 import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
@@ -44,9 +44,13 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
+vi.mock('../../../src/utils/errorUtils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
+  return {
+    ...actual,
+    serializeErrorForLogging: vi.fn(),
+  };
+});
 
 const mockTransaction: Transaction = {
   commit: vi.fn(),
@@ -302,7 +306,7 @@ describe('updateDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating data layer',
-      details: 'The requested resource was not found',
+      details: 'A required field is missing',
     });
   });
 
@@ -465,8 +469,8 @@ describe('updateDataLayer', () => {
     );
     expect(mockReply.status).toHaveBeenCalledWith(409);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error creating data layer',
-      details: 'Data layer name already exists',
+      error: 'Error updating data layer',
+      details: 'A data layer with this name already exists',
     });
   });
 

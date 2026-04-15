@@ -43,9 +43,13 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
+vi.mock('../../../src/utils/errorUtils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
+  return {
+    ...actual,
+    serializeErrorForLogging: vi.fn(),
+  };
+});
 
 const mockTransaction: Transaction = {
   commit: vi.fn(),
@@ -401,7 +405,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(409);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Data layer name already exists',
+      details: 'A data layer with this name already exists',
     });
   });
 });

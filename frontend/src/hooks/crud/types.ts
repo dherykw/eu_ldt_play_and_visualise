@@ -62,7 +62,7 @@ export interface UseCrudMutationExecutionParams<TModel, TFormData, TPayload = TF
   current: TModel | null | undefined;
   targetId: string | null | undefined;
   mutationFunctions: MutationFunctions<TPayload, TModel>;
-  mutationTriggeredRef: React.MutableRefObject<boolean>;
+  mutationTriggeredRef: { current: boolean };
   dataTransformer?: (formData: TFormData) => TPayload;
 }
 

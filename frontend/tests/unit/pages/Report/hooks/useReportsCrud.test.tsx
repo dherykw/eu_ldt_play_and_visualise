@@ -465,7 +465,8 @@ describe('useReportsCrud', () => {
   });
 
   it('should include mapId filter in useList call', () => {
-    renderHook(() => useReportsCrud({ mapId: 'map123', domainKey: 'domains.reports' }), {
+    const validMapId = '550e8400-e29b-41d4-a716-446655440001';
+    renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
       wrapper,
     });
 
@@ -477,7 +478,7 @@ describe('useReportsCrud', () => {
           expect.objectContaining({
             field: 'map_id',
             op: 'eq',
-            value: 'map123',
+            value: validMapId,
           }),
         ]),
       }),
@@ -974,10 +975,13 @@ describe('useReportsCrud', () => {
   });
 
   it('should navigate to instance history with mapId', async () => {
+    const validMapId = '550e8400-e29b-41d4-a716-446655440001';
+    const validReportId = '550e8400-e29b-41d4-a716-446655440002';
+
     const mockReport: ReportsModel = {
-      id: 'report-123',
+      id: validReportId,
       name: 'Test Report',
-      map_id: 'map-456',
+      map_id: validMapId,
     } as ReportsModel;
 
     mockUseList.mockReturnValue({
@@ -989,7 +993,7 @@ describe('useReportsCrud', () => {
     });
 
     const { result } = renderHook(
-      () => useReportsCrud({ mapId: 'map-456', domainKey: 'domains.reports' }),
+      () => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }),
       { wrapper },
     );
 
@@ -1002,15 +1006,17 @@ describe('useReportsCrud', () => {
     });
 
     expect(mockNavigate).toHaveBeenCalledWith(
-      '/maps_visualisation/map-456/reports/report-123/instances',
+      `/maps_visualisation/${validMapId}/reports/${validReportId}/instances`,
     );
   });
 
   it('should not navigate when reportId is invalid', async () => {
+    const validMapId = '550e8400-e29b-41d4-a716-446655440001';
+
     const mockReport: ReportsModel = {
       id: '../../../malicious',
       name: 'Test Report',
-      map_id: 'map-456',
+      map_id: validMapId,
     } as ReportsModel;
 
     mockUseList.mockReturnValue({
@@ -1049,14 +1055,14 @@ describe('useReportsCrud', () => {
     });
 
     it('should sanitize mapId and reject malicious URL in navigation', async () => {
-      const maliciousMapId = 'http://malicious.com';
+      const maliciousMapId = 'https://malicious.com';
 
       const { result } = renderHook(
         () => useReportsCrud({ mapId: maliciousMapId, domainKey: 'domains.reports' }),
         { wrapper },
       );
 
-      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps/undefined/reports');
 
       const mockRecord = { id: 'valid-report-id' } as ReportsModel;
 
@@ -1072,17 +1078,17 @@ describe('useReportsCrud', () => {
         wrapper,
       });
 
-      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps/undefined/reports');
     });
 
-    it('should allow valid alphanumeric mapId', () => {
-      const validMapId = 'map-123_abc';
+    it('should reject invalid alphanumeric mapId', () => {
+      const invalidMapId = 'map-123_abc';
 
-      renderHook(() => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }), {
+      renderHook(() => useReportsCrud({ mapId: invalidMapId, domainKey: 'domains.reports' }), {
         wrapper,
       });
 
-      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, `maps/${validMapId}/reports`);
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps/undefined/reports');
     });
 
     it('should handle undefined mapId safely', () => {
@@ -1090,7 +1096,7 @@ describe('useReportsCrud', () => {
         wrapper,
       });
 
-      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps//reports');
+      expect(mockUseMutate).toHaveBeenCalledWith(mockApiService, 'maps/undefined/reports');
     });
 
     it('should prevent export with malicious mapId', async () => {

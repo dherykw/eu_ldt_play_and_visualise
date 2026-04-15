@@ -19,7 +19,7 @@ import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import { ReportsFormData as REFormData, ReportsModel as REModel } from '../../models/reports.model';
-import { sanitizeId } from '../../utils/securityUtils';
+import { validate as isValidUUID } from 'uuid';
 import ReportsPageHeader from './components/ReportsPageHeader';
 import useReportsCrud from './hooks/useReportsCrud';
 import ReportsFilter from './ReportsFilter';
@@ -122,7 +122,7 @@ const Reports = function ReportsComponent(): ReactElement {
   const [mapName, setMapName] = useState<string>('');
 
   const isAllReports = !mapId;
-  const sanitizedMapId = mapId ? sanitizeId(mapId) : undefined;
+  const sanitizedMapId = mapId && isValidUUID(mapId) ? mapId : undefined;
 
   if (mapId && (!sanitizedMapId || !/^[0-9a-f-]{36}$/i.test(sanitizedMapId))) {
     throw new Error('Invalid map ID');

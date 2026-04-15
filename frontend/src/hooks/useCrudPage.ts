@@ -121,7 +121,9 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     setListFetchError,
     recordLoader: recordLoader
       ? {
-          navigate,
+          navigate: (path: string) => {
+            navigate(path);
+          },
           breadcrumbPath: breadcrumb.path,
         }
       : undefined,

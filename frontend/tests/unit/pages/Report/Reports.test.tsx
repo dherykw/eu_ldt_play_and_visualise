@@ -78,6 +78,8 @@ jest.mock('../../../../src/pages/Report/hooks/useReportExport', () => ({
 describe('Reports component', () => {
   const mockMapId = '550e8400-e29b-41d4-a716-446655440000';
   const mockMapName = 'Test Map';
+  const mockReportId1 = '550e8400-e29b-41d4-a716-446655440001';
+  const mockReportId2 = '550e8400-e29b-41d4-a716-446655440002';
 
   const createReport = (id: string, name: string, includeMap = true): ReportsModel => ({
     id,
@@ -101,8 +103,8 @@ describe('Reports component', () => {
   });
 
   const testReports: ReportsModel[] = [
-    createReport('report-1', 'Weekly Report'),
-    createReport('report-2', 'Monthly Report'),
+    createReport(mockReportId1, 'Weekly Report'),
+    createReport(mockReportId2, 'Monthly Report'),
   ];
 
   const mockUseListReturn = {
@@ -321,7 +323,7 @@ describe('Reports component', () => {
     });
 
     await waitFor(() => {
-      expect(mockUseMutateReturn.remove).toHaveBeenCalledWith('report-1');
+      expect(mockUseMutateReturn.remove).toHaveBeenCalledWith(mockReportId1);
     });
   });
 
@@ -380,8 +382,8 @@ describe('Reports component', () => {
 
   it('should handle reports without map information', async () => {
     const reportsWithoutMap = [
-      createReport('report-1', 'Weekly Report', false),
-      createReport('report-2', 'Monthly Report', false),
+      createReport(mockReportId1, 'Weekly Report', false),
+      createReport(mockReportId2, 'Monthly Report', false),
     ];
 
     (useList as jest.Mock).mockReturnValue({
@@ -562,7 +564,7 @@ describe('Reports component', () => {
     const privateMapName = 'Private Map';
     const reportsWithPrivateMap: ReportsModel[] = [
       {
-        id: 'report-1',
+        id: mockReportId1,
         name: 'Report with Private Map',
         description: 'Description',
         scope: 'PRIVATE',

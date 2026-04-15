@@ -27,7 +27,7 @@ import { useCrudHandlersFactory } from '../../../hooks/crud/useCrudHandlersFacto
 import useList from '../../../hooks/useList';
 import useMutate from '../../../hooks/useMutate';
 import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
-import { sanitizeId } from '../../../utils/securityUtils';
+import { validate as isValidUUID } from 'uuid';
 import { generateRRULE } from '../utils/reportsRules';
 import useReportExport from './useReportExport';
 
@@ -48,7 +48,7 @@ const getInitialCrudState = (): DSState => ({
 });
 
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
-  const safeMapId = sanitizeId(mapId);
+  const safeMapId = mapId && isValidUUID(mapId) ? mapId : undefined;
 
   const { t } = useTranslation();
   const apiService = useApiService();
@@ -230,7 +230,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      const safeReportId = sanitizeId(record.id);
+      const safeReportId = record.id && isValidUUID(record.id) ? record.id : undefined;
 
       if (!safeReportId) {
         return;
@@ -255,7 +255,7 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleExport = useCallback(
     async (reportId: string): Promise<void> => {
-      const mapIdToUse = safeMapId || state.current?.map_id;
+      const mapIdToUse = safeMapId ?? state.current?.map_id;
       if (!mapIdToUse) {
         return;
       }

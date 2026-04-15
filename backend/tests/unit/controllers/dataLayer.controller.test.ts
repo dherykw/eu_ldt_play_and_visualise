@@ -9,20 +9,20 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  checkDataLayerDependencies,
-  deleteDataLayer,
-  getDataLayerById,
-  getDataLayerByName,
-  listDataLayers,
+    checkDataLayerDependencies,
+    deleteDataLayer,
+    getDataLayerById,
+    getDataLayerByName,
+    listDataLayers,
 } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-  checkDataLayerDependenciesService,
-  deleteDataLayerService,
-  getDataLayerByIdService,
-  getDataLayerByNameService,
-  listDataLayersService,
+    checkDataLayerDependenciesService,
+    deleteDataLayerService,
+    getDataLayerByIdService,
+    getDataLayerByNameService,
+    listDataLayersService,
 } from '../../../src/services/dataLayer.service';
 import { DataLayerParams } from '../../../src/types/dataLayer.types';
 import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
@@ -149,15 +149,15 @@ describe('getDataLayerById', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
+    vi.mocked(getDataLayerByIdService).mockRejectedValue(new Error('DataLayer not found for the provided dataLayerId'));
 
     await getDataLayerById(mockRequest, mockReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error fetching data layer',
-      details: 'Data layer not found',
+      error: 'Error retrieving data layer by ID',
+      details: 'The requested resource was not found',
     });
   });
 

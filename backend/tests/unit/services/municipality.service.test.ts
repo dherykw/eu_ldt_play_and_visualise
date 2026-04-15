@@ -449,13 +449,12 @@ describe('municipalityService', () => {
       expect(result).toEqual(mockMunicipality);
     });
 
-    test('should return null if municipality not found', async () => {
+    test('should throw error if municipality not found', async () => {
       vi.spyOn(Municipality, 'findByPk').mockResolvedValue(null);
 
-      const result = await findMunicipalityById('unknown');
+      await expect(findMunicipalityById('unknown')).rejects.toThrow('Municipality not found');
 
       expect(Municipality.findByPk).toHaveBeenCalledWith('unknown');
-      expect(result).toBeNull();
     });
   });
 
@@ -742,7 +741,7 @@ describe('municipalityService', () => {
           },
           'user123'
         )
-      ).rejects.toThrow('municipality not found');
+      ).rejects.toThrow('Municipality not found');
 
       expect(Municipality.findByPk).toHaveBeenCalledWith('invalid-id');
       expect(updateAssetHandler).not.toHaveBeenCalled();

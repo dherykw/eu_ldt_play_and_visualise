@@ -271,15 +271,6 @@ export const updateDataSource = async (
       req.cookies.access_token
     );
 
-    if (!updated) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating data source',
-        details: ERROR_NOT_FOUND,
-      });
-    }
-
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
   } catch (error: unknown) {
     handleControllerError(req, res, error, 'updating data source', 'data source');

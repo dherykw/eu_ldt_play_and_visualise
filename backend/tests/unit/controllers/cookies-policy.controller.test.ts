@@ -27,9 +27,13 @@ import { ACCESS_TOKEN_MOCK } from '../../constants';
 vi.mock('../../../src/services/cookies-policy.service');
 vi.mock('../../../src/providers/provider-resolver');
 vi.mock('../../../src/utils/sanitizeResponse');
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
+vi.mock('../../../src/utils/errorUtils.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
+  return {
+    ...actual,
+    serializeErrorForLogging: vi.fn(),
+  };
+});
 
 const TEST_USER_ID = '123e4567-e89b-12d3-a456-426614174000';
 const TEST_DIFFERENT_USER_ID = '999e4567-e89b-12d3-a456-426614174999';
@@ -209,7 +213,7 @@ describe('createUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating cookie policy',
-      details: 'Cookie not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -229,7 +233,7 @@ describe('createUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating cookie policy',
-      details: 'Cookie not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -380,7 +384,7 @@ describe('findCookiePolicyByUserId', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error finding user cookies policy',
-      details: 'User ID is required',
+      details: 'A required field is missing',
     });
   });
 
@@ -549,7 +553,7 @@ describe('updateUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating cookie policy',
-      details: 'Cookie not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -569,7 +573,7 @@ describe('updateUserCookiesPolicy', () => {
     );
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error updating cookie policy',
-      details: 'Cookie not found',
+      details: 'The requested resource was not found',
     });
   });
 

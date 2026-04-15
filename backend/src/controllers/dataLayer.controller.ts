@@ -94,14 +94,6 @@ export const getDataLayerById = async (
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
 
-    if (!dataLayer) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching data layer', details: 'Data layer not found' });
-    }
-
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));

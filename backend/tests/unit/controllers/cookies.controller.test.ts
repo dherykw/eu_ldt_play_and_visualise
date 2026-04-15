@@ -15,9 +15,13 @@ vi.mock('../../../src/services/cookies.service', () => ({
   findCookiesService: vi.fn(),
 }));
 
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
+vi.mock('../../../src/utils/errorUtils.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
+  return {
+    ...actual,
+    serializeErrorForLogging: vi.fn(),
+  };
+});
 
 const mockReply = {
   status: vi.fn().mockReturnThis(),

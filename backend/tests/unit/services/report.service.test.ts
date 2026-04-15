@@ -13,7 +13,6 @@ import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import { Report } from '../../../src/models/report.model.js';
-import * as calculateNextRunModule from '../../../src/utils/calculateNextRun.js';
 import {
   insertAsset,
   updateAssetWithLineage,
@@ -38,6 +37,7 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper.js';
+import * as calculateNextRunModule from '../../../src/utils/calculateNextRun.js';
 
 vi.mock('../../../src/models/report.model.js');
 vi.mock('../../../src/models/map.model.js');
@@ -507,7 +507,7 @@ describe('Report Service', () => {
 
       await expect(
         createReportService(mapId, reportData, currentUserId)
-      ).rejects.toThrow('Insufficient permissions to access this map');
+      ).rejects.toThrow('Forbidden access to private map');
 
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(Report.create).not.toHaveBeenCalled();

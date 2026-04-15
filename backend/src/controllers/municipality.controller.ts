@@ -178,15 +178,6 @@ export const getMunicipalityById = async (
 
     const municipality = await findMunicipalityById(id);
 
-    if (!municipality) {
-      request.raw.context!.errorMessage =
-        'Data retrieval failed: no municipality record found for the provided id in the database';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching municipality',
-        details: 'Municipality not found',
-      });
-    }
-
     const response = toMunicipalityResponse(municipality);
 
     return reply
@@ -219,16 +210,7 @@ export const deleteMunicipalityById = async (
       request.cookies.access_token
     );
 
-    const municipality = await deleteMunicipality(id, userInfo.sub);
-
-    if (!municipality) {
-      request.raw.context!.errorMessage =
-        'Data retrieval failed: no municipality record found for the provided id in the database';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting municipality',
-        details: 'Municipality not found',
-      });
-    }
+    await deleteMunicipality(id, userInfo.sub);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {

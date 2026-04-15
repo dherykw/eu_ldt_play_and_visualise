@@ -10,30 +10,30 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  checkDataSourceDependencies,
-  createDataSource,
-  deleteDataSource,
-  getDataSourceById,
-  getDataSourceByName,
-  listDataSources,
-  updateDataSource,
+    checkDataSourceDependencies,
+    createDataSource,
+    deleteDataSource,
+    getDataSourceById,
+    getDataSourceByName,
+    listDataSources,
+    updateDataSource,
 } from '../../../src/controllers/datasource.controller';
 import { DataSource } from '../../../src/models/dataSource.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-  checkDataSourceDependenciesService,
-  createDataSourceService,
-  deleteDataSourceService,
-  getDataSourceByIdService,
-  getDataSourceByNameService,
-  listDataSourcesService,
-  updateDataSourceService,
+    checkDataSourceDependenciesService,
+    createDataSourceService,
+    deleteDataSourceService,
+    getDataSourceByIdService,
+    getDataSourceByNameService,
+    listDataSourcesService,
+    updateDataSourceService,
 } from '../../../src/services/data-source.service';
 import {
-  DataSourceBody,
-  DataSourceParams,
-  SecurityType,
-  SourceType,
+    DataSourceBody,
+    DataSourceParams,
+    SecurityType,
+    SourceType,
 } from '../../../src/types/dataSource.types';
 import { DeleteActions } from '../../../src/types/deleteDependencies.types';
 import { FAKE_TOKEN } from '../../constants';
@@ -999,7 +999,7 @@ describe('datasource.controller', () => {
         body: mockBody,
       } as any;
 
-      vi.mocked(updateDataSourceService).mockResolvedValue(null);
+      vi.mocked(updateDataSourceService).mockRejectedValue(new Error('Data source not found'));
 
       await updateDataSource(mockRequest, mockReply);
 
@@ -1011,7 +1011,7 @@ describe('datasource.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: ERROR_MSG.UPDATE,
-        details: ERROR_DETAIL.DATASOURCE_NOT_FOUND,
+        details: 'The requested resource was not found',
       });
     });
 

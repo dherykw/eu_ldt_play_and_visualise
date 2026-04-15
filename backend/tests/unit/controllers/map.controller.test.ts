@@ -10,36 +10,36 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  checkMapDependencies,
-  checkMapLayerDependencies,
-  checkMapPlotDependencies,
-  createMap,
-  deleteMap,
-  exportMapData,
-  exportMapImage,
-  getInstanceFile,
-  getMapById,
-  getMapByName,
-  listMaps,
-  updateMap,
+    checkMapDependencies,
+    checkMapLayerDependencies,
+    checkMapPlotDependencies,
+    createMap,
+    deleteMap,
+    exportMapData,
+    exportMapImage,
+    getInstanceFile,
+    getMapById,
+    getMapByName,
+    listMaps,
+    updateMap,
 } from '../../../src/controllers/map.controller';
 import { Map } from '../../../src/models/map.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
-  checkMapDependenciesService,
-  checkMapLayerDependenciesService,
-  checkMapPlotDependenciesService,
-  createMapService,
-  deleteMapService,
-  getMapByIdService,
-  getMapByNameService,
-  listMapsService,
-  updateMapService,
+    checkMapDependenciesService,
+    checkMapLayerDependenciesService,
+    checkMapPlotDependenciesService,
+    createMapService,
+    deleteMapService,
+    getMapByIdService,
+    getMapByNameService,
+    listMapsService,
+    updateMapService,
 } from '../../../src/services/map.service';
 import {
-  exportMapAsData,
-  exportMapAsImage,
+    exportMapAsData,
+    exportMapAsImage,
 } from '../../../src/services/mapExport.service';
 import { ExportParams } from '../../../src/types/export.type';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
@@ -279,9 +279,10 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('createMap');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating map',
+        details: 'A required field is missing',
       });
     });
 
@@ -2203,9 +2204,10 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('checkMapDependencies');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error checking map dependencies',
+        details: 'A required field is missing',
       });
     });
 

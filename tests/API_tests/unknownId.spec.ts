@@ -12,14 +12,10 @@ const TEST_DESCRIPTION = 'Test Description';
 const TEST_UUID = '5df7c296-4cb7-4e05-87a2-5b9da82af21b';
 
 const MESSAGES = {
-  DATA_SOURCE_NOT_FOUND: 'Data source not found for the provided dataSourceId',
+  NOT_FOUND_ERROR: 'The requested resource was not found',
   DATA_SOURCE_ID_REQUIRED: 'dataSourceId is required',
-  DATA_LAYER_NOT_FOUND: 'Data layer not found',
   DATA_LAYER_ID_REQUIRED: 'dataLayerId is required',
-  MAP_NOT_FOUND: 'Map not found',
   RESOURCE_NOT_FOUND: 'The requested resource was not found',
-  MUNICIPALITY_NOT_FOUND: 'Municipality not found',
-  PLOT_OR_DATALAYER_NOT_FOUND: 'Plot or DataLayer not found',
 };
 
 const ALL_UNDEFINED = {
@@ -36,26 +32,26 @@ const ENDPOINT_MESSAGES = {
   },
   MUNICIPALITIES: {
     'with non-existent UUID': {
-      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
-      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
+      DELETE: MESSAGES.NOT_FOUND_ERROR,
     },
     'with invalid string format': {
-      GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
-      DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
+      DELETE: MESSAGES.NOT_FOUND_ERROR,
     },
   },
   DATA_SOURCES: {
     'with non-existent UUID': {
-      GET: MESSAGES.DATA_SOURCE_NOT_FOUND,
-      PUT: MESSAGES.DATA_SOURCE_NOT_FOUND,
-      DELETE: MESSAGES.DATA_SOURCE_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
+      PUT: MESSAGES.NOT_FOUND_ERROR,
+      DELETE: MESSAGES.NOT_FOUND_ERROR,
     },
     'with invalid string format': { GET: undefined },
   },
   DATALAYERS: {
     'with non-existent UUID': {
-      POST: MESSAGES.DATA_LAYER_NOT_FOUND,
-      GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+      POST: MESSAGES.NOT_FOUND_ERROR,
+      GET: MESSAGES.NOT_FOUND_ERROR,
     },
     'with invalid string format': {
       POST: MESSAGES.DATA_LAYER_ID_REQUIRED,
@@ -64,7 +60,7 @@ const ENDPOINT_MESSAGES = {
   },
   MAPS: {
     'with non-existent UUID': {
-      GET: MESSAGES.MAP_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
       PUT: MESSAGES.RESOURCE_NOT_FOUND,
       DELETE: MESSAGES.RESOURCE_NOT_FOUND,
     },
@@ -72,7 +68,7 @@ const ENDPOINT_MESSAGES = {
   },
   MAPS_REPORTS: {
     'with non-existent UUID': {
-      GET: MESSAGES.MAP_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
       POST: undefined,
       PUT: undefined,
     },
@@ -91,16 +87,16 @@ const ENDPOINT_MESSAGES = {
   REPORTS: {
     ...ALL_UNDEFINED,
     'with non-existent UUID': {
-      GET: MESSAGES.MAP_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
       PUT: undefined,
-      DELETE: MESSAGES.MAP_NOT_FOUND,
+      DELETE: MESSAGES.NOT_FOUND_ERROR,
     },
   },
   PLOTS: {
     'with non-existent UUID': {
-      GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
-      DELETE: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
-      PUT: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND,
+      GET: MESSAGES.NOT_FOUND_ERROR,
+      DELETE: MESSAGES.NOT_FOUND_ERROR,
+      PUT: MESSAGES.NOT_FOUND_ERROR,
     },
     'with invalid string format': ALL_UNDEFINED,
   },
@@ -137,9 +133,9 @@ const endpoints = [
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
       'with non-existent UUID': {
-        GET: MESSAGES.MUNICIPALITY_NOT_FOUND,
-        PUT: MESSAGES.MUNICIPALITY_NOT_FOUND,
-        DELETE: MESSAGES.MUNICIPALITY_NOT_FOUND,
+        GET: MESSAGES.NOT_FOUND_ERROR,
+        PUT: MESSAGES.NOT_FOUND_ERROR,
+        DELETE: MESSAGES.NOT_FOUND_ERROR,
       },
     },
   },
@@ -168,6 +164,10 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.DATALAYERS,
+      'with non-existent UUID': {
+        ...ENDPOINT_MESSAGES.DATALAYERS['with non-existent UUID'],
+        GET: 'The requested resource was not found or an error occurred while fetching the data',
+      },
       'with invalid string format': { GET: undefined },
     },
   },
@@ -242,8 +242,8 @@ const endpoints = [
     },
     expectedMessages: {
       'with non-existent UUID': {
-        POST: MESSAGES.DATA_LAYER_NOT_FOUND,
-        GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+        POST: MESSAGES.NOT_FOUND_ERROR,
+        GET: MESSAGES.NOT_FOUND_ERROR,
       },
     },
   },
@@ -265,7 +265,7 @@ const endpoints = [
       'with non-existent UUID': {
         DELETE: MESSAGES.RESOURCE_NOT_FOUND,
         PUT: MESSAGES.RESOURCE_NOT_FOUND,
-        GET: MESSAGES.DATA_LAYER_NOT_FOUND,
+        GET: MESSAGES.NOT_FOUND_ERROR,
       },
     },
   },
@@ -293,7 +293,7 @@ const endpoints = [
     path: '/dataLayers/:dataLayerId/plots/:plotId/export/image?format=jpeg&width=100&height=200',
     methods: ['GET'],
     expectedMessages: {
-      'with non-existent UUID': { GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -333,7 +333,7 @@ const endpoints = [
     path: '/dataLayers/:dataLayerId/plots/:plotId/export?format=json',
     methods: ['GET'],
     expectedMessages: {
-      'with non-existent UUID': { GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -371,7 +371,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: MESSAGES.MUNICIPALITY_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -380,7 +380,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: MESSAGES.MAP_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -389,7 +389,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: 'Plot or DataLayer not found' },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -398,7 +398,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: MESSAGES.MAP_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -407,7 +407,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: MESSAGES.MAP_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -415,7 +415,7 @@ const endpoints = [
     path: '/dataLayers/:dataLayerId/plots/name/:plotNameId',
     methods: ['GET'],
     expectedMessages: {
-      'with non-existent UUID': { GET: MESSAGES.DATA_LAYER_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -449,7 +449,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ALL_UNDEFINED,
-      'with non-existent UUID': { GET: 'Report or map not found' },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {
@@ -517,7 +517,7 @@ const endpoints = [
     methods: ['GET'],
     expectedMessages: {
       ...ENDPOINT_MESSAGES.ALL_UNDEFINED,
-      'with non-existent UUID': { GET: MESSAGES.PLOT_OR_DATALAYER_NOT_FOUND },
+      'with non-existent UUID': { GET: MESSAGES.NOT_FOUND_ERROR },
     },
   },
   {

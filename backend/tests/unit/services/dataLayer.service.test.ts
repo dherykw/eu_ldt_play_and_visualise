@@ -345,12 +345,14 @@ describe('getDataLayerByIdService', () => {
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
   });
 
-  it('should return null if data layer not found', async () => {
+  it('should throw error if data layer not found', async () => {
     const dataLayerId = 'non-existent-id';
 
     (DataLayer.findByPk as any).mockResolvedValue(null);
 
-    const result = await getDataLayerByIdService(dataLayerId);
+    await expect(getDataLayerByIdService(dataLayerId)).rejects.toThrow(
+      'DataLayer not found for the provided dataLayerId'
+    );
 
     expect(DataLayer.findByPk).toHaveBeenCalledWith(dataLayerId, {
       include: [
@@ -360,7 +362,6 @@ describe('getDataLayerByIdService', () => {
         },
       ],
     });
-    expect(result).toBeNull();
     expect(toDataLayerResponse).not.toHaveBeenCalled();
   });
 

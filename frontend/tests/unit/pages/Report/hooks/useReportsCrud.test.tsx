@@ -7,7 +7,7 @@
  */
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { generatePath, MemoryRouter, useNavigate } from 'react-router-dom';
 import { IFilter, IFilterOperator } from '../../../../../src/config/interfaces';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { CRUD_STATE as CS } from '../../../../../src/crud/crudReducer';
@@ -20,6 +20,7 @@ import useFileDownload from '../../../../../src/hooks/useFileDownload';
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: jest.fn(),
+  generatePath: jest.fn(),
 }));
 
 jest.mock('../../../../../src/hooks/useList');
@@ -30,6 +31,7 @@ const mockUseList = useList as jest.MockedFunction<typeof useList>;
 const mockUseMutate = useMutate as jest.MockedFunction<typeof useMutate>;
 const mockUseFileDownload = useFileDownload as jest.MockedFunction<typeof useFileDownload>;
 const mockNavigate = jest.fn();
+const mockGeneratePath = generatePath as jest.MockedFunction<typeof generatePath>;
 
 const MOCK_LAYERS = ['layer-1', 'layer-2'];
 const MOCK_PLOTS = ['plot-1'];
@@ -108,6 +110,14 @@ describe('useReportsCrud', () => {
     jest.clearAllMocks();
 
     (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
+
+    mockGeneratePath.mockImplementation((path: string, params?: Record<string, string>) => {
+      if (!params) return path;
+      return Object.entries(params).reduce(
+        (acc, [key, value]) => acc.replace(`:${key}`, value),
+        path,
+      );
+    });
 
     mockUseFileDownload.mockReturnValue({
       downloadFile: mockDownloadFile,
@@ -1110,6 +1120,114 @@ describe('useReportsCrud', () => {
       await act(async () => {
         await result.current.handlers.onExport('report-123');
       });
+    });
+
+    it('should throw error when generated path does not start with slash', async () => {
+      const validMapId = '550e8400-e29b-41d4-a716-446655440000';
+      const validReportId = '550e8400-e29b-41d4-a716-446655440001';
+
+      const mockReport: ReportsModel = {
+        id: validReportId,
+        name: 'Test Report',
+        map_id: validMapId,
+      } as ReportsModel;
+
+      mockUseList.mockReturnValue({
+        data: [mockReport],
+        loading: false,
+        error: null,
+        setTrigger: mockSetTrigger,
+        getAll: mockGetAll,
+      });
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: validMapId, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      await waitFor(() => {
+        expect(result.current.state.status).toBe(CS.LIST_VIEW);
+      });
+
+      mockGeneratePath.mockReturnValueOnce('javascript:alert(1)');
+
+      expect(() => {
+        act(() => {
+          result.current.handlers.onInstanceHistory(mockReport);
+        });
+      }).toThrow('Invalid navigation path');
+
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('should navigate using INSTANCES_ALL route when mapId is undefined', async () => {
+      const validReportId = '550e8400-e29b-41d4-a716-446655440001';
+
+      const mockReport: ReportsModel = {
+        id: validReportId,
+        name: 'Test Report',
+        map_id: 'some-map-id',
+      } as ReportsModel;
+
+      mockUseList.mockReturnValue({
+        data: [mockReport],
+        loading: false,
+        error: null,
+        setTrigger: mockSetTrigger,
+        getAll: mockGetAll,
+      });
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: undefined, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      await waitFor(() => {
+        expect(result.current.state.status).toBe(CS.LIST_VIEW);
+      });
+
+      act(() => {
+        result.current.handlers.onInstanceHistory(mockReport);
+      });
+
+      expect(mockNavigate).toHaveBeenCalledWith(`/reports/${validReportId}/instances`);
+    });
+
+    it('should throw error when INSTANCES_ALL path does not start with slash', async () => {
+      const validReportId = '550e8400-e29b-41d4-a716-446655440001';
+
+      const mockReport: ReportsModel = {
+        id: validReportId,
+        name: 'Test Report',
+        map_id: 'some-map-id',
+      } as ReportsModel;
+
+      mockUseList.mockReturnValue({
+        data: [mockReport],
+        loading: false,
+        error: null,
+        setTrigger: mockSetTrigger,
+        getAll: mockGetAll,
+      });
+
+      const { result } = renderHook(
+        () => useReportsCrud({ mapId: undefined, domainKey: 'domains.reports' }),
+        { wrapper },
+      );
+
+      await waitFor(() => {
+        expect(result.current.state.status).toBe(CS.LIST_VIEW);
+      });
+
+      mockGeneratePath.mockReturnValueOnce('http://malicious.com/path');
+
+      expect(() => {
+        act(() => {
+          result.current.handlers.onInstanceHistory(mockReport);
+        });
+      }).toThrow('Invalid navigation path');
+
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
   });
 });

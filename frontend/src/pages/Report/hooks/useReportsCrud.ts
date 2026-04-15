@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { generatePath, useNavigate } from 'react-router-dom';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
@@ -236,13 +236,18 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
         return;
       }
 
-      if (safeMapId) {
-        navigate(
-          APP_ROUTES.INSTANCES.replace(':mapId', safeMapId).replace(':reportId', safeReportId),
-        );
-      } else {
-        navigate(APP_ROUTES.INSTANCES_ALL.replace(':reportId', safeReportId));
+      const targetPath = safeMapId
+        ? generatePath(APP_ROUTES.INSTANCES, {
+            mapId: safeMapId,
+            reportId: safeReportId,
+          })
+        : generatePath(APP_ROUTES.INSTANCES_ALL, { reportId: safeReportId });
+
+      if (!targetPath.startsWith('/')) {
+        throw new Error('Invalid navigation path');
       }
+
+      navigate(targetPath);
     },
     [navigate, safeMapId],
   );

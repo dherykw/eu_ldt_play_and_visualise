@@ -15,35 +15,6 @@ import { ReportsModel } from '../../../../src/models/reports.model';
 import Reports from '../../../../src/pages/Report/Reports';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
-jest.mock('../../../../src/pages/Report/ReportsList', () => ({
-  __esModule: true,
-  default: function MockReportsList({
-    data,
-    actions,
-  }: {
-    data: ReportsModel[];
-    checkboxSelection: boolean;
-    actions: { onEdit: (item: ReportsModel) => void; onRemove: (item: ReportsModel) => void };
-  }) {
-    const reportsItems = Array.isArray(data) ? data : [];
-    return (
-      <div data-testid="mock-reports-list">
-        {reportsItems.map((item) => (
-          <div key={item.id} data-testid={`report-item-${item.id}`}>
-            <span>{item.name}</span>
-            <button type="button" aria-label="edit" onClick={() => actions.onEdit?.(item)}>
-              Edit
-            </button>
-            <button type="button" aria-label="remove" onClick={() => actions.onRemove?.(item)}>
-              Remove
-            </button>
-          </div>
-        ))}
-      </div>
-    );
-  },
-}));
-
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useMutate');
 
@@ -101,13 +72,6 @@ jest.mock('../../../../src/pages/Report/hooks/useReportExport', () => ({
   default: () => ({
     isExporting: false,
     handleExport: jest.fn(),
-  }),
-}));
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    i18n: { changeLanguage: jest.fn(), language: 'en' },
   }),
 }));
 
@@ -187,7 +151,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
       expect(screen.getByText('Weekly Report')).toBeInTheDocument();
       expect(screen.getByText('Monthly Report')).toBeInTheDocument();
     });
@@ -203,7 +167,7 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.queryByTestId('mock-reports-list')).not.toBeInTheDocument();
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     });
   });
 
@@ -256,17 +220,29 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
     });
 
-    const editButtons = screen.getAllByRole('button', { name: 'edit' });
+    const actionButtons = screen.getAllByLabelText('more');
 
     act(() => {
-      fireEvent.click(editButtons[0]);
+      fireEvent.click(actionButtons[0]);
     });
 
     await waitFor(() => {
-      expect(screen.queryByTestId('mock-reports-list')).not.toBeInTheDocument();
+      const editMenuItem = screen.getByRole('menuitem', { name: /edit|domains\.reports\.edit/i });
+      expect(editMenuItem).toBeInTheDocument();
+    });
+
+    const editMenuItem = screen.getByRole('menuitem', { name: /edit|domains\.reports\.edit/i });
+
+    act(() => {
+      fireEvent.click(editMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     });
   });
 
@@ -274,13 +250,29 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
     });
 
-    const removeButtons = screen.getAllByRole('button', { name: 'remove' });
+    const actionButtons = screen.getAllByLabelText('more');
 
     act(() => {
-      fireEvent.click(removeButtons[0]);
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByRole('menuitem', {
+        name: /delete|remove|domains\.reports\.delete/i,
+      });
+      expect(deleteMenuItem).toBeInTheDocument();
+    });
+
+    const deleteMenuItem = screen.getByRole('menuitem', {
+      name: /delete|remove|domains\.reports\.delete/i,
+    });
+
+    act(() => {
+      fireEvent.click(deleteMenuItem);
     });
 
     await waitFor(() => {
@@ -293,13 +285,29 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
     });
 
-    const removeButtons = screen.getAllByRole('button', { name: 'remove' });
+    const actionButtons = screen.getAllByLabelText('more');
 
     act(() => {
-      fireEvent.click(removeButtons[0]);
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByRole('menuitem', {
+        name: /delete|remove|domains\.reports\.delete/i,
+      });
+      expect(deleteMenuItem).toBeInTheDocument();
+    });
+
+    const deleteMenuItem = screen.getByRole('menuitem', {
+      name: /delete|remove|domains\.reports\.delete/i,
+    });
+
+    act(() => {
+      fireEvent.click(deleteMenuItem);
     });
 
     await waitFor(() => {
@@ -321,13 +329,29 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('report-item-report-1')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
     });
 
-    const removeButtons = screen.getAllByRole('button', { name: 'remove' });
+    const actionButtons = screen.getAllByLabelText('more');
 
     act(() => {
-      fireEvent.click(removeButtons[0]);
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByRole('menuitem', {
+        name: /delete|remove|domains\.reports\.delete/i,
+      });
+      expect(deleteMenuItem).toBeInTheDocument();
+    });
+
+    const deleteMenuItem = screen.getByRole('menuitem', {
+      name: /delete|remove|domains\.reports\.delete/i,
+    });
+
+    act(() => {
+      fireEvent.click(deleteMenuItem);
     });
 
     await waitFor(() => {
@@ -404,7 +428,8 @@ describe('Reports component', () => {
     renderWithContext(<Reports />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('mock-reports-list')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
     });
   });
 
@@ -425,6 +450,354 @@ describe('Reports component', () => {
 
     await waitFor(() => {
       expect(setTriggerMock).toHaveBeenCalled();
+    });
+  });
+
+  it('should allow user to apply filters and reload filtered data', async () => {
+    const setTriggerMock = jest.fn();
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      setTrigger: setTriggerMock,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const filterButton = screen.getByRole('button', { name: /filter/i });
+
+    act(() => {
+      fireEvent.click(filterButton);
+    });
+
+    await waitFor(() => {
+      const applyButton = screen.getByRole('button', { name: /apply|search/i });
+      expect(applyButton).toBeInTheDocument();
+    });
+
+    const applyButton = screen.getByRole('button', { name: /apply|search/i });
+
+    act(() => {
+      fireEvent.click(applyButton);
+    });
+
+    await waitFor(() => {
+      expect(setTriggerMock).toHaveBeenCalled();
+    });
+  });
+
+  it('should set breadcrumbs for all reports view without map context', async () => {
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const lastCallIndex = mockSetBreadcrumbs.mock.calls.length - 1;
+      const breadcrumbsArg = mockSetBreadcrumbs.mock.calls[lastCallIndex][0];
+
+      expect(breadcrumbsArg.length).toBe(1);
+      expect(breadcrumbsArg[0].label).toBe('domains.reports.all_reports');
+      expect(breadcrumbsArg[0].path).toBe('/reports');
+    });
+  });
+
+  it('should update breadcrumbs when editing a report in all reports view', async () => {
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const editMenuItem = screen.getByRole('menuitem', { name: /edit|domains\.reports\.edit/i });
+      expect(editMenuItem).toBeInTheDocument();
+    });
+
+    const editMenuItem = screen.getByRole('menuitem', { name: /edit|domains\.reports\.edit/i });
+
+    act(() => {
+      fireEvent.click(editMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(mockSetBreadcrumbs).toHaveBeenCalled();
+      const calls = mockSetBreadcrumbs.mock.calls;
+      const lastCall = calls[calls.length - 1][0];
+
+      expect(lastCall.length).toBe(2);
+      expect(lastCall[0].label).toBe('domains.reports.all_reports');
+      expect(lastCall[1].label).toBe('domains.reports.edit');
+    });
+  });
+
+  it('should display scope label for private maps not owned by user in all reports view', async () => {
+    const privateMapName = 'Private Map';
+    const reportsWithPrivateMap: ReportsModel[] = [
+      {
+        id: 'report-1',
+        name: 'Report with Private Map',
+        description: 'Description',
+        scope: 'PRIVATE',
+        map_id: 'map-123',
+        owner_id: 'test-owner',
+        frecuency: 'DTSTART=20250101T100000Z',
+        layers: [],
+        plots: [],
+        map: {
+          name: privateMapName,
+          scope: 'PRIVATE' as const,
+          isOwner: false,
+          map_image: 'img',
+          layers: [],
+          plots: [],
+        },
+      },
+    ];
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: reportsWithPrivateMap,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(
+        screen.getByText(`${privateMapName} (domains.maps.scopeTypes.PRIVATE)`),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('should open export dialog when export button is clicked from detail view', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /export|common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /export|common\.export/i });
+    act(() => {
+      fireEvent.click(exportButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.export_dialog_title')).toBeInTheDocument();
+    });
+
+    const confirmButton = screen.getByRole('button', {
+      name: /confirm|domains\.reports\.export_dialog_confirm/i,
+    });
+    act(() => {
+      fireEvent.click(confirmButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('domains.reports.export_dialog_title')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should navigate to instance history when clicked from detail view', async () => {
+    render(
+      <MemoryRouter initialEntries={[`/maps_visualisation/${mockMapId}/reports`]}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/maps_visualisation/:mapId/reports" element={<Reports />} />
+              <Route
+                path="/maps_visualisation/:mapId/reports/:reportId/instances"
+                element={<div>Instances</div>}
+              />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    const detailActionButton = screen.getByLabelText('more');
+    act(() => {
+      fireEvent.click(detailActionButton);
+    });
+
+    await waitFor(() => {
+      const historyMenuItem = screen.getByRole('menuitem', {
+        name: /instance_history|domains\.reports\.instance_history/i,
+      });
+      expect(historyMenuItem).toBeInTheDocument();
+    });
+
+    const historyMenuItem = screen.getByRole('menuitem', {
+      name: /instance_history|domains\.reports\.instance_history/i,
+    });
+    act(() => {
+      fireEvent.click(historyMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Instances')).toBeInTheDocument();
+    });
+  });
+
+  it('should open delete dialog when delete is clicked from detail view', async () => {
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    const detailActionButton = screen.getByLabelText('more');
+    act(() => {
+      fireEvent.click(detailActionButton);
+    });
+
+    await waitFor(() => {
+      const deleteMenuItem = screen.getByRole('menuitem', { name: /remove|common\.remove/i });
+      expect(deleteMenuItem).toBeInTheDocument();
+    });
+
+    const deleteMenuItem = screen.getByRole('menuitem', { name: /remove|common\.remove/i });
+    act(() => {
+      fireEvent.click(deleteMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    });
+  });
+
+  it('should navigate to maps when action button is clicked in empty all reports view', async () => {
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/maps" element={<div>Maps Page</div>} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.all_reports_no_data')).toBeInTheDocument();
+    });
+
+    const actionButton = screen.getByRole('button', {
+      name: /all_reports_button|domains\.reports\.all_reports_button/i,
+    });
+    act(() => {
+      fireEvent.click(actionButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Maps Page')).toBeInTheDocument();
     });
   });
 });

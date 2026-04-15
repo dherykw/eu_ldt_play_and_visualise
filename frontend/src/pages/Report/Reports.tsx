@@ -14,7 +14,7 @@ import { IFilter } from '../../config/interfaces';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { createPageActionButton } from '../../crud/crud.utils';
-import { CRUD_STATE as CS } from '../../crud/crudReducer';
+import { CRUD_STATE as CS, type CrudStateType } from '../../crud/crudReducer';
 import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
@@ -31,27 +31,15 @@ import { getReportsBreadcrumbLabel, getReportsPageTitle } from './utils/reportsP
 const DOMAIN = 'reports';
 const domainKey = `domains.${DOMAIN}`;
 
-type CrudStateType = import('../../crud/crudReducer').CrudStateType;
-
-const ReportsFilterWithMap = (props: {
+const ReportsFilterWrapper = (props: {
   readonly onFiltersChange: (filters: IFilter[]) => void;
   readonly currentFilters: IFilter[];
+  readonly showMapFilter: boolean;
 }) => (
   <ReportsFilter
     onFiltersChange={props.onFiltersChange}
     currentFilters={props.currentFilters}
-    showMapFilter={true}
-  />
-);
-
-const ReportsFilterWithoutMap = (props: {
-  readonly onFiltersChange: (filters: IFilter[]) => void;
-  readonly currentFilters: IFilter[];
-}) => (
-  <ReportsFilter
-    onFiltersChange={props.onFiltersChange}
-    currentFilters={props.currentFilters}
-    showMapFilter={false}
+    showMapFilter={props.showMapFilter}
   />
 );
 
@@ -263,19 +251,27 @@ const Reports = function ReportsComponent(): ReactElement {
     [t],
   );
 
+  const FiltersComponent = useCallback(
+    (props: {
+      readonly onFiltersChange: (filters: IFilter[]) => void;
+      readonly currentFilters: IFilter[];
+    }) => (
+      <ReportsFilterWrapper
+        onFiltersChange={props.onFiltersChange}
+        currentFilters={props.currentFilters}
+        showMapFilter={isAllReports}
+      />
+    ),
+    [isAllReports],
+  );
+
   const components = useMemo(
     () => ({
-      Filters: isAllReports
-        ? (props: {
-            readonly onFiltersChange: (filters: IFilter[]) => void;
-            readonly currentFilters: IFilter[];
-            // eslint-disable-next-line react/jsx-props-no-spreading
-          }) => <ReportsFilterWithMap {...props} />
-        : ReportsFilterWithoutMap,
+      Filters: FiltersComponent,
       List: isAllReports ? DataListWithMapNames : ReportsList,
       FormComponent: ReportsFormAdapter,
     }),
-    [isAllReports, DataListWithMapNames],
+    [isAllReports, DataListWithMapNames, FiltersComponent],
   );
 
   const emptyStateConfig = useMemo(() => {

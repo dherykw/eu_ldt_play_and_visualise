@@ -515,7 +515,8 @@
         "heightMax": "Maximum height is 3000px",
         "widthMin": "Minimum width is 100px",
         "widthMax": "Maximum width is 3000px",
-        "ratio": "Ratio (px)"
+        "ratio": "Ratio (px)",
+        "invalidRatio": "Invalid aspect ratio"
       },
       "errors": {
         "nameExists": "Plot name already exists",

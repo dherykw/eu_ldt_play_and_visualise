@@ -516,7 +516,8 @@
         "heightMax": "Maximale Höhe ist 3000px",
         "widthMin": "Minimale Breite ist 100px",
         "widthMax": "Maximale Breite ist 3000px",
-        "ratio": "Verhältnis  (px)"
+        "ratio": "Verhältnis  (px)",
+        "invalidRatio": "Ungültiges Verhältnis"
       },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",

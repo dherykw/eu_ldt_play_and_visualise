@@ -517,7 +517,8 @@
         "heightMax": "La altura máxima es 3000px",
         "widthMin": "El ancho mínimo es 100px",
         "widthMax": "El ancho máximo es 3000px",
-        "ratio": "Proporción (px)"
+        "ratio": "Proporción (px)",
+        "invalidRatio": "Proporción inválida"
       },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",

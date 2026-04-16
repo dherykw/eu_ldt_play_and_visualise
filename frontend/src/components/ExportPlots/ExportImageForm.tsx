@@ -60,7 +60,7 @@ export default function ExportImageForm({
             label={t('domains.maps.export.width')}
             type="number"
             rules={{
-              required: t('domains.plots.export.widthRequired'),
+              required: t('common.required_field'),
               min: { value: 100, message: t('domains.plots.export.widthMin') },
               max: { value: 3000, message: t('domains.plots.export.widthMax') },
               validate: (value) => validateRatio(Number(value), 'width'),
@@ -73,7 +73,7 @@ export default function ExportImageForm({
             label={t('domains.maps.export.height')}
             type="number"
             rules={{
-              required: t('domains.plots.export.heightRequired'),
+              required: t('common.required_field'),
               min: { value: 100, message: t('domains.plots.export.heightMin') },
               max: { value: 3000, message: t('domains.plots.export.heightMax') },
               validate: (value) => validateRatio(Number(value), 'height'),

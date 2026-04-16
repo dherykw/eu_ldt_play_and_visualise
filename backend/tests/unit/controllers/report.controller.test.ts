@@ -44,13 +44,6 @@ const FAKE_NOW = 1762870601001;
 vi.mock('../../../src/utils/report.utils.js', () => ({
   getFileReportName: vi.fn(() => `report_${FAKE_NOW}.pdf`),
 }));
-vi.mock('../../../src/utils/errorUtils.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
-  return {
-    ...actual,
-    serializeErrorForLogging: vi.fn(),
-  };
-});
 vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/services/report.service.js', async () => {
   const actual = await vi.importActual<typeof import('../../../src/services/report.service.js')>('../../../src/services/report.service.js');

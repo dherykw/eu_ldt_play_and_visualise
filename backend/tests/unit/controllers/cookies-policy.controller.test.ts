@@ -27,14 +27,6 @@ import { ACCESS_TOKEN_MOCK } from '../../constants';
 vi.mock('../../../src/services/cookies-policy.service');
 vi.mock('../../../src/providers/provider-resolver');
 vi.mock('../../../src/utils/sanitizeResponse');
-vi.mock('../../../src/utils/errorUtils.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils')>();
-  return {
-    ...actual,
-    serializeErrorForLogging: vi.fn(),
-  };
-});
-
 const TEST_USER_ID = '123e4567-e89b-12d3-a456-426614174000';
 const TEST_DIFFERENT_USER_ID = '999e4567-e89b-12d3-a456-426614174999';
 const TEST_COOKIE_ID_1 = '550e8400-e29b-41d4-a716-446655440001';

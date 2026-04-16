@@ -13,15 +13,11 @@ import * as healthCheckService from '../../../src/services/health-check.service'
 import { HealthStatus } from '../../../src/types/health-status.enum';
 
 import {
-  cpuLoadCheckMockData,
-  databaseCheckMockData,
-  diskCheckMockData,
-  memoryLoadCheckMockData,
+    cpuLoadCheckMockData,
+    databaseCheckMockData,
+    diskCheckMockData,
+    memoryLoadCheckMockData,
 } from '../../health-check-data.mock';
-
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
 
 const mockRequest = (): Partial<FastifyRequest> => {
   return {

@@ -87,16 +87,6 @@ vi.mock('../../../src/models/dataSource.model', () => ({
   },
 }));
 
-vi.mock('../../../src/utils/errorUtils.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../src/utils/errorUtils.js')>();
-  return {
-    ...actual,
-    serializeErrorForLogging: vi.fn(() => ({
-      error: 'Internal server error',
-    })),
-  };
-});
-
 describe('datasource.controller', () => {
   let mockReply: FastifyReply;
   let mockTransaction: any;

@@ -9,23 +9,22 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-    checkDataLayerDependencies,
-    deleteDataLayer,
-    getDataLayerById,
-    getDataLayerByName,
-    listDataLayers,
+  checkDataLayerDependencies,
+  deleteDataLayer,
+  getDataLayerById,
+  getDataLayerByName,
+  listDataLayers,
 } from '../../../src/controllers/dataLayer.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-    checkDataLayerDependenciesService,
-    deleteDataLayerService,
-    getDataLayerByIdService,
-    getDataLayerByNameService,
-    listDataLayersService,
+  checkDataLayerDependenciesService,
+  deleteDataLayerService,
+  getDataLayerByIdService,
+  getDataLayerByNameService,
+  listDataLayersService,
 } from '../../../src/services/dataLayer.service';
 import { DataLayerParams } from '../../../src/types/dataLayer.types';
-import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
@@ -74,15 +73,6 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
-vi.mock('../../../src/utils/errorUtils', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../../src/utils/errorUtils')>();
-  return {
-    ...actual,
-    serializeErrorForLogging: vi.fn(),
-  };
-});
-
 const mockTransaction: Transaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
@@ -93,7 +83,6 @@ beforeEach(() => {
   vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
     mockTransaction
   );
-  vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
 });
 
 describe('getDataLayerById', () => {

@@ -7,20 +7,19 @@
 import { FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getDataLayerData } from '../../../src/controllers/dataLayer.controller';
-import {
-  fetchDataLayerData,
-  getDataFromAPI,
-  getDataFromDB,
-} from '../../../src/services/dataLayerData.service';
 import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
+import {
+    fetchDataLayerData,
+    getDataFromAPI,
+    getDataFromDB,
+} from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import {
-  DataLayerDataType,
-  DataLayerParams,
+    DataLayerDataType,
+    DataLayerParams,
 } from '../../../src/types/dataLayer.types';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
-import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 
 vi.mock('../../../src/services/dataLayerData.service', () => ({
   fetchDataLayerData: vi.fn(),
@@ -33,10 +32,6 @@ vi.mock('../../../src/services/dataLayer.service', () => ({
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
   streamDataLayerData: vi.fn(),
 }));
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 function createMockFastifyRequest({
   params = {},
   headers = {},
@@ -71,7 +66,6 @@ describe('getDataLayerData', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('FRONTEND_URL', FAKE_FRONTEND_URL);
-    vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
     mockSocketOn = vi.fn();
     mockRaw = {
       context: {},
@@ -84,7 +78,6 @@ describe('getDataLayerData', () => {
         setNoDelay: vi.fn(),
       },
     };
-    vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
     // Mock getDataLayerByIdService to return a valid data layer
     vi.mocked(getDataLayerByIdService).mockResolvedValue({
       id: '123e4567-e89b-12d3-a456-426614174000',

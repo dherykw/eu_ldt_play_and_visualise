@@ -21,13 +21,9 @@ import {
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
-import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import * as dataLayerService from '../../../src/services/dataLayer.service';
+import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import { Roles } from '../../../src/types/roles.enum';
-
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
 
 interface FastifyInstanceWithAuth extends FastifyInstance {
   authorizeRoles: (roles: Roles[]) => any;

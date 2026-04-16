@@ -35,6 +35,28 @@ function sanitizeFileName(name: string): string {
   return name.replaceAll(/[^a-zA-Z0-9\s_-]/g, '_').trim();
 }
 
+export function validateRatio(
+  value: number,
+  fieldName: 'width' | 'height',
+  width: number | undefined,
+  height: number | undefined,
+  errorMessage: string,
+): string | true {
+  const actualWidth = fieldName === 'width' ? value : width;
+  const actualHeight = fieldName === 'height' ? value : height;
+
+  if (!actualWidth || !actualHeight) return true;
+
+  const ratio = actualWidth / actualHeight;
+  const minRatio = 0.2;
+  const maxRatio = 5;
+
+  if (ratio < minRatio || ratio > maxRatio) {
+    return errorMessage;
+  }
+  return true;
+}
+
 function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const { t } = useTranslation();
@@ -60,21 +82,15 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
   const watchWidth = watch('width');
   const watchHeight = watch('height');
 
-  const validateRatio = (value: number, fieldName: 'width' | 'height') => {
+  const validateRatioHandler = (value: number, fieldName: 'width' | 'height') => {
     const formValues = getValues();
-    const width = fieldName === 'width' ? value : formValues.width;
-    const height = fieldName === 'height' ? value : formValues.height;
-
-    if (!width || !height) return true;
-
-    const ratio = width / height;
-    const minRatio = 0.2;
-    const maxRatio = 5;
-
-    if (ratio < minRatio || ratio > maxRatio) {
-      return t('domains.plots.export.invalidRatio');
-    }
-    return true;
+    return validateRatio(
+      value,
+      fieldName,
+      formValues.width,
+      formValues.height,
+      t('domains.plots.export.invalidRatio'),
+    );
   };
 
   useEffect(() => {
@@ -167,7 +183,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
         {exportPlotType ? (
           <ExportImageForm
             control={control}
-            validateRatio={validateRatio}
+            validateRatio={validateRatioHandler}
             handleWidthChange={(e) => handleDimensionChange(e, 'width')}
             handleHeightChange={(e) => handleDimensionChange(e, 'height')}
           />

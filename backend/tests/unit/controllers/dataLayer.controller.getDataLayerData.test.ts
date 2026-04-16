@@ -9,14 +9,14 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getDataLayerData } from '../../../src/controllers/dataLayer.controller';
 import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
 import {
-    fetchDataLayerData,
-    getDataFromAPI,
-    getDataFromDB,
+  fetchDataLayerData,
+  getDataFromAPI,
+  getDataFromDB,
 } from '../../../src/services/dataLayerData.service';
 import * as dataLayerDataStreamService from '../../../src/services/dataLayerDataStream.service';
 import {
-    DataLayerDataType,
-    DataLayerParams,
+  DataLayerDataType,
+  DataLayerParams,
 } from '../../../src/types/dataLayer.types';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
@@ -201,7 +201,7 @@ describe('getDataLayerData', () => {
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error retrieving data layer data',
       details:
-        'The requested resource was not found or an error occurred while fetching the data',
+        'The requested resource was not found',
     });
   });
 

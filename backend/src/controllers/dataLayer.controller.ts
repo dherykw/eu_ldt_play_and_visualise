@@ -406,7 +406,7 @@ export const getDataLayerData = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
       details:
-        'The requested resource was not found or an error occurred while fetching the data',
+        'The requested resource was not found',
     });
     return undefined;
   }

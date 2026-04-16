@@ -10,36 +10,36 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-    checkMapDependencies,
-    checkMapLayerDependencies,
-    checkMapPlotDependencies,
-    createMap,
-    deleteMap,
-    exportMapData,
-    exportMapImage,
-    getInstanceFile,
-    getMapById,
-    getMapByName,
-    listMaps,
-    updateMap,
+  checkMapDependencies,
+  checkMapLayerDependencies,
+  checkMapPlotDependencies,
+  createMap,
+  deleteMap,
+  exportMapData,
+  exportMapImage,
+  getInstanceFile,
+  getMapById,
+  getMapByName,
+  listMaps,
+  updateMap,
 } from '../../../src/controllers/map.controller';
 import { Map } from '../../../src/models/map.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getInstanceByIdService } from '../../../src/services/instance.service';
 import {
-    checkMapDependenciesService,
-    checkMapLayerDependenciesService,
-    checkMapPlotDependenciesService,
-    createMapService,
-    deleteMapService,
-    getMapByIdService,
-    getMapByNameService,
-    listMapsService,
-    updateMapService,
+  checkMapDependenciesService,
+  checkMapLayerDependenciesService,
+  checkMapPlotDependenciesService,
+  createMapService,
+  deleteMapService,
+  getMapByIdService,
+  getMapByNameService,
+  listMapsService,
+  updateMapService,
 } from '../../../src/services/map.service';
 import {
-    exportMapAsData,
-    exportMapAsImage,
+  exportMapAsData,
+  exportMapAsImage,
 } from '../../../src/services/mapExport.service';
 import { ExportParams } from '../../../src/types/export.type';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
@@ -257,7 +257,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 500 for "Body and UserId are required" error from service', async () => {
+    it('should return 400 for "Body and UserId are required" error from service', async () => {
       const mockBody: MapBody = {
         name: 'TestMap',
         description: 'Description Test',
@@ -1365,7 +1365,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 400 for unknown errors and rollback transaction', async () => {
+    it('should return 500 for unknown errors and rollback transaction', async () => {
       const mockBodyUnknown: MapBody = {
         name: 'UpdateMap',
         description: 'Description Test',
@@ -2189,7 +2189,7 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 500 if mapId validation fails', async () => {
+    it('should return 400 if mapId validation fails', async () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };

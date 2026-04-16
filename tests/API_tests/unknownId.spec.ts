@@ -166,7 +166,7 @@ const endpoints = [
       ...ENDPOINT_MESSAGES.DATALAYERS,
       'with non-existent UUID': {
         ...ENDPOINT_MESSAGES.DATALAYERS['with non-existent UUID'],
-        GET: 'The requested resource was not found or an error occurred while fetching the data',
+        GET: MESSAGES.NOT_FOUND_ERROR,
       },
       'with invalid string format': { GET: undefined },
     },

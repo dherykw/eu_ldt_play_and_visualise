@@ -136,7 +136,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -150,7 +149,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -164,7 +162,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -180,7 +177,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -199,7 +195,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -218,7 +213,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
       />,
     );
 
@@ -232,47 +226,9 @@ describe('MapsList', () => {
     expect(mockOnRemove).toHaveBeenCalledWith(mockMaps[0]);
   });
 
-  it('checkboxSelection prop correctly enables/disables row selection checkboxes', async () => {
-    let result;
-    await act(async () => {
-      result = render(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MapsList
-            data={mockMaps}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection
-          />
-        </ApiServiceContext.Provider>,
-      );
-    });
-    await waitFor(() => {
-      expect(mockApiService.getAll).toHaveBeenCalled();
-    });
-
-    expect(screen.getAllByRole('checkbox')).toHaveLength(mockMaps.length + 1);
-
-    await act(async () => {
-      result!.rerender(
-        <ApiServiceContext.Provider value={mockApiService}>
-          <MapsList
-            data={mockMaps}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection={false}
-          />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-  });
-
   it('handles empty data array gracefully', async () => {
     await renderWithProvider(
-      <MapsList
-        data={[]}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
+      <MapsList data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
     expect(screen.getByText('common.noRows')).toBeInTheDocument();
@@ -281,11 +237,7 @@ describe('MapsList', () => {
 
   it('checks accessibility attributes for interactive elements', async () => {
     await renderWithProvider(
-      <MapsList
-        data={mockMaps}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
+      <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
     const actionMenus = screen.getAllByLabelText('More actions');
@@ -295,16 +247,14 @@ describe('MapsList', () => {
   });
 
   it('renders without any actions when actions object is empty', async () => {
-    await renderWithProvider(<MapsList data={mockMaps} actions={{}} checkboxSelection={false} />);
+    await renderWithProvider(<MapsList data={mockMaps} actions={{}} />);
 
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
   });
 
   it('renders with only onEdit action when other actions are not provided', async () => {
-    await renderWithProvider(
-      <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
-    );
+    await renderWithProvider(<MapsList data={mockMaps} actions={{ onEdit: mockOnEdit }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
@@ -320,9 +270,7 @@ describe('MapsList', () => {
   });
 
   it('renders with only onReports action when other actions are not provided', async () => {
-    await renderWithProvider(
-      <MapsList data={mockMaps} actions={{ onReports: mockOnReports }} checkboxSelection={false} />,
-    );
+    await renderWithProvider(<MapsList data={mockMaps} actions={{ onReports: mockOnReports }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
@@ -338,9 +286,7 @@ describe('MapsList', () => {
   });
 
   it('renders with only onRemove action when other actions are not provided', async () => {
-    await renderWithProvider(
-      <MapsList data={mockMaps} actions={{ onRemove: mockOnRemove }} checkboxSelection={false} />,
-    );
+    await renderWithProvider(<MapsList data={mockMaps} actions={{ onRemove: mockOnRemove }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
@@ -369,11 +315,7 @@ describe('MapsList', () => {
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiServiceWithNull}>
-          <MapsList
-            data={mockMaps}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection={false}
-          />
+          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
         </ApiServiceContext.Provider>,
       );
     });
@@ -400,11 +342,7 @@ describe('MapsList', () => {
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiServiceWithUndefined}>
-          <MapsList
-            data={mockMaps}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection={false}
-          />
+          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
         </ApiServiceContext.Provider>,
       );
     });
@@ -434,11 +372,7 @@ describe('MapsList', () => {
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiServiceWithData}>
-          <MapsList
-            data={mockMaps}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection={false}
-          />
+          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
         </ApiServiceContext.Provider>,
       );
     });
@@ -507,7 +441,6 @@ describe('MapsList', () => {
           <MapsList
             data={mapsWithDifferentStyles}
             actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-            checkboxSelection={false}
           />
         </ApiServiceContext.Provider>,
       );
@@ -561,11 +494,7 @@ describe('MapsList', () => {
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiServiceWithPagination}>
-          <MapsList
-            data={mapsWithLayers}
-            actions={{ onEdit: mockOnEdit }}
-            checkboxSelection={false}
-          />
+          <MapsList data={mapsWithLayers} actions={{ onEdit: mockOnEdit }} />
         </ApiServiceContext.Provider>,
       );
     });
@@ -592,7 +521,6 @@ describe('MapsList', () => {
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
-        checkboxSelection={false}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}

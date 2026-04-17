@@ -15,8 +15,8 @@ import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { createPageActionButton } from '../../crud/crud.utils';
 import { CRUD_STATE as CS, type CrudStateType } from '../../crud/crudReducer';
-import CrudView from '../../crud/CrudView';
 import type { CrudViewProps, ListProps } from '../../crud/CrudView';
+import CrudView from '../../crud/CrudView';
 import { getShowUI } from '../../crud/getShowUI';
 import { ReportsFormData as REFormData, ReportsModel as REModel } from '../../models/reports.model';
 import ReportsPageHeader from './components/ReportsPageHeader';
@@ -236,7 +236,6 @@ const Reports = function ReportsComponent(): ReactElement {
         <ReportsList
           data={processedData}
           actions={props.actions}
-          checkboxSelection={props.checkboxSelection}
           showMapColumn={true}
           pagination={props.pagination}
           currentPageSize={props.currentPageSize}

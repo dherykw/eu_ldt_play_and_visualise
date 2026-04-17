@@ -91,13 +91,7 @@ describe('DataLayersList', () => {
   });
 
   it('renders with no data', () => {
-    render(
-      <DataLayersList
-        data={[]}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
-    );
+    render(<DataLayersList data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('DataLayer A')).not.toBeInTheDocument();
@@ -108,7 +102,6 @@ describe('DataLayersList', () => {
       <DataLayersList
         data={mockDataLayers}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
       />,
     );
 
@@ -126,25 +119,11 @@ describe('DataLayersList', () => {
     expect(pvActionsMenus).toHaveLength(mockDataLayers.length);
   });
 
-  it('does not render checkboxes when checkboxSelection is false', () => {
-    render(
-      <DataLayersList
-        data={mockDataLayers}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
-    );
-
-    expect(screen.queryByLabelText('Select all rows')).not.toBeInTheDocument();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-  });
-
   it('calls onEdit when edit button is clicked', () => {
     render(
       <DataLayersList
         data={mockDataLayers}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
       />,
     );
 
@@ -160,7 +139,6 @@ describe('DataLayersList', () => {
       <DataLayersList
         data={mockDataLayers}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
       />,
     );
 
@@ -176,7 +154,6 @@ describe('DataLayersList', () => {
       <DataLayersList
         data={mockDataLayers}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onPlots: mockOnPlots }}
-        checkboxSelection={false}
       />,
     );
 
@@ -202,7 +179,6 @@ describe('DataLayersList', () => {
       <DataLayersList
         data={mockDataLayers}
         actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}

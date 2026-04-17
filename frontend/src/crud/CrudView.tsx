@@ -32,7 +32,6 @@ export interface ListActions<TModel> {
 
 export interface ListProps<TModel> {
   data: TModel[];
-  checkboxSelection: boolean;
   actions: ListActions<TModel>;
   pagination?: {
     total: number;
@@ -190,7 +189,6 @@ function CrudView<TModel, TFormData>({
         {uiFlags.showList && (
           <List
             data={items}
-            checkboxSelection
             actions={handlers.listActions}
             pagination={pagination}
             currentPageSize={currentPageSize}
@@ -201,7 +199,6 @@ function CrudView<TModel, TFormData>({
         {!uiFlags.showList && uiFlags.showKanbanView && components.kanbanViewComponent && (
           <components.kanbanViewComponent
             data={items}
-            checkboxSelection
             actions={handlers.listActions}
             pagination={pagination}
             currentPageSize={currentPageSize}

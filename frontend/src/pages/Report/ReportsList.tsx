@@ -30,7 +30,6 @@ import { getFrequencyLabel } from './utils/reportsList.utils';
 interface ReportsListProps {
   readonly data: ReportsModel[];
   readonly actions: ListActions<ReportsModel>;
-  readonly checkboxSelection: boolean;
   readonly showMapColumn?: boolean;
   readonly isUserRole?: boolean;
   readonly pagination?: {
@@ -47,7 +46,6 @@ interface ReportsListProps {
 function ReportsList({
   data,
   actions,
-  checkboxSelection,
   showMapColumn = false,
   isUserRole = false,
   pagination,
@@ -146,7 +144,6 @@ function ReportsList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
       serverPagination={!!pagination}

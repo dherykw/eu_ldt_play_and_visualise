@@ -391,7 +391,6 @@ describe('CrudView', () => {
       expect(mockKanbanComponent).toHaveBeenCalledWith(
         expect.objectContaining({
           data: testItems,
-          checkboxSelection: true,
           actions: props.handlers.listActions,
         }),
         undefined,

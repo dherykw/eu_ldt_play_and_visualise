@@ -201,7 +201,6 @@ const Instances = function InstancesComponent(): ReactElement {
         {!instancesLoading && enrichedInstances.length > 0 && (
           <InstancesList
             data={enrichedInstances}
-            checkboxSelection={false}
             pagination={pagination}
             currentPageSize={currentPageSize}
             onPageChange={handlePageChange}

@@ -7,19 +7,11 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { generatePath, useNavigate } from 'react-router-dom';
 import { IFilter } from '../../../config/interfaces';
 import { APP_ROUTES } from '../../../config/routes.const';
 import { useApiService } from '../../../context/ApiServiceContext';
-import {
-  buildErrorMessage,
-  getErrSnack,
-  getListAct,
-  getMutCmd,
-  getMutOut,
-  getNotifications,
-  shouldReload,
-} from '../../../crud/crud.utils';
+import { getMutOut } from '../../../crud/crud.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
   CrudAction,
@@ -28,11 +20,13 @@ import {
   CRUD_STATE as CS,
   getInitialState,
 } from '../../../crud/crudReducer';
-import { useCrudState } from '../../../hooks/useCrudState';
+import { useCrudNotifications } from '../../../hooks/crud/useCrudNotifications';
+import { useCrudListLifecycle } from '../../../hooks/crud/useCrudListLifecycle';
+import { useCrudMutationExecution } from '../../../hooks/crud/useCrudMutationExecution';
+import { useCrudHandlersFactory } from '../../../hooks/crud/useCrudHandlersFactory';
 import useList from '../../../hooks/useList';
 import useMutate from '../../../hooks/useMutate';
 import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
-import { sanitizeId } from '../../../utils/securityUtils';
 import { generateRRULE } from '../utils/reportsRules';
 import useReportExport from './useReportExport';
 
@@ -53,29 +47,31 @@ const getInitialCrudState = (): DSState => ({
 });
 
 const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
-  const safeMapId = sanitizeId(mapId);
-
+  let safeMapId = mapId;
+  if (!mapId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mapId)) {
+    safeMapId = undefined;
+  }
   const { t } = useTranslation();
   const apiService = useApiService();
   const navigate = useNavigate();
 
   const [state, dispatch] = useReducer(crudReducer, getInitialCrudState());
+  const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
 
   const {
-    currentFilters,
-    setCurrentFilters,
-    successNotification,
-    setSuccessNotification,
-    operationError,
-    setOperationError,
-    listFetchError,
-    setListFetchError,
     activeSnackbars,
-    setActiveSnackbars,
-    prevMutateHookLoading,
-    mutationTriggeredRef,
-  } = useCrudState();
-  const [formattedLoadError, setFormattedLoadError] = useState<string>('');
+    formattedLoadError,
+    setSuccessNotification,
+    setOperationError,
+    setListFetchError,
+  } = useCrudNotifications({
+    status: state.status,
+    domainKey,
+    t,
+  });
+
+  const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
+  const mutationTriggeredRef = useRef(false);
   const lastProcessedErrorRef = useRef<unknown>(null);
 
   const {
@@ -91,10 +87,9 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
     apiService,
     'reports',
     {
-      filters: [
-        ...currentFilters,
-        { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId ?? '' },
-      ],
+      filters: safeMapId
+        ? [...currentFilters, { field: 'map_id', op: 'eq' as IFilter['op'], value: safeMapId }]
+        : currentFilters,
     },
     { enableServerPagination: true, initialPage: 1, initialPageSize: 10 },
   );
@@ -106,80 +101,58 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const {
     create,
-    update,
-    remove,
     data: mutateHookData,
     loading: mutateHookLoading,
     error: mutateHookError,
   } = useMutate<ModelPayload, DSModel>(apiService, `maps/${safeMapId}/reports`);
 
-  useEffect(() => {
-    if (state.status === CS.LOADING && state.shouldLoadList) {
-      setListTrigger(Date.now());
-    }
-  }, [state.status, state.shouldLoadList, setListTrigger, currentFilters]);
+  const currentRecordMapId = state.current?.map_id;
+  const {
+    update: updateWithCurrentMap,
+    remove: removeWithCurrentMap,
+    loading: currentMapMutateLoading,
+    error: currentMapMutateError,
+  } = useMutate<ModelPayload, DSModel>(apiService, `maps/${currentRecordMapId}/reports`);
 
-  useEffect(() => {
-    const act = getListAct<DSModel, DSFormData>(
-      listHookLoading,
-      listHookError,
-      listHookData,
-      state.status,
-    );
-    if (act) {
-      dispatch(act.dispatchAct);
-      if (act.error) {
-        setListFetchError(act.error);
-      }
-    }
-  }, [listHookData, listHookError, listHookLoading, state.status, state.shouldLoadList]);
+  useCrudListLifecycle<DSModel, DSFormData>({
+    status: state.status,
+    shouldLoadList: state.shouldLoadList,
+    listData: listHookData,
+    listLoading: listHookLoading,
+    listError: listHookError,
+    currentFilters,
+    dispatch,
+    setListTrigger,
+    setListFetchError,
+  });
 
-  useEffect(() => {
-    const performMutation = async (): Promise<void> => {
-      const cmd = getMutCmd<DSModel, DSFormData>(
-        state.status,
-        state.form,
-        state.current,
-        state.targetId,
-      );
-      if (!state.isMutating || !cmd || mutationTriggeredRef.current) return;
-
-      mutationTriggeredRef.current = true;
-
-      const convertToModel = (formData: DSFormData): ModelPayload => ({
-        ...formData,
-        frecuency: generateRRULE(formData.frecuency),
-      });
-
-      const mutationMap = {
-        create: () => create(convertToModel(cmd.args[0] as DSFormData)),
-        edit: () => update(cmd.args[0] as string, convertToModel(cmd.args[1] as DSFormData)),
-        delete: () => remove(cmd.args[0] as string),
-      };
-
-      const mutationFn = mutationMap[cmd.type];
-      if (mutationFn) {
-        await mutationFn();
-      }
-    };
-
-    performMutation();
-  }, [
-    state.status,
-    state.isMutating,
-    state.form,
-    state.current,
-    state.targetId,
-    create,
-    update,
-    remove,
-  ]);
+  useCrudMutationExecution<DSModel, DSFormData, ModelPayload>({
+    status: state.status,
+    isMutating: state.isMutating,
+    form: state.form,
+    current: state.current,
+    targetId: state.targetId,
+    mutationFunctions: {
+      create,
+      update: updateWithCurrentMap,
+      remove: removeWithCurrentMap,
+    },
+    mutationTriggeredRef,
+    dataTransformer: (formData: DSFormData): ModelPayload => ({
+      ...formData,
+      frecuency: generateRRULE(formData.frecuency),
+    }),
+  });
 
   const handleMutationOutput = useCallback(() => {
+    const isEditOrDelete = state.status === CS.SAVING_EDIT || state.status === CS.DELETING;
+    const effectiveLoading = isEditOrDelete ? currentMapMutateLoading : mutateHookLoading;
+    const effectiveError = isEditOrDelete ? currentMapMutateError : mutateHookError;
+
     const out = getMutOut<DSModel, DSFormData>(
       state.status,
-      mutateHookLoading,
-      mutateHookError,
+      effectiveLoading,
+      effectiveError,
       t(`${domainKey}.create_success`),
       t(`${domainKey}.edit_success`),
       t(`${domainKey}.delete_success`),
@@ -192,123 +165,57 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
       if (out.snack) setSuccessNotification(out.snack);
       if (out.error) {
         setOperationError(out.error);
-        lastProcessedErrorRef.current = mutateHookError;
+        lastProcessedErrorRef.current = effectiveError;
       }
     }
     mutationTriggeredRef.current = false;
-  }, [state.status, mutateHookLoading, mutateHookError, mutateHookData, t, domainKey]);
+  }, [
+    state.status,
+    mutateHookLoading,
+    mutateHookError,
+    currentMapMutateLoading,
+    currentMapMutateError,
+    mutateHookData,
+    t,
+    domainKey,
+  ]);
 
   useEffect(() => {
-    const loadingFinished = !mutateHookLoading && prevMutateHookLoading.current === true;
-    const hasError = state.isMutating && mutateHookError && !mutateHookLoading;
-    const isNewError = mutateHookError && mutateHookError !== lastProcessedErrorRef.current;
+    const isEditOrDelete = state.status === CS.SAVING_EDIT || state.status === CS.DELETING;
+    const effectiveLoading = isEditOrDelete ? currentMapMutateLoading : mutateHookLoading;
+    const effectiveError = isEditOrDelete ? currentMapMutateError : mutateHookError;
+
+    const loadingFinished = !effectiveLoading && prevMutateHookLoading.current === true;
+    const hasError = state.isMutating && effectiveError && !effectiveLoading;
+    const isNewError = effectiveError && effectiveError !== lastProcessedErrorRef.current;
 
     if (state.isMutating && (loadingFinished || (hasError && isNewError))) {
       handleMutationOutput();
     }
-    prevMutateHookLoading.current = mutateHookLoading;
-  }, [state.isMutating, mutateHookLoading, handleMutationOutput]);
+    prevMutateHookLoading.current = effectiveLoading;
+  }, [state.isMutating, mutateHookLoading, currentMapMutateLoading, handleMutationOutput]);
 
-  const clearNotificationStates = useCallback(() => {
-    if (successNotification) setSuccessNotification(null);
-    if (operationError) setOperationError(null);
-    if (listFetchError) setListFetchError(null);
-  }, [successNotification, operationError, listFetchError]);
-
-  useEffect(() => {
-    const loadErrorMsg = buildErrorMessage(listFetchError, t(`${domainKey}.load_error`), t);
-    if (listFetchError) {
-      setFormattedLoadError(loadErrorMsg);
-    }
-
-    const mutateErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.mutate_error`), t);
-    const deleteErrorMsg = buildErrorMessage(operationError, t(`${domainKey}.delete_error`), t);
-
-    const newNotif = getNotifications({
-      status: state.status,
-      successInfo: successNotification,
-      operationError,
-      listFetchError,
-      errorMessages: {
-        mutateErrorMsg,
-        deleteErrorMsg,
-        loadErrorMsg,
-      },
-      getErrSnackFunc: getErrSnack,
-    });
-
-    if (newNotif.length > 0) {
-      setActiveSnackbars((prevSnackbars) => [
-        ...prevSnackbars,
-        ...newNotif.map((snack) => ({ ...snack, id: crypto.randomUUID() })),
-      ]);
-    }
-
-    clearNotificationStates();
-  }, [state.status, t, domainKey, clearNotificationStates]);
-
-  useEffect(() => {
-    if (shouldReload(state.status)) {
-      const action: DSAction = { type: CAT.LOAD_REQ };
-      dispatch(action);
-    }
-  }, [state.status]);
-
-  useEffect(() => {
-    setListTrigger(Date.now());
-  }, [currentFilters, setListTrigger]);
-
-  const handleFiltersChange = useCallback((filters: IFilter[]): void => {
-    setCurrentFilters(filters);
-  }, []);
-
-  const handleNew = useCallback((): void => {
-    const action: DSAction = { type: CAT.NEW_FORM_REQ };
-    dispatch(action);
-  }, []);
+  const {
+    handleFiltersChange,
+    handleNew,
+    handleSave,
+    handleFormChange,
+    handleClosePanel,
+    handleConfirmRemove,
+    handleCancelRemove,
+  } = useCrudHandlersFactory<DSModel, DSFormData, IFilter>({
+    dispatch,
+    current: state.current,
+    setCurrentFilters,
+  });
 
   const handleEdit = useCallback((record: DSModel): void => {
     const action: DSAction = { type: CAT.EDIT_FORM_REQ, payload: record };
     dispatch(action);
   }, []);
 
-  const handleSave = useCallback(
-    (formData: DSFormData): void => {
-      const formUpdateAction: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
-      dispatch(formUpdateAction);
-      if (state.current?.id) {
-        const saveEditAction: DSAction = { type: CAT.SAVE_EDIT_REQ };
-        dispatch(saveEditAction);
-      } else {
-        const saveNewAction: DSAction = { type: CAT.SAVE_NEW_REQ };
-        dispatch(saveNewAction);
-      }
-    },
-    [state.current],
-  );
-
-  const handleFormChange = useCallback((formData: DSFormData): void => {
-    const action: DSAction = { type: CAT.FORM_UPDATE, payload: formData };
-    dispatch(action);
-  }, []);
-
-  const handleClosePanel = useCallback((): void => {
-    const action: DSAction = { type: CAT.FORM_CLOSE, reload: false };
-    dispatch(action);
-  }, []);
-
   const handleRemove = useCallback((record: DSModel): void => {
     const action: DSAction = { type: CAT.DELETE_CONFIRM_REQ, payload: { id: record.id, record } };
-    dispatch(action);
-  }, []);
-
-  const handleConfirmRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_REQ };
-    dispatch(action);
-  }, []);
-
-  const handleCancelRemove = useCallback((): void => {
-    const action: DSAction = { type: CAT.DELETE_CONFIRM_CANCEL };
     dispatch(action);
   }, []);
 
@@ -324,16 +231,34 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleInstanceHistory = useCallback(
     (record: DSModel): void => {
-      const safeReportId = sanitizeId(record.id);
-      const safeMapId = sanitizeId(mapId);
-
-      if (!safeMapId || !safeReportId) {
+      if (
+        !record.id ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.id)
+      ) {
         return;
       }
 
-      navigate(
-        APP_ROUTES.INSTANCES.replace(':mapId', safeMapId).replace(':reportId', safeReportId),
-      );
+      const safeReportId = record.id;
+
+      let targetPath: string;
+
+      if (
+        safeMapId &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeMapId)
+      ) {
+        targetPath = generatePath(APP_ROUTES.INSTANCES, {
+          mapId: safeMapId,
+          reportId: safeReportId,
+        });
+      } else {
+        targetPath = generatePath(APP_ROUTES.INSTANCES_ALL, { reportId: safeReportId });
+      }
+
+      if (!targetPath.startsWith('/')) {
+        throw new Error('Invalid navigation path');
+      }
+
+      navigate(targetPath);
     },
     [navigate, safeMapId],
   );
@@ -346,12 +271,13 @@ const useReportsCrud = ({ mapId, domainKey }: UseReportsCrudProps) => {
 
   const handleExport = useCallback(
     async (reportId: string): Promise<void> => {
-      if (!safeMapId) {
+      const mapIdToUse = safeMapId ?? state.current?.map_id;
+      if (!mapIdToUse) {
         return;
       }
-      await exportReport(safeMapId, reportId);
+      await exportReport(mapIdToUse, reportId);
     },
-    [safeMapId, exportReport],
+    [safeMapId, exportReport, state.current?.map_id],
   );
 
   return {

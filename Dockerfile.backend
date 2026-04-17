@@ -7,6 +7,10 @@ ARG NODE_VERSION
 # Add environment variables for unit tests in the pipeline
 ENV DB_DIALECT=postgres
 
+# Azure mirror
+RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
+    sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
+
 # Install Node.js and build dependencies with matching ICU version
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -83,6 +87,10 @@ ENV MEMORY_LIMIT=90
 ENV PORT=3000
 ENV DB_DIALECT='postgres'
 ENV DB_PORT=5432
+
+# Azure mirror
+RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
+    sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \

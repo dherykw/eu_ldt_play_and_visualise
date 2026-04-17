@@ -10,7 +10,7 @@ import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 import type { Crumb } from '../config/interfaces';
 
 export interface CrudPageConfig<TModel, TFormData> {
-  domain: string;
+  domain: string | (() => string);
   domainKey: string;
   breadcrumb: {
     label: string;

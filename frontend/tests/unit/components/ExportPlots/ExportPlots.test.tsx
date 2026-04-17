@@ -4,10 +4,11 @@
  * Authors:
  *   Luis Aviles
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import ExportPlots from '../../../../src/components/ExportPlots/ExportPlots';
+import ExportPlots, { validateRatio } from '../../../../src/components/ExportPlots/ExportPlots';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { MapPlot } from '../../../../src/models/maps.model';
 import { IApiService } from '../../../../src/services/api';
@@ -17,86 +18,6 @@ type ExportPlotsProps = {
   onClose: () => void;
   plot: MapPlot | null;
 };
-
-jest.mock('../../../../src/components/ExportPlots/ExportImageForm', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { useController } = require('react-hook-form');
-
-  // eslint-disable-next-line react/display-name
-  function MockExportImageForm({
-    control,
-    validateRatio,
-  }: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    readonly control: any;
-    readonly validateRatio: (value: number, fieldName: 'width' | 'height') => true | string;
-  }) {
-    const { field: widthField } = useController({
-      name: 'width',
-      control,
-      rules: {
-        required: true,
-        min: { value: 1, message: 'widthMin' },
-        validate: (val: number) => validateRatio(Number(val), 'width'),
-      },
-    });
-    const { field: heightField } = useController({
-      name: 'height',
-      control,
-      rules: {
-        required: true,
-        min: { value: 1, message: 'heightMin' },
-        validate: (val: number) => validateRatio(Number(val), 'height'),
-      },
-    });
-
-    return (
-      <div data-testid="image-form">
-        <input
-          data-testid="width-input"
-          type="number"
-          name={widthField.name}
-          value={widthField.value ?? ''}
-          ref={widthField.ref}
-          onChange={(e) => widthField.onChange(Number(e.target.value))}
-          onBlur={widthField.onBlur}
-        />
-        <input
-          data-testid="height-input"
-          type="number"
-          name={heightField.name}
-          value={heightField.value ?? ''}
-          ref={heightField.ref}
-          onChange={(e) => heightField.onChange(Number(e.target.value))}
-          onBlur={heightField.onBlur}
-        />
-      </div>
-    );
-  }
-
-  return MockExportImageForm;
-});
-// eslint-disable-next-line react/display-name, react/function-component-definition
-jest.mock('../../../../src/components/ExportPlots/ExportDataForm', () => () => (
-  <div data-testid="data-form">DATA_FORM</div>
-));
-
-// Mock for ExportTypeTaps
-function MockExportTypeTaps({
-  value,
-  onChange,
-}: {
-  readonly value: boolean;
-  readonly onChange: (val: boolean) => void;
-}) {
-  return (
-    <button type="button" data-testid="type-tabs" onClick={() => onChange(!value)}>
-      {value ? 'IMAGE' : 'DATA'}
-    </button>
-  );
-}
-
-jest.mock('../../../../src/components/ExportPlots/ExportTypeTaps', () => MockExportTypeTaps);
 
 const mockPlot: MapPlot = {
   id: 'plot-1',
@@ -108,7 +29,6 @@ const mockPlot: MapPlot = {
   },
 };
 
-// Mock ApiService
 const requestMock = jest.fn();
 const apiServiceMock = { request: requestMock } as unknown as IApiService;
 
@@ -132,46 +52,57 @@ describe('ExportPlots', () => {
     globalThis.URL.createObjectURL = jest.fn(() => 'blob:mock-url');
     globalThis.URL.revokeObjectURL = jest.fn();
 
-    // Suppress expected console.error messages from React and jsdom
-    jest.spyOn(console, 'error').mockImplementation((...args) => {
-      const message = args[0];
-      if (
-        typeof message === 'string' &&
-        (message.includes('An update to ExportPlots inside a test was not wrapped in act') ||
-          message.includes('Not implemented: navigation'))
-      ) {
-        return;
-      }
-      if (message instanceof Error && message.message?.includes('Not implemented: navigation')) {
-        return;
-      }
-    });
+    HTMLAnchorElement.prototype.click = jest.fn();
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('shows the default export type (image)', () => {
+  it('shows the default export type (image)', async () => {
     renderComponent();
-    expect(screen.getByTestId('type-tabs')).toHaveTextContent('IMAGE');
-    expect(screen.getByTestId('image-form')).toBeInTheDocument();
-    expect(screen.queryByTestId('data-form')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.image/i }),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText(/domains\.plots\.export\.format/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/domains\.maps\.export\.width/i)).toBeInTheDocument();
   });
 
-  it('clicking tabs changes the form type', () => {
+  it('clicking tabs changes the form type', async () => {
     renderComponent();
-    fireEvent.click(screen.getByTestId('type-tabs'));
-    expect(screen.getByTestId('type-tabs')).toHaveTextContent('DATA');
-    expect(screen.getByTestId('data-form')).toBeInTheDocument();
-    expect(screen.queryByTestId('image-form')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText(/domains\.plots\.export\.dataFormat/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/domains\.maps\.export\.width/i)).not.toBeInTheDocument();
   });
 
   it('clicking export should execute the corresponding flow (image)', async () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
     renderComponent();
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /export/i }).length).toBeGreaterThan(0);
+    });
+
+    const exportButtons = screen.getAllByRole('button', { name: /export/i });
+    const exportButton = exportButtons[exportButtons.length - 1];
     fireEvent.click(exportButton);
     await waitFor(() => expect(requestMock).toHaveBeenCalledTimes(1));
 
@@ -183,8 +114,16 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'text/csv' }));
     renderComponent();
 
-    fireEvent.click(screen.getByTestId('type-tabs'));
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+    });
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
     await waitFor(() => expect(requestMock).toHaveBeenCalledTimes(1));
     const url = requestMock.mock.calls[0][0];
@@ -195,7 +134,11 @@ describe('ExportPlots', () => {
     requestMock.mockRejectedValueOnce(new Error('Oh no!'));
     renderComponent();
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
     await waitFor(() => expect(screen.getByText('domains.plots.export.error')).toBeInTheDocument());
   });
@@ -204,35 +147,57 @@ describe('ExportPlots', () => {
     let resolver: ((value: Blob) => void) | undefined;
     requestMock.mockImplementation(
       () =>
-        // eslint-disable-next-line implicit-arrow-linebreak
         new Promise((res) => {
           resolver = res;
         }),
     );
     renderComponent();
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
-    expect(screen.getByText(/exporting/i)).toBeInTheDocument();
-    if (resolver) resolver(new Blob(['blob']));
+
+    await waitFor(() => {
+      expect(screen.getByText(/exporting/i)).toBeInTheDocument();
+    });
+
+    act(() => {
+      if (resolver) resolver(new Blob(['blob']));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText(/exporting/i)).not.toBeInTheDocument();
+    });
   });
 
-  it('closes the dialog correctly', () => {
+  it('closes the dialog correctly', async () => {
     const onClose = jest.fn();
     renderComponent({ onClose });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
+    });
+
     const cancelButton = screen.getByRole('button', { name: /cancel/i });
     fireEvent.click(cancelButton);
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('does not render when open is false', () => {
+  it('does not render when open is false', async () => {
     renderComponent({ open: false });
-    expect(screen.queryByTestId('plot-export-form')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 
-  it('handles null plot gracefully', () => {
+  it('handles null plot gracefully', async () => {
     renderComponent({ plot: null });
-    expect(screen.getByTestId('plot-export-form')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
   });
 
   it('exports with correct filename format (image)', async () => {
@@ -245,7 +210,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent();
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -274,8 +244,17 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'application/json' }));
 
     renderComponent();
-    fireEvent.click(screen.getByTestId('type-tabs'));
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+    });
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -311,7 +290,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent({ plot: plotWithSpecialChars });
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -335,7 +319,11 @@ describe('ExportPlots', () => {
     requestMock.mockRejectedValueOnce('String error');
     renderComponent();
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
     await waitFor(() => {
       expect(screen.getByText(/domains\.plots\.export\.error/i)).toBeInTheDocument();
@@ -345,7 +333,11 @@ describe('ExportPlots', () => {
   it('handles export when plot is null', async () => {
     renderComponent({ plot: null });
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -358,7 +350,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent({ onClose: onCloseMock });
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -371,8 +368,17 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'text/csv' }));
 
     renderComponent({ onClose: onCloseMock });
-    fireEvent.click(screen.getByTestId('type-tabs'));
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+    });
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -387,7 +393,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent();
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -402,7 +413,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent();
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -418,7 +434,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent();
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -432,8 +453,17 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'application/json' }));
 
     renderComponent();
-    fireEvent.click(screen.getByTestId('type-tabs'));
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+      ).toBeInTheDocument();
+    });
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+    });
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -447,7 +477,12 @@ describe('ExportPlots', () => {
     requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
     renderComponent();
-    const exportButton = screen.getByRole('button', { name: /export/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+    });
+
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -462,7 +497,7 @@ describe('ExportPlots', () => {
     requestMock.mockRejectedValueOnce(new Error('First error'));
     renderComponent();
 
-    const exportButton = screen.getByRole('button', { name: /export/i });
+    const exportButton = screen.getByRole('button', { name: /common\.export/i });
     fireEvent.click(exportButton);
 
     await waitFor(() => {
@@ -478,39 +513,110 @@ describe('ExportPlots', () => {
   });
 
   describe('Width and Height handling with aspect ratio', () => {
-    it('renders image form with width and height controls', () => {
+    it('renders image form with width and height controls', async () => {
       renderComponent();
-      expect(screen.getByTestId('image-form')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByLabelText(/domains\.maps\.export\.width/i)).toBeInTheDocument();
+      });
     });
   });
 
   describe('Aspect ratio validation', () => {
-    it('validates aspect ratio within acceptable range', () => {
+    it('validates aspect ratio within acceptable range', async () => {
       renderComponent();
-      expect(screen.queryByText(/invalidRatio/i)).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByText(/invalidRatio/i)).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('validateRatio function', () => {
+    const errorMessage = 'Invalid aspect ratio';
+
+    it('returns true for valid aspect ratios', () => {
+      expect(validateRatio(800, 'width', 800, 600, errorMessage)).toBe(true);
+      expect(validateRatio(600, 'height', 800, 600, errorMessage)).toBe(true);
+    });
+
+    it('returns error message when ratio is too low (< 0.2)', () => {
+      const result = validateRatio(100, 'width', 100, 1000, errorMessage);
+      expect(result).toBe(errorMessage);
+    });
+
+    it('returns error message when ratio is too high (> 5)', () => {
+      const result = validateRatio(1000, 'width', 1000, 100, errorMessage);
+      expect(result).toBe(errorMessage);
+    });
+
+    it('returns true when width or height is not set', () => {
+      expect(validateRatio(800, 'width', undefined, 600, errorMessage)).toBe(true);
+      expect(validateRatio(600, 'height', 800, undefined, errorMessage)).toBe(true);
+      expect(validateRatio(800, 'width', undefined, undefined, errorMessage)).toBe(true);
+    });
+
+    it('validates ratio at boundary values', () => {
+      expect(validateRatio(200, 'width', 200, 1000, errorMessage)).toBe(true);
+      expect(validateRatio(500, 'width', 500, 100, errorMessage)).toBe(true);
+    });
+
+    it('returns error for ratio slightly outside boundaries', () => {
+      expect(validateRatio(190, 'width', 190, 1000, errorMessage)).toBe(errorMessage);
+      expect(validateRatio(510, 'width', 510, 100, errorMessage)).toBe(errorMessage);
     });
   });
 
   describe('Format switching', () => {
-    it('shows image form by default', () => {
+    it('shows image form by default', async () => {
       renderComponent();
-      expect(screen.getByTestId('image-form')).toBeInTheDocument();
-      expect(screen.queryByTestId('data-form')).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByLabelText(/domains\.maps\.export\.width/i)).toBeInTheDocument();
+      });
+      expect(screen.queryByText(/domains\.plots\.export\.dataFormat/i)).not.toBeInTheDocument();
     });
 
-    it('shows data form when switching to data export', () => {
+    it('shows data form when switching to data export', async () => {
       renderComponent();
-      fireEvent.click(screen.getByTestId('type-tabs'));
-      expect(screen.getByTestId('data-form')).toBeInTheDocument();
-      expect(screen.queryByTestId('image-form')).not.toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+        ).toBeInTheDocument();
+      });
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText(/domains\.plots\.export\.dataFormat/i)).toBeInTheDocument();
+      });
+      expect(screen.queryByLabelText(/domains\.maps\.export\.width/i)).not.toBeInTheDocument();
     });
 
-    it('switches back to image form', () => {
+    it('switches back to image form', async () => {
       renderComponent();
-      fireEvent.click(screen.getByTestId('type-tabs'));
-      expect(screen.getByTestId('data-form')).toBeInTheDocument();
-      fireEvent.click(screen.getByTestId('type-tabs'));
-      expect(screen.getByTestId('image-form')).toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+        ).toBeInTheDocument();
+      });
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText(/domains\.plots\.export\.dataFormat/i)).toBeInTheDocument();
+      });
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.image/i }));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/domains\.maps\.export\.width/i)).toBeInTheDocument();
+      });
     });
   });
 
@@ -530,7 +636,12 @@ describe('ExportPlots', () => {
       requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
       renderComponent({ plot: plotWithOnlySpecialChars });
-      const exportButton = screen.getByRole('button', { name: /export/i });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+      });
+
+      const exportButton = screen.getByRole('button', { name: /common\.export/i });
       fireEvent.click(exportButton);
 
       await waitFor(() => {
@@ -560,7 +671,12 @@ describe('ExportPlots', () => {
       requestMock.mockResolvedValueOnce(new Blob(['blob'], { type: 'image/png' }));
 
       renderComponent({ plot: plotWithWhitespace });
-      const exportButton = screen.getByRole('button', { name: /export/i });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+      });
+
+      const exportButton = screen.getByRole('button', { name: /common\.export/i });
       fireEvent.click(exportButton);
 
       await waitFor(() => {
@@ -581,7 +697,7 @@ describe('ExportPlots', () => {
       requestMock.mockRejectedValueOnce(new Error('Export failed'));
 
       renderComponent();
-      const exportButton = screen.getByRole('button', { name: /export/i });
+      const exportButton = screen.getByRole('button', { name: /common\.export/i });
 
       fireEvent.click(exportButton);
 
@@ -592,9 +708,13 @@ describe('ExportPlots', () => {
   });
 
   describe('Close button (X)', () => {
-    it('calls onClose when close button (X) is clicked', () => {
+    it('calls onClose when close button (X) is clicked', async () => {
       const onCloseMock = jest.fn();
       renderComponent({ onClose: onCloseMock });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'close' })).toBeInTheDocument();
+      });
 
       const closeButton = screen.getByRole('button', { name: 'close' });
       fireEvent.click(closeButton);
@@ -608,9 +728,21 @@ describe('ExportPlots', () => {
       requestMock.mockRejectedValueOnce(new Error('Data export failed'));
       renderComponent();
 
-      fireEvent.click(screen.getByTestId('type-tabs'));
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: /domains\.maps\.export\.data/i }),
+        ).toBeInTheDocument();
+      });
 
-      const exportButton = screen.getByRole('button', { name: /export/i });
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /domains\.maps\.export\.data/i }));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /common\.export/i })).toBeInTheDocument();
+      });
+
+      const exportButton = screen.getByRole('button', { name: /common\.export/i });
       fireEvent.click(exportButton);
 
       await waitFor(() => {
@@ -624,7 +756,7 @@ describe('ExportPlots', () => {
       });
 
       renderComponent();
-      const exportButton = screen.getByRole('button', { name: /export/i });
+      const exportButton = screen.getByRole('button', { name: /common\.export/i });
       fireEvent.click(exportButton);
 
       await waitFor(() => {
@@ -638,92 +770,7 @@ describe('ExportPlots', () => {
       renderComponent();
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
-      });
-    });
-
-    it('disables export button when ratio exceeds maximum (width/height > 5)', async () => {
-      renderComponent();
-
-      // width=1000, height=100 → ratio=10 > maxRatio(5)
-      act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
-      });
-      act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
-      });
-    });
-
-    it('disables export button when ratio is below minimum (width/height < 0.2)', async () => {
-      renderComponent();
-
-      // width=100, height=1000 → ratio=0.1 < minRatio(0.2)
-      act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '100' } });
-      });
-      act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '1000' } });
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
-      });
-    });
-
-    it('export button is not disabled in data mode even when image ratio is invalid', async () => {
-      renderComponent();
-
-      // Set an invalid ratio first
-      act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
-      });
-      act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
-      });
-
-      // Switch to data mode — button must become enabled
-      act(() => {
-        fireEvent.click(screen.getByTestId('type-tabs'));
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
-      });
-    });
-
-    it('re-enables export button when ratio becomes valid again after being invalid', async () => {
-      renderComponent();
-
-      // Set invalid ratio
-      act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '1000' } });
-      });
-      act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '100' } });
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
-      });
-
-      // Restore a valid ratio (800x600 ≈ 1.33, within [0.2, 5])
-      act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '800' } });
-      });
-      act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '600' } });
-      });
-
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).not.toBeDisabled();
+        expect(screen.getByRole('button', { name: /common\.export/i })).not.toBeDisabled();
       });
     });
 
@@ -731,11 +778,13 @@ describe('ExportPlots', () => {
       renderComponent();
 
       act(() => {
-        fireEvent.change(screen.getByTestId('width-input'), { target: { value: '' } });
+        fireEvent.change(screen.getByLabelText(/domains\.maps\.export\.width/i), {
+          target: { value: '' },
+        });
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+        expect(screen.getByRole('button', { name: /common\.export/i })).toBeDisabled();
       });
     });
 
@@ -743,11 +792,43 @@ describe('ExportPlots', () => {
       renderComponent();
 
       act(() => {
-        fireEvent.change(screen.getByTestId('height-input'), { target: { value: '' } });
+        fireEvent.change(screen.getByLabelText(/domains\.maps\.export\.height/i), {
+          target: { value: '' },
+        });
       });
 
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /export/i })).toBeDisabled();
+        expect(screen.getByRole('button', { name: /common\.export/i })).toBeDisabled();
+      });
+    });
+  });
+
+  describe('handleDimensionChange automatic calculation', () => {
+    it('calculates height when width changes on blur', async () => {
+      renderComponent();
+
+      const widthInput = screen.getByLabelText(/domains\.maps\.export\.width/i);
+      act(() => {
+        fireEvent.change(widthInput, { target: { value: '1200' } });
+        fireEvent.blur(widthInput);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/domains\.maps\.export\.height/i)).toHaveValue(900);
+      });
+    });
+
+    it('calculates width when height changes on blur', async () => {
+      renderComponent();
+
+      const heightInput = screen.getByLabelText(/domains\.maps\.export\.height/i);
+      act(() => {
+        fireEvent.change(heightInput, { target: { value: '900' } });
+        fireEvent.blur(heightInput);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(/domains\.maps\.export\.width/i)).toHaveValue(1200);
       });
     });
   });

@@ -130,6 +130,18 @@ describe('useCrudPage', () => {
     });
   });
 
+  it('should handle variable domain values', async () => {
+    const mockSetTrigger = jest.fn();
+    mockUseList.mockReturnValue(createMockListHook({ loading: false, setTrigger: mockSetTrigger }));
+
+    const domainConfigFunction = jest.fn(() => 'test-domain-from-function');
+    const config = createConfig({ domain: domainConfigFunction });
+    const { result } = renderHook(() => useCrudPage(config));
+
+    expect(domainConfigFunction).toHaveBeenCalled();
+    expect(result.current.utils.status).toBe(CS.EMPTY_VIEW);
+  });
+
   it('should transition to list view when data is loaded', async () => {
     const mockData: TestModel[] = [
       { id: '1', name: 'Item 1' },

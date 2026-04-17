@@ -21,6 +21,8 @@ import MapsFilter from './MapsFilter';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
 import DataList from './MapsList';
 
+const DOMAIN = 'maps';
+
 function MapGridWrapper({
   data,
   actions,
@@ -84,8 +86,8 @@ const Maps = function MapsComponent(): ReactElement {
   const config = useMemo(
     () =>
       createCrudPageConfig<MPModel, MapsFormData>({
-        domain: 'maps',
-        domainKey: 'domains.maps',
+        domain: DOMAIN,
+        domainKey: `domains.${DOMAIN}`,
         breadcrumb: BREADCRUMBS.MAPS,
         components: {
           Filters: MapsFilter,

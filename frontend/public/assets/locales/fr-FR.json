@@ -516,7 +516,8 @@
         "heightMax": "Hauteur maximale est de 3000px",
         "widthMin": "Largeur minimale est de 100px",
         "widthMax": "Largeur maximale est de 3000px",
-        "ratio": "Ratio (px)"
+        "ratio": "Ratio (px)",
+        "invalidRatio": "Ratio invalide"
       },
       "errors": {
         "nameExists": "Le nom du graphique existe déjà",

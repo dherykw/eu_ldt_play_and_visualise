@@ -9,22 +9,16 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useApiService } from '../context/ApiServiceContext';
 import { useBreadcrumb } from '../context/BreadcrumbContext';
-import type { PVSnackbarProps } from '../components/PVSnackbar/PVSnackbar';
 import { IFilter } from '../config/interfaces';
 import { DependencyResponse } from '../types/dependencies.types';
 import useList from './useList';
 import useMutate from './useMutate';
 import { useMutationCompletion } from './useMutationCompletion';
-import {
-  buildErrorMessage,
-  createPageActionButton,
-  getCrumbCfg,
-  getErrSnack,
-  getListAct,
-  getMutCmd,
-  getNotifications,
-  shouldReload,
-} from '../crud/crud.utils';
+import { useCrudNotifications } from './crud/useCrudNotifications';
+import { useCrudListLifecycle } from './crud/useCrudListLifecycle';
+import { useCrudMutationExecution } from './crud/useCrudMutationExecution';
+import { useCrudHandlersFactory } from './crud/useCrudHandlersFactory';
+import { createPageActionButton, getCrumbCfg } from '../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../crud/crudDelete.utils';
 import {
   CRUD_ACTION_TYPE as CAT,
@@ -46,7 +40,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
   const navigate = useNavigate();
 
   const {
-    domain,
+    domain: domainConfig,
     domainKey,
     breadcrumb,
     components,
@@ -55,7 +49,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     pagination,
     recordLoader,
   } = config;
-
+  const domain = typeof domainConfig === 'function' ? domainConfig() : domainConfig;
   const localReducer: React.Reducer<
     CrudState<TModel, TFormData>,
     CrudAction<TModel, TFormData>
@@ -70,18 +64,18 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
 
   const [state, dispatch] = useReducer(localReducer, initialState);
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
-  const [notifications, setNotifications] = useState<{
-    success: { message: string; severity: 'success' } | null;
-    operationError: unknown;
-    listFetchError: unknown;
-    formattedLoadError: string;
-  }>({
-    success: null,
-    operationError: null,
-    listFetchError: null,
-    formattedLoadError: '',
+
+  const {
+    activeSnackbars,
+    formattedLoadError,
+    setSuccessNotification,
+    setOperationError,
+    setListFetchError,
+  } = useCrudNotifications({
+    status: state.status,
+    domainKey,
+    t,
   });
-  const [activeSnackbars, setActiveSnackbars] = useState<(PVSnackbarProps & { id: string })[]>([]);
 
   const prevMutateHookLoading = useRef<boolean | undefined>(undefined);
   const mutationTriggeredRef = useRef(false);
@@ -115,79 +109,39 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     error: mutateHookError,
   } = useMutate<TFormData, TModel>(apiService, domain);
 
-  // Navigate when recordLoader is present and loading
-  useEffect(() => {
-    if (recordLoader && state.status === CS.LOADING && state.shouldLoadList) {
-      navigate(breadcrumb.path);
-    }
-  }, [recordLoader, state.status, state.shouldLoadList, navigate, breadcrumb.path]);
+  useCrudListLifecycle<TModel, TFormData>({
+    status: state.status,
+    shouldLoadList: state.shouldLoadList,
+    listData: listHookData,
+    listLoading: listHookLoading,
+    listError: listHookError,
+    currentFilters,
+    dispatch,
+    setListTrigger,
+    setListFetchError,
+    recordLoader: recordLoader
+      ? {
+          navigate: (path: string) => {
+            navigate(path);
+          },
+          breadcrumbPath: breadcrumb.path,
+        }
+      : undefined,
+  });
 
-  // Trigger list fetch when loading without recordLoader
-  useEffect(() => {
-    if (!recordLoader && state.status === CS.LOADING && state.shouldLoadList) {
-      setListTrigger(Date.now());
-    }
-  }, [recordLoader, state.status, state.shouldLoadList, setListTrigger]);
-
-  // Dispatch list actions when data changes
-  useEffect(() => {
-    if (recordLoader) {
-      return;
-    }
-    const act = getListAct<TModel, TFormData>(
-      listHookLoading,
-      listHookError,
-      listHookData,
-      state.status,
-    );
-    if (act) {
-      dispatch(act.dispatchAct);
-    }
-  }, [listHookData, listHookError, listHookLoading, state.status, recordLoader]);
-
-  // Store list fetch errors
-  useEffect(() => {
-    if (listHookError && !recordLoader) {
-      setNotifications((prev) => ({ ...prev, listFetchError: listHookError }));
-    }
-  }, [listHookError, recordLoader]);
-
-  // Execute CRUD mutations (create/update/delete)
-  useEffect(() => {
-    const cmd = getMutCmd<TModel, TFormData>(
-      state.status,
-      state.form,
-      state.current,
-      state.targetId,
-    );
-
-    if (!state.isMutating || !cmd || mutationTriggeredRef.current) {
-      return;
-    }
-
-    mutationTriggeredRef.current = true;
-
-    const performMutation = async (): Promise<void> => {
-      if (cmd.type === 'create') {
-        await create(cmd.args[0]);
-      } else if (cmd.type === 'edit') {
-        await update(cmd.args[0], cmd.args[1]);
-      } else if (cmd.type === 'delete') {
-        await remove(cmd.args[0]);
-      }
-    };
-
-    performMutation();
-  }, [
-    state.status,
-    state.isMutating,
-    state.form,
-    state.current,
-    state.targetId,
-    create,
-    update,
-    remove,
-  ]);
+  useCrudMutationExecution<TModel, TFormData>({
+    status: state.status,
+    isMutating: state.isMutating,
+    form: state.form,
+    current: state.current,
+    targetId: state.targetId,
+    mutationFunctions: {
+      create,
+      update,
+      remove,
+    },
+    mutationTriggeredRef,
+  });
 
   useMutationCompletion<TModel, TFormData>({
     isMutating: state.isMutating,
@@ -195,8 +149,8 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     mutateLoading: mutateHookLoading,
     mutateError: mutateHookError,
     dispatch,
-    setSuccessNotification: (notif) => setNotifications((prev) => ({ ...prev, success: notif })),
-    setOperationError: (err) => setNotifications((prev) => ({ ...prev, operationError: err })),
+    setSuccessNotification,
+    setOperationError,
     prevLoadingRef: prevMutateHookLoading,
     mutationTriggeredRef,
     lastProcessedErrorRef,
@@ -206,66 +160,6 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       delete: t(`${domainKey}.delete_success`),
     },
   });
-
-  // Handle error messages and success notifications
-  useEffect(() => {
-    const loadErrorMsg = buildErrorMessage(
-      notifications.listFetchError,
-      t(`${domainKey}.load_error`),
-      t,
-    );
-    const mutateErrorMsg = buildErrorMessage(
-      notifications.operationError,
-      t(`${domainKey}.mutate_error`),
-      t,
-    );
-    const deleteErrorMsg = buildErrorMessage(
-      notifications.operationError,
-      t(`${domainKey}.delete_error`),
-      t,
-    );
-
-    const newNotif = getNotifications({
-      status: state.status,
-      successInfo: notifications.success,
-      operationError: notifications.operationError,
-      listFetchError: notifications.listFetchError,
-      errorMessages: {
-        mutateErrorMsg,
-        deleteErrorMsg,
-        loadErrorMsg,
-      },
-      getErrSnackFunc: getErrSnack,
-    });
-
-    if (newNotif.length > 0) {
-      setActiveSnackbars((prevSnackbars) => [
-        ...prevSnackbars,
-        ...newNotif.map((snack: PVSnackbarProps) => ({ ...snack, id: String(Date.now()) })),
-      ]);
-    }
-
-    // Clear processed notifications
-    const hasAnyNotification =
-      notifications.success ?? notifications.operationError ?? notifications.listFetchError;
-    if (hasAnyNotification) {
-      setNotifications({
-        success: null,
-        operationError: null,
-        listFetchError: null,
-        formattedLoadError: notifications.listFetchError
-          ? loadErrorMsg
-          : notifications.formattedLoadError,
-      });
-    }
-  }, [state.status, t, notifications, domainKey]);
-
-  // Reload list when needed
-  useEffect(() => {
-    if (shouldReload(state.status)) {
-      dispatch({ type: CAT.LOAD_REQ });
-    }
-  }, [state.status]);
 
   // Update breadcrumbs based on current status
   useEffect(() => {
@@ -291,11 +185,6 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     config.isReadOnlyView,
   ]);
 
-  // Refresh list when filters change
-  useEffect(() => {
-    setListTrigger(Date.now());
-  }, [currentFilters, setListTrigger]);
-
   // Load record by ID when recordLoader is provided
   useEffect(() => {
     if (!recordLoader || state.status !== CS.LOADING || state.shouldLoadList) {
@@ -314,14 +203,19 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     loadRecordById();
   }, [recordLoader, state.status, state.shouldLoadList]);
 
-  // Handlers for user actions
-  const handleFiltersChange = useCallback((filters: IFilter[]): void => {
-    setCurrentFilters(filters);
-  }, []);
-
-  const handleNew = useCallback((): void => {
-    dispatch({ type: CAT.NEW_FORM_REQ });
-  }, []);
+  const {
+    handleFiltersChange,
+    handleNew,
+    handleSave,
+    handleFormChange,
+    handleClosePanel: handleCloseMutationPanel,
+    handleConfirmRemove,
+    handleCancelRemove,
+  } = useCrudHandlersFactory<TModel, TFormData, IFilter>({
+    dispatch,
+    current: state.current,
+    setCurrentFilters,
+  });
 
   const handleEdit = useCallback(
     async (record: TModel): Promise<void> => {
@@ -333,35 +227,11 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
         };
         dispatch(action);
       } catch (error) {
-        const errorMessage = buildErrorMessage(error, t(`${domainKey}.load_error`), t);
-        setActiveSnackbars((prevSnackbars) => [
-          ...prevSnackbars,
-          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
-        ]);
+        setOperationError(error);
       }
     },
-    [apiService, domain, t, domainKey],
+    [apiService, domain, t, domainKey, setOperationError],
   );
-
-  const handleSave = useCallback(
-    (formData: TFormData): void => {
-      dispatch({ type: CAT.FORM_UPDATE, payload: formData });
-      if (state.current?.id) {
-        dispatch({ type: CAT.SAVE_EDIT_REQ });
-      } else {
-        dispatch({ type: CAT.SAVE_NEW_REQ });
-      }
-    },
-    [state.current],
-  );
-
-  const handleFormChange = useCallback((formData: TFormData): void => {
-    dispatch({ type: CAT.FORM_UPDATE, payload: formData });
-  }, []);
-
-  const handleCloseMutationPanel = useCallback((): void => {
-    dispatch({ type: CAT.FORM_CLOSE, reload: false });
-  }, []);
 
   const handleRemove = useCallback(
     async (record: TModel): Promise<void> => {
@@ -380,23 +250,11 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
           },
         });
       } catch (error) {
-        const errorMessage = buildErrorMessage(error, t(`${domainKey}.delete_error`), t);
-        setActiveSnackbars((prevSnackbars) => [
-          ...prevSnackbars,
-          { message: errorMessage, severity: 'error' as const, id: String(Date.now()) },
-        ]);
+        setOperationError(error);
       }
     },
-    [apiService, t, domain, domainKey],
+    [apiService, t, domain, domainKey, setOperationError],
   );
-
-  const handleConfirmRemove = useCallback((): void => {
-    dispatch({ type: CAT.DELETE_REQ });
-  }, []);
-
-  const handleCancelRemove = useCallback((): void => {
-    dispatch({ type: CAT.DELETE_CONFIRM_CANCEL });
-  }, []);
 
   const handleToggleView = useCallback((): void => {
     dispatch({ type: CAT.TOGGLE_VIEW });
@@ -514,7 +372,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       pageActions,
       activeSnackbars,
       listHookError: listHookError as { code?: string; message?: string } | null,
-      loadErrorMessage: notifications.formattedLoadError,
+      loadErrorMessage: formattedLoadError,
       items: state.items,
       currentRecord: state.current ?? null,
       currentFilters,
@@ -534,7 +392,7 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       pageActions,
       activeSnackbars,
       listHookError,
-      notifications.formattedLoadError,
+      formattedLoadError,
       state.items,
       state.current,
       currentFilters,

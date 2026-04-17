@@ -55,7 +55,7 @@ const PageHeader = function PageHeader({
           gap: 2,
         }}
       >
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
           {title}
         </Typography>
 

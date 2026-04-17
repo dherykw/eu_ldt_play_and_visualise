@@ -11,7 +11,9 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom';
 import { BREADCRUMBS } from '../../../../src/config/routes.const';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { AppConfigProvider } from '../../../../src/context/AppConfigContext';
 import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
+import * as useAppConfigHook from '../../../../src/hooks/useAppConfig';
 import DataLayers from '../../../../src/pages/DataLayers/DataLayers';
 import { IApiService } from '../../../../src/services/api';
 
@@ -71,9 +73,27 @@ describe('DataLayers Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+
+    jest.spyOn(useAppConfigHook, 'useAppConfig').mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api' },
+      loading: false,
+      error: null,
+      retry: jest.fn(),
+    });
+
     (mockApiService.create as jest.Mock).mockResolvedValue({});
     (mockApiService.update as jest.Mock).mockResolvedValue({});
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
+    (mockApiService.request as jest.Mock).mockImplementation((url: string) => {
+      if (url.includes('/check-dependencies')) {
+        return Promise.resolve({ hasDependencies: false, dependencies: null });
+      }
+      const idMatch = /data-layers\/([^/]+)$/.exec(url);
+      if (idMatch) {
+        return Promise.resolve({ id: idMatch[1], name: 'Test Layer', sourceId: 'source1' });
+      }
+      return Promise.resolve({});
+    });
 
     (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });
   });
@@ -85,7 +105,11 @@ describe('DataLayers Component', () => {
   function renderWithRouter(component: React.ReactElement) {
     return render(
       <MemoryRouter>
-        <ApiServiceContext.Provider value={mockApiService}>{component}</ApiServiceContext.Provider>
+        <AppConfigProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            {component}
+          </ApiServiceContext.Provider>
+        </AppConfigProvider>
       </MemoryRouter>,
     );
   }

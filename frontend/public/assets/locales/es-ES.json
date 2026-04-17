@@ -203,6 +203,7 @@
       "delete_error": "Error al eliminar el mapa",
       "delete_title": "¿Eliminar mapa?",
       "delete_body": "¿Estás seguro de que quieres eliminar este mapa?",
+      "delete_body_warning": "Esta acción es irreversible.",
       "delete_title_layer": "¿Eliminar capa?",
       "delete_body_layer": "¿Estás seguro de que quieres eliminar?",
       "delete_body_warning_layer": "Esta acción es irreversible.",
@@ -516,7 +517,8 @@
         "heightMax": "La altura máxima es 3000px",
         "widthMin": "El ancho mínimo es 100px",
         "widthMax": "El ancho máximo es 3000px",
-        "ratio": "Proporción (px)"
+        "ratio": "Proporción (px)",
+        "invalidRatio": "Proporción inválida"
       },
       "errors": {
         "nameExists": "El nombre del gráfico ya existe",

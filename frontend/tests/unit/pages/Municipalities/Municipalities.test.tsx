@@ -14,6 +14,14 @@ import { useBreadcrumb } from '../../../../src/context/BreadcrumbContext';
 import Municipalities from '../../../../src/pages/Municipalities/Municipalities';
 import { IApiService } from '../../../../src/services/api';
 
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+  useParams: () => ({}),
+}));
+
 jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
@@ -73,8 +81,25 @@ describe('Municipalities Component', () => {
     (mockApiService.create as jest.Mock).mockResolvedValue({});
     (mockApiService.update as jest.Mock).mockResolvedValue({});
     (mockApiService.delete as jest.Mock).mockResolvedValue({});
-    (mockApiService.request as jest.Mock).mockResolvedValue({
-      dependencies: null,
+    (mockApiService.request as jest.Mock).mockImplementation((url: string) => {
+      if (url.includes('/check-dependencies')) {
+        return Promise.resolve({ hasDependencies: false, dependencies: null });
+      }
+      const idMatch = /municipalities\/([^/]+)$/.exec(url);
+      if (idMatch) {
+        return Promise.resolve({
+          id: idMatch[1],
+          name: 'Test Municipality',
+          region: 'Test Region',
+          geographicalBoundary: {
+            minLatitude: -10,
+            maxLatitude: 10,
+            minLongitude: -20,
+            maxLongitude: 20,
+          },
+        });
+      }
+      return Promise.resolve({ dependencies: null });
     });
 
     (useBreadcrumb as jest.Mock).mockReturnValue({ setBreadcrumbs: mockSetBreadcrumbs });

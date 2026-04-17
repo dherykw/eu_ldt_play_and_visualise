@@ -203,6 +203,7 @@
       "delete_error": "Erreur lors de la suppression de la carte",
       "delete_title": "Supprimer la carte ?",
       "delete_body": "Êtes-vous sûr de vouloir supprimer cette carte ?",
+      "delete_body_warning": "Cette action est irréversible.",
       "delete_title_layer": "Supprimer la couche ?",
       "delete_body_layer": "Êtes-vous sûr de vouloir supprimer ?",
       "delete_body_warning_layer": "Cette action est irréversible.",
@@ -515,7 +516,8 @@
         "heightMax": "Hauteur maximale est de 3000px",
         "widthMin": "Largeur minimale est de 100px",
         "widthMax": "Largeur maximale est de 3000px",
-        "ratio": "Ratio (px)"
+        "ratio": "Ratio (px)",
+        "invalidRatio": "Ratio invalide"
       },
       "errors": {
         "nameExists": "Le nom du graphique existe déjà",

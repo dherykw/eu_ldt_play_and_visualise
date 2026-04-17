@@ -203,6 +203,7 @@
       "delete_error": "Fehler beim Löschen der Karte",
       "delete_title": "Karte löschen?",
       "delete_body": "Sind Sie sicher, dass Sie diese Karte löschen möchten?",
+      "delete_body_warning": "Diese Aktion ist unumkehrbar.",
       "delete_title_layer": "Schicht löschen?",
       "delete_body_layer": "Sind Sie sicher, dass Sie löschen möchten?",
       "delete_body_warning_layer": "Diese Aktion ist unumkehrbar.",
@@ -515,7 +516,8 @@
         "heightMax": "Maximale Höhe ist 3000px",
         "widthMin": "Minimale Breite ist 100px",
         "widthMax": "Maximale Breite ist 3000px",
-        "ratio": "Verhältnis  (px)"
+        "ratio": "Verhältnis  (px)",
+        "invalidRatio": "Ungültiges Verhältnis"
       },
       "errors": {
         "nameExists": "Der Diagrammname existiert bereits",

@@ -23,7 +23,7 @@ import { createUniqueNameValidator } from '../../components/Forms/validations/us
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { useAppConfig } from '../../hooks/useAppConfig';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 import { useValidateUnique } from '../../hooks/useValidateUnique';
 import { DataLayerModel, DataLayersFormData } from '../../models/dataLayers.model';
 import { IApiService } from '../../services/api/IApiService';
@@ -56,7 +56,7 @@ function DataLayersForm({
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.dataLayers';
   const apiService: IApiService = useContext(ApiServiceContext)!;
-  const { config: appConfig } = useAppConfig();
+  const { config: appConfig } = useAppConfigContext();
   const theme = useTheme();
   const isEditContext: boolean = !!initialData && 'name' in initialData;
   const dataLayerId = initialData?.id;

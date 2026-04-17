@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { SxProps, Theme } from '@mui/material';
 
@@ -75,5 +76,40 @@ export const accordionStyleSx: SxProps<Theme> = {
 
   '& .MuiFormLabel-root.Mui-focused': {
     color: '#0d47a1 !important',
+  },
+};
+
+export const autocompleteTextFieldStyles: SxProps<Theme> = {
+  height: '48px',
+  backgroundColor: '#fff',
+  '& .MuiInputBase-root': {
+    backgroundColor: '#fff',
+    color: '#21272A',
+    height: '48px',
+  },
+  '& .MuiInputBase-input': {
+    color: '#21272A',
+  },
+  '& .MuiInputBase-input::placeholder': {
+    color: '#21272A',
+    opacity: 1,
+  },
+  '& .MuiSvgIcon-root': {
+    color: '#21272A',
+  },
+  '& .MuiInputLabel-root': {
+    color: '#3F484A',
+  },
+  '& .MuiInputLabel-root.Mui-focused': {
+    color: '#3F484A',
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#6F797A',
+  },
+  '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#6F797A',
+  },
+  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#6F797A',
   },
 };

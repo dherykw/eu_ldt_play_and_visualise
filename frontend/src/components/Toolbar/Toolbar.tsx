@@ -17,8 +17,8 @@ import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
 import { useApiService } from '../../context/ApiServiceContext';
+import { useAppConfigContext } from '../../context/AppConfigContext';
 import useApiCall from '../../hooks/useApiCall';
-import { useAppConfig } from '../../hooks/useAppConfig';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
 import PVButton from '../PVButton/PVButton';
@@ -37,7 +37,7 @@ function Toolbar() {
   const [isHelpActive, setIsHelpActive] = useState(false);
   const helpWindowRef = useRef<Window | null>(null);
 
-  const { config } = useAppConfig();
+  const { config } = useAppConfigContext();
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
     apiService as FetchApiService,

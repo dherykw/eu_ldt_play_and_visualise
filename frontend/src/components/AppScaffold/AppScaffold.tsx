@@ -75,21 +75,28 @@ function AppScaffold() {
           sx={{
             backgroundColor: '#FFFFFF',
             borderRadius: '16px',
-            padding: isMapLayout ? '0px' : '0px 24px 24px 24px',
             width: '100%',
             flexGrow: 1,
-            overflow: 'auto',
+            overflow: 'hidden',
           }}
         >
           <Box
             sx={{
-              maxWidth: isMapLayout ? 'none' : '1280px',
-              margin: isMapLayout ? '0' : '0 auto',
+              padding: isMapLayout ? '0px' : '0px 24px 24px 24px',
+              height: '100%',
+              overflow: 'auto',
             }}
           >
-            <MapLayoutContext.Provider value={mapLayoutContextValue}>
-              <Outlet key={outletKey} />
-            </MapLayoutContext.Provider>
+            <Box
+              sx={{
+                maxWidth: isMapLayout ? 'none' : '1280px',
+                margin: isMapLayout ? '0' : '0 auto',
+              }}
+            >
+              <MapLayoutContext.Provider value={mapLayoutContextValue}>
+                <Outlet key={outletKey} />
+              </MapLayoutContext.Provider>
+            </Box>
           </Box>
         </Box>
       </Box>

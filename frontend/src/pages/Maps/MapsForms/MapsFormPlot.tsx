@@ -73,7 +73,16 @@ function MapsFormPlot({
         </Box>
       )}
 
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', mt: 2, gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          mt: 1,
+          gap: 1,
+          paddingRight: '8px',
+        }}
+      >
         <PVButton onClick={onCancel} variants={{ type: 'secondary', scope: 'crud' }}>
           {t('common.cancel')}
         </PVButton>

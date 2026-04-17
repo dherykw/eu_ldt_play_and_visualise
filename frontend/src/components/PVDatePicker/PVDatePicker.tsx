@@ -87,6 +87,7 @@ function PVDatePicker<T extends FieldValues>({
                 },
                 actionBar: {
                   actions: ['clear'],
+                  sx: { '& .MuiButton-root': { textTransform: 'none' } },
                 },
               }}
               localeText={{

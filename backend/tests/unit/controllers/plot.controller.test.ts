@@ -10,36 +10,36 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Transaction } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  checkPlotDependencies,
-  createPlot,
-  deletePlot,
-  exportPlotAsDataFile,
-  exportPlotAsImage,
-  findDataLayerByName,
-  listPlotById,
-  listPlots,
-  updatePlot,
+    checkPlotDependencies,
+    createPlot,
+    deletePlot,
+    exportPlotAsDataFile,
+    exportPlotAsImage,
+    findDataLayerByName,
+    listPlotById,
+    listPlots,
+    updatePlot,
 } from '../../../src/controllers/plot.controller';
 import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-  checkPlotDependenciesService,
-  createPlotService,
-  deletePlotService,
-  findPlotByNameService,
-  listPlotByIdService,
-  listPlotsService,
-  updatePlotService,
+    checkPlotDependenciesService,
+    createPlotService,
+    deletePlotService,
+    findPlotByNameService,
+    listPlotByIdService,
+    listPlotsService,
+    updatePlotService,
 } from '../../../src/services/plot.service';
 import {
-  exportPlotAsDataFileService,
-  exportPlotAsImageService,
+    exportPlotAsDataFileService,
+    exportPlotAsImageService,
 } from '../../../src/services/plotExport.service';
 import {
-  PlotBody,
-  PlotListRoute,
-  PlotParams,
+    PlotBody,
+    PlotListRoute,
+    PlotParams,
 } from '../../../src/types/plots.type';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
@@ -262,7 +262,7 @@ describe('createPlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating plot',
-      details: 'Data layer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -283,7 +283,7 @@ describe('createPlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error creating plot',
-      details: 'Plot name already exists',
+      details: 'A plot with this name already exists',
     });
   });
 
@@ -501,8 +501,8 @@ describe('listPlots controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plots',
-      details: 'Data layer not found',
+      error: 'Error listing plots',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -713,7 +713,7 @@ describe('findDataLayerByName controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error fetching plot by name',
-      details: 'Data layer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -821,8 +821,8 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot',
-      details: 'Plot or DataLayer not found',
+      error: 'Error fetching plot by Id',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -837,8 +837,8 @@ describe('listPlotById controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot',
-      details: 'Plot or DataLayer not found',
+      error: 'Error fetching plot by Id',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -1003,7 +1003,7 @@ describe('updatePlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Plot or DataLayer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -1022,7 +1022,7 @@ describe('updatePlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Plot or DataLayer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -1079,7 +1079,7 @@ describe('updatePlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error updating plot',
-      details: 'Plot name already exists',
+      details: 'A plot with this name already exists',
     });
   });
 
@@ -1263,7 +1263,7 @@ describe('deletePlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
-      details: 'Plot or DataLayer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -1282,7 +1282,7 @@ describe('deletePlot controller', () => {
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error deleting plot',
-      details: 'Plot or DataLayer not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -1554,12 +1554,10 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      sanitizeResponse({
-        error: 'Not Found',
-        details: 'Plot or Data layer not found',
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'The requested resource was not found',
+    });
   });
 
   it('should return 400 when DataLayer is not found', async () => {
@@ -1572,12 +1570,10 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
-    expect(sendMock).toHaveBeenCalledWith(
-      sanitizeResponse({
-        error: 'Not Found',
-        details: 'Plot or Data layer not found',
-      })
-    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'The requested resource was not found',
+    });
   });
 
   it('should return 500 for unknown errors', async () => {
@@ -2089,8 +2085,8 @@ describe('checkPlotDependencies controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error checking Plot dependencies',
-      details: 'Plot or DataLayer not found',
+      error: 'Error checking plot dependencies',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -2105,8 +2101,8 @@ describe('checkPlotDependencies controller', () => {
       HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error checking Plot dependencies',
-      details: 'Plot or DataLayer not found',
+      error: 'Error checking plot dependencies',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -2118,10 +2114,11 @@ describe('checkPlotDependencies controller', () => {
     await checkPlotDependencies(req as any, res);
 
     expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
     );
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Error checking plot dependencies',
+      details: 'A required field is missing',
     });
   });
 

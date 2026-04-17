@@ -11,20 +11,20 @@ import { CookieSerializeOptions } from '@fastify/cookie';
 import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  callback,
-  getLoginUrl,
-  getUser,
-  logout,
-  refreshToken,
+    callback,
+    getLoginUrl,
+    getUser,
+    logout,
+    refreshToken,
 } from '../../../src/controllers/auth.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import * as authService from '../../../src/services/auth-back.service';
 import { Roles } from '../../../src/types/roles.enum';
 import {
-  ACCESS_TOKEN_MOCK,
-  ID_TOKEN_MOCK,
-  INVALID_TOKEN_MOCK,
-  REFRESH_TOKEN_MOCK,
+    ACCESS_TOKEN_MOCK,
+    ID_TOKEN_MOCK,
+    INVALID_TOKEN_MOCK,
+    REFRESH_TOKEN_MOCK,
 } from '../../constants';
 
 interface CustomFastifyRequest extends FastifyRequest {
@@ -49,10 +49,6 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
     refreshToken: vi.fn(),
     logout: vi.fn(),
   },
-}));
-
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
 }));
 
 describe('Auth Controller', () => {

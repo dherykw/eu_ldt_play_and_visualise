@@ -15,7 +15,6 @@ import {
   DataLayerBody,
   DataLayerType,
 } from '../../../src/types/dataLayer.types';
-import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
@@ -43,10 +42,6 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 const mockTransaction: Transaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
@@ -62,7 +57,6 @@ beforeEach(() => {
   vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
     mockTransaction
   );
-  vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
 });
 
 describe('createDataLayer', () => {
@@ -401,7 +395,7 @@ describe('createDataLayer', () => {
     expect(mockReply.status).toHaveBeenCalledWith(409);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error creating data layer',
-      details: 'Data layer name already exists',
+      details: 'A data layer with this name already exists',
     });
   });
 });

@@ -10,12 +10,12 @@ import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Instance } from '../models/instance.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
-import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
+import { handleControllerError } from '../utils/errorUtils.js';
+import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'instance.controller.ts';
 const LIST_ERROR_MESSAGE = 'Error fetching instances';
@@ -83,9 +83,6 @@ export const listInstances = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: LIST_ERROR_MESSAGE,
-    });
+    handleControllerError(req, res, error, 'fetching instances', 'instance');
   }
 };

@@ -4,9 +4,12 @@
  * Authors:
  *   Luis Aviles
  */
-import { FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  handleControllerError,
+  serializeErrorForLogging,
+} from '../../../src/utils/errorUtils';
 
 describe('errorUtils', () => {
   describe('serializeErrorForLogging', () => {
@@ -95,6 +98,169 @@ describe('errorUtils', () => {
       serializeErrorForLogging(mockRequest as FastifyRequest, undefined);
 
       expect((mockRequest.raw as any).context.errorMessage).toBeUndefined();
+    });
+  });
+
+  describe('handleControllerError', () => {
+    let mockRequest: Partial<FastifyRequest>;
+    let mockReply: Partial<FastifyReply>;
+    let sendSpy: ReturnType<typeof vi.fn>;
+    let statusSpy: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+      mockRequest = {
+        raw: {
+          context: {},
+        } as any,
+      };
+      sendSpy = vi.fn();
+      statusSpy = vi.fn().mockReturnValue({ send: sendSpy });
+      mockReply = {
+        status: statusSpy,
+      } as any;
+    });
+
+    it('should return 409 when error message includes "already exists"', () => {
+      const error = new Error('Map already exists');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'creating map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(409);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error creating map',
+        details: 'A map with this name already exists',
+      });
+      expect((mockRequest.raw as any).context.errorMessage).toContain(
+        'already exists'
+      );
+    });
+
+    it('should return 403 when error message includes "Forbidden access"', () => {
+      const error = new Error('Forbidden access to private map');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'updating map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(403);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error updating map',
+        details: 'You do not have permission to access this map',
+      });
+    });
+
+    it('should return 400 when error message includes "not found"', () => {
+      const error = new Error('Map not found');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'fetching map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(400);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error fetching map',
+        details: 'The requested resource was not found',
+      });
+    });
+
+    it('should return 500 and serialize error when no mapping matches', () => {
+      const error = new Error('Unexpected database timeout');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'creating map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(500);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error creating map',
+      });
+      const logged = JSON.parse(
+        (mockRequest.raw as any).context.errorMessage
+      );
+      expect(logged.message).toBe('Unexpected database timeout');
+    });
+
+    it('should use "resource" as default when resource parameter is not provided', () => {
+      const error = new Error('already exists');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'creating item'
+      );
+
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error creating item',
+        details: 'A resource with this name already exists',
+      });
+    });
+
+    it('should handle non-Error values', () => {
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        'string error not found',
+        'deleting map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(400);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error deleting map',
+        details: 'The requested resource was not found',
+      });
+    });
+
+    it('should handle null error and fallback to 500', () => {
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        null,
+        'fetching maps',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(500);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error fetching maps',
+      });
+    });
+
+    it('should match the first mapping when error contains multiple keywords', () => {
+      const error = new Error('Resource already exists and not found');
+
+      handleControllerError(
+        mockRequest as FastifyRequest,
+        mockReply as FastifyReply,
+        error,
+        'creating map',
+        'map'
+      );
+
+      expect(statusSpy).toHaveBeenCalledWith(409);
+      expect(sendSpy).toHaveBeenCalledWith({
+        error: 'Error creating map',
+        details: 'A map with this name already exists',
+      });
     });
   });
 });

@@ -16,7 +16,6 @@ import {
 } from '../types/asset.type.js';
 import { DataLayerBody } from '../types/dataLayer.types.js';
 import { SelectResponse } from '../types/filter.type.js';
-import { toSelectResponse } from '../utils/response.mapper.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -24,6 +23,7 @@ import {
 } from '../utils/assetHelper.js';
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toDataLayerResponse } from '../utils/datalayer.mapper.js';
+import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import {
   analyzeDataLayerDependencies,
@@ -117,7 +117,7 @@ export async function getDataLayerByIdService(dataLayerId: string) {
   });
 
   if (!dataLayer) {
-    return null;
+    throw new Error('DataLayer not found for the provided dataLayerId');
   }
 
   return toDataLayerResponse(dataLayer, (dataLayer as any).datasource);

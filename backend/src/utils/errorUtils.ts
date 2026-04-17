@@ -4,7 +4,9 @@
  * Authors:
  *   Luis Aviles
  */
-import { FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
+
 
 export const serializeErrorForLogging = (
   req: FastifyRequest,
@@ -18,3 +20,32 @@ export const serializeErrorForLogging = (
     });
   }
 };
+
+export function handleControllerError(
+  req: FastifyRequest,
+  res: FastifyReply,
+  error: unknown,
+  operation: string,
+  resource?: string,
+): void {
+  const errorMessage = String(error);
+  const opResource = resource ?? 'resource';
+
+  const MAPPINGS = [
+    { match: 'already exists', status: HTTP_CONSTANTS.HTTP_STATUS_CONFLICT, details: `A ${opResource} with this name already exists` },
+    { match: 'Forbidden access', status: HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, details: `You do not have permission to access this ${opResource}` },
+    { match: 'not found', status: HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, details: 'The requested resource was not found' },
+    { match: 'required', status: HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, details: 'A required field is missing' },
+  ];
+
+  for (const { match, status, details } of MAPPINGS) {
+    if (errorMessage.includes(match)) {
+      req.raw.context!.errorMessage = errorMessage;
+      res.status(status).send({ error: `Error ${operation}`, details });
+      return;
+    }
+  }
+
+  serializeErrorForLogging(req, error);
+  res.status(500).send({ error: `Error ${operation}` });
+}

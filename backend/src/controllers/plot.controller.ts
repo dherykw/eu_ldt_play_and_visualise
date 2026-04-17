@@ -36,14 +36,13 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
 
 const FILE = 'plot.controller.ts';
-
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,
   res: FastifyReply
@@ -75,28 +74,7 @@ export const createPlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdPlot));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Data layer not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating plot',
-        details: 'Data layer not found',
-      });
-    }
-
-    if(errorMessage.includes('Plot name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating plot',
-        details: 'Plot name already exists',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating plot',
-    });
+    handleControllerError(req, res, error, 'creating plot', 'plot');
   }
 };
 
@@ -175,20 +153,7 @@ export const listPlots = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Data layer not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plots',
-        details: 'Data layer not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error listing plots',
-    });
+    handleControllerError(req, res, error, 'listing plots', 'plot');
   }
 };
 
@@ -215,20 +180,7 @@ export const listPlotById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(plot));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching plot',
-        details: 'Plot or DataLayer not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching plot by Id',
-    });
+    handleControllerError(req, res, error, 'fetching plot by Id', 'plot');
   }
 };
 
@@ -261,20 +213,7 @@ export const findDataLayerByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send([{ id: sanitizedPlot.id, name: sanitizedPlot.name }]);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Data layer not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: ERROR_MSG,
-        details: 'Data layer not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: ERROR_MSG,
-    });
+    handleControllerError(req, res, error, 'fetching plot by name', 'plot');
   }
 };
 
@@ -310,28 +249,7 @@ export const updatePlot = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedPlot));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating plot',
-        details: 'Plot or DataLayer not found',
-      });
-    }
-
-    if(errorMessage.includes('Plot name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error updating plot',
-        details: 'Plot name already exists',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating plot',
-    });
+    handleControllerError(req, res, error, 'updating plot', 'plot');
   }
 };
 
@@ -365,20 +283,7 @@ export const deletePlot = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await transaction.rollback();
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting plot',
-        details: 'Plot or DataLayer not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting plot',
-    });
+    handleControllerError(req, res, error, 'deleting plot', 'plot');
   }
 };
 
@@ -447,22 +352,7 @@ export const exportPlotAsDataFile = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(responseData);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send(
-        sanitizeResponse({
-          error: 'Not Found',
-          details: 'Plot or DataLayer not found',
-        })
-      );
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error exporting plot data',
-    });
+    handleControllerError(req, res, error, 'exporting plot data', 'plot');
   }
 };
 
@@ -532,19 +422,7 @@ export const exportPlotAsImage = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(plotImageBuffer);
   } catch (error) {    
-    serializeErrorForLogging(req, error);
-    if (error instanceof Error) {
-      if (error.message.toLocaleLowerCase().includes('data layer not found')) {
-        req.raw.context!.errorMessage = 'Data layer not found in database';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: 'Error exporting plot as image', details: 'Data layer not found' });
-      }
-    }
-
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error exporting plot as image',
-    });
+    handleControllerError(req, res, error, 'exporting plot as image', 'plot');
   }
 };
 
@@ -579,22 +457,6 @@ export const checkPlotDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (
-        error.message === 'Plot not found' ||
-        error.message === 'Data layer not found'
-      ) {
-        req.raw.context!.errorMessage = error.message;
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking Plot dependencies',
-          details: 'Plot or DataLayer not found',
-        });
-      }
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking plot dependencies',
-    });
+    handleControllerError(req, res, error, 'checking plot dependencies', 'plot');
   }
 };

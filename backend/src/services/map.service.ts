@@ -275,7 +275,7 @@ export async function getMapByIdService(mapId: string) {
     ],
   });
   if (!map) {
-    return null;
+    throw new Error('Map not found');
   }
 
   const dlRows = await Map.findAll({

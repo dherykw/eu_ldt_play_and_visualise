@@ -15,35 +15,35 @@ import { SecurityConfiguration as SecurityConfigModel } from '../../../src/model
 import { SourceConfiguration as SourceConfigModel } from '../../../src/models/sourceConfiguration.model';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import {
-  insertAsset,
-  updateAssetWithLineage,
+    insertAsset,
+    updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import {
-  buildSecurityConfigData,
-  checkDataSourceDependenciesService,
-  createDataSourceService,
-  deleteDataSourceService,
-  getDataSourceByIdService,
-  getDataSourceByNameService,
-  listDataSourcesService,
-  updateDataSourceService,
+    buildSecurityConfigData,
+    checkDataSourceDependenciesService,
+    createDataSourceService,
+    deleteDataSourceService,
+    getDataSourceByIdService,
+    getDataSourceByNameService,
+    listDataSourcesService,
+    updateDataSourceService,
 } from '../../../src/services/data-source.service';
 import {
-  analyzeDataSourcesDependencies,
-  cascadeDeleteDataSource,
+    analyzeDataSourcesDependencies,
+    cascadeDeleteDataSource,
 } from '../../../src/services/deleteDependencies/deleteDataSource.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { SecurityType, SourceType } from '../../../src/types/dataSource.types';
 import { Roles } from '../../../src/types/roles.enum';
 import {
-  createAssetHandler,
-  deleteAssetHandler,
-  updateAssetHandler,
+    createAssetHandler,
+    deleteAssetHandler,
+    updateAssetHandler,
 } from '../../../src/utils/assetHelper';
 import { buildQuery } from '../../../src/utils/buildQueryFilter';
 import {
-  toDataSourceResponse,
-  toDataSourceTechnicianResponse,
+    toDataSourceResponse,
+    toDataSourceTechnicianResponse,
 } from '../../../src/utils/datasources.mapper';
 
 const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
@@ -924,16 +924,13 @@ describe('data-source.service', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
-    it('should return null if data source not found', async () => {
+    it('should throw error if data source not found', async () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
-      const result = await updateDataSourceService(
-        'ds-123',
-        mockBody,
-        'token123'
-      );
+      await expect(
+        updateDataSourceService('ds-123', mockBody, 'token123')
+      ).rejects.toThrow('Data source not found');
 
-      expect(result).toBeNull();
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 

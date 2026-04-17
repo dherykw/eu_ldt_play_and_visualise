@@ -9,6 +9,7 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
   createUserCookiesPolicyService,
@@ -16,9 +17,8 @@ import {
   updateUserCookiesPolicyService,
 } from '../services/cookies-policy.service.js';
 import { CreateUserCookiesPolicyBody } from '../types/cookies-policy.types.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { validate as isValidUUID } from 'uuid';
 
 const FILE = 'cookies-policy.controller.ts';
 
@@ -59,7 +59,7 @@ export const createUserCookiesPolicy = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(sanitizedResult);
   } catch (error) {
     const errorMessage = String(error);
-
+    
     if (errorMessage.includes('Cookie policy already accepted')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
@@ -67,7 +67,7 @@ export const createUserCookiesPolicy = async (
         details: 'Cookie policy already accepted',
       });
     }
-
+    
     if (errorMessage.includes('Invalid data')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -75,19 +75,7 @@ export const createUserCookiesPolicy = async (
         details: 'Invalid data provided',
       });
     }
-
-    if (errorMessage.includes('Cookie not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating cookie policy',
-        details: 'Cookie not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating cookie policy',
-    });
+    handleControllerError(req, res, error, 'creating cookie policy', 'cookies-policy');
   }
 };
 
@@ -127,20 +115,7 @@ export const findCookiePolicyByUserId = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('User ID is required')) {
-      request.raw.context!.errorMessage = errorMessage;
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error finding user cookies policy',
-        details: 'User ID is required',
-      });
-    }
-
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error finding user cookies policy',
-    });
+    handleControllerError(request, reply, error, 'finding user cookies policy', 'cookies-policy');
   }
 };
 
@@ -180,7 +155,7 @@ export const updateUserCookiesPolicy = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizedResult);
   } catch (error: unknown) {
     const errorMessage = String(error);
-
+    
     if (errorMessage.includes('Invalid data')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
@@ -188,18 +163,6 @@ export const updateUserCookiesPolicy = async (
         details: 'Invalid data provided',
       });
     }
-
-    if (errorMessage.includes('Cookie not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating cookie policy',
-        details: 'Cookie not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating cookie policy',
-    });
+    handleControllerError(req, res, error, 'updating cookie policy', 'cookies-policy');
   }
 };

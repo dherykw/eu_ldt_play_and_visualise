@@ -380,8 +380,7 @@ export async function updateDataSourceService(
       transaction: t,
     });
     if (!dataSource) {
-      await t?.rollback();
-      return null;
+      throw new Error('Data source not found');
     }
 
     if (body.name) {

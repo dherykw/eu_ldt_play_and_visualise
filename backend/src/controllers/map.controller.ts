@@ -34,7 +34,7 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -66,29 +66,7 @@ export const createMap = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdMap));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating map',
-        details: 'A map with this name already exists',
-      });
-      return;
-    }
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating map',
-        details: 'The referenced resource was not found',
-      });
-      return;
-    }
-    serializeErrorForLogging(req, error);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating map',
-    });
+    handleControllerError(req, res, error, 'creating map', 'map');
   }
 };
 
@@ -116,14 +94,6 @@ export const getMapById = async (
 
     const mapData = await getMapByIdService(mapId);
 
-    if (!mapData) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no map record found for the provided mapId in the database';
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching map by Id', details: 'Map not found' });
-    }
-
     if (mapData.scope === MapScope.PRIVATE && mapData.owner !== userInfo.sub) {
       req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -136,24 +106,7 @@ export const getMapById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(mapData));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('MapId is required')) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching map by Id',
-        details: 'MapId parameter is required',
-      });
-    }
-    if (errorMessage.includes('Forbidden access to private map')) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error fetching map by Id',
-        details: 'You do not have permission to access this map',
-      });
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching map',
-    });
+      handleControllerError(req, res, error, 'fetching map by Id', 'map');
   }
 };
 
@@ -222,10 +175,7 @@ export const listMaps = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching maps',
-    });
+      handleControllerError(req, res, error, 'fetching maps');
   }
 };
 
@@ -259,35 +209,7 @@ export const updateMap = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedMap));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Forbidden access to private map')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error updating map',
-        details: 'You do not have permission to update this map',
-      });
-    }
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating map',
-        details: 'The requested resource was not found',
-      });
-    }
-
-    if (errorMessage.includes('already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error updating map',
-        details: 'A map with this name already exists',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating map',
-    });
+      handleControllerError(req, res, error, 'updating map', 'map');
   }
 };
 
@@ -314,41 +236,13 @@ export const deleteMap = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
-    const result = await deleteMapService(mapId, userInfo.sub, t);
-
-    if (!result) {
-      await t?.rollback();
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: map not found for deletion';
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error deleting map', details: 'Map not found' });
-    }
+    await deleteMapService(mapId, userInfo.sub, t);
 
     await t?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await t?.rollback();
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Forbidden access to private map')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error deleting map',
-        details: 'You do not have permission to delete this map',
-      });
-    }
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting map',
-        details: 'The requested resource was not found',
-      });
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting map',
-    });
+      handleControllerError(req, res, error, 'deleting map', 'map');
   }
 };
 
@@ -375,10 +269,7 @@ export const getMapByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(map ? [sanitizeResponse({ id: map.id, name: map.name })] : []);
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving map by name',
-    });
+      handleControllerError(req, res, error, 'retrieving map by name', 'map');
   }
 };
 
@@ -445,19 +336,7 @@ export const exportMapImage = async (
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error exporting map',
-        details: 'The requested resource was not found',
-      });
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error exporting map',
-    });
+      handleControllerError(req, res, error, 'exporting map', 'map');
   }
 };
 
@@ -517,19 +396,7 @@ export const exportMapData = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(JSON.stringify(geoJson));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error exporting map',
-        details: 'The requested resource was not found',
-      });
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error exporting map',
-    });
+      handleControllerError(req, res, error, 'exporting map', 'map');
   }
 };
 
@@ -581,10 +448,7 @@ export const getInstanceFile = async (
         details: 'You do not have access to this instance',
       });
     }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: ERROR_FETCHING,
-    });
+    handleControllerError(req, res, error, 'fetching report instance file', 'instance');
   }
 };
 
@@ -618,27 +482,7 @@ export const checkMapDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (error.message === 'Map not found') {
-        req.raw.context!.errorMessage = 'Map not found in database';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking map dependencies',
-          details: 'Map not found',
-        });
-      }
-      if (error.message === 'mapId is required') {
-        req.raw.context!.errorMessage = 'mapId validation failed';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking map dependencies',
-          details: 'mapId is required',
-        });
-      }
-      req.raw.context!.errorMessage = error.message;
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking map dependencies',
-    });
+    handleControllerError(req, res, error, 'checking map dependencies', 'map');
   }
 };
 
@@ -673,20 +517,8 @@ export const checkMapLayerDependencies = async (
       hasDependencies,
       dependencies: hasDependencies ? dependencies : null,
     });
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (error.message === 'Map not found') {
-        req.raw.context!.errorMessage = 'Map not found in database';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking map layer dependencies',
-          details: 'Map not found',
-        });
-      }
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking map dependencies',
-    });
+  } catch (error) {
+      handleControllerError(req, res, error, 'checking map layer dependencies', 'map layer');
   }
 };
 
@@ -717,25 +549,6 @@ export const checkMapPlotDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (error.message === 'Map not found') {
-        req.raw.context!.errorMessage = 'Map not found in database';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking map plot dependencies',
-          details: 'Map not found',
-        });
-      }
-      if (error.message === 'Plot not found') {
-        req.raw.context!.errorMessage = 'Plot not found in database';
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking map plot dependencies',
-          details: 'Plot not found',
-        });
-      }
-    }
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking map plot dependencies',
-    });
+    handleControllerError(req, res, error, 'checking map plot dependencies', 'map plot');
   }
 };

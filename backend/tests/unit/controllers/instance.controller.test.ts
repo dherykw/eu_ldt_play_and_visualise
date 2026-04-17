@@ -23,10 +23,6 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 vi.mock('../../../src/models/instance.model.js', () => ({
   Instance: {
     getAttributes: vi.fn(() => ({

@@ -1143,15 +1143,14 @@ describe('map.service', () => {
       expect(Map.findByPk).not.toHaveBeenCalled();
     });
 
-    it('should return null if map is not found', async () => {
+    it('should throw error if map is not found', async () => {
       vi.mocked(Map.findByPk).mockResolvedValue(null);
 
-      const result = await getMapByIdService(
-        '123e4567-e89b-12d3-a456-426614174000'
-      );
+      await expect(
+        getMapByIdService('123e4567-e89b-12d3-a456-426614174000')
+      ).rejects.toThrow('Map not found');
 
       expect(Map.findByPk).toHaveBeenCalled();
-      expect(result).toBeNull();
     });
   });
 

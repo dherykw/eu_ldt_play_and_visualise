@@ -347,7 +347,7 @@ export async function createReportService(
     if (!map) throw new Error('Map not found');
 
     if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
-      throw new Error('Insufficient permissions to access this map');
+      throw new Error('Forbidden access to private map');
     }
 
     const existingReport = await getReportByNameService(body.name, mapId);

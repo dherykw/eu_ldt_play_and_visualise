@@ -44,9 +44,6 @@ const FAKE_NOW = 1762870601001;
 vi.mock('../../../src/utils/report.utils.js', () => ({
   getFileReportName: vi.fn(() => `report_${FAKE_NOW}.pdf`),
 }));
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
 vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/services/report.service.js', async () => {
   const actual = await vi.importActual<typeof import('../../../src/services/report.service.js')>('../../../src/services/report.service.js');
@@ -404,7 +401,7 @@ describe('Report Controller', () => {
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
       } as any);
-      const error = new Error('Insufficient permissions to access this map');
+      const error = new Error('Forbidden access to private map');
       vi.mocked(createReportService).mockRejectedValue(error);
 
       await createReport(createReportRequest, mockReply as FastifyReply);
@@ -420,7 +417,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Insufficient permissions to access this map',
+        details: 'You do not have permission to access this report',
       });
     });
 
@@ -456,7 +453,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
-        details: 'Report name already exists',
+        details: 'A report with this name already exists',
       });
     });
   });
@@ -683,7 +680,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching report by name',
-        details: 'Name and Map ID are required',
+        details: 'A required field is missing',
       });
     });
 
@@ -706,7 +703,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error retrieving report by name',
+        error: 'Error fetching report by name',
       });
     });
 
@@ -730,7 +727,7 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error retrieving report by name',
+        error: 'Error fetching report by name',
       });
     });
   });
@@ -1467,8 +1464,12 @@ describe('Report Controller', () => {
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating',
+      });
     });
 
     it('should handle service errors with details', async () => {
@@ -1528,8 +1529,12 @@ describe('Report Controller', () => {
 
       await updateReport(updateReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating',
+      });
     });
 
     it('should return status 409 when report name already exists', async () => {
@@ -1575,7 +1580,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error updating report',
-        details: 'Report name already exists',
+        details: 'A report with this name already exists',
       });
     });
   });
@@ -1692,7 +1697,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'Required parameters are missing',
+        details: 'A required field is missing',
       });
     });
 
@@ -1721,7 +1726,7 @@ describe('Report Controller', () => {
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error generating report file',
-        details: 'Report or map not found',
+        details: 'The requested resource was not found',
       });
     });
 
@@ -1999,8 +2004,12 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting',
+      });
     });
 
     it('should handle service errors with details', async () => {;
@@ -2056,8 +2065,12 @@ describe('Report Controller', () => {
 
       await deleteReport(deleteReportRequest, mockReply as FastifyReply);
 
-      expect(mockReply.status).not.toHaveBeenCalled();
-      expect(mockReply.send).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting',
+      });
     });
   });
 });

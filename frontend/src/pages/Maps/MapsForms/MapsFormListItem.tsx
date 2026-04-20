@@ -18,12 +18,12 @@ import {
 } from '@dnd-kit/core';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { getDefaultLayerColor } from '@ldt-pv/shared';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { getDefaultLayerColor } from '@ldt-pv/shared';
 import { accordionStyleSx } from '../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
@@ -162,7 +162,13 @@ function MapsFormListItem({
             )}
           </Box>
         </AccordionSummary>
-        <Box sx={{ borderRadius: 2, backgroundColor: '#f9f9f9', padding: 1 }}>
+        <Box
+          sx={{
+            borderRadius: 2,
+            backgroundColor: '#F2F4F5',
+            padding: items.length > 0 || form ? 1 : 0,
+          }}
+        >
           {form && <Box sx={{ mb: 2 }}>{form}</Box>}
           <DndContext
             sensors={sensors}
@@ -174,7 +180,7 @@ function MapsFormListItem({
               <Box
                 sx={{
                   backgroundColor: '#FFFFFF',
-                  border: '1px solid #C4C9CF',
+                  border: items.length > 0 ? '1px solid #C4C9CF' : 'none',
                   borderRadius: '4px',
                 }}
               >

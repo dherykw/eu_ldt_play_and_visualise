@@ -6,6 +6,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 
 const DEFAULT_REPORT_FIELDS = {
   description: 'Test report description',
@@ -54,23 +55,64 @@ test.describe('Reports CRUD', () => {
 
     const createReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
     expect(createReportRes.status()).toBe(201);
-    const duplicateReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
 
     const createdReport = await createReportRes.json();
-    const reportId =
-      createdReport?.data?.id || createdReport?.id || createdReport?.reportId || createdReport?.report?.id;
+    const reportId = createdReport.id;
     expect(reportId, 'Report ID should be returned').toBeDefined();
 
+    const createAssetData = await getAssetData(api, baseURL, reportId);
+    expect(createAssetData).toStrictEqual({
+      name: reportName,
+      type: 'Report',
+      deleted: false,
+      lineage: [{ asset_id: mapId, relation: 'CHILD' }],
+      changes: ['CREATE'],
+    });
+
+    const createRelatedParent = await getAssetData(api, baseURL, mapId);
+    const createRelatedLineage = createRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
+    expect(createRelatedLineage).toStrictEqual([{ asset_id: reportId, relation: 'PARENT' }]);
+
+    const duplicateReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
+
+    const newName = `updated-${reportName}`;
     const updateReportRes = await api.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
       data: {
         ...createReportPayload,
+        name: newName,
         description: 'Updated report description',
       },
     });
     expect(updateReportRes.status()).toBe(200);
 
+    const updateAssetData = await getAssetData(api, baseURL, reportId);
+    expect(updateAssetData).toStrictEqual({
+      name: reportName,
+      type: 'Report',
+      deleted: false,
+      lineage: [{ asset_id: mapId, relation: 'CHILD' }],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
+    const updateRelatedParent = await getAssetData(api, baseURL, mapId);
+    const updateRelatedLineage = updateRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
+    expect(updateRelatedLineage).toStrictEqual([{ asset_id: reportId, relation: 'PARENT' }]);    
+
     const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(deleteReportRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, reportId);
+    expect(deleteAssetData).toStrictEqual({
+      name: reportName,
+      type: 'Report',
+      deleted: true,
+      lineage: [{ asset_id: mapId, relation: 'CHILD' }],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
+
+    const deleteRelatedParent = await getAssetData(api, baseURL, mapId);
+    const deleteRelatedLineage = deleteRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
+    expect(deleteRelatedLineage).toStrictEqual([]);    
 
     expect(duplicateReportRes.status(), 'Resource with same name should not be created.').toBe(409);
   });

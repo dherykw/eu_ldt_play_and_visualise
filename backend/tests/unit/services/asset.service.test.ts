@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Asset } from '../../../src/models/asset.model';
@@ -23,6 +24,7 @@ import {
 } from '../../../src/services/asset.service';
 import {
   ActionType,
+  AssetBody,
   AssetChangeType,
   AssetLineageType,
   RelationType,
@@ -79,7 +81,7 @@ describe('asset.service', () => {
   });
 
   describe('createAssetService', () => {
-    const mockBodyBase = {
+    const mockBodyBase: AssetBody = {
       name: 'Test',
       type: 'Municipality',
       data_id: '123e4567-e89b-12d3-a456-426614674020',
@@ -113,6 +115,7 @@ describe('asset.service', () => {
       await insertAsset(mockBodyBase, mockTransaction);
       expect(Asset.create).toHaveBeenCalledWith(
         {
+          id: '123e4567-e89b-12d3-a456-426614674020',
           name: 'Test',
           type: 'Municipality',
           data_id: '123e4567-e89b-12d3-a456-426614674020',
@@ -255,6 +258,7 @@ describe('asset.service', () => {
           },
           { model: AssetLineage },
         ],
+        order: [[AssetChange, 'created_at', 'ASC']],
       });
       expect(result).toEqual(mockAsset);
     });

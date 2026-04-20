@@ -465,6 +465,7 @@ describe('municipalityService', () => {
       const mockDestroy = vi.fn().mockResolvedValue(undefined);
 
       const mockMunicipality = {
+        dataValues: { id: mockId },
         destroy: mockDestroy,
       };
 
@@ -489,7 +490,12 @@ describe('municipalityService', () => {
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith(mockId, mockUserId);
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        mockId,
+        mockUserId,
+        mockMunicipality.dataValues,
+        []
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetData.assetId,
         mockAssetData.assetChange,

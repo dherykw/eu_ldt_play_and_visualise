@@ -7,6 +7,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 
 const DEFAULT_PLOT_CONFIGURATION = {
   values: '["CHANGED","CAPIN"]',
@@ -77,16 +78,30 @@ test.describe('Plots CRUD', () => {
     const createPlotRes = await api.post(baseURL + `/dataLayers/${dataLayerId}/plots`, { data: createPlotPayload });
     expect(createPlotRes.status()).toBe(201);
 
-    const duplicatePlotRes = await api.post(baseURL + `/dataLayers/${dataLayerId}/plots`, { data: createPlotPayload });
-
     const createdPlot = await createPlotRes.json();
     const plotId = createdPlot?.data?.id || createdPlot?.id || createdPlot?.plotId || createdPlot?.plot?.id;
     expect(plotId, 'Plot ID should be returned').toBeDefined();
 
+    const createAssetData = await getAssetData(api, baseURL, plotId);
+    expect(createAssetData).toStrictEqual({
+      name: plotName,
+      type: 'Plot',
+      deleted: false,
+      lineage: [{ asset_id: dataLayerId, relation: 'CHILD' }],
+      changes: ['CREATE'],
+    });
+
+    const createRelatedParent = await getAssetData(api, baseURL, dataLayerId);
+    const createRelatedLineage = createRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === plotId);
+    expect(createRelatedLineage).toStrictEqual([{ asset_id: plotId, relation: 'PARENT' }]);
+
+    const duplicatePlotRes = await api.post(baseURL + `/dataLayers/${dataLayerId}/plots`, { data: createPlotPayload });
+
+    const newName = `updated-${plotName}`;
     const updatePlotRes = await api.put(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`, {
       data: {
         ...createPlotPayload,
-        name: `${plotName}-updated`,
+        name: newName,
         configuration: {
           ...createPlotPayload.configuration,
           xAxisTitle: 'Updated X Title',
@@ -95,8 +110,35 @@ test.describe('Plots CRUD', () => {
       },
     });
     expect(updatePlotRes.status()).toBe(200);
+
+    const updateAssetData = await getAssetData(api, baseURL, plotId);
+    expect(updateAssetData).toStrictEqual({
+      name: plotName,
+      type: 'Plot',
+      deleted: false,
+      lineage: [{ asset_id: dataLayerId, relation: 'CHILD' }],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
+    const updateRelatedParent = await getAssetData(api, baseURL, dataLayerId);
+    const updateRelatedLineage = updateRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === plotId);
+    expect(updateRelatedLineage).toStrictEqual([{ asset_id: plotId, relation: 'PARENT' }]);
+
     const deletePlotRes = await api.delete(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
     expect(deletePlotRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, plotId);
+    expect(deleteAssetData).toStrictEqual({
+      name: plotName,
+      type: 'Plot',
+      deleted: true,
+      lineage: [{ asset_id: dataLayerId, relation: 'CHILD' }],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
+
+    const deleteRelatedParent = await getAssetData(api, baseURL, dataLayerId);
+    const deleteRelatedLineage = deleteRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === plotId);
+    expect(deleteRelatedLineage).toStrictEqual([]);
 
     expect(duplicatePlotRes.status(), 'Resource with same name should not be created.').toBe(409);
   });

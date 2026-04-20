@@ -464,7 +464,7 @@ describe('map.service', () => {
     });
 
     it('should throw an error if style_url DataLayer is not found', async () => {
-      vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
+      vi.mocked(getDataLayerByIdService).mockResolvedValue(null as any);
 
       await expect(createMapService(mockBody, 'user-id-123')).rejects.toThrow(
         'Style URL not found'
@@ -1209,7 +1209,9 @@ describe('map.service', () => {
       });
       expect(deleteAssetHandler).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
-        'user-id-123'
+        'user-id-123',
+        mockMap.dataValues,
+        []
       );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetsData.assetId,
@@ -1319,7 +1321,7 @@ describe('map.service', () => {
       ).rejects.toThrow('Asset handler error');
 
       expect(Map.findByPk).toHaveBeenCalled();
-      expect(mockMap.destroy).toHaveBeenCalled();
+      expect(mockMap.destroy).not.toHaveBeenCalled();
       expect(deleteAssetHandler).toHaveBeenCalled();
     });
 

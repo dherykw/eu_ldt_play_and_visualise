@@ -79,7 +79,7 @@ export async function createDataLayerService(
     );
 
     const relationConfigs: RelationConfig[] = [
-      { relationName: 'datasource_id', relationType: RelationType.PARENT },
+      { relationName: 'datasource_id', relationType: RelationType.USES },
     ];
 
     const assetBody = await createAssetHandler(
@@ -258,7 +258,7 @@ export async function updateDataLayerService(
 
     const dataLayerWithRelations = await getDataLayerByIdService(dataLayerId);
     const relationConfigs: RelationConfig[] = [
-      { relationName: 'DataSources', relationType: RelationType.PARENT },
+      { relationName: 'dataSource', relationType: RelationType.USES },
     ];
 
     const assetsData = await updateAssetHandler(
@@ -317,9 +317,18 @@ export async function deleteDataLayerService(
       );
     }
 
-    await dataLayer.destroy({ transaction: t });
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'datasource_id', relationType: RelationType.USES },
+    ];
 
-    const assetsData = await deleteAssetHandler(dataLayerId, userId);
+    const assetsData = await deleteAssetHandler(
+      dataLayerId,
+      userId,
+      dataLayer.dataValues,
+      relationConfigs
+    );
+
+    await dataLayer.destroy({ transaction: t });
 
     await updateAssetWithLineage(
       assetsData.assetId,

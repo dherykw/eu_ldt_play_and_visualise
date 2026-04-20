@@ -26,6 +26,7 @@ export async function insertAsset(
 ): Promise<void> {
   const asset = await Asset.create(
     {
+      id: body.data_id,
       name: body.name,
       type: body.type,
       owner: body.owner,
@@ -164,6 +165,32 @@ export async function deleteLineage(
   return true;
 }
 
+export async function removeParentLineage(
+  parentDataId: string,
+  childAssetId: string,
+  relationType: string,
+  transaction: any
+): Promise<void> {
+  const parentAsset = (await getAssetByDataId(
+    parentDataId
+  )) as AssetWithAssociations;
+  if (parentAsset) {
+    const lineageToDelete = parentAsset.dataValues.AssetLineages?.find(
+      (lineage: any) =>
+        lineage.asset_id === childAssetId && lineage.relation === relationType
+    );
+    if (lineageToDelete) {
+      const lineageId =
+        typeof lineageToDelete === 'object' && 'id' in lineageToDelete
+          ? (lineageToDelete as any).id
+          : null;
+      if (lineageId) {
+        await AssetLineage.destroy({ where: { id: lineageId }, transaction });
+      }
+    }
+  }
+}
+
 export async function listAssetsService(params: any) {
   const filter = buildQuery(params, Asset);
   const assets = await Asset.findAll({
@@ -187,6 +214,7 @@ export async function getAssetByIdService(id: string): Promise<Asset | null> {
       },
       { model: AssetLineage },
     ],
+    order: [[AssetChange, 'created_at', 'ASC']],
   });
   return asset;
 }

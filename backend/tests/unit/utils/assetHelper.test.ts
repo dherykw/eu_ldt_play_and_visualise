@@ -470,12 +470,14 @@ describe('assetHelper', () => {
   describe('deleteAssetHandler', () => {
     it('should return delete data with valid inputs', async () => {
       const dataId = 'muni123';
+      const mockEntity = { id: 'asset123' };
+      const relationConfigs: RelationConfig[] = [];
 
       vi.mocked(getAssetByDataId).mockResolvedValue({
-        dataValues: { id: 'asset123' },
+        dataValues: mockEntity,
       });
 
-      const result = await deleteAssetHandler(dataId, VALID_USER_ID);
+      const result = await deleteAssetHandler(dataId, VALID_USER_ID, mockEntity, relationConfigs);
 
       expect(result).toEqual({
         assetId: 'asset123',
@@ -489,21 +491,27 @@ describe('assetHelper', () => {
     });
 
     it('should throw an error if asset is not found', async () => {
+      const mockEntity = {};
+      const relationConfigs: RelationConfig[] = [];
       vi.mocked(getAssetByDataId).mockResolvedValue(null);
 
       await expect(
-        deleteAssetHandler('muni123', VALID_USER_ID)
+        deleteAssetHandler('muni123', VALID_USER_ID, mockEntity, relationConfigs)
       ).rejects.toThrow('Asset not found');
     });
 
     it('should throw an error if dataId is missing', async () => {
-      await expect(deleteAssetHandler('', VALID_USER_ID)).rejects.toThrow(
+      const mockEntity = {};
+      const relationConfigs: RelationConfig[] = [];
+      await expect(deleteAssetHandler('', VALID_USER_ID, mockEntity, relationConfigs)).rejects.toThrow(
         'Invalid input parameters'
       );
     });
 
     it('should throw an error if userId is missing', async () => {
-      await expect(deleteAssetHandler('muni123', '')).rejects.toThrow(
+      const mockEntity = {};
+      const relationConfigs: RelationConfig[] = [];
+      await expect(deleteAssetHandler('muni123', '', mockEntity, relationConfigs)).rejects.toThrow(
         'UserId is required'
       );
     });

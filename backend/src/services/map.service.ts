@@ -449,7 +449,7 @@ export async function listMapsService(
   }
 
   return isPaginated
-    ? { maps: mapResponses, total: total!, page, pageSize }
+    ? { maps: mapResponses, total: total ?? 0, page, pageSize }
     : mapResponses;
 }
 
@@ -749,9 +749,16 @@ export async function deleteMapService(mapId: string, userId: string, t: any) {
     await cascadeDeleteMap(mapWithDependencies, userId, t);
   }
 
-  await map.destroy({ transaction: t });
+  const relationConfigs: RelationConfig[] = [];
 
-  const assetsData = await deleteAssetHandler(mapId, userId);
+  const assetsData = await deleteAssetHandler(
+    mapId,
+    userId,
+    map.dataValues,
+    relationConfigs
+  );
+
+  await map.destroy({ transaction: t });
 
   await updateAssetWithLineage(
     assetsData.assetId,

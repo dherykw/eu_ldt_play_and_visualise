@@ -7,6 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { newApiContext, baseURL } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 
 function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
@@ -38,19 +39,51 @@ test.describe('Municipalities CRUD', () => {
     const getByName = await api.get(baseURL + `/municipalities/name/${encodeURIComponent(name)}`);
     expect(getByName.status()).toBe(200);
 
+    const createAssetData = await getAssetData(api, baseURL, id);
+    expect(createAssetData).toStrictEqual({
+      name,
+      type: 'Municipality',
+      deleted: false,
+      lineage: [],
+      changes: ['CREATE'],
+    });
+
     if (id) {
       const duplicateRes = await api.post(baseURL + '/municipalities', { data: createPayload });
       const getById = await api.get(baseURL + `/municipalities/${id}`);
       expect(getById.status()).toBe(200);
+
+      const newName = `updated-${name}`;
       const updateRes = await api.put(baseURL + `/municipalities/${id}`, {
         data: {
           ...createPayload,
+          name: newName,
           region: 'Updated Test Region',
         },
       });
       expect(updateRes.status()).toBe(200);
+
+      const updateAssetData = await getAssetData(api, baseURL, id);
+      expect(updateAssetData).toStrictEqual({
+        name,
+        type: 'Municipality',
+        deleted: false,
+        lineage: [],
+        changes: ['CREATE', 'UPDATE'],
+      });
+
       const deleteRes = await api.delete(baseURL + `/municipalities/${id}`);
       expect(deleteRes.status()).toBe(204);
+
+      const deleteAssetData = await getAssetData(api, baseURL, id);
+      expect(deleteAssetData).toStrictEqual({
+        name,
+        type: 'Municipality',
+        deleted: true,
+        lineage: [],
+        changes: ['CREATE', 'UPDATE', 'DELETE'],
+      });
+
       expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
     }
   });

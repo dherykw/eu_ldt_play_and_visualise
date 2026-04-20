@@ -7,6 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
 
 const DEFAULT_MAP_FIELDS = {
@@ -36,22 +37,53 @@ test.describe('Maps CRUD', () => {
     };
     const createRes = await api.post(baseURL + '/maps', { data: createPayload });
     expect(createRes.status()).toBe(201);
-    const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
     const created = await createRes.json();
     const id = created?.data?.id || created?.id || created?.mapId || created?.map?.id;
     if (!id) return;
 
+    const createAssetData = await getAssetData(api, baseURL, id);
+    expect(createAssetData).toStrictEqual({
+      name,
+      type: 'Map',
+      deleted: false,
+      lineage: [],
+      changes: ['CREATE'],
+    });
+
+    const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
+
+    const newName = `updated-${name}`;
     const updateRes = await api.put(baseURL + `/maps/${id}`, {
       data: {
         ...createPayload,
+        name: newName,
         description: 'Updated map description',
       },
     });
     expect(updateRes.status()).toBe(200);
 
+    const updateAssetData = await getAssetData(api, baseURL, id);
+    expect(updateAssetData).toStrictEqual({
+      name,
+      type: 'Map',
+      deleted: false,
+      lineage: [],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
     const deleteRes = await api.delete(baseURL + `/maps/${id}`);
     expect(deleteRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, id);
+    expect(deleteAssetData).toStrictEqual({
+      name,
+      type: 'Map',
+      deleted: true,
+      lineage: [],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
+
     expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
   });
 

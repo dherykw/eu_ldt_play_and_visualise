@@ -176,7 +176,9 @@ export const updateAssetHandler = async (
 
 export const deleteAssetHandler = async (
   dataId: string,
-  userId: string
+  userId: string,
+  entity: any,
+  relationConfigs: RelationConfig[]
 ): Promise<{
   assetId: string;
   assetChange: AssetChangeType;
@@ -197,7 +199,7 @@ export const deleteAssetHandler = async (
     }
 
     const assetChange = buildAssetChange(userId, ActionType.DELETE);
-    const assetLineage: AssetLineageType[] = [];
+    const assetLineage = await buildAssetLineage(entity, relationConfigs);
 
     return {
       assetId: asset.dataValues.id,

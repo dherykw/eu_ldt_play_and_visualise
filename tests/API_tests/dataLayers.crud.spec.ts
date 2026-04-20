@@ -7,6 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
 
 const DEFAULT_DATA_LAYER_FIELDS = {
@@ -33,22 +34,51 @@ test.describe('DataLayers CRUD', () => {
 
     const createRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
     expect(createRes.status()).toBe(201);
-    const duplicateRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
 
     const created = await createRes.json();
     const id = created?.data?.id || created?.id || created?.dataLayerId || created?.dataLayer?.id;
     if (!id) return;
 
+    const createAssetData = await getAssetData(api, baseURL, id);
+    expect(createAssetData).toStrictEqual({
+      name,
+      type: 'DataLayer',
+      deleted: false,
+      lineage: [{ asset_id: dataSource.id, relation: 'USES' }],
+      changes: ['CREATE'],
+    });
+
+    const duplicateRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
+
+    const newName = `updated-${name}`;
     const updateRes = await api.put(baseURL + `/dataLayers/${id}`, {
       data: {
         ...createPayload,
-        name: 'Updated name',
+        name: newName,
       },
     });
     expect(updateRes.status()).toBe(200);
 
+    const updateAssetData = await getAssetData(api, baseURL, id);
+    expect(updateAssetData).toStrictEqual({
+      name,
+      type: 'DataLayer',
+      deleted: false,
+      lineage: [{ asset_id: dataSource.id, relation: 'USES' }],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
     const deleteRes = await api.delete(baseURL + `/dataLayers/${id}`);
     expect(deleteRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, id);
+    expect(deleteAssetData).toStrictEqual({
+      name,
+      type: 'DataLayer',
+      deleted: true,
+      lineage: [{ asset_id: dataSource.id, relation: 'USES' }],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
 
     expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
   });

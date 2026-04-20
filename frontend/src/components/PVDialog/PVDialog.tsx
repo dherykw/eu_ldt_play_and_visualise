@@ -41,6 +41,8 @@ export interface PVDialogProps {
       | 'sessionExpired'
       | 'confirm'
       | 'export'
+      | 'exportMapPlot'
+      | 'exportMap'
       | 'summary'
       | 'compactSummary'
       | 'confirmExpanded';

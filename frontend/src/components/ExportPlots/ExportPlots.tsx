@@ -229,7 +229,7 @@ function ExportPlots({ open, onClose, plot }: ExportPlotsProps) {
           modifiers: { disabled: exportPlotType && (!!errors.width || !!errors.height) },
         },
       ]}
-      variants={{ scope: 'export' }}
+      variants={{ scope: 'exportMapPlot' }}
     />
   );
 }

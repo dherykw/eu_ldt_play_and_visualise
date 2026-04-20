@@ -10,9 +10,9 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import PVDialog, { ButtonConfig } from '../../../components/PVDialog/PVDialog';
-import MapsExport from '../MapsExport/MapsExport';
 import { CustomError } from '../../../services/api/IApiService';
 import { MapsExportFormData } from '../../../utils/mapsExportConst';
+import MapsExport from '../MapsExport/MapsExport';
 
 interface MapsFormExportDialogProps {
   readonly isOpen: boolean;
@@ -56,7 +56,7 @@ export function MapsFormExportDialog({
       content={<MapsExport onSubmit={onSubmit} error={exportError} />}
       buttons={exportDialogButtons}
       onClose={onClose}
-      variants={{ scope: 'export' }}
+      variants={{ scope: 'exportMap' }}
     />
   );
 }

@@ -110,7 +110,7 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
         backgroundColor: '#FFF',
         height: '100%',
         borderRadius: '10px',
-        padding: '12px 8px 8px 16px',
+        padding: '0px 8px 8px 16px',
         marginRight: '8px',
         display: 'flex',
         flexDirection: 'column',

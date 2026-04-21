@@ -74,6 +74,7 @@ function MapsList({
   const getActions = useCallback(
     (record: MapsModel) =>
       createMapsPVActions(t, {
+        onOpen: actions?.onOpen ? () => actions.onOpen?.(record) : undefined,
         onEdit: actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
         onReports: actions?.onReports ? () => actions.onReports?.(record) : undefined,
         onRemove: actions?.onRemove ? () => actions.onRemove?.(record) : undefined,

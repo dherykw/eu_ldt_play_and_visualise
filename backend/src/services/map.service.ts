@@ -196,20 +196,6 @@ export async function createMapService(body: MapBody, userId: string) {
 
     await validateAndCreateMapPlots(map, body.plots, transaction);
 
-    const relationConfigs: RelationConfig[] = [
-      { relationName: 'DataLayers', relationType: RelationType.CHILD },
-      { relationName: 'Plots', relationType: RelationType.CHILD },
-    ];
-
-    const assetBody = await createAssetHandler(
-      body,
-      relationConfigs,
-      userId,
-      map.dataValues,
-      map.dataValues.id,
-      AssetsType.MAP
-    );
-
     const fullMap = await map.reload({
       include: [
         {
@@ -217,9 +203,40 @@ export async function createMapService(body: MapBody, userId: string) {
           as: 'Municipalities',
           through: { attributes: [] },
         },
+        {
+          model: DataLayer,
+          as: 'DataLayers',
+          through: {
+            attributes: ['id', 'configuration'],
+          },
+        },
+        {
+          model: Plot,
+          as: 'Plots',
+          through: {
+            attributes: ['configuration'],
+          },
+        },
       ],
       transaction,
     });
+
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'style_url', relationType: RelationType.USES },
+      { relationName: 'Municipalities', relationType: RelationType.USES },
+      { relationName: 'DataLayers', relationType: RelationType.USES },
+      { relationName: 'Plots', relationType: RelationType.USES },
+    ];
+
+    const assetBody = await createAssetHandler(
+      body,
+      relationConfigs,
+      userId,
+      fullMap.dataValues,
+      fullMap.dataValues.id,
+      AssetsType.MAP
+    );
+
     const mapData = toMapResponse(fullMap);
     mapData.layers = body.layers;
     mapData.plots = body.plots;
@@ -698,9 +715,15 @@ export async function updateMapService(
     await map.update(updateData, { transaction });
 
     const mapWithRelations = await getMapByIdService(mapId);
+    mapWithRelations.municipalities = mapData.municipalities;
+    mapWithRelations.layers = mapData.layers;
+    mapWithRelations.plots = mapData.plots;
+    
     const relationConfigs: RelationConfig[] = [
-      { relationName: 'DataLayers', relationType: RelationType.CHILD },
-      { relationName: 'Plots', relationType: RelationType.CHILD },
+      { relationName: 'style_url', relationType: RelationType.USES },
+      { relationName: 'municipalities', relationType: RelationType.USES },
+      { relationName: 'layers', relationType: RelationType.USES },
+      { relationName: 'plots', relationType: RelationType.USES },
     ];
 
     const assetsData = await updateAssetHandler(

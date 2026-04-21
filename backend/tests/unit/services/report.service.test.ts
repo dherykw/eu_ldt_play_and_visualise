@@ -123,7 +123,7 @@ describe('Report Service', () => {
         type: 'REPORT',
       };
 
-      const mockMapDataLayers = [{ id: 'layer-1' }];
+      const mockMapDataLayers = [{ id: 'layer-1', datalayer_id: 'datalayer-1' }];
 
       const mockMapPlots = [
         { dataValues: { id: 'plot-1' } },
@@ -188,13 +188,16 @@ describe('Report Service', () => {
       expect(createAssetHandler).toHaveBeenCalledWith(
         reportData,
         [
-          {
-            relationName: 'map_id',
-            relationType: RelationType.CHILD,
-          },
+          { relationName: 'map_id', relationType: RelationType.CHILD, },
+          { relationName: 'layers', relationType: RelationType.USES, },
+          { relationName: 'plots', relationType: RelationType.USES, },
         ],
         userId,
-        mockReport.dataValues,
+        {
+          ...mockReport.dataValues,
+          layers: [{ id: 'datalayer-1' }],
+          plots: [{ id: 'plot-1' }],
+        },
         mockReport.dataValues.id,
         AssetsType.REPORT
       );
@@ -991,11 +994,14 @@ describe('Report Service', () => {
           owner_id: userId,
           next_run: new Date('2025-12-17T10:00:00Z'),
         },
-        update: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockImplementation(function(this: any, data: any) {
+          Object.assign(this.dataValues, data);
+          return Promise.resolve(undefined);
+        }),
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ id: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2', datalayer_id: 'datalayer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
@@ -1090,8 +1096,16 @@ describe('Report Service', () => {
         updateData,
         existingReport.dataValues.id,
         userId,
-        existingReport.dataValues,
-        [{ relationName: 'map_id', relationType: RelationType.CHILD }]
+        {
+          ...existingReport.dataValues,
+          layers: [{ id: 'datalayer-2' }],
+          plots: [{ id: 'plot-2' }],
+        },
+        [
+          { relationName: 'map_id', relationType: RelationType.CHILD },
+          { relationName: 'layers', relationType: RelationType.USES },
+          { relationName: 'plots', relationType: RelationType.USES },
+        ]
       );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
@@ -1130,11 +1144,14 @@ describe('Report Service', () => {
           owner_id: userId,
           next_run: new Date('2025-12-17T10:00:00Z'),
         },
-        update: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockImplementation(function(this: any, data: any) {
+          Object.assign(this.dataValues, data);
+          return Promise.resolve(undefined);
+        }),
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ id: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2', datalayer_id: 'datalayer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },

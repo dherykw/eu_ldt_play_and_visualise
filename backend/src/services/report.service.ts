@@ -287,6 +287,24 @@ async function validateLayersAndPlots(
   }
 }
 
+async function prepareReportEntityForLineage(
+  reportData: any,
+  transaction: any
+): Promise<any> {
+  const mapDatalayers = await MapDatalayer.findAll({
+    where: { id: { [Op.in]: reportData.layers ?? [] } },
+    transaction,
+  });
+
+  const datalayerIds = mapDatalayers.map((mdl) => ({ id: mdl.datalayer_id }));
+
+  return {
+    ...reportData,
+    layers: datalayerIds,
+    plots: reportData.plots?.map((id: string) => ({ id })) ?? [],
+  };
+}
+
 async function createReportAssets(
   body: ReportBody,
   userId: string,
@@ -296,13 +314,20 @@ async function createReportAssets(
 ): Promise<void> {
   const relationConfigs: RelationConfig[] = [
     { relationName: 'map_id', relationType: RelationType.CHILD },
+    { relationName: 'layers', relationType: RelationType.USES },
+    { relationName: 'plots', relationType: RelationType.USES },
   ];
+
+  const entityForLineage = await prepareReportEntityForLineage(
+    reportData,
+    transaction
+  );
 
   const assetBody = await createAssetHandler(
     body,
     relationConfigs,
     userId,
-    reportData,
+    entityForLineage,
     reportId,
     AssetsType.REPORT
   );
@@ -319,13 +344,20 @@ async function updateReportAssets(
 ): Promise<void> {
   const relationConfigs: RelationConfig[] = [
     { relationName: 'map_id', relationType: RelationType.CHILD },
+    { relationName: 'layers', relationType: RelationType.USES },
+    { relationName: 'plots', relationType: RelationType.USES },
   ];
+
+  const entityForLineage = await prepareReportEntityForLineage(
+    reportData,
+    transaction
+  );
 
   const assetsData = await updateAssetHandler(
     body,
     reportId,
     userId,
-    reportData,
+    entityForLineage,
     relationConfigs
   );
 

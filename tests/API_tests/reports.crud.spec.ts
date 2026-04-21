@@ -21,22 +21,25 @@ function randSuffix() {
 
 test.describe('Reports CRUD', () => {
   async function getMapWithLayers(api: any) {
-    const getMapsRes = await api.get(baseURL + `/maps?page=1&pageSize=5`);
+    const getMapsRes = await api.get(baseURL + `/maps?page=1&pageSize=20`);
     expect(getMapsRes.status()).toBe(200);
 
     const mapsData = await getMapsRes.json();
-    const maps = mapsData?.data || mapsData?.maps || mapsData;
-    expect(maps.length, 'Should have at least one map').toBeGreaterThan(0);
 
-    const existingMap = maps.find((map: any) => {
+    expect(mapsData.data.length, 'Should have at least one map').toBeGreaterThan(0);
+
+    const existingMap = mapsData.data.find((map: any) => {
       const layerIds = map.layers?.map((l: any) => l?.layerId).filter(Boolean);
-      return layerIds && layerIds.length > 0;
+      const plotIds = map.plots?.map((p: any) => p?.id).filter(Boolean);
+      return layerIds && layerIds.length > 0 && plotIds && plotIds.length > 0;
     });
-    expect(existingMap, 'Should find a map with at least one layer with layerId').toBeDefined();
+    expect(existingMap, 'Should find a map with at least one layer and one plot').toBeDefined();
 
     return {
       mapId: existingMap.id,
       layerIds: existingMap.layers?.map((l: any) => l?.layerId).filter(Boolean),
+      dataLayersIds: existingMap.layers?.map((l: any) => l?.id).filter(Boolean),
+      plotIds: existingMap.plots?.map((p: any) => p?.id).filter(Boolean),
     };
   }
 
@@ -44,13 +47,15 @@ test.describe('Reports CRUD', () => {
     const api = await newApiContext();
     const reportName = `test-report-${randSuffix()}`;
 
-    const { mapId, layerIds } = await getMapWithLayers(api);
+    const { mapId, layerIds, dataLayersIds, plotIds } = await getMapWithLayers(api);
     expect(layerIds.length, 'Map should have at least one layer').toBeGreaterThan(0);
+    expect(plotIds.length, 'Map should have at least one plot').toBeGreaterThan(0);
 
     const createReportPayload: any = {
+      ...DEFAULT_REPORT_FIELDS,
       name: reportName,
       layers: layerIds,
-      ...DEFAULT_REPORT_FIELDS,
+      plots: plotIds,
     };
 
     const createReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
@@ -60,12 +65,15 @@ test.describe('Reports CRUD', () => {
     const reportId = createdReport.id;
     expect(reportId, 'Report ID should be returned').toBeDefined();
 
+    const layersLineage = dataLayersIds.map((layerId: string) => ({ asset_id: layerId, relation: 'USES' }));
+    const plotsLineage = plotIds.map((plotId: string) => ({ asset_id: plotId, relation: 'USES' }));
+    
     const createAssetData = await getAssetData(api, baseURL, reportId);
     expect(createAssetData).toStrictEqual({
       name: reportName,
       type: 'Report',
       deleted: false,
-      lineage: [{ asset_id: mapId, relation: 'CHILD' }],
+      lineage: [{ asset_id: mapId, relation: 'CHILD' }, ...layersLineage, ...plotsLineage],
       changes: ['CREATE'],
     });
 
@@ -81,6 +89,7 @@ test.describe('Reports CRUD', () => {
         ...createReportPayload,
         name: newName,
         description: 'Updated report description',
+        plots: []
       },
     });
     expect(updateReportRes.status()).toBe(200);
@@ -90,7 +99,7 @@ test.describe('Reports CRUD', () => {
       name: reportName,
       type: 'Report',
       deleted: false,
-      lineage: [{ asset_id: mapId, relation: 'CHILD' }],
+      lineage: [{ asset_id: mapId, relation: 'CHILD' }, ...layersLineage],
       changes: ['CREATE', 'UPDATE'],
     });
 

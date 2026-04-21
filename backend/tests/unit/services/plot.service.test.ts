@@ -1323,7 +1323,8 @@ describe('updatePlotService', () => {
       'asset-id-123',
       { changed: true },
       { lineage: 'data' },
-      mockTransaction
+      mockTransaction,
+      undefined
     );
     expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
     expect(mockTransaction.commit).toHaveBeenCalled();

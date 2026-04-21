@@ -365,7 +365,8 @@ async function updateReportAssets(
     assetsData.assetId,
     assetsData.assetChange,
     assetsData.assetLineage,
-    transaction
+    transaction,
+    assetsData.name
   );
 }
 

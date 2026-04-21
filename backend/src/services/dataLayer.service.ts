@@ -273,7 +273,8 @@ export async function updateDataLayerService(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      transaction
+      transaction,
+      assetsData.name
     );
 
     await transaction.commit();

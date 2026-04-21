@@ -123,7 +123,8 @@ export async function addChange(
 export async function updateAssetService(
   id: string,
   changeAction: ActionType,
-  transaction: any
+  transaction: any,
+  name?: string
 ): Promise<boolean> {
   const oldAsset = await Asset.findByPk(id);
 
@@ -133,6 +134,9 @@ export async function updateAssetService(
   oldAsset.setDataValue('last_modified', new Date());
   if (changeAction === ActionType.DELETE) {
     oldAsset.setDataValue('deleted', true);
+  }
+  if (name !== undefined) {
+    oldAsset.setDataValue('name', name);
   }
   await oldAsset.save({ transaction });
 
@@ -223,7 +227,8 @@ export async function updateAssetWithLineage(
   id: string,
   assetChange: AssetChangeType,
   lineage: AssetLineageType[],
-  transaction: any
+  transaction: any,
+  name?: string
 ): Promise<void> {
   try {
     if (!id) {
@@ -260,7 +265,7 @@ export async function updateAssetWithLineage(
 
     await addChange(id, assetChange, transaction);
 
-    await updateAssetService(id, assetChange.action, transaction);
+    await updateAssetService(id, assetChange.action, transaction, name);
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }

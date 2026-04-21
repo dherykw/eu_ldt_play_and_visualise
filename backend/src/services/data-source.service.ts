@@ -438,7 +438,8 @@ export async function updateDataSourceService(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      t
+      t,
+      assetsData.name
     );
 
     await t?.commit();

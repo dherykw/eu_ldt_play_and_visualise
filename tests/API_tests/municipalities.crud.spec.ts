@@ -65,7 +65,7 @@ test.describe('Municipalities CRUD', () => {
 
       const updateAssetData = await getAssetData(api, baseURL, id);
       expect(updateAssetData).toStrictEqual({
-        name,
+        name: newName,
         type: 'Municipality',
         deleted: false,
         lineage: [],
@@ -77,7 +77,7 @@ test.describe('Municipalities CRUD', () => {
 
       const deleteAssetData = await getAssetData(api, baseURL, id);
       expect(deleteAssetData).toStrictEqual({
-        name,
+        name: newName,
         type: 'Municipality',
         deleted: true,
         lineage: [],

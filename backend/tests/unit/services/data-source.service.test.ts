@@ -1025,7 +1025,8 @@ describe('data-source.service', () => {
         'asset-123',
         { action: ActionType.UPDATE },
         [],
-        mockTransaction
+        mockTransaction,
+        undefined
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockUpdatedDataSource);

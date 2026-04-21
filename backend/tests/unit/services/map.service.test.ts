@@ -1978,7 +1978,8 @@ describe('map.service', () => {
         mockAssetsData.assetId,
         mockAssetsData.assetChange,
         mockAssetsData.assetLineage,
-        mockTransaction
+        mockTransaction,
+        mockAssetsData.name
       );
       expect(result).toEqual(updatedMap);
     });

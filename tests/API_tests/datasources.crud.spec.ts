@@ -71,7 +71,7 @@ test.describe('DataSources CRUD', () => {
 
     const updateAssetData = await getAssetData(api, baseURL, id);
     expect(updateAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'DataSource',
       deleted: false,
       lineage: [],
@@ -83,7 +83,7 @@ test.describe('DataSources CRUD', () => {
 
     const deleteAssetData = await getAssetData(api, baseURL, id);
     expect(deleteAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'DataSource',
       deleted: true,
       lineage: [],

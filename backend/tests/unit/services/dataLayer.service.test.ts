@@ -1416,6 +1416,7 @@ describe('updateDataLayerService', () => {
       assetId: 'asset-123',
       assetChange: { change: 'update' },
       assetLineage: { lineage: 'data' },
+      name: undefined,
     };
 
     (DataLayer.findOne as any).mockResolvedValue(null);
@@ -1456,7 +1457,8 @@ describe('updateDataLayerService', () => {
       mockAssetsData.assetId,
       mockAssetsData.assetChange,
       mockAssetsData.assetLineage,
-      mockTransaction
+      mockTransaction,
+      mockAssetsData.name
     );
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(result).toBeDefined();

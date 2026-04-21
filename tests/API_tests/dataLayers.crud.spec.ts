@@ -61,7 +61,7 @@ test.describe('DataLayers CRUD', () => {
 
     const updateAssetData = await getAssetData(api, baseURL, id);
     expect(updateAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'DataLayer',
       deleted: false,
       lineage: [{ asset_id: dataSource.id, relation: 'USES' }],
@@ -73,7 +73,7 @@ test.describe('DataLayers CRUD', () => {
 
     const deleteAssetData = await getAssetData(api, baseURL, id);
     expect(deleteAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'DataLayer',
       deleted: true,
       lineage: [{ asset_id: dataSource.id, relation: 'USES' }],

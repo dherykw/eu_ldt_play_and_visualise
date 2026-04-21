@@ -111,6 +111,24 @@ describe('assetHelper', () => {
       expect(getAssetByDataId).not.toHaveBeenCalled();
     });
 
+    it('should return empty array for unsupported value types', async () => {
+      const entity = {
+        numberValue: 123,
+        booleanValue: true,
+        objectWithoutId: { name: 'test', value: 'data' },
+      };
+      const relationConfigs: RelationConfig[] = [
+        { relationName: 'numberValue', relationType: RelationType.PARENT },
+        { relationName: 'booleanValue', relationType: RelationType.CHILD },
+        { relationName: 'objectWithoutId', relationType: RelationType.PARENT },
+      ];
+
+      const result = await buildAssetLineage(entity, relationConfigs);
+
+      expect(result).toEqual([]);
+      expect(getAssetByDataId).not.toHaveBeenCalled();
+    });
+
     it('should handle mixed relationship types (string, array, object)', async () => {
       const entity = {
         datasource_id: 'datasource-123',
@@ -435,6 +453,7 @@ describe('assetHelper', () => {
             timestap: expect.any(Date),
           },
         ],
+        name: 'Updated Municipality',
       });
       expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
       expect(extractPrimitiveValues).toHaveBeenCalledWith(body);

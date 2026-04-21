@@ -586,6 +586,7 @@ describe('municipalityService', () => {
             timestap: new Date(),
           },
         ],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -632,7 +633,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
 
       expect(result).toEqual(mockUpdatedMunicipality);
@@ -698,6 +700,7 @@ describe('municipalityService', () => {
           action: ActionType.UPDATE,
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -724,7 +727,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });
@@ -815,6 +819,7 @@ describe('municipalityService', () => {
           fields: ['name'],
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -841,7 +846,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });

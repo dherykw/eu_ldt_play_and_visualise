@@ -116,7 +116,7 @@ test.describe('Maps CRUD', () => {
 
     const updateAssetData = await getAssetData(api, baseURL, id);
     expect(updateAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'Map',
       deleted: false,
       lineage: [{ asset_id: mapBase.id, relation: 'USES' }],
@@ -128,7 +128,7 @@ test.describe('Maps CRUD', () => {
 
     const deleteAssetData = await getAssetData(api, baseURL, id);
     expect(deleteAssetData).toStrictEqual({
-      name,
+      name: newName,
       type: 'Map',
       deleted: true,
       lineage: [],

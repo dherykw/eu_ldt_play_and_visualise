@@ -96,7 +96,7 @@ test.describe('Reports CRUD', () => {
 
     const updateAssetData = await getAssetData(api, baseURL, reportId);
     expect(updateAssetData).toStrictEqual({
-      name: reportName,
+      name: newName,
       type: 'Report',
       deleted: false,
       lineage: [{ asset_id: mapId, relation: 'CHILD' }, ...layersLineage],
@@ -112,7 +112,7 @@ test.describe('Reports CRUD', () => {
 
     const deleteAssetData = await getAssetData(api, baseURL, reportId);
     expect(deleteAssetData).toStrictEqual({
-      name: reportName,
+      name: newName,
       type: 'Report',
       deleted: true,
       lineage: [{ asset_id: mapId, relation: 'CHILD' }],

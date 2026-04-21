@@ -1111,7 +1111,8 @@ describe('Report Service', () => {
         'asset-123',
         {},
         {},
-        mockTransaction
+        mockTransaction,
+        undefined
       );
       expect(result).toEqual(existingReport);
     });

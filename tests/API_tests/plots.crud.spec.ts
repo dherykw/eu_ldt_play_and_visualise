@@ -113,7 +113,7 @@ test.describe('Plots CRUD', () => {
 
     const updateAssetData = await getAssetData(api, baseURL, plotId);
     expect(updateAssetData).toStrictEqual({
-      name: plotName,
+      name: newName,
       type: 'Plot',
       deleted: false,
       lineage: [{ asset_id: dataLayerId, relation: 'CHILD' }],
@@ -129,7 +129,7 @@ test.describe('Plots CRUD', () => {
 
     const deleteAssetData = await getAssetData(api, baseURL, plotId);
     expect(deleteAssetData).toStrictEqual({
-      name: plotName,
+      name: newName,
       type: 'Plot',
       deleted: true,
       lineage: [{ asset_id: dataLayerId, relation: 'CHILD' }],

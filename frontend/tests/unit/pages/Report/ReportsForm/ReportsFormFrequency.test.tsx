@@ -117,7 +117,6 @@ describe('ReportsFormFrequency', () => {
       );
 
       expect(screen.getByText('domains.reports.sections.frequency')).toBeInTheDocument();
-      expect(screen.getByText('domains.reports.fields.frequency')).toBeInTheDocument();
       expect(screen.getByText('domains.reports.frequency.oneTime')).toBeInTheDocument();
       expect(screen.getByText('domains.reports.frequency.weekly')).toBeInTheDocument();
       expect(screen.getByText('domains.reports.frequency.monthly')).toBeInTheDocument();

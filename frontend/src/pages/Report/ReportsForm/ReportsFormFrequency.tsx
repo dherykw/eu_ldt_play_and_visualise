@@ -40,6 +40,7 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportSchedule, ReportsFormData } from '../../../models/reports.model';
+import theme from '../../../theme/theme';
 import { DAYS_OF_WEEK } from '../utils/reports.const';
 import {
   combineTimeWithDate,
@@ -282,7 +283,9 @@ function ReportsFormFrequency({
   return (
     <Accordion defaultExpanded sx={{ ...accordionStyleSx, mt: 2 }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography>{t(`${TRANSLATION_PREFIX}.sections.frequency`)}</Typography>
+        <Typography sx={{ ...theme.typography.labelLarge }}>
+          {t(`${TRANSLATION_PREFIX}.sections.frequency`)}
+        </Typography>
       </AccordionSummary>
       <Box
         component="fieldset"
@@ -499,7 +502,10 @@ function ReportsFormFrequency({
           {freqType === 'CUSTOM' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 300 }} error={!!errors.frecuency?.daysOfWeek}>
+                <FormControl
+                  sx={{ minWidth: 300, maxWidth: 300 }}
+                  error={!!errors.frecuency?.daysOfWeek}
+                >
                   <InputLabel id="days-label" shrink>
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>

@@ -13,6 +13,7 @@ import { accordionStyleSx } from '../../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../../components/Maps/maps.interfaces';
 import PVDataSelectLayers from '../../../../components/PVDataSelectLayers/PVDataSelectLayers';
 import { LayerItem, ReportsFormData } from '../../../../models/reports.model';
+import theme from '../../../../theme/theme';
 import ReportsFormList from '../shared/ReportsFormList';
 import ReportsFormDetailsPlots from './ReportsFormDetailsPlots';
 
@@ -53,7 +54,9 @@ function ReportsFormPlots({
   return (
     <Accordion defaultExpanded sx={accordionStyleSx}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography>{t(`${TRANSLATION_PREFIX}.sections.plots`)}</Typography>
+        <Typography sx={{ ...theme.typography.labelLarge }}>
+          {t(`${TRANSLATION_PREFIX}.sections.plots`)}
+        </Typography>
       </AccordionSummary>
       <Box sx={{ padding: '16px' }}>
         <PVDataSelectLayers

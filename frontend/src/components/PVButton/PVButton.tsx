@@ -26,6 +26,7 @@ export interface PVButtonProps {
     | 'add'
     | 'export'
     | 'exportPlot'
+    | 'mapAddLayersPlots'
     | 'summary';
   };
   modifiers?: {
@@ -54,6 +55,7 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'secondary-crud': 'outlined',
     'primary-openMap': 'text',
     'primary-map': 'text',
+    'primary-mapAddLayersPlots': 'text',
     'primary-mapCompare': 'text',
     'primary-filter': 'text',
     'primary-dialog': 'contained',

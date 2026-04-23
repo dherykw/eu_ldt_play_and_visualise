@@ -26,8 +26,10 @@ import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx } from '../../../assets/styles/ComponentStyles';
 import { MapError } from '../../../components/Maps/maps.interfaces';
+import PVButton from '../../../components/PVButton/PVButton';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
+import theme from '../../../theme/theme';
 import MapsSortableFormItem from './MapsSortableFormItem';
 
 type ItemsType = ItemType[];
@@ -126,37 +128,47 @@ function MapsFormListItem({
                 }}
               >
                 {!isReadOnly && showAddButton && (
-                  <Box
-                    data-testid="maps-form-list-actions"
-                    component="div"
-                    sx={{
-                      padding: '5px 14px 5px 14px !important',
-                      backgroundColor: '#004494',
-                      height: '30px !important',
-                      minHeight: '20px !important',
-                      fontSize: '12px !important',
-                      lineHeight: '10px !important',
-                      width: 'fit-content !important',
-                      borderRadius: '6px !important',
-                      marginRight: '8px !important',
-                      fontWeight: '600 !important',
-                      color: '#fff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      '&:hover': {
-                        backgroundColor: '#003366',
-                      },
-                    }}
+                  <PVButton
+                    variants={{ type: 'primary', scope: 'mapAddLayersPlots' }}
                     onClick={(e) => {
                       e.stopPropagation();
                       onAdd?.();
                     }}
                   >
-                    <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                    {titleButton}
-                  </Box>
+                    <AddIcon sx={{ fontSize: 14, color: '#004494' }} />
+                    <Typography sx={{ ...theme.typography.buttonBold }}>{titleButton}</Typography>
+                  </PVButton>
+                  // <Box
+                  //   data-testid="maps-form-list-actions"
+                  //   component="div"
+                  //   sx={{
+                  //     padding: '5px 14px 5px 14px !important',
+                  //     backgroundColor: '#004494',
+                  //     height: '30px !important',
+                  //     minHeight: '20px !important',
+                  //     fontSize: '12px !important',
+                  //     lineHeight: '10px !important',
+                  //     width: 'fit-content !important',
+                  //     borderRadius: '6px !important',
+                  //     marginRight: '8px !important',
+                  //     fontWeight: '600 !important',
+                  //     color: '#fff',
+                  //     display: 'flex',
+                  //     alignItems: 'center',
+                  //     justifyContent: 'center',
+                  //     cursor: 'pointer',
+                  //     '&:hover': {
+                  //       backgroundColor: '#003366',
+                  //     },
+                  //   }}
+                  //   onClick={(e) => {
+                  //     e.stopPropagation();
+                  //     onAdd?.();
+                  //   }}
+                  // >
+                  //   <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
+                  //   {titleButton}
+                  // </Box>
                 )}
               </Box>
             )}

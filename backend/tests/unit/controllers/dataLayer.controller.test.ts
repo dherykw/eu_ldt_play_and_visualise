@@ -25,7 +25,6 @@ import {
   listDataLayersService,
 } from '../../../src/services/dataLayer.service';
 import { DataLayerParams } from '../../../src/types/dataLayer.types';
-import { serializeErrorForLogging } from '../../../src/utils/errorUtils';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { FAKE_TOKEN } from '../../constants';
 
@@ -74,10 +73,6 @@ vi.mock('../../../src/utils/sanitizeResponse', () => ({
   sanitizeResponse: vi.fn((data) => data),
 }));
 
-vi.mock('../../../src/utils/errorUtils', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 const mockTransaction: Transaction = {
   commit: vi.fn(),
   rollback: vi.fn(),
@@ -88,7 +83,6 @@ beforeEach(() => {
   vi.mocked(DataLayer.sequelize!.transaction).mockResolvedValue(
     mockTransaction
   );
-  vi.mocked(serializeErrorForLogging).mockImplementation(() => {});
 });
 
 describe('getDataLayerById', () => {
@@ -144,15 +138,15 @@ describe('getDataLayerById', () => {
       send: vi.fn(),
     } as unknown as FastifyReply;
 
-    vi.mocked(getDataLayerByIdService).mockResolvedValue(null);
+    vi.mocked(getDataLayerByIdService).mockRejectedValue(new Error('DataLayer not found for the provided dataLayerId'));
 
     await getDataLayerById(mockRequest, mockReply);
 
     expect(getDataLayerByIdService).toHaveBeenCalledWith(VALID_DATA_LAYER_ID);
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
-      error: 'Error fetching data layer',
-      details: 'Data layer not found',
+      error: 'Error retrieving data layer by ID',
+      details: 'The requested resource was not found',
     });
   });
 

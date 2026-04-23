@@ -149,8 +149,11 @@ export async function listMunicipalities(
 
 export async function findMunicipalityById(
   id: string
-): Promise<Municipality | null> {
+): Promise<Municipality> {
   const municipality = await Municipality.findByPk(id);
+  if (!municipality) {
+    throw new Error('Municipality not found');
+  }
   return municipality;
 }
 
@@ -181,9 +184,16 @@ export async function deleteMunicipality(
       );
     }
 
-    await municipality.destroy({ transaction });
+    const relationConfigs: RelationConfig[] = [];
 
-    const assetsData = await deleteAssetHandler(id, userId);
+    const assetsData = await deleteAssetHandler(
+      id,
+      userId,
+      municipality.dataValues,
+      relationConfigs
+    );
+
+    await municipality.destroy({ transaction });
 
     await updateAssetWithLineage(
       assetsData.assetId,
@@ -205,15 +215,11 @@ export async function updateMunicipality(
   municipalityId: string,
   body: MunicipalityBody,
   userId: string
-): Promise<Municipality | null> {
+): Promise<Municipality> {
   const transaction = await Municipality.sequelize!.transaction();
 
   try {
-    const municipality = await Municipality.findByPk(municipalityId);
-
-    if (!municipality) {
-      throw new Error('municipality not found');
-    }
+    const municipality = await findMunicipalityById(municipalityId);
 
     if (body.name && body.name !== municipality?.name) {
       const findMunicipalityByName = await findMunicipalityByNameService(
@@ -238,10 +244,6 @@ export async function updateMunicipality(
     const municipalityWithAssociations =
       await findMunicipalityById(municipalityId);
 
-    if (!municipalityWithAssociations) {
-      throw new Error('Updated municipality not found after reload');
-    }
-
     const assetsData = await updateAssetHandler(
       body,
       municipalityId,
@@ -254,7 +256,8 @@ export async function updateMunicipality(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      transaction
+      transaction,
+      assetsData.name
     );
 
     await transaction.commit();

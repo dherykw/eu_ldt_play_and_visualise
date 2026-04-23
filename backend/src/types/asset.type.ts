@@ -18,6 +18,7 @@ export enum ActionType {
 export enum RelationType {
   PARENT = 'PARENT',
   CHILD = 'CHILD',
+  USES = 'USES',
 }
 
 export enum AssetsType {

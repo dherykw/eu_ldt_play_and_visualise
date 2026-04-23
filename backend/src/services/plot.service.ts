@@ -11,6 +11,7 @@ import { Report } from '@models/report.model.js';
 import { Op } from 'sequelize';
 import {
   AssetsType,
+  AssetWithAssociations,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
@@ -24,8 +25,34 @@ import {
 import { buildQuery } from '../utils/buildQueryFilter.js';
 import { toPlotResponse } from '../utils/plots.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
-import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  addLineage,
+  getAssetByDataId,
+  insertAsset,
+  removeParentLineage,
+  updateAssetWithLineage,
+} from './asset.service.js';
 import { analyzePlotDependencies } from './deleteDependencies/deletePlot.service.js';
+
+async function addDataLayerParentLineage(
+  dataLayerId: string,
+  plotId: string,
+  transaction: any
+) {
+  const dataLayerAsset = (await getAssetByDataId(
+    dataLayerId
+  )) as AssetWithAssociations;
+  if (dataLayerAsset) {
+    await addLineage(
+      dataLayerAsset.dataValues.id,
+      {
+        asset_id: plotId,
+        relation: RelationType.PARENT,
+      },
+      transaction
+    );
+  }
+}
 
 export async function findPlotByNameService(
   datalayerId: string,
@@ -85,7 +112,7 @@ export async function createPlotService(
     );
 
     const relationConfigs: RelationConfig[] = [
-      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+      { relationName: 'data_layer_id', relationType: RelationType.CHILD },
     ];
 
     const assetBody = await createAssetHandler(
@@ -98,6 +125,8 @@ export async function createPlotService(
     );
 
     await insertAsset(assetBody, transaction);
+
+    await addDataLayerParentLineage(dataLayerId, plot.dataValues.id, transaction);
 
     await transaction.commit();
 
@@ -253,7 +282,7 @@ export async function updatePlotService(
     const updatedPlot = await plot.update(updateData, { transaction });
 
     const relationConfigs: RelationConfig[] = [
-      { relationName: 'data_layer_id', relationType: RelationType.PARENT },
+      { relationName: 'data_layer_id', relationType: RelationType.CHILD },
     ];
 
     const assetsData = await updateAssetHandler(
@@ -268,7 +297,8 @@ export async function updatePlotService(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      transaction
+      transaction,
+      assetsData.name
     );
 
     await transaction.commit();
@@ -303,16 +333,32 @@ export async function deletePlotService(
     throw new Error('Plot not found');
   }
 
+  const relationConfigs: RelationConfig[] = [
+    { relationName: 'data_layer_id', relationType: RelationType.CHILD },
+  ];
+
+  const assetsData = await deleteAssetHandler(
+    plotId,
+    userId,
+    plot.dataValues,
+    relationConfigs
+  );
+
   await plot.destroy({ transaction });
 
   await cleanUpReportsWithPlot(plotId, transaction);
-
-  const assetsData = await deleteAssetHandler(plotId, userId);
 
   await updateAssetWithLineage(
     assetsData.assetId,
     assetsData.assetChange,
     assetsData.assetLineage,
+    transaction
+  );
+
+  await removeParentLineage(
+    dataLayerId,
+    plotId,
+    RelationType.PARENT,
     transaction
   );
 

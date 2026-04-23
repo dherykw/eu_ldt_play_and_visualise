@@ -27,7 +27,7 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'asset.controller.ts';
@@ -88,10 +88,7 @@ export const listAssets = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responses));
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error listing assets',
-    });
+    handleControllerError(req, res, error, 'listing assets', 'asset');
   }
 };
 
@@ -167,9 +164,6 @@ export const getAssetById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching asset',
-    });
+    handleControllerError(req, res, error, 'fetching asset', 'asset');
   }
 };

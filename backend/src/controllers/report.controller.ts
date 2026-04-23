@@ -29,7 +29,7 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
@@ -58,27 +58,6 @@ function validateMapId(mapId: string): string | null {
 function validateReportId(reportId: string): string | null {
   if (!isValidUUID(reportId)) return 'Report ID is required';
   return null;
-}
-
-function handleNotFoundError(
-  req: FastifyRequest,
-  res: FastifyReply,
-  error: unknown,
-  operation: string
-): boolean {
-  const errorMessage = String(error);
-
-  if (errorMessage.includes('Map not found')) {
-    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, 'Map not found');
-    return true;
-  }
-
-  if (errorMessage.includes('Report not found')) {
-    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, 'Report not found');
-    return true;
-  }
-
-  return false;
 }
 
 function validateMapAndReportIds(
@@ -128,7 +107,7 @@ async function validateReportAccessWithAuth(
 
     return { success: true, userInfo };
   } catch (error: unknown) {
-    handleNotFoundError(req, res, error, operation);
+    handleControllerError(req, res, error, operation, 'report');
     return { success: false };
   }
 }
@@ -174,35 +153,7 @@ export const createReport = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(response));
   } catch (error: unknown) {
-    serializeErrorForLogging(req, error);
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('permissions')) {
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error creating report',
-        details: 'Insufficient permissions to access this map',
-      });
-    }
-
-    if (errorMessage.toLocaleLowerCase().includes('map not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating report',
-        details: 'Map not found',
-      });
-    }
-
-    if (errorMessage.toLocaleLowerCase().includes('report name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating report',
-        details: 'Report name already exists',
-      });
-    }
-
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating report',
-    });
+    handleControllerError(req, res, error, 'creating report', 'report');
   }
 };
 
@@ -239,21 +190,7 @@ export const getReportByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send([{ id: sanitizedResponse.id, name: sanitizedResponse.name }]);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('Name and Map ID are required')) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching report by name',
-        details: 'Name and Map ID are required',
-      });
-      return;
-    }
-
-    serializeErrorForLogging(req, error);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving report by name',
-    });
+    handleControllerError(req, res, error, 'fetching report by name', 'report');
   }
 };
 
@@ -322,10 +259,7 @@ export const listReports = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error: unknown) {
-    serializeErrorForLogging(req, error);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching reports',
-    });
+    handleControllerError(req, res, error, 'fetching reports', 'report');
   }
 };
 
@@ -362,10 +296,7 @@ export const getReports = async (
     const reports = await getReportsService(mapId, userInfo.sub, roles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error: unknown) {
-    serializeErrorForLogging(req, error);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching reports',
-    });
+    handleControllerError(req, res, error, 'fetching reports', 'report');
   }
 };
 
@@ -402,15 +333,7 @@ export const getReportById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(reportResponse));
   } catch (error: unknown) {
-    serializeErrorForLogging(req, error);
-
-    if (handleNotFoundError(req, res, error, 'fetching')) {
-      return;
-    }
-
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching report by Id',
-    });
+    handleControllerError(req, res, error, 'fetching report by Id', 'report');
   }
 };
 
@@ -460,23 +383,7 @@ export const updateReport = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(response));
   } catch (error: unknown) {
     await transaction.rollback();
-    serializeErrorForLogging(req, error);
-
-    if (handleNotFoundError(req, res, error, 'updating')) {
-      return;
-    }
-
-    if (error instanceof Error && error.message.toLocaleLowerCase().includes('report name already exists')) {
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error updating report',
-        details: 'Report name already exists',
-      });
-      return;
-    }
-
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating report',
-    });
+    handleControllerError(req, res, error, 'updating report', 'report');
   }
 };
 
@@ -512,28 +419,7 @@ export const getReportFile = async (
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(pdfBuffer);
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('is required')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Required parameters are missing',
-      });
-    }
-
-    if (errorMessage.includes('not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error generating report file',
-        details: 'Report or map not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error generating report file',
-    });
+    handleControllerError(req, res, error, 'generating report file', 'report');
   }
 };
 
@@ -572,14 +458,6 @@ export const deleteReport = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
     await transaction.rollback();
-    serializeErrorForLogging(req, error);
-
-    if (handleNotFoundError(req, res, error, 'deleting')) {
-      return;
-    }
-
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting report',
-    });
+    handleControllerError(req, res, error, 'deleting report', 'report');
   }
 };

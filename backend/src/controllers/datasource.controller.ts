@@ -27,7 +27,7 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 
 const FILE = 'datasource.controller.ts';
 const ERROR_NOT_FOUND = 'Data source not found for the provided dataSourceId'
@@ -49,15 +49,15 @@ export const createDataSource = async (
     const errorMessage = String(error);
 
     if (
-      errorMessage === 'Invalid source type' ||
-      errorMessage === 'Invalid security type'
+      errorMessage.includes('Invalid source type') ||
+      errorMessage.includes('Invalid security type')
     ) {
       req.raw.context!.errorMessage = errorMessage;
 
       let details = '';
-      if (errorMessage === 'Invalid source type') {
+      if (errorMessage.includes('Invalid source type')) {
         details = 'The provided source type is invalid';
-      } else if (errorMessage === 'Invalid security type') {
+      } else if (errorMessage.includes('Invalid security type')) {
         details = 'The provided security type is invalid';
       }
 
@@ -66,18 +66,7 @@ export const createDataSource = async (
         .send({ error: 'Error creating data source', details: details });
     }
 
-    if (errorMessage.toLocaleLowerCase().includes('data source name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating data source',
-        details: 'A data source with this name already exists',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating data source',
-    });
+    handleControllerError(req, res, error, 'creating data source', 'data source');
   }
 };
 
@@ -145,10 +134,7 @@ export const listDataSources = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(responseData);
   } catch (error: unknown) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error listing data sources',
-    });
+    handleControllerError(req, res, error, 'listing data sources', 'data source');
   }
 };
 
@@ -186,20 +172,7 @@ export const getDataSourceById = async (
 
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error: unknown) {
-    const errorMessage = String(error);
-
-    if (errorMessage.toLocaleLowerCase().includes('data source not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: ERROR_FETCHING,
-        details: ERROR_NOT_FOUND,
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: ERROR_FETCHING,
-    });
+    handleControllerError(req, res, error, 'fetching data source', 'data source');
   }
 };
 
@@ -241,20 +214,7 @@ export const deleteDataSource = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error: unknown) {
     await transaction?.rollback();
-    const errorMessage = String(error);
-
-    if (errorMessage.toLocaleLowerCase().includes('datasource not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting data source',
-        details: ERROR_NOT_FOUND,
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting data source',
-    });
+    handleControllerError(req, res, error, 'deleting data source', 'data source');
   }
 };
 
@@ -275,7 +235,7 @@ export const getDataSourceByName = async (
   } catch (error: unknown) {
     const errorMessage = String(error);
 
-    if (errorMessage === 'Name is required') {
+    if (errorMessage.includes('Name is required')) {
       req.raw.context!.errorMessage = errorMessage;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching data source by name',
@@ -283,10 +243,7 @@ export const getDataSourceByName = async (
       });
     }
 
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching data source by name',
-    });
+    handleControllerError(req, res, error, 'fetching data source by name', 'data source');
   }
 };
 
@@ -314,31 +271,9 @@ export const updateDataSource = async (
       req.cookies.access_token
     );
 
-    if (!updated) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no data source record found for the provided dataSourceId in the database';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating data source',
-        details: ERROR_NOT_FOUND,
-      });
-    }
-
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(updated);
   } catch (error: unknown) {
-    const errorMessage = String(error);
-
-    if(errorMessage.toLocaleLowerCase().includes('data source name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error updating data source',
-        details: 'A data source with this name already exists',
-      });
-    }
-    
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating data source',
-    });
+    handleControllerError(req, res, error, 'updating data source', 'data source');
   }
 };
 
@@ -371,19 +306,6 @@ export const checkDataSourceDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    const errorMessage = String(error);
-
-    if (errorMessage.toLocaleLowerCase().includes('data source not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error checking data source dependencies',
-        details: ERROR_NOT_FOUND,
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking data source dependencies',
-    });
+    handleControllerError(req, res, error, 'checking data source dependencies', 'data source');
   }
 };

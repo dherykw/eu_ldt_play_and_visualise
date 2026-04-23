@@ -10,7 +10,10 @@ import { DataLayer } from '../../../src/models/dataLayer.model';
 import { Plot } from '../../../src/models/plot.model';
 import { Report } from '../../../src/models/report.model';
 import {
+  addLineage,
+  getAssetByDataId,
   insertAsset,
+  removeParentLineage,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import { analyzePlotDependencies } from '../../../src/services/deleteDependencies/deletePlot.service';
@@ -32,6 +35,7 @@ import {
 } from '../../../src/utils/assetHelper';
 import { toPlotResponse } from '../../../src/utils/plots.mapper';
 
+vi.mock('../../../src/models/assetLineage.model');
 vi.mock('../../../src/models/plot.model');
 vi.mock('../../../src/models/dataLayer.model');
 vi.mock('../../../src/models/report.model');
@@ -116,6 +120,16 @@ describe('createPlotService', () => {
     (createAssetHandler as Mock).mockResolvedValue(mockAssetBody);
     (insertAsset as Mock).mockResolvedValue(undefined);
 
+    const mockDataLayerAsset = {
+      dataValues: {
+        id: 'data-layer-asset-id',
+        name: 'Test DataLayer',
+        type: 'DataLayer',
+      },
+    };
+    (getAssetByDataId as Mock).mockResolvedValue(mockDataLayerAsset);
+    (addLineage as Mock).mockResolvedValue(undefined);
+
     const result = await createPlotService(
       mockBody,
       mockDataLayerId,
@@ -141,7 +155,7 @@ describe('createPlotService', () => {
 
     expect(createAssetHandler).toHaveBeenCalledWith(
       mockBody,
-      [{ relationName: 'data_layer_id', relationType: RelationType.PARENT }],
+      [{ relationName: 'data_layer_id', relationType: RelationType.CHILD }],
       mockUserId,
       mockPlot.dataValues,
       'plot-id',
@@ -149,6 +163,15 @@ describe('createPlotService', () => {
     );
 
     expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
+    expect(getAssetByDataId).toHaveBeenCalledWith(mockDataLayerId);
+    expect(addLineage).toHaveBeenCalledWith(
+      'data-layer-asset-id',
+      {
+        asset_id: 'plot-id',
+        relation: RelationType.PARENT,
+      },
+      mockTransaction
+    );
     expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(mockTransaction.rollback).not.toHaveBeenCalled();
@@ -671,7 +694,7 @@ describe('createPlotService', () => {
 
     expect(createAssetHandler).toHaveBeenCalledWith(
       mockBody,
-      [{ relationName: 'data_layer_id', relationType: RelationType.PARENT }],
+      [{ relationName: 'data_layer_id', relationType: RelationType.CHILD }],
       mockUserId,
       mockPlot.dataValues,
       'plot-id',
@@ -1294,13 +1317,14 @@ describe('updatePlotService', () => {
       mockPlotId,
       mockUserId,
       expect.any(Object),
-      [{ relationName: 'data_layer_id', relationType: RelationType.PARENT }]
+      [{ relationName: 'data_layer_id', relationType: RelationType.CHILD }]
     );
     expect(updateAssetWithLineage).toHaveBeenCalledWith(
       'asset-id-123',
       { changed: true },
       { lineage: 'data' },
-      mockTransaction
+      mockTransaction,
+      undefined
     );
     expect(toPlotResponse).toHaveBeenCalledWith(mockPlot.dataValues);
     expect(mockTransaction.commit).toHaveBeenCalled();
@@ -1492,6 +1516,7 @@ describe('deletePlotService', () => {
       assetLineage: { lineage: 'data' },
     });
     (updateAssetWithLineage as Mock).mockResolvedValue(undefined);
+    (removeParentLineage as Mock).mockResolvedValue(undefined);
 
     const result = await deletePlotService(
       mockDataLayerId,
@@ -1506,11 +1531,22 @@ describe('deletePlotService', () => {
     expect(mockPlot.destroy).toHaveBeenCalledWith({
       transaction: mockTransaction,
     });
-    expect(deleteAssetHandler).toHaveBeenCalledWith(mockPlotId, mockUserId);
+    expect(deleteAssetHandler).toHaveBeenCalledWith(
+      mockPlotId,
+      mockUserId,
+      mockPlot.dataValues,
+      [{ relationName: 'data_layer_id', relationType: RelationType.CHILD }]
+    );
     expect(updateAssetWithLineage).toHaveBeenCalledWith(
       'asset-id-123',
       { changed: true },
       { lineage: 'data' },
+      mockTransaction
+    );
+    expect(removeParentLineage).toHaveBeenCalledWith(
+      mockDataLayerId,
+      mockPlotId,
+      RelationType.PARENT,
       mockTransaction
     );
   });

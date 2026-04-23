@@ -18,10 +18,6 @@ vi.doMock('../../../src/services/notifications.service.js', () => ({
   },
 }));
 
-vi.doMock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 describe('Notifications Controller', () => {
   let mockRequest: Partial<FastifyRequest>;
   let mockReply: Partial<FastifyReply>;

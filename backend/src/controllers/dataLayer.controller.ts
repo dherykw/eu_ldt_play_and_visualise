@@ -40,7 +40,7 @@ import {
 } from '../utils/buildQueryFilter.js';
 import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'dataLayer.controller.ts';
@@ -71,33 +71,7 @@ export const createDataLayer = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_CREATED)
       .send(sanitizeResponse(createdLayer));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (
-      errorMessage.includes('DataSource not found') ||
-      errorMessage.includes('Municipality not found')
-    ) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error creating data layer',
-        details: 'The requested resource was not found',
-      });
-      return;
-    }
-
-    if (errorMessage.includes('Data layer name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating data layer',
-        details: 'Data layer name already exists',
-      });
-      return;
-    }
-
-    serializeErrorForLogging(req, error);
-    res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating data layer',
-    });
+    handleControllerError(req, res, error, 'creating data layer', 'data layer');
   }
 };
 
@@ -120,22 +94,11 @@ export const getDataLayerById = async (
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
 
-    if (!dataLayer) {
-      req.raw.context!.errorMessage =
-        'Data retrieval failed: no datalayer record found for the provided dataLayerId in the database';
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching data layer', details: 'Data layer not found' });
-    }
-
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving data layer by ID',
-    });
+    handleControllerError(req, res, error, 'retrieving data layer by ID', 'data layer');
   }
 };
 
@@ -197,10 +160,7 @@ export const listDataLayers = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error listing data layers',
-    });
+    handleControllerError(req, res, error, 'listing data layers', 'data layer');
   }
 };
 
@@ -250,32 +210,7 @@ export const updateDataLayer = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedDataLayer));
   } catch (error) {
-    const errorMessage = String(error);
-
-    if (
-      errorMessage.includes('not found') ||
-      errorMessage.includes('is required')
-    ) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating data layer',
-        details: 'The requested resource was not found',
-      });
-    }
-
-    if (errorMessage.includes('Data layer name already exists')) {
-      req.raw.context!.errorMessage = errorMessage;
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating data layer',
-        details: 'Data layer name already exists',
-      });
-      return;
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating data layer',
-    });
+    handleControllerError(req, res, error, 'updating data layer', 'data layer');
   }
 };
 
@@ -322,20 +257,7 @@ export const deleteDataLayer = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await transaction?.rollback();
-    const errorMessage = String(error);
-
-    if (errorMessage.includes('DataLayer not found')) {
-      req.raw.context!.errorMessage = errorMessage;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting data layer',
-        details: 'The requested resource was not found',
-      });
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting data layer',
-    });
+    handleControllerError(req, res, error, 'deleting data layer', 'data layer');
   }
 };
 
@@ -367,10 +289,7 @@ export const getDataLayerByName = async (
           : []
       );
   } catch (error) {
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error retrieving data layer by name',
-    });
+    handleControllerError(req, res, error, 'retrieving data layer by name', 'data layer');
   }
 };
 
@@ -487,7 +406,7 @@ export const getDataLayerData = async (
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
       details:
-        'The requested resource was not found or an error occurred while fetching the data',
+        'The requested resource was not found',
     });
     return undefined;
   }
@@ -525,18 +444,6 @@ export const checkDataLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (error.message === 'Data layer not found') {
-        req.raw.context!.errorMessage = 'Data layer not found in database';
-        return res
-          .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-          .send({ error: ERROR_MESSAGE, details: 'Data layer not found' });
-      }
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: ERROR_MESSAGE,
-    });
+    handleControllerError(req, res, error, 'checking data layer dependencies', 'data layer');
   }
 };

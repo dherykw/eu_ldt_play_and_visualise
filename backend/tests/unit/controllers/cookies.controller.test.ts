@@ -15,10 +15,6 @@ vi.mock('../../../src/services/cookies.service', () => ({
   findCookiesService: vi.fn(),
 }));
 
-vi.mock('../../../src/utils/errorUtils.js', () => ({
-  serializeErrorForLogging: vi.fn(),
-}));
-
 const mockReply = {
   status: vi.fn().mockReturnThis(),
   send: vi.fn().mockReturnThis(),

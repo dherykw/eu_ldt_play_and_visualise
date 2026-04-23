@@ -7,6 +7,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
+import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
 
 const DEFAULT_MAP_FIELDS = {
@@ -21,37 +22,119 @@ function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
 }
 
+function getLayerPayload() {
+  const layer = JSON.parse(
+    fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/AT_Test_tim.json', 'utf8')
+  );
+  return {
+    id: layer.id,
+    configuration: {
+      key: `${layer.id}-circle`,
+      name: 'Rivers',
+      type: 'circle',
+      color: '{"type":"FIX","default":"#FF0000"}',
+      opacity: 100,
+      visibility: true,
+      interactive: 'true',
+      beforeKey: null,
+      height: 0,
+      unit: 'M',
+    },
+  };
+}
+
+function getPlotPayload(dataLayerId: string) {
+  const plot = JSON.parse(fs.readFileSync(__dirname + '/../../acceptance_setup/temp/plots/Map_test_tim.json', 'utf8'));
+
+  return {
+    id: plot.id,
+    configuration: {
+      key: `plot-${plot.id}`,
+      name: 'Map_test_tim',
+      visibility: true,
+      dataLayerId,
+    },
+  };
+}
+
 test.describe('Maps CRUD', () => {
   test('POST -> PUT -> DELETE', async () => {
     const api = await newApiContext();
     const name = `test-map-${randSuffix()}`;
-    const layer = JSON.parse(
+    const mapBase = JSON.parse(
       fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
     );
+    const municipality = JSON.parse(
+      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/Valencia.json', 'utf8')
+    );
+    const mapLayer = getLayerPayload();
+    const mapPlot = getPlotPayload(mapLayer.id);
 
     const createPayload: any = {
-      name,
-      style_url: layer.id,
       ...DEFAULT_MAP_FIELDS,
+      name,
+      style_url: mapBase.id,
+      municipalities: [municipality.id],
+      layers: [mapLayer],
+      plots: [mapPlot],
     };
     const createRes = await api.post(baseURL + '/maps', { data: createPayload });
     expect(createRes.status()).toBe(201);
-    const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
     const created = await createRes.json();
-    const id = created?.data?.id || created?.id || created?.mapId || created?.map?.id;
-    if (!id) return;
+    const id = created?.id;
+    expect(id, 'Map ID should be returned').toBeDefined();
 
+    const createAssetData = await getAssetData(api, baseURL, id);
+    expect(createAssetData).toStrictEqual({
+      name,
+      type: 'Map',
+      deleted: false,
+      lineage: [
+        { asset_id: mapBase.id, relation: 'USES' },
+        { asset_id: municipality.id, relation: 'USES' },
+        { asset_id: mapLayer.id, relation: 'USES' },
+        { asset_id: mapPlot.id, relation: 'USES' },
+      ],
+      changes: ['CREATE'],
+    });
+
+    const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
+
+    const newName = `updated-${name}`;
     const updateRes = await api.put(baseURL + `/maps/${id}`, {
       data: {
         ...createPayload,
+        name: newName,
         description: 'Updated map description',
+        municipalities: [],
+        layers: [],
+        plots: [],
       },
     });
     expect(updateRes.status()).toBe(200);
 
+    const updateAssetData = await getAssetData(api, baseURL, id);
+    expect(updateAssetData).toStrictEqual({
+      name: newName,
+      type: 'Map',
+      deleted: false,
+      lineage: [{ asset_id: mapBase.id, relation: 'USES' }],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
     const deleteRes = await api.delete(baseURL + `/maps/${id}`);
     expect(deleteRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, id);
+    expect(deleteAssetData).toStrictEqual({
+      name: newName,
+      type: 'Map',
+      deleted: true,
+      lineage: [],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
+
     expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
   });
 

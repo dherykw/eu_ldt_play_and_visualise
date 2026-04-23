@@ -10,28 +10,28 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-  checkMunicipalityDependencies,
-  deleteMunicipalityById,
-  getAllMunicipalities,
-  getMunicipalityById,
-  getMunicipalityByName,
-  insertMunicipality,
-  updateMunicipalityById,
+    checkMunicipalityDependencies,
+    deleteMunicipalityById,
+    getAllMunicipalities,
+    getMunicipalityById,
+    getMunicipalityByName,
+    insertMunicipality,
+    updateMunicipalityById,
 } from '../../../src/controllers/municipality.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { getAssetByDataId } from '../../../src/services/asset.service';
 import {
-  checkMunicipalityDependenciesService,
-  deleteMunicipality,
-  findMunicipalityById,
-  findMunicipalityByNameService,
-  insertMunicipalityBBDD,
-  listMunicipalities,
-  updateMunicipality,
+    checkMunicipalityDependenciesService,
+    deleteMunicipality,
+    findMunicipalityById,
+    findMunicipalityByNameService,
+    insertMunicipalityBBDD,
+    listMunicipalities,
+    updateMunicipality,
 } from '../../../src/services/municipality.service';
 import {
-  MunicipalityBody,
-  MunicipalityParams,
+    MunicipalityBody,
+    MunicipalityParams,
 } from '../../../src/types/municipality.types';
 
 import { FAKE_TOKEN } from '../../constants';
@@ -228,7 +228,7 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error creating municipality',
-      details: 'Municipality name already exists',
+      details: 'A municipality with this name already exists',
     });
   });
 
@@ -481,14 +481,14 @@ describe('municipalityController', () => {
       send: vi.fn(),
     } as any;
 
-    vi.mocked(findMunicipalityById).mockResolvedValue(null);
+    vi.mocked(findMunicipalityById).mockRejectedValue(new Error('Municipality not found'));
 
     await getMunicipalityById(request, reply);
 
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error fetching municipality',
-      details: 'Municipality not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -578,14 +578,14 @@ describe('municipalityController', () => {
       userInfo: { sub: 'user-id-123' },
     });
 
-    vi.mocked(deleteMunicipality).mockResolvedValue(false);
+    vi.mocked(deleteMunicipality).mockRejectedValue(new Error('municipality not found'));
 
     await deleteMunicipalityById(request, reply);
 
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error deleting municipality',
-      details: 'Municipality not found',
+      details: 'The requested resource was not found',
     });
   });
 
@@ -883,7 +883,7 @@ describe('municipalityController', () => {
     expect(reply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT);
     expect(reply.send).toHaveBeenCalledWith({
       error: 'Error updating municipality',
-      details: 'Municipality name already exists',
+      details: 'A municipality with this name already exists',
     });
   });
 });
@@ -1103,7 +1103,7 @@ describe('checkMunicipalityDependencies', () => {
     expect(mockReply.status).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST);
     expect(mockReply.send).toHaveBeenCalledWith({
       error: 'Error checking municipality dependencies',
-      details: 'Municipality not found',
+      details: 'The requested resource was not found',
     });
   });
 

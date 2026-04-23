@@ -180,7 +180,7 @@ describe('createDataLayerService', () => {
 
     expect(createAssetHandler).toHaveBeenCalledWith(
       mockBody,
-      [{ relationName: 'datasource_id', relationType: RelationType.PARENT }],
+      [{ relationName: 'datasource_id', relationType: RelationType.USES }],
       mockUserId,
       mockDataLayer.dataValues,
       'layer-id',
@@ -345,12 +345,14 @@ describe('getDataLayerByIdService', () => {
     expect(DataLayer.findByPk).not.toHaveBeenCalled();
   });
 
-  it('should return null if data layer not found', async () => {
+  it('should throw error if data layer not found', async () => {
     const dataLayerId = 'non-existent-id';
 
     (DataLayer.findByPk as any).mockResolvedValue(null);
 
-    const result = await getDataLayerByIdService(dataLayerId);
+    await expect(getDataLayerByIdService(dataLayerId)).rejects.toThrow(
+      'DataLayer not found for the provided dataLayerId'
+    );
 
     expect(DataLayer.findByPk).toHaveBeenCalledWith(dataLayerId, {
       include: [
@@ -360,7 +362,6 @@ describe('getDataLayerByIdService', () => {
         },
       ],
     });
-    expect(result).toBeNull();
     expect(toDataLayerResponse).not.toHaveBeenCalled();
   });
 
@@ -1000,7 +1001,6 @@ describe('deleteDataLayerService', () => {
       mockTransaction
     );
 
-    // Mock the cascade delete dependencies
     (analyzeDataLayerDependencies as any).mockResolvedValue(null);
     (cascadeDeleteDataLayer as any).mockResolvedValue(undefined);
   });
@@ -1008,6 +1008,7 @@ describe('deleteDataLayerService', () => {
   it('should delete data layer successfully', async () => {
     const mockDataLayer = {
       id: 'layer-123',
+      dataValues: { id: 'layer-123' },
       destroy: vi.fn().mockResolvedValue(undefined),
     };
     const mockAssetsData = {
@@ -1031,7 +1032,9 @@ describe('deleteDataLayerService', () => {
     });
     expect(deleteAssetHandler).toHaveBeenCalledWith(
       mockDataLayerId,
-      mockUserId
+      mockUserId,
+      mockDataLayer.dataValues,
+      [{ relationName: 'datasource_id', relationType: RelationType.USES }]
     );
     expect(updateAssetWithLineage).toHaveBeenCalledWith(
       mockAssetsData.assetId,
@@ -1081,7 +1084,6 @@ describe('deleteDataLayerService', () => {
     (deleteAssetHandler as any).mockResolvedValue(mockAssetsData);
     (updateAssetWithLineage as any).mockResolvedValue(undefined);
 
-    // Service doesn't create transaction anymore, so we pass mockTransaction directly
     const result = await deleteDataLayerService(
       mockDataLayerId,
       mockUserId,
@@ -1094,16 +1096,18 @@ describe('deleteDataLayerService', () => {
   it('should handle data layer destroy failure and rollback', async () => {
     const mockDataLayer = {
       id: 'layer-123',
+      dataValues: { id: 'layer-123' },
       destroy: vi.fn().mockRejectedValue(new Error('Destroy failed')),
     };
 
     (DataLayer.findByPk as any).mockResolvedValue(mockDataLayer);
+    (deleteAssetHandler as any).mockResolvedValue({ assetId: 'asset-123', assetChange: {}, assetLineage: {} });
 
     await expect(
       deleteDataLayerService(mockDataLayerId, mockUserId, mockTransaction)
     ).rejects.toThrow('Failed to delete data layer: Destroy failed');
 
-    expect(deleteAssetHandler).not.toHaveBeenCalled();
+    expect(deleteAssetHandler).toHaveBeenCalled();
   });
 
   it('should handle deleteAssetHandler failure and rollback', async () => {
@@ -1412,6 +1416,7 @@ describe('updateDataLayerService', () => {
       assetId: 'asset-123',
       assetChange: { change: 'update' },
       assetLineage: { lineage: 'data' },
+      name: undefined,
     };
 
     (DataLayer.findOne as any).mockResolvedValue(null);
@@ -1446,13 +1451,14 @@ describe('updateDataLayerService', () => {
       mockDataLayerId,
       mockUserId,
       expect.any(Object),
-      [{ relationName: 'DataSources', relationType: RelationType.PARENT }]
+      [{ relationName: 'dataSource', relationType: RelationType.USES }]
     );
     expect(updateAssetWithLineage).toHaveBeenCalledWith(
       mockAssetsData.assetId,
       mockAssetsData.assetChange,
       mockAssetsData.assetLineage,
-      mockTransaction
+      mockTransaction,
+      mockAssetsData.name
     );
     expect(mockTransaction.commit).toHaveBeenCalledOnce();
     expect(result).toBeDefined();

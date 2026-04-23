@@ -30,7 +30,7 @@ import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
-import { serializeErrorForLogging } from '../utils/errorUtils.js';
+import { handleControllerError } from '../utils/errorUtils.js';
 import { toMunicipalityResponse } from '../utils/municipalities.mapper.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
@@ -85,17 +85,7 @@ export const insertMunicipality = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CREATED).send(response);
   } catch (error: unknown) {
-    serializeErrorForLogging(request, error);
-
-    if(error instanceof Error && error.message.toLocaleLowerCase().includes('municipality name already exists')) {
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error creating municipality',
-        details: 'Municipality name already exists',
-      });
-    }
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error creating municipality',
-    });
+    handleControllerError(request, reply, error, 'creating municipality', 'municipality');
   }
 };
 
@@ -164,10 +154,7 @@ export const getAllMunicipalities = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error: unknown) {
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching municipalities',
-    });
+    handleControllerError(request, reply, error, 'fetching municipalities', 'municipality');
   }
 };
 
@@ -191,25 +178,13 @@ export const getMunicipalityById = async (
 
     const municipality = await findMunicipalityById(id);
 
-    if (!municipality) {
-      request.raw.context!.errorMessage =
-        'Data retrieval failed: no municipality record found for the provided id in the database';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error fetching municipality',
-        details: 'Municipality not found',
-      });
-    }
-
     const response = toMunicipalityResponse(municipality);
 
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(response));
   } catch (error: unknown) {
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching municipality',
-    });
+    handleControllerError(request, reply, error, 'fetching municipality', 'municipality');
   }
 };
 
@@ -235,30 +210,11 @@ export const deleteMunicipalityById = async (
       request.cookies.access_token
     );
 
-    const municipality = await deleteMunicipality(id, userInfo.sub);
-
-    if (!municipality) {
-      request.raw.context!.errorMessage =
-        'Data retrieval failed: no municipality record found for the provided id in the database';
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting municipality',
-        details: 'Municipality not found',
-      });
-    }
+    await deleteMunicipality(id, userInfo.sub);
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
-    if (error instanceof Error && error.message === 'municipality not found') {
-      request.raw.context!.errorMessage = error.message;
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error deleting municipality',
-        details: 'Municipality not found',
-      });
-    }
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error deleting municipality',
-    });
+    handleControllerError(request, reply, error, 'deleting municipality', 'municipality');
   }
 };
 
@@ -306,26 +262,7 @@ export const updateMunicipalityById = async (
 
     return reply.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
   } catch (error) {
-    if (error instanceof Error && error.message.toLocaleLowerCase().includes('municipality not found')) {
-      request.raw.context!.errorMessage = error.message;
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error updating municipality',
-        details: 'Municipality not found',
-      });
-    }
-
-    if(error instanceof Error && error.message.toLocaleLowerCase().includes('municipality name already exists')) {
-      request.raw.context!.errorMessage = error.message;
-      return reply.status(HTTP_CONSTANTS.HTTP_STATUS_CONFLICT).send({
-        error: 'Error updating municipality',
-        details: 'Municipality name already exists',
-       });
-     }
-     
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error updating municipality',
-    });
+    handleControllerError(request, reply, error, 'updating municipality', 'municipality');
   }
 };
 
@@ -353,10 +290,7 @@ export const getMunicipalityByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(municipality ? [municipality] : []);
   } catch (error: unknown) {
-    serializeErrorForLogging(request, error);
-    return reply.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error fetching municipality by name',
-    });
+    handleControllerError(request, reply, error, 'fetching municipality by name', 'municipality');
   }
 };
 
@@ -386,19 +320,6 @@ export const checkMunicipalityDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      if (error.message.includes('Municipality not found')) {
-        req.raw.context!.errorMessage = error.message;
-        return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-          error: 'Error checking municipality dependencies',
-          details: 'Municipality not found',
-        });
-      }
-    }
-
-    serializeErrorForLogging(req, error);
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'Error checking municipality dependencies',
-    });
+    handleControllerError(req, res, error, 'checking municipality dependencies', 'municipality');
   }
 };

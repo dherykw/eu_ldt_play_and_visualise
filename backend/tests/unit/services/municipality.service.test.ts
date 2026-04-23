@@ -449,13 +449,12 @@ describe('municipalityService', () => {
       expect(result).toEqual(mockMunicipality);
     });
 
-    test('should return null if municipality not found', async () => {
+    test('should throw error if municipality not found', async () => {
       vi.spyOn(Municipality, 'findByPk').mockResolvedValue(null);
 
-      const result = await findMunicipalityById('unknown');
+      await expect(findMunicipalityById('unknown')).rejects.toThrow('Municipality not found');
 
       expect(Municipality.findByPk).toHaveBeenCalledWith('unknown');
-      expect(result).toBeNull();
     });
   });
 
@@ -466,6 +465,7 @@ describe('municipalityService', () => {
       const mockDestroy = vi.fn().mockResolvedValue(undefined);
 
       const mockMunicipality = {
+        dataValues: { id: mockId },
         destroy: mockDestroy,
       };
 
@@ -490,7 +490,12 @@ describe('municipalityService', () => {
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith(mockId, mockUserId);
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        mockId,
+        mockUserId,
+        mockMunicipality.dataValues,
+        []
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetData.assetId,
         mockAssetData.assetChange,
@@ -581,6 +586,7 @@ describe('municipalityService', () => {
             timestap: new Date(),
           },
         ],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -627,7 +633,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
 
       expect(result).toEqual(mockUpdatedMunicipality);
@@ -693,6 +700,7 @@ describe('municipalityService', () => {
           action: ActionType.UPDATE,
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -719,7 +727,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });
@@ -742,7 +751,7 @@ describe('municipalityService', () => {
           },
           'user123'
         )
-      ).rejects.toThrow('municipality not found');
+      ).rejects.toThrow('Municipality not found');
 
       expect(Municipality.findByPk).toHaveBeenCalledWith('invalid-id');
       expect(updateAssetHandler).not.toHaveBeenCalled();
@@ -810,6 +819,7 @@ describe('municipalityService', () => {
           fields: ['name'],
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -836,7 +846,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });

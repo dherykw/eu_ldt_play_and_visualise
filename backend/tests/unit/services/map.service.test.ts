@@ -231,10 +231,10 @@ describe('map.service', () => {
       const mockPlots = [{ dataValues: { id: 'plot1' } }];
       const mockDataLayers = [{ dataValues: { id: 'lay1' } }];
       const mockAssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
         name: 'TestMap',
         type: AssetsType.MAP,
         owner: 'user-id-123',
-        data_id: '123e4567-e89b-12d3-a456-426614174000',
         lineage: [],
         change: {
           user_id: 'user-id-123',
@@ -350,10 +350,10 @@ describe('map.service', () => {
         { dataValues: { id: 'mun2' } },
       ];
       const mockAssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
         name: 'TestMap',
         type: AssetsType.MAP,
         owner: 'user-id-123',
-        data_id: '123e4567-e89b-12d3-a456-426614174000',
         lineage: [],
         change: {
           user_id: 'user-id-123',

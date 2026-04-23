@@ -184,9 +184,16 @@ export async function deleteMunicipality(
       );
     }
 
-    await municipality.destroy({ transaction });
+    const relationConfigs: RelationConfig[] = [];
 
-    const assetsData = await deleteAssetHandler(id, userId);
+    const assetsData = await deleteAssetHandler(
+      id,
+      userId,
+      municipality.dataValues,
+      relationConfigs
+    );
+
+    await municipality.destroy({ transaction });
 
     await updateAssetWithLineage(
       assetsData.assetId,
@@ -249,7 +256,8 @@ export async function updateMunicipality(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      transaction
+      transaction,
+      assetsData.name
     );
 
     await transaction.commit();

@@ -13,7 +13,7 @@ import { DataSource } from '../models/dataSource.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
-import { AssetsType } from '../types/asset.type.js';
+import { AssetsType, RelationConfig } from '../types/asset.type.js';
 import {
   DataSourceBody,
   SecurityConfiguration,
@@ -438,7 +438,8 @@ export async function updateDataSourceService(
       assetsData.assetId,
       assetsData.assetChange,
       assetsData.assetLineage,
-      t
+      t,
+      assetsData.name
     );
 
     await t?.commit();
@@ -487,11 +488,18 @@ export async function deleteDataSourceService(
     transaction: t,
   });
 
-  await dataSource.destroy({ transaction: t });
-
   const { userInfo } = await authProvider.getUserInfo(token);
 
-  const assetsData = await deleteAssetHandler(dataSourceId, userInfo.sub);
+  const relationConfigs: RelationConfig[] = [];
+
+  const assetsData = await deleteAssetHandler(
+    dataSourceId,
+    userInfo.sub,
+    dataSource.dataValues,
+    relationConfigs
+  );
+
+  await dataSource.destroy({ transaction: t });
 
   await updateAssetWithLineage(
     assetsData.assetId,

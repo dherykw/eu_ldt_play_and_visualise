@@ -14,7 +14,10 @@ import { MapPlot } from '../../../src/models/mapPlot.model.js';
 import { Plot } from '../../../src/models/plot.model.js';
 import { Report } from '../../../src/models/report.model.js';
 import {
+  addLineage,
+  getAssetByDataId,
   insertAsset,
+  removeParentLineage,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service.js';
 import {
@@ -120,7 +123,7 @@ describe('Report Service', () => {
         type: 'REPORT',
       };
 
-      const mockMapDataLayers = [{ id: 'layer-1' }];
+      const mockMapDataLayers = [{ id: 'layer-1', datalayer_id: 'datalayer-1' }];
 
       const mockMapPlots = [
         { dataValues: { id: 'plot-1' } },
@@ -136,6 +139,16 @@ describe('Report Service', () => {
       vi.mocked(Report.create).mockResolvedValue(mockReport as any);
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue(undefined);
+
+      const mockMapAsset = {
+        dataValues: {
+          id: 'map-asset-id',
+          name: 'Test Map',
+          type: 'Map',
+        },
+      };
+      vi.mocked(getAssetByDataId).mockResolvedValue(mockMapAsset as any);
+      vi.mocked(addLineage).mockResolvedValue(undefined);
 
       const result = await createReportService(mapId, reportData, userId);
 
@@ -175,17 +188,29 @@ describe('Report Service', () => {
       expect(createAssetHandler).toHaveBeenCalledWith(
         reportData,
         [
-          {
-            relationName: 'Map',
-            relationType: RelationType.PARENT,
-          },
+          { relationName: 'map_id', relationType: RelationType.CHILD, },
+          { relationName: 'layers', relationType: RelationType.USES, },
+          { relationName: 'plots', relationType: RelationType.USES, },
         ],
         userId,
-        mockReport.dataValues,
+        {
+          ...mockReport.dataValues,
+          layers: [{ id: 'datalayer-1' }],
+          plots: [{ id: 'plot-1' }],
+        },
         mockReport.dataValues.id,
         AssetsType.REPORT
       );
       expect(insertAsset).toHaveBeenCalledWith(mockAssetBody, mockTransaction);
+      expect(getAssetByDataId).toHaveBeenCalledWith(mapId);
+      expect(addLineage).toHaveBeenCalledWith(
+        'map-asset-id',
+        {
+          asset_id: 'report-123',
+          relation: RelationType.PARENT,
+        },
+        mockTransaction
+      );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockReport);
     });
@@ -969,11 +994,14 @@ describe('Report Service', () => {
           owner_id: userId,
           next_run: new Date('2025-12-17T10:00:00Z'),
         },
-        update: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockImplementation(function(this: any, data: any) {
+          Object.assign(this.dataValues, data);
+          return Promise.resolve(undefined);
+        }),
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ id: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2', datalayer_id: 'datalayer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
@@ -1068,14 +1096,23 @@ describe('Report Service', () => {
         updateData,
         existingReport.dataValues.id,
         userId,
-        existingReport.dataValues,
-        [{ relationName: 'Map', relationType: RelationType.PARENT }]
+        {
+          ...existingReport.dataValues,
+          layers: [{ id: 'datalayer-2' }],
+          plots: [{ id: 'plot-2' }],
+        },
+        [
+          { relationName: 'map_id', relationType: RelationType.CHILD },
+          { relationName: 'layers', relationType: RelationType.USES },
+          { relationName: 'plots', relationType: RelationType.USES },
+        ]
       );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         {},
         {},
-        mockTransaction
+        mockTransaction,
+        undefined
       );
       expect(result).toEqual(existingReport);
     });
@@ -1108,11 +1145,14 @@ describe('Report Service', () => {
           owner_id: userId,
           next_run: new Date('2025-12-17T10:00:00Z'),
         },
-        update: vi.fn().mockResolvedValue(undefined),
+        update: vi.fn().mockImplementation(function(this: any, data: any) {
+          Object.assign(this.dataValues, data);
+          return Promise.resolve(undefined);
+        }),
         reload: vi.fn().mockResolvedValue(undefined),
       };
 
-      const mockMapDataLayers = [{ id: 'layer-2' }];
+      const mockMapDataLayers = [{ id: 'layer-2', datalayer_id: 'datalayer-2' }];
       const mockMapPlots = [
         { dataValues: { id: 'plot-2' } },
         { dataValues: { id: 'plot-3' } },
@@ -1323,6 +1363,7 @@ describe('Report Service', () => {
       const mockMap = { id: mapId };
       const mockReport = {
         id: reportId,
+        dataValues: { id: reportId, map_id: mapId },
         destroy: vi.fn().mockResolvedValue(undefined),
       };
 
@@ -1336,6 +1377,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findOne).mockResolvedValue(mockReport as any);
       vi.mocked(deleteAssetHandler).mockResolvedValue(mockAssetsData as any);
       vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.mocked(removeParentLineage).mockResolvedValue(undefined);
 
       const result = await deleteReportService(
         mapId,
@@ -1351,11 +1393,22 @@ describe('Report Service', () => {
       expect(mockReport.destroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith(reportId, userId);
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        reportId,
+        userId,
+        mockReport.dataValues,
+        [{ relationName: 'map_id', relationType: RelationType.CHILD }]
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         { deleted: true },
         {},
+        mockTransaction
+      );
+      expect(removeParentLineage).toHaveBeenCalledWith(
+        mapId,
+        reportId,
+        RelationType.PARENT,
         mockTransaction
       );
       expect(result).toBe(true);

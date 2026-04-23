@@ -26,6 +26,7 @@ export async function insertAsset(
 ): Promise<void> {
   const asset = await Asset.create(
     {
+      id: body.data_id,
       name: body.name,
       type: body.type,
       owner: body.owner,
@@ -122,7 +123,8 @@ export async function addChange(
 export async function updateAssetService(
   id: string,
   changeAction: ActionType,
-  transaction: any
+  transaction: any,
+  name?: string
 ): Promise<boolean> {
   const oldAsset = await Asset.findByPk(id);
 
@@ -132,6 +134,9 @@ export async function updateAssetService(
   oldAsset.setDataValue('last_modified', new Date());
   if (changeAction === ActionType.DELETE) {
     oldAsset.setDataValue('deleted', true);
+  }
+  if (name !== undefined) {
+    oldAsset.setDataValue('name', name);
   }
   await oldAsset.save({ transaction });
 
@@ -164,6 +169,32 @@ export async function deleteLineage(
   return true;
 }
 
+export async function removeParentLineage(
+  parentDataId: string,
+  childAssetId: string,
+  relationType: string,
+  transaction: any
+): Promise<void> {
+  const parentAsset = (await getAssetByDataId(
+    parentDataId
+  )) as AssetWithAssociations;
+  if (parentAsset) {
+    const lineageToDelete = parentAsset.dataValues.AssetLineages?.find(
+      (lineage: any) =>
+        lineage.asset_id === childAssetId && lineage.relation === relationType
+    );
+    if (lineageToDelete) {
+      const lineageId =
+        typeof lineageToDelete === 'object' && 'id' in lineageToDelete
+          ? (lineageToDelete as any).id
+          : null;
+      if (lineageId) {
+        await AssetLineage.destroy({ where: { id: lineageId }, transaction });
+      }
+    }
+  }
+}
+
 export async function listAssetsService(params: any) {
   const filter = buildQuery(params, Asset);
   const assets = await Asset.findAll({
@@ -187,6 +218,7 @@ export async function getAssetByIdService(id: string): Promise<Asset | null> {
       },
       { model: AssetLineage },
     ],
+    order: [[AssetChange, 'created_at', 'ASC']],
   });
   return asset;
 }
@@ -195,7 +227,8 @@ export async function updateAssetWithLineage(
   id: string,
   assetChange: AssetChangeType,
   lineage: AssetLineageType[],
-  transaction: any
+  transaction: any,
+  name?: string
 ): Promise<void> {
   try {
     if (!id) {
@@ -232,7 +265,7 @@ export async function updateAssetWithLineage(
 
     await addChange(id, assetChange, transaction);
 
-    await updateAssetService(id, assetChange.action, transaction);
+    await updateAssetService(id, assetChange.action, transaction, name);
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }

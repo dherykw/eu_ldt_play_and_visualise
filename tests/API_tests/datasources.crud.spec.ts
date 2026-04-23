@@ -8,6 +8,7 @@
 import { test, expect } from '@playwright/test';
 import { baseURL, newApiContext, __dirname } from './utils/apiClient';
 import { validateSchema } from '../contract/schemaValidation';
+import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
 
 const DEFAULT_SOURCE_CONFIGURATION = {
@@ -45,9 +46,20 @@ test.describe('DataSources CRUD', () => {
     const getRes = await api.get(baseURL + `/dataSources/${id}`);
     expect(getRes.status()).toBe(200);
 
+    const createAssetData = await getAssetData(api, baseURL, id);
+    expect(createAssetData).toStrictEqual({
+      name,
+      type: 'DataSource',
+      deleted: false,
+      lineage: [],
+      changes: ['CREATE'],
+    });
+
+    const newName = `updated-${name}`;
     const updateRes = await api.put(baseURL + `/dataSources/${id}`, {
       data: {
         ...createPayload,
+        name: newName,
         sourceConfiguration: {
           type: 'EXTERNAL',
           url: 'https://localhost:8080/test.geojson',
@@ -56,8 +68,27 @@ test.describe('DataSources CRUD', () => {
       },
     });
     expect(updateRes.status()).toBe(200);
+
+    const updateAssetData = await getAssetData(api, baseURL, id);
+    expect(updateAssetData).toStrictEqual({
+      name: newName,
+      type: 'DataSource',
+      deleted: false,
+      lineage: [],
+      changes: ['CREATE', 'UPDATE'],
+    });
+
     const deleteRes = await api.delete(baseURL + `/dataSources/${id}`);
     expect(deleteRes.status()).toBe(204);
+
+    const deleteAssetData = await getAssetData(api, baseURL, id);
+    expect(deleteAssetData).toStrictEqual({
+      name: newName,
+      type: 'DataSource',
+      deleted: true,
+      lineage: [],
+      changes: ['CREATE', 'UPDATE', 'DELETE'],
+    });
     expect(duplicateRes.status(), 'Resource with same name should not be created.').toBe(409);
   });
 

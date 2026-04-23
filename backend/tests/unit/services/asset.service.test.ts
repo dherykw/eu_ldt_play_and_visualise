@@ -4,6 +4,7 @@
  * Authors:
  *   Luis Aviles
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Asset } from '../../../src/models/asset.model';
@@ -18,11 +19,13 @@ import {
   getAssetByIdService,
   insertAsset,
   listAssetsService,
+  removeParentLineage,
   updateAssetService,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service';
 import {
   ActionType,
+  AssetBody,
   AssetChangeType,
   AssetLineageType,
   RelationType,
@@ -53,6 +56,7 @@ vi.mock('../../../src/models/assetLineage.model', () => ({
   AssetLineage: {
     create: vi.fn(),
     findByPk: vi.fn(),
+    destroy: vi.fn(),
   },
 }));
 
@@ -79,7 +83,7 @@ describe('asset.service', () => {
   });
 
   describe('createAssetService', () => {
-    const mockBodyBase = {
+    const mockBodyBase: AssetBody = {
       name: 'Test',
       type: 'Municipality',
       data_id: '123e4567-e89b-12d3-a456-426614674020',
@@ -113,6 +117,7 @@ describe('asset.service', () => {
       await insertAsset(mockBodyBase, mockTransaction);
       expect(Asset.create).toHaveBeenCalledWith(
         {
+          id: '123e4567-e89b-12d3-a456-426614674020',
           name: 'Test',
           type: 'Municipality',
           data_id: '123e4567-e89b-12d3-a456-426614674020',
@@ -255,6 +260,7 @@ describe('asset.service', () => {
           },
           { model: AssetLineage },
         ],
+        order: [[AssetChange, 'created_at', 'ASC']],
       });
       expect(result).toEqual(mockAsset);
     });
@@ -318,25 +324,136 @@ describe('asset.service', () => {
     });
   });
 
+  describe('removeParentLineage', () => {
+    it('should destroy lineage when found', async () => {
+      const mockParentAsset = {
+        dataValues: {
+          id: 'parent-id',
+          AssetLineages: [
+            {
+              id: 'lineage-123',
+              asset_id: 'child-asset-id',
+              relation: RelationType.PARENT,
+            },
+          ],
+        },
+      };
+
+      vi.mocked(Asset.findOne).mockResolvedValue(mockParentAsset as any);
+      vi.mocked(AssetLineage.destroy).mockResolvedValue(1);
+
+      await removeParentLineage(
+        'parent-data-id',
+        'child-asset-id',
+        RelationType.PARENT,
+        mockTransaction
+      );
+
+      expect(Asset.findOne).toHaveBeenCalledWith({
+        where: { data_id: 'parent-data-id' },
+        include: [{ model: AssetChange }, { model: AssetLineage }],
+      });
+      expect(AssetLineage.destroy).toHaveBeenCalledWith({
+        where: { id: 'lineage-123' },
+        transaction: mockTransaction,
+      });
+    });
+
+    it('should not destroy lineage when parent asset not found', async () => {
+      vi.mocked(Asset.findOne).mockResolvedValue(null);
+
+      await removeParentLineage(
+        'non-existent-parent',
+        'child-asset-id',
+        RelationType.PARENT,
+        mockTransaction
+      );
+
+      expect(Asset.findOne).toHaveBeenCalledWith({
+        where: { data_id: 'non-existent-parent' },
+        include: [{ model: AssetChange }, { model: AssetLineage }],
+      });
+      expect(AssetLineage.destroy).not.toHaveBeenCalled();
+    });
+
+    it('should not destroy lineage when lineage not found in parent', async () => {
+      const mockParentAsset = {
+        dataValues: {
+          id: 'parent-id',
+          AssetLineages: [
+            {
+              id: 'lineage-123',
+              asset_id: 'different-child-id',
+              relation: RelationType.PARENT,
+            },
+          ],
+        },
+      };
+
+      vi.mocked(Asset.findOne).mockResolvedValue(mockParentAsset as any);
+
+      await removeParentLineage(
+        'parent-data-id',
+        'child-asset-id',
+        RelationType.PARENT,
+        mockTransaction
+      );
+
+      expect(Asset.findOne).toHaveBeenCalled();
+      expect(AssetLineage.destroy).not.toHaveBeenCalled();
+    });
+
+    it('should not destroy lineage when lineage id is null', async () => {
+      const mockParentAsset = {
+        dataValues: {
+          id: 'parent-id',
+          AssetLineages: [
+            {
+              asset_id: 'child-asset-id',
+              relation: RelationType.PARENT,
+            },
+          ],
+        },
+      };
+
+      vi.mocked(Asset.findOne).mockResolvedValue(mockParentAsset as any);
+
+      await removeParentLineage(
+        'parent-data-id',
+        'child-asset-id',
+        RelationType.PARENT,
+        mockTransaction
+      );
+
+      expect(Asset.findOne).toHaveBeenCalled();
+      expect(AssetLineage.destroy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('updateAssetService', () => {
     it('should update asset status and modified date', async () => {
       const mockSave = vi.fn().mockResolvedValue({});
+      const mockSetDataValue = vi.fn();
 
       vi.mocked(Asset.findByPk).mockResolvedValue({
         getDataValue: vi.fn((key) => {
           if (key === 'deleted') return false;
           return undefined;
         }),
-        setDataValue: vi.fn(),
+        setDataValue: mockSetDataValue,
         save: mockSave,
       } as any);
       const result = await updateAssetService(
         'asset-id',
         ActionType.DELETE,
-        mockTransaction
+        mockTransaction,
+        'Updated Name'
       );
 
       expect(Asset.findByPk).toHaveBeenCalledWith('asset-id');
+      expect(mockSetDataValue).toHaveBeenCalledWith('last_modified', expect.any(Date));
+      expect(mockSetDataValue).toHaveBeenCalledWith('deleted', true);
+      expect(mockSetDataValue).toHaveBeenCalledWith('name', 'Updated Name');
       expect(mockSave).toHaveBeenCalled();
       expect(result).toBe(true);
     });
@@ -436,6 +553,12 @@ describe('asset.service', () => {
             {
               dataValues: {
                 id: 'lineage-1',
+                asset_id: 'asset-1',
+              },
+            },
+            {
+              dataValues: {
+                id: 'lineage-2',
                 asset_id: 'asset-old',
               },
             },
@@ -469,20 +592,22 @@ describe('asset.service', () => {
         mockTransaction
       );
 
-      expect(AssetLineage.create).toHaveBeenCalledTimes(2);
+      expect(AssetLineage.create).toHaveBeenCalledTimes(1);
       expect(AssetLineage.create).toHaveBeenCalledWith(
         {
-          asset_id: 'asset-1',
-          relation: RelationType.PARENT,
+          asset_id: 'asset-2',
+          relation: RelationType.CHILD,
           main_asset_id: 'asset-id',
         },
         { transaction: mockTransaction }
       );
 
-      expect(AssetLineage.findByPk).toHaveBeenCalledWith('lineage-1');
+      expect(AssetLineage.findByPk).toHaveBeenCalledWith('lineage-2');
+      expect(AssetLineage.findByPk).not.toHaveBeenCalledWith('lineage-1');
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
+      expect(mockDestroy).toHaveBeenCalledTimes(1);
     });
 
     it('should handle empty lineage arrays', async () => {

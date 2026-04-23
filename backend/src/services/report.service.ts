@@ -18,6 +18,7 @@ import { Report, ReportAttributes } from '@models/report.model.js';
 import { col, fn, Op, where } from 'sequelize';
 import {
   AssetsType,
+  AssetWithAssociations,
   RelationConfig,
   RelationType,
 } from '../types/asset.type.js';
@@ -45,10 +46,34 @@ import {
   preparePlotConfigurations,
 } from '../utils/report.utils.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
-import { insertAsset, updateAssetWithLineage } from './asset.service.js';
+import {
+  addLineage,
+  getAssetByDataId,
+  insertAsset,
+  removeParentLineage,
+  updateAssetWithLineage,
+} from './asset.service.js';
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
+
+async function addMapParentLineage(
+  mapId: string,
+  reportId: string,
+  transaction: any
+) {
+  const mapAsset = (await getAssetByDataId(mapId)) as AssetWithAssociations;
+  if (mapAsset) {
+    await addLineage(
+      mapAsset.dataValues.id,
+      {
+        asset_id: reportId,
+        relation: RelationType.PARENT,
+      },
+      transaction
+    );
+  }
+}
 
 function sanitizeDatabaseError(error: any): Error {
   if (error instanceof Error) {
@@ -262,6 +287,24 @@ async function validateLayersAndPlots(
   }
 }
 
+async function prepareReportEntityForLineage(
+  reportData: any,
+  transaction: any
+): Promise<any> {
+  const mapDatalayers = await MapDatalayer.findAll({
+    where: { id: { [Op.in]: reportData.layers ?? [] } },
+    transaction,
+  });
+
+  const datalayerIds = mapDatalayers.map((mdl) => ({ id: mdl.datalayer_id }));
+
+  return {
+    ...reportData,
+    layers: datalayerIds,
+    plots: reportData.plots?.map((id: string) => ({ id })) ?? [],
+  };
+}
+
 async function createReportAssets(
   body: ReportBody,
   userId: string,
@@ -270,14 +313,21 @@ async function createReportAssets(
   transaction: any
 ): Promise<void> {
   const relationConfigs: RelationConfig[] = [
-    { relationName: 'Map', relationType: RelationType.PARENT },
+    { relationName: 'map_id', relationType: RelationType.CHILD },
+    { relationName: 'layers', relationType: RelationType.USES },
+    { relationName: 'plots', relationType: RelationType.USES },
   ];
+
+  const entityForLineage = await prepareReportEntityForLineage(
+    reportData,
+    transaction
+  );
 
   const assetBody = await createAssetHandler(
     body,
     relationConfigs,
     userId,
-    reportData,
+    entityForLineage,
     reportId,
     AssetsType.REPORT
   );
@@ -293,14 +343,21 @@ async function updateReportAssets(
   transaction: any
 ): Promise<void> {
   const relationConfigs: RelationConfig[] = [
-    { relationName: 'Map', relationType: RelationType.PARENT },
+    { relationName: 'map_id', relationType: RelationType.CHILD },
+    { relationName: 'layers', relationType: RelationType.USES },
+    { relationName: 'plots', relationType: RelationType.USES },
   ];
+
+  const entityForLineage = await prepareReportEntityForLineage(
+    reportData,
+    transaction
+  );
 
   const assetsData = await updateAssetHandler(
     body,
     reportId,
     userId,
-    reportData,
+    entityForLineage,
     relationConfigs
   );
 
@@ -308,7 +365,8 @@ async function updateReportAssets(
     assetsData.assetId,
     assetsData.assetChange,
     assetsData.assetLineage,
-    transaction
+    transaction,
+    assetsData.name
   );
 }
 
@@ -375,6 +433,9 @@ export async function createReportService(
       report.dataValues.id,
       transaction
     );
+
+    await addMapParentLineage(mapId, report.dataValues.id, transaction);
+
     await transaction.commit();
 
     return report;
@@ -667,9 +728,18 @@ export async function deleteReportService(
 
     if (!report) throw new Error('Report not found');
 
-    await report.destroy({ transaction });
+    const relationConfigs: RelationConfig[] = [
+      { relationName: 'map_id', relationType: RelationType.CHILD },
+    ];
 
-    const assetsData = await deleteAssetHandler(reportId, userId);
+    const assetsData = await deleteAssetHandler(
+      reportId,
+      userId,
+      report.dataValues,
+      relationConfigs
+    );
+
+    await report.destroy({ transaction });
 
     await updateAssetWithLineage(
       assetsData.assetId,
@@ -677,6 +747,8 @@ export async function deleteReportService(
       assetsData.assetLineage,
       transaction
     );
+
+    await removeParentLineage(mapId, reportId, RelationType.PARENT, transaction);
 
     return true;
   } catch (error) {

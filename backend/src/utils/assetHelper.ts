@@ -146,6 +146,7 @@ export const updateAssetHandler = async (
   assetId: string;
   assetChange: AssetChangeType;
   assetLineage: AssetLineageType[];
+  name?: string;
 }> => {
   try {
     if (!isValidUUID(userId)) {
@@ -164,11 +165,23 @@ export const updateAssetHandler = async (
     const assetChange = buildAssetChange(userId, ActionType.UPDATE, body);
     const assetLineage = await buildAssetLineage(entity, relationConfigs);
 
-    return {
+    const result: {
+      assetId: string;
+      assetChange: AssetChangeType;
+      assetLineage: AssetLineageType[];
+      name?: string;
+    } = {
       assetId: asset.dataValues.id,
       assetChange,
       assetLineage,
     };
+
+    // Include name only if it changed
+    if (body.name && body.name !== asset.dataValues.name) {
+      result.name = body.name;
+    }
+
+    return result;
   } catch (error) {
     throw new Error(error instanceof Error ? error.message : 'Unknown error');
   }
@@ -176,7 +189,9 @@ export const updateAssetHandler = async (
 
 export const deleteAssetHandler = async (
   dataId: string,
-  userId: string
+  userId: string,
+  entity: any,
+  relationConfigs: RelationConfig[]
 ): Promise<{
   assetId: string;
   assetChange: AssetChangeType;
@@ -197,7 +212,7 @@ export const deleteAssetHandler = async (
     }
 
     const assetChange = buildAssetChange(userId, ActionType.DELETE);
-    const assetLineage: AssetLineageType[] = [];
+    const assetLineage = await buildAssetLineage(entity, relationConfigs);
 
     return {
       assetId: asset.dataValues.id,

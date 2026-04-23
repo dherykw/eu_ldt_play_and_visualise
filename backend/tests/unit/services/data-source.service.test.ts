@@ -1025,7 +1025,8 @@ describe('data-source.service', () => {
         'asset-123',
         { action: ActionType.UPDATE },
         [],
-        mockTransaction
+        mockTransaction,
+        undefined
       );
       expect(mockTransaction.commit).toHaveBeenCalled();
       expect(result).toEqual(mockUpdatedDataSource);
@@ -1251,6 +1252,7 @@ describe('data-source.service', () => {
       const mockDataSource = {
         id: 'ds-123',
         name: 'Test DataSource',
+        dataValues: { id: 'ds-123', name: 'Test DataSource' },
         destroy: vi.fn(),
       };
       const mockDependencies = {
@@ -1312,7 +1314,12 @@ describe('data-source.service', () => {
       expect(mockDataSource.destroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        'ds-123',
+        'user-123',
+        mockDataSource.dataValues,
+        []
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         { action: ActionType.DELETE },
@@ -1326,6 +1333,7 @@ describe('data-source.service', () => {
       const mockDataSource = {
         id: 'ds-123',
         name: 'Test DataSource',
+        dataValues: { id: 'ds-123', name: 'Test DataSource' },
         destroy: vi.fn(),
       };
       const mockUserInfo = { sub: 'user-123' };
@@ -1365,7 +1373,12 @@ describe('data-source.service', () => {
       expect(mockDataSource.destroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith('ds-123', 'user-123');
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        'ds-123',
+        'user-123',
+        mockDataSource.dataValues,
+        []
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         { action: ActionType.DELETE },

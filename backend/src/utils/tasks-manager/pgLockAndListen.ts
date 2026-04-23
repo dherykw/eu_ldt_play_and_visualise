@@ -169,12 +169,10 @@ export const createPostgresNotificationListener = (
           }
         });
 
-        await Promise.all(
-          channels.map((channel) => {
-            const safeChannel = secureChannelIdentifier(channel);
-            return client!.query(`LISTEN ${safeChannel}`);
-          })
-        );
+        for (const channel of channels) {
+          const safeChannel = secureChannelIdentifier(channel);
+          await client.query(`LISTEN ${safeChannel}`);
+        }
 
         logger.info('Notification listener started successfully');
       } catch (error) {

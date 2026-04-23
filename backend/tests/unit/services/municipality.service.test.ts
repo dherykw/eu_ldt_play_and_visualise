@@ -465,6 +465,7 @@ describe('municipalityService', () => {
       const mockDestroy = vi.fn().mockResolvedValue(undefined);
 
       const mockMunicipality = {
+        dataValues: { id: mockId },
         destroy: mockDestroy,
       };
 
@@ -489,7 +490,12 @@ describe('municipalityService', () => {
       expect(mockDestroy).toHaveBeenCalledWith({
         transaction: mockTransaction,
       });
-      expect(deleteAssetHandler).toHaveBeenCalledWith(mockId, mockUserId);
+      expect(deleteAssetHandler).toHaveBeenCalledWith(
+        mockId,
+        mockUserId,
+        mockMunicipality.dataValues,
+        []
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         mockAssetData.assetId,
         mockAssetData.assetChange,
@@ -580,6 +586,7 @@ describe('municipalityService', () => {
             timestap: new Date(),
           },
         ],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -626,7 +633,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
 
       expect(result).toEqual(mockUpdatedMunicipality);
@@ -692,6 +700,7 @@ describe('municipalityService', () => {
           action: ActionType.UPDATE,
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -718,7 +727,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });
@@ -809,6 +819,7 @@ describe('municipalityService', () => {
           fields: ['name'],
         },
         assetLineage: [],
+        name: undefined,
       };
 
       vi.spyOn(Municipality, 'findByPk')
@@ -835,7 +846,8 @@ describe('municipalityService', () => {
         mockAssetData.assetId,
         mockAssetData.assetChange,
         mockAssetData.assetLineage,
-        expect.anything()
+        expect.anything(),
+        mockAssetData.name
       );
       expect(result).toEqual(mockUpdatedMunicipality);
     });

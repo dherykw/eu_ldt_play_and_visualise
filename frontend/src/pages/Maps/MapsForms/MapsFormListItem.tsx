@@ -138,37 +138,6 @@ function MapsFormListItem({
                     <AddIcon sx={{ fontSize: 14, color: '#004494' }} />
                     <Typography sx={{ ...theme.typography.buttonBold }}>{titleButton}</Typography>
                   </PVButton>
-                  // <Box
-                  //   data-testid="maps-form-list-actions"
-                  //   component="div"
-                  //   sx={{
-                  //     padding: '5px 14px 5px 14px !important',
-                  //     backgroundColor: '#004494',
-                  //     height: '30px !important',
-                  //     minHeight: '20px !important',
-                  //     fontSize: '12px !important',
-                  //     lineHeight: '10px !important',
-                  //     width: 'fit-content !important',
-                  //     borderRadius: '6px !important',
-                  //     marginRight: '8px !important',
-                  //     fontWeight: '600 !important',
-                  //     color: '#fff',
-                  //     display: 'flex',
-                  //     alignItems: 'center',
-                  //     justifyContent: 'center',
-                  //     cursor: 'pointer',
-                  //     '&:hover': {
-                  //       backgroundColor: '#003366',
-                  //     },
-                  //   }}
-                  //   onClick={(e) => {
-                  //     e.stopPropagation();
-                  //     onAdd?.();
-                  //   }}
-                  // >
-                  //   <AddIcon sx={{ fontSize: 14, mr: 0.5 }} />
-                  //   {titleButton}
-                  // </Box>
                 )}
               </Box>
             )}

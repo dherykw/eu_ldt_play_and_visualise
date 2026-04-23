@@ -7,16 +7,22 @@
 import { DataTypes, QueryInterface } from 'sequelize';
 
 export async function up({ context }: { context: QueryInterface }) {
-  await context.removeColumn('assets', 'data_id');
+  const tableDescription = await context.describeTable('assets');
+  if (tableDescription.data_id) {
+    await context.removeColumn('assets', 'data_id');
+  }
 }
 
 export async function down({ context }: { context: QueryInterface }) {
-  await context.addColumn('assets', 'data_id', {
-    type: DataTypes.UUID,
-    allowNull: true,
-  });
-  
-  await context.sequelize.query(
-    'UPDATE assets SET data_id = id'
-  );  
+  const tableDescription = await context.describeTable('assets');
+  if (!tableDescription.data_id) {
+    await context.addColumn('assets', 'data_id', {
+      type: DataTypes.UUID,
+      allowNull: true,
+    });
+    
+    await context.sequelize.query(
+      'UPDATE assets SET data_id = id'
+    );  
+  }
 }

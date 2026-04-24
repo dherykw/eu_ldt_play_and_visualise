@@ -46,6 +46,7 @@ interface PVButtonComponentProps {
   readonly type?: ButtonProps['type'];
   readonly form?: string;
   readonly startIcon?: React.ReactNode;
+  readonly component?: React.ElementType;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -86,6 +87,7 @@ function PVButton({
   type,
   form,
   startIcon,
+  component,
 }: PVButtonComponentProps) {
   const theme = useTheme();
 
@@ -119,6 +121,8 @@ function PVButton({
       type={type}
       form={form}
       startIcon={startIcon}
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      {...(component ? { component } : {})}
     >
       {children}
     </Button>
@@ -133,6 +137,7 @@ PVButton.defaultProps = {
   type: undefined,
   startIcon: undefined,
   form: undefined,
+  component: undefined,
 };
 
 export default PVButton;

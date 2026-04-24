@@ -130,6 +130,7 @@ function MapsFormListItem({
                 {!isReadOnly && showAddButton && (
                   <PVButton
                     variants={{ type: 'primary', scope: 'mapAddLayersPlots' }}
+                    component="div"
                     onClick={(e) => {
                       e.stopPropagation();
                       onAdd?.();

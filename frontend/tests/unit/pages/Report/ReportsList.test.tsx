@@ -52,7 +52,7 @@ describe('ReportsList', () => {
       }),
     ];
 
-    render(<ReportsList data={reports} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={reports} actions={defaultActions} />);
 
     expect(screen.getByText('Annual Sales Report')).toBeInTheDocument();
     expect(screen.getByText('Quarterly Review')).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report' });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -80,7 +80,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report' });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -96,7 +96,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report' });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -112,7 +112,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report' });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -135,7 +135,6 @@ describe('ReportsList', () => {
       <ReportsList
         data={reports}
         actions={defaultActions}
-        checkboxSelection={false}
         pagination={{ total: 25, page: 1, pageSize: 10, totalPages: 3 }}
         currentPageSize={10}
         onPageChange={handlePageChange}
@@ -154,9 +153,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report' });
 
-    render(
-      <ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} isUserRole />,
-    );
+    render(<ReportsList data={[report]} actions={defaultActions} isUserRole />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -171,7 +168,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report', instances: 0 });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -186,9 +183,7 @@ describe('ReportsList', () => {
     const user = userEvent.setup();
     const report = createMockReport({ id: '1', name: 'Test Report', instances: 0 });
 
-    render(
-      <ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} isUserRole />,
-    );
+    render(<ReportsList data={[report]} actions={defaultActions} isUserRole />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -206,14 +201,7 @@ describe('ReportsList', () => {
       map: { name: 'Europe Map', scope: 'PUBLIC' },
     });
 
-    render(
-      <ReportsList
-        data={[report]}
-        actions={defaultActions}
-        checkboxSelection={false}
-        showMapColumn
-      />,
-    );
+    render(<ReportsList data={[report]} actions={defaultActions} showMapColumn />);
 
     expect(screen.getByText('Europe Map')).toBeInTheDocument();
   });
@@ -225,14 +213,7 @@ describe('ReportsList', () => {
       map: undefined,
     });
 
-    render(
-      <ReportsList
-        data={[report]}
-        actions={defaultActions}
-        checkboxSelection={false}
-        showMapColumn
-      />,
-    );
+    render(<ReportsList data={[report]} actions={defaultActions} showMapColumn />);
 
     const dashElements = screen.getAllByText('-');
     expect(dashElements.length).toBeGreaterThan(0);
@@ -245,34 +226,16 @@ describe('ReportsList', () => {
       description: 'Detailed report description',
     });
 
-    render(
-      <ReportsList
-        data={[report]}
-        actions={defaultActions}
-        checkboxSelection={false}
-        showMapColumn={false}
-      />,
-    );
+    render(<ReportsList data={[report]} actions={defaultActions} showMapColumn={false} />);
 
     expect(screen.getByText('Detailed report description')).toBeInTheDocument();
   });
 
   it('renders empty grid when data is empty', () => {
-    render(<ReportsList data={[]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[]} actions={defaultActions} />);
 
     const grid = screen.getByRole('grid');
     expect(grid).toBeInTheDocument();
-  });
-
-  it('enables row selection when checkboxSelection is true', () => {
-    const report = createMockReport({ id: '1', name: 'Test Report' });
-
-    const { container } = render(
-      <ReportsList data={[report]} actions={defaultActions} checkboxSelection />,
-    );
-
-    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
-    expect(checkboxes.length).toBeGreaterThan(0);
   });
 
   it('displays zero for undefined instances', () => {
@@ -282,7 +245,7 @@ describe('ReportsList', () => {
       instances: undefined,
     });
 
-    render(<ReportsList data={[report]} actions={defaultActions} checkboxSelection={false} />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     expect(screen.getByText('0')).toBeInTheDocument();
   });
@@ -299,13 +262,7 @@ describe('ReportsList', () => {
       scope: 'PRIVATE',
     });
 
-    render(
-      <ReportsList
-        data={[publicReport, privateReport]}
-        actions={defaultActions}
-        checkboxSelection={false}
-      />,
-    );
+    render(<ReportsList data={[publicReport, privateReport]} actions={defaultActions} />);
 
     expect(screen.getByText('domains.reports.scope.public')).toBeInTheDocument();
     expect(screen.getByText('domains.reports.scope.private')).toBeInTheDocument();

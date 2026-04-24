@@ -653,7 +653,7 @@
   },
   "cancel": {
     "cancelTitle": "Annuler",
-    "cancelBody1": "Êtes-vous sûr de vouloir annuler?",
+    "cancelBody1": "Vous avez des modifications non enregistrées. Êtes-vous sûr de vouloir les abandonner ?",
     "cancelBody2": "Cette action ne peut pas être annulée."
   },
   "common": {

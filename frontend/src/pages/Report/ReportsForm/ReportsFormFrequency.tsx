@@ -40,6 +40,7 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import PVDatePicker from '../../../components/PVDatePicker/PVDatePicker';
 import PVTimePicker from '../../../components/PVTimePicker/PVTimePicker';
 import { ReportSchedule, ReportsFormData } from '../../../models/reports.model';
+import theme from '../../../theme/theme';
 import { DAYS_OF_WEEK } from '../utils/reports.const';
 import {
   combineTimeWithDate,
@@ -226,7 +227,7 @@ function ReportsFormFrequency({
 
   function renderTimePicker() {
     return (
-      <Box sx={{ minWidth: 200 }}>
+      <Box sx={{ minWidth: 300 }}>
         <PVTimePicker
           name="frecuency.time"
           control={control}
@@ -243,7 +244,7 @@ function ReportsFormFrequency({
   function renderDatePickers(endDateRequired = false) {
     return (
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-        <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
+        <Box sx={{ maxWidth: '300px', minWidth: '300px' }}>
           <PVDatePicker
             name="frecuency.startDate"
             control={control}
@@ -254,7 +255,7 @@ function ReportsFormFrequency({
             disabled={isReadOnly}
           />
         </Box>
-        <Box sx={{ maxWidth: '300px', minWidth: '250px' }}>
+        <Box sx={{ maxWidth: '300px', minWidth: '300px' }}>
           <PVDatePicker
             name="frecuency.endDate"
             control={control}
@@ -282,15 +283,17 @@ function ReportsFormFrequency({
   return (
     <Accordion defaultExpanded sx={{ ...accordionStyleSx, mt: 2 }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography>{t(`${TRANSLATION_PREFIX}.sections.frequency`)}</Typography>
+        <Typography sx={{ ...theme.typography.labelLarge }}>
+          {t(`${TRANSLATION_PREFIX}.sections.frequency`)}
+        </Typography>
       </AccordionSummary>
       <Box
         component="fieldset"
         disabled={isReadOnly}
-        sx={{ padding: '16px', border: 'none', m: 0, p: '16px' }}
+        sx={{ padding: '16px', border: 'none', m: 0, p: '0px 16px 16px 16px' }}
       >
         <FormControl component="fieldset" sx={{ mb: 1, width: '100%' }}>
-          <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.frequency`)}</FormLabel>
+          {/* <FormLabel component="legend">{t(`${TRANSLATION_PREFIX}.fields.frequency`)}</FormLabel> */}
           <Controller
             name="frecuency.freqType"
             control={control}
@@ -350,7 +353,7 @@ function ReportsFormFrequency({
                   disabled={isReadOnly}
                 />
               </Box>
-              <Box sx={{ minWidth: '200px' }}>
+              <Box sx={{ minWidth: '300px' }}>
                 <PVTimePicker
                   name="frecuency.time"
                   control={control}
@@ -367,7 +370,7 @@ function ReportsFormFrequency({
           {freqType === 'WEEKLY' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
+                <FormControl sx={{ minWidth: 300 }} error={!!errors.frecuency?.daysOfWeek}>
                   <InputLabel id="days-label-weekly" shrink>
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>
@@ -429,7 +432,7 @@ function ReportsFormFrequency({
           {freqType === 'MONTHLY' && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Box sx={{ minWidth: '150px' }}>
+                <Box sx={{ minWidth: '300px' }}>
                   <PVTextField
                     name="frecuency.monthDay"
                     control={control}
@@ -499,7 +502,10 @@ function ReportsFormFrequency({
           {freqType === 'CUSTOM' && (
             <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-                <FormControl sx={{ minWidth: 250 }} error={!!errors.frecuency?.daysOfWeek}>
+                <FormControl
+                  sx={{ minWidth: 300, maxWidth: 300 }}
+                  error={!!errors.frecuency?.daysOfWeek}
+                >
                   <InputLabel id="days-label" shrink>
                     {t(`${TRANSLATION_PREFIX}.fields.daysOfWeek`) + ' *'}
                   </InputLabel>

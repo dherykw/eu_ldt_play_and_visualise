@@ -87,6 +87,13 @@ function PVDatePicker<T extends FieldValues>({
                 },
                 actionBar: {
                   actions: ['clear'],
+                  sx: { '& .MuiButton-root': { textTransform: 'none', fontWeight: 700 } },
+                },
+                desktopPaper: {
+                  sx: { borderRadius: '16px' },
+                },
+                day: {
+                  sx: { borderRadius: '4px' },
                 },
               }}
               localeText={{

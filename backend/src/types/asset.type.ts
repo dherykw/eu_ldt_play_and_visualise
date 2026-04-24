@@ -53,10 +53,10 @@ export interface AssetParams {
 }
 
 export interface AssetBody {
+  id: string;
   name: string;
   type: string;
   owner: string;
-  data_id: string;
   lineage: AssetLineageType[];
   change: AssetChangeType;
 }
@@ -72,7 +72,6 @@ export interface AssetWithAssociations {
     name: string;
     type: string;
     owner: string;
-    data_id: string;
     created_at: Date;
     last_modified: Date;
     deleted: boolean;

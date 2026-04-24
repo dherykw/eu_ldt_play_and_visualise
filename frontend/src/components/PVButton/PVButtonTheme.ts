@@ -69,6 +69,9 @@ export default function PVButtonTheme(theme: Theme) {
             backgroundColor: '#7383961f',
           },
         },
+        mapAddLayersPlots: {
+          padding: '12px',
+        },
         mapCompare: {
           height: '30px',
           padding: '7.5px 12px 7.5px 9px',

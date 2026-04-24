@@ -18,7 +18,6 @@ import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 interface PlotsListProps {
   readonly data: PlotsModel[];
   readonly actions: ListActions<PlotsModel>;
-  readonly checkboxSelection: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -33,7 +32,6 @@ interface PlotsListProps {
 function PlotsList({
   data,
   actions,
-  checkboxSelection,
   pagination,
   currentPageSize,
   onPageChange,
@@ -92,7 +90,6 @@ function PlotsList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
       serverPagination={!!pagination}

@@ -105,7 +105,6 @@ function DataSourceList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection
       disableRowSelectionOnClick
       data-testid="data-list"
       serverPagination={!!pagination}

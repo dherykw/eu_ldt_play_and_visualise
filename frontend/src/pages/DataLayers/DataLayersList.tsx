@@ -24,7 +24,6 @@ import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 interface DataLayersListProps {
   readonly data: DataLayerModel[];
   readonly actions: ListActions<DataLayerModel>;
-  readonly checkboxSelection: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -39,7 +38,6 @@ interface DataLayersListProps {
 function DataLayersList({
   data,
   actions,
-  checkboxSelection,
   pagination,
   currentPageSize,
   onPageChange,
@@ -125,7 +123,6 @@ function DataLayersList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
       serverPagination={!!pagination}

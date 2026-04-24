@@ -92,9 +92,9 @@ describe('asset.controller', () => {
   describe('createAsset', () => {
     it('should create a asset', async () => {
       const mockBody: AssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614674020',
         name: 'Test',
         type: 'Municipality',
-        data_id: '123e4567-e89b-12d3-a456-426614674020',
         owner: '123e4567-e89b-12d3-a456-426614174020',
         lineage: [
           {
@@ -122,9 +122,9 @@ describe('asset.controller', () => {
 
     it('should throw error if body is invalid', async () => {
       const mockBody: AssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614674020',
         name: '',
         type: 'Municipality',
-        data_id: '123e4567-e89b-12d3-a456-426614674020',
         owner: '123e4567-e89b-12d3-a456-426614174020',
         lineage: [
           {
@@ -150,9 +150,9 @@ describe('asset.controller', () => {
 
     it('should throw error if insertAsset fails', async () => {
       const mockBody: AssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614674020',
         name: 'Test',
         type: 'Municipality',
-        data_id: '123e4567-e89b-12d3-a456-426614674020',
         owner: '123e4567-e89b-12d3-a456-426614174020',
         lineage: [
           {

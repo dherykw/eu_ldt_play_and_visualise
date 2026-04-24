@@ -222,34 +222,39 @@ function DataSourceForm({
           </Typography>
         </AccordionSummary>
 
-        <Box sx={accordionContentStyles}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
-            <PVTextField
-              name="name"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.name`) + ' *'}
-              placeholder={t(`${DATA_SOURCES_PREFIX}.placeholders.name`)}
-              validateSpecialCharacters
-              rules={{
-                required: t('common.required_field'),
-                validate: createUniqueNameValidator(
-                  validator,
-                  t(`${DATA_SOURCES_PREFIX}.errors.nameExists`),
-                  () => currentErrorMessage,
-                ),
-                maxLength: {
-                  value: MAX_LENGTH_FIELDS.MEDIUM,
-                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
-                },
-              }}
-              muiProps={{
-                InputProps: {
-                  sx: inputStyleSx,
-                  inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
-                },
-              }}
-            />
-          </Box>
+        <Box
+          sx={{
+            width: '50%',
+            paddingLeft: { xs: '8px', sm: '16px' },
+            paddingRight: { xs: '8px', sm: '16px' },
+            marginBottom: '16px',
+          }}
+        >
+          <PVTextField
+            name="name"
+            control={control as Control<DataSourceFormData>}
+            label={t(`${DATA_SOURCES_PREFIX}.fields.name`) + ' *'}
+            placeholder={t(`${DATA_SOURCES_PREFIX}.placeholders.name`)}
+            validateSpecialCharacters
+            rules={{
+              required: t('common.required_field'),
+              validate: createUniqueNameValidator(
+                validator,
+                t(`${DATA_SOURCES_PREFIX}.errors.nameExists`),
+                () => currentErrorMessage,
+              ),
+              maxLength: {
+                value: MAX_LENGTH_FIELDS.MEDIUM,
+                message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.MEDIUM }),
+              },
+            }}
+            muiProps={{
+              InputProps: {
+                sx: inputStyleSx,
+                inputProps: { maxLength: MAX_LENGTH_FIELDS.MEDIUM + 1 },
+              },
+            }}
+          />
         </Box>
       </Accordion>
       <Accordion sx={accordionStyleSx} defaultExpanded>
@@ -258,40 +263,49 @@ function DataSourceForm({
             {t(`${DATA_SOURCES_PREFIX}.sections.sourceConfiguration`)}
           </Typography>
         </AccordionSummary>
-        <Box sx={accordionContentStyles}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
-            <PVSelect
-              name="sourceConfiguration.type"
-              control={control}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`) + ' *'}
-              options={SOURCE_TYPE_OPTIONS}
-              rules={{ required: t('common.required_field') }}
-              textFieldProps={{
-                fullWidth: true,
-                InputProps: { sx: inputStyleSx },
-                placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.type`),
-              }}
-            />
+        <Box sx={{ paddingRight: '16px', paddingLeft: '16px' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: 2,
+            }}
+          >
+            <Box sx={{ width: '50%' }}>
+              <PVSelect
+                name="sourceConfiguration.type"
+                control={control}
+                label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.type`) + ' *'}
+                options={SOURCE_TYPE_OPTIONS}
+                rules={{ required: t('common.required_field') }}
+                textFieldProps={{
+                  fullWidth: true,
+                  InputProps: { sx: inputStyleSx },
+                  placeholder: t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.type`),
+                }}
+              />
+            </Box>
+            <Box sx={{ width: '50%' }}>
+              <PVTextField
+                name="sourceConfiguration.url"
+                control={control as Control<DataSourceFormData>}
+                label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`) + ' *'}
+                placeholder={t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.url`)}
+                rules={{
+                  required: t('common.required_field'),
+                  pattern: {
+                    value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
+                    message: t('common.invalidUrl'),
+                  },
+                }}
+                muiProps={{
+                  InputProps: { sx: inputStyleSx },
+                }}
+              />
+            </Box>
           </Box>
-          <Box sx={{ flex: '1 1 100%' }}>
-            <PVTextField
-              name="sourceConfiguration.url"
-              control={control as Control<DataSourceFormData>}
-              label={t(`${DATA_SOURCES_PREFIX}.fields.sourceConfiguration.url`) + ' *'}
-              placeholder={t(`${DATA_SOURCES_PREFIX}.placeholders.sourceConfiguration.url`)}
-              rules={{
-                required: t('common.required_field'),
-                pattern: {
-                  value: /^(https?:\/\/)[^\s/$.?#].[^\s]*$/i,
-                  message: t('common.invalidUrl'),
-                },
-              }}
-              muiProps={{
-                InputProps: { sx: inputStyleSx },
-              }}
-            />
-          </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
+
+          <Box sx={{ width: 'calc(50% - 8px)', paddingTop: '16px' }}>
             <PVTextField
               name="attribution"
               control={control as Control<DataSourceFormData>}
@@ -311,7 +325,7 @@ function DataSourceForm({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 100%' }}>
+          <Box sx={{ paddingBottom: '16px' }}>
             <KeyValueArrayField
               name="sourceConfiguration.headers"
               control={control as Control<DataSourceFormData>}
@@ -396,16 +410,16 @@ function DataSourceForm({
               </Box>
             </>
           )}
-          {securityType !== SecurityType.OTHER && (
-            <Box sx={{ flex: '1 1 100%' }}>
-              <KeyValueArrayField
-                name="securityConfiguration.headers"
-                control={control as Control<DataSourceFormData>}
-                label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
-              />
-            </Box>
-          )}
         </Box>
+        {securityType !== SecurityType.OTHER && (
+          <Box sx={{ paddingLeft: '16px', paddingRight: '16px', paddingBottom: '16px' }}>
+            <KeyValueArrayField
+              name="securityConfiguration.headers"
+              control={control as Control<DataSourceFormData>}
+              label={t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.headers`)}
+            />
+          </Box>
+        )}
       </Accordion>
     </Box>
   );

@@ -7,6 +7,7 @@
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { TFunction } from 'i18next';
 import { PVActionsMenuItem } from './PVActionsMenu';
 
@@ -15,6 +16,7 @@ interface BaseModel {
 }
 
 interface MapsActions<T extends BaseModel> {
+  onOpen?: (record: T) => void;
   onEdit?: (record: T) => void;
   onReports?: (record: T) => void;
   onRemove?: (record: T) => void;
@@ -25,6 +27,14 @@ export function createMapsPVActions<T extends BaseModel>(
   actions: MapsActions<T>,
 ): PVActionsMenuItem<T>[] {
   const actionsArray: PVActionsMenuItem<T>[] = [];
+
+  if (actions.onOpen) {
+    actionsArray.push({
+      label: t('common.open', 'Open'),
+      icon: VisibilityOutlinedIcon,
+      onClick: actions.onOpen,
+    });
+  }
 
   if (actions.onEdit) {
     actionsArray.push({

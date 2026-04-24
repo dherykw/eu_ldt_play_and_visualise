@@ -69,6 +69,20 @@ export default function PVDialogTheme(theme: Theme) {
             width: '548px',
           },
         },
+        exportMapPlot: {
+          '& .MuiDialog-paper': {
+            width: '548px',
+            height: '458px',
+            borderRadius: '16px',
+          },
+        },
+        exportMap: {
+          '& .MuiDialog-paper': {
+            width: '548px',
+            height: '650px',
+            borderRadius: '16px',
+          },
+        },
         summary: {
           '& .MuiDialog-paper': {
             width: '70%',

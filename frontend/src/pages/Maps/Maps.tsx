@@ -10,12 +10,12 @@
 import { ReactElement, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import MapGrid, { type MapGridItem } from '../../components/KanbanView/MapGrid';
-import { BREADCRUMBS } from '../../config/routes.const';
+import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
-import type { ListActions, ListProps } from '../../crud/CrudView';
 import { createCrudPageConfig } from '../../crud/createCrudPageConfig';
 import { CrudPageManager } from '../../crud/CrudPageManager';
+import type { ListActions, ListProps } from '../../crud/CrudView';
 import { MapsFormData, MapsModel as MPModel } from '../../models/maps.model';
 import MapsFilter from './MapsFilter';
 import { MapsFormAdapter } from './MapsForms/MapsForm';
@@ -99,6 +99,9 @@ const Maps = function MapsComponent(): ReactElement {
         hasKanbanView: true,
         recordLoader,
         customHandlers: {
+          onOpen: (record: MPModel) => {
+            navigate(`${APP_ROUTES.MAPS_VISUALISATION}/${record.id}`);
+          },
           onReports: (record: MPModel) => {
             navigate(`/maps_visualisation/${record.id}/reports`);
           },

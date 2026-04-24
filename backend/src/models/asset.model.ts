@@ -18,7 +18,6 @@ interface AssetAttributes {
   name: string;
   type: string;
   owner: string;
-  data_id: string;
   created_at: Date;
   last_modified: Date;
   deleted: boolean;

@@ -20,7 +20,6 @@ import { formatDateTime } from '../../utils/dateUtils';
 
 interface InstancesListProps {
   readonly data: InstanceModel[];
-  readonly checkboxSelection: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -40,7 +39,6 @@ interface SnackbarState {
 
 function InstancesList({
   data,
-  checkboxSelection,
   pagination,
   currentPageSize,
   onPageChange,
@@ -132,7 +130,6 @@ function InstancesList({
         variants={{ scope: 'crud' }}
         rows={data}
         columns={columns}
-        checkboxSelection={checkboxSelection}
         disableRowSelectionOnClick
         testId="instances-list"
         serverPagination={!!pagination}

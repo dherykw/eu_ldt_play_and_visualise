@@ -654,7 +654,7 @@
   },
   "cancel": {
     "cancelTitle": "Descartar",
-    "cancelBody1": "¿Estás seguro de que quieres descartarlas?",
+    "cancelBody1": "Tienes cambios sin guardar. ¿Estás seguro de que deseas descartarlos?",
     "cancelBody2": "Esta acción no se puede deshacer."
   },
   "common": {

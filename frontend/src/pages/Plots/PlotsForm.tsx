@@ -36,7 +36,12 @@ import fetchLayersData from '../../utils/fetchLayersData';
 import formatString from '../../utils/formatString';
 import PlotPreview from './PlotPreview';
 import renderPlotForm from './utils/renderPlotForm';
-import { DataItem, isConfigurationComplete, PlotType } from './utils/shared';
+import {
+  DataItem,
+  isConfigurationComplete,
+  normalizeConfiguration,
+  PlotType,
+} from './utils/shared';
 
 interface PlotsFormProps {
   readonly initialData?: Partial<PlotsFormData>;
@@ -91,9 +96,10 @@ function PlotsForm({
     defaultValues: {
       name: initialData?.name ?? '',
       plotType: initialData?.plotType ?? 'BAR_DIAGRAM',
-      configuration: {
-        ...initialData?.configuration,
-      },
+      configuration:
+        initialData?.plotType === PlotType.HISTOGRAM
+          ? normalizeConfiguration(initialData?.configuration)
+          : (initialData?.configuration ?? {}),
     },
   });
 
@@ -115,7 +121,10 @@ function PlotsForm({
     reset({
       name: initialData?.name ?? '',
       plotType: initialData?.plotType,
-      configuration: initialData?.configuration ?? {},
+      configuration:
+        initialData?.plotType === PlotType.HISTOGRAM
+          ? normalizeConfiguration(initialData?.configuration)
+          : (initialData?.configuration ?? {}),
     });
   }, [initialData, reset]);
 

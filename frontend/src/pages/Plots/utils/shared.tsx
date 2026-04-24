@@ -4,6 +4,8 @@
  * Authors:
  *   Luis Aviles
  */
+import { ConfigurationModel } from '../../../models/plots.model';
+
 export enum PlotType {
   BAR_DIAGRAM = 'BAR_DIAGRAM',
   PIE_CHART = 'PIE_CHART',
@@ -57,6 +59,16 @@ export function isConfigurationComplete(
       return false;
   }
 }
+
+export const normalizeConfiguration = (
+  config: ConfigurationModel | undefined,
+): ConfigurationModel => {
+  const normalized = { ...config };
+  if (Array.isArray(normalized.values)) {
+    normalized.values = normalized.values[0] ?? '';
+  }
+  return normalized;
+};
 
 export function convertValuesToArray(values: unknown): string[] {
   let result: string[] = [];

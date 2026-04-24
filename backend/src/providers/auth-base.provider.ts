@@ -254,8 +254,7 @@ export abstract class BaseAuthProvider implements AuthProvider {
       ...headers,
     };
 
-    const response = await fetch(
-      `${authServer}/protocol/openid-connect/token`,
+    const response = await fetch(authServer,
       {
         method: 'POST',
         headers: mergedHeaders,

@@ -79,7 +79,8 @@ describe('getAPIAuthInfo', () => {
       'http://external-auth.com',
       'external-client',
       'external-secret',
-      { 'x-external': 'external-value' }
+      { 'x-external': 'external-value' },
+      'openid'
     );
     expect(headers).toEqual({ Authorization: `Bearer ${mockExternalToken}` });
     expect(errors).toEqual([]);

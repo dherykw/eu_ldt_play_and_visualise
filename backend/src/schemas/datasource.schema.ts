@@ -83,11 +83,6 @@ export const securityConfigurationSchema = {
       description: 'Client ID for authentication',
       nullable: true,
     },
-    clientSecret: {
-      type: 'string',
-      description: 'Client secret for authentication',
-      nullable: true,
-    },
     headers: {
       type: 'array',
       items: {
@@ -117,7 +112,7 @@ export const securityConfigurationSchema = {
         },
         {
           type: 'object',
-          required: ['authServer', 'clientId', 'clientSecret'],
+          required: ['authServer', 'clientId'],
         },
       ],
     },

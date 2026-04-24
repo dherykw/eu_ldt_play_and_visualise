@@ -26,6 +26,7 @@ export interface PVButtonProps {
     | 'add'
     | 'export'
     | 'exportPlot'
+    | 'mapAddLayersPlots'
     | 'summary';
   };
   modifiers?: {
@@ -45,6 +46,7 @@ interface PVButtonComponentProps {
   readonly type?: ButtonProps['type'];
   readonly form?: string;
   readonly startIcon?: React.ReactNode;
+  readonly component?: React.ElementType;
 }
 
 const variantsMapper = (variants: PVButtonProps['variants']) => {
@@ -54,6 +56,7 @@ const variantsMapper = (variants: PVButtonProps['variants']) => {
     'secondary-crud': 'outlined',
     'primary-openMap': 'text',
     'primary-map': 'text',
+    'primary-mapAddLayersPlots': 'text',
     'primary-mapCompare': 'text',
     'primary-filter': 'text',
     'primary-dialog': 'contained',
@@ -84,6 +87,7 @@ function PVButton({
   type,
   form,
   startIcon,
+  component,
 }: PVButtonComponentProps) {
   const theme = useTheme();
 
@@ -117,6 +121,8 @@ function PVButton({
       type={type}
       form={form}
       startIcon={startIcon}
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      {...(component ? { component } : {})}
     >
       {children}
     </Button>
@@ -131,6 +137,7 @@ PVButton.defaultProps = {
   type: undefined,
   startIcon: undefined,
   form: undefined,
+  component: undefined,
 };
 
 export default PVButton;

@@ -270,6 +270,21 @@ function ReportsForm({
         isReadOnly={isReadOnly}
       />
 
+      {!isReadOnly && (
+        <ReportsFormFrequency
+          control={control}
+          getValues={getValues}
+          setValue={setValue}
+          trigger={trigger}
+          freqType={freqType}
+          watchedStartDate={watchedStartDate}
+          watchedMonthDay={watchedMonthDay}
+          watchedEndDate={watchedEndDate}
+          isReadOnly={isReadOnly}
+          dirtyFields={dirtyFields}
+        />
+      )}
+
       <Box
         sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'column', md: 'row' } }}
       >
@@ -303,21 +318,6 @@ function ReportsForm({
           />
         </Box>
       </Box>
-
-      {!isReadOnly && (
-        <ReportsFormFrequency
-          control={control}
-          getValues={getValues}
-          setValue={setValue}
-          trigger={trigger}
-          freqType={freqType}
-          watchedStartDate={watchedStartDate}
-          watchedMonthDay={watchedMonthDay}
-          watchedEndDate={watchedEndDate}
-          isReadOnly={isReadOnly}
-          dirtyFields={dirtyFields}
-        />
-      )}
     </Box>
   );
 }

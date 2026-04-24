@@ -90,22 +90,14 @@ describe('MunicipalitiesList', () => {
   });
 
   it('renders with no data', () => {
-    render(
-      <MunicipalitiesList data={[]} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
-    );
+    render(<MunicipalitiesList data={[]} actions={{ onEdit: mockOnEdit }} />);
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Municipality A')).not.toBeInTheDocument();
   });
 
   it('renders with provided data and translated headers', () => {
-    render(
-      <MunicipalitiesList
-        data={mockMunicipalities}
-        actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
-      />,
-    );
+    render(<MunicipalitiesList data={mockMunicipalities} actions={{ onEdit: mockOnEdit }} />);
 
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
 
@@ -121,14 +113,8 @@ describe('MunicipalitiesList', () => {
     expect(pvActionsMenus).toHaveLength(mockMunicipalities.length);
   });
 
-  it('does not render checkboxes when checkboxSelection is false', () => {
-    render(
-      <MunicipalitiesList
-        data={mockMunicipalities}
-        actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
-      />,
-    );
+  it('does not render checkboxes when is false', () => {
+    render(<MunicipalitiesList data={mockMunicipalities} actions={{ onEdit: mockOnEdit }} />);
 
     expect(screen.queryByLabelText('Select all rows')).not.toBeInTheDocument();
 
@@ -136,13 +122,7 @@ describe('MunicipalitiesList', () => {
   });
 
   it('calls onEdit when edit button is clicked', () => {
-    render(
-      <MunicipalitiesList
-        data={mockMunicipalities}
-        actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
-      />,
-    );
+    render(<MunicipalitiesList data={mockMunicipalities} actions={{ onEdit: mockOnEdit }} />);
 
     const editButtons = screen.getAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
@@ -156,7 +136,6 @@ describe('MunicipalitiesList', () => {
       <MunicipalitiesList
         data={mockMunicipalities}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
       />,
     );
 
@@ -182,7 +161,6 @@ describe('MunicipalitiesList', () => {
       <MunicipalitiesList
         data={mockMunicipalities}
         actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}

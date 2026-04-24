@@ -83,16 +83,14 @@ describe('PlotsList', () => {
   });
 
   it('renders with no data', () => {
-    render(<PlotsList data={[]} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />);
+    render(<PlotsList data={[]} actions={{ onEdit: mockOnEdit }} />);
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('common.noRows')).toBeInTheDocument();
     expect(screen.queryByText('Plot A')).not.toBeInTheDocument();
   });
 
   it('renders with provided data and translated headers', () => {
-    render(
-      <PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
-    );
+    render(<PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit }} />);
 
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
     expect(screen.getByText('domains.plots.fields.name')).toBeInTheDocument();
@@ -105,23 +103,15 @@ describe('PlotsList', () => {
     expect(pvActionsMenus).toHaveLength(mockPlots.length);
   });
 
-  it('does not render checkboxes when checkboxSelection is false', () => {
-    render(
-      <PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit }} checkboxSelection={false} />,
-    );
+  it('does not render checkboxes when is false', () => {
+    render(<PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit }} />);
 
     expect(screen.queryByLabelText('Select all rows')).not.toBeInTheDocument();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });
 
   it('calls onEdit when edit button is clicked', () => {
-    render(
-      <PlotsList
-        data={mockPlots}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
-    );
+    render(<PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
 
     const editButtons = screen.getAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
@@ -131,13 +121,7 @@ describe('PlotsList', () => {
   });
 
   it('calls onRemove when remove button is clicked', () => {
-    render(
-      <PlotsList
-        data={mockPlots}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        checkboxSelection={false}
-      />,
-    );
+    render(<PlotsList data={mockPlots} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />);
 
     const removeButtons = screen.getAllByTestId('remove-button');
     fireEvent.click(removeButtons[1]);
@@ -161,7 +145,6 @@ describe('PlotsList', () => {
       <PlotsList
         data={mockPlots}
         actions={{ onEdit: mockOnEdit }}
-        checkboxSelection={false}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}

@@ -52,17 +52,17 @@ describe('InstancesList Component', () => {
   ];
 
   it('should render without crashing', () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
     expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 
   it('should render with empty data array', () => {
-    render(<InstancesList data={[]} checkboxSelection={false} />);
+    render(<InstancesList data={[]} />);
     expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 
   it('should display map names in the grid', async () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       expect(screen.getByText('Test Map 1')).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should display formatted creation dates', async () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       const dates = screen.getAllByText(/\d{2}\/\d{2}\/\d{4}/);
@@ -87,7 +87,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithNullMapName} checkboxSelection={false} />);
+    render(<InstancesList data={dataWithNullMapName} />);
 
     await waitFor(() => {
       expect(screen.getByText('-')).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithUndefinedMapName} checkboxSelection={false} />);
+    render(<InstancesList data={dataWithUndefinedMapName} />);
 
     await waitFor(() => {
       expect(screen.getByText('-')).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should render download button for each row', async () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -121,7 +121,7 @@ describe('InstancesList Component', () => {
   it('should call downloadFile when download button is clicked', async () => {
     mockDownloadFile.mockResolvedValue(undefined);
 
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -145,7 +145,7 @@ describe('InstancesList Component', () => {
   it('should call downloadFile with correct parameters for second instance', async () => {
     mockDownloadFile.mockResolvedValue(undefined);
 
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -176,7 +176,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutMapId} checkboxSelection={false} />);
+    render(<InstancesList data={dataWithoutMapId} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -199,7 +199,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutReportId} checkboxSelection={false} />);
+    render(<InstancesList data={dataWithoutReportId} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -214,16 +214,6 @@ describe('InstancesList Component', () => {
     });
   });
 
-  it('should render with checkboxSelection enabled', () => {
-    render(<InstancesList data={mockData} checkboxSelection={true} />);
-    expect(screen.getByRole('grid')).toBeInTheDocument();
-  });
-
-  it('should render with checkboxSelection disabled', () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
-    expect(screen.getByRole('grid')).toBeInTheDocument();
-  });
-
   it('should handle instance without report object', async () => {
     const dataWithoutReport: InstanceModel[] = [
       {
@@ -235,7 +225,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutReport} checkboxSelection={false} />);
+    render(<InstancesList data={dataWithoutReport} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -251,7 +241,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should display column headers correctly', async () => {
-    render(<InstancesList data={mockData} checkboxSelection={false} />);
+    render(<InstancesList data={mockData} />);
 
     await waitFor(() => {
       expect(screen.getByText('domains.reports.fields.map_associated')).toBeInTheDocument();
@@ -264,7 +254,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Server Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -283,7 +273,7 @@ describe('InstancesList Component', () => {
       const clientError = new CustomError('Not Found', '404');
       mockDownloadFile.mockRejectedValue(clientError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -302,7 +292,7 @@ describe('InstancesList Component', () => {
       const networkError = new Error('Network Error');
       mockDownloadFile.mockRejectedValue(networkError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -321,7 +311,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Server Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -341,7 +331,7 @@ describe('InstancesList Component', () => {
     it('should distinguish between 500+ status codes and other errors', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '503'));
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -359,7 +349,7 @@ describe('InstancesList Component', () => {
     it('should treat status code 499 as fetch error', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Client Error', '499'));
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -377,7 +367,7 @@ describe('InstancesList Component', () => {
     it('should treat status code 500 as server error', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '500'));
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -396,7 +386,7 @@ describe('InstancesList Component', () => {
       const customError = new CustomError('Error', 'NETWORK_ERROR');
       mockDownloadFile.mockRejectedValueOnce(customError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -417,7 +407,7 @@ describe('InstancesList Component', () => {
       const networkError = new Error('Network Error');
       mockDownloadFile.mockRejectedValue(networkError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -437,7 +427,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -457,7 +447,7 @@ describe('InstancesList Component', () => {
     it('should not display error snackbar on successful download', async () => {
       mockDownloadFile.mockResolvedValue(undefined);
 
-      render(<InstancesList data={mockData} checkboxSelection={false} />);
+      render(<InstancesList data={mockData} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -490,7 +480,6 @@ describe('InstancesList Component', () => {
     render(
       <InstancesList
         data={mockData}
-        checkboxSelection={false}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}

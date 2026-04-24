@@ -31,7 +31,6 @@ function ViewProperties({ rows, columns }: ViewPropertiesProps) {
       rows={rows}
       columns={customAlignedColumns}
       pageSize={5}
-      checkboxSelection={false}
       disableRowSelectionOnClick
     />
   );

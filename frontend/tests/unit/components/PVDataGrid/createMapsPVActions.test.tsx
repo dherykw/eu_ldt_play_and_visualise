@@ -14,42 +14,72 @@ describe('createMapsPVActions', () => {
   const mockRecord = { id: '1', name: 'Test Map' };
 
   describe('with all actions provided', () => {
-    it('should return actions in the correct order: Edit, Reports, Delete', () => {
+    it('should return actions in the correct order: Open, Edit, Reports, Delete', () => {
+      const onOpen = jest.fn();
       const onEdit = jest.fn();
       const onReports = jest.fn();
       const onRemove = jest.fn();
 
       const actions = createMapsPVActions(mockT, {
+        onOpen,
         onEdit,
         onReports,
         onRemove,
       });
 
-      expect(actions).toHaveLength(3);
-      expect(actions[0].label).toBe('Edit');
-      expect(actions[1].label).toBe('Reports');
-      expect(actions[2].label).toBe('Remove');
+      expect(actions).toHaveLength(4);
+      expect(actions[0].label).toBe('Open');
+      expect(actions[1].label).toBe('Edit');
+      expect(actions[2].label).toBe('Reports');
+      expect(actions[3].label).toBe('Remove');
     });
 
     it('should call the correct callbacks when actions are clicked', () => {
+      const onOpen = jest.fn();
       const onEdit = jest.fn();
       const onReports = jest.fn();
       const onRemove = jest.fn();
 
       const actions = createMapsPVActions(mockT, {
+        onOpen,
         onEdit,
         onReports,
         onRemove,
       });
 
       actions[0].onClick(mockRecord);
-      expect(onEdit).toHaveBeenCalledWith(mockRecord);
+      expect(onOpen).toHaveBeenCalledWith(mockRecord);
 
       actions[1].onClick(mockRecord);
-      expect(onReports).toHaveBeenCalledWith(mockRecord);
+      expect(onEdit).toHaveBeenCalledWith(mockRecord);
 
       actions[2].onClick(mockRecord);
+      expect(onReports).toHaveBeenCalledWith(mockRecord);
+
+      actions[3].onClick(mockRecord);
       expect(onRemove).toHaveBeenCalledWith(mockRecord);
+    });
+  });
+
+  describe('with only Open action', () => {
+    it('should return only Open action', () => {
+      const onOpen = jest.fn();
+
+      const actions = createMapsPVActions(mockT, {
+        onOpen,
+      });
+
+      expect(actions).toHaveLength(1);
+      expect(actions[0].label).toBe('Open');
+    });
+
+    it('should call onOpen with the record when clicked', () => {
+      const onOpen = jest.fn();
+
+      const actions = createMapsPVActions(mockT, { onOpen });
+      actions[0].onClick(mockRecord);
+
+      expect(onOpen).toHaveBeenCalledWith(mockRecord);
     });
   });
 
@@ -151,6 +181,7 @@ describe('createMapsPVActions', () => {
   describe('with undefined actions', () => {
     it('should return empty array when all actions are undefined', () => {
       const actions = createMapsPVActions(mockT, {
+        onOpen: undefined,
         onEdit: undefined,
         onReports: undefined,
         onRemove: undefined,
@@ -162,11 +193,13 @@ describe('createMapsPVActions', () => {
 
   describe('icon verification', () => {
     it('should have correct icons for each action', () => {
+      const onOpen = jest.fn();
       const onEdit = jest.fn();
       const onReports = jest.fn();
       const onRemove = jest.fn();
 
       const actions = createMapsPVActions(mockT, {
+        onOpen,
         onEdit,
         onReports,
         onRemove,
@@ -175,6 +208,7 @@ describe('createMapsPVActions', () => {
       expect(actions[0].icon).toBeDefined();
       expect(actions[1].icon).toBeDefined();
       expect(actions[2].icon).toBeDefined();
+      expect(actions[3].icon).toBeDefined();
     });
   });
 
@@ -184,16 +218,19 @@ describe('createMapsPVActions', () => {
         (key: string, defaultValue?: string) => defaultValue ?? key,
       ) as unknown as TFunction;
 
+      const onOpen = jest.fn();
       const onEdit = jest.fn();
       const onReports = jest.fn();
       const onRemove = jest.fn();
 
       createMapsPVActions(mockTWithTracking, {
+        onOpen,
         onEdit,
         onReports,
         onRemove,
       });
 
+      expect(mockTWithTracking).toHaveBeenCalledWith('common.open', 'Open');
       expect(mockTWithTracking).toHaveBeenCalledWith('common.edit', 'Edit');
       expect(mockTWithTracking).toHaveBeenCalledWith('common.reports', 'Reports');
       expect(mockTWithTracking).toHaveBeenCalledWith('common.remove', 'Remove');

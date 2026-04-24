@@ -652,7 +652,7 @@
   },
   "cancel":{
     "cancelTitle": "Discard",
-    "cancelBody1": "Are you sure you want to discard them?",
+    "cancelBody1": "You have unsaved changes. Are you sure you want to discard them?",
     "cancelBody2": "This action cannot be undone."
   },
   "common": {

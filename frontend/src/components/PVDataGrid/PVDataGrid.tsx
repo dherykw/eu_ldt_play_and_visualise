@@ -23,7 +23,6 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly rows: T[];
   readonly columns: GridColDef<T>[];
   readonly pageSize?: number;
-  readonly checkboxSelection?: boolean;
   readonly disableRowSelectionOnClick?: boolean;
   readonly testId?: string;
   readonly height?: number;
@@ -50,7 +49,6 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     rows,
     columns,
     pageSize,
-    checkboxSelection,
     disableRowSelectionOnClick,
     testId,
     height,
@@ -123,7 +121,6 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
         }}
         pageSizeOptions={[activeRowsPerPage]}
         localeText={{ noRowsLabel: t('common.noRows') }}
-        checkboxSelection={checkboxSelection ?? false}
         disableRowSelectionOnClick={disableRowSelectionOnClick ?? true}
         disableColumnResize
         data-testid={testId}
@@ -152,7 +149,6 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
 
 GenericDataGrid.defaultProps = {
   pageSize: DEFAULT_PAGE_SIZE,
-  checkboxSelection: false,
   disableRowSelectionOnClick: true,
   testId: 'data-grid',
   height: 0,

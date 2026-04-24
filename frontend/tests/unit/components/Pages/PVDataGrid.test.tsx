@@ -55,9 +55,6 @@ describe('PVDataGrid', () => {
     });
     expect(dataRows).toHaveLength(5);
 
-    // Check for default checkboxSelection (false) - no checkboxes should be present
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-
     // Check for default disableRowSelectionOnClick (true) - rows should not be selectable by click
     const user = userEvent.setup();
     const firstRow = screen.getByText('Column 1 Row 1').closest('.MuiDataGrid-row');
@@ -68,14 +65,6 @@ describe('PVDataGrid', () => {
       expect(firstRow).not.toHaveClass('Mui-selected');
     }
     expect(screen.getByText('common.rowsPerPage')).toBeInTheDocument();
-  });
-
-  it('renders with checkboxSelection set to true', () => {
-    const twoRows = generateMockRows(2);
-    render(<PVDataGrid rows={twoRows} columns={mockColumns} checkboxSelection variants={{}} />);
-
-    // Check that checkboxes are present (header checkbox + one for each row)
-    expect(screen.getAllByRole('checkbox')).toHaveLength(twoRows.length + 1);
   });
 
   it('renders with disableRowSelectionOnClick set to false', async () => {

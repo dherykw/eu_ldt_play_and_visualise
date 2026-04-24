@@ -653,7 +653,7 @@
   },
   "cancel": {
     "cancelTitle": "Verwerfen",
-    "cancelBody1": "Sind Sie sicher, dass Sie sie verwerfen möchten?",
+    "cancelBody1": "Sie haben ungespeicherte Änderungen. Sind Sie sicher, dass Sie diese verwerfen möchten?",
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "common": {

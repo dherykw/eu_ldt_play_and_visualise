@@ -23,7 +23,6 @@ import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 interface MapsListProps {
   readonly data: MapsModel[];
   readonly actions?: ListActions<MapsModel>;
-  readonly checkboxSelection: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -38,7 +37,6 @@ interface MapsListProps {
 function MapsList({
   data,
   actions,
-  checkboxSelection,
   pagination,
   currentPageSize,
   onPageChange,
@@ -76,6 +74,7 @@ function MapsList({
   const getActions = useCallback(
     (record: MapsModel) =>
       createMapsPVActions(t, {
+        onOpen: actions?.onOpen ? () => actions.onOpen?.(record) : undefined,
         onEdit: actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
         onReports: actions?.onReports ? () => actions.onReports?.(record) : undefined,
         onRemove: actions?.onRemove ? () => actions.onRemove?.(record) : undefined,
@@ -138,7 +137,6 @@ function MapsList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
       serverPagination={!!pagination}

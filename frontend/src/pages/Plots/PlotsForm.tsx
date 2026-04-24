@@ -504,7 +504,6 @@ function PlotsForm({
               variants={{ scope: 'crud' }}
               rows={plotData?.map((row, index) => ({ id: index, ...row })) ?? []}
               columns={customAlignedColumns}
-              checkboxSelection={false}
               disableRowSelectionOnClick
               testId="plot-data-grid"
             />

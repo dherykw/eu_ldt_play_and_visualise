@@ -136,14 +136,14 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
       </Box>
       <Stack spacing={1}>
         {fields.map((item, index) => (
-          <Stack direction="row" spacing={1} key={`${item.id}-${index}`} alignItems="flex-start">
+          <Stack direction="row" spacing={2} key={`${item.id}-${index}`} alignItems="flex-start">
             <KeyValueInputField
               control={control}
               name={`${name}.${index}.key` as Path<TFormValues>}
               label={t('common.key') + ' *'}
               placeholder={t('common.keyName')}
               data-testid={`${name}-key-${index}`}
-              sx={{ maxWidth: '570px', width: '100%', flex: 1 }}
+              sx={{ width: 'calc(50% - 8px)', flexShrink: 0 }}
             />
             <KeyValueInputField
               control={control}
@@ -151,7 +151,7 @@ function KeyValueArrayField<TFormValues extends FieldValues, TName extends Array
               label={t('common.value') + ' *'}
               placeholder={t('common.value')}
               data-testid={`${name}-value-${index}`}
-              sx={{ maxWidth: '570px', width: '100%', flex: 1 }}
+              sx={{ flex: 1, minWidth: 0 }}
             />
 
             <IconButton

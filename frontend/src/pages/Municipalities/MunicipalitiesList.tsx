@@ -19,7 +19,6 @@ import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 interface MunicipalitiesListProps {
   readonly data: MunicipalitiesModel[];
   readonly actions: ListActions<MunicipalitiesModel>;
-  readonly checkboxSelection: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -34,7 +33,6 @@ interface MunicipalitiesListProps {
 function MunicipalitiesList({
   data,
   actions,
-  checkboxSelection,
   pagination,
   currentPageSize,
   onPageChange,
@@ -96,7 +94,6 @@ function MunicipalitiesList({
       variants={{ scope: 'crud' }}
       rows={data}
       columns={columns}
-      checkboxSelection={checkboxSelection}
       disableRowSelectionOnClick
       testId="data-list"
       serverPagination={!!pagination}

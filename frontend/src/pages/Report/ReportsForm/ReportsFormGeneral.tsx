@@ -25,6 +25,7 @@ import PVTextField from '../../../components/Forms/PVTextField';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
 import { ReportsFormData } from '../../../models/reports.model';
+import theme from '../../../theme/theme';
 import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
 
 interface ReportsFormGeneralProps {
@@ -65,7 +66,9 @@ function ReportsFormGeneral({
   return (
     <Accordion defaultExpanded sx={accordionStyleSx}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography>{t(`${TRANSLATION_PREFIX}.sections.information`)}</Typography>
+        <Typography sx={{ ...theme.typography.labelLarge }}>
+          {t(`${TRANSLATION_PREFIX}.sections.information`)}
+        </Typography>
       </AccordionSummary>
       <Box
         sx={{

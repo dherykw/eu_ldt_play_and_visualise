@@ -122,10 +122,10 @@ export const createAssetHandler = async (
     const lineages = await buildAssetLineage(entity, relationConfigs);
 
     const assetBody: AssetBody = {
+      id: dataId,
       name: body.name,
       type: typeS,
       owner: userId,
-      data_id: dataId,
       lineage: lineages,
       change: assetChange,
     };

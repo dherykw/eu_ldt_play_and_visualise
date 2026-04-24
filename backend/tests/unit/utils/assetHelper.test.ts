@@ -292,7 +292,7 @@ describe('assetHelper', () => {
   describe('createAssetHandler', () => {
     it('should create an AssetBody with valid inputs', async () => {
       const body = { name: 'Test Municipality' };
-      const dataId = 'muni123';
+      const recordId = 'muni123';
       const entity = {
         dataSources: [{ id: 'source1' }],
       };
@@ -309,15 +309,15 @@ describe('assetHelper', () => {
         relationConfigs,
         VALID_USER_ID,
         entity,
-        dataId,
+        recordId,
         AssetsType.MUNICIPALITY
       );
 
       expect(result).toEqual({
+        id: recordId,
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
         owner: VALID_USER_ID,
-        data_id: dataId,
         lineage: [
           {
             asset_id: 'asset1',
@@ -380,7 +380,7 @@ describe('assetHelper', () => {
 
     it('should handle empty relationConfigs gracefully', async () => {
       const body = { name: 'Test Municipality' };
-      const dataId = 'muni123';
+      const recordId = 'muni123';
       const entity = {};
       vi.mocked(extractPrimitiveValues).mockReturnValue(['Test Municipality']);
 
@@ -389,15 +389,15 @@ describe('assetHelper', () => {
         [],
         VALID_USER_ID,
         entity,
-        dataId,
+        recordId,
         AssetsType.MUNICIPALITY
       );
 
       expect(result).toEqual({
+        id: recordId,
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
         owner: VALID_USER_ID,
-        data_id: dataId,
         lineage: [],
         change: {
           user_id: VALID_USER_ID,
@@ -413,7 +413,7 @@ describe('assetHelper', () => {
   describe('updateAssetHandler', () => {
     it('should return update data with valid inputs', async () => {
       const body = { name: 'Updated Municipality' };
-      const dataId = 'muni123';
+      const recordId = 'muni123';
       const entity = {
         dataSources: [{ id: 'source1' }],
       };
@@ -433,7 +433,7 @@ describe('assetHelper', () => {
 
       const result = await updateAssetHandler(
         body,
-        dataId,
+        recordId,
         VALID_USER_ID,
         entity,
         relationConfigs
@@ -455,7 +455,7 @@ describe('assetHelper', () => {
         ],
         name: 'Updated Municipality',
       });
-      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
+      expect(getAssetByDataId).toHaveBeenCalledWith(recordId);
       expect(extractPrimitiveValues).toHaveBeenCalledWith(body);
     });
 
@@ -473,7 +473,7 @@ describe('assetHelper', () => {
       ).rejects.toThrow('Invalid input parameters');
     });
 
-    it('should throw an error if dataId is missing', async () => {
+    it('should throw an error if recordId is missing', async () => {
       await expect(
         updateAssetHandler({ name: 'Test' }, '', VALID_USER_ID, {}, [])
       ).rejects.toThrow('Invalid input parameters');
@@ -488,7 +488,7 @@ describe('assetHelper', () => {
 
   describe('deleteAssetHandler', () => {
     it('should return delete data with valid inputs', async () => {
-      const dataId = 'muni123';
+      const recordId = 'muni123';
       const mockEntity = { id: 'asset123' };
       const relationConfigs: RelationConfig[] = [];
 
@@ -496,7 +496,7 @@ describe('assetHelper', () => {
         dataValues: mockEntity,
       });
 
-      const result = await deleteAssetHandler(dataId, VALID_USER_ID, mockEntity, relationConfigs);
+      const result = await deleteAssetHandler(recordId, VALID_USER_ID, mockEntity, relationConfigs);
 
       expect(result).toEqual({
         assetId: 'asset123',
@@ -506,7 +506,7 @@ describe('assetHelper', () => {
         },
         assetLineage: [],
       });
-      expect(getAssetByDataId).toHaveBeenCalledWith(dataId);
+      expect(getAssetByDataId).toHaveBeenCalledWith(recordId);
     });
 
     it('should throw an error if asset is not found', async () => {
@@ -519,7 +519,7 @@ describe('assetHelper', () => {
       ).rejects.toThrow('Asset not found');
     });
 
-    it('should throw an error if dataId is missing', async () => {
+    it('should throw an error if recordId is missing', async () => {
       const mockEntity = {};
       const relationConfigs: RelationConfig[] = [];
       await expect(deleteAssetHandler('', VALID_USER_ID, mockEntity, relationConfigs)).rejects.toThrow(

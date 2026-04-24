@@ -84,9 +84,9 @@ describe('asset.service', () => {
 
   describe('createAssetService', () => {
     const mockBodyBase: AssetBody = {
+      id: '123e4567-e89b-12d3-a456-426614674020',
       name: 'Test',
       type: 'Municipality',
-      data_id: '123e4567-e89b-12d3-a456-426614674020',
       owner: '123e4567-e89b-12d3-a456-426614174020',
       lineage: [
         {
@@ -120,7 +120,6 @@ describe('asset.service', () => {
           id: '123e4567-e89b-12d3-a456-426614674020',
           name: 'Test',
           type: 'Municipality',
-          data_id: '123e4567-e89b-12d3-a456-426614674020',
           owner: '123e4567-e89b-12d3-a456-426614174020',
         },
         { transaction: mockTransaction }
@@ -267,10 +266,9 @@ describe('asset.service', () => {
   });
 
   describe('getAssetByDataId', () => {
-    it('should return asset with changes and lineage for given data_id', async () => {
+    it('should return asset with changes and lineage for given id', async () => {
       const mockAsset = {
-        id: 'asset-id',
-        data_id: 'data-id-123',
+        id: 'data-id-123',
         name: 'Test Asset',
         AssetChanges: [{ action: 'CREATE' }],
         AssetLineages: [{ relation: 'PARENT' }],
@@ -281,7 +279,7 @@ describe('asset.service', () => {
       const result = await getAssetByDataId('data-id-123');
 
       expect(Asset.findOne).toHaveBeenCalledWith({
-        where: { data_id: 'data-id-123' },
+        where: { id: 'data-id-123' },
         include: [{ model: AssetChange }, { model: AssetLineage }],
       });
 
@@ -295,7 +293,7 @@ describe('asset.service', () => {
 
       expect(result).toBeNull();
       expect(Asset.findOne).toHaveBeenCalledWith({
-        where: { data_id: 'nonexistent-id' },
+        where: { id: 'nonexistent-id' },
         include: [{ model: AssetChange }, { model: AssetLineage }],
       });
     });
@@ -350,7 +348,7 @@ describe('asset.service', () => {
       );
 
       expect(Asset.findOne).toHaveBeenCalledWith({
-        where: { data_id: 'parent-data-id' },
+        where: { id: 'parent-data-id' },
         include: [{ model: AssetChange }, { model: AssetLineage }],
       });
       expect(AssetLineage.destroy).toHaveBeenCalledWith({
@@ -370,7 +368,7 @@ describe('asset.service', () => {
       );
 
       expect(Asset.findOne).toHaveBeenCalledWith({
-        where: { data_id: 'non-existent-parent' },
+        where: { id: 'non-existent-parent' },
         include: [{ model: AssetChange }, { model: AssetLineage }],
       });
       expect(AssetLineage.destroy).not.toHaveBeenCalled();

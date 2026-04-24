@@ -305,10 +305,10 @@ describe('data-source.service', () => {
       ];
       const mockUserInfo = { sub: 'user-123' };
       const mockAssetBody = {
+        id: 'ds-123',
         name: 'Test DataSource',
         type: AssetsType.DATASOURCE,
         owner: 'user-123',
-        data_id: 'ds-123',
       };
 
       vi.mocked(DataSource.findOne).mockResolvedValue(null);

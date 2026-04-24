@@ -103,10 +103,10 @@ describe('municipalityService', () => {
       };
 
       const mockAssetBody = {
+        id: '1',
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
         owner: mockUserId,
-        data_id: '1',
         lineage: [],
         change: {
           user_id: mockUserId,
@@ -184,10 +184,10 @@ describe('municipalityService', () => {
       };
 
       const mockAssetBody = {
+        id: '1',
         name: 'Test Municipality',
         type: AssetsType.MUNICIPALITY,
         owner: mockUserId,
-        data_id: '1',
         lineage: [],
         change: {
           user_id: mockUserId,

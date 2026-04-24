@@ -26,11 +26,10 @@ export async function insertAsset(
 ): Promise<void> {
   const asset = await Asset.create(
     {
-      id: body.data_id,
+      id: body.id,
       name: body.name,
       type: body.type,
       owner: body.owner,
-      data_id: body.data_id,
     },
     {
       transaction,
@@ -145,10 +144,7 @@ export async function updateAssetService(
 
 export async function getAssetByDataId(id: string): Promise<Asset | null> {
   const asset = await Asset.findOne({
-    where: {
-      data_id: id,
-    },
-    include: [{ model: AssetChange }, { model: AssetLineage }],
+    where: { id, }, include: [{ model: AssetChange }, { model: AssetLineage }],
   });
 
   return asset;

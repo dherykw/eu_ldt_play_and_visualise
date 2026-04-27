@@ -26,7 +26,7 @@ export async function getLDTToken(
   }
   try {
     const token = await BaseAuthProvider.getClientCredentialsToken(
-      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
+      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}/protocol/openid-connect/token`,
       process.env.OAUTH2_CLIENT_ID,
       process.env.OAUTH2_CLIENT_SECRET,
       setupHeaders,

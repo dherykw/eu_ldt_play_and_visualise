@@ -63,7 +63,6 @@
         "type",
         "authServer",
         "clientId",
-        "clientSecret",
         "headers"
       ],
       "properties": {
@@ -77,12 +76,6 @@
           ]
         },
         "clientId": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "clientSecret": {
           "type": [
             "string",
             "null"

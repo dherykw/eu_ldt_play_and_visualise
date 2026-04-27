@@ -1663,10 +1663,6 @@ paths:
                           type: string
                           description: Client ID for authentication
                           nullable: true
-                        clientSecret:
-                          type: string
-                          description: Client secret for authentication
-                          nullable: true
                         headers:
                           type: array
                           items:
@@ -1693,7 +1689,6 @@ paths:
                               required:
                                 - authServer
                                 - clientId
-                                - clientSecret
                       example:
                         type: EU_LDT_DATA_PLATFORM
                         authServer: null
@@ -1712,7 +1707,6 @@ paths:
                       type: EU_LDT_IDENTITY_MANAGEMENT
                       authServer: null
                       clientId: null
-                      clientSecret: null
                       headers: []
               - type: object
                 properties:
@@ -1785,10 +1779,6 @@ paths:
                               type: string
                               description: Client ID for authentication
                               nullable: true
-                            clientSecret:
-                              type: string
-                              description: Client secret for authentication
-                              nullable: true
                             headers:
                               type: array
                               items:
@@ -1815,7 +1805,6 @@ paths:
                                   required:
                                     - authServer
                                     - clientId
-                                    - clientSecret
                           example:
                             type: EU_LDT_DATA_PLATFORM
                             authServer: null
@@ -1854,7 +1843,6 @@ paths:
                         type: EU_LDT_IDENTITY_MANAGEMENT
                         authServer: null
                         clientId: null
-                        clientSecret: null
                         headers: []
                   pagination:
                     total: 1
@@ -2042,10 +2030,6 @@ paths:
                     type: string
                     description: Client ID for authentication
                     nullable: true
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
-                    nullable: true
                   headers:
                     type: array
                     items:
@@ -2072,7 +2056,6 @@ paths:
                         required:
                           - authServer
                           - clientId
-                          - clientSecret
             additionalProperties: false
       responses:
         '200':
@@ -2147,10 +2130,6 @@ paths:
                           type: string
                           description: Client ID for authentication
                           nullable: true
-                        clientSecret:
-                          type: string
-                          description: Client secret for authentication
-                          nullable: true
                         headers:
                           type: array
                           items:
@@ -2177,7 +2156,6 @@ paths:
                               required:
                                 - authServer
                                 - clientId
-                                - clientSecret
                       example:
                         type: EU_LDT_DATA_PLATFORM
                         authServer: null
@@ -2196,7 +2174,6 @@ paths:
                       type: EU_LDT_IDENTITY_MANAGEMENT
                       authServer: null
                       clientId: null
-                      clientSecret: null
                       headers: []
               - type: object
                 properties:
@@ -2269,10 +2246,6 @@ paths:
                               type: string
                               description: Client ID for authentication
                               nullable: true
-                            clientSecret:
-                              type: string
-                              description: Client secret for authentication
-                              nullable: true
                             headers:
                               type: array
                               items:
@@ -2299,7 +2272,6 @@ paths:
                                   required:
                                     - authServer
                                     - clientId
-                                    - clientSecret
                           example:
                             type: EU_LDT_DATA_PLATFORM
                             authServer: null
@@ -2338,7 +2310,6 @@ paths:
                         type: EU_LDT_IDENTITY_MANAGEMENT
                         authServer: null
                         clientId: null
-                        clientSecret: null
                         headers: []
                   pagination:
                     total: 1
@@ -2417,7 +2388,6 @@ paths:
                   type: EU_LDT_IDENTITY_MANAGEMENT
                   authServer: null
                   clientId: null
-                  clientSecret: null
                   headers: []
         '201':
           description: Default Response
@@ -2488,10 +2458,6 @@ paths:
                     type: string
                     description: Client ID for authentication
                     nullable: true
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
-                    nullable: true
                   headers:
                     type: array
                     items:
@@ -2518,7 +2484,6 @@ paths:
                         required:
                           - authServer
                           - clientId
-                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -2537,7 +2502,6 @@ paths:
                   type: EU_LDT_IDENTITY_MANAGEMENT
                   authServer: null
                   clientId: null
-                  clientSecret: null
                   headers: []
         '400':
           description: Default Response
@@ -2676,10 +2640,6 @@ paths:
                     type: string
                     description: Client ID for authentication
                     nullable: true
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
-                    nullable: true
                   headers:
                     type: array
                     items:
@@ -2706,7 +2666,6 @@ paths:
                         required:
                           - authServer
                           - clientId
-                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -2725,7 +2684,6 @@ paths:
                   type: EU_LDT_IDENTITY_MANAGEMENT
                   authServer: null
                   clientId: null
-                  clientSecret: null
                   headers: []
         '400':
           description: Default Response
@@ -2902,10 +2860,6 @@ paths:
                     type: string
                     description: Client ID for authentication
                     nullable: true
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
-                    nullable: true
                   headers:
                     type: array
                     items:
@@ -2932,7 +2886,6 @@ paths:
                         required:
                           - authServer
                           - clientId
-                          - clientSecret
             additionalProperties: false
         - type: string
           format: uuid
@@ -3010,10 +2963,6 @@ paths:
                     type: string
                     description: Client ID for authentication
                     nullable: true
-                  clientSecret:
-                    type: string
-                    description: Client secret for authentication
-                    nullable: true
                   headers:
                     type: array
                     items:
@@ -3040,7 +2989,6 @@ paths:
                         required:
                           - authServer
                           - clientId
-                          - clientSecret
                 example:
                   type: EU_LDT_DATA_PLATFORM
                   authServer: null
@@ -3059,7 +3007,6 @@ paths:
                   type: EU_LDT_IDENTITY_MANAGEMENT
                   authServer: null
                   clientId: null
-                  clientSecret: null
                   headers: []
         '400':
           description: Default Response

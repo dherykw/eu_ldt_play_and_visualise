@@ -771,5 +771,64 @@ describe('DataSourceForm Component', () => {
         );
       });
     });
+
+    it('should not require clientSecret when editing datasource with existing OAuth2 configuration', async () => {
+      const initialData = {
+        name: 'Existing OAuth DataSource',
+        sourceConfiguration: {
+          type: 'EXTERNAL' as never,
+          url: 'https://existing.url',
+        },
+        securityConfiguration: {
+          type: 'EXTERNAL_OAUTH2' as never,
+          authServer: 'https://existing.auth.server',
+          clientId: 'existing-client-id',
+        },
+      };
+
+      render(
+        <DataSourceForm
+          initialData={initialData}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          isLoading={false}
+          formTitle="Edit OAuth DataSource"
+        />,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
+      });
+
+      const clientSecretInput = screen.getByPlaceholderText('***');
+      expect(clientSecretInput).toBeInTheDocument();
+      expect(clientSecretInput).toHaveAttribute('type', 'password');
+
+      expect(
+        screen.queryByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret`),
+      ).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), ' Updated');
+
+      const saveButton = screen.getByRole('button', { name: 'common.save' });
+      await waitFor(() => {
+        expect(saveButton).not.toBeDisabled();
+      });
+
+      await user.click(saveButton);
+
+      const saveDialog = await screen.findByRole('dialog', { name: 'save.saveTitle' });
+      const confirmButton = within(saveDialog).getByRole('button', { name: 'common.save' });
+      fireEvent.click(confirmButton);
+
+      await waitFor(() => {
+        expect(mockOnSubmit).toHaveBeenCalledTimes(1);
+        const submittedData = mockOnSubmit.mock.calls[0][0];
+        expect(submittedData.securityConfiguration.clientSecret).toBeUndefined();
+      });
+    });
   });
 });

@@ -63,7 +63,8 @@ export async function getAPIAuthInfo(
             securityConfig.auth_server,
             securityConfig.client_id,
             securityConfig.client_secret,
-            setupHeaders
+            setupHeaders,
+            'openid'
           );
           resultHeaders = {
             Authorization: `Bearer ${token}`,

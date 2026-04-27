@@ -37,7 +37,7 @@ describe('getLDTToken', () => {
     );
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
+      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}/protocol/openid-connect/token`,
       process.env.OAUTH2_CLIENT_ID,
       process.env.OAUTH2_CLIENT_SECRET,
       mockSetupHeaders,
@@ -96,7 +96,7 @@ describe('getLDTToken', () => {
     );
 
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
-      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}`,
+      `${process.env.OAUTH2_BASE_URL}/realms/${process.env.OAUTH2_REALM}/protocol/openid-connect/token`,
       process.env.OAUTH2_CLIENT_ID,
       process.env.OAUTH2_CLIENT_SECRET,
       mockSetupHeaders,

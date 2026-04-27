@@ -56,7 +56,9 @@ export function buildSecurityConfigData(
   if (securityConfig.type === SecurityType.EXTERNAL_OAUTH2) {
     data.auth_server = securityConfig.authServer ?? null;
     data.client_id = securityConfig.clientId ?? null;
-    data.client_secret = securityConfig.clientSecret ?? null;
+    if (securityConfig.clientSecret !== undefined) {
+      data.client_secret = securityConfig.clientSecret;
+    }
   } else if (isUpdate) {
     data.auth_server = null;
     data.client_id = null;
@@ -321,14 +323,14 @@ export async function listDataSourcesService(
   if (select) {
     const responses = dataSources.map(toSelectResponse);
     return isPaginated
-      ? { dataSources: responses, total: total!, page, pageSize }
+      ? { dataSources: responses, total: total ?? 0, page, pageSize }
       : responses;
   }
 
   const mapped = await mapDataSourceResults(dataSources, roles);
 
   return isPaginated
-    ? { dataSources: mapped, total: total!, page, pageSize }
+    ? { dataSources: mapped, total: total ?? 0, page, pageSize }
     : mapped;
 }
 

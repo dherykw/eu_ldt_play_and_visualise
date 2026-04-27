@@ -16,6 +16,7 @@ import { accordionStyleSx, inputStyleSx } from '../../assets/styles/ComponentSty
 import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
+import PVPasswordField from '../../components/Forms/PVPasswordField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
@@ -63,6 +64,8 @@ function DataSourceForm({
   const theme = useTheme();
   const DATA_SOURCES_PREFIX = 'domains.dataSources';
   const isEditContext: boolean = !!initialData && 'name' in initialData;
+  const initialSecurityTypeWasOAuth =
+    isEditContext && initialData?.securityConfiguration?.type === SecurityType.EXTERNAL_OAUTH2;
 
   const SOURCE_TYPE_OPTIONS = Object.entries(SourceType).map(([, value]) => ({
     label: t(`${DATA_SOURCES_PREFIX}.sourceType.${value}`),
@@ -105,7 +108,6 @@ function DataSourceForm({
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
-        clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
       attribution: initialData?.attribution ?? '',
@@ -146,7 +148,6 @@ function DataSourceForm({
         type: initialData?.securityConfiguration?.type,
         authServer: initialData?.securityConfiguration?.authServer,
         clientId: initialData?.securityConfiguration?.clientId,
-        clientSecret: initialData?.securityConfiguration?.clientSecret,
         headers: initialData?.securityConfiguration?.headers ?? [],
       },
       attribution: initialData?.attribution ?? '',
@@ -166,7 +167,9 @@ function DataSourceForm({
     if (data.securityConfiguration.type === SecurityType.EXTERNAL_OAUTH2) {
       securityConfiguration.authServer = data.securityConfiguration.authServer;
       securityConfiguration.clientId = data.securityConfiguration.clientId;
-      securityConfiguration.clientSecret = data.securityConfiguration.clientSecret;
+      if (data.securityConfiguration.clientSecret) {
+        securityConfiguration.clientSecret = data.securityConfiguration.clientSecret;
+      }
     }
 
     if (data.securityConfiguration.type !== SecurityType.OTHER) {
@@ -310,13 +313,14 @@ function DataSourceForm({
               placeholder={t(`${DATA_SOURCES_PREFIX}.fields.attribution`)}
               rules={{
                 maxLength: {
-                  value: 150,
-                  message: t('common.max_length_field', { value: 150 }),
+                  value: MAX_LENGTH_FIELDS.LONG,
+                  message: t('common.max_length_field', { value: MAX_LENGTH_FIELDS.LONG }),
                 },
               }}
               muiProps={{
                 InputProps: {
                   sx: inputStyleSx,
+                  inputProps: { maxLength: MAX_LENGTH_FIELDS.LONG + 1 },
                 },
               }}
             />
@@ -337,7 +341,7 @@ function DataSourceForm({
           </Typography>
         </AccordionSummary>
         <Box sx={accordionContentStyles}>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '570px', marginBottom: '16px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
             <PVSelect
               name="securityConfiguration.type"
               control={control}
@@ -353,7 +357,7 @@ function DataSourceForm({
           </Box>
           {securityType === SecurityType.EXTERNAL_OAUTH2 && (
             <>
-              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+              <Box sx={{ flex: '1 1 100%' }}>
                 <PVTextField
                   name="securityConfiguration.authServer"
                   control={control as Control<DataSourceFormData>}
@@ -371,7 +375,7 @@ function DataSourceForm({
                   }}
                 />
               </Box>
-              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+              <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
                 <PVTextField
                   name="securityConfiguration.clientId"
                   control={control as Control<DataSourceFormData>}
@@ -383,19 +387,24 @@ function DataSourceForm({
                   }}
                 />
               </Box>
-              <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
-                <PVTextField
+              <Box sx={{ flex: '1 1 48%', maxWidth: '619px' }}>
+                <PVPasswordField
                   name="securityConfiguration.clientSecret"
                   control={control as Control<DataSourceFormData>}
                   label={
-                    t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`) + ' *'
+                    t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`) +
+                    (initialSecurityTypeWasOAuth ? '' : ' *')
                   }
-                  placeholder={t(
-                    `${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`,
-                  )}
-                  rules={{ required: t('common.required_field') }}
+                  placeholder={
+                    initialSecurityTypeWasOAuth
+                      ? '***'
+                      : t(`${DATA_SOURCES_PREFIX}.fields.securityConfiguration.clientSecret`)
+                  }
+                  rules={
+                    initialSecurityTypeWasOAuth ? {} : { required: t('common.required_field') }
+                  }
                   muiProps={{
-                    InputProps: { sx: inputStyleSx },
+                    sx: inputStyleSx,
                   }}
                 />
               </Box>

@@ -229,7 +229,6 @@ describe('data-source.service', () => {
         datasource_id: 'ds-123',
         auth_server: null,
         client_id: null,
-        client_secret: null,
       });
     });
   });
@@ -274,7 +273,10 @@ describe('data-source.service', () => {
         headers: { 'Content-Type': 'application/json' },
       },
       securityConfiguration: {
-        type: SecurityType.OTHER,
+        type: SecurityType.EXTERNAL_OAUTH2,
+        authServer: 'https://auth.example.com',
+        clientId: 'client-123',
+        clientSecret: FAKE_CLIENT_SECRET,
         headers: { Authorization: 'Bearer token' },
       },
       municipalities: ['mun-1', 'mun-2'],
@@ -296,7 +298,10 @@ describe('data-source.service', () => {
         headers: { 'Content-Type': 'application/json' },
       };
       const mockSecurityConfig = {
-        security_type_id: SecurityType.OTHER,
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        auth_server: 'https://auth.example.com',
+        client_id: 'client-123',
+        client_secret: FAKE_CLIENT_SECRET,
         headers: { Authorization: 'Bearer token' },
       };
       const mockDataLayers = [
@@ -341,7 +346,17 @@ describe('data-source.service', () => {
         },
         { transaction: mockTransaction }
       );
-      expect(SecurityConfigModel.create).toHaveBeenCalled();
+      expect(SecurityConfigModel.create).toHaveBeenCalledWith(
+        {
+          security_type_id: SecurityType.EXTERNAL_OAUTH2,
+          headers: { Authorization: 'Bearer token' },
+          datasource_id: 'ds-123',
+          auth_server: 'https://auth.example.com',
+          client_id: 'client-123',
+          client_secret: FAKE_CLIENT_SECRET,
+        },
+        { transaction: mockTransaction }
+      );
       expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(
         mockDataLayers,
         {
@@ -360,10 +375,10 @@ describe('data-source.service', () => {
           headers: { 'Content-Type': 'application/json' },
         },
         securityConfiguration: {
-          type: SecurityType.OTHER,
-          authServer: undefined,
-          clientId: undefined,
-          clientSecret: undefined,
+          type: SecurityType.EXTERNAL_OAUTH2,
+          authServer: 'https://auth.example.com',
+          clientId: 'client-123',
+          clientSecret: FAKE_CLIENT_SECRET,
           headers: { Authorization: 'Bearer token' },
         },
       });
@@ -450,6 +465,92 @@ describe('data-source.service', () => {
 
       expect(DataLayer.findAll).not.toHaveBeenCalled();
       expect(mockDataSource.setDataLayers).not.toHaveBeenCalled();
+    });
+
+    it('should create a data source with OTHER security type (no OAuth)', async () => {
+      const mockBodyWithOther = {
+        name: 'Other Security DataSource',
+        attribution: 'Other Attribution',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com/wms',
+          headers: { 'Content-Type': 'application/json' },
+        },
+        securityConfiguration: {
+          type: SecurityType.OTHER,
+          headers: { Authorization: 'Bearer token' },
+        },
+        dataLayers: [],
+      };
+
+      const mockDataSource = {
+        dataValues: {
+          id: 'ds-other-123',
+          name: 'Other Security DataSource',
+          attribution: 'Other Attribution',
+        },
+        setDataLayers: vi.fn(),
+      };
+      const mockSourceConfig = {
+        source_type_id: SourceType.EXTERNAL,
+        url: 'https://example.com/wms',
+        headers: { 'Content-Type': 'application/json' },
+      };
+      const mockSecurityConfig = {
+        security_type_id: SecurityType.OTHER,
+        headers: { Authorization: 'Bearer token' },
+      };
+      const mockUserInfo = { sub: 'user-123' };
+      const mockAssetBody = {
+        name: 'Other Security DataSource',
+        type: AssetsType.DATASOURCE,
+        owner: 'user-123',
+        data_id: 'ds-other-123',
+      };
+
+      vi.mocked(DataSource.findOne).mockResolvedValue(null);
+      vi.mocked(DataSource.create).mockResolvedValue(mockDataSource as any);
+      vi.mocked(SourceConfigModel.create).mockResolvedValue(
+        mockSourceConfig as any
+      );
+      vi.mocked(SecurityConfigModel.create).mockResolvedValue(
+        mockSecurityConfig as any
+      );
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: mockUserInfo,
+      } as any);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
+      vi.mocked(insertAsset).mockResolvedValue();
+
+      const result = await createDataSourceService(mockBodyWithOther, 'token123');
+
+      expect(SecurityConfigModel.create).toHaveBeenCalledWith(
+        {
+          security_type_id: SecurityType.OTHER,
+          headers: { Authorization: 'Bearer token' },
+          datasource_id: 'ds-other-123',
+        },
+        { transaction: mockTransaction }
+      );
+      expect(mockTransaction.commit).toHaveBeenCalled();
+
+      expect(result).toEqual({
+        id: 'ds-other-123',
+        name: 'Other Security DataSource',
+        attribution: 'Other Attribution',
+        sourceConfiguration: {
+          type: SourceType.EXTERNAL,
+          url: 'https://example.com/wms',
+          headers: { 'Content-Type': 'application/json' },
+        },
+        securityConfiguration: {
+          type: SecurityType.OTHER,
+          authServer: undefined,
+          clientId: undefined,
+          clientSecret: undefined,
+          headers: { Authorization: 'Bearer token' },
+        },
+      });
     });
   });
 
@@ -1020,7 +1121,16 @@ describe('data-source.service', () => {
         },
         { where: { datasource_id: 'ds-123' }, transaction: mockTransaction }
       );
-      expect(SecurityConfigModel.update).toHaveBeenCalled();
+      expect(SecurityConfigModel.update).toHaveBeenCalledWith(
+        {
+          security_type_id: SecurityType.EXTERNAL_OAUTH2,
+          headers: { 'Updated-Auth': 'token' },
+          auth_server: 'https://auth.updated.com',
+          client_id: 'updatedClient',
+          client_secret: FAKE_CLIENT_SECRET,
+        },
+        { where: { datasource_id: 'ds-123' }, transaction: mockTransaction }
+      );
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         { action: ActionType.UPDATE },

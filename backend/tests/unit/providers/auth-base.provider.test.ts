@@ -534,9 +534,9 @@ describe('BaseAuthProvider', () => {
 });
 
 describe('getClientCredentialsToken', () => {
-  const authServer = 'https://test-auth.com';
+  const authServer = 'https://test-auth.com/realms/TEST/protocol/openid-connect/token';
   const clientId = 'test-client';
-  const clientSecret = 'test-secret';
+  const clientSecret = `test-secret-${Date.now()}`;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -561,7 +561,7 @@ describe('getClientCredentialsToken', () => {
     );
 
     expect(fetch).toHaveBeenCalledWith(
-      `${authServer}/protocol/openid-connect/token`,
+      authServer,
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

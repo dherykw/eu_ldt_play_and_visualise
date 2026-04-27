@@ -63,7 +63,6 @@ export const dataSourceExample = {
     type: 'EU_LDT_IDENTITY_MANAGEMENT',
     authServer: null,
     clientId: null,
-    clientSecret: null,
     headers: [],
   },
 };

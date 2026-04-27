@@ -115,6 +115,9 @@ test.describe('DataSources CRUD', () => {
 
     const schemaError = validateSchema(await getRes.json(), dataSourceSchema);
     expect(schemaError).toBeUndefined();
+
+    const deleteRes = await api.delete(baseURL + `/dataSources/${id}`);
+    expect(deleteRes.status()).toBe(204);
   });
 
   test('PUT should return 409 when updating with an existing name', async () => {
@@ -143,6 +146,56 @@ test.describe('DataSources CRUD', () => {
     await api.delete(baseURL + `/dataSources/${id2}`);
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
+  });
 
+  test('Manage Client Secret on External OAuth2', async () => {
+    const api = await newApiContext();
+    const name = `test-oauth2-${randSuffix()}`;
+    const createPayload: any = {
+      name,
+      sourceConfiguration: DEFAULT_SOURCE_CONFIGURATION,
+      securityConfiguration: {
+        type: 'EXTERNAL_OAUTH2',
+        authServer: 'https://localhost:1233/',
+        clientId: 'testId',
+        headers: [],
+      },
+    };
+    const createRes = await api.post(baseURL + '/dataSources', {
+      data: {
+        ...createPayload,
+        securityConfiguration: {
+          ...createPayload.securityConfiguration,
+          clientSecret: `testSecret-${Date.now()}`,
+        },
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const createdJson = await createRes.json();
+    expect(createdJson.securityConfiguration.clientSecret).toBeUndefined();
+
+    const id = createdJson.id;
+    const getRes = await api.get(baseURL + `/dataSources/${id}`);
+    expect(getRes.status()).toBe(200);
+    const getJson = await getRes.json();
+    expect(getJson.securityConfiguration.clientSecret).toBeUndefined();
+
+    const newName = `updated-${name}`;
+    const updateRes = await api.put(baseURL + `/dataSources/${id}`, {
+      data: {
+        ...createPayload,
+        name: newName,
+        securityConfiguration: {
+          ...createPayload.securityConfiguration,
+          clientId: 'updatedTestId',
+        },
+      },
+    });
+    expect(updateRes.status()).toBe(200);
+    const updateJson = await updateRes.json();
+    expect(updateJson.securityConfiguration.clientSecret).toBeUndefined();
+
+    const deleteRes = await api.delete(baseURL + `/dataSources/${id}`);
+    expect(deleteRes.status()).toBe(204);
   });
 });

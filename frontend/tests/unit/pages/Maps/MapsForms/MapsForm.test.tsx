@@ -16,10 +16,10 @@ import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext'
 import { ReadOnlyProvider, useReadOnly } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
 import { MapsFormData } from '../../../../../src/models/maps.model';
-import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import { useDependencyCheck } from '../../../../../src/pages/Maps/MapsForms/../hooks/useDependencyCheck';
-import { useMapPlots } from '../../../../../src/pages/Maps/MapsForms/../hooks/useMapPlots';
 import { useMapLayers } from '../../../../../src/pages/Maps/MapsForms/../hooks/useMapLayers';
+import { useMapPlots } from '../../../../../src/pages/Maps/MapsForms/../hooks/useMapPlots';
+import MapsForm from '../../../../../src/pages/Maps/MapsForms/MapsForm';
 import MapsFormGeneral from '../../../../../src/pages/Maps/MapsForms/MapsFormGeneral';
 import MapsFormToolbar from '../../../../../src/pages/Maps/MapsForms/MapsFormToolbar';
 import MapsFormVisualization from '../../../../../src/pages/Maps/MapsForms/MapsFormVisualization';
@@ -33,6 +33,12 @@ jest.mock('react-hook-form', () => ({
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: jest.fn(),
+  useBlocker: jest.fn().mockReturnValue({
+    state: 'unblocked',
+    reset: undefined,
+    proceed: undefined,
+    location: undefined,
+  }),
 }));
 jest.mock('../../../../../src/context/ApiServiceContext', () => ({
   ApiServiceContext: React.createContext({

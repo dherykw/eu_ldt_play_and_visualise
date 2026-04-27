@@ -21,6 +21,15 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));
 
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
+
 jest.mock('../../../../src/hooks/useValidateUnique', () => ({
   useValidateUnique: jest.fn(() => ({
     validator: jest.fn().mockResolvedValue(true),

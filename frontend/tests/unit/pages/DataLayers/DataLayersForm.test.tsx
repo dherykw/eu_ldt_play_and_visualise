@@ -19,6 +19,15 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
+
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
 jest.mock('../../../../src/context/AppConfigContext', () => ({
   useAppConfigContext: () => ({
     config: {

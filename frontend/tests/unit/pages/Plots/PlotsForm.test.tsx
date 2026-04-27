@@ -32,6 +32,15 @@ jest.mock('../../../../src/utils/fetchLayersData');
 
 jest.mock('../../../../src/hooks/useValidateUnique');
 
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
+
 // Mock useMediaQuery
 const mockUseMediaQuery = jest.fn();
 jest.mock('@mui/material', () => ({

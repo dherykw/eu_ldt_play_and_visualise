@@ -15,6 +15,15 @@ import DataSourceForm, {
 
 jest.mock('../../../../src/hooks/useValidateUnique');
 
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
+
 describe('DataSourceForm Component', () => {
   jest.setTimeout(10000);
   const mockOnSubmit = jest.fn();

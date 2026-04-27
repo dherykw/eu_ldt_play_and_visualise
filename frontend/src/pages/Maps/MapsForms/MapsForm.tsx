@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
+import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
 import {
   LayerConfig,
   MapError,
@@ -28,21 +29,21 @@ import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
+import { useDependencyCheck } from '../hooks/useDependencyCheck';
+import { useMapFormUI } from '../hooks/useMapFormUI';
 import { useMapLayers } from '../hooks/useMapLayers';
 import { useMapMainForm } from '../hooks/useMapMainForm';
+import { useMapPlots } from '../hooks/useMapPlots';
 import { useMapViewModes } from '../hooks/useMapViewModes';
 import { useMunicipalityBoundaries } from '../hooks/useMunicipalityBoundaries';
-import { useDependencyCheck } from '../hooks/useDependencyCheck';
-import { useMapPlots } from '../hooks/useMapPlots';
-import { useMapFormUI } from '../hooks/useMapFormUI';
+import MapsFormLayer from './layers/MapsFormLayer';
+import { LayerFormProps, MapsFormProps, PlotFormProps } from './MapsForm.types';
 import { MapsFormDeleteDialog } from './MapsFormDeleteDialog';
 import { MapsFormExportDialog } from './MapsFormExportDialog';
-import { MapsFormSummaryDialog } from './MapsFormSummaryDialog';
-import { MapsFormProps, LayerFormProps, PlotFormProps } from './MapsForm.types';
-import MapsFormLayer from './layers/MapsFormLayer';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
+import { MapsFormSummaryDialog } from './MapsFormSummaryDialog';
 import MapsFormToolbar from './MapsFormToolbar';
 import type { MapsFormVisualizationProps } from './MapsFormVisualization';
 import MapsFormVisualization from './MapsFormVisualization';
@@ -146,6 +147,7 @@ function MapsForm({
     validateName,
     isSubmitDisabled,
     handleFormSubmit,
+    isDirty,
     ErrorUniqueSnackbar,
   } = useMapMainForm({
     initialData,
@@ -455,6 +457,7 @@ function MapsForm({
         layers={getValues('layers')}
         municipalities={getValues('municipalities')}
       />
+      <UnsavedChangesGuard isDirty={isDirty && !isReadOnly} />
     </Box>
   );
 }

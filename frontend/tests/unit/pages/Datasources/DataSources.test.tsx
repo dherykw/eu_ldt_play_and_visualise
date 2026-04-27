@@ -27,6 +27,12 @@ jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
   useParams: () => ({}),
+  useBlocker: jest.fn().mockReturnValue({
+    state: 'unblocked',
+    reset: undefined,
+    proceed: undefined,
+    location: undefined,
+  }),
 }));
 
 // Mock the ApiService

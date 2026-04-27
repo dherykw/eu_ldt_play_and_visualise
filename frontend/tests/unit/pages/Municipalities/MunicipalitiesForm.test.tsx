@@ -17,6 +17,15 @@ import { IApiService } from '../../../../src/services/api';
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useValidateUnique');
 
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
+
 // Mock the IApiService
 const mockApiService: IApiService = {
   getAll: jest.fn(),

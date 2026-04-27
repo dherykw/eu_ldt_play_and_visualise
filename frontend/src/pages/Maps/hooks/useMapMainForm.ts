@@ -7,26 +7,26 @@
  *   Luis Aviles
  *   Pablo Bruixola
  */
+import { TFunction } from 'i18next';
 import { useEffect, useMemo, useRef } from 'react';
 import {
-  useForm,
-  SubmitHandler,
   Control,
+  FieldNamesMarkedBoolean,
+  SubmitHandler,
+  useForm,
   UseFormGetValues,
+  UseFormHandleSubmit,
+  UseFormReset,
   UseFormSetValue,
   UseFormTrigger,
-  UseFormReset,
-  UseFormHandleSubmit,
-  FieldNamesMarkedBoolean,
 } from 'react-hook-form';
-import { TFunction } from 'i18next';
-import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
+import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
+import { useValidateUnique } from '../../../hooks/useValidateUnique';
+import { MapLayer, MapPlot, MapsFormData, MapsModel } from '../../../models/maps.model';
+import { IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { getFormLayersToDB } from '../../../utils/mapLayerUtils';
-import { MapsFormData, MapsModel, MapLayer, MapPlot } from '../../../models/maps.model';
-import { IApiService } from '../../../services/api/IApiService';
 
 interface UseMapMainFormParams {
   initialData?: Partial<MapsFormData>;
@@ -47,6 +47,7 @@ interface UseMapMainFormReturn {
 
   isSubmitting: boolean;
   dirtyFields: Partial<Readonly<FieldNamesMarkedBoolean<MapsFormData>>>;
+  isDirty: boolean;
   isValid: boolean;
 
   validateName: (value: string) => Promise<string | boolean>;
@@ -176,7 +177,8 @@ export function useMapMainForm({
     const value = getValues(field);
     return value === '' || value === undefined || (Array.isArray(value) && value.length === 0);
   });
-  const isDisabledByEditState = isEditContext ? !Object.keys(dirtyFields).length : isFormEmpty;
+  const isDirty = Object.keys(dirtyFields).length > 0;
+  const isDisabledByEditState = isEditContext ? !isDirty : isFormEmpty;
   const isSubmitDisabled = actualIsSubmitting || isDisabledByEditState || isValidating || !isValid;
 
   return {
@@ -188,6 +190,7 @@ export function useMapMainForm({
     reset,
     isSubmitting: actualIsSubmitting,
     dirtyFields,
+    isDirty,
     isValid,
     validateName,
     isValidating,

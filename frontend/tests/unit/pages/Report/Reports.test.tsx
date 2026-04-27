@@ -39,6 +39,15 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
   };
 });
 
+function MockUnsavedChangesGuard() {
+  return null;
+}
+MockUnsavedChangesGuard.displayName = 'MockUnsavedChangesGuard';
+jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
+  __esModule: true,
+  default: MockUnsavedChangesGuard,
+}));
+
 jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
   function PVConfirmDeleteWrapperMock({
     title,

@@ -134,6 +134,7 @@ save-backend-env:
 			echo "$$var=$$val" >> backend/.env; \
 		fi; \
 	done
+	@echo "PRIVATE_MASTER_KEY=$$(openssl rand -hex 32)" >> backend/.env
 	printenv | sort > tests/acceptance/.env
 	@echo "Environment variables have been saved to .env file"
 

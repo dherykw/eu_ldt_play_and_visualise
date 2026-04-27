@@ -19,6 +19,7 @@ import KeyValueArrayField from '../../components/Forms/KeyValueArrayField';
 import PVPasswordField from '../../components/Forms/PVPasswordField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
+import UnsavedChangesGuard from '../../components/Forms/UnsavedChangesGuard';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS, SecurityType, SourceType } from '../../config/config.const';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
@@ -421,6 +422,7 @@ function DataSourceForm({
           </Box>
         )}
       </Accordion>
+      <UnsavedChangesGuard isDirty={Object.keys(dirtyFields).length > 0} />
     </Box>
   );
 }

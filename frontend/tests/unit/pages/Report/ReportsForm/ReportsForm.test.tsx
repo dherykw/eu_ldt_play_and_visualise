@@ -11,6 +11,8 @@ import { SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import FormButtons from '../../../../../src/components/Forms/FormButtons';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
+import useAvailableMapItems from '../../../../../src/hooks/useAvailableMapItems';
+import useSelectedMapItems from '../../../../../src/hooks/useSelectedMapItems';
 import useValidateUniqueHook from '../../../../../src/hooks/useValidateUnique';
 import { ReportsFormData } from '../../../../../src/models/reports.model';
 import ReportsForm from '../../../../../src/pages/Report/ReportsForm/ReportsForm';
@@ -18,11 +20,15 @@ import ReportsFormGeneral from '../../../../../src/pages/Report/ReportsForm/Repo
 import ReportsFormLayers from '../../../../../src/pages/Report/ReportsForm/layers/ReportsFormLayers';
 import ReportsFormPlots from '../../../../../src/pages/Report/ReportsForm/plots/ReportsFormPlots';
 import { IApiService } from '../../../../../src/services/api/IApiService';
-import useAvailableMapItems from '../../../../../src/hooks/useAvailableMapItems';
-import useSelectedMapItems from '../../../../../src/hooks/useSelectedMapItems';
 
 jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
+  useBlocker: jest.fn().mockReturnValue({
+    state: 'unblocked',
+    reset: undefined,
+    proceed: undefined,
+    location: undefined,
+  }),
 }));
 
 jest.mock('@dnd-kit/sortable', () => ({

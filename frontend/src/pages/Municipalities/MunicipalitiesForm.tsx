@@ -29,8 +29,9 @@ import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVNumberField from '../../components/Forms/PVNumberField';
 import PVTextField from '../../components/Forms/PVTextField';
-import { isValidNumber } from '../../components/Forms/validations/isValidNumber';
+import UnsavedChangesGuard from '../../components/Forms/UnsavedChangesGuard';
 import isLessThan from '../../components/Forms/validations/isLessThan';
+import { isValidNumber } from '../../components/Forms/validations/isValidNumber';
 import usePairedValidation from '../../components/Forms/validations/usePairedValidation';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
@@ -370,6 +371,7 @@ function MunicipalitiesForm({
           </Box>
         </Box>
       </Accordion>
+      <UnsavedChangesGuard isDirty={Object.keys(dirtyFields).length > 0} />
     </Box>
   );
 }

@@ -24,6 +24,7 @@ import FormHeader from '../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
+import UnsavedChangesGuard from '../../components/Forms/UnsavedChangesGuard';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataGrid from '../../components/PVDataGrid/PVDataGrid';
 import { MAX_LENGTH_FIELDS } from '../../config/config.const';
@@ -519,6 +520,7 @@ function PlotsForm({
           )}
         </Box>
       </Accordion>
+      <UnsavedChangesGuard isDirty={Object.keys(dirtyFields).length > 0} />
     </Box>
   );
 }

@@ -17,6 +17,7 @@ import { useParams } from 'react-router-dom';
 
 import FormHeader from '../../../components/Forms/FormHeader';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
+import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
@@ -318,6 +319,7 @@ function ReportsForm({
           />
         </Box>
       </Box>
+      <UnsavedChangesGuard isDirty={Object.keys(dirtyFields).length > 0 && !isReadOnly} />
     </Box>
   );
 }

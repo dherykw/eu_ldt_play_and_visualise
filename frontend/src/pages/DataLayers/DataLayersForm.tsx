@@ -18,6 +18,7 @@ import { FormComponentRenderProps } from '../../components/Forms/FormManager';
 import PVNumberField from '../../components/Forms/PVNumberField';
 import PVSelect from '../../components/Forms/PVSelect';
 import PVTextField from '../../components/Forms/PVTextField';
+import UnsavedChangesGuard from '../../components/Forms/UnsavedChangesGuard';
 import { getIdFromObjectOrString } from '../../components/Forms/utils/formUtils';
 import { createUniqueNameValidator } from '../../components/Forms/validations/useUniqueNameValidator';
 import PVDataSelect from '../../components/PVDataSelect/PVDataSelect';
@@ -329,6 +330,7 @@ function DataLayersForm({
           </Box>
         </Accordion>
       )}
+      <UnsavedChangesGuard isDirty={Object.keys(dirtyFields).length > 0} />
     </Box>
   );
 }

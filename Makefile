@@ -129,7 +129,7 @@ docker-stop:
 
 save-backend-env:
 	@echo "Saving environment variables to .env file..."
-	@export PRIVATE_MASTER_KEY=$$(openssl rand -hex 32); \
+	@export PRIVATE_MASTER_KEY=$$(openssl rand -hex 32);
 	@for var in $(BACKEND_VARS); do \
 		eval val=\$$$$var; \
 		if [ -n "$$val" ]; then \

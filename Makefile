@@ -15,6 +15,7 @@ BACKEND_VARS := PORT \
             DB_DATABASE \
             DB_PORT \
             DB_NAME \
+			PRIVATE_MASTER_KEY \
             AUTH_PROVIDER \
             OAUTH2_REALM \
             OAUTH2_CLIENT_ID \
@@ -128,14 +129,14 @@ docker-stop:
 
 save-backend-env:
 	@echo "Saving environment variables to .env file..."
+	@export PRIVATE_MASTER_KEY=$$(openssl rand -hex 32); \
 	@for var in $(BACKEND_VARS); do \
 		eval val=\$$$$var; \
 		if [ -n "$$val" ]; then \
 			echo "$$var=$$val" >> backend/.env; \
 		fi; \
 	done
-	@printenv | sort > tests/acceptance/.env
-	@echo "PRIVATE_MASTER_KEY=$$(openssl rand -hex 32)" >> tests/acceptance/.env
+	printenv | sort > tests/acceptance/.env
 	@echo "Environment variables have been saved to .env file"
 
 acceptance-tests:

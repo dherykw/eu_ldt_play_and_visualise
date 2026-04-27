@@ -13,6 +13,7 @@ import { DataSource } from '../models/dataSource.model.js';
 import { SecurityConfiguration as SecurityConfigModel } from '../models/securityConfiguration.model.js';
 import { SourceConfiguration as SourceConfigModel } from '../models/sourceConfiguration.model.js';
 import { authProvider } from '../providers/provider-resolver.js';
+import { encryptSecret, getMasterKey } from '../utils/secretsUtils.js';
 import { AssetsType, RelationConfig } from '../types/asset.type.js';
 import {
   DataSourceBody,
@@ -39,6 +40,8 @@ import {
   cascadeDeleteDataSource,
 } from './deleteDependencies/deleteDataSource.service.js';
 
+const PRIVATE_MASTER_KEY = 'PRIVATE_MASTER_KEY';
+
 export function buildSecurityConfigData(
   securityConfig: SecurityConfiguration,
   dataSourceId?: string,
@@ -57,7 +60,8 @@ export function buildSecurityConfigData(
     data.auth_server = securityConfig.authServer ?? null;
     data.client_id = securityConfig.clientId ?? null;
     if (securityConfig.clientSecret !== undefined) {
-      data.client_secret = securityConfig.clientSecret;
+      const masterKey = getMasterKey(PRIVATE_MASTER_KEY);
+      data.client_secret = encryptSecret(securityConfig.clientSecret, masterKey);
     }
   } else if (isUpdate) {
     data.auth_server = null;

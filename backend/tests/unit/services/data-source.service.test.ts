@@ -7,6 +7,7 @@
  *   Diego Urseira
  *   Pablo Bruixola
  */
+import { randomBytes } from 'node:crypto';
 import { Op, col, fn, where } from 'sequelize';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
@@ -45,8 +46,11 @@ import {
     toDataSourceResponse,
     toDataSourceTechnicianResponse,
 } from '../../../src/utils/datasources.mapper';
+import { decryptSecret } from '../../../src/utils/secretsUtils';
 
 const FAKE_CLIENT_SECRET = `secret-${Date.now()}`;
+const TEST_MASTER_KEY = randomBytes(32).toString('hex');
+const TEST_TOKEN = `token-${Date.now()}`;
 
 vi.mock('../../../src/models/dataSource.model', () => ({
   DataSource: {
@@ -136,6 +140,7 @@ describe('data-source.service', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('PRIVATE_MASTER_KEY', TEST_MASTER_KEY);
     mockTransaction = {
       commit: vi.fn().mockResolvedValue(undefined),
       rollback: vi.fn().mockResolvedValue(undefined),
@@ -149,6 +154,7 @@ describe('data-source.service', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   describe('buildSecurityConfigData', () => {
@@ -168,14 +174,13 @@ describe('data-source.service', () => {
         false
       );
 
-      expect(result).toEqual({
-        security_type_id: SecurityType.EXTERNAL_OAUTH2,
-        headers: { 'Content-Type': 'application/json' },
-        datasource_id: 'ds-123',
-        auth_server: 'https://auth.example.com',
-        client_id: 'client123',
-        client_secret: FAKE_CLIENT_SECRET,
-      });
+      expect(result.security_type_id).toBe(SecurityType.EXTERNAL_OAUTH2);
+      expect(result.headers).toEqual({ 'Content-Type': 'application/json' });
+      expect(result.datasource_id).toBe('ds-123');
+      expect(result.auth_server).toBe('https://auth.example.com');
+      expect(result.client_id).toBe('client123');
+      expect(result.client_secret).toBeDefined();
+      expect(result.client_secret).not.toBe(FAKE_CLIENT_SECRET);
     });
 
     it('should build security config data for non-OAUTH2 type', () => {
@@ -331,7 +336,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue();
 
-      const result = await createDataSourceService(mockBodyBase, 'token123');
+      const result = await createDataSourceService(mockBodyBase, TEST_TOKEN);
 
       expect(DataSource.create).toHaveBeenCalledWith(
         { name: 'Test DataSource', attribution: 'Test Attribution' },
@@ -346,17 +351,21 @@ describe('data-source.service', () => {
         },
         { transaction: mockTransaction }
       );
-      expect(SecurityConfigModel.create).toHaveBeenCalledWith(
-        {
-          security_type_id: SecurityType.EXTERNAL_OAUTH2,
-          headers: { Authorization: 'Bearer token' },
-          datasource_id: 'ds-123',
-          auth_server: 'https://auth.example.com',
-          client_id: 'client-123',
-          client_secret: FAKE_CLIENT_SECRET,
-        },
-        { transaction: mockTransaction }
-      );
+      
+      const securityCreateCall = vi.mocked(SecurityConfigModel.create).mock.calls[0]?.[0];
+      expect(securityCreateCall).toBeDefined();
+      expect(securityCreateCall?.client_secret).toBeDefined();
+      
+      const decryptedSecret = decryptSecret(securityCreateCall?.client_secret as string, Buffer.from(TEST_MASTER_KEY, 'hex'));
+      
+      expect(securityCreateCall).toMatchObject({
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        headers: { Authorization: 'Bearer token' },
+        datasource_id: 'ds-123',
+        auth_server: 'https://auth.example.com',
+        client_id: 'client-123',
+      });
+      expect(decryptedSecret).toBe(FAKE_CLIENT_SECRET);
       expect(mockDataSource.setDataLayers).toHaveBeenCalledWith(
         mockDataLayers,
         {
@@ -394,7 +403,7 @@ describe('data-source.service', () => {
       };
 
       await expect(
-        createDataSourceService(invalidBody, 'token123')
+        createDataSourceService(invalidBody, TEST_TOKEN)
       ).rejects.toThrow('Invalid source type');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -409,7 +418,7 @@ describe('data-source.service', () => {
       };
 
       await expect(
-        createDataSourceService(invalidBody, 'token123')
+        createDataSourceService(invalidBody, TEST_TOKEN)
       ).rejects.toThrow('Invalid security type');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -421,7 +430,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        createDataSourceService(mockBodyBase, 'token123')
+        createDataSourceService(mockBodyBase, TEST_TOKEN)
       ).rejects.toThrow('Data source name already exists');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -431,7 +440,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.create).mockResolvedValue({ dataValues: {} } as any);
 
       await expect(
-        createDataSourceService(mockBodyBase, 'token123')
+        createDataSourceService(mockBodyBase, TEST_TOKEN)
       ).rejects.toThrow('Failed to create data source');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -461,7 +470,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue({} as any);
       vi.mocked(insertAsset).mockResolvedValue();
 
-      await createDataSourceService(mockBodyWithoutLayers, 'token123');
+      await createDataSourceService(mockBodyWithoutLayers, TEST_TOKEN);
 
       expect(DataLayer.findAll).not.toHaveBeenCalled();
       expect(mockDataSource.setDataLayers).not.toHaveBeenCalled();
@@ -522,7 +531,7 @@ describe('data-source.service', () => {
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
       vi.mocked(insertAsset).mockResolvedValue();
 
-      const result = await createDataSourceService(mockBodyWithOther, 'token123');
+      const result = await createDataSourceService(mockBodyWithOther, TEST_TOKEN);
 
       expect(SecurityConfigModel.create).toHaveBeenCalledWith(
         {
@@ -556,7 +565,7 @@ describe('data-source.service', () => {
 
   describe('listDataSourcesService', () => {
     const mockParams = [{ field: 'name', operator: 'eq', value: 'test' }];
-    const mockToken = 'token123';
+    const mockToken = TEST_TOKEN;
 
     it('should return technician response for technician role', async () => {
       const mockDataSources = [
@@ -931,7 +940,7 @@ describe('data-source.service', () => {
 
   describe('getDataSourceByIdService', () => {
     it('should throw error if dataSourceId is not provided', async () => {
-      await expect(getDataSourceByIdService('', 'token123')).rejects.toThrow(
+      await expect(getDataSourceByIdService('', TEST_TOKEN)).rejects.toThrow(
         'dataSourceId is required'
       );
     });
@@ -940,7 +949,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
       await expect(
-        getDataSourceByIdService('ds-123', 'token123')
+        getDataSourceByIdService('ds-123', TEST_TOKEN)
       ).rejects.toThrow('Data source not found');
     });
 
@@ -960,7 +969,7 @@ describe('data-source.service', () => {
         mockTechnicianResponse as any
       );
 
-      const result = await getDataSourceByIdService('ds-123', 'token123');
+      const result = await getDataSourceByIdService('ds-123', TEST_TOKEN);
 
       expect(DataSource.findByPk).toHaveBeenCalledWith('ds-123', {
         include: { model: DataLayer, as: 'DataLayers' },
@@ -994,7 +1003,7 @@ describe('data-source.service', () => {
       );
       vi.mocked(toDataSourceResponse).mockReturnValue(mockFullResponse as any);
 
-      const result = await getDataSourceByIdService('ds-123', 'token123');
+      const result = await getDataSourceByIdService('ds-123', TEST_TOKEN);
 
       expect(result).toEqual(mockFullResponse);
     });
@@ -1020,7 +1029,7 @@ describe('data-source.service', () => {
 
     it('should throw error if dataSourceId is not provided', async () => {
       await expect(
-        updateDataSourceService('', mockBody, 'token123')
+        updateDataSourceService('', mockBody, TEST_TOKEN)
       ).rejects.toThrow('dataSourceId is required');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -1029,7 +1038,7 @@ describe('data-source.service', () => {
       vi.mocked(DataSource.findByPk).mockResolvedValue(null);
 
       await expect(
-        updateDataSourceService('ds-123', mockBody, 'token123')
+        updateDataSourceService('ds-123', mockBody, TEST_TOKEN)
       ).rejects.toThrow('Data source not found');
 
       expect(mockTransaction.rollback).toHaveBeenCalled();
@@ -1045,7 +1054,7 @@ describe('data-source.service', () => {
       );
 
       await expect(
-        updateDataSourceService('ds-123', mockBody, 'token123')
+        updateDataSourceService('ds-123', mockBody, TEST_TOKEN)
       ).rejects.toThrow('Data source name already exists');
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
@@ -1106,7 +1115,7 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         'ds-123',
         mockBody,
-        'token123'
+        TEST_TOKEN
       );
 
       expect(DataSource.update).toHaveBeenCalledWith(
@@ -1121,16 +1130,20 @@ describe('data-source.service', () => {
         },
         { where: { datasource_id: 'ds-123' }, transaction: mockTransaction }
       );
-      expect(SecurityConfigModel.update).toHaveBeenCalledWith(
-        {
-          security_type_id: SecurityType.EXTERNAL_OAUTH2,
-          headers: { 'Updated-Auth': 'token' },
-          auth_server: 'https://auth.updated.com',
-          client_id: 'updatedClient',
-          client_secret: FAKE_CLIENT_SECRET,
-        },
-        { where: { datasource_id: 'ds-123' }, transaction: mockTransaction }
-      );
+      
+      const securityUpdateCall = vi.mocked(SecurityConfigModel.update).mock.calls[0]?.[0];
+      expect(securityUpdateCall).toBeDefined();
+      expect(securityUpdateCall?.client_secret).toBeDefined();
+      
+      const decryptedSecret = decryptSecret(securityUpdateCall?.client_secret as string, Buffer.from(TEST_MASTER_KEY, 'hex'));
+      
+      expect(securityUpdateCall).toMatchObject({
+        security_type_id: SecurityType.EXTERNAL_OAUTH2,
+        headers: { 'Updated-Auth': 'token' },
+        auth_server: 'https://auth.updated.com',
+        client_id: 'updatedClient',
+      });
+      expect(decryptedSecret).toBe(FAKE_CLIENT_SECRET);
       expect(updateAssetWithLineage).toHaveBeenCalledWith(
         'asset-123',
         { action: ActionType.UPDATE },
@@ -1210,7 +1223,7 @@ describe('data-source.service', () => {
       const result = await updateDataSourceService(
         'ds-123',
         partialBody,
-        'token123'
+        TEST_TOKEN
       );
 
       expect(DataSource.update).toHaveBeenCalledWith(
@@ -1256,7 +1269,7 @@ describe('data-source.service', () => {
       await updateDataSourceService(
         'ds-123',
         bodyWithoutName as any,
-        'token123'
+        TEST_TOKEN
       );
 
       expect(DataSource.update).not.toHaveBeenCalled();
@@ -1293,7 +1306,7 @@ describe('data-source.service', () => {
       await updateDataSourceService(
         'ds-123',
         bodyWithoutSourceConfig as any,
-        'token123'
+        TEST_TOKEN
       );
 
       expect(DataSource.update).toHaveBeenCalled();
@@ -1330,7 +1343,7 @@ describe('data-source.service', () => {
       await updateDataSourceService(
         'ds-123',
         bodyWithoutSecurityConfig as any,
-        'token123'
+        TEST_TOKEN
       );
 
       expect(DataSource.update).toHaveBeenCalled();
@@ -1341,7 +1354,7 @@ describe('data-source.service', () => {
   describe('deleteDataSourceService', () => {
     it('should throw error if dataSourceId is not provided', async () => {
       await expect(
-        deleteDataSourceService('', 'token123', 'user-123', mockTransaction)
+        deleteDataSourceService('', TEST_TOKEN, 'user-123', mockTransaction)
       ).rejects.toThrow('dataSourceId is required');
     });
 
@@ -1351,7 +1364,7 @@ describe('data-source.service', () => {
       await expect(
         deleteDataSourceService(
           'ds-123',
-          'token123',
+          TEST_TOKEN,
           'user-123',
           mockTransaction
         )
@@ -1399,7 +1412,7 @@ describe('data-source.service', () => {
 
       const result = await deleteDataSourceService(
         'ds-123',
-        'token123',
+        TEST_TOKEN,
         'user-123',
         mockTransaction
       );
@@ -1465,7 +1478,7 @@ describe('data-source.service', () => {
 
       const result = await deleteDataSourceService(
         'ds-123',
-        'token123',
+        TEST_TOKEN,
         'user-123',
         mockTransaction
       );

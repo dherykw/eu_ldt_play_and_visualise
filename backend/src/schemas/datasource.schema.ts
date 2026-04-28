@@ -13,7 +13,7 @@ import {
   dataSourceExample,
 } from './common-examples.js';
 import {
-  standardErrors,
+  errorResponse409,
   errorResponseSchema,
   errorResponseSchema401,
   errorResponseSchema500,
@@ -21,8 +21,8 @@ import {
   paginationSchema,
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
+  standardErrors,
   standardErrorsByName,
-  errorResponse409,
 } from './common-schemas.js';
 
 export const sourceConfigurationSchema = {
@@ -146,7 +146,7 @@ export const listResponseSchema = {
     {
       type: 'array',
       items: dataSourceItemSchema,
-      example: [dataSourceExample],
+      example: dataSourceExample,
     },
     {
       type: 'object',
@@ -262,11 +262,11 @@ export const DataSourceSchema: FastifySchema = {
   response: {
     201: {
       ...singleResponseSchema,
-      example: [dataSourceExample],
+      example: dataSourceExample,
     },
     200: {
       ...listResponseSchema,
-      example: [dataSourceExample],
+      example: dataSourceExample,
     },
     ...errorResponse409,
     ...standardErrors,
@@ -291,7 +291,7 @@ export const getDataSourceSchema: FastifySchema = {
   response: {
     200: {
       ...singleResponseSchema,
-      example: [dataSourceExample],
+      example: dataSourceExample,
     },
     ...standardErrors,
   },
@@ -373,12 +373,11 @@ export const updateDataSourceSchema: FastifySchema = {
   response: {
     200: {
       ...singleResponseSchema,
-      example: [
+      example: 
         {
           ...dataSourceExample,
           name: 'EU LDT Platform Updated',
         },
-      ],
     },
     ...errorResponse409,
     ...standardErrors,

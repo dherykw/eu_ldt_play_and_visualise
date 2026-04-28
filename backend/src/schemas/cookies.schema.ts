@@ -27,20 +27,18 @@ export const getCookiesSchema = {
         },
       },
       example: [
-        [
-          {
-            id: 'f5g6h7i8-j9k0-1234-lmno-p56789012345',
-            name: 'analytics_cookie',
-            created_at: '2026-01-01T00:00:00.000Z',
-            updated_at: '2026-01-01T00:00:00.000Z',
-          },
-          {
-            id: 'g6h7i8j9-k0l1-2345-mnop-q67890123456',
-            name: 'marketing_cookie',
-            created_at: '2026-01-01T00:00:00.000Z',
-            updated_at: '2026-01-01T00:00:00.000Z',
-          },
-        ],
+        {
+          id: 'f5g6h7i8-j9k0-1234-lmno-p56789012345',
+          name: 'analytics_cookie',
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'g6h7i8j9-k0l1-2345-mnop-q67890123456',
+          name: 'marketing_cookie',
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+        },
       ],
     },
     ...standardErrors,

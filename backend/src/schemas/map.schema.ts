@@ -273,7 +273,7 @@ export const getMapByIdSchema: FastifySchema = {
 
   response: {
     200: {
-      example: [mapExample],
+      example: mapExample,
     },
     ...errorResponse403,
     ...standardErrors,
@@ -299,7 +299,7 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      example: [mapExample],
+      example: mapExample,
     },
     ...errorResponse403,
     ...errorResponse409,
@@ -503,7 +503,7 @@ export const checkMapDependenciesSchema: FastifySchema = {
   response: {
     200: {
       ...checkMapDependenciesResponseSchema,
-      example: [
+      example:
         {
           hasDependencies: true,
           dependencies: {
@@ -517,7 +517,6 @@ export const checkMapDependenciesSchema: FastifySchema = {
             dataLayers: [],
           },
         },
-      ],
     },
     ...errorResponse403,
     ...standardErrors,
@@ -541,7 +540,7 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
     200: {
       type: 'object',
       additionalProperties: true,
-      example: [
+      example:
         {
           id: 'm1a2p3s4-i5d6-7890-abcd-ef1234567890',
           name: 'City Traffic Map',
@@ -553,7 +552,6 @@ export const checkMapLayerDependenciesSchema: FastifySchema = {
             },
           ],
         },
-      ],
     },
     ...errorResponse403,
     ...standardErrors,
@@ -577,7 +575,7 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
     200: {
       type: 'object',
       additionalProperties: true,
-      example: [
+      example: 
         {
           hasDependencies: true,
           reports: [
@@ -587,7 +585,6 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
             },
           ],
         },
-      ],
     },
     ...errorResponse403,
     ...standardErrors,

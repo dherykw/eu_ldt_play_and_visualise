@@ -111,7 +111,7 @@ export const municipalitySchema: FastifySchema = {
   response: {
     201: {
       ...municipalityItemSchema,
-      example: [municipalityExample],
+      example: municipalityExample,
     },
     ...errorResponse409,
     ...standardErrors,
@@ -126,7 +126,7 @@ export const getMunicipalitySchema: FastifySchema = {
   response: {
     200: {
       ...municipalityItemSchema,
-      example: [municipalityExample],
+      example: municipalityExample,
     },
     ...standardErrors,
   },
@@ -271,7 +271,7 @@ export const checkMunicipalityDependenciesSchema: FastifySchema = {
   response: {
     200: {
       ...checkMunicipalityDependenciesResponseSchema,
-      example: [
+      example:
         {
           hasDependencies: true,
           dependencies: {
@@ -283,7 +283,6 @@ export const checkMunicipalityDependenciesSchema: FastifySchema = {
             ],
           },
         },
-      ],
     },
     ...standardErrors,
   },

@@ -52,13 +52,13 @@ paths:
               - email
               - email_verified
             example:
-              - sub: '1234567890'
-                email_verified: true
-                name: Juan Pérez
-                preferred_username: juanp
-                given_name: Juan
-                family_name: Pérez
-                email: juan@example.com
+              sub: '1234567890'
+              email_verified: true
+              name: Juan Pérez
+              preferred_username: juanp
+              given_name: Juan
+              family_name: Pérez
+              email: juan@example.com
         '401':
           description: Authentication error. The token is nonexistent or invalid.
           schema:

@@ -3,16 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CookiePreferencesButton from '../../../src/components/CookieBanner/CookiePreferencesButton';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 describe('CookiePreferencesButton', () => {
   test('should render the button with cookie icon and text', () => {

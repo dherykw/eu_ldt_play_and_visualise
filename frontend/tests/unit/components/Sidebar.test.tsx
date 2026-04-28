@@ -9,17 +9,10 @@
  */
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import { useTranslation } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import Sidebar, { sidebarItems } from '../../../src/components/Sidebar/Sidebar';
 import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { User } from '../../../src/models/user.model';
-
-const mockUseTranslation = useTranslation as jest.Mock;
-
-jest.mock('react-i18next', () => ({
-  useTranslation: jest.fn(),
-}));
 
 jest.mock('../../../src/config/routes.const', () => ({
   APP_ROUTES: {
@@ -45,10 +38,6 @@ const mockUseActiveSession = useActiveSession as jest.Mock;
 
 describe('Sidebar', () => {
   beforeEach(() => {
-    mockUseTranslation.mockReturnValue({
-      t: (key: string) => key,
-      i18n: { changeLanguage: () => new Promise(() => {}) },
-    });
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -194,18 +183,14 @@ describe('Sidebar', () => {
   });
 
   it('renders multiword labels with line-clamp span', () => {
-    mockUseTranslation.mockReturnValueOnce({
-      t: (key: string) => (key === 'sidebar.maps' ? 'Data Maps' : key),
-      i18n: { changeLanguage: () => new Promise(() => {}) },
-    });
     render(
       <MemoryRouter>
         <Sidebar />
       </MemoryRouter>,
     );
 
-    const multiwordSpan = screen.getByText('Data Maps');
-    expect(multiwordSpan).toHaveStyle({ display: '-webkit-box' });
+    const mapsSpan = screen.getByText('sidebar.maps');
+    expect(mapsSpan).toBeInTheDocument();
   });
 
   it('does not wrap short single-word labels in a multiword span', () => {

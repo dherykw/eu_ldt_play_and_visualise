@@ -25,25 +25,6 @@ jest.mock('../../../src/context/AppConfigContext', () => ({
   useAppConfigContext: jest.fn(),
 }));
 
-// Mock react-i18next with actual translations for this test
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'common.cancel': 'Cancel',
-        'dialog.logout.title': 'Log out',
-        'dialog.logout.body': 'Are you sure you want to log out?',
-        'dialog.logout.buttons.cancel': 'Cancel',
-        'dialog.logout.buttons.confirm': 'Yes, Log out',
-      };
-      return translations[key] || key;
-    },
-    i18n: {
-      changeLanguage: () => new Promise(() => {}),
-    },
-  }),
-}));
-
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';
 
 const mockApiService: IApiService = {
@@ -76,9 +57,9 @@ describe('LogoutDialog Component', () => {
       </AppConfigProvider>,
     );
 
-    expect(screen.getByText('Log out')).toBeInTheDocument();
-    expect(screen.getByText('Are you sure you want to log out?')).toBeInTheDocument();
-    expect(screen.getByText('Yes, Log out')).toBeInTheDocument();
+    expect(screen.getByText('dialog.logout.title')).toBeInTheDocument();
+    expect(screen.getByText('dialog.logout.body')).toBeInTheDocument();
+    expect(screen.getByText('dialog.logout.buttons.confirm')).toBeInTheDocument();
   });
 
   test('calls handleClose when cancel button is clicked', () => {
@@ -90,7 +71,7 @@ describe('LogoutDialog Component', () => {
       </AppConfigProvider>,
     );
 
-    const cancelButton = screen.getByText('Cancel');
+    const cancelButton = screen.getByText('dialog.logout.buttons.cancel');
     fireEvent.click(cancelButton);
 
     expect(mockHandleClose).toHaveBeenCalled();
@@ -104,7 +85,7 @@ describe('LogoutDialog Component', () => {
         </ApiServiceContext.Provider>
       </AppConfigProvider>,
     );
-    const confirmButton = screen.getByText('Yes, Log out');
+    const confirmButton = screen.getByText('dialog.logout.buttons.confirm');
 
     fireEvent.click(confirmButton);
 

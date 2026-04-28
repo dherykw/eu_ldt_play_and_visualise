@@ -52,7 +52,7 @@ export const GetToolsSchema: FastifySchema = {
             },
           },
           required: ['groups'],
-          example: [
+          example:
             {
               groups: [
                 {
@@ -68,7 +68,6 @@ export const GetToolsSchema: FastifySchema = {
                 },
               ],
             },
-          ],
         },
         {
           type: 'boolean',

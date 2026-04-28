@@ -44,14 +44,13 @@ export const CreateUserCookiesPolicySchema = {
     201: {
       type: 'array',
       items: GetUserCookiesPolicyResponseSchema,
-      example: [
+      example: 
         {
           id: 'd3e4f5g6-h7i8-9012-jklm-n34567890123',
           user_id: '1234567890',
           cookie_id: 'analytics_cookie',
           acceptance_datetime: '2026-01-29T10:30:00.000Z',
         },
-      ],
     },
     ...standardErrors,
   },

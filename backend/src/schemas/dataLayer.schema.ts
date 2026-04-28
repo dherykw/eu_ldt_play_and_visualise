@@ -10,7 +10,7 @@
 import { FastifySchema } from 'fastify';
 import { dataLayerExample, selectItemExample } from './common-examples.js';
 import {
-  standardErrors,
+  errorResponse409,
   errorResponseSchema,
   errorResponseSchema401,
   errorResponseSchema500,
@@ -19,8 +19,8 @@ import {
   selectArrayResponseSchema,
   selectItemSchema,
   selectPaginatedResponseSchema,
+  standardErrors,
   standardErrorsByName,
-  errorResponse409,
 } from './common-schemas.js';
 
 export const configurationSchema = {
@@ -169,7 +169,7 @@ export const createDataLayerSchema: FastifySchema = {
   response: {
     201: {
       ...dataLayerItemSchema,
-      example: [dataLayerExample],
+      example: dataLayerExample,
     },
     ...errorResponse409,
     ...standardErrors,
@@ -195,7 +195,7 @@ export const getDataLayerByIdSchema: FastifySchema = {
   response: {
     200: {
       ...dataLayerItemSchema,
-      example: [dataLayerExample],
+      example: dataLayerExample,
     },
     ...standardErrors,
   },
@@ -239,7 +239,7 @@ export const updateDataLayerSchema: FastifySchema = {
   response: {
     200: {
       ...dataLayerItemSchema,
-      example: [
+      example: 
         {
           ...dataLayerExample,
           name: 'Traffic Flow Data Updated',
@@ -249,7 +249,6 @@ export const updateDataLayerSchema: FastifySchema = {
             dataFormat: 'json',
           },
         },
-      ],
     },
     ...errorResponse409,
     ...standardErrors,
@@ -345,7 +344,7 @@ export const checkDataLayerDependenciesSchema: FastifySchema = {
   response: {
     200: {
       ...checkDataLayerDependenciesResponseSchema,
-      example: [
+      example: 
         {
           hasDependencies: true,
           dependencies: {
@@ -363,7 +362,6 @@ export const checkDataLayerDependenciesSchema: FastifySchema = {
             ],
           },
         },
-      ],
     },
     ...standardErrors,
   },

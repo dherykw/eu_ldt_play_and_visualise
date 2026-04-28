@@ -3,22 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
 import ReportsFormDetailsPlots from '../../../../../../src/pages/Report/ReportsForm/plots/ReportsFormDetailsPlots';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'domains.reports.sections.plots': 'Plots',
-        'domains.reports.fields.name': 'Name',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 describe('ReportsFormDetailsPlots', () => {
   const mockPlotItems: LayerItem[] = [
@@ -31,8 +20,8 @@ describe('ReportsFormDetailsPlots', () => {
     it('should render the component with title', () => {
       render(<ReportsFormDetailsPlots selectedPlotItems={mockPlotItems} />);
 
-      expect(screen.getByText('Plots')).toBeInTheDocument();
-      expect(screen.getByText('Name')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.plots')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.name')).toBeInTheDocument();
     });
 
     it('should render all plot items', () => {
@@ -46,7 +35,7 @@ describe('ReportsFormDetailsPlots', () => {
     it('should render empty state when no items provided', () => {
       render(<ReportsFormDetailsPlots selectedPlotItems={[]} />);
 
-      expect(screen.getByText('Plots')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.plots')).toBeInTheDocument();
       expect(screen.getByText('-')).toBeInTheDocument();
     });
 

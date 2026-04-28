@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import {
   createScopeColumn,
@@ -13,12 +14,6 @@ import {
 } from '../../../../../src/pages/Report/utils/reportsColumns.utils';
 import { ReportsModel } from '../../../../../src/models/reports.model';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 const mockT = (key: string) => key;
 

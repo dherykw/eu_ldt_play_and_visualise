@@ -86,7 +86,7 @@ export const getAssetSchema: FastifySchema = {
   response: {
     200: {
       ...assetItemSchema,
-      example: [
+      example:
         {
           id: 'a1s2s3e4-t5i6-7890-abcd-ef1234567890',
           name: 'Traffic Dataset 2025',
@@ -111,7 +111,6 @@ export const getAssetSchema: FastifySchema = {
             },
           ],
         },
-      ],
     },
     ...standardErrors,
   },

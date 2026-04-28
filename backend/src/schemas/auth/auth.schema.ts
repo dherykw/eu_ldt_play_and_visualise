@@ -21,13 +21,12 @@ export const RefreshTokenSchema = {
         refresh_token: { type: 'string' },
         id_token: { type: 'string' },
       },
-      example: [
+      example: 
         {
           message: 'Token refreshed successfully',
           refresh_token: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...',
           id_token: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...',
         },
-      ],
     },
     ...errorResponseSchema401,
     ...errorResponse500,

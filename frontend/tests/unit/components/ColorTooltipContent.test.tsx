@@ -3,16 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import { ColorTooltipContent } from '../../../src/components/ColorTooltipContent/ColorTooltipContent';
 import { LayerConfiguration } from '../../../src/models/maps.model';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('@mui/material/styles', () => ({
   ...jest.requireActual('@mui/material/styles'),

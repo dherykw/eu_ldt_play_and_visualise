@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import React from 'react';
@@ -68,13 +69,6 @@ jest.mock('../../../../src/components/MapSummary/MapSummaryContent', () => ({
       </div>
     );
   },
-}));
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    i18n: { language: 'en' },
-  }),
 }));
 
 describe('MapSummary', () => {

@@ -34,11 +34,10 @@ export const AuthLoginUrlSchema: FastifySchema = {
         },
       },
       required: ['loginUrl'],
-      example: [
+      example: 
         {
           loginUrl: 'https://oauth2.provider.com/authorize?response_type=...',
         },
-      ],
     },
     500: {
       type: 'object',

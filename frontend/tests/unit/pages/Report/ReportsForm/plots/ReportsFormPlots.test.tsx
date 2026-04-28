@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Control, useForm } from 'react-hook-form';
@@ -10,12 +11,6 @@ import { MapError } from '../../../../../../src/components/Maps/maps.interfaces'
 import { CustomError } from '../../../../../../src/services/api';
 import { ReportsFormData } from '../../../../../../src/models/reports.model';
 import ReportsFormPlots from '../../../../../../src/pages/Report/ReportsForm/plots/ReportsFormPlots';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('react-hook-form', () => ({
   ...jest.requireActual('react-hook-form'),

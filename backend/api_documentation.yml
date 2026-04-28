@@ -111,7 +111,7 @@ paths:
             required:
               - loginUrl
             example:
-              - loginUrl: https://oauth2.provider.com/authorize?response_type=...
+              loginUrl: https://oauth2.provider.com/authorize?response_type=...
         '500':
           description: Error generating the login URL or processing authentication.
           schema:
@@ -207,9 +207,9 @@ paths:
               id_token:
                 type: string
             example:
-              - message: Token refreshed successfully
-                refresh_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-                id_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+              message: Token refreshed successfully
+              refresh_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+              id_token: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
         '401':
           description: Default Response
           schema:
@@ -279,7 +279,7 @@ paths:
                       and id_token, and returns a success message.
                     
             example:
-              - message: Logged out successfully
+              message: Logged out successfully
         '400':
           description: Missing ID token cookie.
           schema:
@@ -458,14 +458,14 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                name: Barcelona
-                region: Europe
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
+              id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+              name: Barcelona
+              region: Europe
+              geographicalBoundary:
+                minLatitude: 41.32
+                minLongitude: 2.052
+                maxLatitude: 41.469
+                maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -796,14 +796,14 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                name: Barcelona
-                region: Europe
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
+              id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+              name: Barcelona
+              region: Europe
+              geographicalBoundary:
+                minLatitude: 41.32
+                minLongitude: 2.052
+                maxLatitude: 41.469
+                maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -1173,11 +1173,11 @@ paths:
               - hasDependencies
               - dependencies
             example:
-              - hasDependencies: true
-                dependencies:
-                  maps:
-                    - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
-                      name: Barcelona Urban Map
+              hasDependencies: true
+              dependencies:
+                maps:
+                  - id: b2c3d4e5-f6a7-8901-bcde-f12345678901
+                    name: Barcelona Urban Map
         '400':
           description: Default Response
           schema:
@@ -1261,10 +1261,10 @@ paths:
                   type: string
                   format: date-time
             example:
-              - id: d3e4f5g6-h7i8-9012-jklm-n34567890123
-                user_id: '1234567890'
-                cookie_id: analytics_cookie
-                acceptance_datetime: '2026-01-29T10:30:00.000Z'
+              id: d3e4f5g6-h7i8-9012-jklm-n34567890123
+              user_id: '1234567890'
+              cookie_id: analytics_cookie
+              acceptance_datetime: '2026-01-29T10:30:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1499,14 +1499,14 @@ paths:
                   type: string
                   format: date-time
             example:
-              - - id: f5g6h7i8-j9k0-1234-lmno-p56789012345
-                  name: analytics_cookie
-                  created_at: '2026-01-01T00:00:00.000Z'
-                  updated_at: '2026-01-01T00:00:00.000Z'
-                - id: g6h7i8j9-k0l1-2345-mnop-q67890123456
-                  name: marketing_cookie
-                  created_at: '2026-01-01T00:00:00.000Z'
-                  updated_at: '2026-01-01T00:00:00.000Z'
+              - id: f5g6h7i8-j9k0-1234-lmno-p56789012345
+                name: analytics_cookie
+                created_at: '2026-01-01T00:00:00.000Z'
+                updated_at: '2026-01-01T00:00:00.000Z'
+              - id: g6h7i8j9-k0l1-2345-mnop-q67890123456
+                name: marketing_cookie
+                created_at: '2026-01-01T00:00:00.000Z'
+                updated_at: '2026-01-01T00:00:00.000Z'
         '400':
           description: Default Response
           schema:
@@ -1696,18 +1696,18 @@ paths:
                         clientSecret: null
                         headers: []
                 example:
-                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                    name: EU LDT Platform
-                    attribution: Example attribution text
-                    sourceConfiguration:
-                      type: EU_LDT_DATA_PLATFORM
-                      url: https://data.platform.eu
-                      headers: []
-                    securityConfiguration:
-                      type: EU_LDT_IDENTITY_MANAGEMENT
-                      authServer: null
-                      clientId: null
-                      headers: []
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                  attribution: Example attribution text
+                  sourceConfiguration:
+                    type: EU_LDT_DATA_PLATFORM
+                    url: https://data.platform.eu
+                    headers: []
+                  securityConfiguration:
+                    type: EU_LDT_IDENTITY_MANAGEMENT
+                    authServer: null
+                    clientId: null
+                    headers: []
               - type: object
                 properties:
                   data:
@@ -2163,18 +2163,18 @@ paths:
                         clientSecret: null
                         headers: []
                 example:
-                  - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                    name: EU LDT Platform
-                    attribution: Example attribution text
-                    sourceConfiguration:
-                      type: EU_LDT_DATA_PLATFORM
-                      url: https://data.platform.eu
-                      headers: []
-                    securityConfiguration:
-                      type: EU_LDT_IDENTITY_MANAGEMENT
-                      authServer: null
-                      clientId: null
-                      headers: []
+                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                  name: EU LDT Platform
+                  attribution: Example attribution text
+                  sourceConfiguration:
+                    type: EU_LDT_DATA_PLATFORM
+                    url: https://data.platform.eu
+                    headers: []
+                  securityConfiguration:
+                    type: EU_LDT_IDENTITY_MANAGEMENT
+                    authServer: null
+                    clientId: null
+                    headers: []
               - type: object
                 properties:
                   data:
@@ -2377,18 +2377,18 @@ paths:
                     pageSize: 10
                     totalPages: 10
             example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  headers: []
+              id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+              name: EU LDT Platform
+              attribution: Example attribution text
+              sourceConfiguration:
+                type: EU_LDT_DATA_PLATFORM
+                url: https://data.platform.eu
+                headers: []
+              securityConfiguration:
+                type: EU_LDT_IDENTITY_MANAGEMENT
+                authServer: null
+                clientId: null
+                headers: []
         '201':
           description: Default Response
           schema:
@@ -2491,18 +2491,18 @@ paths:
                   clientSecret: null
                   headers: []
             example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  headers: []
+              id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+              name: EU LDT Platform
+              attribution: Example attribution text
+              sourceConfiguration:
+                type: EU_LDT_DATA_PLATFORM
+                url: https://data.platform.eu
+                headers: []
+              securityConfiguration:
+                type: EU_LDT_IDENTITY_MANAGEMENT
+                authServer: null
+                clientId: null
+                headers: []
         '400':
           description: Default Response
           schema:
@@ -2673,18 +2673,18 @@ paths:
                   clientSecret: null
                   headers: []
             example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  headers: []
+              id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+              name: EU LDT Platform
+              attribution: Example attribution text
+              sourceConfiguration:
+                type: EU_LDT_DATA_PLATFORM
+                url: https://data.platform.eu
+                headers: []
+              securityConfiguration:
+                type: EU_LDT_IDENTITY_MANAGEMENT
+                authServer: null
+                clientId: null
+                headers: []
         '400':
           description: Default Response
           schema:
@@ -2996,18 +2996,18 @@ paths:
                   clientSecret: null
                   headers: []
             example:
-              - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                name: EU LDT Platform Updated
-                attribution: Example attribution text
-                sourceConfiguration:
-                  type: EU_LDT_DATA_PLATFORM
-                  url: https://data.platform.eu
-                  headers: []
-                securityConfiguration:
-                  type: EU_LDT_IDENTITY_MANAGEMENT
-                  authServer: null
-                  clientId: null
-                  headers: []
+              id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+              name: EU LDT Platform Updated
+              attribution: Example attribution text
+              sourceConfiguration:
+                type: EU_LDT_DATA_PLATFORM
+                url: https://data.platform.eu
+                headers: []
+              securityConfiguration:
+                type: EU_LDT_IDENTITY_MANAGEMENT
+                authServer: null
+                clientId: null
+                headers: []
         '400':
           description: Default Response
           schema:
@@ -3434,24 +3434,24 @@ paths:
                       items:
                         type: string
             example:
-              - id: a1s2s3e4-t5i6-7890-abcd-ef1234567890
-                name: Traffic Dataset 2025
-                type: dataset
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                created_at: '2025-01-01T10:00:00Z'
-                last_modified: '2025-01-15T14:30:00Z'
-                deleted: false
-                lineage:
-                  - timestap: '2025-01-10T12:00:00Z'
-                    asset_id: parent-asset-id
-                    relation: PARENT
-                changes:
-                  - timestap: '2025-01-01T10:00:00Z'
-                    user_id: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                    action: CREATE
-                    fields:
-                      - name
-                      - type
+              id: a1s2s3e4-t5i6-7890-abcd-ef1234567890
+              name: Traffic Dataset 2025
+              type: dataset
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              created_at: '2025-01-01T10:00:00Z'
+              last_modified: '2025-01-15T14:30:00Z'
+              deleted: false
+              lineage:
+                - timestap: '2025-01-10T12:00:00Z'
+                  asset_id: parent-asset-id
+                  relation: PARENT
+              changes:
+                - timestap: '2025-01-01T10:00:00Z'
+                  user_id: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                  action: CREATE
+                  fields:
+                    - name
+                    - type
         '400':
           description: Default Response
           schema:
@@ -3576,16 +3576,16 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: REAL_TIME
-                configuration:
-                  updateInterval: '30'
-                  dataFormat: json
+              id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+              name: Traffic Flow Data
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              dataSource:
+                id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+              type: REAL_TIME
+              configuration:
+                updateInterval: '30'
+                dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -3980,16 +3980,16 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: REAL_TIME
-                configuration:
-                  updateInterval: '30'
-                  dataFormat: json
+              id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+              name: Traffic Flow Data
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              dataSource:
+                id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+              type: REAL_TIME
+              configuration:
+                updateInterval: '30'
+                dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -4116,16 +4116,16 @@ paths:
                 description: Configuration object for the data layer
                 maxProperties: 250
             example:
-              - id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                name: Traffic Flow Data Updated
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                dataSource:
-                  id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                  name: EU LDT Platform
-                type: SCHEDULED
-                configuration:
-                  updateInterval: '60'
-                  dataFormat: json
+              id: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+              name: Traffic Flow Data Updated
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              dataSource:
+                id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                name: EU LDT Platform
+              type: SCHEDULED
+              configuration:
+                updateInterval: '60'
+                dataFormat: json
         '400':
           description: Default Response
           schema:
@@ -4360,14 +4360,14 @@ paths:
               - hasDependencies
               - dependencies
             example:
-              - hasDependencies: true
-                dependencies:
-                  maps:
-                    - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                      name: City Traffic Map
-                  plots:
-                    - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                      name: Traffic Flow Chart
+              hasDependencies: true
+              dependencies:
+                maps:
+                  - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                    name: City Traffic Map
+                plots:
+                  - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                    name: Traffic Flow Chart
         '400':
           description: Default Response
           schema:
@@ -4767,14 +4767,14 @@ paths:
                 additionalProperties: true
                 description: Configuration settings for the plot
             example:
-              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                name: Traffic Flow Chart
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                plotType: TIME_SERIES_PLOT
-                configuration:
-                  xAxis: timestamp
-                  yAxis: vehicle_count
-                  color: '#3366cc'
+              id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              name: Traffic Flow Chart
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              plotType: TIME_SERIES_PLOT
+              configuration:
+                xAxis: timestamp
+                yAxis: vehicle_count
+                color: '#3366cc'
         '400':
           description: Default Response
           schema:
@@ -4909,14 +4909,14 @@ paths:
                       additionalProperties: true
                       description: Configuration settings for the plot
                 example:
-                  - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                    name: Traffic Flow Chart
-                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                    plotType: TIME_SERIES_PLOT
-                    configuration:
-                      xAxis: timestamp
-                      yAxis: vehicle_count
-                      color: '#3366cc'
+                  id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+                  name: Traffic Flow Chart
+                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                  plotType: TIME_SERIES_PLOT
+                  configuration:
+                    xAxis: timestamp
+                    yAxis: vehicle_count
+                    color: '#3366cc'
               - type: object
                 properties:
                   data:
@@ -5130,14 +5130,14 @@ paths:
                 additionalProperties: true
                 description: Configuration settings for the plot
             example:
-              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                name: Traffic Flow Chart
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                plotType: TIME_SERIES_PLOT
-                configuration:
-                  xAxis: timestamp
-                  yAxis: vehicle_count
-                  color: '#3366cc'
+              id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              name: Traffic Flow Chart
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              plotType: TIME_SERIES_PLOT
+              configuration:
+                xAxis: timestamp
+                yAxis: vehicle_count
+                color: '#3366cc'
         '400':
           description: Default Response
           schema:
@@ -5430,14 +5430,14 @@ paths:
                 additionalProperties: true
                 description: Configuration settings for the plot
             example:
-              - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
-                name: Traffic Flow Chart Updated
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                plotType: BAR_DIAGRAM
-                configuration:
-                  xAxis: hour
-                  yAxis: vehicle_count
-                  color: '#ff6600'
+              id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
+              name: Traffic Flow Chart Updated
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              plotType: BAR_DIAGRAM
+              configuration:
+                xAxis: hour
+                yAxis: vehicle_count
+                color: '#ff6600'
         '400':
           description: Default Response
           schema:
@@ -5854,11 +5854,11 @@ paths:
               - hasDependencies
               - dependencies
             example:
-              - hasDependencies: true
-                dependencies:
-                  maps:
-                    - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                      name: City Traffic Map
+              hasDependencies: true
+              dependencies:
+                maps:
+                  - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+                    name: City Traffic Map
         '400':
           description: Default Response
           schema:
@@ -5952,13 +5952,13 @@ paths:
                 required:
                   - groups
                 example:
-                  - groups:
-                      - name: Security
-                        order: 1
-                        applications:
-                          - order: 1
-                            name: AI Notebook
-                            url: https://ain-int.ldttoolbox.app/assets/
+                  groups:
+                    - name: Security
+                      order: 1
+                      applications:
+                        - order: 1
+                          name: AI Notebook
+                          url: https://ain-int.ldttoolbox.app/assets/
               - type: boolean
                 description: Indicates if the functionality is disabled
                 enum:
@@ -7307,13 +7307,13 @@ paths:
               - hasDependencies
               - dependencies
             example:
-              - hasDependencies: true
-                dependencies:
-                  reports:
-                    - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                      name: Monthly Traffic Report
-                  plots: []
-                  dataLayers: []
+              hasDependencies: true
+              dependencies:
+                reports:
+                  - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                    name: Monthly Traffic Report
+                plots: []
+                dataLayers: []
         '400':
           description: Default Response
           schema:
@@ -7394,12 +7394,12 @@ paths:
             type: object
             additionalProperties: true
             example:
-              - id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                name: City Traffic Map
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration: {}
+              id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
+              name: City Traffic Map
+              layers:
+                - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                  layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                  configuration: {}
         '400':
           description: Default Response
           schema:
@@ -7478,10 +7478,10 @@ paths:
             type: object
             additionalProperties: true
             example:
-              - hasDependencies: true
-                reports:
-                  - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
-                    name: Monthly Traffic Report
+              hasDependencies: true
+              reports:
+                - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
+                  name: Monthly Traffic Report
         '400':
           description: Default Response
           schema:

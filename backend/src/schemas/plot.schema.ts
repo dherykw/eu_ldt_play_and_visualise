@@ -267,7 +267,7 @@ export const createPlotSchema: FastifySchema = {
   response: {
     201: {
       ...plotItemSchema,
-      example: [
+      example:
         {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
@@ -279,7 +279,6 @@ export const createPlotSchema: FastifySchema = {
             color: '#3366cc',
           },
         },
-      ],
     },
     ...errorResponse409,
     ...standardErrors,
@@ -325,7 +324,7 @@ export const listPlotsSchema: FastifySchema = {
         {
           type: 'array',
           items: plotItemSchema,
-          example: [
+          example:
             {
               id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
               name: 'Traffic Flow Chart',
@@ -337,7 +336,6 @@ export const listPlotsSchema: FastifySchema = {
                 color: '#3366cc',
               },
             },
-          ],
         },
         {
           type: 'object',
@@ -394,7 +392,7 @@ export const listPlotByIdSchema: FastifySchema = {
   response: {
     200: {
       ...plotItemSchema,
-      example: [
+      example:
         {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
@@ -406,7 +404,6 @@ export const listPlotByIdSchema: FastifySchema = {
             color: '#3366cc',
           },
         },
-      ],
     },
     ...standardErrors,
   },
@@ -481,7 +478,7 @@ export const updatePlotSchema: FastifySchema = {
   response: {
     200: {
       ...plotItemSchema,
-      example: [
+      example:
         {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart Updated',
@@ -493,7 +490,6 @@ export const updatePlotSchema: FastifySchema = {
             color: '#ff6600',
           },
         },
-      ],
     },
     ...errorResponse409,
     ...standardErrors,
@@ -663,7 +659,7 @@ export const checkPlotDependenciesSchema: FastifySchema = {
   response: {
     200: {
       ...checkPlotDependenciesResponseSchema,
-      example: [
+      example:
         {
           hasDependencies: true,
           dependencies: {
@@ -675,7 +671,6 @@ export const checkPlotDependenciesSchema: FastifySchema = {
             ],
           },
         },
-      ],
     },
     ...standardErrors,
   },

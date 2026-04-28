@@ -15,7 +15,10 @@ import * as useAppConfigHook from '../../../src/hooks/useAppConfig';
 import ErrorPage from '../../../src/pages/ErrorPage/ErrorPage';
 import { redirectToLogin } from '../../../src/services/auth.service';
 
-jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'mocked-logo-path');
+jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => ({
+  __esModule: true,
+  default: 'mocked-logo-path',
+}));
 
 jest.mock('../../../src/services/auth.service', () => ({
   redirectToLogin: jest.fn(),

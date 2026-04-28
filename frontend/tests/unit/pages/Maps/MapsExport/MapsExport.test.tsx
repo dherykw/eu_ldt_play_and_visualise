@@ -3,17 +3,12 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MapsExport from '../../../../../src/pages/Maps/MapsExport/MapsExport';
 import { IMAGE_TYPE, RATIO_TYPE, RESOLUTION_TYPE } from '../../../../../src/utils/mapsExportConst';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock(
   '../../../../../src/pages/Maps/MapsExport/MapsExportMapAsImage',

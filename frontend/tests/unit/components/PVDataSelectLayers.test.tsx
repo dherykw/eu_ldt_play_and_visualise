@@ -1,20 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+/*
+ * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
+ * Authors:
+ *   Pablo Bruixola
+ *   Fernando Navarro Páez
+ */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { FieldValues, useForm } from 'react-hook-form';
 import PVDataSelectLayers from '../../../src/components/PVDataSelectLayers/PVDataSelectLayers';
 
 import useList from '../../../src/hooks/useList';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'common.noOptions': 'No options',
-        'common.allSelected': 'All items are selected',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 jest.mock('../../../src/context/ApiServiceContext', () => ({
   useApiService: () => ({}),
@@ -153,7 +148,7 @@ describe('PVDataSelectLayers', () => {
     fireEvent.mouseDown(screen.getByLabelText(label));
 
     await waitFor(() => {
-      expect(screen.getByText('All items are selected')).toBeInTheDocument();
+      expect(screen.getByText('common.allSelected')).toBeInTheDocument();
     });
   });
 
@@ -313,7 +308,7 @@ describe('PVDataSelectLayers', () => {
     fireEvent.mouseDown(screen.getByLabelText(label));
 
     await waitFor(() => {
-      expect(screen.getByText('No options')).toBeInTheDocument();
+      expect(screen.getByText('common.noOptions')).toBeInTheDocument();
     });
   });
 
@@ -368,7 +363,7 @@ describe('PVDataSelectLayers', () => {
     fireEvent.mouseDown(screen.getByLabelText(label));
 
     await waitFor(() => {
-      expect(screen.getByText('All items are selected')).toBeInTheDocument();
+      expect(screen.getByText('common.allSelected')).toBeInTheDocument();
     });
   });
 

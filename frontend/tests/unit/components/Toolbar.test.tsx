@@ -18,7 +18,9 @@ import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 jest.mock('../../../src/hooks/useApiCall');
 jest.mock('../../../src/context/AppConfigContext');
 jest.mock('../../../src/services/api/FetchApiService');
-jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => 'logo.svg');
+jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => ({
+  default: 'logo.svg',
+}));
 jest.mock('../../../src/components/AccountMenu/AccountMenu', () => {
   function MockAccountMenu({
     anchorEl,

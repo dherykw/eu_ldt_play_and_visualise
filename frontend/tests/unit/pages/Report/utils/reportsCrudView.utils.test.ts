@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { ReportsModel } from '../../../../../src/models/reports.model';
 import {
@@ -11,12 +12,6 @@ import {
   getReportsDeleteContent,
   shouldHidePageTitle,
 } from '../../../../../src/pages/Report/utils/reportsCrudView.utils.tsx';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 const mockT = (key: string) => key;
 

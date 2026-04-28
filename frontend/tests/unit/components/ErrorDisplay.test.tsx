@@ -3,16 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ErrorDisplay from '../../../src/components/ErrorDisplay/ErrorDisplay';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 describe('ErrorDisplay Component', () => {
   const mockReload = jest.fn();

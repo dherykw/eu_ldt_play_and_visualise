@@ -24,7 +24,6 @@ export default [
       'playwright.config.*',
       'jest.setup.ts',
       '__mocks__/**/*',
-      'reports/**/*',
       '**/*.scss',
       '**/*.css',
     ],
@@ -42,7 +41,7 @@ export default [
         ecmaVersion: 'latest',
         sourceType: 'module',
         tsconfigRootDir: __dirname,
-        project: ['./tsconfig.app.json', './tsconfig.node.json', './tsconfig.lint.json'],
+        project: ['./tsconfig.json'],
         ecmaFeatures: {
           jsx: true,
         },

@@ -3,22 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
 import ReportsFormDetailsLayers from '../../../../../../src/pages/Report/ReportsForm/layers/ReportsFormDetailsLayers';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'domains.reports.sections.layers': 'Layers',
-        'domains.reports.fields.name': 'Name',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 describe('ReportsFormDetailsLayers', () => {
   const mockLayerItems: LayerItem[] = [
@@ -31,8 +20,8 @@ describe('ReportsFormDetailsLayers', () => {
     it('should render the component with title', () => {
       render(<ReportsFormDetailsLayers selectedLayerItems={mockLayerItems} />);
 
-      expect(screen.getByText('Layers')).toBeInTheDocument();
-      expect(screen.getByText('Name')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.layers')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.name')).toBeInTheDocument();
     });
 
     it('should render all layer items', () => {
@@ -46,7 +35,7 @@ describe('ReportsFormDetailsLayers', () => {
     it('should render empty state when no items provided', () => {
       render(<ReportsFormDetailsLayers selectedLayerItems={[]} />);
 
-      expect(screen.getByText('Layers')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.layers')).toBeInTheDocument();
       expect(screen.getByText('-')).toBeInTheDocument();
     });
 

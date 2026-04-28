@@ -3,23 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { LayerItem } from '../../../../../../src/models/reports.model';
 import ReportsFormDetailsItemsList from '../../../../../../src/pages/Report/ReportsForm/shared/ReportsFormDetailsItemsList';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'domains.reports.sections.layers': 'Layers',
-        'domains.reports.sections.plots': 'Plots',
-        'domains.reports.fields.name': 'Name',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 describe('ReportsFormDetailsItemsList', () => {
   const mockItems: LayerItem[] = [
@@ -37,8 +25,8 @@ describe('ReportsFormDetailsItemsList', () => {
         />,
       );
 
-      expect(screen.getByText('Layers')).toBeInTheDocument();
-      expect(screen.getByText('Name')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.layers')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.name')).toBeInTheDocument();
     });
 
     it('should render all items', () => {
@@ -54,7 +42,7 @@ describe('ReportsFormDetailsItemsList', () => {
     it('should render empty state when no items provided', () => {
       render(<ReportsFormDetailsItemsList items={[]} titleKey="domains.reports.sections.layers" />);
 
-      expect(screen.getByText('Layers')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.layers')).toBeInTheDocument();
       expect(screen.getByText('-')).toBeInTheDocument();
     });
 
@@ -229,13 +217,13 @@ describe('ReportsFormDetailsItemsList', () => {
         />,
       );
 
-      expect(screen.getByText('Layers')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.layers')).toBeInTheDocument();
 
       rerender(
         <ReportsFormDetailsItemsList items={mockItems} titleKey="domains.reports.sections.plots" />,
       );
 
-      expect(screen.getByText('Plots')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.plots')).toBeInTheDocument();
     });
   });
 });

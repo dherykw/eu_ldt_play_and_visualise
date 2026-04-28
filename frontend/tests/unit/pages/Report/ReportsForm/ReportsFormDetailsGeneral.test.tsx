@@ -3,37 +3,13 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import ReportsFormDetailsGeneral from '../../../../../src/pages/Report/ReportsForm/ReportsFormDetailsGeneral';
 import { ReportsFormData, ReportSchedule } from '../../../../../src/models/reports.model';
 import * as dateUtils from '../../../../../src/utils/dateUtils';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'domains.reports.sections.information': 'Information',
-        'domains.reports.fields.name': 'Name',
-        'domains.reports.fields.description': 'Description',
-        'domains.reports.fields.scope': 'Scope',
-        'domains.reports.fields.frequency': 'Frequency',
-        'domains.reports.scope.private': 'Private',
-        'domains.reports.scope.restricted': 'Restricted',
-        'domains.reports.scope.public': 'Public',
-        'domains.reports.frequency.oneTime': 'One Time',
-        'domains.reports.frequency.weekly': 'Weekly',
-        'domains.reports.frequency.monthly': 'Monthly',
-        'domains.reports.frequency.custom': 'Custom',
-        'common.date': 'Date',
-        'common.from': 'from',
-        'common.to': 'to',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 describe('ReportsFormDetailsGeneral', () => {
   const formatDateTimeSpy = jest.spyOn(dateUtils, 'formatDateTime');
@@ -88,7 +64,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Information')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.sections.information')).toBeInTheDocument();
     });
 
     it('should render all field labels', () => {
@@ -105,11 +81,11 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Date')).toBeInTheDocument();
-      expect(screen.getByText('Name')).toBeInTheDocument();
-      expect(screen.getByText('Description')).toBeInTheDocument();
-      expect(screen.getByText('Scope')).toBeInTheDocument();
-      expect(screen.getByText('Frequency')).toBeInTheDocument();
+      expect(screen.getByText('common.date')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.name')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.description')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.scope')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.fields.frequency')).toBeInTheDocument();
     });
 
     it('should render table structure', () => {
@@ -258,7 +234,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Private')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.scope.private')).toBeInTheDocument();
     });
 
     it('should display Restricted scope label', () => {
@@ -275,7 +251,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Restricted')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.scope.restricted')).toBeInTheDocument();
     });
 
     it('should display Public scope label', () => {
@@ -292,7 +268,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Public')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.scope.public')).toBeInTheDocument();
     });
 
     it('should display original value for unknown scope', () => {
@@ -328,7 +304,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('One Time')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.frequency.oneTime')).toBeInTheDocument();
     });
 
     it('should display Weekly frequency', () => {
@@ -345,7 +321,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Weekly')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.frequency.weekly')).toBeInTheDocument();
     });
 
     it('should display Monthly frequency', () => {
@@ -362,7 +338,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Monthly')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.frequency.monthly')).toBeInTheDocument();
     });
 
     it('should display Custom frequency', () => {
@@ -379,7 +355,7 @@ describe('ReportsFormDetailsGeneral', () => {
         />,
       );
 
-      expect(screen.getByText('Custom')).toBeInTheDocument();
+      expect(screen.getByText('domains.reports.frequency.custom')).toBeInTheDocument();
     });
 
     it('should display dash when frequency is undefined', () => {
@@ -453,7 +429,11 @@ describe('ReportsFormDetailsGeneral', () => {
       );
 
       expect(formatDateSpy).toHaveBeenCalledWith('2025-01-01');
-      expect(screen.getByText(/Weekly.*from.*Formatted: 2025-01-01/)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /domains\.reports\.frequency\.weekly.*common\.from.*Formatted: 2025-01-01/,
+        ),
+      ).toBeInTheDocument();
     });
 
     it('should display frequency with end date', () => {
@@ -474,7 +454,9 @@ describe('ReportsFormDetailsGeneral', () => {
       );
 
       expect(formatDateSpy).toHaveBeenCalledWith('2025-12-31');
-      expect(screen.getByText(/Weekly.*to.*Formatted: 2025-12-31/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/domains\.reports\.frequency\.weekly.*common\.to.*Formatted: 2025-12-31/),
+      ).toBeInTheDocument();
     });
 
     it('should display frequency with both start and end dates', () => {
@@ -498,7 +480,9 @@ describe('ReportsFormDetailsGeneral', () => {
       expect(formatDateSpy).toHaveBeenCalledWith('2025-01-01');
       expect(formatDateSpy).toHaveBeenCalledWith('2025-12-31');
       expect(
-        screen.getByText(/Monthly.*from.*Formatted: 2025-01-01.*to.*Formatted: 2025-12-31/),
+        screen.getByText(
+          /domains\.reports\.frequency\.monthly.*common\.from.*Formatted: 2025-01-01.*common\.to.*Formatted: 2025-12-31/,
+        ),
       ).toBeInTheDocument();
     });
   });

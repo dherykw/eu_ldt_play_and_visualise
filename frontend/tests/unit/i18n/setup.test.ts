@@ -8,6 +8,8 @@ import i18n from 'i18next';
 import i18nConfig from '../../../src/i18n/config';
 import { i18n as setupI18n } from '../../../src/i18n';
 
+jest.unmock('react-i18next');
+
 jest.mock('i18next-http-backend', () => ({
   __esModule: true,
   default: {
@@ -22,11 +24,6 @@ jest.mock('i18next-browser-languagedetector', () => ({
     type: 'languageDetector',
     detect: jest.fn(() => 'en'),
   },
-}));
-
-jest.mock('react-i18next', () => ({
-  ...jest.requireActual('react-i18next'),
-  initReactI18next: { type: '3rdParty', init: jest.fn() },
 }));
 
 describe('i18n setup', () => {

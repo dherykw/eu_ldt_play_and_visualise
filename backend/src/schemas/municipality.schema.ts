@@ -211,12 +211,11 @@ export const updateMunicipalitySchema: FastifySchema = {
   response: {
     200: {
       ...municipalityItemSchema,
-      example: [
+      example:
         {
           ...municipalityExample,
           name: 'Barcelona Updated',
         },
-      ],
     },
     ...standardErrors,
     ...errorResponse409

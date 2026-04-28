@@ -983,14 +983,14 @@ paths:
                   maxLongitude:
                     type: number
             example:
-              - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                name: Barcelona Updated
-                region: Europe
-                geographicalBoundary:
-                  minLatitude: 41.32
-                  minLongitude: 2.052
-                  maxLatitude: 41.469
-                  maxLongitude: 2.228
+              id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+              name: Barcelona Updated
+              region: Europe
+              geographicalBoundary:
+                minLatitude: 41.32
+                minLongitude: 2.052
+                maxLatitude: 41.469
+                maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -1831,24 +1831,24 @@ paths:
                   - data
                   - pagination
                 example:
-                  data:
-                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                      name: EU LDT Platform
-                      attribution: Example attribution text
-                      sourceConfiguration:
-                        type: EU_LDT_DATA_PLATFORM
-                        url: https://data.platform.eu
-                        headers: []
-                      securityConfiguration:
-                        type: EU_LDT_IDENTITY_MANAGEMENT
-                        authServer: null
-                        clientId: null
-                        headers: []
-                  pagination:
-                    total: 1
-                    page: 1
-                    pageSize: 10
-                    totalPages: 1
+                  - data:
+                      - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                        name: EU LDT Platform
+                        attribution: Example attribution text
+                        sourceConfiguration:
+                          type: EU_LDT_DATA_PLATFORM
+                          url: https://data.platform.eu
+                          headers: []
+                        securityConfiguration:
+                          type: EU_LDT_IDENTITY_MANAGEMENT
+                          authServer: null
+                          clientId: null
+                          headers: []
+                    pagination:
+                      total: 1
+                      page: 1
+                      pageSize: 10
+                      totalPages: 1
               - type: array
                 items:
                   type: object
@@ -2298,24 +2298,24 @@ paths:
                   - data
                   - pagination
                 example:
-                  data:
-                    - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
-                      name: EU LDT Platform
-                      attribution: Example attribution text
-                      sourceConfiguration:
-                        type: EU_LDT_DATA_PLATFORM
-                        url: https://data.platform.eu
-                        headers: []
-                      securityConfiguration:
-                        type: EU_LDT_IDENTITY_MANAGEMENT
-                        authServer: null
-                        clientId: null
-                        headers: []
-                  pagination:
-                    total: 1
-                    page: 1
-                    pageSize: 10
-                    totalPages: 1
+                  - data:
+                      - id: h7i8j9k0-l1m2-3456-nopq-r78901234567
+                        name: EU LDT Platform
+                        attribution: Example attribution text
+                        sourceConfiguration:
+                          type: EU_LDT_DATA_PLATFORM
+                          url: https://data.platform.eu
+                          headers: []
+                        securityConfiguration:
+                          type: EU_LDT_IDENTITY_MANAGEMENT
+                          authServer: null
+                          clientId: null
+                          headers: []
+                    pagination:
+                      total: 1
+                      page: 1
+                      pageSize: 10
+                      totalPages: 1
               - type: array
                 items:
                   type: object
@@ -4462,23 +4462,23 @@ paths:
               - errors
               - bounds
             example:
-              - data:
-                  - id: 1
-                    location: Barcelona
-                    traffic: high
-                  - id: 2
-                    location: Madrid
-                    traffic: medium
-                properties:
-                  - id
-                  - location
-                  - traffic
-                errors: []
-                bounds:
-                  - 2.05
-                  - 41.32
-                  - 2.23
-                  - 41.47
+              data:
+                - id: 1
+                  location: Barcelona
+                  traffic: high
+                - id: 2
+                  location: Madrid
+                  traffic: medium
+              properties:
+                - id
+                - location
+                - traffic
+              errors: []
+              bounds:
+                - 2.05
+                - 41.32
+                - 2.23
+                - 41.47
         '400':
           description: Default Response
           schema:
@@ -6211,44 +6211,44 @@ paths:
           description: Default Response
           schema:
             example:
-              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                  name: Traffic Analysis Map
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  description: >-
-                    A map showing traffic flow and congestion levels in major
-                    European cities
-                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
-                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
-                  layers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                      configuration:
-                        name: Pinkie
-                        type: circle
-                        unit: M
-                        color: '{"default":"#000000ff","type":"FIX"}'
-                        height: '0'
-                        opacity: '100'
-                        beforeKey: ''
-                        visibility: 'true'
-                        interactive: 'false'
-                  plots:
-                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      configuration:
-                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                        name: Duplicated_Plot
-                        visibility: 'true'
-                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                  municipalities:
-                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                      name: Barcelona
-                      region: Europe
-                      geographicalBoundary:
-                        minLatitude: 41.32
-                        minLongitude: 2.052
-                        maxLatitude: 41.469
-                        maxLongitude: 2.228
+              id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+              name: Traffic Analysis Map
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              scope: PUBLIC
+              description: >-
+                A map showing traffic flow and congestion levels in major
+                European cities
+              style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+              map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
+              layers:
+                - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                  layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                  configuration:
+                    name: Pinkie
+                    type: circle
+                    unit: M
+                    color: '{"default":"#000000ff","type":"FIX"}'
+                    height: '0'
+                    opacity: '100'
+                    beforeKey: ''
+                    visibility: 'true'
+                    interactive: 'false'
+              plots:
+                - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                  configuration:
+                    key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                    name: Duplicated_Plot
+                    visibility: 'true'
+                    dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+              municipalities:
+                - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                  name: Barcelona
+                  region: Europe
+                  geographicalBoundary:
+                    minLatitude: 41.32
+                    minLongitude: 2.052
+                    maxLatitude: 41.469
+                    maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6349,44 +6349,44 @@ paths:
           description: Default Response
           schema:
             example:
-              - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                name: Traffic Analysis Map
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                scope: PUBLIC
-                description: >-
-                  A map showing traffic flow and congestion levels in major
-                  European cities
-                style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
-                map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
-                layers:
-                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                    configuration:
-                      name: Pinkie
-                      type: circle
-                      unit: M
-                      color: '{"default":"#000000ff","type":"FIX"}'
-                      height: '0'
-                      opacity: '100'
-                      beforeKey: ''
-                      visibility: 'true'
-                      interactive: 'false'
-                plots:
-                  - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                    configuration:
-                      key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      name: Duplicated_Plot
-                      visibility: 'true'
-                      dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                municipalities:
-                  - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                    name: Barcelona
-                    region: Europe
-                    geographicalBoundary:
-                      minLatitude: 41.32
-                      minLongitude: 2.052
-                      maxLatitude: 41.469
-                      maxLongitude: 2.228
+              id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+              name: Traffic Analysis Map
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+              scope: PUBLIC
+              description: >-
+                A map showing traffic flow and congestion levels in major
+                European cities
+              style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+              map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
+              layers:
+                - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                  layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                  configuration:
+                    name: Pinkie
+                    type: circle
+                    unit: M
+                    color: '{"default":"#000000ff","type":"FIX"}'
+                    height: '0'
+                    opacity: '100'
+                    beforeKey: ''
+                    visibility: 'true'
+                    interactive: 'false'
+              plots:
+                - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                  configuration:
+                    key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                    name: Duplicated_Plot
+                    visibility: 'true'
+                    dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+              municipalities:
+                - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                  name: Barcelona
+                  region: Europe
+                  geographicalBoundary:
+                    minLatitude: 41.32
+                    minLongitude: 2.052
+                    maxLatitude: 41.469
+                    maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6445,44 +6445,44 @@ paths:
           description: Default Response
           schema:
             example:
-              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                  name: Traffic Analysis Map
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  description: >-
-                    A map showing traffic flow and congestion levels in major
-                    European cities
-                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
-                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
-                  layers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                      configuration:
-                        name: Pinkie
-                        type: circle
-                        unit: M
-                        color: '{"default":"#000000ff","type":"FIX"}'
-                        height: '0'
-                        opacity: '100'
-                        beforeKey: ''
-                        visibility: 'true'
-                        interactive: 'false'
-                  plots:
-                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      configuration:
-                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                        name: Duplicated_Plot
-                        visibility: 'true'
-                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                  municipalities:
-                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                      name: Barcelona
-                      region: Europe
-                      geographicalBoundary:
-                        minLatitude: 41.32
-                        minLongitude: 2.052
-                        maxLatitude: 41.469
-                        maxLongitude: 2.228
+              - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                name: Traffic Analysis Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: >-
+                  A map showing traffic flow and congestion levels in major
+                  European cities
+                style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      name: Pinkie
+                      type: circle
+                      unit: M
+                      color: '{"default":"#000000ff","type":"FIX"}'
+                      height: '0'
+                      opacity: '100'
+                      beforeKey: ''
+                      visibility: 'true'
+                      interactive: 'false'
+                plots:
+                  - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                    configuration:
+                      key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      name: Duplicated_Plot
+                      visibility: 'true'
+                      dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                municipalities:
+                  - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                    name: Barcelona
+                    region: Europe
+                    geographicalBoundary:
+                      minLatitude: 41.32
+                      minLongitude: 2.052
+                      maxLatitude: 41.469
+                      maxLongitude: 2.228
         '400':
           description: Default Response
           schema:
@@ -6760,44 +6760,44 @@ paths:
           description: Default Response
           schema:
             example:
-              - - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
-                  name: Traffic Analysis Map
-                  owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
-                  scope: PUBLIC
-                  description: >-
-                    A map showing traffic flow and congestion levels in major
-                    European cities
-                  style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
-                  map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
-                  layers:
-                    - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                      layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
-                      configuration:
-                        name: Pinkie
-                        type: circle
-                        unit: M
-                        color: '{"default":"#000000ff","type":"FIX"}'
-                        height: '0'
-                        opacity: '100'
-                        beforeKey: ''
-                        visibility: 'true'
-                        interactive: 'false'
-                  plots:
-                    - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
-                      configuration:
-                        key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
-                        name: Duplicated_Plot
-                        visibility: 'true'
-                        dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
-                  municipalities:
-                    - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
-                      name: Barcelona
-                      region: Europe
-                      geographicalBoundary:
-                        minLatitude: 41.32
-                        minLongitude: 2.052
-                        maxLatitude: 41.469
-                        maxLongitude: 2.228
+              - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
+                name: Traffic Analysis Map
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
+                scope: PUBLIC
+                description: >-
+                  A map showing traffic flow and congestion levels in major
+                  European cities
+                style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
+                layers:
+                  - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    layerId: l1a2y3e4-r5i6-7890-abcd-ef1234567890
+                    configuration:
+                      name: Pinkie
+                      type: circle
+                      unit: M
+                      color: '{"default":"#000000ff","type":"FIX"}'
+                      height: '0'
+                      opacity: '100'
+                      beforeKey: ''
+                      visibility: 'true'
+                      interactive: 'false'
+                plots:
+                  - id: 1c11c596-1e6c-4f23-ac30-ea30addb3810
+                    configuration:
+                      key: plot-1c11c596-1e6c-4f23-ac30-ea30addb3810
+                      name: Duplicated_Plot
+                      visibility: 'true'
+                      dataLayerId: c4586142-ebc1-4f93-aaff-6752b5884e1e
+                municipalities:
+                  - id: c1i2t3y4-m5u6-7890-abcd-ef1234567890
+                    name: Barcelona
+                    region: Europe
+                    geographicalBoundary:
+                      minLatitude: 41.32
+                      minLongitude: 2.052
+                      maxLatitude: 41.469
+                      maxLongitude: 2.228
         '400':
           description: Default Response
           schema:

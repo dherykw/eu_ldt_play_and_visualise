@@ -110,7 +110,7 @@ export const mapPlotExample = {
   },
 };
 
-export const mapExample = [
+export const mapExample = 
   {
     id: commonUUIDs.map,
     name: 'Traffic Analysis Map',
@@ -123,8 +123,7 @@ export const mapExample = [
     layers: [mapLayerExample],
     plots: [mapPlotExample],
     municipalities: [municipalityExample],
-  },
-];
+  }
 
 export const plotExample = {
   id: commonUUIDs.plot,

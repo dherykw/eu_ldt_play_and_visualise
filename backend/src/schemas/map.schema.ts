@@ -248,7 +248,7 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      example: [mapExample],
+      example: mapExample,
     },
     ...errorResponse409,
     ...standardErrors,

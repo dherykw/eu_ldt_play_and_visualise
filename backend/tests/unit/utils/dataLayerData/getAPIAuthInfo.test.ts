@@ -4,12 +4,16 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { beforeEach, describe, expect, it, vi, Mock } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi, Mock } from 'vitest';
 import { getAPIAuthInfo } from '../../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { SecurityType } from '../../../../src/types/dataSource.types';
 import { BaseAuthProvider } from '../../../../src/providers/auth-base.provider';
 import { getLDTToken } from '../../../../src/utils/dataLayerData/getLDTToken';
 import { SecurityConfiguration } from '../../../../src/models/securityConfiguration.model';
+import { encryptSecret } from '../../../../src/utils/secretsUtils';
+
+const TEST_MASTER_KEY = randomBytes(32).toString('hex');
 
 vi.mock('../../../../src/providers/auth-base.provider');
 vi.mock('../../../../src/utils/dataLayerData/getLDTToken');
@@ -17,8 +21,14 @@ vi.mock('../../../../src/utils/dataLayerData/getLDTToken');
 describe('getAPIAuthInfo', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('PRIVATE_MASTER_KEY', TEST_MASTER_KEY);
     process.env.OAUTH2_BASE_URL = 'https://localhost:8080';
     process.env.OAUTH2_REALM = 'test-realm';
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('should call getLDTToken for EU_LDT_IDENTITY_MANAGEMENT security type', async () => {
@@ -60,11 +70,17 @@ describe('getAPIAuthInfo', () => {
   });
 
   it('should successfully obtain a token for EXTERNAL_OAUTH2 and return headers', async () => {
+    const plainSecret = 'external-secret';
+    const encryptedSecret = encryptSecret(
+      plainSecret,
+      Buffer.from(TEST_MASTER_KEY, 'hex')
+    );
+
     const mockSecurityConfig: SecurityConfiguration = {
       security_type_id: SecurityType.EXTERNAL_OAUTH2,
       auth_server: 'http://external-auth.com',
       client_id: 'external-client',
-      client_secret: 'external-secret',
+      client_secret: encryptedSecret,
       headers: [{ key: 'x-external', value: 'external-value' }],
     } as SecurityConfiguration;
 
@@ -78,7 +94,7 @@ describe('getAPIAuthInfo', () => {
     expect(BaseAuthProvider.getClientCredentialsToken).toHaveBeenCalledWith(
       'http://external-auth.com',
       'external-client',
-      'external-secret',
+      plainSecret,
       { 'x-external': 'external-value' },
       'openid'
     );
@@ -87,11 +103,17 @@ describe('getAPIAuthInfo', () => {
   });
 
   it('should return an error if EXTERNAL_OAUTH2 fails to obtain a token', async () => {
+    const plainSecret = 'external-secret';
+    const encryptedSecret = encryptSecret(
+      plainSecret,
+      Buffer.from(TEST_MASTER_KEY, 'hex')
+    );
+
     const mockSecurityConfig: SecurityConfiguration = {
       security_type_id: SecurityType.EXTERNAL_OAUTH2,
       auth_server: 'http://external-auth.com',
       client_id: 'external-client',
-      client_secret: 'external-secret',
+      client_secret: encryptedSecret,
       headers: [],
     } as SecurityConfiguration;
 
@@ -134,11 +156,17 @@ describe('getAPIAuthInfo', () => {
   });
 
   it('should catch and return unexpected errors during authentication', async () => {
+    const plainSecret = 'external-secret';
+    const encryptedSecret = encryptSecret(
+      plainSecret,
+      Buffer.from(TEST_MASTER_KEY, 'hex')
+    );
+
     const mockSecurityConfig: SecurityConfiguration = {
       security_type_id: SecurityType.EXTERNAL_OAUTH2,
       auth_server: 'http://external-auth.com',
       client_id: 'external-client',
-      client_secret: 'external-secret',
+      client_secret: encryptedSecret,
       headers: [],
     } as SecurityConfiguration;
 

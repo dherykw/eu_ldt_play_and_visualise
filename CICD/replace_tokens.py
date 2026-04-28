@@ -1,6 +1,7 @@
 import sys
 import os
 import re
+import secrets
 
 def load_values(values_path):
     values = {}
@@ -40,6 +41,18 @@ def replace_tokens_in_file(target_path, values):
     else:
         print(f"File: {target_path} - No tokens replaced.")
 
+def generate_master_key(target_path):
+    with open(target_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    master_key = secrets.token_hex(32)
+    content = re.sub(
+        r'(PRIVATE_MASTER_KEY\s*=\s*).*',
+        rf'\g<1>{master_key}',
+        content
+    )
+    with open(target_path, 'w', encoding='utf-8') as f:
+        f.write(content)
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage: python replace_tokens.py <target_file> <values_file>", file=sys.stderr)
@@ -64,6 +77,7 @@ if __name__ == "__main__":
 
         values = load_values(abs_values_path)
         replace_tokens_in_file(abs_target_path, values)
+        generate_master_key(abs_target_path)
 
     except (FileNotFoundError, ValueError) as e:
         print(f"Error: {e}", file=sys.stderr)

@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import PVPasswordField from '../../../../src/components/Forms/PVPasswordField';
 
@@ -88,7 +88,9 @@ describe('PVPasswordField', () => {
     const input = screen.getByLabelText('Password');
     const toggleButton = screen.getByRole('button', { name: /password/i });
 
-    input.focus();
+    act(() => {
+      input.focus();
+    });
     expect(input).toHaveFocus();
 
     fireEvent.mouseDown(toggleButton);

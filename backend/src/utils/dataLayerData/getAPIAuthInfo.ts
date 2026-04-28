@@ -8,6 +8,9 @@ import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
 import { SecurityType } from '../../types/dataSource.types.js';
 import { BaseAuthProvider } from '../../providers/auth-base.provider.js';
 import { getLDTToken } from './getLDTToken.js';
+import { decryptSecret, getMasterKey } from '../secretsUtils.js';
+
+const PRIVATE_MASTER_KEY = 'PRIVATE_MASTER_KEY';
 
 interface Header {
   key: string;
@@ -59,10 +62,15 @@ export async function getAPIAuthInfo(
           break;
         }
         try {
+          const masterKey = getMasterKey(PRIVATE_MASTER_KEY);
+          const decryptedSecret = decryptSecret(
+            securityConfig.client_secret,
+            masterKey
+          );
           const token = await BaseAuthProvider.getClientCredentialsToken(
             securityConfig.auth_server,
             securityConfig.client_id,
-            securityConfig.client_secret,
+            decryptedSecret,
             setupHeaders,
             'openid'
           );

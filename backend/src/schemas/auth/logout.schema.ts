@@ -35,7 +35,7 @@ export const AuthLogoutSchema: FastifySchema = {
           description: 'Confirmation of successful logout',
         },
       },
-      example: [{ message: 'Logged out successfully' }],
+      example: { message: 'Logged out successfully'},
       headers: {
         'set-cookie': {
           type: 'string',

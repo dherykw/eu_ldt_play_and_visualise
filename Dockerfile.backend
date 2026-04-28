@@ -8,34 +8,34 @@ ARG NODE_VERSION
 ENV DB_DIALECT=postgres
 
 # Azure mirror
-RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
-    sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
+# RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
+#     sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
 
 # Install Node.js and build dependencies with matching ICU version
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+        build-essential \
         ca-certificates \
         curl \
-        gnupg \
-        xz-utils \
-        python3 \
-        make \
-        g++ \
-        build-essential \
-        libicu-dev \
         fontconfig \
         fonts-liberation \
+        g++ \
+        gnupg \
         libcurl4 \
         libegl1 \
         libgl1 \
         libglx0 \
+        libicu-dev \
         libicu74 \
         libjpeg-turbo8 \
         libopengl0 \
         libpng16-16t64 \
         libuv1-dev \
         libwebp-dev \
+        make \
+        python3 \
         xvfb \
+        xz-utils \
     && \
     ARCH="$(dpkg --print-architecture)" && \
     NODE_ARCH="x64" && \
@@ -89,9 +89,10 @@ ENV DB_DIALECT='postgres'
 ENV DB_PORT=5432
 
 # Azure mirror
-RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
-    sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
+# RUN sed -i 's|http://archive.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources && \
+#     sed -i 's|http://security.ubuntu.com|http://azure.archive.ubuntu.com|g' /etc/apt/sources.list.d/ubuntu.sources
 
+# Install Node.js and system dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -114,8 +115,8 @@ RUN apt-get update && \
         libegl1 \
         libgl1 \
         libglx0 \
-        libicu74 \
         libicu-dev \
+        libicu74 \
         libjpeg-turbo8 \
         libopengl0 \
         libpng16-16t64 \
@@ -137,9 +138,8 @@ COPY --from=builder --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/shared/dist ./shared/dist
 COPY --from=builder --chown=node:node /app/backend/dist ./dist
 
-RUN npm prune --production
-
-RUN mkdir -p /app/dist/plugins/logging/logs \
+RUN npm prune --omit=dev \
+    && mkdir -p /app/dist/plugins/logging/logs \
     && chown -R node:node /app/dist/plugins/logging/logs \
     && touch /app/api_documentation.yml \
     && chown -R node:node /app/api_documentation.yml

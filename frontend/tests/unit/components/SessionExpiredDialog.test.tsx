@@ -18,19 +18,6 @@ jest.mock('../../../src/context/AppConfigContext', () => ({
   AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
   useAppConfigContext: jest.fn(),
 }));
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'dialog.sessionExpired.title': 'Your session expired',
-        'dialog.sessionExpired.body': 'Your session has expired due to inactivity.',
-        'dialog.sessionExpired.summary': 'Please login again to continue using the app.',
-        'dialog.sessionExpired.button': 'Login again',
-      };
-      return translations[key] || key;
-    },
-  }),
-}));
 
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';
 
@@ -54,9 +41,12 @@ describe('SessionExpiredDialog component', () => {
         <SessionExpiredDialog open />
       </AppConfigProvider>,
     );
-    expect(screen.getByText('Your session expired')).toBeInTheDocument();
-    expect(screen.getByText(/Your session has expired due to inactivity/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Login again/i })).toBeInTheDocument();
+    expect(screen.getByText('dialog.sessionExpired.title')).toBeInTheDocument();
+    expect(screen.getByText(/dialog\.sessionExpired\.body/)).toBeInTheDocument();
+    expect(screen.getByText(/dialog\.sessionExpired\.summary/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'dialog.sessionExpired.button' }),
+    ).toBeInTheDocument();
   });
 
   it('should not render dialog when open is false', () => {
@@ -65,7 +55,7 @@ describe('SessionExpiredDialog component', () => {
         <SessionExpiredDialog open={false} />
       </AppConfigProvider>,
     );
-    expect(screen.queryByText('Your session expired')).not.toBeInTheDocument();
+    expect(screen.queryByText('dialog.sessionExpired.title')).not.toBeInTheDocument();
   });
 
   it('should call redirectToLogin when button is clicked', async () => {
@@ -74,7 +64,7 @@ describe('SessionExpiredDialog component', () => {
         <SessionExpiredDialog open />
       </AppConfigProvider>,
     );
-    const button = screen.getByRole('button', { name: /Login again/i });
+    const button = screen.getByRole('button', { name: 'dialog.sessionExpired.button' });
 
     fireEvent.click(button);
 

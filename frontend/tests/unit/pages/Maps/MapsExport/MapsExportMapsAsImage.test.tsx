@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Diego Urseira
+ *   Fernando Navarro Páez
  */
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,12 +15,6 @@ import {
   RATIO_TYPE,
   RESOLUTION_TYPE,
 } from '../../../../../src/utils/mapsExportConst';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 function TestWrapper() {
   const { control, setValue, getValues } = useForm<MapsExportFormData>({

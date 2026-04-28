@@ -3,17 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { act, renderHook } from '@testing-library/react';
 import useFileDownload from '../../../../../src/hooks/useFileDownload';
 import useReportExport from '../../../../../src/pages/Report/hooks/useReportExport';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-    i18n: { language: 'en' },
-  }),
-}));
 
 jest.mock('../../../../../src/hooks/useFileDownload');
 

@@ -14,12 +14,6 @@ import { MAP_MODES } from '../../../../src/config/config.const';
 
 jest.mock('@mui/material/useMediaQuery');
 
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
-
 describe('MapButtons', () => {
   const mockHandleSetMode = jest.fn();
 

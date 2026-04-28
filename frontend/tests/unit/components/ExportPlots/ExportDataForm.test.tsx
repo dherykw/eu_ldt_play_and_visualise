@@ -3,22 +3,12 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import ExportDataForm from '../../../../src/components/ExportPlots/ExportDataForm';
 import { PLOT_EXPORT_DATA_FORMAT, PlotExportFormData } from '../../../../src/utils/exportPlots';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'domains.plots.export.dataFormat': 'Formato de datos',
-      };
-      return translations[key] ?? key;
-    },
-  }),
-}));
 
 // Mock PVRadioGroup
 jest.mock('../../../../src/components/Forms/PVRadioGroup', () => {
@@ -70,7 +60,7 @@ describe('ExportDataForm Component', () => {
   test('should render the radio group with correct label', () => {
     render(<ExportDataFormWrapper />);
 
-    expect(screen.getByText('Formato de datos')).toBeInTheDocument();
+    expect(screen.getByText('domains.plots.export.dataFormat')).toBeInTheDocument();
     expect(screen.getByTestId('pv-radio-group')).toBeInTheDocument();
   });
 

@@ -3,17 +3,12 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapError } from '../../../../../../src/components/Maps/maps.interfaces';
 import { CustomError } from '../../../../../../src/services/api';
 import ReportsFormItem from '../../../../../../src/pages/Report/ReportsForm/shared/ReportsFormItem';
-
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
 
 jest.mock('@mui/icons-material/DragIndicatorOutlined', () => ({
   __esModule: true,

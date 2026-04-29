@@ -185,7 +185,7 @@ export const listMapSchema: FastifySchema = {
   },
   response: {
     200: {
-      example: mapExample,
+      example: [mapExample],
     },
     ...standardErrors,
   },

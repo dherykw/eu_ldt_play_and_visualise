@@ -146,7 +146,7 @@ export const listResponseSchema = {
     {
       type: 'array',
       items: dataSourceItemSchema,
-      example: dataSourceExample,
+      example: [dataSourceExample],
     },
     {
       type: 'object',

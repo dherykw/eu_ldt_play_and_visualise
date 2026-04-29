@@ -39,6 +39,7 @@ import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'map.controller.ts';
+const ANONYMOUS_UUID = '00000000-0000-0000-0000-000000000000'
 
 export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
@@ -128,17 +129,14 @@ export const listMaps = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
-    if (!userInfo.sub) {
-      req.raw.context!.errorMessage =
-        'User authentication validation failed: UserId is missing';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
-        error: 'Error fetching maps',
-        details: 'UserId is required',
-      });
+    let userId;
+    try {
+      const { userInfo } = await authProvider.getUserInfo(
+        req.cookies.access_token
+      );
+      userId = userInfo.sub;
+    } catch {
+      userId = ANONYMOUS_UUID;
     }
 
     const page = req.query.page
@@ -151,7 +149,7 @@ export const listMaps = async (
 
     const result = await listMapsService(
       filters,
-      userInfo.sub,
+      userId,
       page,
       pageSize,
       select

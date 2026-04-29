@@ -7,8 +7,10 @@
  *   Fernando Navarro Páez
  */
 import { Model, ModelStatic, Op } from 'sequelize';
-import { FilterParams } from '../types/filter.type';
 import { validate as isValidUUID } from 'uuid';
+import { Map } from '@models/map.model.js';
+import { FilterParams } from '../types/filter.type.js';
+import { MapScope } from "../types/map.types.js";
 
 function getOperatorMap(op: string): symbol | undefined {
   const operatorMap: Record<string, symbol> = {
@@ -230,4 +232,18 @@ export function getFilters(
   } catch {
     throw new Error(FILTERS_ERROR_MESSAGE);
   }
+}
+
+export function buildMapFilters(filters: FilterParams[], userId: string) {
+  const filter = buildQuery(filters, Map);
+
+  const permissionFilter = {
+    [Op.or]: [
+      { scope_type: MapScope.PUBLIC },
+      { scope_type: MapScope.RESTRICTED },
+      { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] },
+    ],
+  };
+
+  return { [Op.and]: [filter, permissionFilter] };
 }

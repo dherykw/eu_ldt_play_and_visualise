@@ -6,13 +6,32 @@
  *   Luis Aviles
  *   Diego Urseira
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Model, ModelStatic, Op } from 'sequelize';
 import {
   buildQuery,
   getFilters,
+  buildMapFilters,
   FILTERS_ERROR_MESSAGE,
 } from '../../../src/utils/buildQueryFilter';
+import { MapScope } from '../../../src/types/map.types';
+import { FilterParams } from '../../../src/types/filter.type';
+
+vi.mock('../../../src/models/map.model', () => ({
+  Map: {
+    getAttributes: () => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      owner_id: { type: { constructor: { name: 'UUID' } } },
+      scope_type: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'STRING' } } },
+      style_url: { type: { constructor: { name: 'STRING' } } },
+      map_image: { type: { constructor: { name: 'STRING' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      updated_at: { type: { constructor: { name: 'DATE' } } },
+    }),
+  },
+}));
 
 const mockModel = {
   getAttributes: () => ({
@@ -241,5 +260,47 @@ describe('getFilters', () => {
     const filtersQuery = JSON.stringify(filters);
     const result = getFilters(filtersQuery, mockModel);
     expect(result).toEqual(filters);
+  });
+});
+
+describe('buildMapFilters', () => {
+    test('should work with permissions only', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    
+    const result = buildMapFilters(filters, userId);
+    
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        {},
+        {
+          [Op.or]: [
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] }
+          ]
+        }
+      ]
+    });
+  });
+
+  test('should combine filters with permissions', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    
+    const result = buildMapFilters(filters, userId);
+    
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+        {
+          [Op.or]: [
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] }
+          ]
+        }
+      ]
+    });
   });
 });

@@ -55,7 +55,6 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId',
     {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByIdSchema,
     },
     getMapById
@@ -64,7 +63,6 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/maps',
     {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listMapSchema,
     },
     listMaps

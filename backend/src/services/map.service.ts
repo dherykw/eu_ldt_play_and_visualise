@@ -27,7 +27,6 @@ import { FilterParams, SelectResponse } from '../types/filter.type.js';
 import {
   MapBody,
   MapLayersPlots,
-  MapScope,
   MapWithDataLayerPlot,
 } from '../types/map.types.js';
 import {
@@ -35,7 +34,6 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
 import {
   processMapLayerDependencies,
   processMapPlotDependencies,
@@ -49,6 +47,7 @@ import {
   analyzeMapDependencies,
   cascadeDeleteMap,
 } from './deleteDependencies/deleteMap.service.js';
+import { buildMapFilters } from '../utils/buildQueryFilter.js';
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -326,20 +325,6 @@ export async function getMapByIdService(mapId: string) {
   });
 
   return toMapResponse(map, { dlRows, plotRows });
-}
-
-function buildMapFilters(filters: FilterParams[], userId: string) {
-  const filter = buildQuery(filters, Map);
-
-  const permissionFilter = {
-    [Op.or]: [
-      { scope_type: MapScope.PUBLIC },
-      { scope_type: MapScope.RESTRICTED },
-      { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] },
-    ],
-  };
-
-  return { [Op.and]: [filter, permissionFilter] };
 }
 
 function buildMapIncludes() {

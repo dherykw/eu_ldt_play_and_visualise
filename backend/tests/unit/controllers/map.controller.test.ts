@@ -458,27 +458,6 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
     });
 
-    it('should return 500 if authProvider.getUserInfo throws an error', async () => {
-      (mockRequest as any).query = {};
-      (mockRequest as any).cookies = { access_token: fakeToken };
-
-      vi.mocked(authProvider.getUserInfo).mockRejectedValue(
-        new Error('Auth error')
-      );
-
-      await listMaps(mockRequest as any, mockReply);
-
-      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
-      expect(mockRequest.raw.context.function).toBe('listMaps');
-      expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(listMapsService).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(500);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching maps',
-      });
-    });
-
     it('should return 500 for unexpected errors', async () => {
       (mockRequest as any).query = {};
       (mockRequest as any).cookies = { access_token: fakeToken };
@@ -520,28 +499,6 @@ describe('map.controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching maps',
         details: 'Invalid filters format',
-      });
-    });
-
-    it('should return 401 if userId is missing from authProvider', async () => {
-      (mockRequest as any).query = {};
-      (mockRequest as any).cookies = { access_token: fakeToken };
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: undefined },
-      });
-
-      await listMaps(mockRequest as any, mockReply);
-
-      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
-      expect(mockRequest.raw.context.function).toBe('listMaps');
-      expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(listMapsService).not.toHaveBeenCalled();
-      expect(mockReply.status).toHaveBeenCalledWith(401);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching maps',
-        details: 'UserId is required',
       });
     });
 
@@ -1275,18 +1232,24 @@ describe('map.controller', () => {
       };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).cookies = { access_token: fakeToken };
-      vi.mocked(updateMapService).mockResolvedValue(null);
+      vi.mocked(updateMapService).mockRejectedValue(
+        new Error('Map not found')
+      );
       await updateMap(mockRequest as any, mockReply);
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('updateMap');
+      expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(updateMapService).toHaveBeenCalledWith(
         '123e4567-e89b-12d3-a456-426614174000',
         mockBody,
         '123e4567-e89b-12d3-a456-426614175000',
         mockTransaction
       );
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith(null);
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating map',
+        details: 'The requested resource was not found',
+      });
     });
 
     it('should return 500 for unexpected errors', async () => {

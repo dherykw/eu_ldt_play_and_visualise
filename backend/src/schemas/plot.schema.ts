@@ -324,7 +324,7 @@ export const listPlotsSchema: FastifySchema = {
         {
           type: 'array',
           items: plotItemSchema,
-          example:
+          example:[
             {
               id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
               name: 'Traffic Flow Chart',
@@ -335,7 +335,8 @@ export const listPlotsSchema: FastifySchema = {
                 yAxis: 'vehicle_count',
                 color: '#3366cc',
               },
-            },
+            }
+          ],
         },
         {
           type: 'object',

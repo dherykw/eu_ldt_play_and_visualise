@@ -39,7 +39,6 @@ import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 
 const FILE = 'map.controller.ts';
-const ANONYMOUS_UUID = '00000000-0000-0000-0000-000000000000'
 
 export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
@@ -130,13 +129,15 @@ export const listMaps = async (
     }
 
     let userId;
+    let userRoles: string[] = [];
     try {
-      const { userInfo } = await authProvider.getUserInfo(
+      const { userInfo, roles } = await authProvider.getUserInfo(
         req.cookies.access_token
       );
       userId = userInfo.sub;
+      userRoles = roles;
     } catch {
-      userId = ANONYMOUS_UUID;
+      userId = null;
     }
 
     const page = req.query.page
@@ -150,6 +151,7 @@ export const listMaps = async (
     const result = await listMapsService(
       filters,
       userId,
+      userRoles,
       page,
       pageSize,
       select

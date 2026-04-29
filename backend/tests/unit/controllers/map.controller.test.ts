@@ -45,6 +45,7 @@ import { ExportParams } from '../../../src/types/export.type';
 import { MapBody, MapParams, MapScope } from '../../../src/types/map.types';
 import { GeoJSONFeatureCollection } from '../../../src/utils/apiResponseTransformer/commonGeoJsonUtils';
 import { MapResponse } from '../../../src/utils/maps.mapper';
+import { Roles } from '../../../src/types/roles.enum';
 
 const VALID_MAP_IMAGE_BASE64 =
   'data:image/jpeg;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -109,6 +110,7 @@ describe('map.controller', () => {
     vi.clearAllMocks();
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
       userInfo: { sub: '123e4567-e89b-12d3-a456-426614175000' },
+      roles: [Roles.TECHNICIAN],
     });
 
     mockRequest = {
@@ -411,6 +413,7 @@ describe('map.controller', () => {
       expect(listMapsService).toHaveBeenCalledWith(
         [],
         '123e4567-e89b-12d3-a456-426614175000',
+        [Roles.TECHNICIAN],
         undefined,
         undefined,
         false
@@ -450,6 +453,7 @@ describe('map.controller', () => {
       expect(listMapsService).toHaveBeenCalledWith(
         mockFilters,
         '123e4567-e89b-12d3-a456-426614175000',
+        [Roles.TECHNICIAN],
         undefined,
         undefined,
         false
@@ -473,6 +477,7 @@ describe('map.controller', () => {
       expect(listMapsService).toHaveBeenCalledWith(
         [],
         '123e4567-e89b-12d3-a456-426614175000',
+        [Roles.TECHNICIAN],
         undefined,
         undefined,
         false
@@ -533,6 +538,7 @@ describe('map.controller', () => {
       expect(listMapsService).toHaveBeenCalledWith(
         [],
         '123e4567-e89b-12d3-a456-426614175000',
+        [Roles.TECHNICIAN],
         1,
         10,
         false
@@ -577,6 +583,7 @@ describe('map.controller', () => {
       expect(listMapsService).toHaveBeenCalledWith(
         [],
         '123e4567-e89b-12d3-a456-426614175000',
+        [Roles.TECHNICIAN],
         undefined,
         undefined,
         true

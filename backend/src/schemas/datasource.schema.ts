@@ -158,7 +158,7 @@ export const listResponseSchema = {
         pagination: paginationSchema,
       },
       required: ['data', 'pagination'],
-      example: {
+      example: [{
         data: [dataSourceExample],
         pagination: {
           total: 1,
@@ -166,7 +166,7 @@ export const listResponseSchema = {
           pageSize: 10,
           totalPages: 1,
         },
-      },
+      }],
     },
     selectArrayResponseSchema,
     selectPaginatedResponseSchema,

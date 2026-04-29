@@ -64,7 +64,7 @@ export const getDataLayerDataSchema: FastifySchema = {
         },
       },
       required: ['data', 'properties', 'errors', 'bounds'],
-      example: [
+      example: 
         {
           data: [
             { id: 1, location: 'Barcelona', traffic: 'high' },
@@ -74,7 +74,6 @@ export const getDataLayerDataSchema: FastifySchema = {
           errors: [],
           bounds: [2.05, 41.32, 2.23, 41.47],
         },
-      ],
     },
     ...standardErrors,
   },

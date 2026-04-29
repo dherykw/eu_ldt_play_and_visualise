@@ -50,7 +50,7 @@ export const AuthUserSchema: FastifySchema = {
         },
       },
       required: ['sub', 'email', 'email_verified'],
-      example: 
+      example:
         {
           sub: '1234567890',
           email_verified: true,

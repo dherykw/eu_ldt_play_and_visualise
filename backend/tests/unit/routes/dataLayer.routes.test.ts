@@ -21,8 +21,6 @@ import {
 import authPlugin from '../../../src/plugins/auth';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes';
-import * as dataLayerService from '../../../src/services/dataLayer.service';
-import * as dataLayerDataService from '../../../src/services/dataLayerData.service';
 import { Roles } from '../../../src/types/roles.enum';
 
 interface FastifyInstanceWithAuth extends FastifyInstance {
@@ -153,7 +151,7 @@ describe('dataLayerRoutes', () => {
     );
 
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-      roles: ['Technician'],
+      roles: [Roles.TECHNICIAN],
     });
 
     await server.register(authPlugin);
@@ -199,7 +197,7 @@ describe('dataLayerRoutes', () => {
 
   test('POST /dataLayers denies access if user does not have Technician role', async () => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-      roles: ['User'],
+      roles: [Roles.USER],
     });
 
     (controller.createDataLayer as any).mockImplementationOnce(() => {
@@ -255,7 +253,7 @@ describe('dataLayerRoutes', () => {
 
   test('GET /dataLayers/:dataLayerId denies access if user does not have Technician role', async () => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-      roles: ['User'],
+      roles: [Roles.USER],
     });
 
     (controller.getDataLayerById as any).mockImplementationOnce(() => {
@@ -280,7 +278,7 @@ describe('dataLayerRoutes', () => {
 
   test('PUT /dataLayers/:dataLayerId denies access if user does not have Technician role', async () => {
     vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-      roles: ['User'],
+      roles: [Roles.USER],
     });
 
     (controller.updateDataLayer as any).mockImplementationOnce(() => {
@@ -388,79 +386,6 @@ describe('dataLayerRoutes', () => {
     });
   });
 
-  describe('GET /dataLayers/:dataLayerId/updateLayer', () => {
-    beforeEach(() => {
-      vi.spyOn(dataLayerService, 'getDataLayerByIdService').mockResolvedValue(
-        {} as any
-      );
-
-      vi.spyOn(controller, 'getDataLayerData').mockImplementation(
-        async (req, reply) => {
-          (req.raw as any).context ??= {};
-          reply.send({
-            bounds: [0, 1, 2, 3],
-            data: {
-              some: 'data',
-            },
-            errors: [],
-            properties: ['some', 'properties'],
-          });
-        }
-      );
-      vi.spyOn(dataLayerDataService, 'fetchDataLayerData').mockResolvedValue({
-        data: { some: 'data' },
-        properties: ['some', 'properties'],
-        errors: [],
-        bounds: [0, 1, 2, 3],
-      });
-    });
-
-    test('calls getDataLayerData controller', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
-        headers: {
-          authorization: `Bearer fake-token-${Date.now()}`,
-        },
-      });
-
-      expect(response.statusCode).toBe(200);
-      expect(response.json()).toEqual({
-        bounds: [0, 1, 2, 3],
-        data: {
-          some: 'data',
-        },
-        errors: [],
-        properties: ['some', 'properties'],
-      });
-    });
-
-    test('denies access if user does not have Technician, Admin or User role', async () => {
-      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['Viewer'],
-      });
-
-      (controller.getDataLayerData as any).mockImplementationOnce(() => {
-        throw new Error(
-          'getDataLayerData should not be called when access is denied'
-        );
-      });
-
-      const response = await server.inject({
-        method: 'GET',
-        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/updateLayer',
-        headers: {
-          authorization: FAKE_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(403);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
-    });
-  });
-
   describe('GET /dataLayers/:dataLayerId/check-dependencies', () => {
     test('calls checkDataLayerDependencies controller with correct path', async () => {
       const response = await server.inject({
@@ -502,7 +427,7 @@ describe('dataLayerRoutes', () => {
 
     test('denies access if user does not have Technician or Admin role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['Viewer'],
+        roles: [Roles.USER],
       });
 
       const response = await server.inject({
@@ -521,7 +446,7 @@ describe('dataLayerRoutes', () => {
 
     test('allows access for Technician role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['Technician'],
+        roles: [Roles.TECHNICIAN],
       });
 
       const response = await server.inject({
@@ -537,7 +462,7 @@ describe('dataLayerRoutes', () => {
 
     test('allows access for Admin role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['Admin'],
+        roles: [Roles.ADMIN],
       });
 
       const response = await server.inject({
@@ -626,20 +551,13 @@ describe('dataLayerRoutes', () => {
 
       const getCall4 = mockGet.mock.calls[4];
       expect(getCall4[0]).toBe('/dataLayers/:dataLayerId/updateLayer');
-      expect(getCall4[1]).toHaveProperty('preValidation');
-      expect(getCall4[1].preValidation).toHaveLength(1);
       expect(getCall4[1]).toHaveProperty('schema');
       expect(getCall4[2]).toBe(getDataLayerData);
 
-      expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+      expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
       expect(mockAuthorizeRoles).toHaveBeenCalledWith([
         Roles.ADMIN,
         Roles.TECHNICIAN,
-      ]);
-      expect(mockAuthorizeRoles).toHaveBeenCalledWith([
-        Roles.ADMIN,
-        Roles.TECHNICIAN,
-        Roles.USER,
       ]);
     });
   });

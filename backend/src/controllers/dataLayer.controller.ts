@@ -6,6 +6,8 @@
  *   Luis Aviles
  */
 import { DataLayer } from '@models/dataLayer.model.js';
+import { Map as MapModel } from '@models/map.model.js';
+import { Op } from 'sequelize';
 import {
   checkDataLayerDependenciesService,
   createDataLayerService,
@@ -34,6 +36,7 @@ import {
   DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
+import { MapScope } from '../types/map.types.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
@@ -42,6 +45,10 @@ import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  hasAccessToDataLayer,
+  getUserInfoSummary,
+} from '../utils/access.utils.js';
 
 const FILE = 'dataLayer.controller.ts';
 
@@ -89,7 +96,10 @@ export const getDataLayerById = async (
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching data layer', details: 'Data layer not found'});
+        .send({
+          error: 'Error fetching data layer',
+          details: 'Data layer not found',
+        });
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
@@ -98,7 +108,13 @@ export const getDataLayerById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch (error) {
-    handleControllerError(req, res, error, 'retrieving data layer by ID', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'retrieving data layer by ID',
+      'data layer'
+    );
   }
 };
 
@@ -289,9 +305,43 @@ export const getDataLayerByName = async (
           : []
       );
   } catch (error) {
-    handleControllerError(req, res, error, 'retrieving data layer by name', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'retrieving data layer by name',
+      'data layer'
+    );
   }
 };
+
+async function getMapsUsingDataLayer(
+  dataLayerId: string
+): Promise<Array<{ id: string; scope: MapScope; owner: string }>> {
+  const mapsUsingLayer = await MapModel.findAll({
+    where: {
+      [Op.or]: [
+        { style_url: dataLayerId },
+        { '$DataLayers.id$': dataLayerId },
+      ],
+    },
+    include: [
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: { attributes: [] },
+        required: false,
+      },
+    ],
+    attributes: ['id', 'scope_type', 'owner_id'],
+  });
+
+  return mapsUsingLayer.map((map) => ({
+    id: map.id,
+    scope: map.scope_type as MapScope,
+    owner: map.owner_id,
+  }));
+}
 
 export const getDataLayerData = async (
   req: FastifyRequest<{
@@ -312,6 +362,25 @@ export const getDataLayerData = async (
       res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error retrieving data layer data',
         details: 'dataLayerId is required',
+      });
+      return undefined;
+    }
+
+    const mapsData = await getMapsUsingDataLayer(dataLayerId);
+
+    // Verify user has access to the data layer based on maps
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
+    );
+
+    const hasAccess = hasAccessToDataLayer(mapsData, userId, userRoles);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this data layer';
+      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving data layer data',
+        details: 'Access denied',
       });
       return undefined;
     }
@@ -405,8 +474,7 @@ export const getDataLayerData = async (
     req.raw.context!.errorMessage = errorMessage;
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
-      details:
-        'The requested resource was not found',
+      details: 'The requested resource was not found',
     });
     return undefined;
   }
@@ -421,7 +489,7 @@ export const checkDataLayerDependencies = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkDataLayerDependencies';
   const ERROR_MESSAGE = 'Error checking data layer dependencies';
- 
+
   try {
     const { dataLayerId } = req.params;
 
@@ -444,6 +512,12 @@ export const checkDataLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    handleControllerError(req, res, error, 'checking data layer dependencies', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'checking data layer dependencies',
+      'data layer'
+    );
   }
 };

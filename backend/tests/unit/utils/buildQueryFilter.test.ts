@@ -16,6 +16,7 @@ import {
 } from '../../../src/utils/buildQueryFilter';
 import { MapScope } from '../../../src/types/map.types';
 import { FilterParams } from '../../../src/types/filter.type';
+import { Roles } from '../../../src/types/roles.enum.js';
 
 vi.mock('../../../src/models/map.model', () => ({
   Map: {
@@ -264,43 +265,102 @@ describe('getFilters', () => {
 });
 
 describe('buildMapFilters', () => {
-    test('should work with permissions only', () => {
+  test('should work with anonymous user without filters', () => {
     const filters: FilterParams[] = [];
     const userId = 'user-123';
-    
-    const result = buildMapFilters(filters, userId);
-    
-    expect(result).toStrictEqual({
-      [Op.and]: [
-        {},
-        {
-          [Op.or]: [
-            { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] }
-          ]
-        }
-      ]
-    });
+
+    const result = buildMapFilters(filters, userId, []);
+
+    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
   });
 
-  test('should combine filters with permissions', () => {
+  test('should work with anonymous user and filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
     const userId = 'user-123';
-    
-    const result = buildMapFilters(filters, userId);
-    
+
+    const result = buildMapFilters(filters, userId, []);
+
     expect(result).toStrictEqual({
       [Op.and]: [
         { name: { [Op.eq]: 'Test Map' } },
-        {
-          [Op.or]: [
-            { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] }
-          ]
-        }
-      ]
+        { scope_type: MapScope.PUBLIC },
+      ],
     });
   });
+
+  test('should work with authenticated User without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.USER]);
+
+    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
+  });
+
+  test('should work with authenticated User with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.USER]);
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+        { scope_type: MapScope.PUBLIC },
+      ],
+    });
+  });
+
+  test('should work with authenticated Technician without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.TECHNICIAN]);
+
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { owner_id: userId },
+        { scope_type: MapScope.PUBLIC },
+        { scope_type: MapScope.RESTRICTED },
+        { scope_type: MapScope.PRIVATE },
+      ],
+    });
+  });
+
+  test('should work with authenticated Technician with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.TECHNICIAN]);
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+      ],
+    });
+  });
+
+  test('should work with authenticated Admin without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.ADMIN]);
+
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { owner_id: userId },
+        { scope_type: MapScope.PUBLIC },
+        { scope_type: MapScope.RESTRICTED },
+        { scope_type: MapScope.PRIVATE },
+      ],
+    });
+  });
+
+  test('should work with authenticated Admin with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildMapFilters(filters, userId, [Roles.ADMIN]);
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+      ],
+    });
+  });
+
 });

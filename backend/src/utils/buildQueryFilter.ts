@@ -10,7 +10,8 @@ import { Model, ModelStatic, Op } from 'sequelize';
 import { validate as isValidUUID } from 'uuid';
 import { Map } from '@models/map.model.js';
 import { FilterParams } from '../types/filter.type.js';
-import { MapScope } from "../types/map.types.js";
+import { MapScope } from '../types/map.types.js';
+import { Roles } from '../types/roles.enum.js';
 
 function getOperatorMap(op: string): symbol | undefined {
   const operatorMap: Record<string, symbol> = {
@@ -234,16 +235,31 @@ export function getFilters(
   }
 }
 
-export function buildMapFilters(filters: FilterParams[], userId: string) {
+export function buildMapFilters(filters: FilterParams[], userId: string, roles: string[]) {
   const filter = buildQuery(filters, Map);
+  const hasFilters = Object.keys(filter).length > 0;
+  const isPrivilegedUser = roles && (roles.includes(Roles.ADMIN) || roles.includes(Roles.TECHNICIAN));
 
-  const permissionFilter = {
-    [Op.or]: [
-      { scope_type: MapScope.PUBLIC },
-      { scope_type: MapScope.RESTRICTED },
-      { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] },
-    ],
-  };
+  if (isPrivilegedUser && hasFilters) {
+    return { [Op.and]: [filter] };
+  }
 
-  return { [Op.and]: [filter, permissionFilter] };
+  if (isPrivilegedUser) {
+    return {
+      [Op.or]: [
+        { owner_id: userId },
+        { scope_type: MapScope.PUBLIC },
+        { scope_type: MapScope.RESTRICTED },
+        { scope_type: MapScope.PRIVATE },
+      ],
+    };
+  }
+
+  if (hasFilters) {
+    return {
+      [Op.and]: [filter, { scope_type: MapScope.PUBLIC }],
+    };
+  }
+
+  return { scope_type: MapScope.PUBLIC };
 }

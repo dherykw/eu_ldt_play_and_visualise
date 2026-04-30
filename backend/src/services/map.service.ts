@@ -386,6 +386,7 @@ function groupByMapId(rows: any[]): Record<string, any[]> {
 export async function listMapsService(
   filters: FilterParams[],
   userId: string,
+  roles: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -399,7 +400,7 @@ export async function listMapsService(
       pageSize: number;
     }
 > {
-  const combinedFilter = buildMapFilters(filters, userId);
+  const combinedFilter = buildMapFilters(filters, userId, roles);
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildMapIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;

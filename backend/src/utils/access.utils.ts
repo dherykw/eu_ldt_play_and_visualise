@@ -5,7 +5,6 @@
  *   Fernando Navarro Páez
  */
 import { MapScope } from "../types/map.types.js";
-import { MapResponse } from "./maps.mapper.js";
 import { Roles } from "../types/roles.enum.js";
 import { authProvider } from "../providers/provider-resolver.js";
 
@@ -16,17 +15,31 @@ export enum AccessTypeEnum {
 
 type AccessType = keyof typeof AccessTypeEnum;
 
-export function hasAccessToRecord(action: AccessType, mapData: MapResponse, userId: string | null, roles: string[]): boolean {
+export function hasAccessToRecord(action: AccessType, data: { owner: string; scope: MapScope }, userId: string | null, roles: string[]): boolean {
     const isAdmin = roles.includes(Roles.ADMIN);
     const isTechnician = roles.includes(Roles.TECHNICIAN);
-    const isOwner = userId === mapData.owner;
-    const isPublic = mapData.scope === MapScope.PUBLIC;
+    const isOwner = userId === data.owner;
+    const isPublic = data.scope === MapScope.PUBLIC;
 
     if (action === 'READ') {
         return isPublic || isTechnician || isAdmin;
     }
 
     return isAdmin || (isTechnician && isOwner);
+}
+
+export function hasAccessToDataLayer(
+  maps: Array<{ owner: string; scope: MapScope }>,
+  userId: string | null,
+  roles: string[]
+): boolean {
+  if (maps.length === 0) {
+    return false;
+  }
+
+  return maps.some((map) =>
+    hasAccessToRecord('READ', map, userId, roles)
+  );
 }
 
 export const getUserInfoSummary = async (accessToken: string | undefined) => {

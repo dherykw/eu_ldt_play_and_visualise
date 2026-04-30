@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { hasAccessToRecord, AccessTypeEnum, getUserInfoSummary } from '../../../src/utils/access.utils.js';
+import { hasAccessToRecord, hasAccessToDataLayer, AccessTypeEnum, getUserInfoSummary } from '../../../src/utils/access.utils.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { MapResponse } from '../../../src/utils/maps.mapper.js';
 import { Roles } from '../../../src/types/roles.enum.js';
@@ -94,7 +94,7 @@ const TEST_CASES_BY_USER_TYPE = [
   },    
 ];
 
-describe('hasAccessToRecord', () => {
+describe('hasAccessTo Record and DataLayer', () => {
   TEST_CASES_BY_USER_TYPE.forEach(({ userType, userId, roles, cases }) => {
     describe(userType, () => {
       it.each(cases)(`should return $expected for $action access when map is $scope`, ({ action, scope, expected }) => {
@@ -103,6 +103,11 @@ describe('hasAccessToRecord', () => {
         const result = hasAccessToRecord(action, mapData, userId, roles);
         
         expect(result).toBe(expected);
+
+        if (action === AccessTypeEnum.READ) {
+          const layerAccess = hasAccessToDataLayer([{ owner: 'anyone', scope }], userId, roles);
+          expect(layerAccess).toBe(expected);
+        }
       });
     });
   });

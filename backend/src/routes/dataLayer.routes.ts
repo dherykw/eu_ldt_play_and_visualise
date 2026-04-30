@@ -98,9 +98,6 @@ export async function dataLayerRoutes(server: FastifyInstance) {
   server.get<DataLayerRoute>(
     '/dataLayers/:dataLayerId/updateLayer',
     {
-      preValidation: [
-        server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN, Roles.USER]),
-      ],
       schema: getDataLayerDataSchema,
     },
     getDataLayerData

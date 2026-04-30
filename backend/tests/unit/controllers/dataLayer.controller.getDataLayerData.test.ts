@@ -20,6 +20,10 @@ import {
 } from '../../../src/types/dataLayer.types';
 import { getAPIAuthInfo } from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import { getUCSToken } from '../../../src/utils/dataLayerData/getUCSToken';
+import { Map as MapModel } from '../../../src/models/map.model.js';
+import { authProvider } from '../../../src/providers/provider-resolver';
+import { Roles } from '../../../src/types/roles.enum';
+import { MapScope } from '../../../src/types/map.types.js';
 
 vi.mock('../../../src/services/dataLayerData.service', () => ({
   fetchDataLayerData: vi.fn(),
@@ -32,16 +36,28 @@ vi.mock('../../../src/services/dataLayer.service', () => ({
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
   streamDataLayerData: vi.fn(),
 }));
+vi.mock('../../../src/models/map.model.js', () => ({
+  Map: {
+    findAll: vi.fn(),
+  },
+}));
+vi.mock('../../../src/providers/provider-resolver', () => ({
+  authProvider: {
+    getUserInfo: vi.fn(),
+  },
+}));
 function createMockFastifyRequest({
   params = {},
   headers = {},
   query = {},
   raw = undefined,
+  cookies = {},
 }: Partial<{
   params: any;
   headers: any;
   query: any;
   raw: any;
+  cookies: any;
 }>): FastifyRequest<{
   Params: DataLayerParams;
   Querystring: { type?: DataLayerDataType };
@@ -50,14 +66,16 @@ function createMockFastifyRequest({
     params,
     headers,
     query,
+    cookies,
     raw: raw ?? { context: {} },
-    // Add socket property for SSE disconnect logic
     socket: raw?.socket,
   } as unknown as FastifyRequest<{
     Params: DataLayerParams;
     Querystring: { type?: DataLayerDataType };
   }>;
 }
+
+const FAKE_TOKEN = `fake_access_token-${Date.now()  }`;
 
 describe('getDataLayerData', () => {
   const FAKE_FRONTEND_URL = 'http://fake-frontend-url.com:2025';
@@ -78,10 +96,23 @@ describe('getDataLayerData', () => {
         setNoDelay: vi.fn(),
       },
     };
-    // Mock getDataLayerByIdService to return a valid data layer
     vi.mocked(getDataLayerByIdService).mockResolvedValue({
       id: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Data Layer',
+    } as any);
+    vi.mocked(MapModel.findAll).mockResolvedValue([
+      {
+        id: 'map-1',
+        scope_type: MapScope.PUBLIC,
+        owner_id: 'user-123',
+      },
+    ] as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: {
+        sub: 'user-123',
+        roles: [Roles.TECHNICIAN],
+      },
+      roles: [Roles.TECHNICIAN],
     } as any);
   });
 
@@ -89,7 +120,7 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = createMockFastifyRequest({
       params: { dataLayerId },
-      headers: { cookie: 'test_cookie_string' },
+      cookies: { access_token: FAKE_TOKEN },
       query: { type: DataLayerDataType.GEO },
     });
     const mockReply = {
@@ -141,7 +172,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { cookie: 'test_cookie_string' },
+      headers: {},
+      cookies: { access_token: FAKE_TOKEN },
       query: { type: DataLayerDataType.BASE },
       raw: { context: {} },
     };
@@ -175,7 +207,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { cookie: 'test_cookie_string' },
+      headers: {},
+      cookies: { access_token: FAKE_TOKEN },
       query: { type: DataLayerDataType.GEO },
       raw: { context: {} },
     };
@@ -209,7 +242,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { cookie: 'test_cookie_string' },
+      headers: {},
+      cookies: { access_token: FAKE_TOKEN },
       query: {},
       raw: { context: {} },
     };
@@ -243,7 +277,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { cookie: 'test_cookie_string' },
+      headers: {},
+      cookies: { access_token: FAKE_TOKEN },
       query: { type: 'invalid_type' },
       raw: { context: {} },
     };
@@ -277,7 +312,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      headers: { accept: 'text/event-stream' },
+      cookies: { access_token: FAKE_TOKEN },
       query: {},
       raw: mockRaw,
       socket: mockRaw.socket,
@@ -351,7 +387,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = {
       params: { dataLayerId },
-      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      headers: { accept: 'text/event-stream' },
+      cookies: { access_token: FAKE_TOKEN },
       query: {},
       raw: mockRaw,
       socket: mockRaw.socket,
@@ -393,7 +430,8 @@ describe('getDataLayerData', () => {
     const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
     const mockRequest = createMockFastifyRequest({
       params: { dataLayerId },
-      headers: { accept: 'text/event-stream', cookie: 'test_cookie_string' },
+      headers: { accept: 'text/event-stream' },
+      cookies: { access_token: FAKE_TOKEN },
       query: {},
       raw: mockRaw,
     });

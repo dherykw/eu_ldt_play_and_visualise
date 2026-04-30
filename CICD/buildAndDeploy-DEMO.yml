@@ -8,6 +8,8 @@ pool:
 
 variables:
   tag: '$(Build.BuildId)'
+  CONTAINER_IMAGE_TOOL_BE_TAG: 'be-$(Build.BuildId)'
+  CONTAINER_IMAGE_TOOL_FE_TAG: 'fe-$(Build.BuildId)'
 
 jobs:
 - job: buildAndPushDockerfileDEMO
@@ -22,7 +24,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-demo
         dockerfile: Dockerfile.backend
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           be-$(tag)
 
@@ -32,7 +34,7 @@ jobs:
         command: buildAndPush
         repository: eu-ldt-pv-demo
         dockerfile: Dockerfile.frontend
-        containerRegistry: EU-LDT-Toolbox-ACR-Shared
+        containerRegistry: EU-LDT-Toolbox-ACR-Shared-INT
         tags: |
           fe-$(tag)
 

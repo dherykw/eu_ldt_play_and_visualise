@@ -5,7 +5,7 @@
  *   Piotr Gajownik
  *   Fernando Navarro Páez
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
@@ -57,18 +57,19 @@ function getPlotPayload(dataLayerId: string) {
   };
 }
 
-test.describe('Maps CRUD', () => {
+test.describe('Maps', () => {
+  const mapBase = JSON.parse(
+    fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
+  );
+  const municipality = JSON.parse(
+    fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/Valencia.json', 'utf8')
+  );
+  const mapLayer = getLayerPayload();
+  const mapPlot = getPlotPayload(mapLayer.id);
+
   test('POST -> PUT -> DELETE', async () => {
     const api = await newApiContext();
     const name = `test-map-${randSuffix()}`;
-    const mapBase = JSON.parse(
-      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
-    );
-    const municipality = JSON.parse(
-      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/Valencia.json', 'utf8')
-    );
-    const mapLayer = getLayerPayload();
-    const mapPlot = getPlotPayload(mapLayer.id);
 
     const createPayload: any = {
       ...DEFAULT_MAP_FIELDS,
@@ -161,4 +162,54 @@ test.describe('Maps CRUD', () => {
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
+
+  ['PRIVATE', 'RESTRICTED'].forEach((scope) => {
+    test(`Anonymous user - ${scope} Maps`, async () => {
+      const api = await newApiContext();
+      const name = `test-map-${randSuffix()}`;
+
+      const createPayload: any = {
+        ...DEFAULT_MAP_FIELDS,
+        name,
+        scope,
+        style_url: mapBase.id,
+        municipalities: [],
+        layers: [mapLayer],
+        plots: [mapPlot],
+      };
+      const createRes = await api.post(baseURL + '/maps', { data: createPayload });
+      expect(createRes.status()).toBe(201);
+
+      const created = await createRes.json();
+      const id = created?.id;
+      expect(id, 'Map ID should be returned').toBeDefined();
+
+      const listResUser = await api.get(baseURL + '/maps');
+      expect(listResUser.status()).toBe(200);
+      const listDataUser = await listResUser.json();
+      const found = listDataUser.find((m: any) => m.id === id);
+      expect(found, 'Created map should be visible in the list').toBeDefined();
+
+      const getByIdResUser = await api.get(baseURL + `/maps/${id}`);
+      expect(getByIdResUser.status(), 'Created map should be retrievable by ID').toBe(200);
+
+      const anonApi = await request.newContext({baseURL});
+      const listResAnon = await anonApi.get(baseURL + '/maps');
+      expect(listResAnon.status()).toBe(200);
+
+      const listDataAnon = await listResAnon.json();
+      const allPublic = listDataAnon.every((m: any) => m.scope === 'PUBLIC');
+      expect(allPublic, 'All maps visible to anonymous users should be PUBLIC').toBe(true);
+
+      const foundAnon = listDataAnon.find((m: any) => m.id === id);
+      expect(foundAnon, `${scope} map should not be visible to anonymous users`).toBeUndefined();
+
+      const getByIdResAnon = await anonApi.get(baseURL + `/maps/${id}`);
+      expect(getByIdResAnon.status(), `${scope} map should return 403 for anonymous users`).toBe(403);
+
+      const deleteRes = await api.delete(baseURL + `/maps/${id}`);
+      expect(deleteRes.status()).toBe(204);
+    });
+  });
+
 });

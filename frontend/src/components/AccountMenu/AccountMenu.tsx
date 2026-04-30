@@ -5,6 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
+import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -12,6 +13,9 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useActiveSession } from '../../context/ActiveSessionContext';
+import { useAppConfigContext } from '../../context/AppConfigContext';
+import { redirectToLogin } from '../../services/auth.service';
 import LogoutDialog from '../LogoutDialog/LogoutDialog';
 
 interface Props {
@@ -22,10 +26,19 @@ interface Props {
 function AccountMenu({ anchorEl, handleClose }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const { user } = useActiveSession();
+  const { config } = useAppConfigContext();
 
   const handleOpenLogoutDialog = () => {
     handleClose();
     setOpen(true);
+  };
+
+  const handleLogin = () => {
+    handleClose();
+    if (config) {
+      redirectToLogin(config.apiBaseUrl);
+    }
   };
 
   const handleCloseLogoutDialog = () => {
@@ -57,7 +70,7 @@ function AccountMenu({ anchorEl, handleClose }: Props) {
         }}
       >
         <MenuItem
-          onClick={handleOpenLogoutDialog}
+          onClick={user ? handleOpenLogoutDialog : handleLogin}
           sx={{
             '&:hover': {
               backgroundColor: '#d8e2ff',
@@ -78,7 +91,7 @@ function AccountMenu({ anchorEl, handleClose }: Props) {
               },
             }}
           >
-            <LogoutOutlinedIcon />
+            {user ? <LogoutOutlinedIcon /> : <LoginOutlinedIcon />}
           </ListItemIcon>
           <ListItemText
             sx={{
@@ -92,7 +105,7 @@ function AccountMenu({ anchorEl, handleClose }: Props) {
               },
             }}
           >
-            {t('toolbar.menus.account.logout')}
+            {user ? t('toolbar.menus.account.logout') : t('toolbar.menus.account.login')}
           </ListItemText>
         </MenuItem>
       </Menu>

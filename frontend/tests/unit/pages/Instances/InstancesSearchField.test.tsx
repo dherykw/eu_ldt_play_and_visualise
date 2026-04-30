@@ -5,7 +5,7 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import InstancesSearchField from '../../../../src/pages/Instances/InstancesSearchField';
 
 describe('InstancesSearchField Component', () => {
@@ -96,16 +96,16 @@ describe('InstancesSearchField Component', () => {
     expect(mockOnFilterIconClick).toHaveBeenCalledTimes(1);
   });
 
-  it('should disable filter icon button when onFilterIconClick is not provided', () => {
+  it('should not render filter icon button when onFilterIconClick is not provided', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} />);
-    const filterButton = screen.getByRole('button', { name: 'filter icon' });
-    expect(filterButton).toBeDisabled();
+    const filterButton = screen.queryByRole('button', { name: 'filter icon' });
+    expect(filterButton).not.toBeInTheDocument();
   });
 
-  it('should disable filter icon button when onFilterIconClick is explicitly undefined', () => {
+  it('should not render filter icon button when onFilterIconClick is explicitly undefined', () => {
     render(<InstancesSearchField value="" onChange={mockOnChange} onFilterIconClick={undefined} />);
-    const filterButton = screen.getByRole('button', { name: 'filter icon' });
-    expect(filterButton).toBeDisabled();
+    const filterButton = screen.queryByRole('button', { name: 'filter icon' });
+    expect(filterButton).not.toBeInTheDocument();
   });
 
   it('should render with default width when width prop is not provided', () => {

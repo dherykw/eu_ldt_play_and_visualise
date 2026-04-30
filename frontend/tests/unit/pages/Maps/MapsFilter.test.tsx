@@ -4,16 +4,21 @@
  * Authors:
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import MapsFilter from '../../../../src/pages/Maps/MapsFilter';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { useApiService } from '../../../../src/context/ApiServiceContext';
+import MapsFilter from '../../../../src/pages/Maps/MapsFilter';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/context/ApiServiceContext');
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
 
 const mockUseApiService = useApiService as jest.MockedFunction<typeof useApiService>;
+const mockUseActiveSession = useActiveSession as jest.Mock;
 
 describe('MapsFilter Component', () => {
   const mockOnFiltersChange = jest.fn();
@@ -22,6 +27,12 @@ describe('MapsFilter Component', () => {
   beforeEach(() => {
     mockOnFiltersChange.mockClear();
     mockGetAll.mockClear();
+    mockUseActiveSession.mockReturnValue({
+      user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+      setUser: jest.fn(),
+    });
     mockUseApiService.mockReturnValue({
       getAll: mockGetAll,
       create: jest.fn(),

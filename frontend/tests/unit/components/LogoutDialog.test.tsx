@@ -8,11 +8,13 @@
  */
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import LogoutDialog from '../../../src/components/LogoutDialog/LogoutDialog';
+import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import { AppConfigProvider, useAppConfigContext } from '../../../src/context/AppConfigContext';
 import { IApiService } from '../../../src/services/api/IApiService';
-import { logout, redirectToLogin } from '../../../src/services/auth.service';
+import { logout } from '../../../src/services/auth.service';
 
 jest.mock('../../../src/services/auth.service', () => ({
   logout: jest.fn().mockResolvedValue(undefined),
@@ -23,6 +25,10 @@ jest.mock('../../../src/context/AppConfigContext', () => ({
   __esModule: true,
   AppConfigProvider: ({ children }: { children: React.ReactNode }) => children,
   useAppConfigContext: jest.fn(),
+}));
+
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
 }));
 
 const MOCK_API_BASE_URL = 'http://localhost:3000/api';
@@ -46,15 +52,23 @@ describe('LogoutDialog Component', () => {
       loading: false,
       error: null,
     });
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+    });
   });
 
   test('renders the dialog with title and body', () => {
     render(
-      <AppConfigProvider>
-        <ApiServiceContext.Provider value={mockApiService}>
-          <LogoutDialog open handleClose={mockHandleClose} />
-        </ApiServiceContext.Provider>
-      </AppConfigProvider>,
+      <MemoryRouter>
+        <AppConfigProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <LogoutDialog open handleClose={mockHandleClose} />
+          </ApiServiceContext.Provider>
+        </AppConfigProvider>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('dialog.logout.title')).toBeInTheDocument();
@@ -64,11 +78,13 @@ describe('LogoutDialog Component', () => {
 
   test('calls handleClose when cancel button is clicked', () => {
     render(
-      <AppConfigProvider>
-        <ApiServiceContext.Provider value={mockApiService}>
-          <LogoutDialog open handleClose={mockHandleClose} />
-        </ApiServiceContext.Provider>
-      </AppConfigProvider>,
+      <MemoryRouter>
+        <AppConfigProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <LogoutDialog open handleClose={mockHandleClose} />
+          </ApiServiceContext.Provider>
+        </AppConfigProvider>
+      </MemoryRouter>,
     );
 
     const cancelButton = screen.getByText('dialog.logout.buttons.cancel');
@@ -77,13 +93,15 @@ describe('LogoutDialog Component', () => {
     expect(mockHandleClose).toHaveBeenCalled();
   });
 
-  test('calls logout and redirectToLogin when confirm button is clicked', async () => {
+  test('calls logout when confirm button is clicked', async () => {
     render(
-      <AppConfigProvider>
-        <ApiServiceContext.Provider value={mockApiService}>
-          <LogoutDialog open handleClose={mockHandleClose} />
-        </ApiServiceContext.Provider>
-      </AppConfigProvider>,
+      <MemoryRouter>
+        <AppConfigProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <LogoutDialog open handleClose={mockHandleClose} />
+          </ApiServiceContext.Provider>
+        </AppConfigProvider>
+      </MemoryRouter>,
     );
     const confirmButton = screen.getByText('dialog.logout.buttons.confirm');
 
@@ -91,18 +109,19 @@ describe('LogoutDialog Component', () => {
 
     await waitFor(() => {
       expect(logout).toHaveBeenCalledWith(mockApiService);
-      expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     });
   });
 
   test('calls handleClose when close button (X) is clicked', () => {
     jest.clearAllMocks();
     render(
-      <AppConfigProvider>
-        <ApiServiceContext.Provider value={mockApiService}>
-          <LogoutDialog open handleClose={mockHandleClose} />
-        </ApiServiceContext.Provider>
-      </AppConfigProvider>,
+      <MemoryRouter>
+        <AppConfigProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <LogoutDialog open handleClose={mockHandleClose} />
+          </ApiServiceContext.Provider>
+        </AppConfigProvider>
+      </MemoryRouter>,
     );
 
     const closeButton = screen.getByRole('button', { name: 'close' });

@@ -57,7 +57,11 @@ describe('useAuth', () => {
   const setExpiredActiveSession = jest.fn();
 
   beforeEach(() => {
-    (useActiveSession as jest.Mock).mockReturnValue({ setUser, setExpiredActiveSession });
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser,
+      setExpiredActiveSession,
+    });
     (useAppConfigContext as jest.Mock).mockReturnValue({
       config: { apiBaseUrl: MOCK_API_BASE_URL },
       loading: false,
@@ -216,5 +220,55 @@ describe('useAuth', () => {
 
     expect(setExpiredActiveSession).not.toHaveBeenCalled();
     expect(refreshTokens).toHaveBeenCalledTimes(2);
+  });
+
+  test('should skip fetch and return user from context when user already exists', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: MOCK_USER,
+      setUser,
+      setExpiredActiveSession,
+    });
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.user).toEqual(MOCK_USER);
+    expect(refreshTokens).not.toHaveBeenCalled();
+    expect(isAuthenticated).not.toHaveBeenCalled();
+  });
+
+  test('should not redirect to login when required is false and auth fails', async () => {
+    (refreshTokens as jest.Mock).mockRejectedValueOnce(new Error('Refresh failed'));
+    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+
+    const { result } = renderHook(() => useAuth({ required: false }), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(redirectToLogin).not.toHaveBeenCalled();
+    expect(result.current.user).toBe(null);
+  });
+
+  test('should skip fetch when required is false and user already exists in context', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: MOCK_USER,
+      setUser,
+      setExpiredActiveSession,
+    });
+
+    const { result } = renderHook(() => useAuth({ required: false }), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    expect(result.current.loading).toBe(false);
+    expect(result.current.user).toEqual(MOCK_USER);
+    expect(refreshTokens).not.toHaveBeenCalled();
+    expect(isAuthenticated).not.toHaveBeenCalled();
   });
 });

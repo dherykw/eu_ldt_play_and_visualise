@@ -83,10 +83,17 @@ const Sidebar = function Sidebar() {
     return requiredRoles.some((role) => user.roles.includes(role));
   };
 
+  const isItemVisible = (item: SidebarItem) => {
+    if (item.to === APP_ROUTES.MAPS_VISUALISATION || item.to === APP_ROUTES.ALL_REPORTS) {
+      return true;
+    }
+    return userHasRequiredRole(item.requiredRoles);
+  };
+
   return (
     <Box component="nav" sx={sidebarNavSx}>
       {sidebarItems.map((item) => {
-        if (userHasRequiredRole(item.requiredRoles)) {
+        if (isItemVisible(item)) {
           const isMapsParent =
             item.to === APP_ROUTES.MAPS_VISUALISATION &&
             location.pathname.startsWith('/maps_visualisation/');

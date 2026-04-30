@@ -16,6 +16,7 @@ import { Box, IconButton, Tooltip } from '@mui/material';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 import useApiCall from '../../hooks/useApiCall';
@@ -38,14 +39,17 @@ function Toolbar() {
   const helpWindowRef = useRef<Window | null>(null);
 
   const { config } = useAppConfigContext();
+  const { user } = useActiveSession();
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
     apiService as FetchApiService,
   );
 
   useEffect(() => {
-    makeCall('getTools', 'GET');
-  }, [makeCall]);
+    if (user) {
+      makeCall('getTools', 'GET');
+    }
+  }, [makeCall, user]);
 
   const handleToolsMenuOpen = (event: MouseEvent<HTMLElement>) => {
     setToolsAnchorEl(event.currentTarget);

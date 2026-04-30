@@ -4,16 +4,17 @@
  * Authors:
  *   Pablo Bruixola
  */
-import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FilterSection from '../../components/Filters/FilterSection';
-import FilterPanel from '../../components/Filters/FilterPanel';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
+import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
+import FilterPanel from '../../components/Filters/FilterPanel';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
+import FilterSection from '../../components/Filters/FilterSection';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
 import { DataLayerModel } from '../../models/dataLayers.model';
 
@@ -28,6 +29,7 @@ const MAP_SCOPES = ['PRIVATE', 'RESTRICTED', 'PUBLIC'];
 
 function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
   const { t } = useTranslation();
+  const { user } = useActiveSession();
   const apiService = useApiService();
   const [tempScope, setTempScope] = useState<string>('');
   const [tempStyle, setTempStyle] = useState<string>('');
@@ -65,8 +67,10 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
       });
       setDataLayersMap(map);
     };
-    void fetchDataLayers();
-  }, [apiService]);
+    if (user) {
+      void fetchDataLayers();
+    }
+  }, [apiService, user]);
 
   useEffect(() => {
     if (showFiltersPanel) {
@@ -115,7 +119,7 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
       currentFilters={currentFilters}
       nameFilterValue={nameFilter?.value as string | undefined}
       onSearchChange={handleSearchChange}
-      onFilterIconClick={handleToggleFiltersPanel}
+      onFilterIconClick={user ? handleToggleFiltersPanel : undefined}
     >
       {scopeFilter && (
         <AppliedFilterChip

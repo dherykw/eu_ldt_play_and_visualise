@@ -15,7 +15,7 @@ interface FilterSectionProps {
   readonly currentFilters: IFilter[];
   readonly nameFilterValue: string | undefined;
   readonly onSearchChange: (value: string) => void;
-  readonly onFilterIconClick: () => void;
+  readonly onFilterIconClick?: () => void;
   readonly children: ReactNode;
 }
 

@@ -25,14 +25,14 @@ import Assets from './pages/Assets/Assets';
 import DataLayers from './pages/DataLayers/DataLayers';
 import DataSources from './pages/DataSources/DataSources';
 import ErrorPage from './pages/ErrorPage/ErrorPage';
+import Instances from './pages/Instances/Instances';
 import LogRevision from './pages/LogRevision/LogRevision';
 import MapsVisualisation from './pages/Maps/Maps';
 import Municipalities from './pages/Municipalities/Municipalities';
 import Plots from './pages/Plots/Plots';
+import Reports from './pages/Report/Reports';
 import FetchApiService from './services/api/FetchApiService';
 import theme from './theme/theme';
-import Instances from './pages/Instances/Instances';
-import Reports from './pages/Report/Reports';
 
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
@@ -74,33 +74,36 @@ function AppContent() {
     <ApiServiceContext.Provider value={apiService}>
       <ErrorBoundary>
         <Routes>
-          <Route element={<AuthGuard />}>
-            <Route element={<AppScaffold />}>
-              <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
+          <Route element={<AppScaffold />}>
+            {/* Public routes - no auth required */}
+            <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
+            <Route
+              path={APP_ROUTES.MAPS}
+              element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
+            />
+            <Route
+              path={APP_ROUTES.MAPS_VISUALISATION}
+              element={
+                // eslint-disable-next-line react/jsx-wrap-multilines
+                <ReadOnlyProvider>
+                  <MapsVisualisation />
+                </ReadOnlyProvider>
+              }
+            />
+            <Route
+              path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
+              element={
+                // eslint-disable-next-line react/jsx-wrap-multilines
+                <ReadOnlyProvider>
+                  <MapsVisualisation />
+                </ReadOnlyProvider>
+              }
+            />
+
+            {/* Protected routes - auth required */}
+            <Route element={<AuthGuard />}>
               <Route path={APP_ROUTES.DATASOURCES} element={<DataSources />} />
               <Route path={APP_ROUTES.MUNICIPALITIES} element={<Municipalities />} />
-              <Route
-                path={APP_ROUTES.MAPS}
-                element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />}
-              />
-              <Route
-                path={APP_ROUTES.MAPS_VISUALISATION}
-                element={
-                  // eslint-disable-next-line react/jsx-wrap-multilines
-                  <ReadOnlyProvider>
-                    <MapsVisualisation />
-                  </ReadOnlyProvider>
-                }
-              />
-              <Route
-                path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
-                element={
-                  // eslint-disable-next-line react/jsx-wrap-multilines
-                  <ReadOnlyProvider>
-                    <MapsVisualisation />
-                  </ReadOnlyProvider>
-                }
-              />
               <Route path={APP_ROUTES.DATALAYERS} element={<DataLayers />} />
               <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
               <Route path="/assets" element={<Assets />} />

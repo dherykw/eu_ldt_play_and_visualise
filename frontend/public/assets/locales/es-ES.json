@@ -596,6 +596,7 @@
     "menus": {
       "account": {
         "settings": "Configuración",
+        "login": "Iniciar sesión",
         "logout": "Cerrar sesión"
       }
     }

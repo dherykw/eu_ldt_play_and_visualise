@@ -594,6 +594,7 @@
     "menus": {
       "account": {
         "settings": "Settings",
+        "login": "Log in",
         "logout": "Log out"
       }
     }

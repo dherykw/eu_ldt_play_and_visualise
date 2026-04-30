@@ -12,6 +12,7 @@ import { Box, useMediaQuery } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { MapLayoutContext } from '../../context/MapLayoutContext';
+import useAuth from '../../hooks/useAuth';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
 import Sidebar from '../Sidebar/Sidebar';
 import Toolbar from '../Toolbar/Toolbar';
@@ -23,6 +24,8 @@ function AppScaffold() {
   const isLargeScreen = useMediaQuery('(min-width: 1025px)');
   const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
   const [isMapLayout, setIsMapLayout] = useState(false);
+
+  useAuth({ required: false });
 
   const handleSetIsMapLayout = useCallback((value: boolean) => {
     setIsMapLayout(value);

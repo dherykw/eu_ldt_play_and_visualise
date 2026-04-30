@@ -6,7 +6,7 @@
  *   Luis Aviles
  *   Anthony Leon
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import { User } from '../models/user.model';
@@ -14,11 +14,17 @@ import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
 import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
 
-const useAuth = () => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { setUser, setExpiredActiveSession } = useActiveSession();
+interface UseAuthOptions {
+  required?: boolean;
+}
+
+const useAuth = ({ required = true }: UseAuthOptions = {}) => {
+  const { user, setUser, setExpiredActiveSession } = useActiveSession();
+  const [currentUser, setCurrentUser] = useState<User | null>(user);
+  const [loading, setLoading] = useState(!user);
   const { config } = useAppConfigContext();
+  const userRef = useRef(user);
+  userRef.current = user;
 
   const apiService = useMemo(() => {
     if (config) {
@@ -28,6 +34,12 @@ const useAuth = () => {
   }, [config]);
 
   useEffect(() => {
+    if (userRef.current) {
+      setCurrentUser(userRef.current);
+      setLoading(false);
+      return;
+    }
+
     let intervalId: NodeJS.Timeout | undefined;
 
     const fetchUser = async () => {
@@ -60,7 +72,7 @@ const useAuth = () => {
           }
         }, refreshInterval);
       } catch (error) {
-        if (!(error instanceof CustomError && error.category === 'network')) {
+        if (required && !(error instanceof CustomError && error.category === 'network')) {
           redirectToLogin(config.apiBaseUrl);
         }
       } finally {
@@ -74,7 +86,7 @@ const useAuth = () => {
         clearInterval(intervalId);
       }
     };
-  }, [setUser, setExpiredActiveSession, config, apiService]);
+  }, [setUser, setExpiredActiveSession, config, apiService, required]);
 
   return { loading, user: currentUser };
 };

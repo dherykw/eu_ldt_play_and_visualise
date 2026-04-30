@@ -595,6 +595,7 @@
     "menus": {
       "account": {
         "settings": "Einstellungen",
+        "login": "Anmelden",
         "logout": "Abmelden"
       }
     }

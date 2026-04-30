@@ -77,6 +77,10 @@ development/haproxy/certs/
 
 #### Technologies ####
 ### Deployment ###
+## Deploy script runtime files ##
+deploy/.terraform-outputs
+deploy/.env
+
 ## Terraform/OpenTofu ##
 # Local .terraform directories
 **/.terraform/*

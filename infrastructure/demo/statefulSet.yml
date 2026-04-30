@@ -40,7 +40,7 @@ spec:
 
       containers:
       - name: tool1-be
-        image: euldtshared.azurecr.io/eu-ldt-pv-demo:_%CONTAINER_IMAGE_TOOL_BE_TAG%_
+        image: _%TF_ACR_LOGIN_SERVER%_/playvisualise:_%CONTAINER_IMAGE_TOOL_BE_TAG%_
         imagePullPolicy: Always
         resources:
           limits:
@@ -84,7 +84,7 @@ spec:
 #          failureThreshold: 60
 #          periodSeconds: 10
       - name: tool1-fe
-        image: euldtshared.azurecr.io/eu-ldt-pv-demo:_%CONTAINER_IMAGE_TOOL_FE_TAG%_
+        image: _%TF_ACR_LOGIN_SERVER%_/playvisualise:_%CONTAINER_IMAGE_TOOL_FE_TAG%_
         imagePullPolicy: Always
         resources:
           limits:

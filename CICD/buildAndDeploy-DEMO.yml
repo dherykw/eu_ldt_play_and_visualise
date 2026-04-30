@@ -45,6 +45,10 @@ jobs:
   - group: 'Tool 1 - Resources Configuration - DEMO'
   - group: 'Toolbox Shared Infrastructure - DEMO'
   steps:
+    - script: |
+        echo "##vso[task.setvariable variable=CONTAINER_IMAGE_TOOL_BE_TAG]be-$(Build.BuildId)"
+        echo "##vso[task.setvariable variable=CONTAINER_IMAGE_TOOL_FE_TAG]fe-$(Build.BuildId)"
+      displayName: "Set image tag variables"
     - task: replacetokens@5
       displayName: "Replace tokens Tools"
       inputs:

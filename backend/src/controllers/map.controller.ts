@@ -323,9 +323,6 @@ export const exportMapImage = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
 
     const exportData = validateExportData(req.query.exportData ?? '{}');
 
@@ -337,15 +334,13 @@ export const exportMapImage = async (
       });
     }
 
-    const mapData = await getMapByIdService(mapId);
+    const { mapData, hasAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
+      AccessTypeEnum.READ
+    );
 
-    const hasWriteAccess = hasAccessToRecord('WRITE', mapData, userInfo.sub, roles);
-    mapData.actions.readOnly = !hasWriteAccess;
-
-    if (
-      mapData?.scope === MapScope.PRIVATE &&
-      mapData?.owner !== userInfo.sub
-    ) {
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User attempted to export private map they do not own';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({

@@ -515,27 +515,6 @@ describe('mapRoutes', () => {
       expect(controller.exportMapImage).toHaveBeenCalled();
     });
 
-    test('denies access if user does not have Technician role', async () => {
-      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['User'],
-      });
-
-      const response = await server.inject({
-        method: 'GET',
-        url: `/maps/${mapId}/image?exportData=${encodeURIComponent(
-          exportDataString
-        )}`,
-        headers: {
-          authorization: fakeBearerToken,
-        },
-      });
-
-      expect(response.statusCode).toBe(403);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
-    });
-
     test('returns 400 if exportData is missing', async () => {
       const response = await server.inject({
         method: 'GET',
@@ -859,8 +838,6 @@ describe('mapRoutes - Route Registration', () => {
 
     const getCall3 = mockGet.mock.calls[3];
     expect(getCall3[0]).toBe('/maps/:mapId/image');
-    expect(getCall3[1]).toHaveProperty('preValidation');
-    expect(getCall3[1].preValidation).toHaveLength(1);
     expect(getCall3[1]).toHaveProperty('schema');
     expect(getCall3[2]).toBe(exportMapImage);
 
@@ -901,7 +878,7 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall8[1]).toHaveProperty('schema');
     expect(getCall8[2]).toBe(checkMapPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(10);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

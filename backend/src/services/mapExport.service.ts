@@ -20,7 +20,7 @@ import { ExportParams } from '../types/export.type.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 
 export async function exportMapAsImage(
-  mapData: MapResponse | null,
+  mapData: Omit<MapResponse, 'owner'> | null,
   exportData: ExportParams
 ): Promise<Buffer> {
   const { format, width, height, legend, layers: onlyLayers } = exportData;

@@ -98,10 +98,7 @@ export async function mapRoutes(server: FastifyInstance) {
 
   server.get<ExportRoute>(
     '/maps/:mapId/image',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: exportMapImageSchema,
-    },
+    { schema: exportMapImageSchema }, 
     exportMapImage
   );
 

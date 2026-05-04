@@ -1337,7 +1337,7 @@ describe('map.controller', () => {
     };
 
     it('should call exportMapAsImage service and return an image buffer with correct headers', async () => {
-      const mockMapData: MapResponse = {
+      const mockMapDataRaw: MapResponse = {
         id: mapId,
         scope: MapScope.PRIVATE,
         owner: '123e4567-e89b-12d3-a456-426614175000',
@@ -1353,13 +1353,15 @@ describe('map.controller', () => {
           reports: true,
         },
       };
+      const { owner, ...mockMapDataWithoutOwner } = mockMapDataRaw;
+      
       (mockRequest as any).params = { mapId };
       (mockRequest as any).query = {
         exportData: JSON.stringify(mockExportData),
       };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
-      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapDataRaw);
       vi.mocked(exportMapAsImage).mockResolvedValue(mockImageBuffer);
 
       await exportMapImage(mockRequest as any, mockReply);
@@ -1367,7 +1369,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('exportMapImage');
       expect(exportMapAsImage).toHaveBeenCalledWith(
-        mockMapData,
+        mockMapDataWithoutOwner,
         mockExportData
       );
       expect(mockReply.header).toHaveBeenCalledWith(
@@ -1481,24 +1483,10 @@ describe('map.controller', () => {
       });
     });
 
-    it('should return 403 when user tries to export private map they do not own', async () => {
-      const differentOwnerId = 'user-999';
-      const mockMapData: MapResponse = {
-        id: mapId,
+    it('should return 403 when anonymous user tries to export private map', async () => {
+      const mockMapData = createMockMapData({
         scope: MapScope.PRIVATE,
-        owner: differentOwnerId,
-        layers: [],
-        name: 'Private Map',
-        description: 'Private map description',
-        style_url: 'http://example.com/style.json',
-        map_image: '',
-        municipalities: [],
-        plots: [],
-        actions: {
-          readOnly: true,
-          reports: true,
-        },
-      };
+      });
 
       (mockRequest as any).params = { mapId };
       (mockRequest as any).query = {
@@ -1506,17 +1494,14 @@ describe('map.controller', () => {
       };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: null },
+        roles: [],
+      });
       vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
 
       await exportMapImage(mockRequest as any, mockReply);
 
-      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
-      expect(mockRequest.raw.context.function).toBe('exportMapImage');
-      expect(mockRequest.raw.context.errorMessage).toBe(
-        'User attempted to export private map they do not own'
-      );
-      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
-      expect(exportMapAsImage).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map',

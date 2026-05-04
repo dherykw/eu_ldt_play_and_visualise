@@ -18,6 +18,8 @@ const DEFAULT_MAP_FIELDS = {
   municipalities: [],
 };
 
+const DEFAULT_EXPORT_PAYLOAD = {"format":"png","width":800,"height":600,"legend":false,"layers":[]}
+
 function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
 }
@@ -124,6 +126,16 @@ test.describe('Maps', () => {
       changes: ['CREATE', 'UPDATE'],
     });
 
+    const exportResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+    expect(exportResUser.status(), `Map should be exportable for users`).toBe(200);
+
+    const anonApi = await request.newContext({ baseURL });
+    const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
+    expect(getResAnon.status()).toBe(200);
+
+    const exportResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+    expect(exportResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
+
     const deleteRes = await api.delete(baseURL + `/maps/${id}`);
     expect(deleteRes.status()).toBe(204);
 
@@ -184,6 +196,9 @@ test.describe('Maps', () => {
       const id = created?.id;
       expect(id, 'Map ID should be returned').toBeDefined();
 
+      const exportResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+      expect(exportResUser.status(), `${scope} map should be exportable`).toBe(200);
+
       const listResUser = await api.get(baseURL + '/maps');
       expect(listResUser.status()).toBe(200);
       const listDataUser = await listResUser.json();
@@ -206,6 +221,9 @@ test.describe('Maps', () => {
 
       const getByIdResAnon = await anonApi.get(baseURL + `/maps/${id}`);
       expect(getByIdResAnon.status(), `${scope} map should return 403 for anonymous users`).toBe(403);
+
+      const exportResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+      expect(exportResAnon.status(), `${scope} map should not be exportable for anonymous users`).toBe(403);
 
       const deleteRes = await api.delete(baseURL + `/maps/${id}`);
       expect(deleteRes.status()).toBe(204);

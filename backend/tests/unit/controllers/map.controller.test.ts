@@ -63,6 +63,10 @@ const createMockMapData = (overrides?: Partial<MapResponse>): MapResponse => ({
   layers: [],
   plots: [],
   municipalities: [],
+  actions: {
+    readOnly: false,
+    reports: true,
+  },
   ...overrides,
 });
 
@@ -199,6 +203,10 @@ describe('map.controller', () => {
           },
         ],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
 
       (mockRequest as any).body = mockBody;
@@ -589,7 +597,6 @@ describe('map.controller', () => {
       const mockResponse = {
         id: '123e4567-e89b-12d3-a456-426614174000',
         name: 'TestMap',
-        owner: '123e4567-e89b-12d3-a456-426614175000',
         description: 'Description Test',
         style_url: 'http://example.com/style.json',
         map_image: 'http://example.com/image.png',
@@ -609,13 +616,17 @@ describe('map.controller', () => {
           },
         ],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
-      vi.mocked(getMapByIdService).mockResolvedValue(mockResponse);
+      vi.mocked(getMapByIdService).mockResolvedValue({...mockResponse, owner: '123e4567-e89b-12d3-a456-426614175000' } as any);
 
       await getMapById(mockRequest as any, mockReply);
 
@@ -747,6 +758,35 @@ describe('map.controller', () => {
         details: 'MapId is required',
       });
     });
+
+    it('should return 403 when anonymous user tries to access private map', async () => {
+      const mockMapData = createMockMapData({ 
+        scope: MapScope.PRIVATE,
+        actions: { readOnly: true, reports: true }
+      });
+      
+      (mockRequest as any).params = { mapId: DEFAULT_MAP_ID };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: null },
+        roles: [],
+      });
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+
+      await getMapById(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('getMapById');
+      expect(mockRequest.raw.context.errorMessage).toBe('Authorization validation failed: user attempted to access private map.');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching map by Id',
+        details: 'Forbidden access to private map',
+      });
+    });
   });
 
   describe('deleteMap', () => {
@@ -845,6 +885,37 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error deleting map',
+      });
+    });
+
+    it('should return 403 when anonymous user tries to delete private map', async () => {
+      const mockMapData = createMockMapData({ 
+        scope: MapScope.PRIVATE,
+        actions: { readOnly: true, reports: true }
+      });
+
+      (mockRequest as any).params = { mapId: DEFAULT_MAP_ID };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: null },
+        roles: [],
+      });
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+
+      await deleteMap(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('deleteMap');
+      expect(mockRequest.raw.context.errorMessage).toBe('Error: Forbidden access to private map');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(deleteMapService).not.toHaveBeenCalled();
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error deleting map',
+        details: 'You do not have permission to access this map',
       });
     });
   });
@@ -1210,6 +1281,46 @@ describe('map.controller', () => {
         details: 'A map with this name already exists',
       });
     });
+
+    it('should return 403 when anonymous user tries to update private map', async () => {
+      const mockBody: MapBody = {
+        name: 'UpdateMap',
+        description: 'Description Test',
+        style_url: 'http://example.com/style.json',
+        scope: MapScope.PRIVATE,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+      const mockMapData = createMockMapData({ 
+        scope: MapScope.PRIVATE,
+        actions: { readOnly: true, reports: true }
+      });
+
+      (mockRequest as any).params = { mapId: DEFAULT_MAP_ID };
+      (mockRequest as any).body = mockBody;
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: null },
+        roles: [],
+      });
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+
+      await updateMap(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('updateMap');
+      expect(mockRequest.raw.context.errorMessage).toBe('Authorization validation failed: user attempted to access private map.');
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(updateMapService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error updating map',
+        details: 'Forbidden access to private map',
+      });
+    });
   });
 
   describe('exportMapImage', () => {
@@ -1237,6 +1348,10 @@ describe('map.controller', () => {
         map_image: '',
         municipalities: [],
         plots: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
       (mockRequest as any).params = { mapId };
       (mockRequest as any).query = {
@@ -1365,6 +1480,49 @@ describe('map.controller', () => {
         error: 'Error exporting map',
       });
     });
+
+    it('should return 403 when user tries to export private map they do not own', async () => {
+      const differentOwnerId = 'user-999';
+      const mockMapData: MapResponse = {
+        id: mapId,
+        scope: MapScope.PRIVATE,
+        owner: differentOwnerId,
+        layers: [],
+        name: 'Private Map',
+        description: 'Private map description',
+        style_url: 'http://example.com/style.json',
+        map_image: '',
+        municipalities: [],
+        plots: [],
+        actions: {
+          readOnly: true,
+          reports: true,
+        },
+      };
+
+      (mockRequest as any).params = { mapId };
+      (mockRequest as any).query = {
+        exportData: JSON.stringify(mockExportData),
+      };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+
+      await exportMapImage(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('exportMapImage');
+      expect(mockRequest.raw.context.errorMessage).toBe(
+        'User attempted to export private map they do not own'
+      );
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(exportMapAsImage).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching map',
+        details: 'You do not have permission to access this map',
+      });
+    });
   });
 
   describe('exportMapData', () => {
@@ -1375,10 +1533,13 @@ describe('map.controller', () => {
     };
 
     it('should call exportMapAsData service and return a GeoJSON object with correct headers', async () => {
+      const mockMapData = createMockMapData({ id: mapId });
+      
       (mockRequest as any).params = { mapId };
       (mockRequest as any).cookies = { access_token: fakeToken };
       (mockRequest as any).query = {};
 
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
       vi.mocked(exportMapAsData).mockResolvedValue(mockGeoJson);
 
       await exportMapData(mockRequest as any, mockReply);
@@ -1415,10 +1576,14 @@ describe('map.controller', () => {
     });
 
     it('should return 400 if service throws an error containing "not found"', async () => {
+      const mockMapData = createMockMapData({ id: mapId });
+      
       (mockRequest as any).params = { mapId };
       (mockRequest as any).cookies = { access_token: fakeToken };
       (mockRequest as any).query = {};
       const errorMessage = 'map not found for data export';
+      
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
       vi.mocked(exportMapAsData).mockRejectedValue(new Error(errorMessage));
 
       await exportMapData(mockRequest as any, mockReply);
@@ -1434,8 +1599,12 @@ describe('map.controller', () => {
     });
 
     it('should return 500 for any other unexpected error from the service', async () => {
+      const mockMapData = createMockMapData({ id: mapId });
+      
       (mockRequest as any).params = { mapId };
       (mockRequest as any).cookies = { access_token: fakeToken };
+      
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
       vi.mocked(exportMapAsData).mockRejectedValue(
         new Error('Unexpected database error')
       );
@@ -1448,6 +1617,47 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error exporting map',
+      });
+    });
+
+    it('should return 403 when user tries to export private map', async () => {
+      const differentOwnerId = 'user-888';
+      const mockMapData: MapResponse = {
+        id: mapId,
+        scope: MapScope.PRIVATE,
+        owner: differentOwnerId,
+        layers: [],
+        name: 'Private Map',
+        description: 'Private map description',
+        style_url: 'http://example.com/style.json',
+        map_image: '',
+        municipalities: [],
+        plots: [],
+        actions: {
+          readOnly: true,
+          reports: true,
+        },
+      };
+
+      (mockRequest as any).params = { mapId };
+      (mockRequest as any).query = {};
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
+
+      await exportMapData(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('exportMapData');
+      expect(mockRequest.raw.context.errorMessage).toBe(
+        'User attempted to export private map they do not own'
+      );
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(exportMapAsData).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error fetching map',
+        details: 'You do not have permission to access this map',
       });
     });
 
@@ -1467,6 +1677,10 @@ describe('map.controller', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
 
       vi.mocked(getMapByIdService).mockResolvedValue(publicMap);
@@ -1682,6 +1896,33 @@ describe('map.controller', () => {
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
+      });
+    });
+
+    it('should return 403 when user lacks permission to access instance', async () => {
+      (mockRequest as any).params = { mapId, reportId, instanceId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      const forbiddenError = new Error('Forbidden') as any;
+      forbiddenError.statusCode = 403;
+
+      vi.mocked(getInstanceByIdService).mockRejectedValue(forbiddenError);
+
+      await getInstanceFile(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('getInstanceFile');
+      expect(mockRequest.raw.context.errorMessage).toBe(
+        'User lacks permission to access instance'
+      );
+      expect(getInstanceByIdService).toHaveBeenCalledWith(
+        instanceId,
+        '123e4567-e89b-12d3-a456-426614175000'
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: instanceErrorMessage,
+        details: 'You do not have access to this instance',
       });
     });
   });

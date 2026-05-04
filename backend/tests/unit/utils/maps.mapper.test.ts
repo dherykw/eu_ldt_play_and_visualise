@@ -5,7 +5,8 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it } from 'vitest';
-import { toMapResponse } from '../../../src/utils/maps.mapper';
+import { toMapResponse, toMapResponseWithActions } from '../../../src/utils/maps.mapper';
+import { MapScope } from '../../../src/types/map.types';
 
 describe('maps.mapper', () => {
   describe('toMapResponse', () => {
@@ -14,7 +15,7 @@ describe('maps.mapper', () => {
         id: 'map-001',
         name: 'Test Map',
         owner_id: 'owner-001',
-        scope_type: 'public',
+        scope_type: MapScope.PUBLIC,
         description: 'A test map',
         style_url: 'http://example.com/style.json',
         map_image: 'http://example.com/image.png',
@@ -22,7 +23,7 @@ describe('maps.mapper', () => {
           id: 'map-001',
           name: 'Test Map',
           owner_id: 'owner-001',
-          scope_type: 'public',
+          scope_type: MapScope.PUBLIC,
           description: 'A test map',
           style_url: 'http://example.com/style.json',
           map_image: 'http://example.com/image.png',
@@ -68,7 +69,7 @@ describe('maps.mapper', () => {
         id: 'map-001',
         name: 'Test Map',
         owner: 'owner-001',
-        scope: 'public',
+        scope: MapScope.PUBLIC,
         description: 'A test map',
         style_url: 'http://example.com/style.json',
         map_image: 'http://example.com/image.png',
@@ -86,6 +87,10 @@ describe('maps.mapper', () => {
         ],
         layers: [{ id: 'dl-001', configuration: { key: 'value1' } }],
         plots: [{ id: 'plot-001', configuration: { key: 'value2' } }],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -95,7 +100,7 @@ describe('maps.mapper', () => {
           id: 'map-002',
           name: 'Another Map',
           owner_id: 'owner-002',
-          scope_type: 'private',
+          scope_type: MapScope.PRIVATE,
           description: 'Another test map',
           style_url: 'http://example.com/style2.json',
           map_image: 'http://example.com/image2.png',
@@ -156,7 +161,7 @@ describe('maps.mapper', () => {
         id: 'map-002',
         name: 'Another Map',
         owner: 'owner-002',
-        scope: 'private',
+        scope: MapScope.PRIVATE,
         description: 'Another test map',
         style_url: 'http://example.com/style2.json',
         map_image: 'http://example.com/image2.png',
@@ -184,6 +189,10 @@ describe('maps.mapper', () => {
           { id: 'plot-004', configuration: { key: 'value8' } },
           { id: 'plot-005', configuration: {} },
         ],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -213,6 +222,10 @@ describe('maps.mapper', () => {
         municipalities: undefined,
         layers: [],
         plots: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -222,7 +235,7 @@ describe('maps.mapper', () => {
           id: 'map-004',
           name: 'Map with empty arrays',
           owner_id: 'owner-004',
-          scope_type: 'public',
+          scope_type: MapScope.PUBLIC,
           description: 'A map with empty arrays',
           style_url: 'http://example.com/style4.json',
           map_image: 'http://example.com/image4.png',
@@ -238,13 +251,17 @@ describe('maps.mapper', () => {
         id: 'map-004',
         name: 'Map with empty arrays',
         owner: 'owner-004',
-        scope: 'public',
+        scope: MapScope.PUBLIC,
         description: 'A map with empty arrays',
         style_url: 'http://example.com/style4.json',
         map_image: 'http://example.com/image4.png',
         municipalities: [],
         layers: [],
         plots: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -253,7 +270,7 @@ describe('maps.mapper', () => {
         id: 'map-005',
         name: 'Direct Map',
         owner_id: 'owner-005',
-        scope_type: 'public',
+        scope_type: MapScope.PUBLIC,
         description: 'A direct map',
         style_url: 'http://example.com/style5.json',
         map_image: 'http://example.com/image5.png',
@@ -287,13 +304,54 @@ describe('maps.mapper', () => {
         id: 'map-005',
         name: 'Direct Map',
         owner: 'owner-005',
-        scope: 'public',
+        scope: MapScope.PUBLIC,
         description: 'A direct map',
         style_url: 'http://example.com/style5.json',
         map_image: 'http://example.com/image5.png',
         municipalities: undefined,
         layers: [],
         plots: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
+      });
+    });
+  });
+
+  describe('toMapResponseWithActions', () => {
+    it('should set readOnly to true for anonymous user without write access', () => {
+      const mockMap = {
+        dataValues: {
+          id: 'map-001',
+          name: 'Test Map',
+          owner_id: 'owner-001',
+          scope_type: MapScope.PUBLIC,
+          description: 'A test map',
+          style_url: 'http://example.com/style.json',
+          map_image: 'http://example.com/image.png',
+          Municipalities: [],
+          DataLayers: [],
+          Plots: [],
+        },
+      };
+
+      const result = toMapResponseWithActions(mockMap, null, [], true);
+
+      expect(result).toEqual({
+        id: 'map-001',
+        name: 'Test Map',
+        scope: MapScope.PUBLIC,
+        description: 'A test map',
+        style_url: 'http://example.com/style.json',
+        map_image: 'http://example.com/image.png',
+        municipalities: [],
+        layers: [],
+        plots: [],
+        actions: {
+          readOnly: true,
+          reports: true,
+        },
       });
     });
   });

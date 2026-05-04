@@ -33,8 +33,11 @@ export function hasAccessToDataLayer(
   userId: string | null,
   roles: string[]
 ): boolean {
+  const isAdmin = roles.includes(Roles.ADMIN);
+  const isTechnician = roles.includes(Roles.TECHNICIAN);
+
   if (maps.length === 0) {
-    return false;
+    return isAdmin || isTechnician;
   }
 
   return maps.some((map) =>

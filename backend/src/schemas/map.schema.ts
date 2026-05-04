@@ -11,6 +11,7 @@ import { FastifySchema } from 'fastify';
 import {
   commonUUIDs,
   mapExample,
+  mapExampleWithOwner,
   selectItemExample,
 } from './common-examples.js';
 import {
@@ -248,7 +249,7 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      example: mapExample,
+      example: mapExampleWithOwner,
     },
     ...errorResponse409,
     ...standardErrors,
@@ -299,7 +300,7 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      example: mapExample,
+      example: mapExampleWithOwner,
     },
     ...errorResponse403,
     ...errorResponse409,

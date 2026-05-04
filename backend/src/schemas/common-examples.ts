@@ -110,20 +110,27 @@ export const mapPlotExample = {
   },
 };
 
-export const mapExample = 
-  {
-    id: commonUUIDs.map,
-    name: 'Traffic Analysis Map',
-    owner: commonUUIDs.owner,
-    scope: 'PUBLIC',
-    description:
-      'A map showing traffic flow and congestion levels in major European cities',
-    style_url: commonUUIDs.style_url,
-    map_image: 'data:image/jpeg;base64,/9j/2wBDABQUFBQVF...',
-    layers: [mapLayerExample],
-    plots: [mapPlotExample],
-    municipalities: [municipalityExample],
-  }
+export const mapExample = {
+  id: commonUUIDs.map,
+  name: 'Traffic Analysis Map',
+  scope: 'PUBLIC',
+  description:
+    'A map showing traffic flow and congestion levels in major European cities',
+  style_url: commonUUIDs.style_url,
+  map_image: 'data:image/jpeg;base64,/9j/2wBDABQUFBQVF...',
+  layers: [mapLayerExample],
+  plots: [mapPlotExample],
+  municipalities: [municipalityExample],
+  actions: {
+    readOnly: false,
+    reports: true,
+  },
+};
+
+export const mapExampleWithOwner = {
+  ...mapExample,
+  owner: commonUUIDs.owner,
+};
 
 export const plotExample = {
   id: commonUUIDs.plot,

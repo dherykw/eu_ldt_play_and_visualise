@@ -117,6 +117,7 @@ export const mapExample = {
   description:
     'A map showing traffic flow and congestion levels in major European cities',
   style_url: commonUUIDs.style_url,
+  style_url_name: 'Map Base Style',
   map_image: 'data:image/jpeg;base64,/9j/2wBDABQUFBQVF...',
   layers: [mapLayerExample],
   plots: [mapPlotExample],

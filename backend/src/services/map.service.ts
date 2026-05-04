@@ -282,6 +282,11 @@ export async function createMapService(body: MapBody, userId: string) {
             attributes: ['configuration'],
           },
         },
+        {
+          model: DataLayer,
+          as: 'styleDataLayer',
+          attributes: ['id', 'name'],
+        },
       ],
       transaction,
     });
@@ -306,13 +311,7 @@ export async function getMapByIdService(
   }
 
   const map = await Map.findByPk(mapId, {
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-    ],
+    include: buildMapIncludes(),
   });
   if (!map) {
     throw new Error('Map not found');
@@ -364,6 +363,11 @@ function buildMapIncludes() {
       model: Municipality,
       as: 'Municipalities',
       through: { attributes: [] },
+    },
+    {
+      model: DataLayer,
+      as: 'styleDataLayer',
+      attributes: ['id', 'name'],
     },
   ];
 }

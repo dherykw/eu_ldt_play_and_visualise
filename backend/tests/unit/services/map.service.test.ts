@@ -528,6 +528,11 @@ describe('map.service', () => {
             as: 'Municipalities',
             through: { attributes: [] },
           },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
+          },
         ],
       });
       expect(result).toEqual([]);
@@ -578,6 +583,11 @@ describe('map.service', () => {
             model: Municipality,
             as: 'Municipalities',
             through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
           },
         ],
       });
@@ -829,6 +839,11 @@ describe('map.service', () => {
             model: Municipality,
             as: 'Municipalities',
             through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
           },
         ],
       });

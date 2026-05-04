@@ -6218,6 +6218,7 @@ paths:
                 A map showing traffic flow and congestion levels in major
                 European cities
               style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+              style_url_name: Map Base Style
               map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
               layers:
                 - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
@@ -6359,6 +6360,7 @@ paths:
                   A map showing traffic flow and congestion levels in major
                   European cities
                 style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+                style_url_name: Map Base Style
                 map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
                 layers:
                   - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
@@ -6457,6 +6459,7 @@ paths:
                 A map showing traffic flow and congestion levels in major
                 European cities
               style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+              style_url_name: Map Base Style
               map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
               layers:
                 - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
@@ -6774,6 +6777,7 @@ paths:
                 A map showing traffic flow and congestion levels in major
                 European cities
               style_url: ea71e39a-39a6-4826-9f89-ddc09e6d0b8b
+              style_url_name: Map Base Style
               map_image: data:image/jpeg;base64,/9j/2wBDABQUFBQVF...
               layers:
                 - id: a1b2c3d4-e5f6-7890-abcd-ef1234567890

@@ -39,6 +39,7 @@ describe('maps.mapper', () => {
               },
             },
           ],
+          styleDataLayer: { name: 'Test Style Layer' },
         },
       };
 
@@ -72,6 +73,7 @@ describe('maps.mapper', () => {
         scope: MapScope.PUBLIC,
         description: 'A test map',
         style_url: 'http://example.com/style.json',
+        style_url_name: 'Test Style Layer',
         map_image: 'http://example.com/image.png',
         municipalities: [
           {
@@ -152,6 +154,7 @@ describe('maps.mapper', () => {
               },
             },
           ],
+          styleDataLayer: { name: 'Another Style Layer' },
         },
       };
 
@@ -164,6 +167,7 @@ describe('maps.mapper', () => {
         scope: MapScope.PRIVATE,
         description: 'Another test map',
         style_url: 'http://example.com/style2.json',
+        style_url_name: 'Another Style Layer',
         map_image: 'http://example.com/image2.png',
         municipalities: [
           {
@@ -218,6 +222,7 @@ describe('maps.mapper', () => {
         scope: undefined,
         description: undefined,
         style_url: undefined,
+        style_url_name: undefined,
         map_image: undefined,
         municipalities: undefined,
         layers: [],
@@ -242,6 +247,7 @@ describe('maps.mapper', () => {
           Municipalities: [],
           DataLayers: [],
           Plots: [],
+          styleDataLayer: { name: 'Empty Arrays Style' },
         },
       };
 
@@ -254,6 +260,7 @@ describe('maps.mapper', () => {
         scope: MapScope.PUBLIC,
         description: 'A map with empty arrays',
         style_url: 'http://example.com/style4.json',
+        style_url_name: 'Empty Arrays Style',
         map_image: 'http://example.com/image4.png',
         municipalities: [],
         layers: [],
@@ -296,6 +303,7 @@ describe('maps.mapper', () => {
             map_plot: { configuration: { key: 'value10' } },
           },
         ],
+        styleDataLayer: { name: 'Direct Style' },
       };
 
       const result = toMapResponse(mockMap);
@@ -307,6 +315,7 @@ describe('maps.mapper', () => {
         scope: MapScope.PUBLIC,
         description: 'A direct map',
         style_url: 'http://example.com/style5.json',
+        style_url_name: 'Direct Style',
         map_image: 'http://example.com/image5.png',
         municipalities: undefined,
         layers: [],
@@ -333,6 +342,7 @@ describe('maps.mapper', () => {
           Municipalities: [],
           DataLayers: [],
           Plots: [],
+          styleDataLayer: { name: 'Action Test Style' },
         },
       };
 
@@ -344,6 +354,7 @@ describe('maps.mapper', () => {
         scope: MapScope.PUBLIC,
         description: 'A test map',
         style_url: 'http://example.com/style.json',
+        style_url_name: 'Action Test Style',
         map_image: 'http://example.com/image.png',
         municipalities: [],
         layers: [],

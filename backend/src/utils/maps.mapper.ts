@@ -26,6 +26,7 @@ export interface MapResponse {
   scope: MapScope;
   description: string;
   style_url: string;
+  style_url_name?: string;
   map_image: string;
   municipalities: Municipality[];
   layers: MapLayersPlots[];
@@ -98,6 +99,7 @@ export function toMapResponse(
     scope: map?.dataValues?.scope_type ?? map?.scope_type,
     description: map?.dataValues?.description ?? map?.description,
     style_url: map?.dataValues?.style_url ?? map?.style_url,
+    style_url_name: map?.dataValues?.styleDataLayer?.name ?? map?.styleDataLayer?.name,
     map_image: map?.dataValues?.map_image ?? map?.map_image,
     municipalities,
     layers,

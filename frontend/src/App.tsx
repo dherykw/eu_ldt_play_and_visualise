@@ -12,7 +12,6 @@ import { useMemo, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
-import CookiePreferencesButton from './components/CookieBanner/CookiePreferencesButton';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { APP_ROUTES } from './config/routes.const';
@@ -74,7 +73,9 @@ function AppContent() {
     <ApiServiceContext.Provider value={apiService}>
       <ErrorBoundary>
         <Routes>
-          <Route element={<AppScaffold />}>
+          <Route
+            element={<AppScaffold onOpenCookiePreferences={() => setShowCookiePreferences(true)} />}
+          >
             {/* Public routes - no auth required */}
             <Route path="/" element={<Navigate to={APP_ROUTES.MAPS_VISUALISATION} replace />} />
             <Route
@@ -137,7 +138,6 @@ function AppContent() {
         open={showCookiePreferences}
         onManualClose={() => setShowCookiePreferences(false)}
       />
-      <CookiePreferencesButton onClick={() => setShowCookiePreferences(true)} />
     </ApiServiceContext.Provider>
   );
 }

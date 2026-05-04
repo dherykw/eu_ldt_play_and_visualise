@@ -198,8 +198,8 @@ test.describe('Maps', () => {
       expect(listResAnon.status()).toBe(200);
 
       const listDataAnon = await listResAnon.json();
-      const allPublic = listDataAnon.every((m: any) => m.scope === 'PUBLIC');
-      expect(allPublic, 'All maps visible to anonymous users should be PUBLIC').toBe(true);
+      const allPublic = listDataAnon.every((m: any) => m.scope === 'PUBLIC' && m.actions.readOnly === true);
+      expect(allPublic, 'All maps visible to anonymous users should be PUBLIC and readOnly').toBe(true);
 
       const foundAnon = listDataAnon.find((m: any) => m.id === id);
       expect(foundAnon, `${scope} map should not be visible to anonymous users`).toBeUndefined();

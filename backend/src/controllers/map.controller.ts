@@ -47,8 +47,13 @@ const getMapData = async (
   accessType: AccessTypeEnum
 ) => {
   const { userId, userRoles } = await getUserInfoSummary(accessToken);
-  const mapData = await getMapByIdService(mapId);
-  const hasAccess = hasAccessToRecord(accessType, mapData, userId, userRoles);
+  const mapDataRaw = await getMapByIdService(mapId);
+  const hasAccess = hasAccessToRecord(accessType, mapDataRaw, userId, userRoles);
+  
+  const hasWriteAccess = hasAccessToRecord('WRITE', mapDataRaw, userId, userRoles);
+  mapDataRaw.actions.readOnly = !hasWriteAccess;
+  
+  const { owner, ...mapData } = mapDataRaw;
   return { mapData, userId, hasAccess };
 };
 
@@ -318,7 +323,7 @@ export const exportMapImage = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
@@ -333,6 +338,9 @@ export const exportMapImage = async (
     }
 
     const mapData = await getMapByIdService(mapId);
+
+    const hasWriteAccess = hasAccessToRecord('WRITE', mapData, userInfo.sub, roles);
+    mapData.actions.readOnly = !hasWriteAccess;
 
     if (
       mapData?.scope === MapScope.PRIVATE &&
@@ -378,11 +386,15 @@ export const exportMapData = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userInfo, roles } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
 
     const mapData = await getMapByIdService(mapId);
+
+    const hasWriteAccess = hasAccessToRecord('WRITE', mapData, userInfo.sub, roles);
+    mapData.actions.readOnly = !hasWriteAccess;
+
     if (
       mapData?.scope === MapScope.PRIVATE &&
       mapData?.owner !== userInfo.sub

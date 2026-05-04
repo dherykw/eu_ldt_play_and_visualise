@@ -6,6 +6,7 @@
  *   Luis Aviles
  */
 import { MapLayersPlots, MapScope } from '../types/map.types';
+import { hasAccessToRecord } from './access.utils.js';
 
 export interface Municipality {
   id: string;
@@ -29,6 +30,10 @@ export interface MapResponse {
   municipalities: Municipality[];
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
+  actions: {
+    readOnly: boolean;
+    reports: boolean;
+  };
 }
 
 export function toMapResponse(
@@ -97,5 +102,32 @@ export function toMapResponse(
     municipalities,
     layers,
     plots,
+    actions: {
+      readOnly: false,
+      reports: true,
+    },
   };
+}
+
+export function toMapResponseWithActions(
+  map: any,
+  userId: string | null,
+  userRoles: string[],
+  reportAction: boolean,
+  opts?: { dlRows?: any[]; plotRows?: any[] }
+): Omit<MapResponse, 'owner'> {
+  const response = toMapResponse(map, opts);
+
+  const hasWriteAccess = hasAccessToRecord(
+    'WRITE',
+    { owner: response.owner, scope: response.scope },
+    userId,
+    userRoles
+  );
+
+  response.actions.readOnly = !hasWriteAccess;
+  response.actions.reports = reportAction;
+
+  const { owner, ...responseWithoutOwner } = response;
+  return responseWithoutOwner;
 }

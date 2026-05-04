@@ -5,7 +5,12 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { hasAccessToRecord, hasAccessToDataLayer, AccessTypeEnum, getUserInfoSummary } from '../../../src/utils/access.utils.js';
+import {
+  hasAccessToRecord,
+  hasAccessToDataLayer,
+  AccessTypeEnum,
+  getUserInfoSummary,
+} from '../../../src/utils/access.utils.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { MapResponse } from '../../../src/utils/maps.mapper.js';
 import { Roles } from '../../../src/types/roles.enum.js';
@@ -34,10 +39,22 @@ const TEST_CASES_BY_USER_TYPE = [
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: false },
-      { action: AccessTypeEnum.READ, scope: MapScope.RESTRICTED, expected: false },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        expected: false,
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.PRIVATE, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.RESTRICTED, expected: false },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.PRIVATE,
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        expected: false,
+      },
     ],
   },
   {
@@ -47,10 +64,22 @@ const TEST_CASES_BY_USER_TYPE = [
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: false },
-      { action: AccessTypeEnum.READ, scope: MapScope.RESTRICTED, expected: false },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        expected: false,
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.PRIVATE, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.RESTRICTED, expected: false },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.PRIVATE,
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        expected: false,
+      },
     ],
   },
   {
@@ -60,10 +89,22 @@ const TEST_CASES_BY_USER_TYPE = [
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
-      { action: AccessTypeEnum.READ, scope: MapScope.RESTRICTED, expected: true },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        expected: true,
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.PRIVATE, expected: false },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.RESTRICTED, expected: false },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.PRIVATE,
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        expected: false,
+      },
     ],
   },
   {
@@ -73,10 +114,18 @@ const TEST_CASES_BY_USER_TYPE = [
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
-      { action: AccessTypeEnum.READ, scope: MapScope.RESTRICTED, expected: true },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        expected: true,
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PRIVATE, expected: true },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.RESTRICTED, expected: true },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        expected: true,
+      },
     ],
   },
   {
@@ -86,31 +135,79 @@ const TEST_CASES_BY_USER_TYPE = [
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
-      { action: AccessTypeEnum.READ, scope: MapScope.RESTRICTED, expected: true },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        expected: true,
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PRIVATE, expected: true },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.RESTRICTED, expected: true },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        expected: true,
+      },
     ],
-  },    
+  },
 ];
 
-describe('hasAccessTo Record and DataLayer', () => {
+describe('hasAccessToRecord', () => {
   TEST_CASES_BY_USER_TYPE.forEach(({ userType, userId, roles, cases }) => {
     describe(userType, () => {
-      it.each(cases)(`should return $expected for $action access when map is $scope`, ({ action, scope, expected }) => {
-        const mapData: MapResponse = { ...TEST_MAP_DATA, scope };
-        
-        const result = hasAccessToRecord(action, mapData, userId, roles);
-        
-        expect(result).toBe(expected);
+      it.each(cases)(
+        `should return $expected for $action access when map is $scope`,
+        ({ action, scope, expected }) => {
+          const mapData: MapResponse = { ...TEST_MAP_DATA, scope };
 
-        if (action === AccessTypeEnum.READ) {
-          const layerAccess = hasAccessToDataLayer([{ owner: 'anyone', scope }], userId, roles);
-          expect(layerAccess).toBe(expected);
+          const result = hasAccessToRecord(action, mapData, userId, roles);
+
+          expect(result).toBe(expected);
         }
-      });
+      );
     });
   });
+});
+
+describe('hasAccessToDataLayer', () => {
+  TEST_CASES_BY_USER_TYPE.map(({ userType, userId, roles, cases }) => ({
+    userType,
+    userId,
+    roles,
+    cases: cases.filter((c) => c.action === AccessTypeEnum.READ),
+  })).forEach(({ userType, userId, roles, cases }) => {
+    describe(userType, () => {
+      it.each(cases)(
+        `should return $expected for $action access when map is $scope`,
+        ({ action, scope, expected }) => {
+          const mapData: MapResponse = { ...TEST_MAP_DATA, scope };
+
+          const result = hasAccessToRecord(action, mapData, userId, roles);
+
+          expect(result).toBe(expected);
+
+          const layerAccess = hasAccessToDataLayer(
+            [{ owner: 'anyone', scope }],
+            userId,
+            roles
+          );
+          expect(layerAccess).toBe(expected);
+        }
+      );
+    });
+  });
+
+  it.each([
+    { testUser: Roles.ADMIN, userId: 'admin', roles: [Roles.ADMIN], expected: true },
+    { testUser: Roles.TECHNICIAN, userId: 'technician', roles: [Roles.TECHNICIAN], expected: true },
+    { testUser: Roles.USER, userId: 'user', roles: [Roles.USER], expected: false },
+    { testUser: 'Anonymous', userId: null, roles: [], expected: false },
+  ])(
+    'should return $expected for READ access when no maps and user is $testUser',
+    ({ userId, roles, expected }) => {
+      const result = hasAccessToDataLayer([], userId, roles);
+      expect(result).toBe(expected);
+    }
+  );
 });
 
 describe('getUserInfoSummary', () => {
@@ -138,8 +235,9 @@ describe('getUserInfoSummary', () => {
   });
 
   it('should return null userId and empty userRoles when authProvider fails', async () => {
-
-    vi.mocked(authProvider.getUserInfo).mockRejectedValue(new Error('Auth failed'));
+    vi.mocked(authProvider.getUserInfo).mockRejectedValue(
+      new Error('Auth failed')
+    );
 
     const result = await getUserInfoSummary(mockAccessToken);
 

@@ -27,8 +27,10 @@ import { FilterParams, SelectResponse } from '../types/filter.type.js';
 import {
   MapBody,
   MapLayersPlots,
+  MapScope,
   MapWithDataLayerPlot,
 } from '../types/map.types.js';
+import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -39,7 +41,7 @@ import {
   processMapPlotDependencies,
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
-import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
+import { MapResponse, toMapResponse, toMapResponseWithActions } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { getDataLayerByIdService } from './dataLayer.service.js';
@@ -48,6 +50,25 @@ import {
   cascadeDeleteMap,
 } from './deleteDependencies/deleteMap.service.js';
 import { buildMapFilters } from '../utils/buildQueryFilter.js';
+
+export async function hasReportsActions(
+  mapId: string,
+  userRoles: string[]
+): Promise<boolean> {
+  const isAdminOrTechnician = userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN);
+  
+  if (isAdminOrTechnician) {
+    return true;
+  }
+
+  const publicReport = await Report.findOne({
+    where: { map_id: mapId, scope: MapScope.PUBLIC },
+    attributes: ['id'],
+    raw: true,
+  });
+
+  return publicReport !== null;
+}
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -276,7 +297,10 @@ export async function createMapService(body: MapBody, userId: string) {
   }
 }
 
-export async function getMapByIdService(mapId: string) {
+export async function getMapByIdService(
+  mapId: string,
+  userRoles?: string[]
+) {
   if (!mapId) {
     throw new Error('MapId is required');
   }
@@ -324,7 +348,14 @@ export async function getMapByIdService(mapId: string) {
     subQuery: false,
   });
 
-  return toMapResponse(map, { dlRows, plotRows });
+  const response = toMapResponse(map, { dlRows, plotRows });
+  
+  if (userRoles) {
+    const reportAction = await hasReportsActions(mapId, userRoles);
+    response.actions.reports = reportAction;
+  }
+
+  return response;
 }
 
 function buildMapIncludes() {
@@ -443,10 +474,19 @@ export async function listMapsService(
     const dlByMapId = groupByMapId(dlRows);
     const plotByMapId = groupByMapId(plotRows);
 
-    mapResponses = maps.map((map) =>
-      toMapResponse(map, {
-        dlRows: dlByMapId[map.id] ?? [],
-        plotRows: plotByMapId[map.id] ?? [],
+    mapResponses = await Promise.all(
+      maps.map(async (map) => {
+        const reportAction = await hasReportsActions(map.id, roles);
+        return toMapResponseWithActions(
+          map,
+          userId,
+          roles,
+          reportAction,
+          {
+            dlRows: dlByMapId[map.id] ?? [],
+            plotRows: plotByMapId[map.id] ?? [],
+          }
+        );
       })
     );
   }

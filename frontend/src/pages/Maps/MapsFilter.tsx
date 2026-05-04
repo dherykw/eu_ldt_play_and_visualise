@@ -121,7 +121,7 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
       onSearchChange={handleSearchChange}
       onFilterIconClick={user ? handleToggleFiltersPanel : undefined}
     >
-      {scopeFilter && (
+      {user && scopeFilter && (
         <AppliedFilterChip
           label={t('domains.maps.fields.scope')}
           value={t(`domains.maps.scopeTypes.${(scopeFilter.value as string).toUpperCase()}`)}
@@ -130,7 +130,7 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
         />
       )}
 
-      {styleFilter && (
+      {user && styleFilter && (
         <AppliedFilterChip
           label={t('domains.maps.fields.style')}
           value={getStyleFilterValue(styleFilter.value as string)}

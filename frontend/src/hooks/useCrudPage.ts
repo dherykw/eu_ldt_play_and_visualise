@@ -7,17 +7,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { IFilter } from '../config/interfaces';
+import { ACCESS_PERMISSIONS } from '../config/routes.const';
+import { useActiveSession } from '../context/ActiveSessionContext';
 import { useApiService } from '../context/ApiServiceContext';
 import { useBreadcrumb } from '../context/BreadcrumbContext';
-import { IFilter } from '../config/interfaces';
-import { DependencyResponse } from '../types/dependencies.types';
-import useList from './useList';
-import useMutate from './useMutate';
-import { useMutationCompletion } from './useMutationCompletion';
-import { useCrudNotifications } from './crud/useCrudNotifications';
-import { useCrudListLifecycle } from './crud/useCrudListLifecycle';
-import { useCrudMutationExecution } from './crud/useCrudMutationExecution';
-import { useCrudHandlersFactory } from './crud/useCrudHandlersFactory';
 import { createPageActionButton, getCrumbCfg } from '../crud/crud.utils';
 import { getDeleteConfirmationContent } from '../crud/crudDelete.utils';
 import {
@@ -30,6 +24,14 @@ import {
 } from '../crud/crudReducer';
 import { getShowUI } from '../crud/getShowUI';
 import type { CrudPageConfig, CrudPageResult } from '../crud/types';
+import { DependencyResponse } from '../types/dependencies.types';
+import { useCrudHandlersFactory } from './crud/useCrudHandlersFactory';
+import { useCrudListLifecycle } from './crud/useCrudListLifecycle';
+import { useCrudMutationExecution } from './crud/useCrudMutationExecution';
+import { useCrudNotifications } from './crud/useCrudNotifications';
+import useList from './useList';
+import useMutate from './useMutate';
+import { useMutationCompletion } from './useMutationCompletion';
 
 export function useCrudPage<TModel extends { id: string }, TFormData>(
   config: CrudPageConfig<TModel, TFormData>,
@@ -284,6 +286,8 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
     ],
   );
 
+  const { user } = useActiveSession();
+
   const pageActions = useMemo(() => {
     const isEmptyOrListOrError =
       state.status === CS.EMPTY_VIEW ||
@@ -300,8 +304,17 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       return [];
     }
 
+    const canCreate =
+      user?.roles?.some((role) =>
+        ([ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN] as string[]).includes(role),
+      ) ?? false;
+
+    if (!canCreate) {
+      return [];
+    }
+
     return [createPageActionButton(t(`${domainKey}.create_button`), handleNew, isBusy)];
-  }, [t, handleNew, state.status, domainKey]);
+  }, [t, handleNew, state.status, domainKey, user]);
 
   const pageTitle = useMemo(() => {
     if (state.status === CS.FORM_NEW || state.status === CS.NEW_ERROR) {

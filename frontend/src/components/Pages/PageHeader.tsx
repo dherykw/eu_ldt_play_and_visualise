@@ -49,9 +49,9 @@ const PageHeader = function PageHeader({
     >
       <Box
         sx={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          justifyContent: 'space-between',
           gap: 2,
         }}
       >
@@ -59,23 +59,31 @@ const PageHeader = function PageHeader({
           {title}
         </Typography>
 
-        {onToggleView && <ToggleListView onToggleView={onToggleView} currentView={currentView!} />}
+        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+          {onToggleView && (
+            <ToggleListView onToggleView={onToggleView} currentView={currentView!} />
+          )}
+        </Box>
 
-        {actions.length > 0 && (
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-            {actions.map((action) => (
-              <PVButton
-                key={action.label}
-                onClick={action.onClick}
-                variants={{ type: 'primary', scope: 'crud' }}
-                modifiers={{ disabled: !!action.disabled }}
-                startIcon={action.startIcon}
-              >
-                {action.label}
-              </PVButton>
-            ))}
-          </Stack>
-        )}
+        <Stack
+          direction="row"
+          spacing={1.5}
+          alignItems="center"
+          justifyContent="flex-end"
+          sx={{ flexShrink: 0 }}
+        >
+          {actions.map((action) => (
+            <PVButton
+              key={action.label}
+              onClick={action.onClick}
+              variants={{ type: 'primary', scope: 'crud' }}
+              modifiers={{ disabled: !!action.disabled }}
+              startIcon={action.startIcon}
+            >
+              {action.label}
+            </PVButton>
+          ))}
+        </Stack>
       </Box>
       <Box sx={{ borderBottom: '1px solid rgba(102, 112, 128, 0.10)' }}></Box>
     </Box>

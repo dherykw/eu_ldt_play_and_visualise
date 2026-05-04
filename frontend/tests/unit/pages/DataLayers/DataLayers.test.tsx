@@ -17,6 +17,10 @@ import * as useAppConfigHook from '../../../../src/hooks/useAppConfig';
 import DataLayers from '../../../../src/pages/DataLayers/DataLayers';
 import { IApiService } from '../../../../src/services/api';
 
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({ user: { roles: ['Admin'] } })),
+}));
+
 jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));

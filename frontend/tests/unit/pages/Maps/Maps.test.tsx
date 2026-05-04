@@ -160,6 +160,10 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
   };
 });
 
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({ user: { roles: ['Admin'] } })),
+}));
+
 let mockIsReadOnly = false;
 const mockSetIsReadOnly = jest.fn();
 

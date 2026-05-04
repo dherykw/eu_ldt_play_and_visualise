@@ -74,6 +74,10 @@ jest.mock('../../../../src/context/BreadcrumbContext', () => {
   };
 });
 
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({ user: { roles: ['Admin'] } })),
+}));
+
 jest.mock('../../../../src/components/Forms/PVConfirmDeleteWrapper', () => {
   function PVConfirmDeleteWrapperMock({
     title,

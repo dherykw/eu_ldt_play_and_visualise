@@ -91,7 +91,6 @@ describe('Report Routes', () => {
     expect(mockGet).toHaveBeenCalledWith(
       '/reports',
       {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
         schema: 'listReportsSchema',
       },
       listReports
@@ -146,7 +145,7 @@ describe('Report Routes', () => {
   it('should use correct roles authorization for ALL routes', async () => {
     await reportRoutes(mockServer);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,
@@ -250,7 +249,7 @@ describe('Report Routes', () => {
 
     expect(getCalls[0][1].preValidation).toHaveLength(1);
     expect(getCalls[1][1].preValidation).toHaveLength(1);
-    expect(getCalls[2][1].preValidation).toHaveLength(1);
+    expect(getCalls[2][1].preValidation).toBeUndefined();
     expect(getCalls[3][1].preValidation).toHaveLength(1);
     expect(putCall[1].preValidation).toHaveLength(1);
     expect(deleteCall[1].preValidation).toHaveLength(1);
@@ -314,22 +313,6 @@ describe('Report Routes', () => {
       schema: 'deleteReportSchema',
     });
     expect(deleteCall[2]).toBe(deleteReport);
-  });
-
-  it('should have consistent authorization across all GET routes', async () => {
-    await reportRoutes(mockServer);
-
-    const getCalls = mockGet.mock.calls;
-
-    const allGetPreHandlers = getCalls.map((call) => call[1].preValidation[0]);
-    const expectedAuthorization = mockAuthorizeRoles([
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
-
-    expect(allGetPreHandlers).toEqual(
-      new Array(getCalls.length).fill(expectedAuthorization)
-    );
   });
 
   it('should have consistent authorization across all mutation routes', async () => {

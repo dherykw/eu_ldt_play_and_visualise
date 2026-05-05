@@ -8,7 +8,6 @@
  */
 import { Model, ModelStatic, Op } from 'sequelize';
 import { validate as isValidUUID } from 'uuid';
-import { Map } from '@models/map.model.js';
 import { FilterParams } from '../types/filter.type.js';
 import { MapScope } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
@@ -235,8 +234,14 @@ export function getFilters(
   }
 }
 
-export function buildMapFilters(filters: FilterParams[], userId: string, roles: string[]) {
-  const filter = buildQuery(filters, Map);
+export function buildScopedFilters(
+  model: ModelStatic<Model>,
+  filters: FilterParams[],
+  userId: string | undefined,
+  roles: string[],
+  scopeFieldName: string
+) {
+  const filter = buildQuery(filters, model);
   const hasFilters = Object.keys(filter).length > 0;
   const isPrivilegedUser = roles && (roles.includes(Roles.ADMIN) || roles.includes(Roles.TECHNICIAN));
 
@@ -248,18 +253,18 @@ export function buildMapFilters(filters: FilterParams[], userId: string, roles: 
     return {
       [Op.or]: [
         { owner_id: userId },
-        { scope_type: MapScope.PUBLIC },
-        { scope_type: MapScope.RESTRICTED },
-        { scope_type: MapScope.PRIVATE },
+        { [scopeFieldName]: MapScope.PUBLIC },
+        { [scopeFieldName]: MapScope.RESTRICTED },
+        { [scopeFieldName]: MapScope.PRIVATE },
       ],
     };
   }
 
   if (hasFilters) {
     return {
-      [Op.and]: [filter, { scope_type: MapScope.PUBLIC }],
+      [Op.and]: [filter, { [scopeFieldName]: MapScope.PUBLIC }],
     };
   }
 
-  return { scope_type: MapScope.PUBLIC };
+  return { [scopeFieldName]: MapScope.PUBLIC };
 }

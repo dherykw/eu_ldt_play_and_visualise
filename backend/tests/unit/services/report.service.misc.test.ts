@@ -179,9 +179,10 @@ describe('Report Service', () => {
 
       const expectedPermissionFilter = {
         [Op.or]: [
+          { owner_id: userId },
           { scope: 'PUBLIC' },
           { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+          { scope: 'PRIVATE' },
         ],
       };
 
@@ -198,16 +199,6 @@ describe('Report Service', () => {
       });
 
       expect(result).toHaveLength(2);
-    });
-
-    it('should throw error when user role is USER', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      await expect(getReportsService(mapId, userId, userRoles)).rejects.toThrow(
-        'User must have at least one valid role'
-      );
     });
 
     it('should throw error when mapId is missing', async () => {
@@ -438,7 +429,7 @@ describe('Report Service', () => {
     });
 
     it('should throw error when map is not found', async () => {
-      vi.mocked(getMapByIdService).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockResolvedValue(null as any);
 
       await expect(
         getReportWithMapAndPlotsByIdService('map-123', 'report-123')
@@ -1242,7 +1233,7 @@ describe('Report Service', () => {
       const reportId = '456';
       const mockLogger = { error: vi.fn() };
 
-      vi.mocked(getMapByIdService).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockResolvedValue(null as any);
 
       await expect(
         generateReportWithInstanceService(mapId, reportId, mockLogger as any)

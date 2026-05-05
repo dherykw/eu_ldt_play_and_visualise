@@ -924,6 +924,49 @@ describe('map.service', () => {
 
       expect(Map.findByPk).toHaveBeenCalled();
     });
+
+    it('should set actions.reports when userRoles are provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const userRoles = [Roles.ADMIN];
+
+      vi.mocked(Map.findByPk).mockResolvedValue({
+        dataValues: {
+          id: mapId,
+          name: 'TestMap',
+          owner_id: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+      } as any);
+
+      const dlRows = [
+        {
+          DataLayers: {
+            id: 'lay1',
+            map_datalayer: { configuration: { a: 1 } },
+          },
+        },
+      ];
+      const plotRows = [
+        { Plots: { id: 'plot1', map_plot: { configuration: { p: 9 } } } },
+      ];
+
+      vi.mocked(Map.findAll)
+        .mockResolvedValueOnce(dlRows as any)
+        .mockResolvedValueOnce(plotRows as any);
+
+      vi.mocked(Report.findOne).mockResolvedValue({
+        id: 'report-id',
+      } as any);
+
+      const result = await getMapByIdService(mapId, userRoles);
+
+      expect(result.actions.reports).toBe(true);
+      expect(Report.findOne).not.toHaveBeenCalled();
+    });
   });
 
   describe('deleteMapService', () => {

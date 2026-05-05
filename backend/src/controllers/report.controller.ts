@@ -33,6 +33,7 @@ import { handleControllerError } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import { getUserInfoSummary } from '../utils/access.utils.js';
 
 const FILE = 'report.controller.ts';
 
@@ -69,13 +70,25 @@ function validateMapAndReportIds(
 ): boolean {
   const mapIdError = validateMapId(mapId);
   if (mapIdError) {
-    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, mapIdError);
+    sendError(
+      req,
+      res,
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+      operation,
+      mapIdError
+    );
     return false;
   }
 
   const reportIdError = validateReportId(reportId);
   if (reportIdError) {
-    sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, operation, reportIdError);
+    sendError(
+      req,
+      res,
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+      operation,
+      reportIdError
+    );
     return false;
   }
 
@@ -101,7 +114,13 @@ async function validateReportAccessWithAuth(
     const report = await getReportDataById(mapId, reportId);
 
     if (!validateReportAccess(report, userInfo.sub, roles)) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, operation, 'Forbidden access to report');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
+        operation,
+        'Forbidden access to report'
+      );
       return { success: false };
     }
 
@@ -126,7 +145,13 @@ export const createReport = async (
 
     const mapIdError = validateMapId(mapId);
     if (mapIdError) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'creating', mapIdError);
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'creating',
+        mapIdError
+      );
       return;
     }
 
@@ -135,7 +160,13 @@ export const createReport = async (
       !Array.isArray(req.body.layers) ||
       req.body.layers.length === 0
     ) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'creating', 'At least one layer is required');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'creating',
+        'At least one layer is required'
+      );
       return;
     }
 
@@ -167,12 +198,24 @@ export const getReportByName = async (
     const { mapId, name } = req.params;
 
     if (!mapId) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Map ID is required');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'fetching',
+        'Map ID is required'
+      );
       return;
     }
 
     if (!name) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Name is required');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'fetching',
+        'Name is required'
+      );
       return;
     }
 
@@ -200,19 +243,8 @@ export const listReports = async (
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'listReports';
+
   try {
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
-    if (!userInfo.sub) {
-      req.raw.context!.errorMessage = 'UserId is required';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
-        error: 'Error fetching reports',
-        details: 'UserId is required',
-      });
-    }
-
     let filters;
     try {
       filters = getFilters(req.query.filters, Report);
@@ -223,6 +255,10 @@ export const listReports = async (
         details: FILTERS_ERROR_MESSAGE,
       });
     }
+
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
+    );
 
     const page = req.query.page
       ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
@@ -235,8 +271,8 @@ export const listReports = async (
 
     const result = await listReportsService(
       filters,
-      userInfo.sub,
-      roles,
+      userId,
+      userRoles,
       page,
       pageSize,
       select
@@ -276,7 +312,13 @@ export const getReports = async (
 
     const map = await getMapByIdService(mapId);
     if (!map) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'fetching', 'Map not found');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'fetching',
+        'Map not found'
+      );
       return;
     }
 
@@ -325,7 +367,13 @@ export const getReportById = async (
     );
 
     if (!validateReportAccess(reportResponse, userInfo.sub, roles)) {
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN, 'fetching', 'Forbidden access to report');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
+        'fetching',
+        'Forbidden access to report'
+      );
       return;
     }
 
@@ -361,7 +409,13 @@ export const updateReport = async (
       req.body.layers.length === 0
     ) {
       await transaction.rollback();
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'updating', 'At least one layer is required');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'updating',
+        'At least one layer is required'
+      );
       return;
     }
 
@@ -449,7 +503,13 @@ export const deleteReport = async (
 
     if (!result) {
       await transaction.rollback();
-      sendError(req, res, HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST, 'deleting', 'Report not found');
+      sendError(
+        req,
+        res,
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST,
+        'deleting',
+        'Report not found'
+      );
       return;
     }
 

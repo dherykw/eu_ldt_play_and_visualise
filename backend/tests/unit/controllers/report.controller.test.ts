@@ -1157,31 +1157,6 @@ describe('Report Controller', () => {
       );
     });
 
-    it('should return 401 if userId is missing from authProvider', async () => {
-      const roles = [Roles.ADMIN];
-
-      const listReportsRequest = createMockRequest<FilterRoute>({
-        query: {},
-        cookies: { access_token: VALID_TOKEN_MOCK },
-      });
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: undefined },
-        roles,
-      } as any);
-
-      await listReports(listReportsRequest, mockReply as FastifyReply);
-
-      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN_MOCK);
-      expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED
-      );
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching reports',
-        details: 'UserId is required',
-      });
-    });
-
     it('should list reports with select=true and return 200', async () => {
       const listReportsRequest = createMockRequest<FilterRoute>({
         query: { select: 'true' },

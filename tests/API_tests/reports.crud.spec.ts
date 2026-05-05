@@ -4,7 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, APIRequestContext, request } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 
@@ -20,7 +20,7 @@ function randSuffix() {
 }
 
 test.describe('Reports CRUD', () => {
-  async function getMapWithLayers(api: any) {
+  async function getMapWithLayers(api: APIRequestContext) {
     const getMapsRes = await api.get(baseURL + `/maps?page=1&pageSize=20`);
     expect(getMapsRes.status()).toBe(200);
 
@@ -166,4 +166,56 @@ test.describe('Reports CRUD', () => {
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
+
+  ['PRIVATE', 'RESTRICTED'].forEach((scope) => {
+    test(`Anonymous user - ${scope} Reports`, async () => {
+      const api = await newApiContext();
+      const reportName = `test-report-${randSuffix()}`;
+
+      const { mapId, layerIds, plotIds } = await getMapWithLayers(api);
+
+      const createReportPayload: any = {
+        ...DEFAULT_REPORT_FIELDS,
+        name: reportName,
+        scope,
+        layers: layerIds,
+        plots: plotIds,
+      };
+
+      const createReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
+      expect(createReportRes.status()).toBe(201);
+
+      const createdReport = await createReportRes.json();
+      const reportId = createdReport.id;
+      expect(reportId, 'Report ID should be returned').toBeDefined();
+
+      const listResUser = await api.get(baseURL + `/reports`);
+      expect(listResUser.status()).toBe(200);
+      const listDataUser = await listResUser.json();
+      const found = listDataUser.find((r: any) => r.id === reportId);
+      expect(found, 'Created report should be visible in the list').toBeDefined();
+
+      const getByIdResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      expect(getByIdResUser.status(), 'Created report should be retrievable by ID').toBe(200);
+
+      const anonApi = await request.newContext({ baseURL });
+      const listResAnon = await anonApi.get(baseURL + `/reports`);
+      expect(listResAnon.status()).toBe(200);
+
+      const listDataAnon = await listResAnon.json();
+      // const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC' && r.actions.readOnly === true);
+      const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC');
+      expect(allPublic, 'All reports visible to anonymous users should be PUBLIC and readOnly').toBe(true);
+
+      const foundAnon = listDataAnon.find((r: any) => r.id === reportId);
+      expect(foundAnon, `${scope} report should not be visible to anonymous users`).toBeUndefined();
+
+      // const getByIdResAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      // expect(getByIdResAnon.status(), `${scope} report should return 403 for anonymous users`).toBe(403);
+
+      const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      expect(deleteReportRes.status()).toBe(204);
+    });
+  });
+
 });

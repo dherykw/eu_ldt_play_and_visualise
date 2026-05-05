@@ -49,7 +49,7 @@ import {
   analyzeMapDependencies,
   cascadeDeleteMap,
 } from './deleteDependencies/deleteMap.service.js';
-import { buildMapFilters } from '../utils/buildQueryFilter.js';
+import { buildScopedFilters } from '../utils/buildQueryFilter.js';
 
 export async function hasReportsActions(
   mapId: string,
@@ -435,7 +435,7 @@ export async function listMapsService(
       pageSize: number;
     }
 > {
-  const combinedFilter = buildMapFilters(filters, userId, roles);
+  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, 'scope_type');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildMapIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;

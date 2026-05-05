@@ -35,7 +35,6 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
 import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
@@ -56,6 +55,7 @@ import {
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
+import { buildScopedFilters } from '../utils/buildQueryFilter.js';
 
 async function addMapParentLineage(
   mapId: string,
@@ -445,23 +445,6 @@ export async function createReportService(
   }
 }
 
-function buildReportPermissionFilter(userId: string, userRoles: string[]) {
-  const isAdmin = userRoles.includes(Roles.ADMIN);
-  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-
-  if (isAdmin || isTechnician) {
-    return {
-      [Op.or]: [
-        { scope: 'PUBLIC' },
-        { scope: 'RESTRICTED' },
-        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-      ],
-    };
-  }
-
-  throw new Error('User must have at least one valid role');
-}
-
 async function getInstanceCountByReportIds(
   reportIds: string[]
 ): Promise<Record<string, number>> {
@@ -486,16 +469,6 @@ async function getInstanceCountByReportIds(
   return countMap;
 }
 
-function buildReportFilters(
-  filters: FilterParams[],
-  userId: string,
-  userRoles: string[]
-) {
-  const filter = buildQuery(filters, Report);
-  const permissionFilter = buildReportPermissionFilter(userId, userRoles);
-  return { [Op.and]: [filter, permissionFilter] };
-}
-
 function buildReportIncludes() {
   return [
     {
@@ -508,7 +481,7 @@ function buildReportIncludes() {
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
-  userRoles?: string[],
+  userRoles: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -522,12 +495,8 @@ export async function listReportsService(
       pageSize: number;
     }
 > {
-  if (!userId) {
-    throw new Error('UserId is required');
-  }
 
-  const roles = userRoles ?? [];
-  const combinedFilter = buildReportFilters(filters, userId, roles);
+  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, 'scope');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildReportIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -557,7 +526,7 @@ export async function listReportsService(
   if (select) {
     const responses = reportRows.map(toSelectResponse);
     return isPaginated
-      ? { reports: responses, total: total!, page, pageSize }
+      ? { reports: responses, total: total ?? 0, page, pageSize }
       : responses;
   }
 
@@ -595,7 +564,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const permissionFilter = buildReportPermissionFilter(userId, userRoles ?? []);
+  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], 'scope');
 
   const filteredReports = await Report.findAll({
     where: {

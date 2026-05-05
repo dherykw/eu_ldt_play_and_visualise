@@ -55,10 +55,7 @@ export async function reportRoutes(server: FastifyInstance) {
 
   server.get<FilterRoute>(
     '/reports',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: listReportsSchema,
-    },
+    { schema: listReportsSchema }, 
     listReports
   );
 

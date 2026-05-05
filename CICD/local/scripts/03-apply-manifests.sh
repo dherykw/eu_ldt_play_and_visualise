@@ -23,6 +23,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 ENV_FILE="$SCRIPT_DIR/../.env"
 CHART_DIR="$PROJECT_ROOT/infrastructure/chart"
 VALUES_FILE="$SCRIPT_DIR/../values-local.yaml"
+NAMESPACE="playvisualise"
 
 # If NAMESPACE is not already set (i.e. this script was run directly, not via deploy.sh),
 # load the .env file so we have all the required variables.

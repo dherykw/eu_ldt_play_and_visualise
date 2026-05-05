@@ -58,9 +58,13 @@ echo -e "  STEP 2 - PULL CONTAINER IMAGES"
 echo -e "==============================================${NC}"
 echo ""
 
-USE_LOCAL_IMAGES="${USE_LOCAL_IMAGES:-false}"
-CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-latest}"
-CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-latest}"
+USE_LOCAL_IMAGES="false"
+CONTAINER_IMAGE_TOOL_BE_TAG="latest"
+CONTAINER_IMAGE_TOOL_FE_TAG="latest"
+REGISTRY="euldtshared.azurecr.io"
+REPO_BACKEND="eu-ldt-pv-int"
+CONTAINER_IMAGE_TOOL_BE_TAG="latest"
+ACR_USERNAME="euldtshared"
 
 # Load a Docker image into the Minikube cluster.
 # Minikube runs its own Docker daemon, so images from the host must be loaded explicitly.
@@ -110,9 +114,7 @@ else
     echo "  Mode: ACR"
     echo ""
 
-    if [ -z "${REGISTRY:-}" ]; then
-        err "REGISTRY must be set in .env"
-    fi
+¡
     if [ -z "${REPO_BACKEND:-}" ]; then
         err "REPO_BACKEND must be set in .env"
     fi

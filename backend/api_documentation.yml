@@ -8492,6 +8492,15 @@ paths:
                           description: >-
                             Indicates if the current user is the owner of the
                             map
+                    actions:
+                      type: object
+                      description: Available actions for the report
+                      properties:
+                        readOnly:
+                          type: boolean
+                          description: >-
+                            Indicates if the report is read-only for the current
+                            user
                 example:
                   - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
                     name: Monthly Traffic Report
@@ -8514,6 +8523,8 @@ paths:
                       name: Traffic Analysis Map
                       scope: PUBLIC
                       isOwner: false
+                    actions:
+                      readOnly: false
               - type: object
                 properties:
                   data:
@@ -8635,6 +8646,15 @@ paths:
                               description: >-
                                 Indicates if the current user is the owner of
                                 the map
+                        actions:
+                          type: object
+                          description: Available actions for the report
+                          properties:
+                            readOnly:
+                              type: boolean
+                              description: >-
+                                Indicates if the report is read-only for the
+                                current user
                   pagination:
                     type: object
                     properties:
@@ -8677,6 +8697,8 @@ paths:
                         name: Traffic Analysis Map
                         scope: PUBLIC
                         isOwner: false
+                      actions:
+                        readOnly: false
                   pagination:
                     total: 1
                     page: 1

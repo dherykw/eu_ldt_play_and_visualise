@@ -198,20 +198,25 @@ test.describe('Reports CRUD', () => {
       const getByIdResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(getByIdResUser.status(), 'Created report should be retrievable by ID').toBe(200);
 
+      const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
+      expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
+
       const anonApi = await request.newContext({ baseURL });
       const listResAnon = await anonApi.get(baseURL + `/reports`);
       expect(listResAnon.status()).toBe(200);
 
       const listDataAnon = await listResAnon.json();
-      // const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC' && r.actions.readOnly === true);
-      const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC');
+      const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC' && r.actions.readOnly === true);
       expect(allPublic, 'All reports visible to anonymous users should be PUBLIC and readOnly').toBe(true);
 
       const foundAnon = listDataAnon.find((r: any) => r.id === reportId);
       expect(foundAnon, `${scope} report should not be visible to anonymous users`).toBeUndefined();
 
-      // const getByIdResAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
-      // expect(getByIdResAnon.status(), `${scope} report should return 403 for anonymous users`).toBe(403);
+      const getByIdResAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      expect(getByIdResAnon.status(), `${scope} report should return 401 for anonymous users`).toBe(401);
+
+      const generateInstanceAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
+      expect(generateInstanceAnon.status(), `${scope} report should return 401 for anonymous users`).toBe(401);
 
       const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(deleteReportRes.status()).toBe(204);

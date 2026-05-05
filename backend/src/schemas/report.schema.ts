@@ -142,6 +142,16 @@ export const reportListItemSchema = {
         },
       },
     },
+    actions: {
+      type: 'object',
+      description: 'Available actions for the report',
+      properties: {
+        readOnly: {
+          type: 'boolean',
+          description: 'Indicates if the report is read-only for the current user',
+        },
+      },
+    },
   },
 };
 
@@ -309,6 +319,9 @@ export const listReportsSchema: FastifySchema = {
                 ...mapInfoBasic,
                 isOwner: false,
               },
+              actions: {
+                readOnly: false,
+              },
             },
           ],
         },
@@ -327,6 +340,9 @@ export const listReportsSchema: FastifySchema = {
                 map: {
                   ...mapInfoBasic,
                   isOwner: false,
+                },
+                actions: {
+                  readOnly: false,
                 },
               },
             ],

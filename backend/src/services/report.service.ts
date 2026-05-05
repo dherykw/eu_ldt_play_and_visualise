@@ -38,7 +38,7 @@ import {
 import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
-import { toReportResponse } from '../utils/report.mapper.js';
+import { toReportResponse, toReportResponseWithActions } from '../utils/report.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
@@ -533,10 +533,15 @@ export async function listReportsService(
   const reportIds = reportRows.map((report) => report.dataValues.id);
   const instanceCounts = await getInstanceCountByReportIds(reportIds);
 
-  const reportsResponse: ReportResponseData[] = reportRows.map((report) => {
+  const reportsResponse = reportRows.map((report) => {
     const reportId = report.dataValues.id;
     const instanceCount = instanceCounts[reportId] ?? 0;
-    const response = toReportResponse(report, instanceCount);
+    const response = toReportResponseWithActions(
+      report,
+      userId,
+      userRoles,
+      instanceCount
+    );
 
     if (response.map) {
       response.map.isOwner =

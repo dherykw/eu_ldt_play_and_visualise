@@ -20,6 +20,7 @@ import {
   listAllDescription,
   standardErrors,
   standardErrorsByName,
+  standardPublicErrors,
 } from './common-schemas.js';
 
 export const configurationSchema = {
@@ -188,7 +189,7 @@ export const listMapSchema: FastifySchema = {
     200: {
       example: [mapExample],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -277,7 +278,7 @@ export const getMapByIdSchema: FastifySchema = {
       example: mapExample,
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -474,7 +475,7 @@ export const getInstanceFileSchema: FastifySchema = {
       example: ['<binary file data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

@@ -6408,19 +6408,6 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -6507,19 +6494,6 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
         '403':
           description: Default Response
           schema:
@@ -7248,19 +7222,6 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
         '403':
           description: Default Response
           schema:
@@ -8778,19 +8739,6 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
         '500':
           description: Default Response
           schema:
@@ -9517,19 +9465,6 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
         '500':
           description: Default Response
           schema:

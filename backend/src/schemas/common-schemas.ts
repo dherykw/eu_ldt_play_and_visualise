@@ -112,10 +112,14 @@ export const errorResponse500 = {
 export const errorResponseSchema401 = errorResponse401;
 export const errorResponseSchema500 = errorResponse500;
 
-export const standardErrors = {
+export const standardPublicErrors = {
   ...errorResponse400,
-  ...errorResponse401,
   ...errorResponse500,
+}
+
+export const standardErrors = {
+  ...errorResponse401,
+  ...standardPublicErrors,
 } as const;
 
 export const publicErrors = {

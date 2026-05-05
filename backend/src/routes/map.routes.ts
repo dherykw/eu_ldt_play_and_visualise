@@ -115,10 +115,7 @@ export async function mapRoutes(server: FastifyInstance) {
     Params: { mapId: string; reportId: string; instanceId: string };
   }>(
     '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: getInstanceFileSchema,
-    },
+    { schema: getInstanceFileSchema },
     getInstanceFile
   );
 

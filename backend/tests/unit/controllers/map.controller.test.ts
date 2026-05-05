@@ -1700,6 +1700,8 @@ describe('map.controller', () => {
         report: {
           id: reportId,
           map_id: mapId,
+          owner_id: '123e4567-e89b-12d3-a456-426614175000',
+          scope: MapScope.PRIVATE,
         },
         document: {
           content: Buffer.from('PDF content'),
@@ -1712,10 +1714,7 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('getInstanceFile');
-      expect(getInstanceByIdService).toHaveBeenCalledWith(
-        instanceId,
-        '123e4567-e89b-12d3-a456-426614175000'
-      );
+      expect(getInstanceByIdService).toHaveBeenCalledWith(instanceId);
       expect(mockReply.header).toHaveBeenCalledWith(
         'Content-Disposition',
         `attachment; filename="report-${instanceId}.pdf"`
@@ -1888,10 +1887,26 @@ describe('map.controller', () => {
       (mockRequest as any).params = { mapId, reportId, instanceId };
       (mockRequest as any).cookies = { access_token: fakeToken };
 
-      const forbiddenError = new Error('Forbidden') as any;
-      forbiddenError.statusCode = 403;
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: 'regular-user-id' },
+        roles: [Roles.USER],
+      });
 
-      vi.mocked(getInstanceByIdService).mockRejectedValue(forbiddenError);
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+          owner_id: 'different-owner-id',
+          scope: MapScope.PRIVATE,
+        },
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
 
       await getInstanceFile(mockRequest as any, mockReply);
 
@@ -1900,16 +1915,54 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBe(
         'User lacks permission to access instance'
       );
-      expect(getInstanceByIdService).toHaveBeenCalledWith(
-        instanceId,
-        '123e4567-e89b-12d3-a456-426614175000'
-      );
+      expect(getInstanceByIdService).toHaveBeenCalledWith(instanceId);
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: instanceErrorMessage,
         details: 'You do not have access to this instance',
       });
     });
+
+    it('should return instance when user has permission to access', async () => {
+      (mockRequest as any).params = { mapId, reportId, instanceId };
+      (mockRequest as any).cookies = { access_token: fakeToken };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: 'regular-user-id' },
+        roles: [Roles.USER],
+      });
+
+      const mockInstance = {
+        id: instanceId,
+        report_id: reportId,
+        report: {
+          id: reportId,
+          map_id: mapId,
+          owner_id: 'different-owner-id',
+          scope: MapScope.PUBLIC,
+        },
+        document: {
+          content: Buffer.from('PDF content'),
+        },
+      };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstance as any);
+
+      await getInstanceFile(mockRequest as any, mockReply);
+
+      expect(mockRequest.raw.context.file).toBe('map.controller.ts');
+      expect(mockRequest.raw.context.function).toBe('getInstanceFile');
+      expect(getInstanceByIdService).toHaveBeenCalledWith(instanceId);
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Disposition',
+        `attachment; filename="report-${instanceId}.pdf"`
+      );
+      expect(mockReply.header).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/octet-stream'
+      );
+      expect(mockReply.send).toHaveBeenCalledWith(mockInstance.document.content);
+    });    
   });
 
   describe('checkMapDependencies', () => {

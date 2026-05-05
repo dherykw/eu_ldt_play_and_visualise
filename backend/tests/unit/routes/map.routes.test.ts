@@ -575,7 +575,7 @@ describe('mapRoutes', () => {
       expect(controller.getInstanceFile).toHaveBeenCalled();
     });
 
-    test('denies access if user does not have Technician or Admin role', async () => {
+    test('allows access if user does not have Technician or Admin role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
         roles: [Roles.USER],
       });
@@ -588,10 +588,8 @@ describe('mapRoutes', () => {
         },
       });
 
-      expect(response.statusCode).toBe(403);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
+      expect(response.statusCode).toBe(200);
+      expect(controller.getInstanceFile).toHaveBeenCalled();
     });
   });
 
@@ -852,8 +850,6 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall5[0]).toBe(
       '/maps/:mapId/reports/:reportId/instances/:instanceId/file'
     );
-    expect(getCall5[1]).toHaveProperty('preValidation');
-    expect(getCall5[1].preValidation).toHaveLength(1);
     expect(getCall5[1]).toHaveProperty('schema');
     expect(getCall5[2]).toBe(getInstanceFile);
 
@@ -878,7 +874,7 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall8[1]).toHaveProperty('schema');
     expect(getCall8[2]).toBe(checkMapPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

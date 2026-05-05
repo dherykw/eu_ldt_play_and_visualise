@@ -37,7 +37,11 @@ import {
 import { handleControllerError } from '../utils/errorUtils.js';
 import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { AccessTypeEnum, getUserInfoSummary, hasAccessToRecord } from '../utils/access.utils.js';
+import {
+  AccessTypeEnum,
+  getUserInfoSummary,
+  hasAccessToRecord,
+} from '../utils/access.utils.js';
 
 const FILE = 'map.controller.ts';
 
@@ -48,11 +52,21 @@ const getMapData = async (
 ) => {
   const { userId, userRoles } = await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId);
-  const hasAccess = hasAccessToRecord(accessType, mapDataRaw, userId, userRoles);
-  
-  const hasWriteAccess = hasAccessToRecord('WRITE', mapDataRaw, userId, userRoles);
+  const hasAccess = hasAccessToRecord(
+    accessType,
+    mapDataRaw,
+    userId,
+    userRoles
+  );
+
+  const hasWriteAccess = hasAccessToRecord(
+    AccessTypeEnum.WRITE,
+    mapDataRaw,
+    userId,
+    userRoles
+  );
   mapDataRaw.actions.readOnly = !hasWriteAccess;
-  
+
   const { owner, ...mapData } = mapDataRaw;
   return { mapData, userId, hasAccess };
 };
@@ -323,7 +337,6 @@ export const exportMapImage = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-
     const exportData = validateExportData(req.query.exportData ?? '{}');
 
     if (!exportData) {
@@ -387,7 +400,12 @@ export const exportMapData = async (
 
     const mapData = await getMapByIdService(mapId);
 
-    const hasWriteAccess = hasAccessToRecord('WRITE', mapData, userInfo.sub, roles);
+    const hasWriteAccess = hasAccessToRecord(
+      AccessTypeEnum.WRITE,
+      mapData,
+      userInfo.sub,
+      roles
+    );
     mapData.actions.readOnly = !hasWriteAccess;
 
     if (
@@ -443,11 +461,7 @@ export const getInstanceFile = async (
   try {
     const { mapId, reportId, instanceId } = req.params;
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
-    const instance = await getInstanceByIdService(instanceId, userInfo.sub);
+    const instance = await getInstanceByIdService(instanceId);
 
     if (
       !instance?.report ||
@@ -463,14 +477,17 @@ export const getInstanceFile = async (
       });
     }
 
-    res.header(
-      'Content-Disposition',
-      `attachment; filename="report-${instanceId}.pdf"`
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
     );
-    res.header('Content-Type', 'application/octet-stream');
-    return res.send(instance.document.content);
-  } catch (error) {
-    if ((error as any)?.statusCode === HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN) {
+
+    const hasAccess = hasAccessToRecord(
+      AccessTypeEnum.READ,
+      { owner: instance.report.owner_id, scope: instance.report.scope },
+      userId,
+      userRoles
+    );
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User lacks permission to access instance';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -478,6 +495,14 @@ export const getInstanceFile = async (
         details: 'You do not have access to this instance',
       });
     }
+
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="report-${instanceId}.pdf"`
+    );
+    res.header('Content-Type', 'application/octet-stream');
+    return res.send(instance.document.content);
+  } catch (error) {
     handleControllerError(
       req,
       res,

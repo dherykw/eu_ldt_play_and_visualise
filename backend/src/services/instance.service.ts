@@ -70,7 +70,6 @@ export async function createInstanceWithDocumentService(
 
 export async function getInstanceByIdService(
   id: string,
-  userId: string
 ): Promise<ReportInstance | null> {
   const instance = await Instance.findByPk(id, {
     include: [

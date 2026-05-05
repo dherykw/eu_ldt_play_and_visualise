@@ -301,7 +301,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
 
-      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
+      const result = await getInstanceByIdService(mockInstanceId);
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
@@ -346,7 +346,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
 
-      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
+      const result = await getInstanceByIdService(mockInstanceId);
 
       expect(result).toEqual({
         id: mockInstanceId,
@@ -358,7 +358,7 @@ describe('InstanceService', () => {
     it('should return null if instance does not exist', async () => {
       vi.mocked(Instance.findByPk).mockResolvedValue(null);
 
-      const result = await getInstanceByIdService(mockInstanceId, mockUserId);
+      const result = await getInstanceByIdService(mockInstanceId);
 
       expect(Instance.findByPk).toHaveBeenCalledWith(mockInstanceId, {
         include: [
@@ -380,12 +380,11 @@ describe('InstanceService', () => {
       vi.mocked(Instance.findByPk).mockRejectedValue(dbError);
 
       await expect(
-        getInstanceByIdService(mockInstanceId, mockUserId)
+        getInstanceByIdService(mockInstanceId)
       ).rejects.toThrow('Database connection failed');
     });
 
     it('should allow access to PUBLIC scope for any user', async () => {
-      const differentUserId = '999e4567-e89b-12d3-a456-426614674020';
       const mockInstance = {
         id: mockInstanceId,
         created_at: mockCreatedAt,
@@ -404,10 +403,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findByPk).mockResolvedValue(mockInstance as any);
 
-      const result = await getInstanceByIdService(
-        mockInstanceId,
-        differentUserId
-      );
+      const result = await getInstanceByIdService(mockInstanceId);
 
       expect(result).toEqual({
         id: mockInstanceId,

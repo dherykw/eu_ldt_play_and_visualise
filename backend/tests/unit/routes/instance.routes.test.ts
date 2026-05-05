@@ -69,7 +69,7 @@ describe('instanceRoutes', () => {
       ]);
     });
 
-    it('GET /instances denies access without proper roles', async () => {
+    it('GET /instances allow publilc access', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
         roles: ['User'],
       });
@@ -82,7 +82,7 @@ describe('instanceRoutes', () => {
         },
       });
 
-      expect(response.statusCode).toBe(403);
+      expect(response.statusCode).toBe(200);
     });
   });
 });
@@ -103,15 +103,9 @@ describe('instanceRoutes - Route Registration', () => {
 
     const getCall = mockGet.mock.calls[0];
     expect(getCall[0]).toBe('/instances');
-    expect(getCall[1]).toHaveProperty('preValidation');
-    expect(getCall[1].preValidation).toHaveLength(1);
     expect(getCall[1]).toHaveProperty('schema');
     expect(getCall[2]).toBe(listInstances);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(1);
-    expect(mockAuthorizeRoles).toHaveBeenCalledWith([
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
+    expect(mockAuthorizeRoles).not.toHaveBeenCalled();
   });
 });

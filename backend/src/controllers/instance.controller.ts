@@ -8,8 +8,8 @@ import { listInstancesService } from '@services/instance.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { Instance } from '../models/instance.model.js';
-import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
+import { getUserInfoSummary } from '../utils/access.utils.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
@@ -38,17 +38,9 @@ export const listInstances = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userId, userRoles } = await getUserInfoSummary(
       req.cookies.access_token
     );
-
-    if (!userInfo.sub) {
-      req.raw.context!.errorMessage = 'Invalid user information';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: LIST_ERROR_MESSAGE,
-        details: 'Invalid user information',
-      });
-    }
 
     const page = req.query.page
       ? Math.max(1, Number.parseInt(req.query.page, 10) || 1)
@@ -59,7 +51,8 @@ export const listInstances = async (
 
     const result = await listInstancesService(
       filters,
-      userInfo.sub,
+      userId,
+      userRoles,
       page,
       pageSize
     );

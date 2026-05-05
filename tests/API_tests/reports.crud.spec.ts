@@ -201,22 +201,39 @@ test.describe('Reports CRUD', () => {
       const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
       expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
 
+      const listInstancesUser = await api.get(baseURL + `/instances`);
+      expect(listInstancesUser.status(), 'Should be able to list report instances').toBe(200);
+      const listInstancesDataUser = await listInstancesUser.json();
+      
+      const foundInstanceUser = listInstancesDataUser.find((r: any) => r.report_id === reportId);
+      expect(foundInstanceUser, 'Created report instance should be visible in the list').toBeDefined();
+      
       const anonApi = await request.newContext({ baseURL });
       const listResAnon = await anonApi.get(baseURL + `/reports`);
       expect(listResAnon.status()).toBe(200);
 
       const listDataAnon = await listResAnon.json();
-      const allPublic = listDataAnon.every((r: any) => r.scope === 'PUBLIC' && r.actions.readOnly === true);
-      expect(allPublic, 'All reports visible to anonymous users should be PUBLIC and readOnly').toBe(true);
+      const allPublicReports = listDataAnon.every((r: any) => r.scope === 'PUBLIC' && r.actions.readOnly === true);
+      expect(allPublicReports, 'All reports visible to anonymous users should be PUBLIC and readOnly').toBe(true);
 
-      const foundAnon = listDataAnon.find((r: any) => r.id === reportId);
-      expect(foundAnon, `${scope} report should not be visible to anonymous users`).toBeUndefined();
+      const foundReportsAnon = listDataAnon.find((r: any) => r.id === reportId);
+      expect(foundReportsAnon, `${scope} report should not be visible to anonymous users`).toBeUndefined();
 
       const getByIdResAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(getByIdResAnon.status(), `${scope} report should return 401 for anonymous users`).toBe(401);
 
       const generateInstanceAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
       expect(generateInstanceAnon.status(), `${scope} report should return 401 for anonymous users`).toBe(401);
+
+      const listInstancesAnon = await anonApi.get(baseURL + `/instances`);
+      expect(listInstancesAnon.status(), 'Should be able to list report instances').toBe(200);
+
+      const listInstancesDataAnon = await listInstancesAnon.json();
+      const allPublicInstances = listInstancesDataAnon.every((r: any) => r.report.scope === 'PUBLIC');
+      expect(allPublicInstances, 'All report instances visible to anonymous users should be PUBLIC').toBe(true);
+      
+      const foundInstanceAnon = listInstancesDataAnon.find((r: any) => r.report_id === reportId);
+      expect(foundInstanceAnon, 'Created report instance should not be visible in the list').toBeUndefined();
 
       const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(deleteReportRes.status()).toBe(204);

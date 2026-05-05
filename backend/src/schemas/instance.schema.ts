@@ -19,7 +19,6 @@ const instanceItemSchema = {
       properties: {
         id: { type: 'string', format: 'uuid' },
         name: { type: 'string' },
-        owner_id: { type: 'string', format: 'uuid' },
         scope: { type: 'string', enum: ['PUBLIC', 'RESTRICTED', 'PRIVATE'] },
         map_id: { type: 'string', format: 'uuid' },
         map: {
@@ -63,7 +62,6 @@ export const listInstanceSchema: FastifySchema = {
               report: {
                 id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
                 name: 'Example Report',
-                owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
                 scope: 'PUBLIC',
                 map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
                 map: {
@@ -92,7 +90,6 @@ export const listInstanceSchema: FastifySchema = {
                 report: {
                   id: 'fd893e4e-dde5-448e-9744-5b3c1945f0a0',
                   name: 'Example Report',
-                  owner_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
                   scope: 'PUBLIC',
                   map_id: 'b2c3d4e5-f6a7-8901-bcde-f12345678901',
                   map: {

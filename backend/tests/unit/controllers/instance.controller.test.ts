@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listInstances } from '../../../src/controllers/instance.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import { listInstancesService } from '../../../src/services/instance.service';
+import { Roles } from '../../../src/types/roles.enum';
 
 vi.mock('../../../src/services/instance.service', async () => {
   return {
@@ -100,6 +101,7 @@ describe('instance.controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id' },
+        roles: [],
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue(mockInstances as any);
 
@@ -109,6 +111,7 @@ describe('instance.controller', () => {
       expect(listInstancesService).toHaveBeenCalledWith(
         [],
         'user-id',
+        [],
         undefined,
         undefined
       );
@@ -130,32 +133,16 @@ describe('instance.controller', () => {
       });
     });
 
-    it('should return 400 when user info is invalid', async () => {
-      mockRequest.query = { filters: undefined };
-      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
-
-      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: undefined },
-      } as any);
-
-      await listInstances(mockRequest, mockReply);
-
-      expect(mockReply.status).toHaveBeenCalledWith(400);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Error fetching instances',
-        details: 'Invalid user information',
-      });
-    });
-
-    it('should return 500 when service throws error', async () => {
+    it('should handle service errors with handleControllerError', async () => {
       mockRequest.query = { filters: undefined };
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id' },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(listInstancesService).mockRejectedValue(
-        new Error('Database error')
+        new Error('Database connection failed')
       );
 
       await listInstances(mockRequest, mockReply);
@@ -179,6 +166,7 @@ describe('instance.controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id' },
+        roles: [Roles.TECHNICIAN],
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue([]);
 
@@ -187,6 +175,7 @@ describe('instance.controller', () => {
       expect(listInstancesService).toHaveBeenCalledWith(
         filters,
         'user-id',
+        [Roles.TECHNICIAN],
         undefined,
         undefined
       );
@@ -199,6 +188,7 @@ describe('instance.controller', () => {
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id' },
+        roles: [Roles.ADMIN],
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue({
         instances: [],
@@ -209,7 +199,7 @@ describe('instance.controller', () => {
 
       await listInstances(mockRequest, mockReply);
 
-      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id', 2, 20);
+      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id', [Roles.ADMIN], 2, 20);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         data: [],

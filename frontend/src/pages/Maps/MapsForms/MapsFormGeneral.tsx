@@ -36,6 +36,8 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onReports?: () => void;
   readonly disableExportButton: boolean;
   readonly isTablet: boolean;
+  readonly readOnlyMunicipalityNames?: string[];
+  readonly readOnlyStyleName?: string;
 }
 
 function MapsFormGeneral({
@@ -70,6 +72,8 @@ function MapsFormGeneral({
   onEditPlot,
   onDeletePlot,
   onTogglePlotVisibility,
+  readOnlyMunicipalityNames,
+  readOnlyStyleName,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -203,6 +207,8 @@ function MapsFormGeneral({
           validateName={validateName}
           isReadOnly={isReadOnly}
           mapStyleError={mapStyleError}
+          readOnlyMunicipalityNames={readOnlyMunicipalityNames}
+          readOnlyStyleName={readOnlyStyleName}
         />
       )}
 

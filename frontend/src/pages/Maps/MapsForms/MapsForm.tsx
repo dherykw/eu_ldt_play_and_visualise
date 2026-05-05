@@ -304,6 +304,17 @@ function MapsForm({
     [mapErrorsFromController],
   );
 
+  const readOnlyMunicipalityNames = useMemo(() => {
+    if (!initialData?.municipalities) return undefined;
+    return (initialData.municipalities as unknown as Array<{ name?: string }>)
+      .filter((m) => typeof m === 'object' && m?.name)
+      .map((m) => m.name!);
+  }, [initialData?.municipalities]);
+
+  const readOnlyStyleName = useMemo(() => {
+    return (initialData as unknown as { style_url_name?: string })?.style_url_name;
+  }, [initialData]);
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -337,6 +348,8 @@ function MapsForm({
       onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
       disableExportButton={disableExportButton}
       isTablet={isTablet}
+      readOnlyMunicipalityNames={readOnlyMunicipalityNames}
+      readOnlyStyleName={readOnlyStyleName}
     />
   );
 

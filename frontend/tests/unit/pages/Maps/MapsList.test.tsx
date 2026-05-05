@@ -68,12 +68,13 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   PVActionsMenuItem: jest.fn(),
 }));
 
-const mockMaps: MapsModel[] = [
+const mockMaps = [
   {
     id: '1',
     name: 'Map 1',
     scope: 'PUBLIC',
     style_url: 'positron',
+    style_url_name: 'positron',
     description: 'Description 1',
     map_image: 'b64image',
     layers: [],
@@ -85,13 +86,14 @@ const mockMaps: MapsModel[] = [
     name: 'Map 2',
     scope: 'PRIVATE',
     style_url: 'bright',
+    style_url_name: 'bright',
     description: 'Description 2',
     map_image: 'b64image',
     layers: [],
     plots: [],
     municipalities: [],
   },
-];
+] as unknown as MapsModel[];
 
 const mockOnEdit = jest.fn();
 const mockOnRemove = jest.fn();
@@ -276,7 +278,7 @@ describe('MapsList', () => {
     expect(reportsButtons).toHaveLength(0);
   });
 
-  it('renders style_url values directly without resolving', () => {
+  it('renders style_url_name values directly without resolving', () => {
     renderComponent(
       <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
@@ -287,13 +289,14 @@ describe('MapsList', () => {
     expect(screen.getByText('bright')).toBeInTheDocument();
   });
 
-  it('should handle different style_url scenarios in renderCell', () => {
-    const mapsWithDifferentStyles: MapsModel[] = [
+  it('should handle different style_url_name scenarios in renderCell', () => {
+    const mapsWithDifferentStyles = [
       {
         id: '1',
         name: 'Map with style',
         scope: 'PUBLIC',
         style_url: 'layer-1',
+        style_url_name: 'layer-1',
         description: 'Has style_url',
         map_image: 'b64image',
         layers: [],
@@ -305,6 +308,7 @@ describe('MapsList', () => {
         name: 'Map with another style',
         scope: '' as unknown as MapScope,
         style_url: 'unknown-style',
+        style_url_name: 'unknown-style',
         description: 'Another style',
         map_image: 'b64image',
         layers: [],
@@ -316,6 +320,7 @@ describe('MapsList', () => {
         name: 'Map without style',
         scope: 'PUBLIC',
         style_url: undefined,
+        style_url_name: undefined,
         description: 'No style_url',
         map_image: 'b64image',
         layers: [],
@@ -326,7 +331,7 @@ describe('MapsList', () => {
 
     renderComponent(
       <MapsList
-        data={mapsWithDifferentStyles}
+        data={mapsWithDifferentStyles as unknown as MapsModel[]}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
       />,
     );

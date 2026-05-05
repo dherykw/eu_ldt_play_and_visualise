@@ -29,12 +29,18 @@ interface TestWrapperProps {
   readonly validateNameMock?: (value: string) => Promise<boolean | string>;
   // eslint-disable-next-line react/require-default-props
   readonly isReadOnly?: boolean;
+  // eslint-disable-next-line react/require-default-props
+  readonly readOnlyMunicipalityNames?: string[];
+  // eslint-disable-next-line react/require-default-props
+  readonly readOnlyStyleName?: string;
 }
 
 function TestWrapper({
   defaultValues,
   validateNameMock,
   isReadOnly = false,
+  readOnlyMunicipalityNames,
+  readOnlyStyleName,
 }: TestWrapperProps): React.ReactElement {
   const { control, handleSubmit } = useForm<MapsFormData>({ defaultValues });
   const onSubmit = jest.fn();
@@ -46,6 +52,8 @@ function TestWrapper({
           control={control}
           validateName={validateNameMock ?? jest.fn().mockResolvedValue(true)}
           isReadOnly={isReadOnly}
+          readOnlyMunicipalityNames={readOnlyMunicipalityNames}
+          readOnlyStyleName={readOnlyStyleName}
         />
         <button type="submit">Submit</button>
       </form>
@@ -144,5 +152,41 @@ describe('MapsFormMap Component', () => {
     await user.type(descriptionField, 'Hello');
 
     expect(screen.getByText('5/160')).toBeInTheDocument();
+  });
+
+  it('should display read-only municipality names when isReadOnly is true', async () => {
+    await act(async () => {
+      render(
+        <TestWrapper isReadOnly readOnlyMunicipalityNames={['Madrid', 'Barcelona', 'Valencia']} />,
+      );
+    });
+
+    const municipalityField = screen.getByLabelText('maps.municipalities');
+    expect(municipalityField).toBeDisabled();
+    expect(municipalityField).toHaveValue('Madrid, Barcelona, Valencia');
+  });
+
+  it('should display read-only style name when isReadOnly is true', async () => {
+    await act(async () => {
+      render(<TestWrapper isReadOnly readOnlyStyleName="Positron Style" />);
+    });
+
+    const styleField = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style *`);
+    expect(styleField).toBeDisabled();
+    expect(styleField).toHaveValue('Positron Style');
+  });
+
+  it('should display empty values in read-only fields when no data is provided', async () => {
+    await act(async () => {
+      render(<TestWrapper isReadOnly />);
+    });
+
+    const municipalityField = screen.getByLabelText('maps.municipalities');
+    expect(municipalityField).toBeDisabled();
+    expect(municipalityField).toHaveValue('');
+
+    const styleField = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style *`);
+    expect(styleField).toBeDisabled();
+    expect(styleField).toHaveValue('');
   });
 });

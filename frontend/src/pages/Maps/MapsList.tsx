@@ -80,15 +80,15 @@ function MapsList({
       },
     },
     {
-      field: 'style_url',
+      field: 'style_url_name',
       headerName: t('domains.maps.fields.style'),
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
       renderCell: (params) => {
-        const styleUrl = params.value as string | undefined;
-        if (!styleUrl) return '-';
-        return styleUrl;
+        const styleUrlName = params.value as string | undefined;
+        if (!styleUrlName) return '-';
+        return styleUrlName;
       },
     },
     {

@@ -100,6 +100,8 @@ function AppContent() {
                 </ReadOnlyProvider>
               }
             />
+            <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
+            <Route path={APP_ROUTES.ALL_REPORTS} element={<Reports />} />
 
             {/* Protected routes - auth required */}
             <Route element={<AuthGuard />}>
@@ -109,8 +111,6 @@ function AppContent() {
               <Route path="/dataLayers/:dataLayerId/plots" element={<Plots />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/log-revision" element={<LogRevision />} />
-              <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
-              <Route path={APP_ROUTES.ALL_REPORTS} element={<Reports />} />
               <Route path={APP_ROUTES.INSTANCES} element={<Instances />} />
               <Route path={APP_ROUTES.INSTANCES_ALL} element={<Instances />} />
             </Route>

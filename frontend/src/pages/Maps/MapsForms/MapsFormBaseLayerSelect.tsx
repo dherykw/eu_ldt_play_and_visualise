@@ -37,6 +37,8 @@ function MapsFormBaseLayerSelect({
   const [localBaseLayerErrors, setLocalBaseLayerErrors] = useState<MapError[]>([]);
 
   useEffect(() => {
+    if (isReadOnly) return;
+
     const fetchBaseDatalayers = async () => {
       setIsLoadingBaseDatalayers(true);
       try {
@@ -84,7 +86,7 @@ function MapsFormBaseLayerSelect({
     };
 
     fetchBaseDatalayers();
-  }, [apiService, t]);
+  }, [apiService, t, isReadOnly]);
 
   let displayComponent: React.ReactElement | null = null;
 

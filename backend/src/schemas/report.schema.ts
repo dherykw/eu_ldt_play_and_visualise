@@ -14,6 +14,7 @@ import {
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
   standardErrors,
+  standardPublicErrors,
 } from './common-schemas.js';
 
 export const scopeSchema = {
@@ -353,7 +354,7 @@ export const listReportsSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { paginationSchema, standardErrors } from './common-schemas.js';
+import { paginationSchema, standardPublicErrors } from './common-schemas.js';
 
 const instanceItemSchema = {
   type: 'object',
@@ -108,6 +108,6 @@ export const listInstanceSchema: FastifySchema = {
         },
       ],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };

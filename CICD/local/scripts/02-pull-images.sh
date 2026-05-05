@@ -114,7 +114,6 @@ else
     echo "  Mode: ACR"
     echo ""
 
-¡
     if [ -z "${REPO_BACKEND:-}" ]; then
         err "REPO_BACKEND must be set in .env"
     fi

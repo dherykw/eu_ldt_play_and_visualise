@@ -63,6 +63,7 @@ CONTAINER_IMAGE_TOOL_BE_TAG="latest"
 CONTAINER_IMAGE_TOOL_FE_TAG="latest"
 REGISTRY="euldtshared.azurecr.io"
 REPO_BACKEND="eu-ldt-pv-int"
+REPO_FRONTEND="eu-ldt-pv-int"
 CONTAINER_IMAGE_TOOL_BE_TAG="latest"
 ACR_USERNAME="euldtshared"
 

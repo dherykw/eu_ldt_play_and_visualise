@@ -4,8 +4,7 @@
 # Copyright (c) 2025, European Commission
 #
 # Authors:
-# - Alejandro Lalaguna
-# - Pablo García
+# - Pablo López Mosqueda
 
 # ==============================================================================
 # Script: 03-apply-manifests.sh

@@ -4,9 +4,7 @@
 # Copyright (c) 2025, European Commission
 #
 # Authors:
-# - Alejandro Lalaguna
-# - Pablo García
-
+# - Pablo López Mosqueda
 # ==============================================================================
 # Script: 02-pull-images.sh
 # Description: Pull backend and frontend container images and load them into
@@ -64,7 +62,6 @@ CONTAINER_IMAGE_TOOL_FE_TAG="latest"
 REGISTRY="euldtshared.azurecr.io"
 REPO_BACKEND="eu-ldt-pv-int"
 REPO_FRONTEND="eu-ldt-pv-int"
-CONTAINER_IMAGE_TOOL_BE_TAG="latest"
 ACR_USERNAME="euldtshared"
 
 # Load a Docker image into the Minikube cluster.
@@ -128,8 +125,8 @@ else
         err "ACR_PASSWORD must be set in .env"
     fi
 
-    BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:${CONTAINER_IMAGE_TOOL_BE_TAG}"
-    FE_IMAGE="${REGISTRY}/${REPO_FRONTEND}:${CONTAINER_IMAGE_TOOL_FE_TAG}"
+    BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:latest"
+    FE_IMAGE="${REGISTRY}/${REPO_FRONTEND}:latest"
 
     echo "  Registry: $REGISTRY"
     echo "  Backend:  $BE_IMAGE"

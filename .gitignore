@@ -464,3 +464,8 @@ deploy/.env
 /.idea/
 /.vscode/
 .auth
+
+## Local deployment — generated files (contain secrets) ##
+CICD/local/.env
+CICD/local/values-local.yaml
+CICD/local/rendered/

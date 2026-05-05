@@ -20,22 +20,37 @@
 
 set -euo pipefail
 
+# Get the absolute path to this script's directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$SCRIPT_DIR/../.env"
 
+# If NAMESPACE is not already set (i.e. this script was run directly, not via deploy.sh),
+# load the .env file so we have all the required variables.
 if [ -z "${NAMESPACE:-}" ] && [ -f "$ENV_FILE" ]; then
-    set -a; source "$ENV_FILE"; set +a
+    set -a           # automatically export all variables
+    source "$ENV_FILE"
+    set +a           # stop auto-exporting
 fi
 
+# Terminal color codes
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
 BLUE='\033[0;34m'
-NC='\033[0m'
+NC='\033[0m'  # No Color (reset)
 
-ok()   { echo -e "${GREEN}  ✓ $1${NC}"; }
-warn() { echo -e "${YELLOW}  ⚠ $1${NC}"; }
-err()  { echo -e "${RED}  ✗ $1${NC}"; exit 1; }
+ok() {
+    echo -e "${GREEN}  ✓ $1${NC}"
+}
+
+warn() {
+    echo -e "${YELLOW}  ⚠ $1${NC}"
+}
+
+err() {
+    echo -e "${RED}  ✗ $1${NC}"
+    exit 1
+}
 
 echo ""
 echo -e "${BLUE}=============================================="
@@ -47,49 +62,69 @@ USE_LOCAL_IMAGES="${USE_LOCAL_IMAGES:-false}"
 CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-latest}"
 CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-latest}"
 
-load_image() {
-    local img="$1"
-    echo "  Loading $img into Minikube..."
-    minikube image load "$img"
-    ok "Loaded: $img"
+# Load a Docker image into the Minikube cluster.
+# Minikube runs its own Docker daemon, so images from the host must be loaded explicitly.
+load_image_into_minikube() {
+    local image="$1"
+    echo "  Loading $image into Minikube..."
+    minikube image load "$image"
+    ok "Loaded: $image"
     echo ""
 }
 
 # ==============================================================================
-# LOCAL mode
+# LOCAL mode: images are already built on this machine
 # ==============================================================================
 
 if [ "$USE_LOCAL_IMAGES" = "true" ]; then
     echo "  Mode: LOCAL (loading from Docker daemon)"
     echo ""
 
-    [ -n "${BACKEND_IMAGE:-}"  ] || err "BACKEND_IMAGE must be set in .env when USE_LOCAL_IMAGES=true"
-    [ -n "${FRONTEND_IMAGE:-}" ] || err "FRONTEND_IMAGE must be set in .env when USE_LOCAL_IMAGES=true"
+    if [ -z "${BACKEND_IMAGE:-}" ]; then
+        err "BACKEND_IMAGE must be set in .env when USE_LOCAL_IMAGES=true"
+    fi
+
+    if [ -z "${FRONTEND_IMAGE:-}" ]; then
+        err "FRONTEND_IMAGE must be set in .env when USE_LOCAL_IMAGES=true"
+    fi
 
     echo "  Backend:  $BACKEND_IMAGE"
     echo "  Frontend: $FRONTEND_IMAGE"
     echo ""
 
-    for img in "$BACKEND_IMAGE" "$FRONTEND_IMAGE"; do
-        if ! docker image inspect "$img" &>/dev/null; then
-            err "Image not found in local Docker daemon: $img — build it first"
-        fi
-        load_image "$img"
-    done
+    if ! docker image inspect "$BACKEND_IMAGE" &>/dev/null; then
+        err "Image not found in local Docker daemon: $BACKEND_IMAGE — build it first"
+    fi
+    load_image_into_minikube "$BACKEND_IMAGE"
+
+    if ! docker image inspect "$FRONTEND_IMAGE" &>/dev/null; then
+        err "Image not found in local Docker daemon: $FRONTEND_IMAGE — build it first"
+    fi
+    load_image_into_minikube "$FRONTEND_IMAGE"
 
 # ==============================================================================
-# ACR mode
+# ACR mode: pull images from Azure Container Registry
 # ==============================================================================
 
 else
     echo "  Mode: ACR"
     echo ""
 
-    [ -n "${REGISTRY:-}"      ] || err "REGISTRY must be set in .env"
-    [ -n "${REPO_BACKEND:-}"  ] || err "REPO_BACKEND must be set in .env"
-    [ -n "${REPO_FRONTEND:-}" ] || err "REPO_FRONTEND must be set in .env"
-    [ -n "${ACR_USERNAME:-}"  ] || err "ACR_USERNAME must be set in .env"
-    [ -n "${ACR_PASSWORD:-}"  ] || err "ACR_PASSWORD must be set in .env"
+    if [ -z "${REGISTRY:-}" ]; then
+        err "REGISTRY must be set in .env"
+    fi
+    if [ -z "${REPO_BACKEND:-}" ]; then
+        err "REPO_BACKEND must be set in .env"
+    fi
+    if [ -z "${REPO_FRONTEND:-}" ]; then
+        err "REPO_FRONTEND must be set in .env"
+    fi
+    if [ -z "${ACR_USERNAME:-}" ]; then
+        err "ACR_USERNAME must be set in .env"
+    fi
+    if [ -z "${ACR_PASSWORD:-}" ]; then
+        err "ACR_PASSWORD must be set in .env"
+    fi
 
     BE_IMAGE="${REGISTRY}/${REPO_BACKEND}:${CONTAINER_IMAGE_TOOL_BE_TAG}"
     FE_IMAGE="${REGISTRY}/${REPO_FRONTEND}:${CONTAINER_IMAGE_TOOL_FE_TAG}"
@@ -105,11 +140,13 @@ else
     ok "Logged in to registry"
     echo ""
 
-    for img in "$BE_IMAGE" "$FE_IMAGE"; do
-        echo "  Pulling $img..."
-        docker pull "$img"
-        load_image "$img"
-    done
+    echo "  Pulling $BE_IMAGE..."
+    docker pull "$BE_IMAGE"
+    load_image_into_minikube "$BE_IMAGE"
+
+    echo "  Pulling $FE_IMAGE..."
+    docker pull "$FE_IMAGE"
+    load_image_into_minikube "$FE_IMAGE"
 fi
 
 ok "Step 2 complete"

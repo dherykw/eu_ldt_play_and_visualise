@@ -1,0 +1,169 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: tool1
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: tool1
+  serviceName: tool1
+  replicas: 1
+  minReadySeconds: 10
+  template:
+    metadata:
+      labels:
+        app: tool1
+    spec:
+      terminationGracePeriodSeconds: 10
+      hostname: tool1
+      {{- if not .Values.images.useLocal }}
+      imagePullSecrets:
+        - name: acr-secret
+      {{- end }}
+      initContainers:
+        - name: setup-ca
+          image: {{ include "tool1.backendImage" . }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              mkdir -p /ca-bundle
+              cat /certs/ca.pem > /ca-bundle/ca-certificates.crt
+              echo "CA certificate setup completed"
+          volumeMounts:
+            - name: server-cert-volume
+              mountPath: /certs
+              readOnly: true
+            - name: ca-volume
+              mountPath: /ca-bundle
+      containers:
+        - name: tool1-be
+          image: {{ include "tool1.backendImage" . }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          resources:
+            limits:
+              cpu: 400m
+              memory: 1536M
+            requests:
+              cpu: 200m
+              memory: 1536M
+          ports:
+            - containerPort: 3000
+              name: http-api
+          envFrom:
+            - configMapRef:
+                name: tool1-config
+            - secretRef:
+                name: tool1-secrets
+          env:
+            - name: DB_DIALECT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: DB_DIALECT
+            - name: ENVIRONMENT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: NODE_EXTRA_CA_CERTS
+              value: /ca-bundle/ca-certificates.crt
+            - name: CURL_CA_BUNDLE
+              value: /ca-bundle/ca-certificates.crt
+          volumeMounts:
+            - name: ca-volume
+              mountPath: /ca-bundle
+              readOnly: true
+        - name: tool1-fe
+          image: {{ include "tool1.frontendImage" . }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          resources:
+            limits:
+              cpu: 400m
+              memory: 1536M
+            requests:
+              cpu: 200m
+              memory: 1536M
+          ports:
+            - containerPort: 8080
+              name: http-front
+          env:
+            - name: ENVIRONMENT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: ENVIRONMENT_NAME
+          volumeMounts:
+            - name: fe-config-volume
+              mountPath: /usr/share/nginx/html/setup.json
+              subPath: setup.json
+        - name: tool1-pg
+          image: docker.io/library/postgres:17.3
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: tool1-config
+                  key: postgres_user
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tool1-secrets
+                  key: postgres_password
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          volumeMounts:
+            - name: tool1pgstorage
+              mountPath: /var/lib/postgresql/data
+            - name: pg-init-volume
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: tool1pgstorage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+        - name: fe-config-volume
+          configMap:
+            name: tool1-fe-config
+            items:
+              - key: setup.json
+                path: setup.json
+        - name: server-cert-volume
+          secret:
+            secretName: server-cert-secret
+            items:
+              - key: rootCA.pem
+                path: ca.pem
+            defaultMode: 0644
+        - name: ca-volume
+          emptyDir: {}
+        - name: pg-init-volume
+          configMap:
+            name: tool1-pg-init

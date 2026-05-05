@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tool1-fe-config
+  namespace: {{ .Release.Namespace }}
+data:
+  setup.json: |
+    {
+      "apiBaseUrl": "{{ .Values.app.apiBaseUrl }}/api"
+    }

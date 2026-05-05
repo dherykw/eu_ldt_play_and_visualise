@@ -1,0 +1,42 @@
+# Default values — overridden at deploy time by values-local.yaml (generated from .env)
+
+postgres:
+  user: postgres
+  password: ""
+  appUser: app_user
+  appPassword: ""
+  serviceHost: localhost
+
+oauth2:
+  baseUrl: ""
+  callbackUrl: ""
+  clientSecret: ""
+  clientId: tool1
+  realm: LDT
+
+app:
+  hostname: tool1.server.example
+  frontendUrl: ""
+  cookieDomain: .server.example
+  toolsListApi: ""
+  apiBaseUrl: ""
+  environmentName: local
+  # 8080 for production nginx image, 5173 for dev/int Vite image
+  frontendPort: 8080
+
+images:
+  useLocal: false
+  pullPolicy: Always
+  backend:
+    image: "eu-ldt-pv-local:latest"
+    tag: latest
+  frontend:
+    image: "eu-ldt-pv-local-fe:latest"
+    tag: latest
+
+acr:
+  registry: euldtshared.azurecr.io
+  username: ""
+  password: ""
+  repoBackend: eu-ldt-pv-int
+  repoFrontend: eu-ldt-pv-int

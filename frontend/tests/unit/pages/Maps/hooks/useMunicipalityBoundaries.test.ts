@@ -677,6 +677,7 @@ describe('useMunicipalityBoundaries', () => {
           apiService: mockApiService,
           trackingState: defaultTrackingState,
           disableFetch: true,
+          loadingDelay: 0,
         }),
       );
 
@@ -697,6 +698,7 @@ describe('useMunicipalityBoundaries', () => {
           trackingState: defaultTrackingState,
           disableFetch: true,
           initialMunicipalities: [mockMunicipality1],
+          loadingDelay: 0,
         }),
       );
 

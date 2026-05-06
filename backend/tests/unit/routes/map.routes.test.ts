@@ -841,8 +841,6 @@ describe('mapRoutes - Route Registration', () => {
 
     const getCall4 = mockGet.mock.calls[4];
     expect(getCall4[0]).toBe('/maps/:mapId/data');
-    expect(getCall4[1]).toHaveProperty('preValidation');
-    expect(getCall4[1].preValidation).toHaveLength(1);
     expect(getCall4[1]).toHaveProperty('schema');
     expect(getCall4[2]).toBe(exportMapData);
 
@@ -874,7 +872,7 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall8[1]).toHaveProperty('schema');
     expect(getCall8[2]).toBe(checkMapPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

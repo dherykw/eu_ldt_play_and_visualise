@@ -450,7 +450,7 @@ export const exportMapDataSchema: FastifySchema = {
       example: ['<binary GeoJSON data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

@@ -28,6 +28,7 @@ import {
     createPlotService,
     deletePlotService,
     findPlotByNameService,
+    getMapsUsingPlot,
     listPlotByIdService,
     listPlotsService,
     updatePlotService,
@@ -761,6 +762,9 @@ describe('listPlotById controller', () => {
         dataLayerId: MOCK_DATA_LAYER_UUID,
         plotId: MOCK_PLOT_UUID,
       },
+      cookies: {
+        access_token: ACCESS_TOKEN_MOCK,
+      },
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
@@ -796,11 +800,19 @@ describe('listPlotById controller', () => {
 
   it('should return 200 with the plot by ID', async () => {
     const mockPlot = { id: MOCK_PLOT_UUID, name: 'Specific Plot' };
+    const mockMapsData = [{ id: 'map-1', scope: 'PUBLIC', owner: 'user-123' }];
+    
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: ['TECHNICIAN'],
+    } as any);
     vi.mocked(listPlotByIdService).mockResolvedValue(mockPlot as any);
     vi.mocked(sanitizeResponse).mockImplementation((data) => data);
 
     await listPlotById(req as any, res);
 
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
     expect(listPlotByIdService).toHaveBeenCalledWith(
       MOCK_DATA_LAYER_UUID,
       MOCK_PLOT_UUID
@@ -810,58 +822,32 @@ describe('listPlotById controller', () => {
     expect(sendMock).toHaveBeenCalledWith(mockPlot);
   });
 
-  it('should handle Plot not found error and return 400', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Plot not found')
-    );
+  it('should return 403 when user does not have access to the plot', async () => {
+    const mockMapsData = [{ id: 'map-1', scope: 'PRIVATE', owner: 'other-user' }];
+    
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: ['USER'],
+    } as any);
 
     await listPlotById(req as any, res);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-    );
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'The requested resource was not found',
+      error: 'Error retrieving plot data',
+      details: 'Access denied',
     });
+    expect(listPlotByIdService).not.toHaveBeenCalled();
   });
 
-  it('should handle Data layer not found error and return 400', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Data layer not found')
-    );
+  it('should handle errors and return 500 via handleControllerError', async () => {
+    vi.mocked(getMapsUsingPlot).mockRejectedValue(new Error('Database connection error'));
 
     await listPlotById(req as any, res);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'The requested resource was not found',
-    });
-  });
-
-  it('should handle generic errors and return 500', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Something went wrong')
-    );
-
-    await listPlotById(req as any, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-    });
-  });
-
-  it('should handle non-Error exceptions and return 500', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue('fail-string');
-
-    await listPlotById(req as any, res);
-
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );

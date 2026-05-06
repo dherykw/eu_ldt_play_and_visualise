@@ -12,6 +12,7 @@ import {
   createPlotService,
   deletePlotService,
   findPlotByNameService,
+  getMapsUsingPlot,
   listPlotByIdService,
   listPlotsService,
   updatePlotService,
@@ -41,6 +42,7 @@ import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
+import { getUserInfoSummary, hasReadAccess } from '../utils/access.utils.js';
 
 const FILE = 'plot.controller.ts';
 export const createPlot = async (
@@ -171,6 +173,23 @@ export const listPlotById = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plot by Id',
         details: 'dataLayerId and plotId are required',
+      });
+    }
+
+    const mapsUsingPlot = await getMapsUsingPlot(plotId);
+
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
+    );
+
+    const hasAccess = hasReadAccess(mapsUsingPlot, userId, userRoles);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this plot';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving plot data',
+        details: 'Access denied',
       });
     }
 

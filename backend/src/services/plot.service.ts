@@ -33,6 +33,8 @@ import {
   updateAssetWithLineage,
 } from './asset.service.js';
 import { analyzePlotDependencies } from './deleteDependencies/deletePlot.service.js';
+import { Map as MapModel } from '@models/map.model.js';
+import { MapScope } from '../types/map.types.js';
 
 async function addDataLayerParentLineage(
   dataLayerId: string,
@@ -407,4 +409,27 @@ async function cleanUpReportsWithPlot(
     const updatedPlots = (report.plots ?? []).filter((id) => id !== plotId);
     await report.update({ plots: updatedPlots }, { transaction });
   }
+}
+
+export async function getMapsUsingPlot(
+  plotId: string
+): Promise<Array<{ id: string; scope: MapScope; owner: string }>> {
+  const mapsUsingPlot = await MapModel.findAll({
+    include: [
+      {
+        model: Plot,
+        as: 'Plots',
+        where: { id: plotId },
+        through: { attributes: [] },
+        required: true,
+      },
+    ],
+    attributes: ['id', 'scope_type', 'owner_id'],
+  });
+
+  return mapsUsingPlot.map((map) => ({
+    id: map.id,
+    scope: map.scope_type as MapScope,
+    owner: map.owner_id,
+  }));
 }

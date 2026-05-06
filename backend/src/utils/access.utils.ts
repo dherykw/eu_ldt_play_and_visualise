@@ -21,27 +21,27 @@ export function hasAccessToRecord(action: AccessType, data: { owner: string; sco
     const isOwner = userId === data.owner;
     const isPublic = data.scope === MapScope.PUBLIC;
 
-    if (action === 'READ') {
+    if (action === AccessTypeEnum.READ) {
         return isPublic || isTechnician || isAdmin;
     }
 
     return isAdmin || (isTechnician && isOwner);
 }
 
-export function hasAccessToDataLayer(
-  maps: Array<{ owner: string; scope: MapScope }>,
+export function hasReadAccess(
+  data: Array<{ owner: string; scope: MapScope }>,
   userId: string | null,
   roles: string[]
 ): boolean {
   const isAdmin = roles.includes(Roles.ADMIN);
   const isTechnician = roles.includes(Roles.TECHNICIAN);
 
-  if (maps.length === 0) {
+  if (data.length === 0) {
     return isAdmin || isTechnician;
   }
 
-  return maps.some((map) =>
-    hasAccessToRecord('READ', map, userId, roles)
+  return data.some((map) =>
+    hasAccessToRecord(AccessTypeEnum.READ, map, userId, roles)
   );
 }
 

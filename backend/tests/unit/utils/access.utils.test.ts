@@ -7,7 +7,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   hasAccessToRecord,
-  hasAccessToDataLayer,
+  hasReadAccess,
   AccessTypeEnum,
   getUserInfoSummary,
 } from '../../../src/utils/access.utils.js';
@@ -29,6 +29,10 @@ const TEST_MAP_DATA: MapResponse = {
   municipalities: [],
   layers: [],
   plots: [],
+  actions: {
+    readOnly: false,
+    reports: true
+  }
 };
 
 const TEST_CASES_BY_USER_TYPE = [
@@ -168,7 +172,7 @@ describe('hasAccessToRecord', () => {
   });
 });
 
-describe('hasAccessToDataLayer', () => {
+describe('hasReadAccess', () => {
   TEST_CASES_BY_USER_TYPE.map(({ userType, userId, roles, cases }) => ({
     userType,
     userId,
@@ -185,7 +189,7 @@ describe('hasAccessToDataLayer', () => {
 
           expect(result).toBe(expected);
 
-          const layerAccess = hasAccessToDataLayer(
+          const layerAccess = hasReadAccess(
             [{ owner: 'anyone', scope }],
             userId,
             roles
@@ -204,7 +208,7 @@ describe('hasAccessToDataLayer', () => {
   ])(
     'should return $expected for READ access when no maps and user is $testUser',
     ({ userId, roles, expected }) => {
-      const result = hasAccessToDataLayer([], userId, roles);
+      const result = hasReadAccess([], userId, roles);
       expect(result).toBe(expected);
     }
   );

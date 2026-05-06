@@ -439,26 +439,6 @@ describe('plotRoutes', () => {
       expect(controller.listPlotById).toHaveBeenCalled();
     });
 
-    test('denies access if user does not have Technician or Administrator role', async () => {
-      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['User'],
-        sub: 'owner-id',
-      });
-
-      const response = await server.inject({
-        method: 'GET',
-        url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001',
-        headers: {
-          authorization: FAKE_TOKEN,
-        },
-      });
-
-      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
-    });
-
     test('returns 400 if dataLayerId or plotId is invalid', async () => {
       const response = await server.inject({
         method: 'GET',
@@ -994,8 +974,6 @@ describe('plotRoutes - Route Registration', () => {
 
     const getCall1 = mockGet.mock.calls[1];
     expect(getCall1[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId');
-    expect(getCall1[1]).toHaveProperty('preValidation');
-    expect(getCall1[1].preValidation).toHaveLength(1);
     expect(getCall1[1]).toHaveProperty('schema');
     expect(getCall1[2]).toBe(listPlotById);
 
@@ -1045,7 +1023,7 @@ describe('plotRoutes - Route Registration', () => {
     expect(getCall5[1]).toHaveProperty('schema');
     expect(getCall5[2]).toBe(checkPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

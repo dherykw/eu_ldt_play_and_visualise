@@ -6,7 +6,7 @@
  *   Pablo Bruixola
  */
 import { FastifySchema } from 'fastify';
-import { standardErrors } from './common-schemas.js';
+import { errorResponse403, standardPublicErrors } from './common-schemas.js';
 
 export const getDataLayerDataSchema: FastifySchema = {
   tags: ['DataLayers'],
@@ -75,6 +75,7 @@ export const getDataLayerDataSchema: FastifySchema = {
           bounds: [2.05, 41.32, 2.23, 41.47],
         },
     },
-    ...standardErrors,
+    ...standardPublicErrors,
+    ...errorResponse403,
   },
 };

@@ -71,6 +71,7 @@ test.describe('Maps', () => {
 
   test('POST -> PUT -> DELETE', async () => {
     const api = await newApiContext();
+    const anonApi = await request.newContext();
     const name = `test-map-${randSuffix()}`;
 
     const createPayload: any = {
@@ -102,6 +103,21 @@ test.describe('Maps', () => {
       changes: ['CREATE'],
     });
 
+    const exportResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+    expect(exportResUser.status(), `Map should be exportable for users`).toBe(200);
+
+    const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+    expect(getPlotResUser.status()).toBe(200);
+
+    const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
+    expect(getResAnon.status()).toBe(200);
+
+    const exportResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
+    expect(exportResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
+
+    const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+    expect(getPlotResAnon.status(), 'Anonymous user should have access to the plot').toBe(200);
+
     const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
     const newName = `updated-${name}`;
@@ -125,16 +141,6 @@ test.describe('Maps', () => {
       lineage: [{ asset_id: mapBase.id, relation: 'USES' }],
       changes: ['CREATE', 'UPDATE'],
     });
-
-    const exportResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
-    expect(exportResUser.status(), `Map should be exportable for users`).toBe(200);
-
-    const anonApi = await request.newContext({ baseURL });
-    const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
-    expect(getResAnon.status()).toBe(200);
-
-    const exportResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_EXPORT_PAYLOAD))}`);
-    expect(exportResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
 
     const deleteRes = await api.delete(baseURL + `/maps/${id}`);
     expect(deleteRes.status()).toBe(204);
@@ -207,6 +213,9 @@ test.describe('Maps', () => {
 
       const getByIdResUser = await api.get(baseURL + `/maps/${id}`);
       expect(getByIdResUser.status(), 'Created map should be retrievable by ID').toBe(200);
+
+      const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+      expect(getPlotResUser.status()).toBe(200);
 
       const anonApi = await request.newContext({baseURL});
       const listResAnon = await anonApi.get(baseURL + '/maps');

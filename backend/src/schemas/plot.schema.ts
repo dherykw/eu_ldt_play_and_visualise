@@ -9,6 +9,7 @@
 import { FastifySchema } from 'fastify';
 import { selectItemExample } from './common-examples.js';
 import {
+  errorResponse403,
   errorResponse409,
   listAllDescription,
   paginationSchema,
@@ -17,6 +18,7 @@ import {
   selectPaginatedResponseSchema,
   standardErrors,
   standardErrorsByName,
+  standardPublicErrors,
 } from './common-schemas.js';
 
 const barDiagramConfigSchema = {
@@ -197,7 +199,7 @@ const configurationByPlotType = {
   ],
 };
 
-export const plotItemSchema = {
+const plotItemSchemaBase = {
   type: 'object',
   properties: {
     id: {
@@ -209,10 +211,6 @@ export const plotItemSchema = {
       type: 'string',
       description: 'Name of the plot',
     },
-    owner: {
-      type: 'string',
-      description: 'Owner of the plot',
-    },
     plotType: {
       type: 'string',
       enum: plotTypeEnum,
@@ -222,6 +220,17 @@ export const plotItemSchema = {
       type: 'object',
       additionalProperties: true,
       description: 'Configuration settings for the plot',
+    },
+  },
+};
+
+export const plotItemSchema = {
+  type: 'object',
+  properties: {
+    ...plotItemSchemaBase.properties,
+    owner: {
+      type: 'string',
+      description: 'Owner of the plot',
     },
   },
 };
@@ -392,12 +401,11 @@ export const listPlotByIdSchema: FastifySchema = {
   },
   response: {
     200: {
-      ...plotItemSchema,
+      ...plotItemSchemaBase,
       example:
         {
           id: 'p1l2o3t4-i5d6-7890-abcd-ef1234567890',
           name: 'Traffic Flow Chart',
-          owner: 'u1s2e3r4-i5d6-7890-abcd-ef1234567890',
           plotType: 'TIME_SERIES_PLOT',
           configuration: {
             xAxis: 'timestamp',
@@ -406,7 +414,8 @@ export const listPlotByIdSchema: FastifySchema = {
           },
         },
     },
-    ...standardErrors,
+    ...standardPublicErrors,
+    ...errorResponse403
   },
 };
 

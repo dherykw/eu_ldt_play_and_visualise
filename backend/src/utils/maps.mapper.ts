@@ -6,7 +6,7 @@
  *   Luis Aviles
  */
 import { MapLayersPlots, MapScope } from '../types/map.types';
-import { hasAccessToRecord } from './access.utils.js';
+import { AccessTypeEnum, hasAccessToRecord } from './access.utils.js';
 
 export interface Municipality {
   id: string;
@@ -121,7 +121,7 @@ export function toMapResponseWithActions(
   const response = toMapResponse(map, opts);
 
   const hasWriteAccess = hasAccessToRecord(
-    'WRITE',
+    AccessTypeEnum.WRITE,
     { owner: response.owner, scope: response.scope },
     userId,
     userRoles

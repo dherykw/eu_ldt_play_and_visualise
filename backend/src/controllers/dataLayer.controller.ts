@@ -6,14 +6,13 @@
  *   Luis Aviles
  */
 import { DataLayer } from '@models/dataLayer.model.js';
-import { Map as MapModel } from '@models/map.model.js';
-import { Op } from 'sequelize';
 import {
   checkDataLayerDependenciesService,
   createDataLayerService,
   deleteDataLayerService,
   getDataLayerByIdService,
   getDataLayerByNameService,
+  getMapsUsingDataLayer,
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
@@ -36,7 +35,6 @@ import {
   DataLayerParams,
 } from '../types/dataLayer.types.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { MapScope } from '../types/map.types.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
@@ -46,7 +44,7 @@ import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
-  hasAccessToDataLayer,
+  hasReadAccess,
   getUserInfoSummary,
 } from '../utils/access.utils.js';
 
@@ -315,34 +313,6 @@ export const getDataLayerByName = async (
   }
 };
 
-async function getMapsUsingDataLayer(
-  dataLayerId: string
-): Promise<Array<{ id: string; scope: MapScope; owner: string }>> {
-  const mapsUsingLayer = await MapModel.findAll({
-    where: {
-      [Op.or]: [
-        { style_url: dataLayerId },
-        { '$DataLayers.id$': dataLayerId },
-      ],
-    },
-    include: [
-      {
-        model: DataLayer,
-        as: 'DataLayers',
-        through: { attributes: [] },
-        required: false,
-      },
-    ],
-    attributes: ['id', 'scope_type', 'owner_id'],
-  });
-
-  return mapsUsingLayer.map((map) => ({
-    id: map.id,
-    scope: map.scope_type as MapScope,
-    owner: map.owner_id,
-  }));
-}
-
 export const getDataLayerData = async (
   req: FastifyRequest<{
     Params: DataLayerParams;
@@ -366,23 +336,21 @@ export const getDataLayerData = async (
       return undefined;
     }
 
-    const mapsData = await getMapsUsingDataLayer(dataLayerId);
+    const mapsUsingDataLayer = await getMapsUsingDataLayer(dataLayerId);
 
-    // Verify user has access to the data layer based on maps
     const { userId, userRoles } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
-    const hasAccess = hasAccessToDataLayer(mapsData, userId, userRoles);
+    const hasAccess = hasReadAccess(mapsUsingDataLayer, userId, userRoles);
 
     if (!hasAccess) {
       req.raw.context!.errorMessage =
         'Access denied: User does not have permission to access this data layer';
-      res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error retrieving data layer data',
         details: 'Access denied',
       });
-      return undefined;
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);

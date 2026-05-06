@@ -1628,6 +1628,11 @@ describe('map.controller', () => {
       (mockRequest as any).query = {};
       (mockRequest as any).cookies = { access_token: fakeToken };
 
+      vi.mocked(authProvider.getUserInfo).mockResolvedValueOnce({
+        userInfo: { sub: 'user-123' },
+        roles: [Roles.USER],
+      });
+
       vi.mocked(getMapByIdService).mockResolvedValue(mockMapData);
 
       await exportMapData(mockRequest as any, mockReply);

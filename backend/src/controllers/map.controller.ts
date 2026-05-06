@@ -29,7 +29,7 @@ import {
 import { authProvider } from '../providers/provider-resolver.js';
 import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { MapBody, MapParams, MapScope } from '../types/map.types.js';
+import { MapBody, MapParams } from '../types/map.types.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
@@ -68,7 +68,7 @@ const getMapData = async (
   mapDataRaw.actions.readOnly = !hasWriteAccess;
 
   const { owner, ...mapData } = mapDataRaw;
-  return { mapData, userId, hasAccess };
+  return { mapData, mapDataRaw, userId, hasAccess };
 };
 
 export const createMap = async (
@@ -394,24 +394,13 @@ export const exportMapData = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const { mapDataRaw, hasAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
+      AccessTypeEnum.READ
     );
 
-    const mapData = await getMapByIdService(mapId);
-
-    const hasWriteAccess = hasAccessToRecord(
-      AccessTypeEnum.WRITE,
-      mapData,
-      userInfo.sub,
-      roles
-    );
-    mapData.actions.readOnly = !hasWriteAccess;
-
-    if (
-      mapData?.scope === MapScope.PRIVATE &&
-      mapData?.owner !== userInfo.sub
-    ) {
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User attempted to export private map they do not own';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -434,7 +423,7 @@ export const exportMapData = async (
       }
     }
 
-    const geoJson = await exportMapAsData(mapData, layers);
+    const geoJson = await exportMapAsData(mapDataRaw, layers);
 
     res.header('Content-Type', 'application/json');
 

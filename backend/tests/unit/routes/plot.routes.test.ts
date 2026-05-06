@@ -560,9 +560,9 @@ describe('plotRoutes', () => {
   });
 
   describe('GET /dataLayers/:dataLayerId/plots/:plotId/export', () => {
-    test('denies access if user does not have Technician or Administrator role', async () => {
+    test('allows access if user does not have Technician or Administrator role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['User'],
+        roles: [Roles.USER],
         sub: 'owner-id',
       });
 
@@ -574,11 +574,8 @@ describe('plotRoutes', () => {
         },
       });
 
-      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
-      expect(controller.exportPlotAsDataFile).not.toHaveBeenCalled();
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(controller.exportPlotAsDataFile).toHaveBeenCalledTimes(1);
     });
 
     test('exports plot data successfully in JSON format', async () => {
@@ -684,25 +681,19 @@ describe('plotRoutes', () => {
   });
 
   describe('GET /dataLayers/:dataLayerId/plots/:plotId/export/image', () => {
-    test('denies access if user does not have Technician or Administrator role', async () => {
+    test('allows access if user does not have Technician or Administrator role', async () => {
       vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
-        roles: ['User'],
+        roles: [Roles.USER],
         sub: 'owner-id',
       });
 
       const response = await server.inject({
         method: 'GET',
         url: '/dataLayers/123e4567-e89b-12d3-a456-426614174000/plots/123e4567-e89b-12d3-a456-426614174001/export/image?format=png',
-        headers: {
-          authorization: FAKE_TOKEN,
-        },
       });
 
-      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
-      expect(response.json()).toEqual({
-        error: 'Forbidden: insufficient permissions',
-      });
-      expect(controller.exportPlotAsImage).not.toHaveBeenCalled();
+      expect(response.statusCode).toBe(HTTP_CONSTANTS.HTTP_STATUS_OK);
+      expect(controller.exportPlotAsImage).toHaveBeenCalledTimes(1);
     });
 
     test('exports plot as PNG image successfully', async () => {
@@ -1000,8 +991,6 @@ describe('plotRoutes - Route Registration', () => {
 
     const getCall3 = mockGet.mock.calls[3];
     expect(getCall3[0]).toBe('/dataLayers/:dataLayerId/plots/:plotId/export');
-    expect(getCall3[1]).toHaveProperty('preValidation');
-    expect(getCall3[1].preValidation).toHaveLength(1);
     expect(getCall3[1]).toHaveProperty('schema');
     expect(getCall3[2]).toBe(exportPlotAsDataFile);
 
@@ -1009,8 +998,6 @@ describe('plotRoutes - Route Registration', () => {
     expect(getCall4[0]).toBe(
       '/dataLayers/:dataLayerId/plots/:plotId/export/image'
     );
-    expect(getCall4[1]).toHaveProperty('preValidation');
-    expect(getCall4[1].preValidation).toHaveLength(1);
     expect(getCall4[1]).toHaveProperty('schema');
     expect(getCall4[2]).toBe(exportPlotAsImage);
 
@@ -1023,7 +1010,7 @@ describe('plotRoutes - Route Registration', () => {
     expect(getCall5[1]).toHaveProperty('schema');
     expect(getCall5[2]).toBe(checkPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(6);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

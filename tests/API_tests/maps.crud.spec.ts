@@ -124,6 +124,12 @@ test.describe('Maps', () => {
     const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
     expect(getPlotResAnon.status(), 'Anonymous user should have access to the plot').toBe(200);
 
+    const exportPlotImageResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+    expect(exportPlotImageResAnon.status(), 'Anonymous user should have access to export plot as image').toBe(200);
+
+    const exportDataPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+    expect(exportDataPlotResAnon.status(), 'Anonymous user should have access to export plot data').toBe(200);
+
     const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
     const newName = `updated-${name}`;
@@ -208,8 +214,8 @@ test.describe('Maps', () => {
       const id = created?.id;
       expect(id, 'Map ID should be returned').toBeDefined();
 
-      const exportResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
-      expect(exportResUser.status(), `${scope} map should be exportable`).toBe(200);
+      const exportMapDataResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+      expect(exportMapDataResUser.status(), `${scope} map should be exportable`).toBe(200);
 
       const listResUser = await api.get(baseURL + '/maps');
       expect(listResUser.status()).toBe(200);
@@ -222,6 +228,12 @@ test.describe('Maps', () => {
 
       const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
       expect(getPlotResUser.status()).toBe(200);
+
+      const exportPlotImageResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+      expect(exportPlotImageResUser.status(), 'Anonymous user should have access to export plot as image').toBe(200);
+
+      const exportDataPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+      expect(exportDataPlotResUser.status(), 'Anonymous user should have access to export plot data').toBe(200);
 
       const anonApi = await request.newContext({baseURL});
       const listResAnon = await anonApi.get(baseURL + '/maps');

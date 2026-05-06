@@ -63,6 +63,12 @@ async function createAndDeletePlot(
   const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
   expect(getPlotResAnon.status(), 'Anonymous user should not have access to the plot').toBe(403);
 
+  const exportPlotImageResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export/image?format=png&width=800&height=600`);
+  expect(exportPlotImageResAnon.status(), 'Anonymous user should not have access to export plot as image').toBe(403);
+
+  const exportDataPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export?format=json`);
+  expect(exportDataPlotResAnon.status(), 'Anonymous user should not have access to export plot data').toBe(403);
+
   const deleteRes = await api.delete(
     baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`
   );

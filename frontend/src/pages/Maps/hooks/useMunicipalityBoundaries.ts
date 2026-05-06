@@ -19,6 +19,7 @@ interface UseMunicipalityBoundariesParams {
   trackingState: MapTrackingState;
   disableFetch?: boolean;
   initialMunicipalities?: MunicipalitiesModel[];
+  loadingDelay?: number;
 }
 
 interface UseMunicipalityBoundariesReturn {
@@ -34,6 +35,7 @@ export function useMunicipalityBoundaries({
   trackingState,
   disableFetch = false,
   initialMunicipalities,
+  loadingDelay = 1000,
 }: UseMunicipalityBoundariesParams): UseMunicipalityBoundariesReturn {
   const [boundaries, setBoundaries] = useState<GeographicalBoundary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -58,7 +60,7 @@ export function useMunicipalityBoundaries({
       if (disableFetch) {
         if (initialBoundaries.length > 0) {
           setIsLoading(true);
-          await new Promise((resolve) => setTimeout(resolve, 1000));
+          await new Promise((resolve) => setTimeout(resolve, loadingDelay));
 
           if (!cancelled) {
             setBoundaries(initialBoundaries);

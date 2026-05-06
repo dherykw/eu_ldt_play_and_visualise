@@ -27,6 +27,7 @@ import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
+import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
 import { useDependencyCheck } from '../hooks/useDependencyCheck';
@@ -389,10 +390,20 @@ function MapsForm({
     name: 'municipalities',
   });
 
+  const isReadOnlyMode = !!(initialData as { actions?: { readOnly?: boolean } })?.actions?.readOnly;
+
+  const initialMunicipalitiesData = useMemo(() => {
+    const municipalities = initialData?.municipalities as MunicipalitiesModel[] | undefined;
+    if (!municipalities?.length) return undefined;
+    return municipalities;
+  }, [initialData?.municipalities]);
+
   const { combinedBoundary } = useMunicipalityBoundaries({
     selectedMunicipalities,
     apiService,
     trackingState,
+    disableFetch: isReadOnlyMode,
+    initialMunicipalities: initialMunicipalitiesData,
   });
 
   const visualizationProps: MapsFormVisualizationProps = useMemo(

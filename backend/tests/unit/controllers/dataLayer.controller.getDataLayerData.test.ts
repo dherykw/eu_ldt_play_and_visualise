@@ -7,7 +7,7 @@
 import { FastifyRequest } from 'fastify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { getDataLayerData } from '../../../src/controllers/dataLayer.controller';
-import { getDataLayerByIdService } from '../../../src/services/dataLayer.service';
+import { getDataLayerByIdService, getMapsUsingDataLayer } from '../../../src/services/dataLayer.service';
 import {
   fetchDataLayerData,
   getDataFromAPI,
@@ -32,6 +32,7 @@ vi.mock('../../../src/services/dataLayerData.service', () => ({
 }));
 vi.mock('../../../src/services/dataLayer.service', () => ({
   getDataLayerByIdService: vi.fn(),
+  getMapsUsingDataLayer: vi.fn(),
 }));
 vi.mock('../../../src/services/dataLayerDataStream.service', () => ({
   streamDataLayerData: vi.fn(),
@@ -114,6 +115,13 @@ describe('getDataLayerData', () => {
       },
       roles: [Roles.TECHNICIAN],
     } as any);
+    vi.mocked(getMapsUsingDataLayer).mockResolvedValue([
+      {
+        id: 'map-1',
+        scope: MapScope.PUBLIC,
+        owner: 'user-123',
+      },
+    ]);
   });
 
   test('should return status 200 and data layer data on success', async () => {

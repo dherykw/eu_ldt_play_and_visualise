@@ -56,10 +56,7 @@ export async function plotRoutes(server: FastifyInstance) {
 
   server.get<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: listPlotByIdSchema,
-    },
+    { schema: listPlotByIdSchema },
     listPlotById
   );
 

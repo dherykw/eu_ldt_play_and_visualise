@@ -7,6 +7,7 @@
  */
 import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { DataLayer } from '../../../src/models/dataLayer.model';
+import { Map as MapModel } from '../../../src/models/map.model';
 import { Plot } from '../../../src/models/plot.model';
 import { Report } from '../../../src/models/report.model';
 import {
@@ -22,6 +23,7 @@ import {
   createPlotService,
   deletePlotService,
   findPlotByNameService,
+  getMapsUsingPlot,
   listPlotByIdService,
   listPlotsService,
   updatePlotService,
@@ -38,6 +40,7 @@ import { toPlotResponse } from '../../../src/utils/plots.mapper';
 vi.mock('../../../src/models/assetLineage.model');
 vi.mock('../../../src/models/plot.model');
 vi.mock('../../../src/models/dataLayer.model');
+vi.mock('../../../src/models/map.model');
 vi.mock('../../../src/models/report.model');
 vi.mock('../../../src/utils/assetHelper');
 vi.mock('../../../src/services/asset.service');
@@ -2063,5 +2066,77 @@ describe('cleanUpReportsWithPlot', () => {
     const findAllCall = (Report.findAll as Mock).mock.calls[0][0];
     expect(findAllCall.transaction).toBe(mockTransaction);
     expect(findAllCall.where.plots).toBeDefined();
+  });
+});
+
+describe('getMapsUsingPlot', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('should return mapped array with id, scope, and owner for each map', async () => {
+    const mockPlotId = 'plot-123';
+    const mockMaps = [
+      {
+        id: 'map-1',
+        scope_type: 'PUBLIC',
+        owner_id: 'user-1',
+      },
+      {
+        id: 'map-2',
+        scope_type: 'PRIVATE',
+        owner_id: 'user-2',
+      },
+      {
+        id: 'map-3',
+        scope_type: 'RESTRICTED',
+        owner_id: 'user-3',
+      },
+    ];
+
+    (MapModel.findAll as Mock).mockResolvedValue(mockMaps);
+
+    const result = await getMapsUsingPlot(mockPlotId);
+
+    expect(MapModel.findAll).toHaveBeenCalledWith({
+      include: [
+        {
+          model: Plot,
+          as: 'Plots',
+          where: { id: mockPlotId },
+          through: { attributes: [] },
+          required: true,
+        },
+      ],
+      attributes: ['id', 'scope_type', 'owner_id'],
+    });
+
+    expect(result).toEqual([
+      { id: 'map-1', scope: 'PUBLIC', owner: 'user-1' },
+      { id: 'map-2', scope: 'PRIVATE', owner: 'user-2' },
+      { id: 'map-3', scope: 'RESTRICTED', owner: 'user-3' },
+    ]);
+  });
+
+  it('should return empty array when no maps are using the plot', async () => {
+    const mockPlotId = 'plot-456';
+
+    (MapModel.findAll as Mock).mockResolvedValue([]);
+
+    const result = await getMapsUsingPlot(mockPlotId);
+
+    expect(result).toEqual([]);
+    expect(MapModel.findAll).toHaveBeenCalledWith({
+      include: [
+        {
+          model: Plot,
+          as: 'Plots',
+          where: { id: mockPlotId },
+          through: { attributes: [] },
+          required: true,
+        },
+      ],
+      attributes: ['id', 'scope_type', 'owner_id'],
+    });
   });
 });

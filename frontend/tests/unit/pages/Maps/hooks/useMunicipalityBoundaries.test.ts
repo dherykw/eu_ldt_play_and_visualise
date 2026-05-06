@@ -668,4 +668,48 @@ describe('useMunicipalityBoundaries', () => {
       expect(mockApiService.request).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('Read-only mode', () => {
+    it('should not fetch municipalities when isReadOnly is true and no initial municipalities provided', async () => {
+      const { result } = renderHook(() =>
+        useMunicipalityBoundaries({
+          selectedMunicipalities: ['mun-1', 'mun-2'],
+          apiService: mockApiService,
+          trackingState: defaultTrackingState,
+          disableFetch: true,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+        expect(result.current.boundaries).toEqual([]);
+        expect(result.current.error).toBeNull();
+      });
+
+      expect(mockApiService.request).not.toHaveBeenCalled();
+    });
+
+    it('should not fetch municipalities when isReadOnly is true and initial municipalities provided', async () => {
+      const { result } = renderHook(() =>
+        useMunicipalityBoundaries({
+          selectedMunicipalities: ['mun-1', 'mun-2'],
+          apiService: mockApiService,
+          trackingState: defaultTrackingState,
+          disableFetch: true,
+          initialMunicipalities: [mockMunicipality1],
+        }),
+      );
+
+      await waitFor(
+        () => {
+          expect(result.current.isLoading).toBe(false);
+          expect(result.current.boundaries).toEqual([mockBoundary1]);
+          expect(result.current.error).toBeNull();
+        },
+        { timeout: 2000 },
+      );
+
+      expect(mockApiService.request).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -49,7 +49,9 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
         },
         {
           text: t('dialog.logout.buttons.confirm'),
-          onClick: handleLogout,
+          onClick: () => {
+            void handleLogout();
+          },
           variants: { type: 'primary', scope: 'dialog' },
         },
       ]}

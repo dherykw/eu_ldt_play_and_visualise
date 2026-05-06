@@ -145,7 +145,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -347,7 +347,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -372,7 +372,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`

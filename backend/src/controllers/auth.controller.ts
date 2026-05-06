@@ -126,7 +126,9 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     return getLoginUrl(request, reply);
   }
 
-  return reply.redirect(process.env.FRONTEND_URL ?? '/');
+  const frontendUrl = new URL(process.env.FRONTEND_URL ?? '/');
+  frontendUrl.searchParams.set('auth', 'success');
+  return reply.redirect(frontendUrl.toString());
 }
 
 export async function refreshToken(

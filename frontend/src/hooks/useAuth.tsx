@@ -12,10 +12,24 @@ import { useAppConfigContext } from '../context/AppConfigContext';
 import { User } from '../models/user.model';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
-import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
+import {
+  hasSessionEvidence,
+  isAuthenticated,
+  redirectToLogin,
+  refreshTokens,
+} from '../services/auth.service';
 
 interface UseAuthOptions {
   required?: boolean;
+}
+
+let refreshIntervalId: NodeJS.Timeout | undefined;
+
+function clearRefreshInterval() {
+  if (refreshIntervalId) {
+    clearInterval(refreshIntervalId);
+    refreshIntervalId = undefined;
+  }
 }
 
 const useAuth = ({ required = true }: UseAuthOptions = {}) => {
@@ -34,16 +48,26 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
   }, [config]);
 
   useEffect(() => {
+    if (!user) {
+      clearRefreshInterval();
+    }
+    setCurrentUser(user);
+  }, [user]);
+
+  useEffect(() => {
     if (userRef.current) {
       setCurrentUser(userRef.current);
       setLoading(false);
       return;
     }
 
-    let intervalId: NodeJS.Timeout | undefined;
-
     const fetchUser = async () => {
       if (!config || !apiService) {
+        setLoading(false);
+        return;
+      }
+
+      if (!required && !hasSessionEvidence()) {
         setLoading(false);
         return;
       }
@@ -58,20 +82,22 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
         setCurrentUser(loggedUser);
+        sessionStorage.removeItem('auth_callback');
 
-        intervalId = setInterval(async () => {
+        clearRefreshInterval();
+        refreshIntervalId = setInterval(async () => {
           try {
             await refreshTokens(apiService);
           } catch (error) {
             if (!(error instanceof CustomError && error.category === 'network')) {
               setExpiredActiveSession(true);
             }
-            if (intervalId) {
-              clearInterval(intervalId);
-            }
+            clearRefreshInterval();
           }
         }, refreshInterval);
       } catch (error) {
+        sessionStorage.removeItem('auth_callback');
+        sessionStorage.removeItem('token');
         if (required && !(error instanceof CustomError && error.category === 'network')) {
           redirectToLogin(config.apiBaseUrl);
         }
@@ -82,9 +108,7 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
     fetchUser();
 
     return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
+      clearRefreshInterval();
     };
   }, [setUser, setExpiredActiveSession, config, apiService, required]);
 

@@ -8,14 +8,15 @@
  */
 import '@testing-library/jest-dom';
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
+import { IApiService } from '../../../src/services/api/IApiService';
 import {
+  buildAuthRequestOptions,
+  hasSessionEvidence,
   isAuthenticated,
   logout,
-  refreshTokens,
   redirectToLogin,
-  buildAuthRequestOptions,
+  refreshTokens,
 } from '../../../src/services/auth.service';
-import { IApiService } from '../../../src/services/api/IApiService';
 import { MOCK_USER } from '../../constants';
 
 const createMockJWT = (isExpired: boolean = false): string => {
@@ -163,6 +164,28 @@ describe('Auth Service', () => {
       (mockApiService.request as jest.Mock).mockRejectedValueOnce(mockError);
 
       await expect(logout(mockApiService)).rejects.toThrow('Failed to read response');
+    });
+  });
+
+  describe('hasSessionEvidence', () => {
+    it('should return false when neither token nor auth_callback exist in sessionStorage', () => {
+      expect(hasSessionEvidence()).toBe(false);
+    });
+
+    it('should return true when token exists in sessionStorage', () => {
+      sessionStorage.setItem('token', JSON.stringify({ refresh_token: 'test' }));
+      expect(hasSessionEvidence()).toBe(true);
+    });
+
+    it('should return true when auth_callback exists in sessionStorage', () => {
+      sessionStorage.setItem('auth_callback', 'true');
+      expect(hasSessionEvidence()).toBe(true);
+    });
+
+    it('should return true when both token and auth_callback exist', () => {
+      sessionStorage.setItem('token', JSON.stringify({ refresh_token: 'test' }));
+      sessionStorage.setItem('auth_callback', 'true');
+      expect(hasSessionEvidence()).toBe(true);
     });
   });
 

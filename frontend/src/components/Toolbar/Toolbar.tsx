@@ -84,7 +84,7 @@ function Toolbar() {
     }
   };
 
-  const hasToolsData = toolsData && typeof toolsData !== 'boolean';
+  const hasToolsData = user && toolsData && typeof toolsData !== 'boolean';
   const groups = hasToolsData ? toolsData.groups : [];
   const hasTools = groups.some((g) => g.applications.length > 0);
 

@@ -186,6 +186,27 @@ describe('Toolbar', () => {
     });
   });
 
+  test('hides tools-related buttons when user is null even if toolsData exists', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+      setUser: jest.fn(),
+    });
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.getByTestId('account-button')).toBeInTheDocument();
+    });
+  });
+
   test('does not display error message when tools fetch fails', async () => {
     const mockError = new Error('Failed to fetch tools');
     (useApiCall as jest.Mock).mockReturnValue({

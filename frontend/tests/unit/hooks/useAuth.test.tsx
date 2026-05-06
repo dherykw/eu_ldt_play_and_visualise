@@ -15,6 +15,7 @@ import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
 import { CustomError, IApiService } from '../../../src/services/api/IApiService';
 import {
+  hasSessionEvidence,
   isAuthenticated,
   redirectToLogin,
   refreshTokens,
@@ -270,5 +271,64 @@ describe('useAuth', () => {
     expect(result.current.user).toEqual(MOCK_USER);
     expect(refreshTokens).not.toHaveBeenCalled();
     expect(isAuthenticated).not.toHaveBeenCalled();
+  });
+
+  test('should skip fetch when required is false and no session evidence exists', async () => {
+    (hasSessionEvidence as jest.Mock).mockReturnValue(false);
+
+    const { result } = renderHook(() => useAuth({ required: false }), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(refreshTokens).not.toHaveBeenCalled();
+    expect(isAuthenticated).not.toHaveBeenCalled();
+    expect(result.current.user).toBe(null);
+  });
+
+  test('should attempt fetch when required is false and session evidence exists', async () => {
+    (hasSessionEvidence as jest.Mock).mockReturnValue(true);
+    (refreshTokens as jest.Mock).mockReset().mockResolvedValue({ message: '300000' });
+    (isAuthenticated as jest.Mock).mockReset().mockResolvedValue(MOCK_USER);
+
+    const { result } = renderHook(() => useAuth({ required: false }), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(isAuthenticated).toHaveBeenCalledWith(mockApiService);
+    expect(result.current.user).toEqual(MOCK_USER);
+  });
+
+  test('should sync currentUser to null when context user changes', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: MOCK_USER,
+      setUser,
+      setExpiredActiveSession,
+    });
+
+    const { result, rerender } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    expect(result.current.user).toEqual(MOCK_USER);
+
+    // Simulate user being cleared in context (e.g. logout from another tab)
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser,
+      setExpiredActiveSession,
+    });
+
+    rerender();
+
+    expect(result.current.user).toBe(null);
   });
 });

@@ -11,6 +11,7 @@ import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { MapScope, MapsModel } from '../../../../src/models/maps.model';
 import MapsList from '../../../../src/pages/Maps/MapsList';
 
@@ -68,6 +69,10 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   PVActionsMenuItem: jest.fn(),
 }));
 
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
+
 const mockMaps = [
   {
     id: '1',
@@ -106,6 +111,9 @@ const renderComponent = (ui: React.ReactElement) => {
 describe('MapsList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+    });
   });
 
   it('renders correctly with provided data', () => {
@@ -373,5 +381,45 @@ describe('MapsList', () => {
 
     expect(mockOnPageChange).toHaveBeenCalledTimes(1);
     expect(mockOnPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it('does not render edit and remove buttons when user is not logged in', () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+    });
+
+    renderComponent(
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    expect(screen.queryAllByTestId('edit-button')).toHaveLength(0);
+    expect(screen.queryAllByTestId('remove-button')).toHaveLength(0);
+    expect(screen.getAllByTestId('reports-button')).toHaveLength(mockMaps.length);
+  });
+
+  it('renders edit and remove buttons when user is logged in', () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+    });
+
+    renderComponent(
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    expect(screen.getAllByTestId('edit-button')).toHaveLength(mockMaps.length);
+    expect(screen.getAllByTestId('remove-button')).toHaveLength(mockMaps.length);
+    expect(screen.getAllByTestId('reports-button')).toHaveLength(mockMaps.length);
   });
 });

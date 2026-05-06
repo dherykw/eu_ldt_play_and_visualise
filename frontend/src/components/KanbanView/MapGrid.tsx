@@ -33,6 +33,7 @@ export interface MapGridProps<TModel extends MapGridItem> {
   readonly currentPageSize?: number;
   readonly onPageChange?: (page: number) => void;
   readonly onPageSizeChange?: (pageSize: number) => void;
+  readonly isUserLoggedIn: boolean;
 }
 
 export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<TModel>) {
@@ -43,6 +44,7 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
     currentPageSize,
     onPageChange,
     onPageSizeChange,
+    isUserLoggedIn,
   } = props;
 
   const navigate = useNavigate();
@@ -92,7 +94,12 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
             }}
             data-testid={`map-item-${item.name.trim().toLowerCase().replaceAll(/\s+/g, '-')}`}
           >
-            <ListCard card={item} actions={actions} handleOpenShowMap={handleOpenShowMap} />
+            <ListCard
+              card={item}
+              actions={actions}
+              handleOpenShowMap={handleOpenShowMap}
+              isUserLoggedIn={isUserLoggedIn}
+            />
           </Box>
         ))}
       </Box>

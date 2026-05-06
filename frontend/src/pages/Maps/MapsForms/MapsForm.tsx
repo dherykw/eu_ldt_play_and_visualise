@@ -23,6 +23,7 @@ import {
 } from '../../../components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
+import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
@@ -119,6 +120,8 @@ function MapsForm({
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
   const { isReadOnly, setIsReadOnly } = useReadOnly();
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
 
   const navigate = useNavigate();
 
@@ -351,6 +354,7 @@ function MapsForm({
       isTablet={isTablet}
       readOnlyMunicipalityNames={readOnlyMunicipalityNames}
       readOnlyStyleName={readOnlyStyleName}
+      isUserLoggedIn={isUserLoggedIn}
     />
   );
 

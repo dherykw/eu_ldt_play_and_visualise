@@ -18,6 +18,7 @@ interface MockListCardItem {
   name: string;
   description?: string;
   imageUrl?: string;
+  scope?: string;
 }
 
 interface MockBaseModel {
@@ -77,6 +78,7 @@ describe('ListCard', () => {
     name: 'Test Card',
     description: 'This is a test description.',
     imageUrl: 'https://example.com/image.jpg',
+    scope: 'PUBLIC',
   };
 
   const mockOnEdit = jest.fn();
@@ -94,10 +96,11 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
-    expect(screen.getByText('common.information')).toBeInTheDocument();
+    expect(screen.getByText('domains.maps.scopeTypes.PUBLIC')).toBeInTheDocument();
     expect(screen.getByText('Test Card')).toBeInTheDocument();
     expect(screen.getByText('This is a test description.')).toBeInTheDocument();
     expect(screen.getByAltText('Map for Test Card')).toBeInTheDocument();
@@ -110,6 +113,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -126,6 +130,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -146,6 +151,7 @@ describe('ListCard', () => {
           onReports: mockOnReports,
         }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -162,6 +168,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -178,6 +185,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -194,10 +202,11 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
-    const headerElement = screen.getByText('common.information');
+    const headerElement = screen.getByText('domains.maps.scopeTypes.PUBLIC');
     fireEvent.click(headerElement);
 
     expect(mockHandleOpenShowMap).not.toHaveBeenCalled();
@@ -214,6 +223,7 @@ describe('ListCard', () => {
         card={incompleteCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -229,6 +239,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -243,6 +254,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onReports: mockOnReports }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -257,6 +269,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
       />,
     );
 
@@ -266,10 +279,51 @@ describe('ListCard', () => {
   });
 
   it('renders without any action buttons when actions object is empty', () => {
-    render(<ListCard card={mockCard} actions={{}} handleOpenShowMap={mockHandleOpenShowMap} />);
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{}}
+        handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
+      />,
+    );
 
     expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('reports-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
+  });
+
+  it('does not render edit and remove buttons when isUserLoggedIn is false', () => {
+    render(
+      <ListCard
+        card={mockCard}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={false}
+      />,
+    );
+
+    expect(screen.queryByTestId('edit-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
+    expect(screen.getByTestId('reports-button')).toBeInTheDocument();
+  });
+
+  it('renders scope chip with correct label based on card scope', () => {
+    const privateCard: MockListCardItem = {
+      id: '3',
+      name: 'Private Card',
+      scope: 'PRIVATE',
+    };
+
+    render(
+      <ListCard
+        card={privateCard}
+        actions={{ onEdit: mockOnEdit }}
+        handleOpenShowMap={mockHandleOpenShowMap}
+        isUserLoggedIn={true}
+      />,
+    );
+
+    expect(screen.getByText('domains.maps.scopeTypes.PRIVATE')).toBeInTheDocument();
   });
 });

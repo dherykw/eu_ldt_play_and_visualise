@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { createMapsPVActions } from '../../components/PVDataGrid/createMapsPVActions';
 import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import type { ListActions } from '../../crud/CrudView';
 import { MapsModel } from '../../models/maps.model';
 import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
@@ -41,6 +42,8 @@ function MapsList({
   onPageSizeChange,
 }: MapsListProps) {
   const { t } = useTranslation();
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
 
   const muiPage = pagination ? pagination.page - 1 : 0;
 
@@ -52,11 +55,12 @@ function MapsList({
     (record: MapsModel) =>
       createMapsPVActions(t, {
         onOpen: actions?.onOpen ? () => actions.onOpen?.(record) : undefined,
-        onEdit: actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
+        onEdit: isUserLoggedIn && actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
         onReports: actions?.onReports ? () => actions.onReports?.(record) : undefined,
-        onRemove: actions?.onRemove ? () => actions.onRemove?.(record) : undefined,
+        onRemove:
+          isUserLoggedIn && actions?.onRemove ? () => actions.onRemove?.(record) : undefined,
       }),
-    [t, actions],
+    [t, actions, isUserLoggedIn],
   );
 
   const columns: GridColDef<MapsModel>[] = [

@@ -11,6 +11,7 @@ import { ReactElement, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import MapGrid, { type MapGridItem } from '../../components/KanbanView/MapGrid';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useReadOnly } from '../../context/ReadOnlyContext';
 import { createCrudPageConfig } from '../../crud/createCrudPageConfig';
@@ -31,6 +32,9 @@ function MapGridWrapper({
   onPageChange,
   onPageSizeChange,
 }: Readonly<ListProps<MPModel>>) {
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
+
   const transformedData = useMemo(
     () =>
       data.map((item) => ({
@@ -38,6 +42,7 @@ function MapGridWrapper({
         name: item.name,
         description: item.description,
         imageUrl: item.map_image,
+        scope: item.scope,
       })) as MapGridItem[],
     [data],
   );
@@ -55,6 +60,7 @@ function MapGridWrapper({
       currentPageSize={currentPageSize}
       onPageChange={onPageChange}
       onPageSizeChange={onPageSizeChange}
+      isUserLoggedIn={isUserLoggedIn}
     />
   );
 }

@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { IFilter } from '../../config/interfaces';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import { createPageActionButton } from '../../crud/crud.utils';
 import { CRUD_STATE as CS, type CrudStateType } from '../../crud/crudReducer';
@@ -119,6 +120,8 @@ const Reports = function ReportsComponent(): ReactElement {
   const navigate = useNavigate();
   const { mapId } = useParams<{ mapId?: string }>();
   const [mapName, setMapName] = useState<string>('');
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
 
   const isAllReports = !mapId;
   if (mapId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mapId)) {
@@ -166,6 +169,10 @@ const Reports = function ReportsComponent(): ReactElement {
       return [];
     }
 
+    if (!isUserLoggedIn) {
+      return [];
+    }
+
     if (!isButtonVisible(state.status)) {
       return [];
     }
@@ -177,7 +184,7 @@ const Reports = function ReportsComponent(): ReactElement {
         startIcon: <AddIcon />,
       },
     ];
-  }, [isAllReports, t, handlers.onNew, state.status]);
+  }, [isAllReports, isUserLoggedIn, t, handlers.onNew, state.status]);
 
   const uiFlags = useMemo(() => {
     const params = {
@@ -237,6 +244,7 @@ const Reports = function ReportsComponent(): ReactElement {
           data={processedData}
           actions={props.actions}
           showMapColumn={true}
+          isUserLoggedIn={isUserLoggedIn}
           pagination={props.pagination}
           currentPageSize={props.currentPageSize}
           onPageChange={props.onPageChange}
@@ -244,7 +252,7 @@ const Reports = function ReportsComponent(): ReactElement {
         />
       );
     },
-    [t],
+    [t, isUserLoggedIn],
   );
 
   const FiltersComponent = useCallback(
@@ -261,13 +269,28 @@ const Reports = function ReportsComponent(): ReactElement {
     [isAllReports],
   );
 
+  const ReportsListWithAuth = useCallback(
+    (props: ListProps<REModel>) => (
+      <ReportsList
+        data={props.data}
+        actions={props.actions}
+        isUserLoggedIn={isUserLoggedIn}
+        pagination={props.pagination}
+        currentPageSize={props.currentPageSize}
+        onPageChange={props.onPageChange}
+        onPageSizeChange={props.onPageSizeChange}
+      />
+    ),
+    [isUserLoggedIn],
+  );
+
   const components = useMemo(
     () => ({
       Filters: FiltersComponent,
-      List: isAllReports ? DataListWithMapNames : ReportsList,
+      List: isAllReports ? DataListWithMapNames : ReportsListWithAuth,
       FormComponent: ReportsFormAdapter,
     }),
-    [isAllReports, DataListWithMapNames, FiltersComponent],
+    [isAllReports, DataListWithMapNames, FiltersComponent, ReportsListWithAuth],
   );
 
   const emptyStateConfig = useMemo(() => {

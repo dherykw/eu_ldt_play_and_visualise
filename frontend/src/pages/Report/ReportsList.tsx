@@ -32,6 +32,7 @@ interface ReportsListProps {
   readonly actions: ListActions<ReportsModel>;
   readonly showMapColumn?: boolean;
   readonly isUserRole?: boolean;
+  readonly isUserLoggedIn?: boolean;
   readonly pagination?: {
     total: number;
     page: number;
@@ -48,6 +49,7 @@ function ReportsList({
   actions,
   showMapColumn = false,
   isUserRole = false,
+  isUserLoggedIn = true,
   pagination,
   currentPageSize,
   onPageChange,
@@ -86,7 +88,7 @@ function ReportsList({
 
       const hasInstances = record.instances && record.instances > 0;
 
-      if (isUserRole) {
+      if (isUserRole || !isUserLoggedIn) {
         return hasInstances ? [detailsAction, instanceHistoryAction] : [detailsAction];
       }
 
@@ -98,7 +100,7 @@ function ReportsList({
         ? [detailsAction, instanceHistoryAction, ...defaultActions]
         : [detailsAction, ...defaultActions];
     },
-    [t, actions, isUserRole],
+    [t, actions, isUserRole, isUserLoggedIn],
   );
 
   const columns: GridColDef<ReportsModel>[] = [

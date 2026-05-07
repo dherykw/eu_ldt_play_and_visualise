@@ -7,6 +7,7 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import useList from '../../../../src/hooks/useList';
@@ -17,6 +18,9 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useMutate');
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -146,6 +150,11 @@ describe('Reports component', () => {
     jest.clearAllMocks();
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
 
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { name: 'Test User', roles: ['ADMIN'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
     (useList as jest.Mock).mockReturnValue(mockUseListReturn);
     (useMutate as jest.Mock).mockReturnValue(mockUseMutateReturn);
   });
@@ -790,6 +799,51 @@ describe('Reports component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
+    });
+  });
+
+  it('should not show create button when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('domains.reports.create_button')).not.toBeInTheDocument();
+  });
+
+  it('should not show edit/delete actions in list when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('menuitem', { name: /edit|common\.edit/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('menuitem', { name: /remove|common\.remove/i }),
+      ).not.toBeInTheDocument();
     });
   });
 

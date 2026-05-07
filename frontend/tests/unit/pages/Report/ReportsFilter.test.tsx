@@ -5,17 +5,21 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import ReportsFilter, {
-  getFrequencyFromFilterValue,
-  getFilterValueForFrequency,
-} from '../../../../src/pages/Report/ReportsFilter';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { useApiService } from '../../../../src/context/ApiServiceContext';
+import ReportsFilter, {
+  getFilterValueForFrequency,
+  getFrequencyFromFilterValue,
+} from '../../../../src/pages/Report/ReportsFilter';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/context/ApiServiceContext');
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
 
 const mockUseApiService = useApiService as jest.MockedFunction<typeof useApiService>;
 
@@ -42,6 +46,11 @@ describe('ReportsFilter Component', () => {
   beforeEach(() => {
     mockOnFiltersChange.mockClear();
     mockGetAll.mockClear();
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { name: 'Test User', roles: ['ADMIN'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
     mockUseApiService.mockReturnValue({
       getAll: mockGetAll,
       create: jest.fn(),
@@ -585,6 +594,40 @@ describe('ReportsFilter Component', () => {
       const applyButton = screen.getByRole('button', { name: 'common.apply' });
       expect(applyButton).not.toBeDisabled();
     });
+  });
+
+  it('should not display scope filter when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+    mockGetAll.mockResolvedValue([]);
+
+    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+
+    const filterIcon = screen.getByRole('button', { name: 'filter icon' });
+    fireEvent.click(filterIcon);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByLabelText('domains.reports.fields.scope')).not.toBeInTheDocument();
+  });
+
+  it('should not display scope chip when user is not logged in and scope filter is active', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+    mockGetAll.mockResolvedValue([]);
+    const filters: IFilter[] = [{ field: 'scope', op: IFilterOperator.EQ, value: 'PUBLIC' }];
+
+    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+
+    expect(screen.queryByTestId('applied-scope-filter-box')).not.toBeInTheDocument();
   });
 
   it('enables apply button when only map is selected with showMapFilter true', async () => {

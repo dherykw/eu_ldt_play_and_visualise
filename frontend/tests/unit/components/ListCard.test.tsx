@@ -97,6 +97,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -114,6 +115,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -131,6 +133,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -152,6 +155,7 @@ describe('ListCard', () => {
         }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={true}
       />,
     );
 
@@ -169,6 +173,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -186,6 +191,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -203,6 +209,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -224,6 +231,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -240,6 +248,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -255,6 +264,7 @@ describe('ListCard', () => {
         actions={{ onReports: mockOnReports }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={true}
       />,
     );
 
@@ -270,6 +280,7 @@ describe('ListCard', () => {
         actions={{ onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -285,6 +296,7 @@ describe('ListCard', () => {
         actions={{}}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 
@@ -300,6 +312,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={false}
+        allowReports={true}
       />,
     );
 
@@ -321,6 +334,7 @@ describe('ListCard', () => {
         actions={{ onEdit: mockOnEdit }}
         handleOpenShowMap={mockHandleOpenShowMap}
         isUserLoggedIn={true}
+        allowReports={false}
       />,
     );
 

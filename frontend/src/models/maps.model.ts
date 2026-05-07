@@ -60,6 +60,12 @@ export interface MapPlot {
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+
+export interface MapActions {
+  readOnly: boolean;
+  reports: boolean;
+}
+
 export interface MapsModel {
   id: string;
   name: string;
@@ -70,6 +76,7 @@ export interface MapsModel {
   layers: MapLayer[];
   plots: MapPlot[];
   municipalities: string[];
+  actions: MapActions;
 }
 
 export interface MapsFormData extends Omit<MapsModel, 'id'> {

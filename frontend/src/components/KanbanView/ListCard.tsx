@@ -38,6 +38,7 @@ interface ListCardProps<TModel extends ListCardItem> {
   readonly actions: ListActions<TModel>;
   readonly handleOpenShowMap: (card: TModel) => void;
   readonly isUserLoggedIn: boolean;
+  readonly allowReports: boolean;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
@@ -45,6 +46,7 @@ export default function ListCard<TModel extends ListCardItem>({
   actions: newActions,
   handleOpenShowMap,
   isUserLoggedIn,
+  allowReports,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -72,7 +74,8 @@ export default function ListCard<TModel extends ListCardItem>({
     () =>
       createMapsPVActions(t, {
         onEdit: isUserLoggedIn && newActions?.onEdit ? () => newActions.onEdit?.(card) : undefined,
-        onReports: newActions?.onReports ? () => newActions.onReports?.(card) : undefined,
+        onReports:
+          allowReports && newActions?.onReports ? () => newActions.onReports?.(card) : undefined,
         onRemove:
           isUserLoggedIn && newActions?.onRemove ? () => newActions.onRemove?.(card) : undefined,
       }),

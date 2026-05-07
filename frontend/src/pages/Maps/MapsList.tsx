@@ -56,7 +56,10 @@ function MapsList({
       createMapsPVActions(t, {
         onOpen: actions?.onOpen ? () => actions.onOpen?.(record) : undefined,
         onEdit: isUserLoggedIn && actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
-        onReports: actions?.onReports ? () => actions.onReports?.(record) : undefined,
+        onReports:
+          actions?.onReports && record.actions?.reports
+            ? () => actions.onReports?.(record)
+            : undefined,
         onRemove:
           isUserLoggedIn && actions?.onRemove ? () => actions.onRemove?.(record) : undefined,
       }),

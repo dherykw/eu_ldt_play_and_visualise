@@ -386,6 +386,7 @@ function MapsForm({
       mapId={initialData?.id}
       onSummaryClick={openSummaryDialog}
       isTablet={isTablet}
+      allowReports={initialData?.actions?.reports}
     />
   );
 

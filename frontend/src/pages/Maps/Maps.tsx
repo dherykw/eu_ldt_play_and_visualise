@@ -43,6 +43,7 @@ function MapGridWrapper({
         description: item.description,
         imageUrl: item.map_image,
         scope: item.scope,
+        actions: item.actions,
       })) as MapGridItem[],
     [data],
   );

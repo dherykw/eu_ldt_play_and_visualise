@@ -36,6 +36,7 @@ describe('MapButtons', () => {
         enable3D={false}
         enableFirstPersonView={false}
         isTablet={false}
+        allowReports={true}
       />,
     );
 
@@ -498,6 +499,7 @@ describe('MapButtons', () => {
         enableFirstPersonView
         mapId="test-map-id"
         isTablet={false}
+        allowReports={true}
       />,
     );
 

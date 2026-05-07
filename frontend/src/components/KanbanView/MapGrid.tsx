@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { APP_ROUTES } from '../../config/routes.const';
 import { ListActions } from '../../crud/CrudView';
+import { MapActions } from '../../models/maps.model';
 import PVPagination from '../PVPagination/PVPagination';
 import ListCard from './ListCard';
 
@@ -19,6 +20,8 @@ export interface MapGridItem {
   name: string;
   description: string;
   imageUrl: string;
+  scope: string;
+  actions: MapActions;
 }
 
 export interface MapGridProps<TModel extends MapGridItem> {
@@ -99,6 +102,7 @@ export default function MapGrid<TModel extends MapGridItem>(props: MapGridProps<
               actions={actions}
               handleOpenShowMap={handleOpenShowMap}
               isUserLoggedIn={isUserLoggedIn}
+              allowReports={item.actions.reports}
             />
           </Box>
         ))}

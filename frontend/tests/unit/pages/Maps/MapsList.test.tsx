@@ -85,6 +85,7 @@ const mockMaps = [
     layers: [],
     plots: [],
     municipalities: [],
+    actions: { readOnly: false, reports: true },
   },
   {
     id: '2',
@@ -97,6 +98,7 @@ const mockMaps = [
     layers: [],
     plots: [],
     municipalities: [],
+    actions: { readOnly: false, reports: true },
   },
 ] as unknown as MapsModel[];
 

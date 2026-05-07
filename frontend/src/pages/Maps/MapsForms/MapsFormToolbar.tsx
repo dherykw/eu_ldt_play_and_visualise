@@ -34,6 +34,7 @@ interface MapsFormToolbarProps {
   readonly mapId?: string;
   readonly onSummaryClick?: () => void;
   readonly isTablet: boolean;
+  readonly allowReports?: boolean;
 }
 
 function MapsFormToolbar({
@@ -54,6 +55,7 @@ function MapsFormToolbar({
   mapId,
   onSummaryClick,
   isTablet,
+  allowReports,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -85,6 +87,7 @@ function MapsFormToolbar({
           mapId={mapId}
           onSummaryClick={onSummaryClick}
           isTablet={isTablet}
+          allowReports={allowReports}
         />
         <FormButtons
           onCancel={onCancel}

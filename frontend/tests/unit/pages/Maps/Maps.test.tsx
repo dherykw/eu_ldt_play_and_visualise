@@ -299,6 +299,7 @@ describe('Maps component', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: { readOnly: false, reports: true },
       },
       {
         id: '519942b2-2acd-44b3-bc3d-8639a1b48e0a',
@@ -310,6 +311,7 @@ describe('Maps component', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: { readOnly: false, reports: true },
       },
     ];
 
@@ -656,6 +658,7 @@ describe('Maps component', () => {
         map_image: '',
         layers: [],
         plots: [],
+        actions: { readOnly: false, reports: true },
       };
 
       (getMutCmd as jest.Mock).mockReturnValue({
@@ -912,6 +915,7 @@ describe('Maps component', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: { readOnly: false, reports: true },
       };
 
       mockParamsId = 'edit-test-id';
@@ -952,6 +956,7 @@ describe('Maps component', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: { readOnly: false, reports: true },
       };
 
       mockParamsId = 'map-123';
@@ -1025,6 +1030,7 @@ describe('Maps component', () => {
           layers: [],
           plots: [],
           municipalities: [],
+          actions: { readOnly: false, reports: true },
         },
       ];
 
@@ -1064,6 +1070,7 @@ describe('Maps component', () => {
           layers: [],
           plots: [],
           municipalities: [],
+          actions: { readOnly: false, reports: true },
         },
       ];
 
@@ -1103,6 +1110,7 @@ describe('Maps component', () => {
           layers: [],
           plots: [],
           municipalities: [],
+          actions: { readOnly: false, reports: true },
         },
       ];
 
@@ -1162,6 +1170,7 @@ describe('Maps component', () => {
       layers: [],
       plots: [],
       municipalities: [],
+      actions: { readOnly: false, reports: true },
     };
 
     function renderWithIdContext(component: React.ReactElement) {
@@ -1392,6 +1401,7 @@ describe('Maps component', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: { readOnly: false, reports: true },
       };
 
       (useList as jest.Mock).mockReturnValue({

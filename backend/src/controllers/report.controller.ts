@@ -17,7 +17,6 @@ import {
   getReportWithMapAndPlotsByIdService,
   listReportsService,
   updateReportService,
-  validateReportAccess,
 } from '@services/report.service.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
@@ -33,9 +32,11 @@ import { handleControllerError } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { getUserInfoSummary } from '../utils/access.utils.js';
+import { AccessTypeEnum, getUserInfoSummary, hasAccessToRecord } from '../utils/access.utils.js';
+import { MapScope } from '../types/map.types.js';
 
 const FILE = 'report.controller.ts';
+const FORBIDDEN_MESSAGE = 'Forbidden access to report';
 
 function sendError(
   req: FastifyRequest,
@@ -95,40 +96,49 @@ function validateMapAndReportIds(
   return true;
 }
 
-async function validateReportAccessWithAuth(
+async function getAndCheckReportById(
+  action: AccessTypeEnum,
+  data: { owner: string; scope: MapScope },
+  accessToken: string | undefined
+) {
+
+  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+
+  const hasAccess = hasAccessToRecord(
+    action,
+    data,
+    userId,
+    userRoles
+  );
+
+  return { userId, userRoles, hasAccess };
+}
+
+async function validateReportAccess(
+  action: AccessTypeEnum,
   req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
   res: FastifyReply,
-  operation: string
-): Promise<{ success: boolean; userInfo?: any }> {
-  try {
-    const { mapId, reportId } = req.params;
+  operation: string,
+  data: { owner: string; scope: MapScope }
+): Promise<{ success: boolean; userId: string | null; userRoles: string[] }> {
+  const { hasAccess, userId, userRoles } = await getAndCheckReportById(
+    action,
+    data,
+    req.cookies.access_token
+  );
 
-    if (!validateMapAndReportIds(req, mapId, reportId, res, operation)) {
-      return { success: false };
-    }
-
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
+  if (!hasAccess) {
+    sendError(
+      req,
+      res,
+      HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
+      operation,
+      FORBIDDEN_MESSAGE
     );
-
-    const report = await getReportDataById(mapId, reportId);
-
-    if (!validateReportAccess(report, userInfo.sub, roles)) {
-      sendError(
-        req,
-        res,
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
-        operation,
-        'Forbidden access to report'
-      );
-      return { success: false };
-    }
-
-    return { success: true, userInfo };
-  } catch (error: unknown) {
-    handleControllerError(req, res, error, operation, 'report');
-    return { success: false };
+    return { success: false, userId: null, userRoles: [] };
   }
+
+  return { success: true, userId, userRoles };
 }
 
 export const createReport = async (
@@ -322,11 +332,11 @@ export const getReports = async (
       return;
     }
 
-    const { userInfo, roles } = await authProvider.getUserInfo(
+    const { userId, userRoles } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
-    if (!userInfo.sub) {
+    if (!userId) {
       req.raw.context!.errorMessage = 'UserId is required';
       res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
         error: 'Error fetching reports',
@@ -335,7 +345,7 @@ export const getReports = async (
       return;
     }
 
-    const reports = await getReportsService(mapId, userInfo.sub, roles);
+    const reports = await getReportsService(mapId, userId, userRoles);
     res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(sanitizeResponse(reports));
   } catch (error: unknown) {
     handleControllerError(req, res, error, 'fetching reports', 'report');
@@ -362,24 +372,33 @@ export const getReportById = async (
       reportId
     );
 
-    const { userInfo, roles } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const hasAccess = await validateReportAccess(
+      AccessTypeEnum.READ,
+      req,
+      res,
+       'fetching',
+      { owner: reportResponse.owner, scope: reportResponse.scope }
     );
 
-    if (!validateReportAccess(reportResponse, userInfo.sub, roles)) {
-      sendError(
-        req,
-        res,
-        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
-        'fetching',
-        'Forbidden access to report'
-      );
-      return;
-    }
+    if (!hasAccess.success) return;
+
+    const hasWriteAccess = hasAccessToRecord(
+      AccessTypeEnum.WRITE,
+      { owner: reportResponse.owner, scope: reportResponse.scope },
+      hasAccess.userId,
+      hasAccess.userRoles
+    );
+
+    const reportResponseWithActions = {
+      ...reportResponse,
+      actions: {
+        readOnly: !hasWriteAccess,
+      },
+    };
 
     res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send(sanitizeResponse(reportResponse));
+      .send(sanitizeResponse(reportResponseWithActions));
   } catch (error: unknown) {
     handleControllerError(req, res, error, 'fetching report by Id', 'report');
   }
@@ -397,12 +416,6 @@ export const updateReport = async (
   const transaction = await Report.sequelize!.transaction();
 
   try {
-    const validation = await validateReportAccessWithAuth(req, res, 'updating');
-    if (!validation.success) {
-      await transaction.rollback();
-      return;
-    }
-
     if (
       !req.body.layers ||
       !Array.isArray(req.body.layers) ||
@@ -419,14 +432,30 @@ export const updateReport = async (
       return;
     }
 
-    const { userInfo } = validation;
     const { mapId, reportId } = req.params;
+
+    if (!validateMapAndReportIds(req, mapId, reportId, res, 'updating')) {
+      await transaction.rollback();
+      return;
+    }
+
+    const report = await getReportDataById(mapId, reportId);
+
+    const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, 'updating', {
+      owner: report.owner,
+      scope: report.scope,
+    });
+
+    if (!hasAccess.success || !hasAccess.userId) {
+      await transaction.rollback();
+      return;
+    }
 
     const updatedReport = await updateReportService(
       mapId,
       reportId,
       req.body,
-      userInfo.sub,
+      hasAccess.userId,
       transaction
     );
 
@@ -488,16 +517,29 @@ export const deleteReport = async (
   const transaction = await Report.sequelize!.transaction();
 
   try {
-    const validation = await validateReportAccessWithAuth(req, res, 'deleting');
-    if (!validation.success) return;
-
-    const { userInfo } = validation;
     const { mapId, reportId } = req.params;
+
+    if (!validateMapAndReportIds(req, mapId, reportId, res, 'deleting')) {
+      await transaction.rollback();
+      return;
+    }
+
+    const report = await getReportDataById(mapId, reportId);
+
+    const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, 'deleting', {
+      owner: report.owner,
+      scope: report.scope,
+    });
+
+    if (!hasAccess.success || !hasAccess.userId) {
+      await transaction.rollback();
+      return;
+    }
 
     const result = await deleteReportService(
       mapId,
       reportId,
-      userInfo.sub,
+      hasAccess.userId,
       transaction
     );
 

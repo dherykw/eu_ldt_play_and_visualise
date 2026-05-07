@@ -35,10 +35,7 @@ export async function reportRoutes(server: FastifyInstance) {
     Params: { mapId: string; reportId: string };
   }>(
     '/maps/:mapId/reports/:reportId',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: getReportByIdSchema,
-    },
+    { schema: getReportByIdSchema },
     getReportById
   );
 

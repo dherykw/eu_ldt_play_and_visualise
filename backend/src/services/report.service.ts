@@ -29,7 +29,6 @@ import {
   ReportCreationData,
   ReportResponseData,
 } from '../types/report.types.js';
-import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -93,52 +92,6 @@ function sanitizeDatabaseError(error: any): Error {
   return error;
 }
 
-export function validateReportAccess(
-  report: any,
-  userId: string,
-  userRoles: string[]
-): boolean {
-  const scope = report.scope;
-  const ownerId = report.owner;
-  const isAdmin = userRoles.includes(Roles.ADMIN);
-  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-  const isUser = userRoles.includes(Roles.USER);
-  const isOwner = ownerId === userId;
-  const hasAnyRole = isAdmin || isTechnician || isUser;
-
-  if (scope === 'PUBLIC') {
-    return hasAnyRole;
-  }
-
-  if (scope === 'RESTRICTED') {
-    return isAdmin || isTechnician;
-  }
-
-  if (scope === 'PRIVATE') {
-    return isOwner;
-  }
-
-  return false;
-}
-
-export function validateMapAccess(
-  map: Map,
-  userId: string,
-  userRoles: string[] = []
-): boolean {
-  if (map.scope_type === 'PRIVATE') {
-    return map.owner_id === userId;
-  }
-
-  if (map.scope_type === 'PUBLIC' || map.scope_type === 'RESTRICTED') {
-    return (
-      userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN)
-    );
-  }
-
-  return false;
-}
-
 export async function getReportDataById(
   mapId: string,
   reportId: string
@@ -178,6 +131,7 @@ export async function getReportDataWithMapById(
   mapData: MapResponse;
   mapDatalayers: MapDatalayerAttributes[];
   mapPlots: MapPlotAttributes[];
+  instanceCount: number;
 }> {
   if (!mapId) {
     throw new Error('MapId is required');
@@ -217,6 +171,10 @@ export async function getReportDataWithMapById(
     where: { map_id: mapId },
   });
 
+  const instanceCount = await Instance.count({
+    where: { report_id: reportId },
+  });
+
   const filteredMapDatalayers = mapDatalayers.filter((layer) =>
     report.dataValues?.layers?.includes(layer.id)
   );
@@ -226,6 +184,7 @@ export async function getReportDataWithMapById(
     mapData,
     mapDatalayers: filteredMapDatalayers.map((layer) => layer.dataValues),
     mapPlots: mapPlots.map((plot) => plot.dataValues),
+    instanceCount,
   };
 
   return result;
@@ -602,9 +561,9 @@ export async function getReportWithMapAndPlotsByIdService(
   mapId: string,
   reportId: string
 ): Promise<ReportResponseData> {
-  const { report, mapData } = await getReportDataWithMapById(mapId, reportId);
+  const { report, mapData, instanceCount } = await getReportDataWithMapById(mapId, reportId);
 
-  const mapInfo = toReportResponse(report, 0, mapData);
+  const mapInfo = toReportResponse(report, instanceCount, mapData);
 
   return mapInfo;
 }
@@ -689,7 +648,7 @@ export async function deleteReportService(
   }
 
   if (!userId) {
-    throw new Error('Owner ID is required');
+    throw new Error('User ID is required');
   }
 
   try {

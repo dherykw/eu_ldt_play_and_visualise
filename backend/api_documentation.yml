@@ -7538,10 +7538,6 @@ paths:
                 type: string
                 format: uuid
                 description: ID of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the report
               scope:
                 type: string
                 enum:
@@ -7630,12 +7626,18 @@ paths:
                             name:
                               type: string
                               description: Name of the layer/plot
+              actions:
+                type: object
+                description: Available actions for the report
+                properties:
+                  readOnly:
+                    type: boolean
+                    description: Indicates if the report is read-only for the current user
             example:
               id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
               name: Monthly Traffic Report
               description: Monthly summary of traffic data
               map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
               scope: PUBLIC
               layers:
                 - traffic_flow
@@ -7660,6 +7662,8 @@ paths:
                   - id: p1l2o3t4-i5d6-7890-abcd-ef1234567890
                     configuration:
                       name: Traffic Volume Plot
+              actions:
+                readOnly: false
         '400':
           description: Default Response
           schema:
@@ -7812,10 +7816,6 @@ paths:
                 type: string
                 format: uuid
                 description: ID of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the report
               scope:
                 type: string
                 enum:
@@ -7904,12 +7904,15 @@ paths:
                             name:
                               type: string
                               description: Name of the layer/plot
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID of the report
             example:
               id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
               name: Monthly Traffic Report Updated
               description: Updated monthly summary of traffic data
               map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
               scope: RESTRICTED
               layers:
                 - traffic_flow
@@ -7923,6 +7926,7 @@ paths:
               next_run: '2025-02-03T09:00:00Z'
               createdAt: '2025-01-01T10:00:00Z'
               updatedAt: '2025-01-20T16:45:00Z'
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
         '400':
           description: Default Response
           schema:
@@ -8111,10 +8115,6 @@ paths:
                   type: string
                   format: uuid
                   description: ID of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID of the report
                 scope:
                   type: string
                   enum:
@@ -8203,6 +8203,10 @@ paths:
                               name:
                                 type: string
                                 description: Name of the layer/plot
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID of the report
             description: >-
               Returns array with report if found, empty array if not found,
               sorted by name in ascending order
@@ -8343,10 +8347,6 @@ paths:
                       type: string
                       format: uuid
                       description: ID of the map
-                    owner:
-                      type: string
-                      format: uuid
-                      description: Owner ID of the report
                     scope:
                       type: string
                       enum:
@@ -8440,6 +8440,10 @@ paths:
                           description: >-
                             Indicates if the current user is the owner of the
                             map
+                    owner:
+                      type: string
+                      format: uuid
+                      description: Owner ID of the report
                     actions:
                       type: object
                       description: Available actions for the report
@@ -8454,7 +8458,6 @@ paths:
                     name: Monthly Traffic Report
                     description: Monthly summary of traffic data
                     map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                     scope: PUBLIC
                     layers:
                       - traffic_flow
@@ -8467,6 +8470,7 @@ paths:
                     next_run: '2025-02-01T09:00:00Z'
                     createdAt: '2025-01-01T10:00:00Z'
                     updatedAt: '2025-01-15T14:30:00Z'
+                    owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                     map:
                       name: Traffic Analysis Map
                       scope: PUBLIC
@@ -8495,10 +8499,6 @@ paths:
                           type: string
                           format: uuid
                           description: ID of the map
-                        owner:
-                          type: string
-                          format: uuid
-                          description: Owner ID of the report
                         scope:
                           type: string
                           enum:
@@ -8594,6 +8594,10 @@ paths:
                               description: >-
                                 Indicates if the current user is the owner of
                                 the map
+                        owner:
+                          type: string
+                          format: uuid
+                          description: Owner ID of the report
                         actions:
                           type: object
                           description: Available actions for the report
@@ -8628,7 +8632,6 @@ paths:
                       name: Monthly Traffic Report
                       description: Monthly summary of traffic data
                       map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                      owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                       scope: PUBLIC
                       layers:
                         - traffic_flow
@@ -8641,6 +8644,7 @@ paths:
                       next_run: '2025-02-01T09:00:00Z'
                       createdAt: '2025-01-01T10:00:00Z'
                       updatedAt: '2025-01-15T14:30:00Z'
+                      owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                       map:
                         name: Traffic Analysis Map
                         scope: PUBLIC
@@ -8775,10 +8779,6 @@ paths:
                   type: string
                   format: uuid
                   description: ID of the map
-                owner:
-                  type: string
-                  format: uuid
-                  description: Owner ID of the report
                 scope:
                   type: string
                   enum:
@@ -8867,12 +8867,15 @@ paths:
                               name:
                                 type: string
                                 description: Name of the layer/plot
+                owner:
+                  type: string
+                  format: uuid
+                  description: Owner ID of the report
             example:
               - id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
                 name: Monthly Traffic Report
                 description: Monthly summary of traffic data
                 map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
                 scope: PUBLIC
                 layers:
                   - traffic_flow
@@ -8885,6 +8888,7 @@ paths:
                 next_run: '2025-02-01T09:00:00Z'
                 createdAt: '2025-01-01T10:00:00Z'
                 updatedAt: '2025-01-15T14:30:00Z'
+                owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
         '400':
           description: Default Response
           schema:
@@ -9031,10 +9035,6 @@ paths:
                 type: string
                 format: uuid
                 description: ID of the map
-              owner:
-                type: string
-                format: uuid
-                description: Owner ID of the report
               scope:
                 type: string
                 enum:
@@ -9123,12 +9123,15 @@ paths:
                             name:
                               type: string
                               description: Name of the layer/plot
+              owner:
+                type: string
+                format: uuid
+                description: Owner ID of the report
             example:
               id: r1e2p3o4-r5t6-7890-abcd-ef1234567890
               name: Monthly Traffic Report
               description: Monthly summary of traffic data
               map_id: m1a2p3s4-i5d6-7890-abcd-ef1234567890
-              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
               scope: PUBLIC
               layers:
                 - traffic_flow
@@ -9141,6 +9144,7 @@ paths:
               next_run: '2025-02-01T09:00:00Z'
               createdAt: '2025-01-01T10:00:00Z'
               updatedAt: '2025-01-01T10:00:00Z'
+              owner: u1s2e3r4-i5d6-7890-abcd-ef1234567890
         '400':
           description: Default Response
           schema:

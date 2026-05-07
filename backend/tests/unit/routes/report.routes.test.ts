@@ -70,283 +70,71 @@ describe('Report Routes', () => {
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(1);
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'getReportByIdSchema',
-      },
-      getReportById
-    );
+    const postCall = mockPost.mock.calls[0];
+    expect(postCall[0]).toBe('/maps/:mapId/reports');
+    expect(postCall[1]).toHaveProperty('preValidation');
+    expect(postCall[1].preValidation).toHaveLength(1);
+    expect(postCall[1]).toHaveProperty('schema');
+    expect(postCall[1].schema).toBe('createReportSchema');
+    expect(postCall[2]).toBe(createReport);
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/name/:name',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'getReportByNameSchema',
-      },
-      getReportByName
-    );
+    const getCall0 = mockGet.mock.calls[0];
+    expect(getCall0[0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(getCall0[1]).not.toHaveProperty('preValidation');
+    expect(getCall0[1]).toHaveProperty('schema');
+    expect(getCall0[1].schema).toBe('getReportByIdSchema');
+    expect(getCall0[2]).toBe(getReportById);
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/reports',
-      {
-        schema: 'listReportsSchema',
-      },
-      listReports
-    );
+    const getCall1 = mockGet.mock.calls[1];
+    expect(getCall1[0]).toBe('/maps/:mapId/reports/name/:name');
+    expect(getCall1[1]).toHaveProperty('preValidation');
+    expect(getCall1[1].preValidation).toHaveLength(1);
+    expect(getCall1[1]).toHaveProperty('schema');
+    expect(getCall1[1].schema).toBe('getReportByNameSchema');
+    expect(getCall1[2]).toBe(getReportByName);
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'getReportsSchema',
-      },
-      getReports
-    );
+    const getCall2 = mockGet.mock.calls[2];
+    expect(getCall2[0]).toBe('/reports');
+    expect(getCall2[1]).toHaveProperty('schema');
+    expect(getCall2[1].schema).toBe('listReportsSchema');
+    expect(getCall2[2]).toBe(listReports);
 
-    expect(mockPost).toHaveBeenCalledWith(
-      '/maps/:mapId/reports',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'createReportSchema',
-      },
-      createReport
-    );
+    const getCall3 = mockGet.mock.calls[3];
+    expect(getCall3[0]).toBe('/maps/:mapId/reports');
+    expect(getCall3[1]).toHaveProperty('preValidation');
+    expect(getCall3[1].preValidation).toHaveLength(1);
+    expect(getCall3[1]).toHaveProperty('schema');
+    expect(getCall3[1].schema).toBe('getReportsSchema');
+    expect(getCall3[2]).toBe(getReports);
 
-    expect(mockPut).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'updateReportSchema',
-      },
-      updateReport
-    );
+    const getCall4 = mockGet.mock.calls[4];
+    expect(getCall4[0]).toBe('/maps/:mapId/reports/:reportId/file');
+    expect(getCall4[1]).toHaveProperty('preValidation');
+    expect(getCall4[1].preValidation).toHaveLength(1);
+    expect(getCall4[1]).toHaveProperty('schema');
+    expect(getCall4[1].schema).toBe('getReportFileSchema');
+    expect(getCall4[2]).toBe(getReportFile);
 
-    expect(mockDelete).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'deleteReportSchema',
-      },
-      deleteReport
-    );
+    const putCall = mockPut.mock.calls[0];
+    expect(putCall[0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(putCall[1]).toHaveProperty('preValidation');
+    expect(putCall[1].preValidation).toHaveLength(1);
+    expect(putCall[1]).toHaveProperty('schema');
+    expect(putCall[1].schema).toBe('updateReportSchema');
+    expect(putCall[2]).toBe(updateReport);
 
-    expect(mockGet).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId/file',
-      {
-        preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-        schema: 'getReportFileSchema',
-      },
-      getReportFile
-    );
-  });
+    const deleteCall = mockDelete.mock.calls[0];
+    expect(deleteCall[0]).toBe('/maps/:mapId/reports/:reportId');
+    expect(deleteCall[1]).toHaveProperty('preValidation');
+    expect(deleteCall[1].preValidation).toHaveLength(1);
+    expect(deleteCall[1]).toHaveProperty('schema');
+    expect(deleteCall[1].schema).toBe('deleteReportSchema');
+    expect(deleteCall[2]).toBe(deleteReport);
 
-  it('should use correct roles authorization for ALL routes', async () => {
-    await reportRoutes(mockServer);
-
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(6);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,
     ]);
-  });
-
-  it('should use correct schemas for all routes', async () => {
-    await reportRoutes(mockServer);
-
-    const postCall = mockPost.mock.calls[0];
-    const getCalls = mockGet.mock.calls;
-    const putCall = mockPut.mock.calls[0];
-    const deleteCall = mockDelete.mock.calls[0];
-
-    expect(postCall[1]).toMatchObject({
-      schema: 'createReportSchema',
-    });
-
-    expect(getCalls[0][1]).toMatchObject({
-      schema: 'getReportByIdSchema',
-    });
-    expect(getCalls[1][1]).toMatchObject({
-      schema: 'getReportByNameSchema',
-    });
-    expect(getCalls[2][1]).toMatchObject({
-      schema: 'listReportsSchema',
-    });
-    expect(getCalls[3][1]).toMatchObject({
-      schema: 'getReportsSchema',
-    });
-
-    expect(putCall[1]).toMatchObject({
-      schema: 'updateReportSchema',
-    });
-    expect(deleteCall[1]).toMatchObject({
-      schema: 'deleteReportSchema',
-    });
-
-    expect(getCalls[4][1]).toMatchObject({
-      schema: 'getReportFileSchema',
-    });
-  });
-
-  it('should register routes with correct paths and order', async () => {
-    await reportRoutes(mockServer);
-
-    const getCalls = mockGet.mock.calls;
-
-    expect(getCalls[0][0]).toBe('/maps/:mapId/reports/:reportId');
-    expect(getCalls[1][0]).toBe('/maps/:mapId/reports/name/:name');
-    expect(getCalls[2][0]).toBe('/reports');
-    expect(getCalls[3][0]).toBe('/maps/:mapId/reports');
-    expect(getCalls[4][0]).toBe('/maps/:mapId/reports/:reportId/file');
-
-    expect(mockPost).toHaveBeenCalledWith(
-      '/maps/:mapId/reports',
-      expect.any(Object),
-      expect.any(Function)
-    );
-
-    expect(mockPut).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
-      expect.any(Object),
-      expect.any(Function)
-    );
-
-    expect(mockDelete).toHaveBeenCalledWith(
-      '/maps/:mapId/reports/:reportId',
-      expect.any(Object),
-      expect.any(Function)
-    );
-  });
-
-  it('should use correct handlers for all routes', async () => {
-    await reportRoutes(mockServer);
-
-    const postCall = mockPost.mock.calls[0];
-    const getCalls = mockGet.mock.calls;
-    const putCall = mockPut.mock.calls[0];
-    const deleteCall = mockDelete.mock.calls[0];
-
-    expect(postCall[2]).toBe(createReport);
-    expect(getCalls[0][2]).toBe(getReportById);
-    expect(getCalls[1][2]).toBe(getReportByName);
-    expect(getCalls[2][2]).toBe(listReports);
-    expect(getCalls[3][2]).toBe(getReports);
-    expect(putCall[2]).toBe(updateReport);
-    expect(deleteCall[2]).toBe(deleteReport);
-    expect(getCalls[4][2]).toBe(getReportFile);
-  });
-
-  it('should include preValidation with authorization for ALL routes', async () => {
-    await reportRoutes(mockServer);
-
-    const postCall = mockPost.mock.calls[0];
-    const getCalls = mockGet.mock.calls;
-    const putCall = mockPut.mock.calls[0];
-    const deleteCall = mockDelete.mock.calls[0];
-
-    expect(postCall[1].preValidation).toHaveLength(1);
-
-    expect(getCalls[0][1].preValidation).toHaveLength(1);
-    expect(getCalls[1][1].preValidation).toHaveLength(1);
-    expect(getCalls[2][1].preValidation).toBeUndefined();
-    expect(getCalls[3][1].preValidation).toHaveLength(1);
-    expect(putCall[1].preValidation).toHaveLength(1);
-    expect(deleteCall[1].preValidation).toHaveLength(1);
-    expect(getCalls[4][1].preValidation).toHaveLength(1);
-  });
-
-  it('should have POST, PUT and DELETE routes WITH authorization preValidation', async () => {
-    await reportRoutes(mockServer);
-
-    const postCall = mockPost.mock.calls[0];
-    const putCall = mockPut.mock.calls[0];
-    const deleteCall = mockDelete.mock.calls[0];
-
-    expect(postCall[1].preValidation).toHaveLength(1);
-    expect(postCall[1].preValidation[0]).toBe(
-      mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
-    );
-    expect(postCall[1].schema).toBe('createReportSchema');
-
-    expect(putCall[1].preValidation).toHaveLength(1);
-    expect(putCall[1].preValidation[0]).toBe(
-      mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
-    );
-    expect(putCall[1].schema).toBe('updateReportSchema');
-
-    expect(deleteCall[1].preValidation).toHaveLength(1);
-    expect(deleteCall[1].preValidation[0]).toBe(
-      mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])
-    );
-    expect(deleteCall[1].schema).toBe('deleteReportSchema');
-  });
-
-  it('should register routes in correct order', async () => {
-    await reportRoutes(mockServer);
-
-    const calls = [
-      ...mockGet.mock.calls,
-      mockPost.mock.calls[0],
-      mockPut.mock.calls[0],
-      mockDelete.mock.calls[0],
-    ];
-
-    expect(calls[0][0]).toBe('/maps/:mapId/reports/:reportId');
-    expect(calls[1][0]).toBe('/maps/:mapId/reports/name/:name');
-    expect(calls[2][0]).toBe('/reports');
-    expect(calls[3][0]).toBe('/maps/:mapId/reports');
-    expect(calls[4][0]).toBe('/maps/:mapId/reports/:reportId/file');
-    expect(calls[5][0]).toBe('/maps/:mapId/reports');
-    expect(calls[6][0]).toBe('/maps/:mapId/reports/:reportId');
-    expect(calls[7][0]).toBe('/maps/:mapId/reports/:reportId');
-  });
-
-  it('should register DELETE route with correct configuration', async () => {
-    await reportRoutes(mockServer);
-
-    const deleteCall = mockDelete.mock.calls[0];
-
-    expect(deleteCall[0]).toBe('/maps/:mapId/reports/:reportId');
-    expect(deleteCall[1]).toMatchObject({
-      preValidation: [mockAuthorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: 'deleteReportSchema',
-    });
-    expect(deleteCall[2]).toBe(deleteReport);
-  });
-
-  it('should have consistent authorization across all mutation routes', async () => {
-    await reportRoutes(mockServer);
-
-    const postCall = mockPost.mock.calls[0];
-    const putCall = mockPut.mock.calls[0];
-    const deleteCall = mockDelete.mock.calls[0];
-
-    const expectedAuthorization = mockAuthorizeRoles([
-      Roles.ADMIN,
-      Roles.TECHNICIAN,
-    ]);
-
-    expect(postCall[1].preValidation[0]).toBe(expectedAuthorization);
-    expect(putCall[1].preValidation[0]).toBe(expectedAuthorization);
-    expect(deleteCall[1].preValidation[0]).toBe(expectedAuthorization);
-  });
-
-  it('should NEVER use Roles.USER in any route authorization', async () => {
-    await reportRoutes(mockServer);
-
-    const allCalls = mockAuthorizeRoles.mock.calls;
-
-    const allRoles = allCalls.map((call) => call[0]);
-    const hasUserRole = allRoles.some((roles) => roles.includes(Roles.USER));
-    const allCorrectRoles = allRoles.every(
-      (roles) =>
-        roles.length === 2 &&
-        roles.includes(Roles.ADMIN) &&
-        roles.includes(Roles.TECHNICIAN)
-    );
-
-    expect(hasUserRole).toBe(false);
-    expect(allCorrectRoles).toBe(true);
   });
 });

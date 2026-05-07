@@ -1513,7 +1513,7 @@ describe('Report Service', () => {
     it('should throw error when userId is missing', async () => {
       await expect(
         deleteReportService('map-123', 'report-123', '', mockTransaction)
-      ).rejects.toThrow('Owner ID is required');
+      ).rejects.toThrow('User ID is required');
     });
 
     it('should throw error when map is not found', async () => {

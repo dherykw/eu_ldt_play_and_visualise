@@ -59,6 +59,12 @@ async function createAndDeletePlot(
   const getPlotResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
   expect(getPlotResUser.status(), 'Authenticated user should have access to the plot').toBe(200);
 
+  const exportPlotImageResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export/image?format=png&width=800&height=600`);
+  expect(exportPlotImageResUser.status(), 'Authenticated user should have access to export plot as image').toBe(200);
+
+  const exportDataPlotResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export?format=json`);
+  expect(exportDataPlotResUser.status(), 'Authenticated user should have access to export plot data').toBe(200);
+
   const anonApi = await request.newContext({ baseURL });
   const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
   expect(getPlotResAnon.status(), 'Anonymous user should not have access to the plot').toBe(403);

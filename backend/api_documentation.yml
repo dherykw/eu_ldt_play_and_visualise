@@ -5698,7 +5698,7 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
+        '403':
           description: Default Response
           schema:
             type: object
@@ -5710,7 +5710,8 @@ paths:
             required:
               - error
             example:
-              error: Authentication required
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:
@@ -5789,7 +5790,7 @@ paths:
             example:
               error: Invalid attributes
               details: Invalid request data
-        '401':
+        '403':
           description: Default Response
           schema:
             type: object
@@ -5801,7 +5802,8 @@ paths:
             required:
               - error
             example:
-              error: Authentication required
+              error: Forbidden
+              details: No permission to do this action
         '500':
           description: Default Response
           schema:

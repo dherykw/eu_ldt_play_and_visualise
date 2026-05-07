@@ -571,7 +571,8 @@ export const exportPlotDataSchema: FastifySchema = {
         'timestamp,vehicle_count\n2025-01-01T00:00:00Z,150\n2025-01-01T01:00:00Z,120',
       ],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
+    ...errorResponse403
   },
 };
 
@@ -625,7 +626,8 @@ export const exportPlotImageSchema: FastifySchema = {
       format: 'binary',
       example: ['<binary image data>'],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
+    ...errorResponse403
   },
 };
 

@@ -295,6 +295,11 @@ const Reports = function ReportsComponent(): ReactElement {
 
   const emptyStateConfig = useMemo(() => {
     if (isAllReports) {
+      if (!isUserLoggedIn) {
+        return {
+          title: t(`${domainKey}.all_reports_no_data`),
+        };
+      }
       return {
         title: t(`${domainKey}.all_reports_no_data`),
         description: (
@@ -308,8 +313,13 @@ const Reports = function ReportsComponent(): ReactElement {
         onActionClick: () => navigate(APP_ROUTES.MAPS),
       };
     }
+    if (!isUserLoggedIn) {
+      return {
+        title: t(`${domainKey}.no_data`),
+      };
+    }
     return undefined;
-  }, [isAllReports, t, navigate]);
+  }, [isAllReports, isUserLoggedIn, t, navigate]);
 
   const crudHandlers = useMemo(
     () => ({
@@ -333,10 +343,12 @@ const Reports = function ReportsComponent(): ReactElement {
         <ReportsPageHeader
           title={pageTitle}
           actions={{
-            onEdit: handlers.onSwitchToEdit,
-            onDelete: () => handlers.onRemove(state.current!),
-            onConfirmDelete: handlers.onConfirmRemove,
-            onExport: () => handlers.onExport(state.current!.id),
+            ...(isUserLoggedIn && {
+              onEdit: handlers.onSwitchToEdit,
+              onDelete: () => handlers.onRemove(state.current!),
+              onConfirmDelete: handlers.onConfirmRemove,
+              onExport: () => handlers.onExport(state.current!.id),
+            }),
             ...(state.current.instances && state.current.instances > 0
               ? { onInstanceHistory: () => handlers.onInstanceHistory(state.current!) }
               : {}),

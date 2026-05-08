@@ -179,9 +179,11 @@ function CrudView<TModel, TFormData>({
               />
             }
             title={emptyState?.title ?? t(`domains.${text.domain}.no_data`)}
-            description={emptyState?.description ?? t(`domains.${text.domain}.click_new`)}
-            actionText={emptyState?.actionText ?? t(`domains.${text.domain}.create`)}
-            onActionClick={emptyState?.onActionClick ?? handlers.onNew}
+            description={
+              emptyState ? emptyState.description : t(`domains.${text.domain}.click_new`)
+            }
+            actionText={emptyState ? emptyState.actionText : t(`domains.${text.domain}.create`)}
+            onActionClick={emptyState ? emptyState.onActionClick : handlers.onNew}
             minHeight="50vh"
           />
         )}

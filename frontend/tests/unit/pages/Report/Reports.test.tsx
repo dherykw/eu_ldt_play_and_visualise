@@ -847,6 +847,105 @@ describe('Reports component', () => {
     });
   });
 
+  it('should not show edit, delete or export actions in detail view when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', { name: /export|common\.export/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('more')).not.toBeInTheDocument();
+  });
+
+  it('should show only empty state title without action button for anonymous user with no map-specific reports', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.no_data')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', { name: /create|domains\.reports\.create/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should show only empty state title without go-to-maps button for anonymous user with no all-reports', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.all_reports_no_data')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', {
+        name: /all_reports_button|domains\.reports\.all_reports_button/i,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
   it('should navigate to maps when action button is clicked in empty all reports view', async () => {
     (useList as jest.Mock).mockReturnValue({
       ...mockUseListReturn,

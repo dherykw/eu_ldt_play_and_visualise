@@ -8,9 +8,10 @@ import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Crumb } from '../config/interfaces';
-import type { CrudPageConfig } from './types';
+import { useActiveSession } from '../context/ActiveSessionContext';
 import { useCrudPage } from '../hooks/useCrudPage';
 import CrudView from './CrudView';
+import type { CrudPageConfig } from './types';
 
 interface CrudPageWrapperProps<TModel extends { id: string }, TFormData> {
   readonly domain: string | (() => string);
@@ -86,6 +87,18 @@ export function CrudPageManager<TModel extends { id: string }, TFormData>({
 
   const { crudViewProps } = useCrudPage<TModel, TFormData>(config);
 
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
+
+  const emptyStateConfig = useMemo(() => {
+    if (!isUserLoggedIn) {
+      return {
+        title: t(`${domainKey}.no_data`),
+      };
+    }
+    return undefined;
+  }, [isUserLoggedIn, t, domainKey]);
+
   const enhancedPageActions = useMemo(
     () =>
       crudViewProps.pageActions.map((action) => ({
@@ -114,6 +127,7 @@ export function CrudPageManager<TModel extends { id: string }, TFormData>({
       currentPageSize={crudViewProps.currentPageSize}
       handlers={crudViewProps.handlers}
       text={crudViewProps.text}
+      emptyState={emptyStateConfig}
       t={crudViewProps.t}
     />
   );

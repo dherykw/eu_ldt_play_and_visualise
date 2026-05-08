@@ -5,9 +5,10 @@
  *   Fernando Navarro Páez
  */
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
+import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { CrudPageManager } from '../../../src/crud/CrudPageManager';
 
 const mockListData = {
@@ -45,6 +46,14 @@ jest.mock('../../../src/hooks/useMutationCompletion', () => ({
 
 jest.mock('../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: () => ({ setBreadcrumbs: jest.fn() }),
+}));
+
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({
+    user: null,
+    setUser: jest.fn(),
+    setExpiredActiveSession: jest.fn(),
+  })),
 }));
 
 jest.mock('../../../src/context/ReadOnlyContext', () => ({
@@ -130,5 +139,30 @@ describe('CrudPageManager', () => {
 
     expect(domainFunction).toHaveBeenCalled();
     expect(screen.getByRole('article')).toBeInTheDocument();
+  });
+
+  it('should not show create button when user is anonymous and data is empty', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    render(
+      <TestWrapper>
+        <CrudPageManager<TestModel, TestFormData>
+          domain="municipalities"
+          domainKey="municipalities"
+          breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}
+          components={{ Filters: TestFilters, List: TestList, FormComponent: TestForm }}
+        />
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: /municipalities\.create_button/i }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

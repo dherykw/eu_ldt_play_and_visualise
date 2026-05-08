@@ -349,10 +349,8 @@ export async function getMapByIdService(
 
   const response = toMapResponse(map, { dlRows, plotRows });
   
-  if (userRoles) {
-    const reportAction = await hasReportsActions(mapId, userRoles);
-    response.actions.reports = reportAction;
-  }
+  const reportAction = await hasReportsActions(mapId, userRoles ?? []);
+  response.actions.reports = reportAction;
 
   return response;
 }

@@ -20,6 +20,7 @@ import {
   removeParentLineage,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
 import {
   createReportService,
   deleteReportService,
@@ -50,6 +51,7 @@ vi.mock('../../../src/models/mapPlot.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
+vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/utils/report.utils.js');
 vi.mock('../../../src/services/mapExport.service.js');
 
@@ -1030,6 +1032,19 @@ describe('Report Service', () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        name: 'Test Map',
+        owner: 'user-123',
+        scope: MapScope.PRIVATE,
+        description: 'Test Description',
+        style_url: 'style-url-uuid',
+        map_image: 'base64imagestring',
+        municipalities: [],
+        layers: [],
+        plots: [],
+        actions: { readOnly: false, reports: false },
+      } as any);
       vi.mocked(Report.findOne).mockResolvedValue({
         dataValues: {
           id: reportId,

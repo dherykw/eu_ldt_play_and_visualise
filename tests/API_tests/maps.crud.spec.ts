@@ -103,6 +103,11 @@ test.describe('Maps', () => {
       changes: ['CREATE'],
     });
 
+    const getResUser = await api.get(baseURL + `/maps/${id}`);
+    expect(getResUser.status()).toBe(200);
+    const getResDataUser = await getResUser.json();
+    expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+
     const exportImageResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
     expect(exportImageResUser.status(), `Map should be exportable for users`).toBe(200);
 
@@ -114,6 +119,8 @@ test.describe('Maps', () => {
 
     const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
     expect(getResAnon.status()).toBe(200);
+    const getResDataAnon = await getResAnon.json();
+    expect(getResDataAnon.actions, 'Anonymous user actions should be readOnly and no reports').toStrictEqual({ readOnly: true, reports: false})
 
     const exportImageResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
     expect(exportImageResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
@@ -225,6 +232,9 @@ test.describe('Maps', () => {
 
       const getByIdResUser = await api.get(baseURL + `/maps/${id}`);
       expect(getByIdResUser.status(), 'Created map should be retrievable by ID').toBe(200);
+
+      const getResDataUser = await getByIdResUser.json();
+      expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
 
       const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
       expect(getPlotResUser.status()).toBe(200);

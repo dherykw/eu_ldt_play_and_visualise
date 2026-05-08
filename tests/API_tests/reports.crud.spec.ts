@@ -194,6 +194,11 @@ test.describe('Reports CRUD', () => {
     const found = listDataUser.find((r: any) => r.id === reportId);
     expect(found, 'Created report should be visible in the list').toBeDefined();
 
+    const getMapByIdResUser = await api.get(baseURL + `/maps/${mapId}`);
+    expect(getMapByIdResUser.status(), 'Should be able to access parent Map details').toBe(200);
+    const getMapByIdDataUser = await getMapByIdResUser.json();
+    expect(getMapByIdDataUser.actions, 'Parent Map actions should be readOnly and reports').toStrictEqual({ readOnly: false, reports: true });
+
     const getByIdResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(getByIdResUser.status(), 'Created report should be retrievable by ID').toBe(200);
 
@@ -201,6 +206,7 @@ test.describe('Reports CRUD', () => {
     expect(reportDetailsResUser.status(), 'Should be able to access Report Details').toBe(200);
     const reportDetailsDataUser = await reportDetailsResUser.json();
     expect(reportDetailsDataUser.actions.readOnly, 'Report Details should not be readOnly').toBe(false);
+    expect(reportDetailsDataUser.instances, 'Report should not have instances').toBe(0);
 
     const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
     expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
@@ -211,6 +217,11 @@ test.describe('Reports CRUD', () => {
     
     const foundInstanceUser = listInstancesDataUser.find((r: any) => r.report_id === reportId);
     expect(foundInstanceUser, 'Created report instance should be visible in the list').toBeDefined();
+
+    const reportWithInstance = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+    expect(reportWithInstance.status(), 'Should be able to access Report Details').toBe(200);
+    const reportWithInstanceData = await reportWithInstance.json();
+    expect(reportWithInstanceData.instances, 'Report should have instances').toBe(1);
     
     const instanceFileUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`);
     expect(instanceFileUser.status(), 'Created report instance file should be retrievable by ID').toBe(200);

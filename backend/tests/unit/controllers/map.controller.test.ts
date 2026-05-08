@@ -634,7 +634,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('getMapById');
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(getMapByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        [Roles.TECHNICIAN]
       );
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith(mockResponse);
@@ -688,7 +689,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('getMapById');
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(getMapByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        [Roles.TECHNICIAN]
       );
       expect(mockReply.status).toHaveBeenCalledWith(400);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -713,7 +715,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
       expect(getMapByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        [Roles.TECHNICIAN]
       );
       expect(mockReply.status).toHaveBeenCalledWith(500);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -780,7 +783,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('getMapById');
       expect(mockRequest.raw.context.errorMessage).toBe('Authorization validation failed: user attempted to access private map.');
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, []);
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error fetching map by Id',
@@ -805,7 +808,7 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('deleteMap');
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, [Roles.TECHNICIAN]);
       expect(deleteMapService).toHaveBeenCalledWith(
         DEFAULT_MAP_ID,
         DEFAULT_OWNER_ID,
@@ -830,7 +833,7 @@ describe('map.controller', () => {
 
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('deleteMap');
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, [Roles.TECHNICIAN]);
       expect(deleteMapService).not.toHaveBeenCalled();
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
@@ -875,7 +878,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('deleteMap');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, [Roles.TECHNICIAN]);
       expect(deleteMapService).toHaveBeenCalledWith(
         DEFAULT_MAP_ID,
         DEFAULT_OWNER_ID,
@@ -909,7 +912,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('deleteMap');
       expect(mockRequest.raw.context.errorMessage).toBe('Error: Forbidden access to private map');
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, []);
       expect(deleteMapService).not.toHaveBeenCalled();
       expect(mockTransaction.rollback).toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(403);
@@ -1062,7 +1065,7 @@ describe('map.controller', () => {
       await updateMap(mockRequest as any, mockReply);
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('updateMap');
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, [Roles.TECHNICIAN]);
       expect(updateMapService).toHaveBeenCalledWith(
         DEFAULT_MAP_ID,
         mockBody,
@@ -1157,7 +1160,8 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('updateMap');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
       expect(getMapByIdService).toHaveBeenCalledWith(
-        '123e4567-e89b-12d3-a456-426614174000'
+        '123e4567-e89b-12d3-a456-426614174000',
+        [Roles.TECHNICIAN]
       );
       expect(updateMapService).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(400);
@@ -1201,7 +1205,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('updateMap');
       expect(mockRequest.raw.context.errorMessage).toBeDefined();
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, [Roles.TECHNICIAN]);
       expect(updateMapService).toHaveBeenCalledWith(
         DEFAULT_MAP_ID,
         mockBody,
@@ -1313,7 +1317,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.function).toBe('updateMap');
       expect(mockRequest.raw.context.errorMessage).toBe('Authorization validation failed: user attempted to access private map.');
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(fakeToken);
-      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID);
+      expect(getMapByIdService).toHaveBeenCalledWith(DEFAULT_MAP_ID, []);
       expect(updateMapService).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1642,7 +1646,7 @@ describe('map.controller', () => {
       expect(mockRequest.raw.context.errorMessage).toBe(
         'User attempted to export private map they do not own'
       );
-      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId, [Roles.USER]);
       expect(exportMapAsData).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({

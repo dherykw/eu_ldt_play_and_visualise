@@ -51,7 +51,7 @@ const getMapData = async (
   accessType: AccessTypeEnum
 ) => {
   const { userId, userRoles } = await getUserInfoSummary(accessToken);
-  const mapDataRaw = await getMapByIdService(mapId);
+  const mapDataRaw = await getMapByIdService(mapId, userRoles);
   const hasAccess = hasAccessToRecord(
     accessType,
     mapDataRaw,

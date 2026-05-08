@@ -471,7 +471,7 @@ export const getReportByIdSchema: FastifySchema = {
       },
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

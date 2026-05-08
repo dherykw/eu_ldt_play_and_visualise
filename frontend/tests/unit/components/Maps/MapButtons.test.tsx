@@ -418,6 +418,8 @@ describe('MapButtons', () => {
         enableFirstPersonView
         onSummaryClick={mockOnSummaryClick}
         isTablet={false}
+        allowReports={true}
+        mapId="test-map-id"
       />,
     );
 
@@ -540,6 +542,8 @@ describe('MapButtons', () => {
         enable3D
         enableFirstPersonView
         isTablet={false}
+        allowReports={true}
+        mapId="test-map-id"
       />,
     );
 
@@ -561,6 +565,8 @@ describe('MapButtons', () => {
         enable3D
         enableFirstPersonView
         isTablet={false}
+        allowReports={true}
+        mapId="test-map-id"
       />,
     );
 

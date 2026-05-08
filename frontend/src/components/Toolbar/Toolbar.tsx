@@ -22,6 +22,7 @@ import { useAppConfigContext } from '../../context/AppConfigContext';
 import useApiCall from '../../hooks/useApiCall';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
+import UserLanguageMenu from '../Language/UserLanguageMenu';
 import PVButton from '../PVButton/PVButton';
 import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
@@ -40,6 +41,7 @@ function Toolbar() {
 
   const { config } = useAppConfigContext();
   const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
     apiService as FetchApiService,
@@ -164,6 +166,7 @@ function Toolbar() {
               </IconButton>
             </Tooltip>
           )}
+          {!isUserLoggedIn && <UserLanguageMenu />}
           <Tooltip title={t('toolbar.buttons.account')}>
             <IconButton onClick={handleAccountMenuOpen} data-testid="account-button">
               <AccountCircleOutlinedIcon sx={{ color: ICON_COLOR }} />

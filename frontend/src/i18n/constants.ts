@@ -17,7 +17,15 @@ export const LANGUAGE_FALLBACKS = {
   default: ['en-GB'],
 };
 
+const LANGUAGE_MAP: Record<string, string> = {
+  en: 'en-GB',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  de: 'de-DE',
+};
+
 export const DETECTION_OPTIONS = {
-  order: ['querystring', 'cookie'],
+  order: ['querystring', 'cookie', 'navigator'],
   caches: [],
+  convertDetectedLanguage: (lng: string) => LANGUAGE_MAP[lng.substring(0, 2)] ?? lng,
 };

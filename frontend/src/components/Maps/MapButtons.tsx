@@ -150,7 +150,7 @@ function RenderButtonsOrMenu(props: {
     },
   };
 
-  if (isExpanded) {
+  if (isExpanded || config.length === 1) {
     return (
       <>
         {config.map((button, index) => {

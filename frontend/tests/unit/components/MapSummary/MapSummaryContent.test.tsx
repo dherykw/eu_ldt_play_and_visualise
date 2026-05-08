@@ -52,6 +52,7 @@ describe('MapSummaryContent', () => {
     translation: mockTranslation,
     mapScope: 'PUBLIC',
     onClose: mockOnClose,
+    isUserLoggedIn: true,
   };
 
   beforeEach(() => {
@@ -1089,6 +1090,120 @@ describe('MapSummaryContent', () => {
       render(<MapSummaryContent {...defaultProps} mapScope={undefined} municipality={[]} />);
 
       expect(mockTranslation).toHaveBeenCalledWith('domains.maps.scopeTypes.undefined');
+    });
+  });
+
+  describe('isUserLoggedIn behavior', () => {
+    const layersWithDataLayer: LayerMapSummary[] = [
+      {
+        id: 'layer-1',
+        dataLayerName: 'Population Layer',
+        configuration: {
+          key: 'population-key',
+          name: 'Population Density',
+          color: '#3388FF',
+          visibility: true,
+          type: 'fill',
+          opacity: 0.7,
+          beforeKey: null,
+          interactive: true,
+          propField: 'density',
+          height: 10,
+          unit: 'm',
+        },
+      },
+    ];
+
+    const plotsWithDataLayer: PlotMapSummary[] = [
+      {
+        id: 'plot-1',
+        name: 'Age Distribution',
+        plotType: 'PIE_CHART',
+        configuration: {},
+        dataLayerName: 'Population Layer',
+      },
+    ];
+
+    const dataLayersData: DataLayerModel[] = [
+      {
+        id: 'dl-1',
+        name: 'Population Layer',
+        owner: 'owner-1',
+        dataSource: { id: 'ds-1', name: 'Census DataSource' },
+        type: 'STATIC',
+        configuration: {},
+      },
+    ];
+
+    it('hides data layers section when user is not logged in', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          isUserLoggedIn={false}
+          dataLayers={dataLayersData}
+          layers={layersWithDataLayer}
+          plots={plotsWithDataLayer}
+        />,
+      );
+
+      expect(screen.queryByTestId('map-summary-datalayers')).not.toBeInTheDocument();
+    });
+
+    it('shows data layers section when user is logged in', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          isUserLoggedIn={true}
+          dataLayers={dataLayersData}
+          layers={layersWithDataLayer}
+          plots={plotsWithDataLayer}
+        />,
+      );
+
+      expect(screen.getByTestId('map-summary-datalayers')).toBeInTheDocument();
+    });
+
+    it('hides dataLayerName column in layers grid when user is not logged in', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          isUserLoggedIn={false}
+          dataLayers={[]}
+          layers={layersWithDataLayer}
+          plots={[]}
+        />,
+      );
+
+      expect(screen.queryByText('domains.maps.summary.datalayer')).not.toBeInTheDocument();
+      expect(screen.getByText('Population Density')).toBeInTheDocument();
+    });
+
+    it('shows dataLayerName column in layers grid when user is logged in', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          isUserLoggedIn={true}
+          dataLayers={[]}
+          layers={layersWithDataLayer}
+          plots={[]}
+        />,
+      );
+
+      expect(screen.getAllByText('domains.maps.summary.datalayer').length).toBeGreaterThan(0);
+    });
+
+    it('hides dataLayerName column in plots grid when user is not logged in', () => {
+      render(
+        <MapSummaryContent
+          {...defaultProps}
+          isUserLoggedIn={false}
+          dataLayers={[]}
+          layers={[]}
+          plots={plotsWithDataLayer}
+        />,
+      );
+
+      expect(screen.getByText('Age Distribution')).toBeInTheDocument();
     });
   });
 });

@@ -11,6 +11,7 @@ import MapSummary from '../../../../src/components/MapSummary/MapSummary';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import * as useMapSummaryDataModule from '../../../../src/hooks/useMapSummaryData';
 import { MapLayer, MapPlot } from '../../../../src/models/maps.model';
+import { MunicipalitiesModel } from '../../../../src/models/municipalities.model';
 import { IApiService } from '../../../../src/services/api/IApiService';
 
 // Mock custom hook
@@ -89,7 +90,25 @@ describe('MapSummary', () => {
     mapScope: 'EU',
     layers: [] as MapLayer[],
     plots: [] as MapPlot[],
-    municipalities: ['mun-1', 'mun-2'],
+    municipalities: [
+      {
+        id: 'mun-1',
+        name: 'Municipality 1',
+        region: 'Region 1',
+        geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 },
+        createdAt: '2025-01-01',
+        updatedAt: '2025-01-01',
+      },
+      {
+        id: 'mun-2',
+        name: 'Municipality 2',
+        region: 'Region 2',
+        geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 },
+        createdAt: '2025-01-01',
+        updatedAt: '2025-01-01',
+      },
+    ] as MunicipalitiesModel[],
+    isUserLoggedIn: true,
   };
 
   beforeEach(() => {
@@ -100,11 +119,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: null,
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: 'Base Style',
     });
 
     const { container } = render(
@@ -118,6 +135,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -129,11 +147,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: null,
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: 'Base Style',
     });
 
     render(
@@ -147,6 +163,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -159,11 +176,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: true,
       error: null,
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: '',
     });
 
     render(
@@ -177,6 +192,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -190,11 +206,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: new Error(errorMessage),
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: '',
     });
 
     render(
@@ -208,6 +222,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -220,21 +235,6 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: null,
-      municipalityData: [
-        {
-          id: 'mun-1',
-          name: 'Municipality 1',
-          region: 'Region 1',
-          geographicalBoundary: {
-            minLatitude: 0,
-            minLongitude: 0,
-            maxLatitude: 1,
-            maxLongitude: 1,
-          },
-          createdAt: '2025-01-01',
-          updatedAt: '2025-01-01',
-        },
-      ],
       dataLayersData: [
         {
           id: 'layer-1',
@@ -247,7 +247,6 @@ describe('MapSummary', () => {
       ],
       layersData: [],
       plotsData: [],
-      mapStyleData: 'Base Style',
     });
 
     render(
@@ -261,6 +260,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -272,11 +272,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: null,
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: '',
     });
 
     const onCloseMock = jest.fn();
@@ -292,6 +290,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -308,11 +307,9 @@ describe('MapSummary', () => {
       .mockReturnValue({
         isLoading: false,
         error: null,
-        municipalityData: [],
         dataLayersData: [],
         layersData: [],
         plotsData: [],
-        mapStyleData: '',
       });
 
     const layers: MapLayer[] = [
@@ -350,6 +347,7 @@ describe('MapSummary', () => {
           layers={layers}
           plots={plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -360,7 +358,7 @@ describe('MapSummary', () => {
       defaultProps.municipalities,
       layers,
       plots,
-      'base-style-1',
+      true,
     );
   });
 
@@ -370,11 +368,9 @@ describe('MapSummary', () => {
       .mockReturnValue({
         isLoading: false,
         error: null,
-        municipalityData: [],
         dataLayersData: [],
         layersData: [],
         plotsData: [],
-        mapStyleData: '',
       });
 
     render(
@@ -386,6 +382,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -396,7 +393,7 @@ describe('MapSummary', () => {
       defaultProps.municipalities,
       [],
       [],
-      undefined,
+      true,
     );
   });
 
@@ -404,11 +401,9 @@ describe('MapSummary', () => {
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue({
       isLoading: false,
       error: null,
-      municipalityData: [],
       dataLayersData: [],
       layersData: [],
       plotsData: [],
-      mapStyleData: '',
     });
 
     render(
@@ -422,6 +417,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );
@@ -433,21 +429,6 @@ describe('MapSummary', () => {
     const mockData = {
       isLoading: false,
       error: null,
-      municipalityData: [
-        {
-          id: 'mun-1',
-          name: 'Municipality 1',
-          region: 'Region 1',
-          geographicalBoundary: {
-            minLatitude: 0,
-            minLongitude: 0,
-            maxLatitude: 1,
-            maxLongitude: 1,
-          },
-          createdAt: '2025-01-01',
-          updatedAt: '2025-01-01',
-        },
-      ],
       dataLayersData: [
         {
           id: 'dl-1',
@@ -486,7 +467,6 @@ describe('MapSummary', () => {
           dataLayerName: 'DataLayer 1',
         },
       ],
-      mapStyleData: 'Base Style',
     };
 
     jest.spyOn(useMapSummaryDataModule, 'useMapSummaryData').mockReturnValue(mockData);
@@ -502,6 +482,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
+          isUserLoggedIn={defaultProps.isUserLoggedIn}
         />
       </ApiServiceContext.Provider>,
     );

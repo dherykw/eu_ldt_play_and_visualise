@@ -417,7 +417,7 @@ export const exportMapImageSchema: FastifySchema = {
       example: ['<binary image data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

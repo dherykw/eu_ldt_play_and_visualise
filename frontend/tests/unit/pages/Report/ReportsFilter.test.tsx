@@ -5,7 +5,7 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IFilter, IFilterOperator } from '../../../../src/config/interfaces';
 import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
@@ -63,7 +63,7 @@ describe('ReportsFilter Component', () => {
 
   it('renders without crashing', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
     expect(screen.getByTestId('filters-container')).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('ReportsFilter Component', () => {
 
   it('renders search field', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
     expect(screen.getByPlaceholderText('common.search')).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('ReportsFilter Component', () => {
 
   it('fetches maps on mount when showMapFilter is true', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -100,7 +100,7 @@ describe('ReportsFilter Component', () => {
 
   it('does not fetch maps when showMapFilter is false', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -116,14 +116,16 @@ describe('ReportsFilter Component', () => {
 
   it('does not fetch maps when providedMaps is given', async () => {
     const providedMaps = [{ id: 'provided-1', name: 'Provided Map' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={[]}
-        showMapFilter={true}
-        providedMaps={providedMaps}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={[]}
+          showMapFilter={true}
+          providedMaps={providedMaps}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(mockGetAll).not.toHaveBeenCalledWith('maps');
     });
@@ -131,7 +133,7 @@ describe('ReportsFilter Component', () => {
 
   it('shows filter panel when filter icon is clicked', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
@@ -142,7 +144,7 @@ describe('ReportsFilter Component', () => {
   it('displays scope filter chip when applied', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'scope', op: IFilterOperator.EQ, value: 'PUBLIC' }];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
     expect(screen.getByTestId('applied-scope-filter-box')).toBeInTheDocument();
@@ -153,7 +155,7 @@ describe('ReportsFilter Component', () => {
     const filters: IFilter[] = [
       { field: 'frecuency', op: IFilterOperator.EQ, value: 'FREQ=MONTHLY' },
     ];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
     expect(screen.getByTestId('applied-frequency-filter-box')).toBeInTheDocument();
@@ -163,7 +165,7 @@ describe('ReportsFilter Component', () => {
     const mockMaps = [{ id: 'map-1', name: 'Test Map' }];
     mockGetAll.mockResolvedValue(mockMaps);
     const filters: IFilter[] = [{ field: 'map_id', op: IFilterOperator.EQ, value: 'map-1' }];
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -180,7 +182,7 @@ describe('ReportsFilter Component', () => {
   it('does not display map filter chip when showMapFilter is false', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'map_id', op: IFilterOperator.EQ, value: 'map-1' }];
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -195,7 +197,7 @@ describe('ReportsFilter Component', () => {
   it('removes scope filter when chip is removed', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'scope', op: IFilterOperator.EQ, value: 'PRIVATE' }];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
     const removeButton = screen.getByTestId('remove-applied-scope-filter-box-button');
@@ -206,7 +208,7 @@ describe('ReportsFilter Component', () => {
   it('converts frequency filter value correctly for ONE_TIME', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'frecuency', op: IFilterOperator.EQ, value: 'COUNT=1' }];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
     await waitFor(() => {
@@ -218,7 +220,7 @@ describe('ReportsFilter Component', () => {
   it('converts frequency filter value correctly for WEEKLY', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'frecuency', op: IFilterOperator.EQ, value: 'WKST=SU' }];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
     await waitFor(() => {
@@ -229,7 +231,7 @@ describe('ReportsFilter Component', () => {
 
   it('disables apply button when no filter values are selected', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
@@ -243,7 +245,9 @@ describe('ReportsFilter Component', () => {
   it('applies scope filter when selecting from autocomplete', async () => {
     const user = userEvent.setup();
     mockGetAll.mockResolvedValue([]);
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     await user.click(filterIcon);
@@ -280,7 +284,9 @@ describe('ReportsFilter Component', () => {
   it('applies frequency filter when selecting from autocomplete', async () => {
     const user = userEvent.setup();
     mockGetAll.mockResolvedValue([]);
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     await user.click(filterIcon);
@@ -320,13 +326,15 @@ describe('ReportsFilter Component', () => {
     const user = userEvent.setup();
     const mockMaps = [{ id: 'map-1', name: 'Test Map' }];
     mockGetAll.mockResolvedValue(mockMaps);
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={[]}
-        showMapFilter={true}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={[]}
+          showMapFilter={true}
+        />,
+      );
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     await user.click(filterIcon);
@@ -366,7 +374,9 @@ describe('ReportsFilter Component', () => {
       { field: 'scope', op: IFilterOperator.EQ, value: 'PUBLIC' },
       { field: 'frecuency', op: IFilterOperator.LK, value: 'FREQ=MONTHLY' },
     ];
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     fireEvent.click(filterIcon);
@@ -388,13 +398,15 @@ describe('ReportsFilter Component', () => {
     const mockMaps = [{ id: 'map-1', name: 'Test Map' }];
     mockGetAll.mockResolvedValue(mockMaps);
     const filters: IFilter[] = [{ field: 'map_id', op: IFilterOperator.EQ, value: 'unknown-id' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={filters}
-        showMapFilter={true}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={filters}
+          showMapFilter={true}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-map-filter-box')).toBeInTheDocument();
       expect(screen.getByText('unknown-id')).toBeInTheDocument();
@@ -404,7 +416,9 @@ describe('ReportsFilter Component', () => {
   it('converts frequency filter value correctly for CUSTOM', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'frecuency', op: IFilterOperator.EQ, value: 'WKST=MO' }];
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-frequency-filter-box')).toBeInTheDocument();
     });
@@ -416,7 +430,9 @@ describe('ReportsFilter Component', () => {
     const filters: IFilter[] = [
       { field: 'frecuency', op: IFilterOperator.EQ, value: 'SOME_CUSTOM_VALUE' },
     ];
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-frequency-filter-box')).toBeInTheDocument();
     });
@@ -428,9 +444,11 @@ describe('ReportsFilter Component', () => {
     const existingFilters: IFilter[] = [
       { field: 'name', op: IFilterOperator.LK, value: 'test search' },
     ];
-    render(
-      <ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={existingFilters} />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={existingFilters} />,
+      );
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     await user.click(filterIcon);
@@ -467,13 +485,15 @@ describe('ReportsFilter Component', () => {
   it('displays map chip with fallback value when map not found in list', async () => {
     mockGetAll.mockResolvedValue([{ id: 'map-1', name: 'Test Map', scope: 'PUBLIC' }]);
     const filters: IFilter[] = [{ field: 'map_id', op: IFilterOperator.EQ, value: 'unknown-id' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={filters}
-        showMapFilter={true}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={filters}
+          showMapFilter={true}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-map-filter-box')).toBeInTheDocument();
       expect(screen.getByText('unknown-id')).toBeInTheDocument();
@@ -483,13 +503,15 @@ describe('ReportsFilter Component', () => {
   it('displays map chip with fallback value when map has no name', async () => {
     mockGetAll.mockResolvedValue([{ id: 'map-2', name: undefined, scope: 'PUBLIC' }]);
     const filters: IFilter[] = [{ field: 'map_id', op: IFilterOperator.EQ, value: 'map-2' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={filters}
-        showMapFilter={true}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={filters}
+          showMapFilter={true}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-map-filter-box')).toBeInTheDocument();
       expect(screen.getByText('map-2')).toBeInTheDocument();
@@ -499,13 +521,15 @@ describe('ReportsFilter Component', () => {
   it('displays frequency chip when filter applied with showMapFilter true', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'frecuency', op: IFilterOperator.EQ, value: 'daily' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={filters}
-        showMapFilter={false}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={filters}
+          showMapFilter={false}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-frequency-filter-box')).toBeInTheDocument();
     });
@@ -514,13 +538,15 @@ describe('ReportsFilter Component', () => {
   it('removes frequency filter when chip is removed', async () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'frecuency', op: IFilterOperator.EQ, value: 'daily' }];
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={filters}
-        showMapFilter={false}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={filters}
+          showMapFilter={false}
+        />,
+      );
+    });
     await waitFor(() => {
       expect(screen.getByTestId('applied-frequency-filter-box')).toBeInTheDocument();
     });
@@ -535,7 +561,7 @@ describe('ReportsFilter Component', () => {
     const filters: IFilter[] = [
       { field: 'map_id', op: IFilterOperator.EQ, value: 'unknown-map-id' },
     ];
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -553,7 +579,7 @@ describe('ReportsFilter Component', () => {
   it('enables apply button when only scope is selected', async () => {
     const user = userEvent.setup();
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
 
@@ -575,7 +601,7 @@ describe('ReportsFilter Component', () => {
   it('enables apply button when only frequency is selected', async () => {
     const user = userEvent.setup();
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
     });
 
@@ -604,7 +630,9 @@ describe('ReportsFilter Component', () => {
     });
     mockGetAll.mockResolvedValue([]);
 
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+    });
 
     const filterIcon = screen.getByRole('button', { name: 'filter icon' });
     fireEvent.click(filterIcon);
@@ -625,7 +653,9 @@ describe('ReportsFilter Component', () => {
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'scope', op: IFilterOperator.EQ, value: 'PUBLIC' }];
 
-    render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    await act(async () => {
+      render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+    });
 
     expect(screen.queryByTestId('applied-scope-filter-box')).not.toBeInTheDocument();
   });
@@ -634,7 +664,7 @@ describe('ReportsFilter Component', () => {
     const user = userEvent.setup();
     const mockMaps = [{ id: 'map-1', name: 'Test Map' }];
     mockGetAll.mockResolvedValue(mockMaps);
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -661,7 +691,7 @@ describe('ReportsFilter Component', () => {
 
   it('disables apply button when no filters selected with showMapFilter false', async () => {
     mockGetAll.mockResolvedValue([]);
-    await waitFor(() => {
+    await act(async () => {
       render(
         <ReportsFilter
           onFiltersChange={mockOnFiltersChange}
@@ -684,7 +714,7 @@ describe('ReportsFilter Component', () => {
     const user = userEvent.setup();
     mockGetAll.mockResolvedValue([]);
     const filters: IFilter[] = [{ field: 'name', op: IFilterOperator.LK, value: 'test' }];
-    await waitFor(() => {
+    await act(async () => {
       render(<ReportsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
     });
 
@@ -726,13 +756,15 @@ describe('ReportsFilter Component', () => {
     mockGetAll.mockResolvedValue(mockPaginatedResponse);
 
     const user = userEvent.setup();
-    render(
-      <ReportsFilter
-        onFiltersChange={mockOnFiltersChange}
-        currentFilters={[]}
-        showMapFilter={true}
-      />,
-    );
+    await act(async () => {
+      render(
+        <ReportsFilter
+          onFiltersChange={mockOnFiltersChange}
+          currentFilters={[]}
+          showMapFilter={true}
+        />,
+      );
+    });
 
     await waitFor(() => {
       expect(mockGetAll).toHaveBeenCalledWith('maps', {

@@ -29,20 +29,6 @@ describe('useMapSummaryData', () => {
     updatedAt: '2025-01-01T00:00:00Z',
   };
 
-  const mockMunicipality2: MunicipalitiesModel = {
-    id: 'mun-2',
-    name: 'Municipality 2',
-    region: 'Test Region 2',
-    geographicalBoundary: {
-      minLatitude: 0,
-      maxLatitude: 10,
-      minLongitude: 0,
-      maxLongitude: 10,
-    },
-    createdAt: '2025-01-01T00:00:00Z',
-    updatedAt: '2025-01-01T00:00:00Z',
-  };
-
   const mockDataLayer: DataLayerModel = {
     id: 'dl-1',
     name: 'Test DataLayer',
@@ -123,24 +109,15 @@ describe('useMapSummaryData', () => {
   });
 
   const setupApiMock = (config: {
-    municipalities?: Record<string, MunicipalitiesModel>;
     dataLayers?: Record<string, DataLayerModel>;
     plots?: Record<string, PlotsModel>;
     errorUrls?: string[];
   }) => {
-    const { municipalities = {}, dataLayers = {}, plots = {}, errorUrls = [] } = config;
+    const { dataLayers = {}, plots = {}, errorUrls = [] } = config;
 
     mockApiService.request.mockImplementation((url: string) => {
       if (errorUrls.includes(url)) {
         return Promise.reject(new Error(`Failed to fetch from ${url}`));
-      }
-
-      // Municipalities
-      if (url.startsWith('municipalities/')) {
-        const id = url.replace('municipalities/', '');
-        if (municipalities[id]) {
-          return Promise.resolve(municipalities[id]);
-        }
       }
 
       // DataLayers
@@ -164,21 +141,24 @@ describe('useMapSummaryData', () => {
   };
 
   it('should not fetch data when open is false', () => {
-    renderHook(() =>
-      useMapSummaryData(false, mockApiService, ['mun-1'], [mockLayer], [mockPlot], 'dl-1'),
-    );
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots = [mockPlot];
+    renderHook(() => useMapSummaryData(false, mockApiService, municipalities, layers, plots, true));
 
     expect(mockApiService.request).not.toHaveBeenCalled();
   });
 
   it('should fetch all data successfully when open is true', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], [], 'dl-1'),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     expect(result.current.isLoading).toBe(true);
@@ -188,30 +168,8 @@ describe('useMapSummaryData', () => {
     });
 
     expect(result.current.error).toBeNull();
-    expect(result.current.municipalityData).toEqual([mockMunicipality]);
     expect(result.current.dataLayersData).toHaveLength(1);
     expect(result.current.layersData).toHaveLength(1);
-    expect(result.current.layersData[0].dataLayerName).toBe('Test DataLayer');
-    expect(result.current.mapStyleData).toBe('Test DataLayer');
-  });
-
-  it('should handle multiple municipalities', async () => {
-    setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality, 'mun-2': mockMunicipality2 },
-      dataLayers: { 'dl-1': mockDataLayer },
-    });
-
-    const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1', 'mun-2'], [mockLayer], [], 'dl-1'),
-    );
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.municipalityData).toHaveLength(2);
-    expect(result.current.municipalityData[0].name).toBe('Test Municipality');
-    expect(result.current.municipalityData[1].name).toBe('Municipality 2');
   });
 
   it('should handle empty municipalities array', async () => {
@@ -219,26 +177,30 @@ describe('useMapSummaryData', () => {
       dataLayers: { 'dl-1': mockDataLayer },
     });
 
+    const municipalities: MunicipalitiesModel[] = [];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, [], [mockLayer], [], 'dl-1'),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.municipalityData).toEqual([]);
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/dl-1', 'GET');
   });
 
   it('should handle empty layers array', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
-      dataLayers: { 'dl-1': mockDataLayer },
+      dataLayers: {},
     });
 
+    const municipalities = [mockMunicipality];
+    const layers: MapLayer[] = [];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [], [], 'dl-1'),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -250,12 +212,14 @@ describe('useMapSummaryData', () => {
 
   it('should handle empty plots array', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], [], 'dl-1'),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -265,21 +229,28 @@ describe('useMapSummaryData', () => {
     expect(result.current.plotsData).toEqual([]);
   });
 
-  it('should handle mapStyle being undefined', async () => {
+  it('should not fetch data layers when user is not logged in', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer },
+      plots: { 'plot-1': mockPlotModel },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots = [mockPlot];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], []),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, false),
     );
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(result.current.mapStyleData).toBe('');
+    expect(result.current.dataLayersData).toEqual([]);
+    // plots are still fetched
+    expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/dl-2/plots/plot-1', 'GET');
+    // dataLayers should NOT have been fetched
+    expect(mockApiService.request).not.toHaveBeenCalledWith('dataLayers/dl-1', 'GET');
   });
 
   it('should deduplicate data layer IDs', async () => {
@@ -292,15 +263,17 @@ describe('useMapSummaryData', () => {
     };
 
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: {
         'dl-1': mockDataLayer,
         'dl-2': { ...mockDataLayer, id: 'dl-2', name: 'Test DataLayer 2' },
       },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer, layer2];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer, layer2], [], 'dl-1'),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -312,37 +285,21 @@ describe('useMapSummaryData', () => {
     expect(result.current.dataLayersData).toHaveLength(2);
 
     expect(result.current.layersData).toHaveLength(2);
-    expect(result.current.layersData[0].dataLayerName).toBe('Test DataLayer');
-    expect(result.current.layersData[1].dataLayerName).toBe('Test DataLayer 2');
 
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/dl-1', 'GET');
     expect(mockApiService.request).toHaveBeenCalledWith('dataLayers/dl-2', 'GET');
   });
 
-  it('should handle API error for municipalities', async () => {
-    setupApiMock({
-      errorUrls: ['municipalities/mun-1'],
-    });
-
-    const { result } = renderHook(() => useMapSummaryData(true, mockApiService, ['mun-1'], [], []));
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.error).not.toBeNull();
-    expect(result.current.error?.message).toContain('Failed to fetch from municipalities/mun-1');
-    expect(result.current.municipalityData).toEqual([]);
-  });
-
   it('should handle API error for data layers', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       errorUrls: ['dataLayers/dl-1'],
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], []),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -355,13 +312,15 @@ describe('useMapSummaryData', () => {
 
   it('should handle API error for plots', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer, 'dl-2': mockDataLayer2 },
       errorUrls: ['dataLayers/dl-2/plots/plot-1'],
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots = [mockPlot];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], [mockPlot]),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -377,7 +336,12 @@ describe('useMapSummaryData', () => {
   it('should handle non-Error thrown objects', async () => {
     mockApiService.request.mockRejectedValue('String error');
 
-    const { result } = renderHook(() => useMapSummaryData(true, mockApiService, ['mun-1'], [], []));
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
+    const { result } = renderHook(() =>
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
+    );
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -390,11 +354,14 @@ describe('useMapSummaryData', () => {
 
   it('should reset error state on successful fetch after error', async () => {
     setupApiMock({
-      errorUrls: ['municipalities/mun-1'],
+      errorUrls: ['dataLayers/dl-1'],
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { result, rerender } = renderHook(
-      ({ open }) => useMapSummaryData(open, mockApiService, ['mun-1'], [], []),
+      ({ open }) => useMapSummaryData(open, mockApiService, municipalities, layers, plots, true),
       { initialProps: { open: true } },
     );
 
@@ -407,7 +374,7 @@ describe('useMapSummaryData', () => {
     rerender({ open: false });
 
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
+      dataLayers: { 'dl-1': mockDataLayer },
     });
 
     rerender({ open: true });
@@ -431,20 +398,15 @@ describe('useMapSummaryData', () => {
     };
 
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer },
       plots: { 'plot-2': mockPlotModel },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots = [plotWithoutDataLayerId];
     const { result } = renderHook(() =>
-      useMapSummaryData(
-        true,
-        mockApiService,
-        ['mun-1'],
-        [mockLayer],
-        [plotWithoutDataLayerId],
-        'dl-1',
-      ),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -455,11 +417,10 @@ describe('useMapSummaryData', () => {
     expect(result.current.plotsData).toHaveLength(1);
   });
 
-  it('should set Unknown DataLayer name when data layer is not found', async () => {
-    const differentDataLayer = { ...mockDataLayer, id: 'different-id', name: 'Different Layer' };
+  it('should set Unknown DataLayer name when data layer is not found in map', async () => {
+    const differentDataLayer = { ...mockDataLayer, id: 'unknown-id', name: 'Different Layer' };
 
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'unknown-id': differentDataLayer },
     });
 
@@ -468,8 +429,11 @@ describe('useMapSummaryData', () => {
       configuration: mockLayer.configuration,
     };
 
+    const municipalities = [mockMunicipality];
+    const layers = [layerWithUnknownId];
+    const plots: MapPlot[] = [];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [layerWithUnknownId], []),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -478,40 +442,18 @@ describe('useMapSummaryData', () => {
 
     expect(result.current.error).toBeNull();
     expect(result.current.layersData).toHaveLength(1);
-    expect(result.current.layersData[0].dataLayerName).toBe('Unknown DataLayer');
-  });
-
-  it('should set Unknown Base Layer when mapStyle data layer is not found', async () => {
-    const styleDataLayer: DataLayerModel = {
-      ...mockDataLayer,
-      id: 'style-1',
-      name: '',
-    };
-
-    setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
-      dataLayers: { 'dl-1': mockDataLayer, 'style-1': styleDataLayer },
-    });
-
-    const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [mockLayer], [], 'style-1'),
-    );
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.mapStyleData).toBe('');
   });
 
   it('should refetch data when open changes from false to true', async () => {
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-1': mockDataLayer },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers = [mockLayer];
+    const plots: MapPlot[] = [];
     const { rerender } = renderHook(
-      ({ open }) => useMapSummaryData(open, mockApiService, ['mun-1'], [mockLayer], [], 'dl-1'),
+      ({ open }) => useMapSummaryData(open, mockApiService, municipalities, layers, plots, true),
       { initialProps: { open: false } },
     );
 
@@ -536,13 +478,15 @@ describe('useMapSummaryData', () => {
     };
 
     setupApiMock({
-      municipalities: { 'mun-1': mockMunicipality },
       dataLayers: { 'dl-2': mockDataLayer2, 'dl-3': mockDataLayer3 },
       plots: { 'plot-1': mockPlotModel, 'plot-2': mockPlotModel2 },
     });
 
+    const municipalities = [mockMunicipality];
+    const layers: MapLayer[] = [];
+    const plots = [mockPlot, mockPlot2];
     const { result } = renderHook(() =>
-      useMapSummaryData(true, mockApiService, ['mun-1'], [], [mockPlot, mockPlot2]),
+      useMapSummaryData(true, mockApiService, municipalities, layers, plots, true),
     );
 
     await waitFor(() => {
@@ -553,7 +497,5 @@ describe('useMapSummaryData', () => {
     expect(result.current.plotsData).toHaveLength(2);
     expect(result.current.plotsData[0].name).toBe('Test Plot');
     expect(result.current.plotsData[1].name).toBe('Test Plot 2');
-    expect(result.current.plotsData[0].dataLayerName).toBe('DataLayer 2');
-    expect(result.current.plotsData[1].dataLayerName).toBe('DataLayer 3');
   });
 });

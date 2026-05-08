@@ -28,7 +28,6 @@ import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
-import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
 import { useDependencyCheck } from '../hooks/useDependencyCheck';
@@ -398,13 +397,18 @@ function MapsForm({
   const isReadOnlyMode = !!(initialData as { actions?: { readOnly?: boolean } })?.actions?.readOnly;
 
   const initialMunicipalitiesData = useMemo(() => {
-    const municipalities = initialData?.municipalities as MunicipalitiesModel[] | undefined;
+    const municipalities = initialData?.municipalities;
     if (!municipalities?.length) return undefined;
     return municipalities;
   }, [initialData?.municipalities]);
 
+  const selectedMunicipalityIds = useMemo(
+    () => selectedMunicipalities?.map((m) => (typeof m === 'string' ? m : m.id)) ?? [],
+    [selectedMunicipalities],
+  );
+
   const { combinedBoundary } = useMunicipalityBoundaries({
-    selectedMunicipalities,
+    selectedMunicipalities: selectedMunicipalityIds,
     apiService,
     trackingState,
     disableFetch: isReadOnlyMode,
@@ -480,11 +484,12 @@ function MapsForm({
         isOpen={isSummaryDialogOpen}
         onClose={closeSummaryDialog}
         mapName={getValues('name')}
-        mapStyle={getValues('style_url')}
+        mapStyle={readOnlyStyleName ?? ''}
         mapScope={getValues('scope')}
         plots={currentPlots}
         layers={getValues('layers')}
-        municipalities={getValues('municipalities')}
+        municipalities={initialData?.municipalities ?? []}
+        isUserLoggedIn={isUserLoggedIn}
       />
       <UnsavedChangesGuard isDirty={isDirty && !isReadOnly} />
     </Box>

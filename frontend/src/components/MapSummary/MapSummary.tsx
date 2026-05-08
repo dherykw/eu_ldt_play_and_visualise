@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
 import { useMapSummaryData } from '../../hooks/useMapSummaryData';
 import { MapLayer, MapPlot } from '../../models/maps.model';
+import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { IApiService } from '../../services/api/IApiService';
 import MapSummaryContent from './MapSummaryContent';
 import MapSummaryDialog from './MapSummaryDialog';
@@ -21,7 +22,8 @@ interface MapSummaryProps {
   readonly mapScope?: string;
   readonly layers: MapLayer[];
   readonly plots: MapPlot[];
-  readonly municipalities: string[];
+  readonly municipalities: MunicipalitiesModel[];
+  readonly isUserLoggedIn: boolean;
 }
 
 function MapSummary({
@@ -33,19 +35,19 @@ function MapSummary({
   layers,
   plots,
   municipalities,
+  isUserLoggedIn,
 }: MapSummaryProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
 
-  const {
-    isLoading,
-    error,
-    municipalityData,
-    dataLayersData,
-    layersData,
-    plotsData,
-    mapStyleData,
-  } = useMapSummaryData(open, apiService, municipalities, layers, plots, mapStyle);
+  const { isLoading, error, dataLayersData, layersData, plotsData } = useMapSummaryData(
+    open,
+    apiService,
+    municipalities,
+    layers,
+    plots,
+    isUserLoggedIn,
+  );
   return (
     <MapSummaryDialog
       open={open}
@@ -58,14 +60,15 @@ function MapSummary({
           isLoading={isLoading}
           error={error ? error.message : null}
           mapName={mapName}
-          mapStyleData={mapStyleData}
+          mapStyleData={mapStyle}
           mapScope={mapScope}
           dataLayers={dataLayersData}
-          municipality={municipalityData}
+          municipality={municipalities}
           layers={layersData}
           plots={plotsData}
           translation={t}
           onClose={onClose}
+          isUserLoggedIn={isUserLoggedIn}
         />
       }
     />

@@ -15,17 +15,15 @@ import { LayerMapSummary, PlotMapSummary } from '../utils/mapSummary';
 export function useMapSummaryData(
   open: boolean,
   api: IApiService,
-  municipalities: string[],
+  municipalities: MunicipalitiesModel[],
   layers: MapLayer[],
   plots: MapPlot[],
+  isUserLoggedIn: boolean,
   mapStyle?: string,
 ) {
-  const [municipalityData, setMunicipalityData] = useState<MunicipalitiesModel[]>([]);
   const [dataLayersData, setDataLayersData] = useState<DataLayerModel[]>([]);
   const [layersData, setLayersData] = useState<LayerMapSummary[]>([]);
   const [plotsData, setPlotsData] = useState<PlotMapSummary[]>([]);
-  const [mapStyleData, setMapStyleData] = useState<string>('');
-
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -37,13 +35,6 @@ export function useMapSummaryData(
         setIsLoading(true);
         setError(null);
 
-        const municipalityDetails = await Promise.all(
-          municipalities.map((id) =>
-            api.request<MunicipalitiesModel>(`municipalities/${id}`, 'GET'),
-          ),
-        );
-        setMunicipalityData(municipalityDetails);
-
         const layerIds = layers.map((l) => l.id);
         const plotIds = plots.map((p) => p.configuration?.dataLayerId).filter(Boolean);
 
@@ -52,17 +43,14 @@ export function useMapSummaryData(
 
         const uniqueIds = [...new Set(allIds)];
 
-        const dataLayersInfo = await Promise.all(
-          uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
-        );
-        setDataLayersData(dataLayersInfo);
-
-        if (mapStyle) {
-          const base = dataLayersInfo.find((d) => d.id === mapStyle);
-          setMapStyleData(base?.name ?? 'Unknown Base Layer');
+        if (isUserLoggedIn) {
+          const dataLayersInfo = await Promise.all(
+            uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
+          );
+          setDataLayersData(dataLayersInfo);
         }
 
-        const dataLayerNameMap = new Map(dataLayersInfo.map((dl) => [dl.id, dl.name]));
+        const dataLayerNameMap = new Map(dataLayersData.map((dl) => [dl.id, dl.name]));
 
         setLayersData(
           layers.map((l) => ({
@@ -96,10 +84,8 @@ export function useMapSummaryData(
   return {
     isLoading,
     error,
-    municipalityData,
     dataLayersData,
     layersData,
     plotsData,
-    mapStyleData,
   };
 }

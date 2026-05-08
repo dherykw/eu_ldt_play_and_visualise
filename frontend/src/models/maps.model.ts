@@ -8,6 +8,7 @@
  */
 
 import { FeatureColor } from '@ldt-pv/shared';
+import { MunicipalitiesModel } from './municipalities.model';
 
 export interface Configuration {
   [key: string]: string;
@@ -75,7 +76,7 @@ export interface MapsModel {
   map_image?: string;
   layers: MapLayer[];
   plots: MapPlot[];
-  municipalities: string[];
+  municipalities: MunicipalitiesModel[];
   actions: MapActions;
 }
 

@@ -1558,8 +1558,17 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN },
       });
 
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        owner: userId,
+        scope: MapScope.PUBLIC,
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.USER],
       } as any);
       vi.mocked(generateReportWithInstanceService).mockResolvedValue(
         mockPdfBuffer
@@ -1640,8 +1649,17 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN },
       });
 
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        owner: userId,
+        scope: MapScope.PUBLIC,
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.USER],
       } as any);
       const error = new Error('UserId is required');
       vi.mocked(generateReportWithInstanceService).mockRejectedValue(error);
@@ -1669,8 +1687,17 @@ describe('Report Controller', () => {
         cookies: { access_token: VALID_TOKEN },
       });
 
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        owner: userId,
+        scope: MapScope.PUBLIC,
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
+        roles: [Roles.USER],
       } as any);
       const error = new Error('not found');
       vi.mocked(generateReportWithInstanceService).mockRejectedValue(error);

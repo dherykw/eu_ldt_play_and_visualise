@@ -489,6 +489,17 @@ export const getReportFile = async (
       });
     }
 
+    const report = await getReportDataById(mapId, reportId);
+
+    const hasAccess = await validateReportAccess(AccessTypeEnum.READ, req, res, 'generating report file', {
+      owner: report.owner,
+      scope: report.scope,
+    });
+
+    if (!hasAccess.success) {
+      return;
+    }
+
     const pdfBuffer = await generateReportWithInstanceService(
       mapId,
       reportId,

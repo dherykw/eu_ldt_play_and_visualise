@@ -16,7 +16,7 @@ interface MapsFormSummaryDialogProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly mapName: string;
-  readonly mapStyle: string;
+  readonly mapStyle: string | undefined;
   readonly mapScope: string;
   readonly plots: MapPlot[];
   readonly layers: MapLayer[];

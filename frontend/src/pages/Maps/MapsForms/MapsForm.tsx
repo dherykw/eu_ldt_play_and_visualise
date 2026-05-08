@@ -28,6 +28,7 @@ import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
+import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
 import { useDependencyCheck } from '../hooks/useDependencyCheck';
@@ -399,11 +400,14 @@ function MapsForm({
   const initialMunicipalitiesData = useMemo(() => {
     const municipalities = initialData?.municipalities;
     if (!municipalities?.length) return undefined;
-    return municipalities;
+    return municipalities as unknown as MunicipalitiesModel[];
   }, [initialData?.municipalities]);
 
   const selectedMunicipalityIds = useMemo(
-    () => selectedMunicipalities?.map((m) => (typeof m === 'string' ? m : m.id)) ?? [],
+    () =>
+      selectedMunicipalities?.map((m: string | { id: string }) =>
+        typeof m === 'string' ? m : m.id,
+      ) ?? [],
     [selectedMunicipalities],
   );
 
@@ -488,7 +492,7 @@ function MapsForm({
         mapScope={getValues('scope')}
         plots={currentPlots}
         layers={getValues('layers')}
-        municipalities={initialData?.municipalities ?? []}
+        municipalities={(initialData?.municipalities ?? []) as unknown as MunicipalitiesModel[]}
         isUserLoggedIn={isUserLoggedIn}
       />
       <UnsavedChangesGuard isDirty={isDirty && !isReadOnly} />

@@ -80,8 +80,9 @@ export interface MapsModel {
   actions: MapActions;
 }
 
-export interface MapsFormData extends Omit<MapsModel, 'id'> {
+export interface MapsFormData extends Omit<MapsModel, 'id' | 'municipalities'> {
   readonly id?: string;
+  municipalities: string[];
 }
 
 export interface LayerFormData {

@@ -385,14 +385,15 @@ describe('MapsList', () => {
     expect(mockOnPageChange).toHaveBeenCalledWith(3);
   });
 
-  it('does not render edit and remove buttons when user is not logged in', () => {
-    (useActiveSession as jest.Mock).mockReturnValue({
-      user: null,
-    });
+  it('does not render edit and remove buttons for read-only maps', () => {
+    const readOnlyMaps = mockMaps.map((map) => ({
+      ...map,
+      actions: { readOnly: true, reports: true },
+    }));
 
     renderComponent(
       <MapsList
-        data={mockMaps}
+        data={readOnlyMaps as unknown as MapsModel[]}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
       />,
     );

@@ -96,7 +96,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -114,7 +114,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -132,7 +132,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -154,7 +154,7 @@ describe('ListCard', () => {
           onReports: mockOnReports,
         }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={true}
       />,
     );
@@ -172,7 +172,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -190,7 +190,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -208,7 +208,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -230,7 +230,7 @@ describe('ListCard', () => {
         card={incompleteCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -247,7 +247,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onEdit: mockOnEdit }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -263,7 +263,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onReports: mockOnReports }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={true}
       />,
     );
@@ -279,7 +279,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{ onRemove: mockOnRemove }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -295,7 +295,7 @@ describe('ListCard', () => {
         card={mockCard}
         actions={{}}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );
@@ -305,13 +305,13 @@ describe('ListCard', () => {
     expect(screen.queryByTestId('remove-button')).not.toBeInTheDocument();
   });
 
-  it('does not render edit and remove buttons when isUserLoggedIn is false', () => {
+  it('does not render edit and remove buttons when isReadOnly is true', () => {
     render(
       <ListCard
         card={mockCard}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={false}
+        isReadOnly={true}
         allowReports={true}
       />,
     );
@@ -333,7 +333,7 @@ describe('ListCard', () => {
         card={privateCard}
         actions={{ onEdit: mockOnEdit }}
         handleOpenShowMap={mockHandleOpenShowMap}
-        isUserLoggedIn={true}
+        isReadOnly={false}
         allowReports={false}
       />,
     );

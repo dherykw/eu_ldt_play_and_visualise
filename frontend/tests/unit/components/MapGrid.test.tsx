@@ -61,11 +61,7 @@ describe('MapGrid', () => {
 
   it('renders without errors with expected props', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Description 1')).toBeInTheDocument();
@@ -76,11 +72,7 @@ describe('MapGrid', () => {
 
   it('displays data in a card-like format', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     expect(screen.getByAltText('Map for Map 1')).toBeInTheDocument();
     expect(screen.getByText('Description 1')).toBeInTheDocument();
@@ -92,11 +84,7 @@ describe('MapGrid', () => {
 
   it('calls onEdit when the Edit button is clicked', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const moreButton = screen.getAllByLabelText('more')[0];
     fireEvent.click(moreButton);
@@ -108,11 +96,7 @@ describe('MapGrid', () => {
 
   it('calls onRemove when the Remove button is clicked', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const moreButton = screen.getAllByLabelText('more')[0];
     fireEvent.click(moreButton);
@@ -124,11 +108,7 @@ describe('MapGrid', () => {
 
   it('navigates to map visualization when Open button is clicked', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const openButton = screen.getAllByText('common.open')[0];
     fireEvent.click(openButton);
@@ -138,11 +118,7 @@ describe('MapGrid', () => {
 
   it('navigates with correct ID for different items', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const openButtons = screen.getAllByText('common.open');
 
@@ -155,11 +131,7 @@ describe('MapGrid', () => {
 
   it('renders with empty data array', () => {
     renderWithRouter(
-      <MapGrid
-        data={[]}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const container = screen.getByTestId('map-grid-container');
     expect(container).toBeInTheDocument();
@@ -168,11 +140,7 @@ describe('MapGrid', () => {
 
   it('renders correct grid container structure', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const container = screen.getByTestId('map-grid-container');
     expect(container).toBeInTheDocument();
@@ -184,11 +152,7 @@ describe('MapGrid', () => {
 
   it('generates correct data-testid for items with different names', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
     expect(screen.getByTestId('map-item-map-1')).toBeInTheDocument();
@@ -199,11 +163,7 @@ describe('MapGrid', () => {
 
   it('renders correct number of items', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     const container = screen.getByTestId('map-grid-container');
     expect(container.children).toHaveLength(mockItems.length);
@@ -211,11 +171,7 @@ describe('MapGrid', () => {
 
   it('passes correct props to ListCard components', () => {
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={true}
-      />,
+      <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
     mockItems.forEach((item) => {
@@ -240,7 +196,6 @@ describe('MapGrid', () => {
           actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
           pagination={mockPagination}
           currentPageSize={10}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -249,11 +204,7 @@ describe('MapGrid', () => {
 
     it('does not render PVPagination when pagination prop is undefined', () => {
       renderWithRouter(
-        <MapGrid
-          data={mockItems}
-          actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-          isUserLoggedIn={true}
-        />,
+        <MapGrid data={mockItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
       );
 
       expect(screen.queryByText('common.rowsPerPage')).not.toBeInTheDocument();
@@ -275,7 +226,6 @@ describe('MapGrid', () => {
           pagination={mockPagination}
           currentPageSize={10}
           onPageChange={mockOnPageChange}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -302,7 +252,6 @@ describe('MapGrid', () => {
           pagination={mockPagination}
           currentPageSize={10}
           onPageSizeChange={mockOnPageSizeChange}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -330,7 +279,6 @@ describe('MapGrid', () => {
           actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
           pagination={mockPagination}
           currentPageSize={10}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -351,7 +299,6 @@ describe('MapGrid', () => {
           actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
           pagination={mockPagination}
           currentPageSize={10}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -372,7 +319,6 @@ describe('MapGrid', () => {
           actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
           pagination={mockPagination}
           currentPageSize={20}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -393,7 +339,6 @@ describe('MapGrid', () => {
           data={mockItems}
           actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
           pagination={mockPagination}
-          isUserLoggedIn={true}
         />,
       );
 
@@ -402,13 +347,14 @@ describe('MapGrid', () => {
     });
   });
 
-  it('does not show edit and remove actions when isUserLoggedIn is false', () => {
+  it('does not show edit and remove actions when items are read-only', () => {
+    const readOnlyItems = mockItems.map((item) => ({
+      ...item,
+      actions: { readOnly: true, reports: true },
+    }));
+
     renderWithRouter(
-      <MapGrid
-        data={mockItems}
-        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-        isUserLoggedIn={false}
-      />,
+      <MapGrid data={readOnlyItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
     expect(screen.queryByText('common.edit')).not.toBeInTheDocument();
     expect(screen.queryByText('common.remove')).not.toBeInTheDocument();

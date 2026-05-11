@@ -141,6 +141,34 @@ async function validateReportAccess(
   return { success: true, userId, userRoles };
 }
 
+async function validateReportForWriteOperation(
+  req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
+  res: FastifyReply,
+  operation: string,
+  transaction: any
+): Promise<{ success: boolean; userId: string | null; report: any }> {
+  const { mapId, reportId } = req.params;
+
+  if (!validateMapAndReportIds(req, mapId, reportId, res, operation)) {
+    await transaction.rollback();
+    return { success: false, userId: null, report: null };
+  }
+
+  const report = await getReportDataById(mapId, reportId);
+
+  const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, operation, {
+    owner: report.owner,
+    scope: report.scope,
+  });
+
+  if (!hasAccess.success || !hasAccess.userId) {
+    await transaction.rollback();
+    return { success: false, userId: null, report: null };
+  }
+
+  return { success: true, userId: hasAccess.userId, report };
+}
+
 export const createReport = async (
   req: FastifyRequest<{
     Params: { mapId: string };
@@ -434,20 +462,8 @@ export const updateReport = async (
 
     const { mapId, reportId } = req.params;
 
-    if (!validateMapAndReportIds(req, mapId, reportId, res, 'updating')) {
-      await transaction.rollback();
-      return;
-    }
-
-    const report = await getReportDataById(mapId, reportId);
-
-    const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, 'updating', {
-      owner: report.owner,
-      scope: report.scope,
-    });
-
-    if (!hasAccess.success || !hasAccess.userId) {
-      await transaction.rollback();
+    const validation = await validateReportForWriteOperation(req, res, 'updating', transaction);
+    if (!validation.success || !validation.userId) {
       return;
     }
 
@@ -455,7 +471,7 @@ export const updateReport = async (
       mapId,
       reportId,
       req.body,
-      hasAccess.userId,
+      validation.userId,
       transaction
     );
 
@@ -530,27 +546,15 @@ export const deleteReport = async (
   try {
     const { mapId, reportId } = req.params;
 
-    if (!validateMapAndReportIds(req, mapId, reportId, res, 'deleting')) {
-      await transaction.rollback();
-      return;
-    }
-
-    const report = await getReportDataById(mapId, reportId);
-
-    const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, 'deleting', {
-      owner: report.owner,
-      scope: report.scope,
-    });
-
-    if (!hasAccess.success || !hasAccess.userId) {
-      await transaction.rollback();
+    const validation = await validateReportForWriteOperation(req, res, 'deleting', transaction);
+    if (!validation.success || !validation.userId) {
       return;
     }
 
     const result = await deleteReportService(
       mapId,
       reportId,
-      hasAccess.userId,
+      validation.userId,
       transaction
     );
 

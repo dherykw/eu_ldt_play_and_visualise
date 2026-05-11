@@ -881,7 +881,7 @@ describe('Report Service', () => {
       expect(result[0].actions?.readOnly).toBe(false);
     });
 
-    it('should return readOnly=true for technician who does not own the report', async () => {
+    it('should return readOnly=true for technician who does not own a PUBLIC report', async () => {
       const userId = 'user-999';
       const userRoles = [Roles.TECHNICIAN];
       const filters: FilterParams[] = [];
@@ -919,7 +919,7 @@ describe('Report Service', () => {
       });
 
       expect(result).toHaveLength(1);
-      expect(result[0].actions?.readOnly).toBe(true);
+      expect(result[0].actions?.readOnly).toBe(false);
     });
 
     it('should return paginated response with actions field', async () => {

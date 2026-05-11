@@ -18,13 +18,14 @@ type AccessType = keyof typeof AccessTypeEnum;
 export function hasAccessToRecord(action: AccessType, data: { owner: string; scope: MapScope }, userId: string | null, roles: string[]): boolean {
     const isAdmin = roles.includes(Roles.ADMIN);
     const isTechnician = roles.includes(Roles.TECHNICIAN);
+    const isOwner = userId === data.owner;
     const isPublic = data.scope === MapScope.PUBLIC;
 
     if (action === AccessTypeEnum.READ) {
         return isPublic || isTechnician || isAdmin;
     }
 
-    return isAdmin || isTechnician;
+    return isOwner || isAdmin;
 }
 
 export function hasReadAccess(
@@ -83,6 +84,17 @@ function flattenToPaths(obj: unknown, prefix = ''): string[] {
   return paths;
 }
 
+const processStringValue = (key: string, value: string): string[] => {
+  const shouldSplitBySpace = key === 'scope' || key === 'scp';
+  
+  if (shouldSplitBySpace) {
+    const items = value.split(' ').filter(item => item.length > 0);
+    return items.map(item => `${key}.${item}`);
+  }
+  
+  return [`${key}.${value}`];
+};
+
 export const getUserPermissions = (decodedAccessToken: Record<string, unknown>) => {
   const topLevelObjects = Object.fromEntries(
     Object.entries(decodedAccessToken).filter(
@@ -91,21 +103,24 @@ export const getUserPermissions = (decodedAccessToken: Record<string, unknown>) 
   );
 
   const topLevelKeysToInclude = ['aud', 'scope', 'groups', 'roles', 'scp', 'permissions', 'app_metadata'];
-
   const paths = flattenToPaths(topLevelObjects);
 
   topLevelKeysToInclude.forEach(key => {
     const value = decodedAccessToken[key];
-    if (value !== undefined) {
-      if (typeof value === 'string') {
-        paths.push(`${key}.${value}`);
-      } else if (Array.isArray(value)) {
-        paths.push(...value.map(item => `${key}.${item}`));
-      }
+    if (value === undefined) return;
+    
+    if (typeof value === 'string') {
+      paths.push(...processStringValue(key, value));
+    } else if (Array.isArray(value)) {
+      paths.push(...value.map(item => `${key}.${item}`));
     }
   });
 
-  const keysToExclude = ['resource_access.realm-management'];
+  const keysToExclude = [
+    'resource_access.realm-management',
+    'resource_access.account',
+    'realm_access.roles',
+  ];
   const result = paths.filter(path => !keysToExclude.some(excludeKey => path.startsWith(excludeKey)));
 
   return result;

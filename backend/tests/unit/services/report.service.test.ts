@@ -919,7 +919,7 @@ describe('Report Service', () => {
       });
 
       expect(result).toHaveLength(1);
-      expect(result[0].actions?.readOnly).toBe(false);
+      expect(result[0].actions?.readOnly).toBe(true);
     });
 
     it('should return paginated response with actions field', async () => {

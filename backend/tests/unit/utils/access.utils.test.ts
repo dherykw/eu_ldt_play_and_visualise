@@ -99,16 +99,16 @@ const TEST_CASES_BY_USER_TYPE = [
         scope: MapScope.RESTRICTED,
         expected: true,
       },
-      { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: true },
+      { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
       {
         action: AccessTypeEnum.WRITE,
         scope: MapScope.PRIVATE,
-        expected: true,
+        expected: false,
       },
       {
         action: AccessTypeEnum.WRITE,
         scope: MapScope.RESTRICTED,
-        expected: true,
+        expected: false,
       },
     ],
   },
@@ -323,12 +323,40 @@ describe('getUserPermissions', () => {
       'permissions.test1.roles.Admin',
       'app_metadata.key1',
       'app_metadata.key2.value2',
-      'scope.openid profile email',
+      'scope.openid',
+      'scope.profile',
+      'scope.email',
       'groups.group1',
       'groups.group2',
       'roles.role1',
       'roles.role2',
-      'scp.read write',
+      'scp.read',
+      'scp.write',
     ]);
   });  
+
+  it('Should exclude specific keys', async () => {
+    const decodedAccessToken = {
+      resource_access: {
+        'realm-management': {
+          roles: ['view-identity-providers'],
+        },
+        account: {
+          roles: ['manage-account'],
+        },
+        test1: {
+          roles: ['Admin'],
+        },
+      },
+      realm_access: {
+        roles: ['user'],
+      },
+    };
+    
+    const result = getUserPermissions(decodedAccessToken);
+
+    expect(result).toEqual([
+      'resource_access.test1.roles.Admin',
+    ]);
+  });
 });

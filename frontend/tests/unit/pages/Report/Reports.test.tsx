@@ -809,6 +809,16 @@ describe('Reports component', () => {
       setExpiredActiveSession: jest.fn(),
     });
 
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
+    });
+
     renderWithContext(<Reports />);
 
     await waitFor(() => {
@@ -823,6 +833,16 @@ describe('Reports component', () => {
       user: null,
       setUser: jest.fn(),
       setExpiredActiveSession: jest.fn(),
+    });
+
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
     });
 
     renderWithContext(<Reports />);
@@ -852,6 +872,16 @@ describe('Reports component', () => {
       user: null,
       setUser: jest.fn(),
       setExpiredActiveSession: jest.fn(),
+    });
+
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
     });
 
     renderWithContext(<Reports />);

@@ -244,7 +244,6 @@ const Reports = function ReportsComponent(): ReactElement {
           data={processedData}
           actions={props.actions}
           showMapColumn={true}
-          isUserLoggedIn={isUserLoggedIn}
           pagination={props.pagination}
           currentPageSize={props.currentPageSize}
           onPageChange={props.onPageChange}
@@ -252,7 +251,7 @@ const Reports = function ReportsComponent(): ReactElement {
         />
       );
     },
-    [t, isUserLoggedIn],
+    [t],
   );
 
   const FiltersComponent = useCallback(
@@ -274,14 +273,13 @@ const Reports = function ReportsComponent(): ReactElement {
       <ReportsList
         data={props.data}
         actions={props.actions}
-        isUserLoggedIn={isUserLoggedIn}
         pagination={props.pagination}
         currentPageSize={props.currentPageSize}
         onPageChange={props.onPageChange}
         onPageSizeChange={props.onPageSizeChange}
       />
     ),
-    [isUserLoggedIn],
+    [],
   );
 
   const components = useMemo(

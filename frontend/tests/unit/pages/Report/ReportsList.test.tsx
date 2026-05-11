@@ -149,11 +149,15 @@ describe('ReportsList', () => {
     });
   });
 
-  it('hides edit and remove actions when user has user role', async () => {
+  it('hides edit and remove actions for read-only reports', async () => {
     const user = userEvent.setup();
-    const report = createMockReport({ id: '1', name: 'Test Report' });
+    const report = createMockReport({
+      id: '1',
+      name: 'Test Report',
+      actions: { readOnly: true },
+    });
 
-    render(<ReportsList data={[report]} actions={defaultActions} isUserRole />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);
@@ -179,11 +183,16 @@ describe('ReportsList', () => {
     expect(screen.getByText('common.remove')).toBeInTheDocument();
   });
 
-  it('shows only details action when isUserRole and report has no instances', async () => {
+  it('shows only details action for read-only report with no instances', async () => {
     const user = userEvent.setup();
-    const report = createMockReport({ id: '1', name: 'Test Report', instances: 0 });
+    const report = createMockReport({
+      id: '1',
+      name: 'Test Report',
+      instances: 0,
+      actions: { readOnly: true },
+    });
 
-    render(<ReportsList data={[report]} actions={defaultActions} isUserRole />);
+    render(<ReportsList data={[report]} actions={defaultActions} />);
 
     const actionButtons = screen.getAllByRole('button', { name: /more/i });
     await user.click(actionButtons[0]);

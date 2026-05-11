@@ -102,17 +102,9 @@ export class LoginPage extends CommonPage {
 
     async verifyUserIsLoggedIn(login: boolean, titleName?: string) {
         if (login) {
-            await expect(this.logoIconLocator)
-                .toBeVisible();
-            await expect(this.playAndVisualizeLinkLocator)
-                .toBeVisible();
+            await expect(this.logInLocator).toBeVisible();
         } else {
-            await expect(this.logoIconLocator)
-                .not
-                .toBeVisible();
-            await expect(this.playAndVisualizeLinkLocator)
-                .not
-                .toBeVisible();
+            await expect(this.logInLocator) .not .toBeVisible();
         }
         if (titleName) {
             await this.verifyTitlePage(titleName);

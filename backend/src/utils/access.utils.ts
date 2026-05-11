@@ -57,3 +57,57 @@ export const getUserInfoSummary = async (accessToken: string | undefined) => {
   }
   return { userId, userRoles };
 };
+
+function processValue(value: unknown, newPrefix: string): string[] {
+  if (Array.isArray(value)) {
+    return value.map((item) => `${newPrefix}.${item}`);
+  }
+  
+  if (typeof value === 'object' && value !== null) {
+    return flattenToPaths(value, newPrefix);
+  }
+  
+  return [newPrefix];
+}
+
+function flattenToPaths(obj: unknown, prefix = ''): string[] {
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
+    return [];
+  }
+
+  const paths: string[] = [];
+  for (const [key, value] of Object.entries(obj)) {
+    const newPrefix = prefix ? `${prefix}.${key}` : key;
+    paths.push(...processValue(value, newPrefix));
+  }
+
+  return paths;
+}
+
+export const getUserPermissions = (decodedAccessToken: Record<string, unknown>) => {
+  const topLevelObjects = Object.fromEntries(
+    Object.entries(decodedAccessToken).filter(
+      ([_, value]) => typeof value === 'object' && value !== null && !Array.isArray(value)
+    )
+  );
+
+  const topLevelKeysToInclude = ['aud', 'scope', 'groups', 'roles', 'scp', 'permissions', 'app_metadata'];
+
+  const paths = flattenToPaths(topLevelObjects);
+
+  topLevelKeysToInclude.forEach(key => {
+    const value = decodedAccessToken[key];
+    if (value !== undefined) {
+      if (typeof value === 'string') {
+        paths.push(`${key}.${value}`);
+      } else if (Array.isArray(value)) {
+        paths.push(...value.map(item => `${key}.${item}`));
+      }
+    }
+  });
+
+  const keysToExclude = ['resource_access.realm-management'];
+  const result = paths.filter(path => !keysToExclude.some(excludeKey => path.startsWith(excludeKey)));
+
+  return result;
+}

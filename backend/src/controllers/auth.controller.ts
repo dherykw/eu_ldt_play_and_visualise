@@ -19,6 +19,7 @@ import {
 } from '../services/auth-back.service.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { getRefreshInterval } from '../utils/jwt.utils.js';
+import { getUserPermissions } from '../utils/access.utils.js';
 
 const FILE = 'auth.controller.ts';
 
@@ -37,6 +38,7 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
 
+    userInfo.permissions = getUserPermissions(userInfo); 
     userInfo.roles = roles;
 
     return reply.code(200).send(userInfo);

@@ -47,10 +47,17 @@ paths:
                 items:
                   type: string
                 description: User roles
+              permissions:
+                type: array
+                items:
+                  type: string
+                description: User permissions
             required:
               - sub
               - email
               - email_verified
+              - roles
+              - permissions
             example:
               sub: '1234567890'
               email_verified: true
@@ -59,6 +66,10 @@ paths:
               given_name: Juan
               family_name: Pérez
               email: juan@example.com
+              roles:
+                - Technician
+              permissions:
+                - resource_access.tool1.roles.Technician
         '401':
           description: Authentication error. The token is nonexistent or invalid.
           schema:

@@ -48,8 +48,15 @@ export const AuthUserSchema: FastifySchema = {
           },
           description: 'User roles',
         },
+        permissions: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+          description: 'User permissions',
+        },        
       },
-      required: ['sub', 'email', 'email_verified'],
+      required: ['sub', 'email', 'email_verified', 'roles', 'permissions'],
       example:
         {
           sub: '1234567890',
@@ -59,6 +66,8 @@ export const AuthUserSchema: FastifySchema = {
           given_name: 'Juan',
           family_name: 'Pérez',
           email: 'juan@example.com',
+          roles: ['Technician'],
+          permissions: ['resource_access.tool1.roles.Technician']
         },
     },
     401: {

@@ -39,6 +39,14 @@ describe('authRoutes', () => {
         sub: 'user123',
         email: 'test@example.com',
         email_verified: true,
+        resource_access: {
+          tool1: {
+            roles: [Roles.USER]
+          },
+          toolx: {
+            roles: ['Other']
+          }          
+        },
       },
       roles: [Roles.USER],
     });
@@ -79,6 +87,7 @@ describe('authRoutes', () => {
       email: 'test@example.com',
       email_verified: true,
       roles: [Roles.USER],
+      permissions: ["resource_access.tool1.roles.User", "resource_access.toolx.roles.Other"]
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(MOCK_ACCESS_TOKEN);
   });

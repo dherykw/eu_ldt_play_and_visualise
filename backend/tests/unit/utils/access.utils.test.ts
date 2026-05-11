@@ -10,6 +10,7 @@ import {
   hasReadAccess,
   AccessTypeEnum,
   getUserInfoSummary,
+  getUserPermissions,
 } from '../../../src/utils/access.utils.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { MapResponse } from '../../../src/utils/maps.mapper.js';
@@ -251,4 +252,83 @@ describe('getUserInfoSummary', () => {
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(mockAccessToken);
   });
+});
+
+describe('getUserPermissions', () => {
+  it('should flatten structure into permission paths array', async () => {
+    const decodedAccessToken = {
+      resource_access: {
+        test1: {
+          roles: ['admin', 'Admin'],
+        },
+      },
+    };
+
+    const result = getUserPermissions(decodedAccessToken);
+
+    expect(result).toEqual([
+      'resource_access.test1.roles.admin',
+      'resource_access.test1.roles.Admin',
+    ]);
+  });
+
+  it('should flatten structure with top-level arrays and nested objects', async () => {
+    const decodedAccessToken = {
+      name: 'Test User',
+      aud: ['realm-management', 'account'],
+      resource_access: {
+        test1: {
+          roles: ['admin', 'Admin'],
+        },
+      },
+    };
+
+    const result = getUserPermissions(decodedAccessToken);
+
+    expect(result).toEqual([
+      'resource_access.test1.roles.admin',
+      'resource_access.test1.roles.Admin',
+      'aud.realm-management',
+      'aud.account',
+    ]);
+  });
+
+  it('should include some entries only', async () => {
+    const decodedAccessToken = {
+      name: 'Test User',
+      permissions: {
+        test1: {
+          roles: ['admin', 'Admin'],
+        },
+      },
+      resource_access: {
+        'realm-management': {
+          roles: ['view-identity-providers'],
+        },
+      },
+      scope: 'openid profile email',
+      groups: ['group1', 'group2'],
+      roles: ['role1', 'role2'],
+      scp: 'read write',
+      app_metadata: {
+        key1: 'value1',
+        key2: ['value2'],
+      },
+    };
+
+    const result = getUserPermissions(decodedAccessToken);
+
+    expect(result).toEqual([
+      'permissions.test1.roles.admin',
+      'permissions.test1.roles.Admin',
+      'app_metadata.key1',
+      'app_metadata.key2.value2',
+      'scope.openid profile email',
+      'groups.group1',
+      'groups.group2',
+      'roles.role1',
+      'roles.role2',
+      'scp.read write',
+    ]);
+  });  
 });

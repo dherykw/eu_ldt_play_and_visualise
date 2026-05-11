@@ -21,6 +21,7 @@ export const APP_ROUTES = {
   ALL_REPORTS: '/reports',
   INSTANCES: '/maps_visualisation/:mapId/reports/:reportId/instances',
   INSTANCES_ALL: '/reports/:reportId/instances',
+  EMBED_MAPS_VISUALISATION: '/embed/maps_visualisation',
 } as const;
 
 export const ACCESS_PERMISSIONS = {

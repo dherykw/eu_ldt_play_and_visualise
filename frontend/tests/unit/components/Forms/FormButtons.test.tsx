@@ -327,4 +327,22 @@ describe('FormButtons Component', () => {
       expect(screen.queryByRole('dialog', { name: 'cancel.cancelTitle' })).not.toBeInTheDocument();
     });
   });
+
+  it('should not render close button when isEmbedded is true', () => {
+    render(
+      <FormButtons
+        onCancel={() => {}}
+        onSave={() => {}}
+        onShowCancel={() => {}}
+        isLoading={false}
+        isSubmitDisabled={false}
+        isReadOnly
+        isEmbedded
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'common.close' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.cancel' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'common.save' })).not.toBeInTheDocument();
+  });
 });

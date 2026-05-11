@@ -33,6 +33,14 @@ import Reports from './pages/Report/Reports';
 import FetchApiService from './services/api/FetchApiService';
 import theme from './theme/theme';
 
+function ReadOnlyMapsVisualisation({ isEmbedded }: { readonly isEmbedded: boolean }) {
+  return (
+    <ReadOnlyProvider isEmbedded={isEmbedded}>
+      <MapsVisualisation />
+    </ReadOnlyProvider>
+  );
+}
+
 function AppContent() {
   const { expiredActiveSession } = useActiveSession();
   const { config, loading, error } = useAppConfigContext();
@@ -84,21 +92,11 @@ function AppContent() {
             />
             <Route
               path={APP_ROUTES.MAPS_VISUALISATION}
-              element={
-                // eslint-disable-next-line react/jsx-wrap-multilines
-                <ReadOnlyProvider>
-                  <MapsVisualisation />
-                </ReadOnlyProvider>
-              }
+              element={<ReadOnlyMapsVisualisation isEmbedded={false} />}
             />
             <Route
               path={`${APP_ROUTES.MAPS_VISUALISATION}/:id`}
-              element={
-                // eslint-disable-next-line react/jsx-wrap-multilines
-                <ReadOnlyProvider>
-                  <MapsVisualisation />
-                </ReadOnlyProvider>
-              }
+              element={<ReadOnlyMapsVisualisation isEmbedded={false} />}
             />
             <Route path={APP_ROUTES.REPORTS} element={<Reports />} />
             <Route path={APP_ROUTES.ALL_REPORTS} element={<Reports />} />
@@ -127,6 +125,10 @@ function AppContent() {
           <Route
             path="/internal-server-error"
             element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />}
+          />
+          <Route
+            path={`${APP_ROUTES.EMBED_MAPS_VISUALISATION}/:id`}
+            element={<ReadOnlyMapsVisualisation isEmbedded={true} />}
           />
 
           <Route path="*" element={<Navigate to="/404" replace />} />

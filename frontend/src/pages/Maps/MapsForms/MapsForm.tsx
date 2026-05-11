@@ -119,7 +119,7 @@ function MapsForm({
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const { isReadOnly, setIsReadOnly } = useReadOnly();
+  const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
   const { user } = useActiveSession();
   const isUserLoggedIn = !!user;
 
@@ -376,6 +376,7 @@ function MapsForm({
       actualIsSubmitting={isSubmitting}
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
+      isEmbedded={isEmbedded}
       onShowCancel={onShowCancel}
       handleSetMapMode={handleSetMapMode}
       currentMapMode={currentMapMode}

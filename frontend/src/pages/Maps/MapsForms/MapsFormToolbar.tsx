@@ -24,6 +24,7 @@ interface MapsFormToolbarProps {
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly: boolean;
+  readonly isEmbedded: boolean;
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
@@ -46,6 +47,7 @@ function MapsFormToolbar({
   actualIsSubmitting,
   isSubmitDisabled,
   isReadOnly,
+  isEmbedded,
   handleSetMapMode,
   currentMapMode,
   hasLayers,
@@ -97,6 +99,7 @@ function MapsFormToolbar({
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
           onValidate={handleValidateFields}
+          isEmbedded={isEmbedded}
         />
       </Box>
     </Box>

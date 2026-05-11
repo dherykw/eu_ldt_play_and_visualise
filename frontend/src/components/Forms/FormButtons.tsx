@@ -22,6 +22,7 @@ export interface FormButtonsProps {
   readonly isLoading: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly?: boolean;
+  readonly isEmbedded?: boolean;
   readonly onValidate?: () => Promise<boolean>;
 }
 
@@ -31,6 +32,7 @@ function FormButtons({
   isLoading,
   isSubmitDisabled,
   isReadOnly,
+  isEmbedded = false,
   onShowCancel,
   onValidate,
 }: FormButtonsProps): React.ReactElement {
@@ -82,13 +84,15 @@ function FormButtons({
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
         {isReadOnly ? (
-          <PVButton
-            onClick={onShowCancel}
-            variants={{ type: 'secondary', scope: 'crud' }}
-            modifiers={{ disabled: isLoading }}
-          >
-            {t('common.close')}
-          </PVButton>
+          !isEmbedded && (
+            <PVButton
+              onClick={onShowCancel}
+              variants={{ type: 'secondary', scope: 'crud' }}
+              modifiers={{ disabled: isLoading }}
+            >
+              {t('common.close')}
+            </PVButton>
+          )
         ) : (
           <>
             <PVButton

@@ -48,12 +48,11 @@ const FILE = 'map.controller.ts';
 const getMapData = async (
   mapId: string,
   accessToken: string | undefined,
-  accessType: AccessTypeEnum
 ) => {
   const { userId, userRoles } = await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId, userRoles);
   const hasAccess = hasAccessToRecord(
-    accessType,
+    AccessTypeEnum.READ,
     mapDataRaw,
     userId,
     userRoles
@@ -68,7 +67,7 @@ const getMapData = async (
   mapDataRaw.actions.readOnly = !hasWriteAccess;
 
   const { owner, ...mapData } = mapDataRaw;
-  return { mapData, mapDataRaw, userId, hasAccess };
+  return { mapData, mapDataRaw, userId, hasAccess, hasWriteAccess };
 };
 
 export const createMap = async (
@@ -122,7 +121,6 @@ export const getMapById = async (
     const { mapData, hasAccess } = await getMapData(
       mapId,
       req.cookies.access_token,
-      AccessTypeEnum.READ
     );
 
     if (!hasAccess) {
@@ -222,13 +220,12 @@ export const updateMap = async (
       });
     }
 
-    const { userId, hasAccess } = await getMapData(
+    const { userId, hasWriteAccess } = await getMapData(
       mapId,
       req.cookies.access_token,
-      AccessTypeEnum.WRITE
     );
 
-    if (!hasAccess) {
+    if (!hasWriteAccess) {
       req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error updating map',
@@ -265,13 +262,12 @@ export const deleteMap = async (
   }
 
   try {
-    const { userId, hasAccess } = await getMapData(
+    const { userId, hasWriteAccess } = await getMapData(
       mapId,
       req.cookies.access_token,
-      AccessTypeEnum.WRITE
     );
 
-    if (!hasAccess) {
+    if (!hasWriteAccess) {
       req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
       throw new Error('Forbidden access to private map');
     }
@@ -350,7 +346,6 @@ export const exportMapImage = async (
     const { mapData, hasAccess } = await getMapData(
       mapId,
       req.cookies.access_token,
-      AccessTypeEnum.READ
     );
 
     if (!hasAccess) {
@@ -397,7 +392,6 @@ export const exportMapData = async (
     const { mapDataRaw, hasAccess } = await getMapData(
       mapId,
       req.cookies.access_token,
-      AccessTypeEnum.READ
     );
 
     if (!hasAccess) {

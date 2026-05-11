@@ -18,14 +18,13 @@ type AccessType = keyof typeof AccessTypeEnum;
 export function hasAccessToRecord(action: AccessType, data: { owner: string; scope: MapScope }, userId: string | null, roles: string[]): boolean {
     const isAdmin = roles.includes(Roles.ADMIN);
     const isTechnician = roles.includes(Roles.TECHNICIAN);
-    const isOwner = userId === data.owner;
     const isPublic = data.scope === MapScope.PUBLIC;
 
     if (action === AccessTypeEnum.READ) {
         return isPublic || isTechnician || isAdmin;
     }
 
-    return isAdmin || (isTechnician && isOwner);
+    return isAdmin || isTechnician;
 }
 
 export function hasReadAccess(

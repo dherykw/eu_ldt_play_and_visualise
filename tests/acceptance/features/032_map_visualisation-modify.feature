@@ -2,11 +2,11 @@
 # Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
 # Authors:
 #   Piotr Gajownik
-@TS12723 @TP12714 @mode:serial @tech
+@TS12723 @TP12714 @mode:serial
 Feature: [P&V-MAP02] Modify the configuration of a map (ID: 12723)
 
   Background:
-    Given I am logged in as technician
+    Given I am logged in as admin
     And I navigate to "Maps"
 
   @TC12730

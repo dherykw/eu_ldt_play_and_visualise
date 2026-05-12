@@ -16,7 +16,7 @@ set -euo pipefail
 
 # Get the absolute path to this script's directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_FILE="$SCRIPT_DIR/../.env"
+ENV_FILE="$SCRIPT_DIR/../../.env"
 
 # If NAMESPACE is not already set (i.e. this script was run directly, not via deploy.sh),
 # load the .env file so we have all the required variables.

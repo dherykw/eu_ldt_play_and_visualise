@@ -18,10 +18,10 @@ set -euo pipefail
 
 # Get the absolute path to this script's directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-ENV_FILE="$SCRIPT_DIR/../.env"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+ENV_FILE="$SCRIPT_DIR/../../.env"
 CHART_DIR="$PROJECT_ROOT/infrastructure/chart"
-VALUES_FILE="$SCRIPT_DIR/../values-local.yaml"
+VALUES_FILE="$SCRIPT_DIR/../../values-local.yaml"
 
 # If NAMESPACE is not already set (i.e. this script was run directly, not via deploy.sh),
 # load the .env file so we have all the required variables.

@@ -20,7 +20,7 @@ set -uo pipefail
 
 # Get the absolute path to this script's directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_FILE="$SCRIPT_DIR/../.env"
+ENV_FILE="$SCRIPT_DIR/../../.env"
 
 # If NAMESPACE is not already set (i.e. this script was run directly, not via deploy.sh),
 # load the .env file so we have all the required variables.
@@ -100,7 +100,7 @@ fi
 # Clean up generated files
 # ==============================================================================
 
-VALUES_FILE="$SCRIPT_DIR/../values-local.yaml"
+VALUES_FILE="$SCRIPT_DIR/../../values-local.yaml"
 if [ -f "$VALUES_FILE" ]; then
     rm -f "$VALUES_FILE"
     ok "values-local.yaml removed"

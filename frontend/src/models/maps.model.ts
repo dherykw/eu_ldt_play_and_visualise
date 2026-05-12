@@ -8,6 +8,7 @@
  */
 
 import { FeatureColor } from '@ldt-pv/shared';
+import { MunicipalitiesModel } from './municipalities.model';
 
 export interface Configuration {
   [key: string]: string;
@@ -60,6 +61,12 @@ export interface MapPlot {
 }
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
+
+export interface MapActions {
+  readOnly: boolean;
+  reports: boolean;
+}
+
 export interface MapsModel {
   id: string;
   name: string;
@@ -69,11 +76,13 @@ export interface MapsModel {
   map_image?: string;
   layers: MapLayer[];
   plots: MapPlot[];
-  municipalities: string[];
+  municipalities: MunicipalitiesModel[];
+  actions: MapActions;
 }
 
-export interface MapsFormData extends Omit<MapsModel, 'id'> {
+export interface MapsFormData extends Omit<MapsModel, 'id' | 'municipalities'> {
   readonly id?: string;
+  municipalities: string[];
 }
 
 export interface LayerFormData {

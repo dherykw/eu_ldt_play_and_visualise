@@ -4,12 +4,12 @@
  * Authors:
  *   Luis Aviles
  */
+import { getDefaultLayerColor } from '@ldt-pv/shared';
 import CancelIcon from '@mui/icons-material/Cancel';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { GridColDef } from '@mui/x-data-grid';
-import { getDefaultLayerColor } from '@ldt-pv/shared';
 import { DataLayerModel } from '../../models/dataLayers.model';
 import { MunicipalitiesModel } from '../../models/municipalities.model';
 import { LayerMapSummary, PlotMapSummary } from '../../utils/mapSummary';
@@ -21,7 +21,7 @@ interface MapSummaryContentProps {
   readonly isLoading: boolean;
   readonly error: string | null;
   readonly mapName: string;
-  readonly mapStyleData: string;
+  readonly mapStyleData: string | undefined;
   readonly municipality: MunicipalitiesModel[];
   readonly layers: LayerMapSummary[];
   readonly plots?: PlotMapSummary[];
@@ -29,6 +29,7 @@ interface MapSummaryContentProps {
   readonly translation: (key: string) => string;
   readonly mapScope?: string;
   readonly onClose: () => void;
+  readonly isUserLoggedIn: boolean;
 }
 
 export default function MapSummaryContent({
@@ -43,6 +44,7 @@ export default function MapSummaryContent({
   dataLayers,
   translation,
   onClose,
+  isUserLoggedIn,
 }: MapSummaryContentProps): React.ReactElement {
   const theme = useTheme();
 
@@ -228,28 +230,32 @@ export default function MapSummaryContent({
         return type ? translation(`domains.maps.layers.types.${type}`) : 'N/A';
       },
     },
-    {
-      field: 'dataLayerName',
-      headerName: translation('domains.maps.summary.datalayer'),
-      flex: 1,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: (params) => {
-        const dataLayerName = params.value ?? 'N/A';
-        return (
-          <div
-            style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-            title={dataLayerName}
-          >
-            {dataLayerName}
-          </div>
-        );
-      },
-    },
+    ...(isUserLoggedIn
+      ? [
+          {
+            field: 'dataLayerName',
+            headerName: translation('domains.maps.summary.datalayer'),
+            flex: 1,
+            sortable: true,
+            disableColumnMenu: true,
+            renderCell: (params: { value: string }) => {
+              const dataLayerName = params.value ?? 'N/A';
+              return (
+                <div
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={dataLayerName}
+                >
+                  {dataLayerName}
+                </div>
+              );
+            },
+          } as GridColDef<LayerMapSummary>,
+        ]
+      : []),
     {
       field: 'propField',
       headerName: translation('domains.maps.layers.property'),
@@ -316,25 +322,29 @@ export default function MapSummaryContent({
         return plotType ? translation(`domains.plots.plotTypes.${plotType}`) : 'N/A';
       },
     },
-    {
-      field: 'dataLayerName',
-      headerName: translation('domains.maps.summary.datalayer'),
-      flex: 0.8,
-      sortable: true,
-      disableColumnMenu: true,
-      renderCell: (params) => (
-        <div
-          style={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-          title={params.value}
-        >
-          {params.value}
-        </div>
-      ),
-    },
+    ...(isUserLoggedIn
+      ? [
+          {
+            field: 'dataLayerName',
+            headerName: translation('domains.maps.summary.datalayer'),
+            flex: 0.8,
+            sortable: true,
+            disableColumnMenu: true,
+            renderCell: (params: { value: string }) => (
+              <div
+                style={{
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+                title={params.value}
+              >
+                {params.value}
+              </div>
+            ),
+          } as GridColDef<PlotMapSummary>,
+        ]
+      : []),
   ];
 
   return (
@@ -405,22 +415,23 @@ export default function MapSummaryContent({
           />
         </Box>
       )}
-
-      <Box
-        data-testid="map-summary-datalayers"
-        sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
-      >
-        <Typography sx={{ ...theme.typography.title4 }}>
-          {translation('maps.datalayers')}
-        </Typography>
-        <PVDataGrid
-          variants={{ scope: 'crud' }}
-          rows={dataLayers}
-          columns={dataLayerColumns}
-          disableRowSelectionOnClick
-          hidePagination
-        />
-      </Box>
+      {dataLayers && dataLayers.length > 0 && isUserLoggedIn && (
+        <Box
+          data-testid="map-summary-datalayers"
+          sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}
+        >
+          <Typography sx={{ ...theme.typography.title4 }}>
+            {translation('maps.datalayers')}
+          </Typography>
+          <PVDataGrid
+            variants={{ scope: 'crud' }}
+            rows={dataLayers}
+            columns={dataLayerColumns}
+            disableRowSelectionOnClick
+            hidePagination
+          />
+        </Box>
+      )}
 
       <Box
         data-testid="map-summary-layers"

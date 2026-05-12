@@ -19,6 +19,10 @@ jest.mock('../../../../src/pages/Plots/PlotPreview', () => ({
   default: jest.fn(() => <div data-testid="plot-preview">Mocked Plot Preview</div>),
 }));
 
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({ user: { roles: ['Admin'] } })),
+}));
+
 jest.mock('../../../../src/context/BreadcrumbContext', () => ({
   useBreadcrumb: jest.fn(),
 }));

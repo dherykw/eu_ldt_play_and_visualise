@@ -94,7 +94,7 @@ export async function loadBaseStyle(styleUrl: string): Promise<object> {
 }
 
 export async function renderMap(
-  mapData: MapResponse,
+  mapData: Omit<MapResponse, 'owner'>,
   width: number,
   height: number,
   onlyLayers: string[] = []

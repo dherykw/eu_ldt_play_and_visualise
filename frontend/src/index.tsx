@@ -21,6 +21,16 @@ import { ActiveSessionProvider } from './context/ActiveSessionContext';
 import { BreadcrumbProvider } from './context/BreadcrumbContext';
 import './i18n';
 
+const urlParams = new URLSearchParams(globalThis.location.search);
+if (urlParams.has('auth')) {
+  sessionStorage.setItem('auth_callback', 'true');
+  urlParams.delete('auth');
+  const cleanUrl = urlParams.toString()
+    ? `${globalThis.location.pathname}?${urlParams.toString()}`
+    : globalThis.location.pathname;
+  globalThis.history.replaceState({}, '', cleanUrl);
+}
+
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route

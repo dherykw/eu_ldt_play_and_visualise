@@ -144,8 +144,6 @@ describe('MapsFormBaseLayerSelect', () => {
   });
 
   it('disables the select when isReadOnly is true', async () => {
-    (mockApiService.getAll as jest.Mock).mockResolvedValueOnce([{ id: 'layer1', name: 'Layer 1' }]);
-
     await act(async () => {
       render(
         <ApiServiceContext.Provider value={mockApiService}>
@@ -155,9 +153,7 @@ describe('MapsFormBaseLayerSelect', () => {
     });
     await act(async () => {});
 
-    await waitFor(() => {
-      expect(mockApiService.getAll).toHaveBeenCalled();
-    });
+    expect(mockApiService.getAll).not.toHaveBeenCalled();
     expect(screen.getByLabelText('domains.maps.fields.style *')).toBeDisabled();
   });
 

@@ -5,16 +5,17 @@
  *   Pablo Bruixola
  *   Fernando Navarro Páez
  */
-import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import FilterSection from '../../components/Filters/FilterSection';
-import FilterPanel from '../../components/Filters/FilterPanel';
 import AppliedFilterChip from '../../components/Filters/AppliedFilterChip';
+import FilterAutocomplete from '../../components/Filters/FilterAutocomplete';
+import FilterPanel from '../../components/Filters/FilterPanel';
 import FilterPanelActions from '../../components/Filters/FilterPanelActions';
 import FilterPanelContent from '../../components/Filters/FilterPanelContent';
+import FilterSection from '../../components/Filters/FilterSection';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import useServerAutocomplete from '../../hooks/useServerAutocomplete';
 
 interface ReportsFilterProps {
@@ -59,6 +60,8 @@ function ReportsFilter({
   providedMaps,
 }: ReportsFilterProps) {
   const { t } = useTranslation();
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
   const {
     options: fetchedMaps,
     loading: loadingMaps,
@@ -127,7 +130,7 @@ function ReportsFilter({
     if (showMapFilter && tempMap) {
       newFilters.push({ field: MAP_FIELD_NAME, op: IFilterOperator.EQ, value: tempMap });
     }
-    if (tempScope) {
+    if (isUserLoggedIn && tempScope) {
       newFilters.push({ field: SCOPE_FIELD_NAME, op: IFilterOperator.EQ, value: tempScope });
     }
     if (tempFrequency) {
@@ -187,7 +190,7 @@ function ReportsFilter({
         />
       )}
 
-      {scopeFilter && (
+      {scopeFilter && isUserLoggedIn && (
         <AppliedFilterChip
           label={t('domains.reports.fields.scope')}
           value={t(`domains.reports.scope.${(scopeFilter.value as string).toLowerCase()}`)}
@@ -225,14 +228,16 @@ function ReportsFilter({
             />
           )}
 
-          <FilterAutocomplete
-            value={tempScope || null}
-            onChange={handleScopeChange}
-            options={REPORT_SCOPES}
-            getOptionLabel={getScopeLabel}
-            label={t('domains.reports.fields.scope')}
-            isOptionEqualToValue={isScopeEqual}
-          />
+          {isUserLoggedIn && (
+            <FilterAutocomplete
+              value={tempScope || null}
+              onChange={handleScopeChange}
+              options={REPORT_SCOPES}
+              getOptionLabel={getScopeLabel}
+              label={t('domains.reports.fields.scope')}
+              isOptionEqualToValue={isScopeEqual}
+            />
+          )}
 
           <FilterAutocomplete
             value={tempFrequency || null}
@@ -248,7 +253,9 @@ function ReportsFilter({
           onReset={handleReset}
           onApply={handleApply}
           disabled={
-            showMapFilter ? !tempMap && !tempScope && !tempFrequency : !tempScope && !tempFrequency
+            showMapFilter
+              ? !tempMap && (!isUserLoggedIn || !tempScope) && !tempFrequency
+              : (!isUserLoggedIn || !tempScope) && !tempFrequency
           }
         />
       </FilterPanel>

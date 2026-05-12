@@ -597,6 +597,19 @@ describe('CrudView', () => {
         expect(screen.getByText('domains.test-domain.no_data')).toBeInTheDocument();
       });
 
+      it('should not use default description fallback when emptyState is provided without description', () => {
+        const props = getMockProps({
+          uiFlags: { showEmpty: true },
+          emptyState: {
+            title: 'Title Only',
+          },
+        });
+        renderCrudView(props);
+        expect(screen.getByText('Title Only')).toBeInTheDocument();
+        expect(screen.queryByTestId('mock-empty-state-description')).not.toBeInTheDocument();
+        expect(screen.queryByText('domains.test-domain.click_new')).not.toBeInTheDocument();
+      });
+
       it('should render empty state with icon', () => {
         const props = getMockProps({
           uiFlags: { showEmpty: true },

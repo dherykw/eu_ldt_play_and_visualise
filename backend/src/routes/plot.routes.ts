@@ -56,10 +56,7 @@ export async function plotRoutes(server: FastifyInstance) {
 
   server.get<PlotRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: listPlotByIdSchema,
-    },
+    { schema: listPlotByIdSchema },
     listPlotById
   );
 
@@ -92,19 +89,13 @@ export async function plotRoutes(server: FastifyInstance) {
 
   server.get<PlotExportRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId/export',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: exportPlotDataSchema,
-    },
+    { schema: exportPlotDataSchema },
     exportPlotAsDataFile
   );
 
   server.get<PlotImageExportRoute>(
     '/dataLayers/:dataLayerId/plots/:plotId/export/image',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: exportPlotImageSchema,
-    },
+    { schema: exportPlotImageSchema },
     exportPlotAsImage
   );
 

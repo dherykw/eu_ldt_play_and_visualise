@@ -12,6 +12,7 @@ import React from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { MapStyleInfo } from '../../../../../src/components/Maps/maps.interfaces';
+import { useActiveSession } from '../../../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
 import { ReadOnlyProvider, useReadOnly } from '../../../../../src/context/ReadOnlyContext';
 import { useValidateUnique } from '../../../../../src/hooks/useValidateUnique';
@@ -53,6 +54,10 @@ jest.mock('../../../../../src/hooks/useValidateUnique', () => ({
 jest.mock('../../../../../src/context/ReadOnlyContext', () => ({
   ...jest.requireActual('../../../../../src/context/ReadOnlyContext'),
   useReadOnly: jest.fn(),
+}));
+
+jest.mock('../../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
 }));
 
 jest.mock('../../../../../src/pages/Maps/MapsForms/../hooks/useDependencyCheck', () => ({
@@ -276,6 +281,12 @@ describe('MapsForm', () => {
       isReadOnly: false,
       setIsReadOnly: mockSetIsReadOnly,
     });
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+      setUser: jest.fn(),
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+    });
     (useDependencyCheck as jest.Mock).mockImplementation(({ onConfirmDeletePlot }) => {
       mockOnConfirmDeletePlot = onConfirmDeletePlot;
       return {
@@ -487,5 +498,67 @@ describe('MapsForm', () => {
     });
 
     expect(mockHandleDeletePlot).toHaveBeenCalledWith(mockPlot);
+  });
+
+  it('should pass isUserLoggedIn=true to MapsFormGeneral when user is logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+      setUser: jest.fn(),
+    });
+
+    const mockMapsFormGeneral = jest.fn(() => <div data-testid="maps-form-general" />);
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(mockMapsFormGeneral);
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={defaultMapsFormProps.isLoading}
+          onMapStyleData={defaultMapsFormProps.onMapStyleData}
+          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
+          initialData={undefined}
+        />,
+      );
+    });
+
+    expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isUserLoggedIn: true,
+      }),
+      undefined,
+    );
+  });
+
+  it('should pass isUserLoggedIn=false to MapsFormGeneral when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const mockMapsFormGeneral = jest.fn(() => <div data-testid="maps-form-general" />);
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(mockMapsFormGeneral);
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={defaultMapsFormProps.isLoading}
+          onMapStyleData={defaultMapsFormProps.onMapStyleData}
+          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
+          initialData={undefined}
+        />,
+      );
+    });
+
+    expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isUserLoggedIn: false,
+      }),
+      undefined,
+    );
   });
 });

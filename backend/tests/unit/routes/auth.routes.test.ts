@@ -39,6 +39,14 @@ describe('authRoutes', () => {
         sub: 'user123',
         email: 'test@example.com',
         email_verified: true,
+        resource_access: {
+          tool1: {
+            roles: [Roles.USER]
+          },
+          toolx: {
+            roles: ['Other']
+          }          
+        },
       },
       roles: [Roles.USER],
     });
@@ -79,6 +87,7 @@ describe('authRoutes', () => {
       email: 'test@example.com',
       email_verified: true,
       roles: [Roles.USER],
+      permissions: ["resource_access.tool1.roles.User", "resource_access.toolx.roles.Other"]
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(MOCK_ACCESS_TOKEN);
   });
@@ -145,7 +154,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -347,7 +356,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Domain=test.com; Path=/; HttpOnly; Secure; Priority=High; SameSite=Lax`
@@ -372,7 +381,7 @@ describe('authRoutes', () => {
     });
 
     expect(response.statusCode).toBe(302);
-    expect(response.headers.location).toBe('http://localhost:3000');
+    expect(response.headers.location).toBe('http://localhost:3000/?auth=success');
     expect(response.headers['set-cookie']).toBeDefined();
     expect(response.headers['set-cookie']).toContain(
       `id_token=${MOCK_ID_TOKEN}; Path=/; HttpOnly; Priority=High; SameSite=Lax`

@@ -16,11 +16,13 @@ import { Box, IconButton, Tooltip } from '@mui/material';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import euLdtToolboxImage from '../../assets/images/eu-ldt-toolbox.svg';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
 import useApiCall from '../../hooks/useApiCall';
 import { FetchApiService } from '../../services/api';
 import AccountMenu from '../AccountMenu/AccountMenu';
+import UserLanguageMenu from '../Language/UserLanguageMenu';
 import PVButton from '../PVButton/PVButton';
 import ToolsMenu, { ToolGroup } from './ToolsMenu';
 
@@ -38,14 +40,18 @@ function Toolbar() {
   const helpWindowRef = useRef<Window | null>(null);
 
   const { config } = useAppConfigContext();
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
   const apiService = useApiService();
   const { data: toolsData, makeCall } = useApiCall<ToolsApiResponse | boolean>(
     apiService as FetchApiService,
   );
 
   useEffect(() => {
-    makeCall('getTools', 'GET');
-  }, [makeCall]);
+    if (user) {
+      makeCall('getTools', 'GET');
+    }
+  }, [makeCall, user]);
 
   const handleToolsMenuOpen = (event: MouseEvent<HTMLElement>) => {
     setToolsAnchorEl(event.currentTarget);
@@ -80,7 +86,7 @@ function Toolbar() {
     }
   };
 
-  const hasToolsData = toolsData && typeof toolsData !== 'boolean';
+  const hasToolsData = user && toolsData && typeof toolsData !== 'boolean';
   const groups = hasToolsData ? toolsData.groups : [];
   const hasTools = groups.some((g) => g.applications.length > 0);
 
@@ -160,6 +166,7 @@ function Toolbar() {
               </IconButton>
             </Tooltip>
           )}
+          {!isUserLoggedIn && <UserLanguageMenu />}
           <Tooltip title={t('toolbar.buttons.account')}>
             <IconButton onClick={handleAccountMenuOpen} data-testid="account-button">
               <AccountCircleOutlinedIcon sx={{ color: ICON_COLOR }} />

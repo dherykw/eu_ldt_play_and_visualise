@@ -25,6 +25,7 @@ import {
   deleteMapService,
   getMapByIdService,
   getMapByNameService,
+  hasReportsActions,
   listMapsService,
   updateMapService,
   validateAndCreateMapLayers,
@@ -34,6 +35,7 @@ import {
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
 import { FilterParams } from '../../../src/types/filter.type';
 import { MapScope } from '../../../src/types/map.types';
+import { Roles } from '../../../src/types/roles.enum';
 import {
   createAssetHandler,
   deleteAssetHandler,
@@ -101,6 +103,7 @@ vi.mock('../../../src/models/report.model', () => ({
   Report: {
     findAll: vi.fn(),
     findByPk: vi.fn(),
+    findOne: vi.fn(),
   },
 }));
 
@@ -321,6 +324,10 @@ describe('map.service', () => {
             configuration: { key: 'plot1-key' },
           },
         ],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -497,172 +504,21 @@ describe('map.service', () => {
   });
 
   describe('listMapsService', () => {
-    const mockPublicMap = {
-      dataValues: {
-        id: 'public-map-id',
-        name: 'Public Map',
-        owner_id: 'owner-id-1',
-        description: 'Public description',
-        style_url: mockStyleUrl,
-        map_image: mockB64Image,
-        scope_type: MapScope.PUBLIC,
-        DataLayers: [],
-        Plots: [],
-      },
-    };
-
-    const mockRestrictedMap = {
-      dataValues: {
-        id: 'restricted-map-id',
-        name: 'Restricted Map',
-        owner_id: 'owner-id-2',
-        description: 'Restricted description',
-        style_url: mockStyleUrl,
-        map_image: mockB64Image,
-        scope_type: MapScope.RESTRICTED,
-        DataLayers: [],
-        Plots: [],
-      },
-    };
-
-    const mockPrivateMap = {
-      dataValues: {
-        id: 'private-map-id',
-        name: 'Private Map',
-        owner_id: 'owner-id-3',
-        description: 'Private description',
-        style_url: mockStyleUrl,
-        map_image: mockB64Image,
-        scope_type: MapScope.PRIVATE,
-        DataLayers: [],
-        Plots: [],
-      },
-    };
-
-    it('should list all maps with associations for a given user, including private maps owned by that user', async () => {
-      const userId = 'owner-id-3';
-      const mockMaps = [mockPublicMap, mockRestrictedMap, mockPrivateMap];
-      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
-
-      const result = await listMapsService([], userId);
-
-      expect(Map.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-        ],
-      });
-      expect(result).toEqual(
-        mockMaps.map((map) => ({
-          id: map.dataValues.id,
-          name: map.dataValues.name,
-          owner: map.dataValues.owner_id,
-          description: map.dataValues.description,
-          style_url: map.dataValues.style_url,
-          map_image: map.dataValues.map_image,
-          scope: map.dataValues.scope_type,
-          layers: [],
-          plots: [],
-        }))
-      );
-    });
-
-    it('should list only public and restricted maps for a user who is not an owner of any private maps', async () => {
-      const userId = 'non-owner-id';
-      vi.mocked(Map.findAll).mockResolvedValue([
-        mockPublicMap,
-        mockRestrictedMap,
-      ] as any);
-
-      const result = await listMapsService([], userId);
-
-      expect(Map.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-        ],
-      });
-      expect(result).toEqual(
-        [mockPublicMap, mockRestrictedMap].map((map) => ({
-          id: map.dataValues.id,
-          name: map.dataValues.name,
-          owner: map.dataValues.owner_id,
-          description: map.dataValues.description,
-          style_url: map.dataValues.style_url,
-          map_image: map.dataValues.map_image,
-          scope: map.dataValues.scope_type,
-          layers: [],
-          plots: [],
-        }))
-      );
-    });
-
     it('should handle empty maps', async () => {
       vi.mocked(Map.findAll).mockResolvedValue([]);
 
       const params: FilterParams[] = [];
       const userId = 'any-user-id';
 
-      const result = await listMapsService(params, userId);
+      const result = await listMapsService(params, userId, [Roles.TECHNICIAN]);
 
       expect(Map.findAll).toHaveBeenCalledWith({
         where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
+          [Op.or]: [
+            { owner_id: userId },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { scope_type: MapScope.PRIVATE },
           ],
         },
         order: [['updated_at', 'DESC']],
@@ -672,91 +528,10 @@ describe('map.service', () => {
             as: 'Municipalities',
             through: { attributes: [] },
           },
-        ],
-      });
-      expect(result).toEqual([]);
-    });
-
-    it('should return a private map if the user is the owner', async () => {
-      const userId = 'owner-id-3';
-      const mockMaps = [mockPrivateMap]; // Only the private map owned by userId
-      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
-
-      const result = await listMapsService([], userId);
-
-      expect(Map.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        include: [
           {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-        ],
-      });
-      expect(result).toEqual(
-        mockMaps.map((map) => ({
-          id: map.dataValues.id,
-          name: map.dataValues.name,
-          owner: map.dataValues.owner_id,
-          description: map.dataValues.description,
-          style_url: map.dataValues.style_url,
-          map_image: map.dataValues.map_image,
-          scope: map.dataValues.scope_type,
-          layers: [],
-          plots: [],
-        }))
-      );
-    });
-
-    it('should not return a private map if the user is not the owner', async () => {
-      const userId = 'non-owner-id';
-      vi.mocked(Map.findAll).mockResolvedValue([] as any);
-
-      const result = await listMapsService([], userId);
-
-      expect(Map.findAll).toHaveBeenCalledTimes(1);
-      expect(Map.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
           },
         ],
       });
@@ -788,24 +563,15 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId, 1, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10);
 
       expect(Map.findAndCountAll).toHaveBeenCalledWith({
         where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
+          [Op.or]: [
+            { owner_id: userId },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { scope_type: MapScope.PRIVATE },
           ],
         },
         order: [['updated_at', 'DESC']],
@@ -817,6 +583,11 @@ describe('map.service', () => {
             model: Municipality,
             as: 'Municipalities',
             through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
           },
         ],
       });
@@ -855,7 +626,7 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId, 2, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 2, 10);
 
       expect(Map.findAndCountAll).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -880,7 +651,7 @@ describe('map.service', () => {
         count: 0,
       } as any);
 
-      const result = await listMapsService([], userId, 1, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10);
 
       expect(Array.isArray(result)).toBe(false);
       if (!Array.isArray(result)) {
@@ -912,7 +683,7 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN]);
 
       expect(Map.findAndCountAll).not.toHaveBeenCalled();
       expect(Array.isArray(result)).toBe(true);
@@ -940,6 +711,7 @@ describe('map.service', () => {
       const result = await listMapsService(
         [],
         userId,
+        [Roles.TECHNICIAN],
         undefined,
         undefined,
         true
@@ -947,20 +719,11 @@ describe('map.service', () => {
 
       expect(Map.findAll).toHaveBeenCalledWith({
         where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
+          [Op.or]: [
+            { owner_id: userId },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { scope_type: MapScope.PRIVATE },
           ],
         },
         order: [['updated_at', 'DESC']],
@@ -999,24 +762,15 @@ describe('map.service', () => {
         count: 15,
       } as any);
 
-      const result = await listMapsService([], userId, 1, 10, true);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10, true);
 
       expect(Map.findAndCountAll).toHaveBeenCalledWith({
         where: {
-          [Op.and]: [
-            {},
-            {
-              [Op.or]: [
-                { scope_type: MapScope.PUBLIC },
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.and]: [
-                    { scope_type: MapScope.PRIVATE },
-                    { owner_id: userId },
-                  ],
-                },
-              ],
-            },
+          [Op.or]: [
+            { owner_id: userId },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.RESTRICTED },
+            { scope_type: MapScope.PRIVATE },
           ],
         },
         order: [['updated_at', 'DESC']],
@@ -1050,7 +804,7 @@ describe('map.service', () => {
           description: 'Description Test',
           style_url: mockStyleUrl,
           map_image: mockB64Image,
-          scope_type: MapScope.PRIVATE,
+          scope_type: MapScope.PUBLIC,
           Municipalities: [],
         },
       } as any);
@@ -1085,6 +839,11 @@ describe('map.service', () => {
             model: Municipality,
             as: 'Municipalities',
             through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
           },
         ],
       });
@@ -1137,13 +896,17 @@ describe('map.service', () => {
         description: 'Description Test',
         style_url: mockStyleUrl,
         map_image: mockB64Image,
-        scope: MapScope.PRIVATE,
+        scope: MapScope.PUBLIC,
         layers: [
           { id: 'lay1', configuration: { a: 1 } },
           { id: 'lay1', configuration: { b: 2 } },
         ],
         plots: [{ id: 'plot1', configuration: { p: 9 } }],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       });
     });
 
@@ -1160,6 +923,49 @@ describe('map.service', () => {
       ).rejects.toThrow('Map not found');
 
       expect(Map.findByPk).toHaveBeenCalled();
+    });
+
+    it('should set actions.reports when userRoles are provided', async () => {
+      const mapId = '123e4567-e89b-12d3-a456-426614174000';
+      const userRoles = [Roles.ADMIN];
+
+      vi.mocked(Map.findByPk).mockResolvedValue({
+        dataValues: {
+          id: mapId,
+          name: 'TestMap',
+          owner_id: '123e4567-e89b-12d3-a456-426614175000',
+          description: 'Description Test',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+      } as any);
+
+      const dlRows = [
+        {
+          DataLayers: {
+            id: 'lay1',
+            map_datalayer: { configuration: { a: 1 } },
+          },
+        },
+      ];
+      const plotRows = [
+        { Plots: { id: 'plot1', map_plot: { configuration: { p: 9 } } } },
+      ];
+
+      vi.mocked(Map.findAll)
+        .mockResolvedValueOnce(dlRows as any)
+        .mockResolvedValueOnce(plotRows as any);
+
+      vi.mocked(Report.findOne).mockResolvedValue({
+        id: 'report-id',
+      } as any);
+
+      const result = await getMapByIdService(mapId, userRoles);
+
+      expect(result.actions.reports).toBe(true);
+      expect(Report.findOne).not.toHaveBeenCalled();
     });
   });
 
@@ -1902,6 +1708,10 @@ describe('map.service', () => {
         scope: mockMap.dataValues.scope_type,
         style_url: mockStyleUrl,
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
       const relationAsset = [
         {
@@ -1965,6 +1775,10 @@ describe('map.service', () => {
         scope: mockMap.dataValues.scope_type,
         style_url: mockStyleUrl,
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
 
       expect(updateAssetHandler).toHaveBeenCalledWith(
@@ -2070,6 +1884,10 @@ describe('map.service', () => {
           },
         ],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
@@ -2159,6 +1977,10 @@ describe('map.service', () => {
         layers: [],
         plots: [],
         municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
       };
 
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
@@ -3933,6 +3755,64 @@ describe('map.service', () => {
         ],
         { transaction: mockTransaction }
       );
+    });
+  });
+
+  describe('hasReportsActions', () => {
+    it('should return false when user has no roles and no public reports exist', async () => {
+      const mapId = 'map-123';
+      const userRoles: string[] = [];
+
+      vi.mocked(Report.findOne).mockResolvedValue(null);
+
+      const result = await hasReportsActions(mapId, userRoles);
+
+      expect(result).toBe(false);
+      expect(Report.findOne).toHaveBeenCalledWith({
+        where: { map_id: mapId, scope: MapScope.PUBLIC },
+        attributes: ['id'],
+        raw: true,
+      });
+    });
+
+    it('should return true when user has no roles but public reports exist', async () => {
+      const mapId = 'map-456';
+      const userRoles: string[] = [];
+
+      vi.mocked(Report.findOne).mockResolvedValue({ id: 'report-1' } as any);
+
+      const result = await hasReportsActions(mapId, userRoles);
+
+      expect(result).toBe(true);
+      expect(Report.findOne).toHaveBeenCalledWith({
+        where: { map_id: mapId, scope: MapScope.PUBLIC },
+        attributes: ['id'],
+        raw: true,
+      });
+    });
+
+    it('should return true when user has Technician role', async () => {
+      const mapId = 'map-789';
+      const userRoles = [Roles.TECHNICIAN];
+
+      vi.mocked(Report.findOne).mockClear();
+
+      const result = await hasReportsActions(mapId, userRoles);
+
+      expect(result).toBe(true);
+      expect(Report.findOne).not.toHaveBeenCalled();
+    });
+
+    it('should return true when user has Admin role', async () => {
+      const mapId = 'map-abc';
+      const userRoles = [Roles.ADMIN];
+
+      vi.mocked(Report.findOne).mockClear();
+
+      const result = await hasReportsActions(mapId, userRoles);
+
+      expect(result).toBe(true);
+      expect(Report.findOne).not.toHaveBeenCalled();
     });
   });
 });

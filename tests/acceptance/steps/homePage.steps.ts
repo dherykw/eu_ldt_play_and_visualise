@@ -8,8 +8,7 @@
 import {expect} from "@playwright/test";
 import {LoginPage} from "./pageObject/login.page";
 import {Given, When, Then, Before} from "../support/hooks";
-import {blockResponses, mockPolicy} from "../support/commonFunctions";
-import {checkAxeIfTagged} from "../support/commonFunctions";
+import {blockResponses, mockPolicy, checkAxeIfTagged} from "../support/commonFunctions";
 import {returnGeneratedToken} from "../support/generateToken";
 
 const homePageUrl = process.env.HOME_URL || "http://localhost:5173/";
@@ -82,7 +81,7 @@ Given("I am logged in( as admin)( as technician)( as user)", async ({page, $step
     if ($step.title.includes('admin')) userName = "tool1_admin"
     if ($step.title.includes('technician')) userName = "tool1_technician"
     if ($step.title.includes('user')) userName = "tool1_user"
-    let userPassword = process.env[userName.toUpperCase()] || "InvalidPassword";
+    let userPassword = process.env[userName.toUpperCase()] || `${userName}_invalid_password`;
     if ($step.title.includes('as no access user')) {
         userName = "tool1_noaccess"
         userPassword = process.env.TOOL1_NOACCESS || ''
@@ -111,7 +110,7 @@ Given("I am logged in( as admin)( as technician)( as user)", async ({page, $step
             path: "/"
         }
     ]);
-    await page.goto(homePageUrl);
+    await page.goto(`${homePageUrl}?auth=success`);
     await page.waitForResponse(response => 
         response.url().includes('cookies') && response.status() === 200
     );

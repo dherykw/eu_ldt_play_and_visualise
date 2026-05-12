@@ -11,18 +11,29 @@
 import { Box, useMediaQuery } from '@mui/material';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { MapLayoutContext } from '../../context/MapLayoutContext';
+import useAuth from '../../hooks/useAuth';
 import Breadcrumb from '../Breadcrumb/Breadcrumb';
+import CookiePreferencesButton from '../CookieBanner/CookiePreferencesButton';
 import Sidebar from '../Sidebar/Sidebar';
 import Toolbar from '../Toolbar/Toolbar';
 import setupFocusTimer from './setupFocusTimer';
 
-function AppScaffold() {
+interface AppScaffoldProps {
+  readonly onOpenCookiePreferences: () => void;
+}
+
+function AppScaffold({ onOpenCookiePreferences }: AppScaffoldProps) {
   const mainContentRef = useRef<HTMLElement>(null);
   const location = useLocation();
   const isLargeScreen = useMediaQuery('(min-width: 1025px)');
   const [isSideBarOpen, setIsSideBarOpen] = useState(isLargeScreen);
   const [isMapLayout, setIsMapLayout] = useState(false);
+
+  const { user } = useActiveSession();
+
+  useAuth({ required: false });
 
   const handleSetIsMapLayout = useCallback((value: boolean) => {
     setIsMapLayout(value);
@@ -100,6 +111,7 @@ function AppScaffold() {
           </Box>
         </Box>
       </Box>
+      {user && <CookiePreferencesButton onClick={onOpenCookiePreferences} />}
     </Box>
   );
 }

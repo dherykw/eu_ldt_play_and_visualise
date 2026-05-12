@@ -7,6 +7,7 @@
  */
 import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Instance } from '../../../src/models/instance.model.js';
 import { Map } from '../../../src/models/map.model.js';
 import { MapDatalayer } from '../../../src/models/mapDatalayer.model.js';
 import { MapPlot } from '../../../src/models/mapPlot.model.js';
@@ -23,14 +24,13 @@ import {
   getReportByNameService,
   getReportsService,
   getReportWithMapAndPlotsByIdService,
-  validateMapAccess,
-  validateReportAccess,
 } from '../../../src/services/report.service.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { Roles } from '../../../src/types/roles.enum.js';
 import { createAssetHandler } from '../../../src/utils/assetHelper.js';
 
 vi.mock('../../../src/models/report.model.js');
+vi.mock('../../../src/models/instance.model.js');
 vi.mock('../../../src/models/map.model.js');
 vi.mock('../../../src/models/mapDatalayer.model.js');
 vi.mock('../../../src/models/mapPlot.model.js');
@@ -59,6 +59,8 @@ describe('Report Service', () => {
 
     // @ts-ignore
     Report.sequelize = mockSequelize;
+
+    Instance.count = vi.fn().mockResolvedValue(0);
 
     Report.getAttributes = vi.fn().mockReturnValue({
       id: { type: { constructor: { name: 'UUID' } } },
@@ -179,9 +181,10 @@ describe('Report Service', () => {
 
       const expectedPermissionFilter = {
         [Op.or]: [
+          { owner_id: userId },
           { scope: 'PUBLIC' },
           { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
+          { scope: 'PRIVATE' },
         ],
       };
 
@@ -198,16 +201,6 @@ describe('Report Service', () => {
       });
 
       expect(result).toHaveLength(2);
-    });
-
-    it('should throw error when user role is USER', async () => {
-      const mapId = 'map-123';
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      await expect(getReportsService(mapId, userId, userRoles)).rejects.toThrow(
-        'User must have at least one valid role'
-      );
     });
 
     it('should throw error when mapId is missing', async () => {
@@ -438,7 +431,7 @@ describe('Report Service', () => {
     });
 
     it('should throw error when map is not found', async () => {
-      vi.mocked(getMapByIdService).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockResolvedValue(null as any);
 
       await expect(
         getReportWithMapAndPlotsByIdService('map-123', 'report-123')
@@ -470,321 +463,6 @@ describe('Report Service', () => {
       await expect(
         getReportWithMapAndPlotsByIdService(mapId, reportId)
       ).rejects.toThrow('Report not found');
-    });
-  });
-
-  describe('validateReportAccess', () => {
-    it('should allow access to PUBLIC reports for any user with role', () => {
-      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to PUBLIC reports for admin', () => {
-      const report = { scope: 'PUBLIC', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to RESTRICTED reports for admin', () => {
-      const report = { scope: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to RESTRICTED reports for technician', () => {
-      const report = { scope: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.TECHNICIAN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to RESTRICTED reports for regular user', () => {
-      const report = { scope: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should allow access to PRIVATE reports for owner', () => {
-      const report = { scope: 'PRIVATE', owner: 'user-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to PRIVATE reports for non-owner', () => {
-      const report = { scope: 'PRIVATE', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle reports with dataValues structure', () => {
-      const report = {
-        dataValues: { scope: 'PRIVATE', owner: 'different-owner' },
-        scope: 'PUBLIC',
-        owner: 'owner-123',
-      };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access for users without any valid roles', () => {
-      const report = { scope: 'PUBLIC', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles: string[] = [];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should return false for unknown scope', () => {
-      const report = { scope: 'UNKNOWN', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should allow access to PUBLIC reports for technician', () => {
-      const report = { scope: 'PUBLIC', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.TECHNICIAN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to PUBLIC reports with multiple roles', () => {
-      const report = { scope: 'PUBLIC', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN, Roles.TECHNICIAN, Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to RESTRICTED reports for users without roles', () => {
-      const report = { scope: 'RESTRICTED', owner: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles: string[] = [];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should deny access to RESTRICTED reports for user even if they are the owner', () => {
-      const report = { scope: 'RESTRICTED', owner: 'user-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should deny access to PRIVATE reports for admin who is not the owner', () => {
-      const report = { scope: 'PRIVATE', owner: 'owner-123' };
-      const userId = 'admin-456';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should deny access to PRIVATE reports for technician who is not the owner', () => {
-      const report = { scope: 'PRIVATE', owner: 'owner-123' };
-      const userId = 'tech-456';
-      const userRoles = [Roles.TECHNICIAN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should allow access to PRIVATE reports for owner even with no roles', () => {
-      const report = { scope: 'PRIVATE', owner: 'user-123' };
-      const userId = 'user-123';
-      const userRoles: string[] = [];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to PRIVATE reports for owner with admin role', () => {
-      const report = { scope: 'PRIVATE', owner: 'user-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should handle reports with dataValues structure for RESTRICTED scope', () => {
-      const report = {
-        dataValues: { scope: 'PUBLIC', owner: 'different-owner' },
-        scope: 'RESTRICTED',
-        owner: 'owner-123',
-      };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should handle reports with dataValues structure for PRIVATE scope', () => {
-      const report = {
-        dataValues: { scope: 'PRIVATE', owner_id: 'user-123' },
-        scope: 'PUBLIC',
-        owner: 'different-owner',
-      };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateReportAccess(report, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('validateMapAccess', () => {
-    it('should allow access to PUBLIC maps for admin', () => {
-      const map = { scope_type: 'PUBLIC', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to PUBLIC maps for technician', () => {
-      const map = { scope_type: 'PUBLIC', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.TECHNICIAN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to PUBLIC maps for user without admin/technician roles', () => {
-      const map = { scope_type: 'PUBLIC', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should allow access to RESTRICTED maps for admin', () => {
-      const map = { scope_type: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should allow access to RESTRICTED maps for technician', () => {
-      const map = { scope_type: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.TECHNICIAN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to RESTRICTED maps for user without admin/technician roles', () => {
-      const map = { scope_type: 'RESTRICTED', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should allow access to PRIVATE maps for owner', () => {
-      const map = { scope_type: 'PRIVATE', owner_id: 'user-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(true);
-    });
-
-    it('should deny access to PRIVATE maps for non-owner', () => {
-      const map = { scope_type: 'PRIVATE', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(false);
-    });
-
-    it('should work with default empty userRoles', () => {
-      const map = { scope_type: 'PRIVATE', owner_id: 'user-123' };
-      const userId = 'user-123';
-
-      const result = validateMapAccess(map, userId);
-
-      expect(result).toBe(true);
-    });
-
-    it('should return false for unknown scope type', () => {
-      const map = { scope_type: 'UNKNOWN', owner_id: 'owner-123' };
-      const userId = 'user-123';
-      const userRoles = [Roles.ADMIN];
-
-      const result = validateMapAccess(map, userId, userRoles);
-
-      expect(result).toBe(false);
     });
   });
 
@@ -1242,7 +920,7 @@ describe('Report Service', () => {
       const reportId = '456';
       const mockLogger = { error: vi.fn() };
 
-      vi.mocked(getMapByIdService).mockResolvedValue(null);
+      vi.mocked(getMapByIdService).mockResolvedValue(null as any);
 
       await expect(
         generateReportWithInstanceService(mapId, reportId, mockLogger as any)

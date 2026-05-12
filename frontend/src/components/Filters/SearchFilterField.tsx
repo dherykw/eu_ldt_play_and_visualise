@@ -94,13 +94,11 @@ function SearchFilterField(props: SearchFilterFieldProps) {
                     <ClearIcon fontSize="small" />
                   </IconButton>
                 )}
-                <IconButton
-                  aria-label="filter icon"
-                  onClick={onFilterIconClick}
-                  disabled={!onFilterIconClick}
-                >
-                  <FilterListIcon color="action" />
-                </IconButton>
+                {onFilterIconClick && (
+                  <IconButton aria-label="filter icon" onClick={onFilterIconClick}>
+                    <FilterListIcon color="action" />
+                  </IconButton>
+                )}
               </InputAdornment>
             ),
           },

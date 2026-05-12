@@ -28,6 +28,7 @@ import {
     createPlotService,
     deletePlotService,
     findPlotByNameService,
+    getMapsUsingPlot,
     listPlotByIdService,
     listPlotsService,
     updatePlotService,
@@ -43,6 +44,8 @@ import {
 } from '../../../src/types/plots.type';
 import { sanitizeResponse } from '../../../src/utils/sanitizeResponse';
 import { ACCESS_TOKEN_MOCK } from '../../constants';
+import { Roles } from '../../../src/types/roles.enum';
+import { MapScope } from '../../../src/types/map.types';
 
 const MOCK_DATA_LAYER_UUID = '123e4567-e89b-12d3-a456-426614174000';
 const MOCK_PLOT_UUID = '123e4567-e89b-12d3-a456-426614174001';
@@ -761,6 +764,9 @@ describe('listPlotById controller', () => {
         dataLayerId: MOCK_DATA_LAYER_UUID,
         plotId: MOCK_PLOT_UUID,
       },
+      cookies: {
+        access_token: ACCESS_TOKEN_MOCK,
+      },
     } as unknown as MockRequest;
     res = { status: statusMock } as unknown as FastifyReply;
     vi.clearAllMocks();
@@ -796,11 +802,19 @@ describe('listPlotById controller', () => {
 
   it('should return 200 with the plot by ID', async () => {
     const mockPlot = { id: MOCK_PLOT_UUID, name: 'Specific Plot' };
+    const mockMapsData = [{ id: 'map-1', scope: 'PUBLIC', owner: 'user-123' }];
+    
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: ['TECHNICIAN'],
+    } as any);
     vi.mocked(listPlotByIdService).mockResolvedValue(mockPlot as any);
     vi.mocked(sanitizeResponse).mockImplementation((data) => data);
 
     await listPlotById(req as any, res);
 
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
     expect(listPlotByIdService).toHaveBeenCalledWith(
       MOCK_DATA_LAYER_UUID,
       MOCK_PLOT_UUID
@@ -810,58 +824,32 @@ describe('listPlotById controller', () => {
     expect(sendMock).toHaveBeenCalledWith(mockPlot);
   });
 
-  it('should handle Plot not found error and return 400', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Plot not found')
-    );
+  it('should return 403 when user does not have access to the plot', async () => {
+    const mockMapsData = [{ id: 'map-1', scope: 'PRIVATE', owner: 'other-user' }];
+    
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: ['USER'],
+    } as any);
 
     await listPlotById(req as any, res);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-    );
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
     expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'The requested resource was not found',
+      error: 'Error retrieving plot data',
+      details: 'Access denied',
     });
+    expect(listPlotByIdService).not.toHaveBeenCalled();
   });
 
-  it('should handle Data layer not found error and return 400', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Data layer not found')
-    );
+  it('should handle errors and return 500 via handleControllerError', async () => {
+    vi.mocked(getMapsUsingPlot).mockRejectedValue(new Error('Database connection error'));
 
     await listPlotById(req as any, res);
 
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-      details: 'The requested resource was not found',
-    });
-  });
-
-  it('should handle generic errors and return 500', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue(
-      new Error('Something went wrong')
-    );
-
-    await listPlotById(req as any, res);
-
-    expect(statusMock).toHaveBeenCalledWith(
-      HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
-    );
-    expect(sendMock).toHaveBeenCalledWith({
-      error: 'Error fetching plot by Id',
-    });
-  });
-
-  it('should handle non-Error exceptions and return 500', async () => {
-    vi.mocked(listPlotByIdService).mockRejectedValue('fail-string');
-
-    await listPlotById(req as any, res);
-
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
     expect(statusMock).toHaveBeenCalledWith(
       HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
     );
@@ -1401,6 +1389,9 @@ describe('exportPlotAsDataFile', () => {
       query: {
         format: 'json',
       },
+      cookies: {
+        access_token: ACCESS_TOKEN_MOCK,
+      },
       log: {
         error: vi.fn(),
       },
@@ -1411,6 +1402,13 @@ describe('exportPlotAsDataFile', () => {
       send: sendMock,
       header: headerMock,
     } as unknown as FastifyReply;
+
+    const mockMapsData = [{ id: 'map-1', scope: MapScope.PUBLIC, owner: 'user-123' }];
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: [Roles.TECHNICIAN],
+    } as any);
   });
 
   it('should export plot data successfully in JSON format', async () => {
@@ -1529,6 +1527,36 @@ describe('exportPlotAsDataFile', () => {
     expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_OK);
   });
 
+  it('should return 400 if dataLayerId is missing', async () => {
+    req.params = { plotId: MOCK_PLOT_UUID };
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'dataLayerId and plotId are required',
+    });
+  });
+
+  it('should return 400 if plotId is missing', async () => {
+    req.params = { dataLayerId: MOCK_DATA_LAYER_UUID };
+
+    await exportPlotAsDataFile(req, res);
+
+    expect(exportPlotAsDataFileService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(
+      HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+    );
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error exporting plot data',
+      details: 'dataLayerId and plotId are required',
+    });
+  });
+
   it('should return 400 for invalid format', async () => {
     req.query.format = 'invalid-format';
 
@@ -1605,16 +1633,6 @@ describe('exportPlotAsDataFile', () => {
       error: 'Error exporting plot data',
     });
   });
-
-  // Removed test: "should log errors" - controller now uses serializeErrorForLogging
-  // it('should log errors', async () => {
-  //   const error = new Error('Test error');
-  //   vi.mocked(exportPlotAsDataFileService).mockRejectedValue(error);
-  //
-  //   await exportPlotAsDataFile(req, res);
-  //
-  //   expect(req.log.error).toHaveBeenCalledWith(error);
-  // });
 });
 
 describe('exportPlotAsImage', () => {
@@ -1639,6 +1657,9 @@ describe('exportPlotAsImage', () => {
       query: {
         format: 'png',
       },
+      cookies: {
+        access_token: ACCESS_TOKEN_MOCK,
+      },
       log: {
         error: vi.fn(),
       },
@@ -1649,6 +1670,14 @@ describe('exportPlotAsImage', () => {
       send: sendMock,
       header: headerMock,
     } as unknown as FastifyReply;
+
+    const mockMapsData = [{ id: 'map-1', scope: MapScope.PUBLIC, owner: 'user-123' }];
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockMapsData as any);
+
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: [Roles.TECHNICIAN],
+    } as any);
   });
 
   it('should export plot as PNG image successfully', async () => {
@@ -1794,6 +1823,26 @@ describe('exportPlotAsImage', () => {
     expect(sendMock).toHaveBeenCalledWith({
       error: 'Invalid format',
       details: expect.stringContaining('pdf'),
+    });
+  });
+
+  it('should return 403 when user does not have access to private plot', async () => {
+    const mockPrivateMapsData = [{ id: 'map-1', scope: MapScope.PRIVATE, owner: 'other-user' }];
+    
+    vi.mocked(getMapsUsingPlot).mockResolvedValue(mockPrivateMapsData as any);
+    vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+      userInfo: { sub: 'user-123' },
+      roles: [Roles.USER],
+    } as any);
+
+    await exportPlotAsImage(req, res);
+
+    expect(getMapsUsingPlot).toHaveBeenCalledWith(MOCK_PLOT_UUID);
+    expect(exportPlotAsImageService).not.toHaveBeenCalled();
+    expect(statusMock).toHaveBeenCalledWith(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN);
+    expect(sendMock).toHaveBeenCalledWith({
+      error: 'Error retrieving plot data',
+      details: 'Access denied',
     });
   });
 

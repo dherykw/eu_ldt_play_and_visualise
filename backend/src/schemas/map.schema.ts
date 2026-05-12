@@ -11,6 +11,7 @@ import { FastifySchema } from 'fastify';
 import {
   commonUUIDs,
   mapExample,
+  mapExampleWithOwner,
   selectItemExample,
 } from './common-examples.js';
 import {
@@ -19,6 +20,7 @@ import {
   listAllDescription,
   standardErrors,
   standardErrorsByName,
+  standardPublicErrors,
 } from './common-schemas.js';
 
 export const configurationSchema = {
@@ -187,7 +189,7 @@ export const listMapSchema: FastifySchema = {
     200: {
       example: [mapExample],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -248,7 +250,7 @@ export const createMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     201: {
-      example: mapExample,
+      example: mapExampleWithOwner,
     },
     ...errorResponse409,
     ...standardErrors,
@@ -276,7 +278,7 @@ export const getMapByIdSchema: FastifySchema = {
       example: mapExample,
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -299,7 +301,7 @@ export const updateMapSchema: FastifySchema = {
   body: mapBodySchema,
   response: {
     200: {
-      example: mapExample,
+      example: mapExampleWithOwner,
     },
     ...errorResponse403,
     ...errorResponse409,
@@ -415,7 +417,7 @@ export const exportMapImageSchema: FastifySchema = {
       example: ['<binary image data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -448,7 +450,7 @@ export const exportMapDataSchema: FastifySchema = {
       example: ['<binary GeoJSON data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -473,7 +475,7 @@ export const getInstanceFileSchema: FastifySchema = {
       example: ['<binary file data>'],
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 

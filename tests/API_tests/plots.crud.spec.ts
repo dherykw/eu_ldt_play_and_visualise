@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Avilés Carrión
  */
-import { expect, test } from '@playwright/test';
+import { expect, request, test } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 
@@ -55,6 +55,25 @@ async function createAndDeletePlot(
   expect(plotId, `${plotType} plot ID should be returned`).toBeDefined();
   expect(created.plotType).toBe(plotType);
   expect(created.name).toBe(plotName);
+
+  const getPlotResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
+  expect(getPlotResUser.status(), 'Authenticated user should have access to the plot').toBe(200);
+
+  const exportPlotImageResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export/image?format=png&width=800&height=600`);
+  expect(exportPlotImageResUser.status(), 'Authenticated user should have access to export plot as image').toBe(200);
+
+  const exportDataPlotResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export?format=json`);
+  expect(exportDataPlotResUser.status(), 'Authenticated user should have access to export plot data').toBe(200);
+
+  const anonApi = await request.newContext({ baseURL });
+  const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
+  expect(getPlotResAnon.status(), 'Anonymous user should not have access to the plot').toBe(403);
+
+  const exportPlotImageResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export/image?format=png&width=800&height=600`);
+  expect(exportPlotImageResAnon.status(), 'Anonymous user should not have access to export plot as image').toBe(403);
+
+  const exportDataPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}/export?format=json`);
+  expect(exportDataPlotResAnon.status(), 'Anonymous user should not have access to export plot data').toBe(403);
 
   const deleteRes = await api.delete(
     baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`
@@ -123,6 +142,13 @@ test.describe('Plots CRUD', () => {
     const updateRelatedParent = await getAssetData(api, baseURL, dataLayerId);
     const updateRelatedLineage = updateRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === plotId);
     expect(updateRelatedLineage).toStrictEqual([{ asset_id: plotId, relation: 'PARENT' }]);
+
+    const getPlotResUser = await api.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
+    expect(getPlotResUser.status()).toBe(200);
+
+    const anonApi = await request.newContext({ baseURL });
+    const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
+    expect(getPlotResAnon.status(), 'Anonymous user should not have access to the plot').toBe(403);
 
     const deletePlotRes = await api.delete(baseURL + `/dataLayers/${dataLayerId}/plots/${plotId}`);
     expect(deletePlotRes.status()).toBe(204);

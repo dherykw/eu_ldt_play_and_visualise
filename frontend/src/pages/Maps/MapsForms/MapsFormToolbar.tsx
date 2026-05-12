@@ -24,6 +24,7 @@ interface MapsFormToolbarProps {
   readonly actualIsSubmitting: boolean;
   readonly isSubmitDisabled: boolean;
   readonly isReadOnly: boolean;
+  readonly isEmbedded: boolean;
   readonly handleSetMapMode: (mode: string) => void;
   readonly currentMapMode: string;
   readonly hasLayers: boolean;
@@ -34,6 +35,7 @@ interface MapsFormToolbarProps {
   readonly mapId?: string;
   readonly onSummaryClick?: () => void;
   readonly isTablet: boolean;
+  readonly allowReports?: boolean;
 }
 
 function MapsFormToolbar({
@@ -45,6 +47,7 @@ function MapsFormToolbar({
   actualIsSubmitting,
   isSubmitDisabled,
   isReadOnly,
+  isEmbedded,
   handleSetMapMode,
   currentMapMode,
   hasLayers,
@@ -54,6 +57,7 @@ function MapsFormToolbar({
   mapId,
   onSummaryClick,
   isTablet,
+  allowReports,
 }: MapsFormToolbarProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -85,6 +89,7 @@ function MapsFormToolbar({
           mapId={mapId}
           onSummaryClick={onSummaryClick}
           isTablet={isTablet}
+          allowReports={allowReports}
         />
         <FormButtons
           onCancel={onCancel}
@@ -94,6 +99,7 @@ function MapsFormToolbar({
           isReadOnly={isReadOnly}
           onShowCancel={onShowCancel}
           onValidate={handleValidateFields}
+          isEmbedded={isEmbedded}
         />
       </Box>
     </Box>

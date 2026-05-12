@@ -9,30 +9,15 @@
  */
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { PVActionsMenuItem } from '../../../../src/components/PVDataGrid/PVActionsMenu';
-import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { MapScope, MapsModel } from '../../../../src/models/maps.model';
 import MapsList from '../../../../src/pages/Maps/MapsList';
-import { IApiService } from '../../../../src/services/api/IApiService';
 
 interface MockBaseModel {
   id: string | number;
 }
-
-const mockApiService: IApiService = {
-  getAll: jest.fn().mockImplementation((resource: string) => {
-    if (resource === 'dataLayers') {
-      return Promise.resolve([]);
-    }
-    return Promise.resolve([]);
-  }),
-  create: jest.fn(),
-  update: jest.fn(),
-  delete: jest.fn(),
-  request: jest.fn(),
-  subscribeToSse: jest.fn(),
-};
 
 jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   __esModule: true,
@@ -84,55 +69,57 @@ jest.mock('../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
   PVActionsMenuItem: jest.fn(),
 }));
 
-const mockMaps: MapsModel[] = [
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
+
+const mockMaps = [
   {
     id: '1',
     name: 'Map 1',
     scope: 'PUBLIC',
     style_url: 'positron',
+    style_url_name: 'positron',
     description: 'Description 1',
     map_image: 'b64image',
     layers: [],
     plots: [],
     municipalities: [],
+    actions: { readOnly: false, reports: true },
   },
   {
     id: '2',
     name: 'Map 2',
     scope: 'PRIVATE',
     style_url: 'bright',
+    style_url_name: 'bright',
     description: 'Description 2',
     map_image: 'b64image',
     layers: [],
     plots: [],
     municipalities: [],
+    actions: { readOnly: false, reports: true },
   },
-];
+] as unknown as MapsModel[];
 
 const mockOnEdit = jest.fn();
 const mockOnRemove = jest.fn();
 const mockOnReports = jest.fn();
 
-const renderWithProvider = async (ui: React.ReactElement) => {
-  let result;
-  await act(async () => {
-    result = render(
-      <ApiServiceContext.Provider value={mockApiService}>{ui}</ApiServiceContext.Provider>,
-    );
-  });
-  await waitFor(() => {
-    expect(mockApiService.getAll).toHaveBeenCalled();
-  });
-  return result!;
+const renderComponent = (ui: React.ReactElement) => {
+  return render(ui);
 };
 
 describe('MapsList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+    });
   });
 
-  it('renders correctly with provided data', async () => {
-    await renderWithProvider(
+  it('renders correctly with provided data', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -144,8 +131,8 @@ describe('MapsList', () => {
     expect(document.querySelector('.data-grid-table')).toBeInTheDocument();
   });
 
-  it('displays the correct map name in the "name" column', async () => {
-    await renderWithProvider(
+  it('displays the correct map name in the "name" column', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -157,8 +144,8 @@ describe('MapsList', () => {
     expect(screen.getByText('Map 2')).toBeInTheDocument();
   });
 
-  it('renders the PVActionsMenu for each row', async () => {
-    await renderWithProvider(
+  it('renders the PVActionsMenu for each row', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -172,8 +159,8 @@ describe('MapsList', () => {
     });
   });
 
-  it('calls onEdit when "Edit" action is clicked', async () => {
-    await renderWithProvider(
+  it('calls onEdit when "Edit" action is clicked', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -183,15 +170,15 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const editButtons = await screen.findAllByTestId('edit-button');
+    const editButtons = screen.getAllByTestId('edit-button');
     fireEvent.click(editButtons[0]);
 
     expect(mockOnEdit).toHaveBeenCalledTimes(1);
     expect(mockOnEdit).toHaveBeenCalledWith(mockMaps[0]);
   });
 
-  it('calls onReports when "Reports" action is clicked', async () => {
-    await renderWithProvider(
+  it('calls onReports when "Reports" action is clicked', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -201,15 +188,15 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const reportsButtons = await screen.findAllByTestId('reports-button');
+    const reportsButtons = screen.getAllByTestId('reports-button');
     fireEvent.click(reportsButtons[0]);
 
     expect(mockOnReports).toHaveBeenCalledTimes(1);
     expect(mockOnReports).toHaveBeenCalledWith(mockMaps[0]);
   });
 
-  it('calls onRemove when "Remove" action is clicked', async () => {
-    await renderWithProvider(
+  it('calls onRemove when "Remove" action is clicked', () => {
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -219,15 +206,15 @@ describe('MapsList', () => {
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const removeButtons = await screen.findAllByTestId('remove-button');
+    const removeButtons = screen.getAllByTestId('remove-button');
     fireEvent.click(removeButtons[0]);
 
     expect(mockOnRemove).toHaveBeenCalledTimes(1);
     expect(mockOnRemove).toHaveBeenCalledWith(mockMaps[0]);
   });
 
-  it('handles empty data array gracefully', async () => {
-    await renderWithProvider(
+  it('handles empty data array gracefully', () => {
+    renderComponent(
       <MapsList data={[]} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
@@ -235,8 +222,8 @@ describe('MapsList', () => {
     expect(screen.queryByText('Map 1')).not.toBeInTheDocument();
   });
 
-  it('checks accessibility attributes for interactive elements', async () => {
-    await renderWithProvider(
+  it('checks accessibility attributes for interactive elements', () => {
+    renderComponent(
       <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
     );
 
@@ -246,20 +233,20 @@ describe('MapsList', () => {
     });
   });
 
-  it('renders without any actions when actions object is empty', async () => {
-    await renderWithProvider(<MapsList data={mockMaps} actions={{}} />);
+  it('renders without any actions when actions object is empty', () => {
+    renderComponent(<MapsList data={mockMaps} actions={{}} />);
 
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
   });
 
-  it('renders with only onEdit action when other actions are not provided', async () => {
-    await renderWithProvider(<MapsList data={mockMaps} actions={{ onEdit: mockOnEdit }} />);
+  it('renders with only onEdit action when other actions are not provided', () => {
+    renderComponent(<MapsList data={mockMaps} actions={{ onEdit: mockOnEdit }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const editButtons = await screen.findAllByTestId('edit-button');
+    const editButtons = screen.getAllByTestId('edit-button');
     expect(editButtons).toHaveLength(mockMaps.length);
 
     const reportsButtons = screen.queryAllByTestId('reports-button');
@@ -269,13 +256,13 @@ describe('MapsList', () => {
     expect(removeButtons).toHaveLength(0);
   });
 
-  it('renders with only onReports action when other actions are not provided', async () => {
-    await renderWithProvider(<MapsList data={mockMaps} actions={{ onReports: mockOnReports }} />);
+  it('renders with only onReports action when other actions are not provided', () => {
+    renderComponent(<MapsList data={mockMaps} actions={{ onReports: mockOnReports }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const reportsButtons = await screen.findAllByTestId('reports-button');
+    const reportsButtons = screen.getAllByTestId('reports-button');
     expect(reportsButtons).toHaveLength(mockMaps.length);
 
     const editButtons = screen.queryAllByTestId('edit-button');
@@ -285,13 +272,13 @@ describe('MapsList', () => {
     expect(removeButtons).toHaveLength(0);
   });
 
-  it('renders with only onRemove action when other actions are not provided', async () => {
-    await renderWithProvider(<MapsList data={mockMaps} actions={{ onRemove: mockOnRemove }} />);
+  it('renders with only onRemove action when other actions are not provided', () => {
+    renderComponent(<MapsList data={mockMaps} actions={{ onRemove: mockOnRemove }} />);
 
     const actionMenus = screen.getAllByLabelText('More actions');
     fireEvent.click(actionMenus[0]);
 
-    const removeButtons = await screen.findAllByTestId('remove-button');
+    const removeButtons = screen.getAllByTestId('remove-button');
     expect(removeButtons).toHaveLength(mockMaps.length);
 
     const editButtons = screen.queryAllByTestId('edit-button');
@@ -301,98 +288,26 @@ describe('MapsList', () => {
     expect(reportsButtons).toHaveLength(0);
   });
 
-  it('handles when dataLayers API returns null', async () => {
-    const mockApiServiceWithNull: IApiService = {
-      ...mockApiService,
-      getAll: jest.fn().mockImplementation((resource: string) => {
-        if (resource === 'dataLayers') {
-          return Promise.resolve(null);
-        }
-        return Promise.resolve([]);
-      }),
-    };
-
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiServiceWithNull}>
-          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    await waitFor(() => {
-      expect(mockApiServiceWithNull.getAll).toHaveBeenCalled();
-    });
+  it('renders style_url_name values directly without resolving', () => {
+    renderComponent(
+      <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
+    );
 
     expect(screen.getByText('Map 1')).toBeInTheDocument();
     expect(screen.getByText('Map 2')).toBeInTheDocument();
+    expect(screen.getByText('positron')).toBeInTheDocument();
+    expect(screen.getByText('bright')).toBeInTheDocument();
   });
 
-  it('handles when dataLayers API returns undefined', async () => {
-    const mockApiServiceWithUndefined: IApiService = {
-      ...mockApiService,
-      getAll: jest.fn().mockImplementation((resource: string) => {
-        if (resource === 'dataLayers') {
-          return Promise.resolve(undefined);
-        }
-        return Promise.resolve([]);
-      }),
-    };
-
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiServiceWithUndefined}>
-          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    await waitFor(() => {
-      expect(mockApiServiceWithUndefined.getAll).toHaveBeenCalled();
-    });
-
-    expect(screen.getByText('Map 1')).toBeInTheDocument();
-    expect(screen.getByText('Map 2')).toBeInTheDocument();
-  });
-
-  it('should populate dataLayers map when API returns data', async () => {
-    const mockApiServiceWithData: IApiService = {
-      ...mockApiService,
-      getAll: jest.fn().mockImplementation((resource: string) => {
-        if (resource === 'dataLayers') {
-          return Promise.resolve([
-            { id: 'layer-1', name: 'Layer 1' },
-            { id: 'layer-2', name: 'Layer 2' },
-          ]);
-        }
-        return Promise.resolve([]);
-      }),
-    };
-
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiServiceWithData}>
-          <MapsList data={mockMaps} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    await waitFor(() => {
-      expect(mockApiServiceWithData.getAll).toHaveBeenCalledWith('dataLayers');
-    });
-
-    expect(screen.getByText('Map 1')).toBeInTheDocument();
-    expect(screen.getByText('Map 2')).toBeInTheDocument();
-  });
-
-  it('should handle different style_url scenarios in renderCell', async () => {
-    const mapsWithDifferentStyles: MapsModel[] = [
+  it('should handle different style_url_name scenarios in renderCell', () => {
+    const mapsWithDifferentStyles = [
       {
         id: '1',
-        name: 'Map with matched layer',
+        name: 'Map with style',
         scope: 'PUBLIC',
         style_url: 'layer-1',
-        description: 'Has matching dataLayer',
+        style_url_name: 'layer-1',
+        description: 'Has style_url',
         map_image: 'b64image',
         layers: [],
         plots: [],
@@ -400,10 +315,11 @@ describe('MapsList', () => {
       },
       {
         id: '2',
-        name: 'Map with unmatched style',
+        name: 'Map with another style',
         scope: '' as unknown as MapScope,
         style_url: 'unknown-style',
-        description: 'No matching dataLayer',
+        style_url_name: 'unknown-style',
+        description: 'Another style',
         map_image: 'b64image',
         layers: [],
         plots: [],
@@ -414,6 +330,7 @@ describe('MapsList', () => {
         name: 'Map without style',
         scope: 'PUBLIC',
         style_url: undefined,
+        style_url_name: undefined,
         description: 'No style_url',
         map_image: 'b64image',
         layers: [],
@@ -422,91 +339,21 @@ describe('MapsList', () => {
       },
     ];
 
-    const mockApiServiceWithData: IApiService = {
-      ...mockApiService,
-      getAll: jest.fn().mockImplementation((resource: string) => {
-        if (resource === 'dataLayers') {
-          return Promise.resolve([
-            { id: 'layer-1', name: 'Resolved Layer Name' },
-            { id: 'layer-2', name: 'Layer 2' },
-          ]);
-        }
-        return Promise.resolve([]);
-      }),
-    };
+    renderComponent(
+      <MapsList
+        data={mapsWithDifferentStyles as unknown as MapsModel[]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
+      />,
+    );
 
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiServiceWithData}>
-          <MapsList
-            data={mapsWithDifferentStyles}
-            actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }}
-          />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    await waitFor(() => {
-      expect(mockApiServiceWithData.getAll).toHaveBeenCalledWith('dataLayers');
-    });
-
-    expect(screen.getByText('Resolved Layer Name')).toBeInTheDocument();
-
+    expect(screen.getByText('layer-1')).toBeInTheDocument();
     expect(screen.getByText('unknown-style')).toBeInTheDocument();
 
     const dashElements = screen.getAllByText('-');
     expect(dashElements.length).toBeGreaterThan(0);
   });
 
-  it('handles paginated response when fetching data layers', async () => {
-    const mockPaginatedResponse = {
-      data: [
-        { id: 'layer-1', name: 'Layer 1' },
-        { id: 'layer-2', name: 'Layer 2' },
-      ],
-      pagination: {
-        total: 2,
-        page: 1,
-        pageSize: 10,
-        totalPages: 1,
-      },
-    };
-
-    const mockApiServiceWithPagination: IApiService = {
-      ...mockApiService,
-      getAll: jest.fn().mockResolvedValue(mockPaginatedResponse),
-    };
-
-    const mapsWithLayers: MapsModel[] = [
-      {
-        id: '1',
-        name: 'Test Map',
-        scope: 'PUBLIC',
-        style_url: 'layer-1',
-        description: 'Test',
-        map_image: 'b64image',
-        layers: [],
-        plots: [],
-        municipalities: [],
-      },
-    ];
-
-    await act(async () => {
-      render(
-        <ApiServiceContext.Provider value={mockApiServiceWithPagination}>
-          <MapsList data={mapsWithLayers} actions={{ onEdit: mockOnEdit }} />
-        </ApiServiceContext.Provider>,
-      );
-    });
-
-    await waitFor(() => {
-      expect(mockApiServiceWithPagination.getAll).toHaveBeenCalledWith('dataLayers');
-    });
-
-    expect(screen.getByText('Layer 1')).toBeInTheDocument();
-  });
-
-  it('renders with server-side pagination and calls onPageChange when page changes', async () => {
+  it('renders with server-side pagination and calls onPageChange when page changes', () => {
     const mockOnPageChange = jest.fn();
     const mockOnPageSizeChange = jest.fn();
 
@@ -517,7 +364,7 @@ describe('MapsList', () => {
       totalPages: 10,
     };
 
-    await renderWithProvider(
+    renderComponent(
       <MapsList
         data={mockMaps}
         actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
@@ -536,5 +383,46 @@ describe('MapsList', () => {
 
     expect(mockOnPageChange).toHaveBeenCalledTimes(1);
     expect(mockOnPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it('does not render edit and remove buttons for read-only maps', () => {
+    const readOnlyMaps = mockMaps.map((map) => ({
+      ...map,
+      actions: { readOnly: true, reports: true },
+    }));
+
+    renderComponent(
+      <MapsList
+        data={readOnlyMaps as unknown as MapsModel[]}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    expect(screen.queryAllByTestId('edit-button')).toHaveLength(0);
+    expect(screen.queryAllByTestId('remove-button')).toHaveLength(0);
+    expect(screen.getAllByTestId('reports-button')).toHaveLength(mockMaps.length);
+  });
+
+  it('renders edit and remove buttons when user is logged in', () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+    });
+
+    renderComponent(
+      <MapsList
+        data={mockMaps}
+        actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove, onReports: mockOnReports }}
+      />,
+    );
+
+    const actionMenus = screen.getAllByLabelText('More actions');
+    fireEvent.click(actionMenus[0]);
+
+    expect(screen.getAllByTestId('edit-button')).toHaveLength(mockMaps.length);
+    expect(screen.getAllByTestId('remove-button')).toHaveLength(mockMaps.length);
+    expect(screen.getAllByTestId('reports-button')).toHaveLength(mockMaps.length);
   });
 });

@@ -6,6 +6,9 @@
  *   Diego Urseira
  *   Luis Aviles
  */
+import { FastifyReply, FastifyRequest } from 'fastify';
+import { constants as HTTP_CONSTANTS } from 'node:http2';
+import { validate as isValidUUID } from 'uuid';
 import { Map } from '@models/map.model.js';
 import { getInstanceByIdService } from '@services/instance.service.js';
 import {
@@ -23,13 +26,10 @@ import {
   exportMapAsData,
   exportMapAsImage,
 } from '@services/mapExport.service.js';
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { constants as HTTP_CONSTANTS } from 'node:http2';
-import { validate as isValidUUID } from 'uuid';
 import { authProvider } from '../providers/provider-resolver.js';
 import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
-import { MapBody, MapParams, MapScope } from '../types/map.types.js';
+import { MapBody, MapParams } from '../types/map.types.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
@@ -37,8 +37,38 @@ import {
 import { handleControllerError } from '../utils/errorUtils.js';
 import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  AccessTypeEnum,
+  getUserInfoSummary,
+  hasAccessToRecord,
+} from '../utils/access.utils.js';
 
 const FILE = 'map.controller.ts';
+
+const getMapData = async (
+  mapId: string,
+  accessToken: string | undefined,
+) => {
+  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+  const mapDataRaw = await getMapByIdService(mapId, userRoles);
+  const hasAccess = hasAccessToRecord(
+    AccessTypeEnum.READ,
+    mapDataRaw,
+    userId,
+    userRoles
+  );
+
+  const hasWriteAccess = hasAccessToRecord(
+    AccessTypeEnum.WRITE,
+    mapDataRaw,
+    userId,
+    userRoles
+  );
+  mapDataRaw.actions.readOnly = !hasWriteAccess;
+
+  const { owner, ...mapData } = mapDataRaw;
+  return { mapData, mapDataRaw, userId, hasAccess, hasWriteAccess };
+};
 
 export const createMap = async (
   req: FastifyRequest<{ Body: MapBody }>,
@@ -88,13 +118,12 @@ export const getMapById = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const { mapData, hasAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
     );
 
-    const mapData = await getMapByIdService(mapId);
-
-    if (mapData.scope === MapScope.PRIVATE && mapData.owner !== userInfo.sub) {
+    if (!hasAccess) {
       req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
         error: 'Error fetching map by Id',
@@ -106,7 +135,7 @@ export const getMapById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(mapData));
   } catch (error) {
-      handleControllerError(req, res, error, 'fetching map by Id', 'map');
+    handleControllerError(req, res, error, 'fetching map by Id', 'map');
   }
 };
 
@@ -128,18 +157,9 @@ export const listMaps = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userId, userRoles } = await getUserInfoSummary(
       req.cookies.access_token
     );
-
-    if (!userInfo.sub) {
-      req.raw.context!.errorMessage =
-        'User authentication validation failed: UserId is missing';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED).send({
-        error: 'Error fetching maps',
-        details: 'UserId is required',
-      });
-    }
 
     const page = req.query.page
       ? Math.max(1, parseInt(req.query.page, 10) || 1)
@@ -151,7 +171,8 @@ export const listMaps = async (
 
     const result = await listMapsService(
       filters,
-      userInfo.sub,
+      userId,
+      userRoles,
       page,
       pageSize,
       select
@@ -175,7 +196,7 @@ export const listMaps = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(responseData));
   } catch (error) {
-      handleControllerError(req, res, error, 'fetching maps');
+    handleControllerError(req, res, error, 'fetching maps');
   }
 };
 
@@ -199,17 +220,26 @@ export const updateMap = async (
       });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const { userId, hasWriteAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
     );
 
-    const updatedMap = await updateMapService(mapId, req.body, userInfo.sub, t);
+    if (!hasWriteAccess) {
+      req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error updating map',
+        details: 'Forbidden access to private map',
+      });
+    }
+
+    const updatedMap = await updateMapService(mapId, req.body, userId, t);
 
     return res
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(updatedMap));
   } catch (error) {
-      handleControllerError(req, res, error, 'updating map', 'map');
+    handleControllerError(req, res, error, 'updating map', 'map');
   }
 };
 
@@ -224,7 +254,6 @@ export const deleteMap = async (
   const t = await Map.sequelize?.transaction();
 
   if (!mapId) {
-    await t?.rollback();
     req.raw.context!.errorMessage =
       'Request validation failed: required path parameter "mapId" is missing';
     return res
@@ -233,16 +262,23 @@ export const deleteMap = async (
   }
 
   try {
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const { userId, hasWriteAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
     );
-    await deleteMapService(mapId, userInfo.sub, t);
+
+    if (!hasWriteAccess) {
+      req.raw.context!.errorMessage = `Authorization validation failed: user attempted to access private map.`;
+      throw new Error('Forbidden access to private map');
+    }
+
+    await deleteMapService(mapId, userId, t);
 
     await t?.commit();
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_NO_CONTENT).send();
   } catch (error) {
     await t?.rollback();
-      handleControllerError(req, res, error, 'deleting map', 'map');
+    handleControllerError(req, res, error, 'deleting map', 'map');
   }
 };
 
@@ -269,7 +305,7 @@ export const getMapByName = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(map ? [sanitizeResponse({ id: map.id, name: map.name })] : []);
   } catch (error) {
-      handleControllerError(req, res, error, 'retrieving map by name', 'map');
+    handleControllerError(req, res, error, 'retrieving map by name', 'map');
   }
 };
 
@@ -297,10 +333,6 @@ export const exportMapImage = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
     const exportData = validateExportData(req.query.exportData ?? '{}');
 
     if (!exportData) {
@@ -311,12 +343,12 @@ export const exportMapImage = async (
       });
     }
 
-    const mapData = await getMapByIdService(mapId);
+    const { mapData, hasAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
+    );
 
-    if (
-      mapData?.scope === MapScope.PRIVATE &&
-      mapData?.owner !== userInfo.sub
-    ) {
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User attempted to export private map they do not own';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -336,7 +368,7 @@ export const exportMapImage = async (
     );
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
   } catch (error) {
-      handleControllerError(req, res, error, 'exporting map', 'map');
+    handleControllerError(req, res, error, 'exporting map', 'map');
   }
 };
 
@@ -357,15 +389,12 @@ export const exportMapData = async (
         .send({ error: 'Error exporting map', details: 'mapId is required' });
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
+    const { mapDataRaw, hasAccess } = await getMapData(
+      mapId,
+      req.cookies.access_token,
     );
 
-    const mapData = await getMapByIdService(mapId);
-    if (
-      mapData?.scope === MapScope.PRIVATE &&
-      mapData?.owner !== userInfo.sub
-    ) {
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User attempted to export private map they do not own';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -388,15 +417,17 @@ export const exportMapData = async (
       }
     }
 
-    const geoJson = await exportMapAsData(mapData, layers);
+    const geoJson = await exportMapAsData(mapDataRaw, layers);
 
     res.header('Content-Type', 'application/json');
 
     res.header('Content-Disposition', 'attachment; filename="data.json"');
 
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(JSON.stringify(geoJson));
+    return res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
+      .send(JSON.stringify(geoJson));
   } catch (error) {
-      handleControllerError(req, res, error, 'exporting map', 'map');
+    handleControllerError(req, res, error, 'exporting map', 'map');
   }
 };
 
@@ -413,11 +444,7 @@ export const getInstanceFile = async (
   try {
     const { mapId, reportId, instanceId } = req.params;
 
-    const { userInfo } = await authProvider.getUserInfo(
-      req.cookies.access_token
-    );
-
-    const instance = await getInstanceByIdService(instanceId, userInfo.sub);
+    const instance = await getInstanceByIdService(instanceId);
 
     if (
       !instance?.report ||
@@ -433,14 +460,17 @@ export const getInstanceFile = async (
       });
     }
 
-    res.header(
-      'Content-Disposition',
-      `attachment; filename="report-${instanceId}.pdf"`
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
     );
-    res.header('Content-Type', 'application/octet-stream');
-    return res.send(instance.document.content);
-  } catch (error) {
-    if ((error as any)?.statusCode === HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN) {
+
+    const hasAccess = hasAccessToRecord(
+      AccessTypeEnum.READ,
+      { owner: instance.report.owner_id, scope: instance.report.scope },
+      userId,
+      userRoles
+    );
+    if (!hasAccess) {
       req.raw.context!.errorMessage =
         'User lacks permission to access instance';
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
@@ -448,7 +478,21 @@ export const getInstanceFile = async (
         details: 'You do not have access to this instance',
       });
     }
-    handleControllerError(req, res, error, 'fetching report instance file', 'instance');
+
+    res.header(
+      'Content-Disposition',
+      `attachment; filename="report-${instanceId}.pdf"`
+    );
+    res.header('Content-Type', 'application/octet-stream');
+    return res.send(instance.document.content);
+  } catch (error) {
+    handleControllerError(
+      req,
+      res,
+      error,
+      'fetching report instance file',
+      'instance'
+    );
   }
 };
 
@@ -499,8 +543,7 @@ export const checkMapLayerDependencies = async (
     const { mapId, layerId } = req.params;
 
     if (!isValidUUID(mapId) || !isValidUUID(layerId)) {
-      req.raw.context!.errorMessage =
-        'mapId or layerId parameters are missing';
+      req.raw.context!.errorMessage = 'mapId or layerId parameters are missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
         .send({ error: 'mapId and layerId are required' });
@@ -518,7 +561,13 @@ export const checkMapLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error) {
-      handleControllerError(req, res, error, 'checking map layer dependencies', 'map layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'checking map layer dependencies',
+      'map layer'
+    );
   }
 };
 
@@ -549,6 +598,12 @@ export const checkMapPlotDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    handleControllerError(req, res, error, 'checking map plot dependencies', 'map plot');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'checking map plot dependencies',
+      'map plot'
+    );
   }
 };

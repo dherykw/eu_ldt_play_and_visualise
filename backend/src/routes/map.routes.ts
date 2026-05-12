@@ -55,7 +55,6 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<MapRoute>(
     '/maps/:mapId',
     {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: getMapByIdSchema,
     },
     getMapById
@@ -64,7 +63,6 @@ export async function mapRoutes(server: FastifyInstance) {
   server.get<FilterRoute>(
     '/maps',
     {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
       schema: listMapSchema,
     },
     listMaps
@@ -100,19 +98,13 @@ export async function mapRoutes(server: FastifyInstance) {
 
   server.get<ExportRoute>(
     '/maps/:mapId/image',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: exportMapImageSchema,
-    },
+    { schema: exportMapImageSchema }, 
     exportMapImage
   );
 
   server.get<ExportRoute>(
     '/maps/:mapId/data',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: exportMapDataSchema,
-    },
+    { schema: exportMapDataSchema},
     exportMapData
   );
 
@@ -120,10 +112,7 @@ export async function mapRoutes(server: FastifyInstance) {
     Params: { mapId: string; reportId: string; instanceId: string };
   }>(
     '/maps/:mapId/reports/:reportId/instances/:instanceId/file',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: getInstanceFileSchema,
-    },
+    { schema: getInstanceFileSchema },
     getInstanceFile
   );
 

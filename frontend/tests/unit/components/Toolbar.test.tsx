@@ -7,17 +7,21 @@
  *   Pablo Bruixola
  */
 import '@testing-library/jest-dom';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Toolbar from '../../../src/components/Toolbar/Toolbar';
-import useApiCall from '../../../src/hooks/useApiCall';
-import { useAppConfigContext } from '../../../src/context/AppConfigContext';
-import { FetchApiService } from '../../../src/services/api';
+import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
+import { useAppConfigContext } from '../../../src/context/AppConfigContext';
+import useApiCall from '../../../src/hooks/useApiCall';
+import { FetchApiService } from '../../../src/services/api';
 
 jest.mock('../../../src/hooks/useApiCall');
 jest.mock('../../../src/context/AppConfigContext');
 jest.mock('../../../src/services/api/FetchApiService');
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
 jest.mock('../../../src/assets/images/eu-ldt-toolbox.svg', () => ({
   default: 'logo.svg',
 }));
@@ -95,6 +99,12 @@ describe('Toolbar', () => {
     (FetchApiService as jest.Mock).mockImplementation(() => ({
       request: jest.fn(),
     }));
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+      setUser: jest.fn(),
+    });
   });
 
   afterEach(() => {
@@ -173,6 +183,27 @@ describe('Toolbar', () => {
       expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
       expect(screen.queryByTestId('help-button')).not.toBeInTheDocument();
       expect(screen.getByTestId('account-button')).toBeInTheDocument(); // Account button always visible
+    });
+  });
+
+  test('hides tools-related buttons when user is null even if toolsData exists', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+      setUser: jest.fn(),
+    });
+    render(
+      <ApiServiceContext.Provider value={new FetchApiService('http://localhost:8080')}>
+        <Toolbar />
+      </ApiServiceContext.Provider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('toolbar.buttons.tools')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('settings-button')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('notifications-button')).not.toBeInTheDocument();
+      expect(screen.getByTestId('account-button')).toBeInTheDocument();
     });
   });
 

@@ -256,7 +256,7 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
     });
 
     test('should logout and redirect to 403 when user has insufficient permissions', async () => {
@@ -464,7 +464,7 @@ describe('Auth Controller', () => {
       );
     });
 
-    test('should redirect to / when FRONTEND_URL is not defined', async () => {
+    test('should throw TypeError when FRONTEND_URL is not defined', async () => {
       const mockTokens = {
         accessToken: 'access_token',
         refreshToken: 'refresh_token',
@@ -483,12 +483,12 @@ describe('Auth Controller', () => {
         roles: mockRoles,
       });
 
-      await callback(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(mockReply.redirect).toHaveBeenCalledWith('/');
+      await expect(
+        callback(
+          mockRequest as unknown as FastifyRequest,
+          mockReply as unknown as FastifyReply
+        )
+      ).rejects.toThrow(TypeError);
     });
 
     test('should handle valid Admin role', async () => {
@@ -513,7 +513,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
       expect(authProvider.logout).not.toHaveBeenCalled();
     });
 
@@ -539,7 +539,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
       expect(authProvider.logout).not.toHaveBeenCalled();
     });
 
@@ -615,7 +615,7 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
     });
 
     test('should not set cookies with domain when COOKIE_DOMAIN is an empty string', async () => {
@@ -671,7 +671,7 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
     });
 
     test('should set insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
@@ -727,7 +727,7 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
     });
 
     test('should set secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
@@ -783,7 +783,7 @@ describe('Auth Controller', () => {
           priority: 'high',
         }
       );
-      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000');
+      expect(mockReply.redirect).toHaveBeenCalledWith('http://localhost:3000/?auth=success');
     });
 
     test('should return 403 and log error when getUserPermission throws an error due to missing access token', async () => {

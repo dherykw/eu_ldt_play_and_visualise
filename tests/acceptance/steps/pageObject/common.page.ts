@@ -46,6 +46,7 @@ export class CommonPage {
     readonly rowWithName: (name: string) => Locator;
     readonly moreButtonInRowName: (name: string) => Locator;
     readonly logoIconLocator: Locator
+    readonly logInLocator: Locator;
     readonly spinButtonLocator: (name: string) => Locator;
     readonly clearButton: (label: string) => Locator;
     readonly mainPageArticle: Locator;
@@ -73,7 +74,7 @@ export class CommonPage {
         this.spinButtonLocator = (name: string) => this.page.getByRole("spinbutton", {name: name});
         this.clearButton = (label: string) => this.page.getByRole('region').filter({hasText: new RegExp(label)}).getByRole('button', {name: UI.CLEAR_BUTTON_LABEL})
         this.mainPageArticle = page.getByTestId('main-page-article')
-
+        this.logInLocator = page.getByRole('button', { name: 'Cookie Preferences' });
     }
 
     async clickButton(name: string) {

@@ -10,9 +10,9 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buildErrorMessage } from '../../crud/crud.utils';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useAppConfigContext } from '../../context/AppConfigContext';
+import { buildErrorMessage } from '../../crud/crud.utils';
 import { Cookie } from '../../models/cookie.model';
 import { CookiePolicy } from '../../models/cookiePolicy.model';
 import { IApiService } from '../../services/api/IApiService';
@@ -144,7 +144,7 @@ export default function CookieBanner({ apiService, open, onManualClose }: Cookie
       }
     };
 
-    if (apiService) {
+    if (apiService && user) {
       fetchCookies();
     }
   }, [apiService, user]);

@@ -12,6 +12,7 @@ import {
   deleteDataLayerService,
   getDataLayerByIdService,
   getDataLayerByNameService,
+  getMapsUsingDataLayer,
   listDataLayersService,
   updateDataLayerService,
 } from '@services/dataLayer.service.js';
@@ -42,6 +43,10 @@ import { getAPIAuthInfo } from '../utils/dataLayerData/getAPIAuthInfo.js';
 import { getUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import { handleControllerError } from '../utils/errorUtils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
+import {
+  hasReadAccess,
+  getUserInfoSummary,
+} from '../utils/access.utils.js';
 
 const FILE = 'dataLayer.controller.ts';
 
@@ -89,7 +94,10 @@ export const getDataLayerById = async (
         'Request validation failed: required path parameter "dataLayerId" is missing';
       return res
         .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error fetching data layer', details: 'Data layer not found'});
+        .send({
+          error: 'Error fetching data layer',
+          details: 'Data layer not found',
+        });
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
@@ -98,7 +106,13 @@ export const getDataLayerById = async (
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send(sanitizeResponse(dataLayer));
   } catch (error) {
-    handleControllerError(req, res, error, 'retrieving data layer by ID', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'retrieving data layer by ID',
+      'data layer'
+    );
   }
 };
 
@@ -289,7 +303,13 @@ export const getDataLayerByName = async (
           : []
       );
   } catch (error) {
-    handleControllerError(req, res, error, 'retrieving data layer by name', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'retrieving data layer by name',
+      'data layer'
+    );
   }
 };
 
@@ -314,6 +334,23 @@ export const getDataLayerData = async (
         details: 'dataLayerId is required',
       });
       return undefined;
+    }
+
+    const mapsUsingDataLayer = await getMapsUsingDataLayer(dataLayerId);
+
+    const { userId, userRoles } = await getUserInfoSummary(
+      req.cookies.access_token
+    );
+
+    const hasAccess = hasReadAccess(mapsUsingDataLayer, userId, userRoles);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this data layer';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving data layer data',
+        details: 'Access denied',
+      });
     }
 
     const dataLayer = await getDataLayerByIdService(dataLayerId);
@@ -405,8 +442,7 @@ export const getDataLayerData = async (
     req.raw.context!.errorMessage = errorMessage;
     res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
       error: 'Error retrieving data layer data',
-      details:
-        'The requested resource was not found',
+      details: 'The requested resource was not found',
     });
     return undefined;
   }
@@ -421,7 +457,7 @@ export const checkDataLayerDependencies = async (
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'checkDataLayerDependencies';
   const ERROR_MESSAGE = 'Error checking data layer dependencies';
- 
+
   try {
     const { dataLayerId } = req.params;
 
@@ -444,6 +480,12 @@ export const checkDataLayerDependencies = async (
       dependencies: hasDependencies ? dependencies : null,
     });
   } catch (error: unknown) {
-    handleControllerError(req, res, error, 'checking data layer dependencies', 'data layer');
+    handleControllerError(
+      req,
+      res,
+      error,
+      'checking data layer dependencies',
+      'data layer'
+    );
   }
 };

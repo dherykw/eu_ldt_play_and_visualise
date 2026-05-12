@@ -37,6 +37,7 @@ interface MapButtonsProps {
   readonly mapId?: string;
   readonly onSummaryClick?: () => void;
   readonly isTablet: boolean;
+  readonly allowReports?: boolean;
 }
 
 interface Config {
@@ -149,7 +150,7 @@ function RenderButtonsOrMenu(props: {
     },
   };
 
-  if (isExpanded) {
+  if (isExpanded || config.length === 1) {
     return (
       <>
         {config.map((button, index) => {
@@ -240,6 +241,7 @@ export default function MapButtons({
   mapId,
   onSummaryClick,
   isTablet,
+  allowReports,
 }: MapButtonsProps) {
   const { t } = useTranslation();
 
@@ -254,14 +256,16 @@ export default function MapButtons({
     MAP_MODES.TWO_D_VIEW,
     MAP_MODES.COMPARE,
     MAP_MODES.THREE_D_VIEW,
-    ...(mapId ? [MAP_MODES.REPORT] : []),
+    ...(mapId && allowReports ? [MAP_MODES.REPORT] : []),
     MAP_MODES.SUMMARY,
     ...(enableFirstPersonView ? [MAP_MODES.FIRST_PERSON_VIEW] : []),
   ]);
 
   const mainButtonsConfig: Config[] = [
     { mode: MAP_MODES.SUMMARY, icon: InfoOutlineIcon, key: 'summary' },
-    { mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, key: 'reports' },
+    ...(allowReports
+      ? [{ mode: MAP_MODES.REPORT, icon: AssignmentOutlinedIcon, key: 'reports' }]
+      : []),
   ];
 
   const viewButtonsConfig: Config[] = [

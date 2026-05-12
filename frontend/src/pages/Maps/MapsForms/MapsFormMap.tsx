@@ -8,7 +8,7 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
+import { Accordion, AccordionSummary, Box, TextField, Typography } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,8 @@ interface MapsFormMapProps {
   readonly validateName: (value: string) => Promise<boolean | string>;
   readonly isReadOnly: boolean;
   readonly mapStyleError?: MapError;
+  readonly readOnlyMunicipalityNames?: string[];
+  readonly readOnlyStyleName?: string;
 }
 
 function MapsFormMap({
@@ -33,6 +35,8 @@ function MapsFormMap({
   validateName,
   isReadOnly,
   mapStyleError,
+  readOnlyMunicipalityNames,
+  readOnlyStyleName,
 }: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -184,15 +188,25 @@ function MapsFormMap({
             paddingBottom: '16px',
           }}
         >
-          <PVDataSelect
-            name="municipalities"
-            control={control}
-            label={t('maps.municipalities')}
-            placeholder={t('maps.municipalities')}
-            DOMAIN="municipalities"
-            width="100%"
-            disabled={isReadOnly}
-          />
+          {isReadOnly ? (
+            <TextField
+              label={t('maps.municipalities')}
+              value={readOnlyMunicipalityNames?.join(', ') ?? ''}
+              disabled
+              fullWidth
+              slotProps={{ input: { sx: inputStyleSx } }}
+            />
+          ) : (
+            <PVDataSelect
+              name="municipalities"
+              control={control}
+              label={t('maps.municipalities')}
+              placeholder={t('maps.municipalities')}
+              DOMAIN="municipalities"
+              width="100%"
+              disabled={isReadOnly}
+            />
+          )}
         </Box>
       </Accordion>
       <Accordion
@@ -219,11 +233,21 @@ function MapsFormMap({
             paddingBottom: '16px',
           }}
         >
-          <MapsFormBaseLayerSelect
-            control={control}
-            isReadOnly={isReadOnly}
-            mapStyleError={mapStyleError}
-          />
+          {isReadOnly ? (
+            <TextField
+              label={t('domains.maps.fields.style') + ' *'}
+              value={readOnlyStyleName ?? ''}
+              disabled
+              fullWidth
+              slotProps={{ input: { sx: inputStyleSx } }}
+            />
+          ) : (
+            <MapsFormBaseLayerSelect
+              control={control}
+              isReadOnly={isReadOnly}
+              mapStyleError={mapStyleError}
+            />
+          )}
         </Box>
       </Accordion>
     </Box>

@@ -18,6 +18,12 @@ export function redirectToLogin(apiBaseUrl: string): void {
   globalThis.location.href = `${apiBaseUrl}/auth/login-url`;
 }
 
+export function hasSessionEvidence(): boolean {
+  return (
+    sessionStorage.getItem('token') !== null || sessionStorage.getItem('auth_callback') !== null
+  );
+}
+
 export function buildAuthRequestOptions(sessionStorage: Storage): RequestInit {
   const requestOptions: RequestInit = {
     headers: {

@@ -12,6 +12,7 @@ import {
   createPlotService,
   deletePlotService,
   findPlotByNameService,
+  getMapsUsingPlot,
   listPlotByIdService,
   listPlotsService,
   updatePlotService,
@@ -41,8 +42,18 @@ import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
+import { getUserInfoSummary, hasReadAccess } from '../utils/access.utils.js';
 
 const FILE = 'plot.controller.ts';
+
+async function checkPlotReadAccess(
+  plotId: string,
+  accessToken: string | undefined
+): Promise<boolean> {
+  const mapsUsingPlot = await getMapsUsingPlot(plotId);
+  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+  return hasReadAccess(mapsUsingPlot, userId, userRoles);
+}
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,
   res: FastifyReply
@@ -171,6 +182,17 @@ export const listPlotById = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Error fetching plot by Id',
         details: 'dataLayerId and plotId are required',
+      });
+    }
+
+    const hasAccess = await checkPlotReadAccess(plotId, req.cookies.access_token);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this plot';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving plot data',
+        details: 'Access denied',
       });
     }
 
@@ -324,6 +346,17 @@ export const exportPlotAsDataFile = async (
       });
     }
 
+    const hasAccess = await checkPlotReadAccess(plotId, req.cookies.access_token);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this plot';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving plot data',
+        details: 'Access denied',
+      });
+    }
+
     const plotDataFile = await exportPlotAsDataFileService(
       dataLayerId,
       plotId,
@@ -389,6 +422,17 @@ export const exportPlotAsImage = async (
       return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
         error: 'Invalid format',
         details: `Format must be one of: ${Object.values(ExportImageFormat).join(', ')}. Got: ${format}`,
+      });
+    }
+
+    const hasAccess = await checkPlotReadAccess(plotId, req.cookies.access_token);
+
+    if (!hasAccess) {
+      req.raw.context!.errorMessage =
+        'Access denied: User does not have permission to access this plot';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error retrieving plot data',
+        details: 'Access denied',
       });
     }
 

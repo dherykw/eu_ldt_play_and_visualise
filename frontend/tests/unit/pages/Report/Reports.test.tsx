@@ -7,6 +7,7 @@
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { useActiveSession } from '../../../../src/context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../../src/context/ApiServiceContext';
 import { BreadcrumbProvider } from '../../../../src/context/BreadcrumbContext';
 import useList from '../../../../src/hooks/useList';
@@ -17,6 +18,9 @@ import { IApiService } from '../../../../src/services/api/IApiService';
 
 jest.mock('../../../../src/hooks/useList');
 jest.mock('../../../../src/hooks/useMutate');
+jest.mock('../../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
 
 const mockApiService: IApiService = {
   getAll: jest.fn(),
@@ -146,6 +150,11 @@ describe('Reports component', () => {
     jest.clearAllMocks();
     jest.spyOn(Date, 'now').mockReturnValue(1678886400000);
 
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { name: 'Test User', roles: ['ADMIN'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
     (useList as jest.Mock).mockReturnValue(mockUseListReturn);
     (useMutate as jest.Mock).mockReturnValue(mockUseMutateReturn);
   });
@@ -791,6 +800,180 @@ describe('Reports component', () => {
     await waitFor(() => {
       expect(screen.getByText('domains.reports.delete_title')).toBeInTheDocument();
     });
+  });
+
+  it('should not show create button when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('domains.reports.create_button')).not.toBeInTheDocument();
+  });
+
+  it('should not show edit/delete actions in list when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('menuitem', { name: /edit|common\.edit/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('menuitem', { name: /remove|common\.remove/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('should not show edit, delete or export actions in detail view when user is not logged in', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', { name: /export|common\.export/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('more')).not.toBeInTheDocument();
+  });
+
+  it('should show only empty state title without action button for anonymous user with no map-specific reports', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.no_data')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', { name: /create|domains\.reports\.create/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should show only empty state title without go-to-maps button for anonymous user with no all-reports', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: null,
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: [],
+      loading: false,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/reports']}>
+        <BreadcrumbProvider>
+          <ApiServiceContext.Provider value={mockApiService}>
+            <Routes>
+              <Route path="/reports" element={<Reports />} />
+            </Routes>
+          </ApiServiceContext.Provider>
+        </BreadcrumbProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('domains.reports.all_reports_no_data')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('button', {
+        name: /all_reports_button|domains\.reports\.all_reports_button/i,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('should navigate to maps when action button is clicked in empty all reports view', async () => {

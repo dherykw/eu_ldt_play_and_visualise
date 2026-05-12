@@ -6,13 +6,49 @@
  *   Luis Aviles
  *   Diego Urseira
  */
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { Model, ModelStatic, Op } from 'sequelize';
 import {
   buildQuery,
   getFilters,
+  buildScopedFilters,
   FILTERS_ERROR_MESSAGE,
 } from '../../../src/utils/buildQueryFilter';
+import { MapScope } from '../../../src/types/map.types';
+import { FilterParams } from '../../../src/types/filter.type';
+import { Roles } from '../../../src/types/roles.enum.js';
+import { Map } from '../../../src/models/map.model.js';
+import { Report } from '../../../src/models/report.model.js';
+
+vi.mock('../../../src/models/map.model', () => ({
+  Map: {
+    getAttributes: () => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      owner_id: { type: { constructor: { name: 'UUID' } } },
+      scope_type: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'STRING' } } },
+      style_url: { type: { constructor: { name: 'STRING' } } },
+      map_image: { type: { constructor: { name: 'STRING' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      updated_at: { type: { constructor: { name: 'DATE' } } },
+    }),
+  },
+}));
+
+vi.mock('../../../src/models/report.model', () => ({
+  Report: {
+    getAttributes: () => ({
+      id: { type: { constructor: { name: 'UUID' } } },
+      name: { type: { constructor: { name: 'STRING' } } },
+      owner_id: { type: { constructor: { name: 'UUID' } } },
+      scope: { type: { constructor: { name: 'STRING' } } },
+      description: { type: { constructor: { name: 'STRING' } } },
+      created_at: { type: { constructor: { name: 'DATE' } } },
+      updated_at: { type: { constructor: { name: 'DATE' } } },
+    }),
+  },
+}));
 
 const mockModel = {
   getAttributes: () => ({
@@ -242,4 +278,126 @@ describe('getFilters', () => {
     const result = getFilters(filtersQuery, mockModel);
     expect(result).toEqual(filters);
   });
+});
+
+describe('buildScopedFilters', () => {
+  test('should work with anonymous user without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+
+    const result = buildScopedFilters(Map as any, filters, userId, [], 'scope_type');
+
+    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
+  });
+
+  test('should work with anonymous user and filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+
+    const result = buildScopedFilters(Map as any, filters, userId, [], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+        { scope_type: MapScope.PUBLIC },
+      ],
+    });
+  });
+
+  test('should work with authenticated User without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.USER], 'scope_type');
+
+    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
+  });
+
+  test('should work with authenticated User with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.USER], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+        { scope_type: MapScope.PUBLIC },
+      ],
+    });
+  });
+
+  test('should work with authenticated Technician without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.TECHNICIAN], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { owner_id: userId },
+        { scope_type: MapScope.PUBLIC },
+        { scope_type: MapScope.RESTRICTED },
+        { scope_type: MapScope.PRIVATE },
+      ],
+    });
+  });
+
+  test('should work with authenticated Technician with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.TECHNICIAN], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+      ],
+    });
+  });
+
+  test('should work with authenticated Admin without filters', () => {
+    const filters: FilterParams[] = [];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.ADMIN], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { owner_id: userId },
+        { scope_type: MapScope.PUBLIC },
+        { scope_type: MapScope.RESTRICTED },
+        { scope_type: MapScope.PRIVATE },
+      ],
+    });
+  });
+
+  test('should work with authenticated Admin with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+    const userId = 'user-123';
+    const result = buildScopedFilters(Map as any, filters, userId, [Roles.ADMIN], 'scope_type');
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+      ],
+    });
+  });
+
+  test('should work with anonymous user for Reports with filters', () => {
+    const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
+
+    const result = buildScopedFilters(Report as any, filters, undefined, [], 'scope');
+
+    expect(result).toStrictEqual({
+      [Op.and]: [
+        { name: { [Op.eq]: 'Test Map' } },
+        { scope: MapScope.PUBLIC },
+      ],
+    });
+  });
+
+  test('should work with anonymous user for Reports without filters', () => {
+    const filters: FilterParams[] = [];
+
+    const result = buildScopedFilters(Report as any, filters, undefined, [], 'scope');
+
+    expect(result).toStrictEqual({ scope: MapScope.PUBLIC });
+  });
+
 });

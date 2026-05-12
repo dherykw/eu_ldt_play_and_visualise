@@ -9,7 +9,8 @@
  */
 import React from 'react';
 import MapSummary from '../../../components/MapSummary/MapSummary';
-import { MapPlot, MapLayer } from '../../../models/maps.model';
+import { MapLayer, MapPlot } from '../../../models/maps.model';
+import { MunicipalitiesModel } from '../../../models/municipalities.model';
 
 interface MapsFormSummaryDialogProps {
   readonly isOpen: boolean;
@@ -19,7 +20,8 @@ interface MapsFormSummaryDialogProps {
   readonly mapScope: string;
   readonly plots: MapPlot[];
   readonly layers: MapLayer[];
-  readonly municipalities: string[];
+  readonly municipalities: MunicipalitiesModel[];
+  readonly isUserLoggedIn: boolean;
 }
 
 export function MapsFormSummaryDialog({
@@ -31,6 +33,7 @@ export function MapsFormSummaryDialog({
   plots,
   layers,
   municipalities,
+  isUserLoggedIn,
 }: Readonly<MapsFormSummaryDialogProps>): React.ReactElement {
   return (
     <MapSummary
@@ -42,6 +45,7 @@ export function MapsFormSummaryDialog({
       plots={plots}
       layers={layers}
       municipalities={municipalities}
+      isUserLoggedIn={isUserLoggedIn}
     />
   );
 }

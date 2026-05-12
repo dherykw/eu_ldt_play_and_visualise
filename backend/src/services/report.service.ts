@@ -29,17 +29,15 @@ import {
   ReportCreationData,
   ReportResponseData,
 } from '../types/report.types.js';
-import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
 import { calculateNextRun } from '../utils/calculateNextRun.js';
 import { MapResponse } from '../utils/maps.mapper.js';
 import { ReportImageInput } from '../utils/PdfBuilder.js';
-import { toReportResponse } from '../utils/report.mapper.js';
+import { toReportResponse, toReportResponseWithActions } from '../utils/report.mapper.js';
 import {
   generatePdf,
   generatePlotImages,
@@ -56,6 +54,7 @@ import {
 import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
+import { buildScopedFilters } from '../utils/buildQueryFilter.js';
 
 async function addMapParentLineage(
   mapId: string,
@@ -91,52 +90,6 @@ function sanitizeDatabaseError(error: any): Error {
     }
   }
   return error;
-}
-
-export function validateReportAccess(
-  report: any,
-  userId: string,
-  userRoles: string[]
-): boolean {
-  const scope = report.scope;
-  const ownerId = report.owner;
-  const isAdmin = userRoles.includes(Roles.ADMIN);
-  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-  const isUser = userRoles.includes(Roles.USER);
-  const isOwner = ownerId === userId;
-  const hasAnyRole = isAdmin || isTechnician || isUser;
-
-  if (scope === 'PUBLIC') {
-    return hasAnyRole;
-  }
-
-  if (scope === 'RESTRICTED') {
-    return isAdmin || isTechnician;
-  }
-
-  if (scope === 'PRIVATE') {
-    return isOwner;
-  }
-
-  return false;
-}
-
-export function validateMapAccess(
-  map: Map,
-  userId: string,
-  userRoles: string[] = []
-): boolean {
-  if (map.scope_type === 'PRIVATE') {
-    return map.owner_id === userId;
-  }
-
-  if (map.scope_type === 'PUBLIC' || map.scope_type === 'RESTRICTED') {
-    return (
-      userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN)
-    );
-  }
-
-  return false;
 }
 
 export async function getReportDataById(
@@ -178,6 +131,7 @@ export async function getReportDataWithMapById(
   mapData: MapResponse;
   mapDatalayers: MapDatalayerAttributes[];
   mapPlots: MapPlotAttributes[];
+  instanceCount: number;
 }> {
   if (!mapId) {
     throw new Error('MapId is required');
@@ -217,6 +171,10 @@ export async function getReportDataWithMapById(
     where: { map_id: mapId },
   });
 
+  const instanceCount = await Instance.count({
+    where: { report_id: reportId },
+  });
+
   const filteredMapDatalayers = mapDatalayers.filter((layer) =>
     report.dataValues?.layers?.includes(layer.id)
   );
@@ -226,6 +184,7 @@ export async function getReportDataWithMapById(
     mapData,
     mapDatalayers: filteredMapDatalayers.map((layer) => layer.dataValues),
     mapPlots: mapPlots.map((plot) => plot.dataValues),
+    instanceCount,
   };
 
   return result;
@@ -445,23 +404,6 @@ export async function createReportService(
   }
 }
 
-function buildReportPermissionFilter(userId: string, userRoles: string[]) {
-  const isAdmin = userRoles.includes(Roles.ADMIN);
-  const isTechnician = userRoles.includes(Roles.TECHNICIAN);
-
-  if (isAdmin || isTechnician) {
-    return {
-      [Op.or]: [
-        { scope: 'PUBLIC' },
-        { scope: 'RESTRICTED' },
-        { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-      ],
-    };
-  }
-
-  throw new Error('User must have at least one valid role');
-}
-
 async function getInstanceCountByReportIds(
   reportIds: string[]
 ): Promise<Record<string, number>> {
@@ -486,16 +428,6 @@ async function getInstanceCountByReportIds(
   return countMap;
 }
 
-function buildReportFilters(
-  filters: FilterParams[],
-  userId: string,
-  userRoles: string[]
-) {
-  const filter = buildQuery(filters, Report);
-  const permissionFilter = buildReportPermissionFilter(userId, userRoles);
-  return { [Op.and]: [filter, permissionFilter] };
-}
-
 function buildReportIncludes() {
   return [
     {
@@ -508,7 +440,7 @@ function buildReportIncludes() {
 export async function listReportsService(
   filters: FilterParams[],
   userId: string,
-  userRoles?: string[],
+  userRoles: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -522,12 +454,8 @@ export async function listReportsService(
       pageSize: number;
     }
 > {
-  if (!userId) {
-    throw new Error('UserId is required');
-  }
 
-  const roles = userRoles ?? [];
-  const combinedFilter = buildReportFilters(filters, userId, roles);
+  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, 'scope');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildReportIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -557,17 +485,22 @@ export async function listReportsService(
   if (select) {
     const responses = reportRows.map(toSelectResponse);
     return isPaginated
-      ? { reports: responses, total: total!, page, pageSize }
+      ? { reports: responses, total: total ?? 0, page, pageSize }
       : responses;
   }
 
   const reportIds = reportRows.map((report) => report.dataValues.id);
   const instanceCounts = await getInstanceCountByReportIds(reportIds);
 
-  const reportsResponse: ReportResponseData[] = reportRows.map((report) => {
+  const reportsResponse = reportRows.map((report) => {
     const reportId = report.dataValues.id;
     const instanceCount = instanceCounts[reportId] ?? 0;
-    const response = toReportResponse(report, instanceCount);
+    const response = toReportResponseWithActions(
+      report,
+      userId,
+      userRoles,
+      instanceCount
+    );
 
     if (response.map) {
       response.map.isOwner =
@@ -595,7 +528,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const permissionFilter = buildReportPermissionFilter(userId, userRoles ?? []);
+  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], 'scope');
 
   const filteredReports = await Report.findAll({
     where: {
@@ -628,9 +561,9 @@ export async function getReportWithMapAndPlotsByIdService(
   mapId: string,
   reportId: string
 ): Promise<ReportResponseData> {
-  const { report, mapData } = await getReportDataWithMapById(mapId, reportId);
+  const { report, mapData, instanceCount } = await getReportDataWithMapById(mapId, reportId);
 
-  const mapInfo = toReportResponse(report, 0, mapData);
+  const mapInfo = toReportResponse(report, instanceCount, mapData);
 
   return mapInfo;
 }
@@ -715,7 +648,7 @@ export async function deleteReportService(
   }
 
   if (!userId) {
-    throw new Error('Owner ID is required');
+    throw new Error('User ID is required');
   }
 
   try {

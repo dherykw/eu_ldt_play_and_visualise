@@ -14,6 +14,7 @@ import {
   selectArrayResponseSchema,
   selectPaginatedResponseSchema,
   standardErrors,
+  standardPublicErrors,
 } from './common-schemas.js';
 
 export const scopeSchema = {
@@ -59,7 +60,7 @@ const simplifiedPlotSchema = {
   },
 };
 
-export const reportItemSchema = {
+export const reportItemBaseSchema = {
   type: 'object',
   properties: {
     id: { type: 'string', format: 'uuid', description: 'ID of the report' },
@@ -76,11 +77,6 @@ export const reportItemSchema = {
       type: 'string',
       format: 'uuid',
       description: 'ID of the map',
-    },
-    owner: {
-      type: 'string',
-      format: 'uuid',
-      description: 'Owner ID of the report',
     },
     scope: scopeSchema,
     layers: {
@@ -128,6 +124,18 @@ export const reportItemSchema = {
   },
 };
 
+export const reportItemSchema = {
+  ...reportItemBaseSchema,
+  properties: {
+    ...reportItemBaseSchema.properties,
+    owner: {
+      type: 'string',
+      format: 'uuid',
+      description: 'Owner ID of the report',
+    },
+  },
+};
+
 export const reportListItemSchema = {
   ...reportItemSchema,
   properties: {
@@ -142,6 +150,16 @@ export const reportListItemSchema = {
         },
       },
     },
+    actions: {
+      type: 'object',
+      description: 'Available actions for the report',
+      properties: {
+        readOnly: {
+          type: 'boolean',
+          description: 'Indicates if the report is read-only for the current user',
+        },
+      },
+    },
   },
 };
 
@@ -151,12 +169,11 @@ const OWNER_ID_EXAMPLE = 'u1s2e3r4-i5d6-7890-abcd-ef1234567890';
 const PLOT_ID_EXAMPLE = 'p1l2o3t4-i5d6-7890-abcd-ef1234567890';
 const LAYER_ID_EXAMPLE = 'l1a2y3e4-r5i6-7890-abcd-ef1234567890';
 
-const baseReportExample = {
+const reportItemExampleBase = {
   id: REPORT_ID_EXAMPLE,
   name: 'Monthly Traffic Report',
   description: 'Monthly summary of traffic data',
   map_id: MAP_ID_EXAMPLE,
-  owner: OWNER_ID_EXAMPLE,
   scope: 'PUBLIC' as const,
   layers: ['traffic_flow'],
   plots: [PLOT_ID_EXAMPLE],
@@ -165,6 +182,11 @@ const baseReportExample = {
   next_run: '2025-02-01T09:00:00Z',
   createdAt: '2025-01-01T10:00:00Z',
   updatedAt: '2025-01-15T14:30:00Z',
+};
+
+const reportItemExample = {
+  ...reportItemExampleBase,
+  owner: OWNER_ID_EXAMPLE,
 };
 
 const mapInfoBasic = {
@@ -265,7 +287,7 @@ export const getReportByNameSchema: FastifySchema = {
       example: [
         {
           id: REPORT_ID_EXAMPLE,
-          name: baseReportExample.name,
+          name: reportItemExample.name,
         },
       ],
     },
@@ -303,11 +325,14 @@ export const listReportsSchema: FastifySchema = {
           items: reportListItemSchema,
           example: [
             {
-              ...baseReportExample,
+              ...reportItemExample,
               instances: 5,
               map: {
                 ...mapInfoBasic,
                 isOwner: false,
+              },
+              actions: {
+                readOnly: false,
               },
             },
           ],
@@ -322,11 +347,14 @@ export const listReportsSchema: FastifySchema = {
           example: {
             data: [
               {
-                ...baseReportExample,
+                ...reportItemExample,
                 instances: 5,
                 map: {
                   ...mapInfoBasic,
                   isOwner: false,
+                },
+                actions: {
+                  readOnly: false,
                 },
               },
             ],
@@ -337,7 +365,7 @@ export const listReportsSchema: FastifySchema = {
         selectPaginatedResponseSchema,
       ],
     },
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -362,7 +390,7 @@ export const createReportSchema: FastifySchema = {
     201: {
       ...reportItemSchema,
       example: {
-        ...baseReportExample,
+        ...reportItemExample,
         updatedAt: '2025-01-01T10:00:00Z',
       },
     },
@@ -391,7 +419,7 @@ export const getReportsSchema: FastifySchema = {
     200: {
       type: 'array',
       items: reportItemSchema,
-      example: [baseReportExample],
+      example: [reportItemExample],
     },
     ...errorResponse403,
     ...standardErrors,
@@ -420,14 +448,30 @@ export const getReportByIdSchema: FastifySchema = {
   },
   response: {
     200: {
-      ...reportItemSchema,
+      ...reportItemBaseSchema,
+      properties: {
+        ...reportItemBaseSchema.properties,
+        actions: {
+          type: 'object',
+          description: 'Available actions for the report',
+          properties: {
+            readOnly: {
+              type: 'boolean',
+              description: 'Indicates if the report is read-only for the current user',
+            },
+          },
+        },
+      },
       example: {
-        ...baseReportExample,
+        ...reportItemExampleBase,
         map: mapInfoComplete,
+        actions: {
+          readOnly: false,
+        },
       },
     },
     ...errorResponse403,
-    ...standardErrors,
+    ...standardPublicErrors,
   },
 };
 
@@ -457,7 +501,7 @@ export const updateReportSchema: FastifySchema = {
     200: {
       ...reportItemSchema,
       example: {
-        ...baseReportExample,
+        ...reportItemExample,
         name: 'Monthly Traffic Report Updated',
         description: 'Updated monthly summary of traffic data',
         scope: 'RESTRICTED',

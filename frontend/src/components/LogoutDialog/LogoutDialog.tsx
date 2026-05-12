@@ -8,9 +8,10 @@
  */
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { useActiveSession } from '../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { useAppConfigContext } from '../../context/AppConfigContext';
-import { logout, redirectToLogin } from '../../services/auth.service';
+import { logout } from '../../services/auth.service';
 import PVDialog from '../PVDialog/PVDialog';
 
 interface Props {
@@ -20,13 +21,16 @@ interface Props {
 
 const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
   const apiService = useContext(ApiServiceContext);
-  const { config } = useAppConfigContext();
+  const { setUser } = useActiveSession();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const handleLogout = async () => {
-    if (apiService && config) {
+    if (apiService) {
+      handleClose();
       await logout(apiService);
-      redirectToLogin(config.apiBaseUrl);
+      setUser(null);
+      navigate('/');
     }
   };
 
@@ -46,7 +50,7 @@ const LogoutDialog = function LogoutDialog({ open, handleClose }: Props) {
         {
           text: t('dialog.logout.buttons.confirm'),
           onClick: () => {
-            handleLogout();
+            void handleLogout();
           },
           variants: { type: 'primary', scope: 'dialog' },
         },

@@ -5,15 +5,15 @@
  *   Fernando Navarro Páez
  */
 import { sequelize } from '@config/db.js';
-import { Op, Order, Transaction } from 'sequelize';
+import { Order, Transaction } from 'sequelize';
 import { Instance } from '../models/instance.model.js';
+import { Report } from '../models/report.model.js';
 import { FilterParams } from '../types/filter.type.js';
 import {
   InstanceCreationData,
   ReportInstance,
 } from '../types/instance.types.js';
-import { MapScope } from '../types/map.types.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
+import { buildQuery, buildScopedFilters } from '../utils/buildQueryFilter.js';
 import { toReportInstance } from '../utils/instance.mapper.js';
 import { createDocumentService } from './document.service.js';
 
@@ -70,7 +70,6 @@ export async function createInstanceWithDocumentService(
 
 export async function getInstanceByIdService(
   id: string,
-  userId: string
 ): Promise<ReportInstance | null> {
   const instance = await Instance.findByPk(id, {
     include: [
@@ -89,22 +88,13 @@ export async function getInstanceByIdService(
     return null;
   }
 
-  const reportInstance = toReportInstance(instance);
-
-  if (reportInstance.report?.scope === MapScope.PRIVATE) {
-    if (reportInstance.report.owner_id !== userId) {
-      const error = new Error('Access denied to this instance');
-      (error as any).statusCode = 403;
-      throw error;
-    }
-  }
-
-  return reportInstance;
+  return toReportInstance(instance);
 }
 
 export async function listInstancesService(
   filters: FilterParams[],
   userId: string,
+  roles: string[],
   page?: number,
   pageSize?: number
 ): Promise<
@@ -116,36 +106,22 @@ export async function listInstancesService(
       pageSize: number;
     }
 > {
-  const filter = buildQuery(filters || [], Instance);
-
-  const permissionFilter = {
-    [Op.or]: [
-      {
-        '$report.scope$': MapScope.PUBLIC,
-      },
-      {
-        '$report.scope$': MapScope.RESTRICTED,
-      },
-      {
-        [Op.and]: [
-          { '$report.scope$': MapScope.PRIVATE },
-          { '$report.owner_id$': userId },
-        ],
-      },
-    ],
-  };
-
-  const combinedFilter =
-    filters && filters.length > 0
-      ? { [Op.and]: [filter, permissionFilter] }
-      : permissionFilter;
+  const instanceFilter = buildQuery(filters || [], Instance);
+  const reportScopeFilter = buildScopedFilters(
+    Report,
+    [],
+    userId,
+    roles,
+    'scope'
+  );
 
   const queryConfig = {
-    where: combinedFilter,
+    where: Object.keys(instanceFilter).length > 0 ? instanceFilter : undefined,
     include: [
       {
         association: 'report',
         required: true,
+        where: reportScopeFilter,
         attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
         include: [
           {

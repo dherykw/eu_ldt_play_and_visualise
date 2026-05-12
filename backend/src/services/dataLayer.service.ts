@@ -30,6 +30,9 @@ import {
   cascadeDeleteDataLayer,
 } from './deleteDependencies/deleteDataLayer.service.js';
 import { listPlotsService } from './plot.service.js';
+import { Map as MapModel } from '@models/map.model.js';
+import { Plot } from '@models/plot.model.js';
+import { MapScope } from '../types/map.types.js';
 
 export async function getDataLayerByNameService(name: string) {
   if (!name) {
@@ -359,4 +362,39 @@ export async function checkDataLayerDependenciesService(dataLayerId: string) {
   const dependencies = await analyzeDataLayerDependencies(dataLayerId);
 
   return dependencies;
+}
+
+export async function getMapsUsingDataLayer(
+  dataLayerId: string
+): Promise<Array<{ id: string; scope: MapScope; owner: string }>> {
+  const mapsUsingLayer = await MapModel.findAll({
+    where: {
+      [Op.or]: [
+        { style_url: dataLayerId },
+        { '$DataLayers.id$': dataLayerId },
+        { '$Plots.data_layer_id$': dataLayerId },
+      ],
+    },
+    include: [
+      {
+        model: DataLayer,
+        as: 'DataLayers',
+        through: { attributes: [] },
+        required: false,
+      },
+      {
+        model: Plot,
+        as: 'Plots',
+        through: { attributes: [] },
+        required: false,
+      },
+    ],
+    attributes: ['id', 'scope_type', 'owner_id'],
+  });
+
+  return mapsUsingLayer.map((map) => ({
+    id: map.id,
+    scope: map.scope_type as MapScope,
+    owner: map.owner_id,
+  }));
 }

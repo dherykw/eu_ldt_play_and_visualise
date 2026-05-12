@@ -9,14 +9,12 @@
  */
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createMapsPVActions } from '../../components/PVDataGrid/createMapsPVActions';
 import PVActionsMenu from '../../components/PVDataGrid/PVActionsMenu';
 import GenericDataGrid from '../../components/PVDataGrid/PVDataGrid';
-import { useApiService } from '../../context/ApiServiceContext';
 import type { ListActions } from '../../crud/CrudView';
-import { DataLayerModel } from '../../models/dataLayers.model';
 import { MapsModel } from '../../models/maps.model';
 import { renderCellWithEllipsis } from '../../utils/ellipsis.utils';
 
@@ -43,9 +41,6 @@ function MapsList({
   onPageSizeChange,
 }: MapsListProps) {
   const { t } = useTranslation();
-  const apiService = useApiService();
-  const [dataLayersMap, setDataLayersMap] = useState<Record<string, string>>({});
-  const [isLoadingDataLayers, setIsLoadingDataLayers] = useState(true);
 
   const muiPage = pagination ? pagination.page - 1 : 0;
 
@@ -53,31 +48,22 @@ function MapsList({
     onPageChange?.(muiPage + 1);
   };
 
-  useEffect(() => {
-    const fetchDataLayers = async () => {
-      try {
-        const response = await apiService.getAll<DataLayerModel>('dataLayers');
-        const dataLayersArray =
-          response && typeof response === 'object' && 'data' in response ? response.data : response;
-        const map: Record<string, string> = {};
-        dataLayersArray?.forEach((dl) => {
-          map[dl.id] = dl.name;
-        });
-        setDataLayersMap(map);
-      } finally {
-        setIsLoadingDataLayers(false);
-      }
-    };
-    void fetchDataLayers();
-  }, [apiService]);
-
   const getActions = useCallback(
     (record: MapsModel) =>
       createMapsPVActions(t, {
         onOpen: actions?.onOpen ? () => actions.onOpen?.(record) : undefined,
-        onEdit: actions?.onEdit ? () => actions.onEdit?.(record) : undefined,
-        onReports: actions?.onReports ? () => actions.onReports?.(record) : undefined,
-        onRemove: actions?.onRemove ? () => actions.onRemove?.(record) : undefined,
+        onEdit:
+          Boolean(record.actions?.readOnly) === false && actions?.onEdit
+            ? () => actions.onEdit?.(record)
+            : undefined,
+        onReports:
+          actions?.onReports && record.actions?.reports
+            ? () => actions.onReports?.(record)
+            : undefined,
+        onRemove:
+          Boolean(record.actions?.readOnly) === false && actions?.onRemove
+            ? () => actions.onRemove?.(record)
+            : undefined,
       }),
     [t, actions],
   );
@@ -103,15 +89,15 @@ function MapsList({
       },
     },
     {
-      field: 'style_url',
+      field: 'style_url_name',
       headerName: t('domains.maps.fields.style'),
       flex: 1,
       sortable: true,
       disableColumnMenu: true,
       renderCell: (params) => {
-        const styleUrl = params.value as string | undefined;
-        if (!styleUrl) return '-';
-        return dataLayersMap[styleUrl] || styleUrl;
+        const styleUrlName = params.value as string | undefined;
+        if (!styleUrlName) return '-';
+        return styleUrlName;
       },
     },
     {
@@ -127,10 +113,6 @@ function MapsList({
       ),
     },
   ];
-
-  if (isLoadingDataLayers) {
-    return null;
-  }
 
   return (
     <GenericDataGrid

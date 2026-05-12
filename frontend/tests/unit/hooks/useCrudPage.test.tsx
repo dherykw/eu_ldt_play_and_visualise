@@ -5,14 +5,14 @@
 import '@testing-library/jest-dom';
 import { renderHook, waitFor } from '@testing-library/react';
 import { act } from 'react';
-import { useCrudPage } from '../../../src/hooks/useCrudPage';
+import { IFilterOperator } from '../../../src/config/interfaces';
+import * as crudUtils from '../../../src/crud/crud.utils';
 import { CRUD_STATE as CS } from '../../../src/crud/crudReducer';
+import type { CrudPageConfig } from '../../../src/crud/types';
+import { useCrudPage } from '../../../src/hooks/useCrudPage';
 import useList from '../../../src/hooks/useList';
 import useMutate from '../../../src/hooks/useMutate';
 import { useMutationCompletion } from '../../../src/hooks/useMutationCompletion';
-import { IFilterOperator } from '../../../src/config/interfaces';
-import type { CrudPageConfig } from '../../../src/crud/types';
-import * as crudUtils from '../../../src/crud/crud.utils';
 
 const mockNavigate = jest.fn();
 const mockParams = {};
@@ -45,6 +45,12 @@ jest.mock('../../../src/context/ApiServiceContext', () => ({
   useApiService: () => ({
     request: mockApiRequest,
   }),
+}));
+
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({
+    user: { roles: ['Admin'] },
+  })),
 }));
 
 interface TestModel {

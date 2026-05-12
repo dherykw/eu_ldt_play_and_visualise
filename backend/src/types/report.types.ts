@@ -35,6 +35,9 @@ export interface ReportResponseData extends BaseReportData {
   createdAt: Date;
   updatedAt: Date;
   map?: MapResponseData;
+  actions?: {
+    readOnly: boolean;
+  };
 }
 
 export interface MapDatalayerData {

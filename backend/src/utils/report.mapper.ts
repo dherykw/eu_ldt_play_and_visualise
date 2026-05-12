@@ -11,6 +11,7 @@ import type { ReportAttributes } from '../models/report.model.js';
 import { MapScope } from '../types/map.types.js';
 import { ReportResponseData } from '../types/report.types.js';
 import { MapResponse } from './maps.mapper.js';
+import { AccessTypeEnum, hasAccessToRecord } from './access.utils.js';
 
 interface ReportSetup extends Partial<ReportAttributes> {
   dataValues?: Partial<ReportAttributes>;
@@ -72,4 +73,28 @@ export function toReportResponse(
   }
 
   return baseResponse;
+}
+
+export function toReportResponseWithActions(
+  report: ReportSetup,
+  userId: string | null,
+  userRoles: string[],
+  instanceCount: number = 0,
+  mapData?: MapResponse
+): Omit<ReportResponseData, 'owner'> {
+  const response = toReportResponse(report, instanceCount, mapData);
+
+  const hasWriteAccess = hasAccessToRecord(
+    AccessTypeEnum.WRITE,
+    { owner: response.owner, scope: response.scope },
+    userId,
+    userRoles
+  );
+
+  response.actions = {
+    readOnly: !hasWriteAccess,
+  };
+
+  const { owner, ...responseWithoutOwner } = response;
+  return responseWithoutOwner;
 }

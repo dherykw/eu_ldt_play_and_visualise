@@ -67,7 +67,7 @@ describe('Sidebar', () => {
     expect(links).toHaveLength(5);
   });
 
-  it('Regular User sees no sidebar links', () => {
+  it('Regular User sees only public sidebar links', () => {
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -85,12 +85,13 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    expect(screen.queryByText('sidebar.maps')).not.toBeInTheDocument();
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.reports')).toBeInTheDocument();
     expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
     expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
     expect(screen.queryByText('maps.datalayers')).not.toBeInTheDocument();
-    const links = screen.queryAllByRole('link');
-    expect(links).toHaveLength(0);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(2);
   });
 
   it('marks active item with data-active attribute', () => {
@@ -120,7 +121,7 @@ describe('Sidebar', () => {
     });
   });
 
-  it('No User sees no links', () => {
+  it('No User sees only public links', () => {
     mockUseActiveSession.mockReturnValue({
       user: null,
     });
@@ -129,11 +130,16 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    const links = screen.queryAllByRole('link');
-    expect(links).toHaveLength(0);
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.reports')).toBeInTheDocument();
+    expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    expect(screen.queryByText('maps.datalayers')).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(2);
   });
 
-  it('User with Empty Roles sees no links', () => {
+  it('User with Empty Roles sees only public links', () => {
     mockUseActiveSession.mockReturnValue({
       user: {
         sub: 'test-sub',
@@ -151,8 +157,13 @@ describe('Sidebar', () => {
         <Sidebar />
       </MemoryRouter>,
     );
-    const links = screen.queryAllByRole('link');
-    expect(links).toHaveLength(0);
+    expect(screen.getByText('sidebar.maps')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.reports')).toBeInTheDocument();
+    expect(screen.queryByText('sidebar.municipalities')).not.toBeInTheDocument();
+    expect(screen.queryByText('sidebar.datasources')).not.toBeInTheDocument();
+    expect(screen.queryByText('maps.datalayers')).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(2);
   });
 
   it('Technician User sees only Technician sidebar links', () => {

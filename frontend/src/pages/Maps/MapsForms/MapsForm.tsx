@@ -23,10 +23,12 @@ import {
 } from '../../../components/Maps/maps.interfaces';
 import { MAP_MODES } from '../../../config/config.const';
 import { APP_ROUTES } from '../../../config/routes.const';
+import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
+import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { applyLayerComparisonResult } from '../../../utils/mapLayerUtils';
 import { useDependencyCheck } from '../hooks/useDependencyCheck';
@@ -117,7 +119,9 @@ function MapsForm({
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
 
-  const { isReadOnly, setIsReadOnly } = useReadOnly();
+  const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
+  const { user } = useActiveSession();
+  const isUserLoggedIn = !!user;
 
   const navigate = useNavigate();
 
@@ -304,6 +308,17 @@ function MapsForm({
     [mapErrorsFromController],
   );
 
+  const readOnlyMunicipalityNames = useMemo(() => {
+    if (!initialData?.municipalities) return undefined;
+    return (initialData.municipalities as unknown as Array<{ name?: string }>)
+      .filter((m) => typeof m === 'object' && m?.name)
+      .map((m) => m.name!);
+  }, [initialData?.municipalities]);
+
+  const readOnlyStyleName = useMemo(() => {
+    return (initialData as unknown as { style_url_name?: string })?.style_url_name;
+  }, [initialData]);
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -337,6 +352,9 @@ function MapsForm({
       onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
       disableExportButton={disableExportButton}
       isTablet={isTablet}
+      readOnlyMunicipalityNames={readOnlyMunicipalityNames}
+      readOnlyStyleName={readOnlyStyleName}
+      isUserLoggedIn={isUserLoggedIn}
     />
   );
 
@@ -358,6 +376,7 @@ function MapsForm({
       actualIsSubmitting={isSubmitting}
       isSubmitDisabled={isSubmitDisabled}
       isReadOnly={isReadOnly}
+      isEmbedded={isEmbedded}
       onShowCancel={onShowCancel}
       handleSetMapMode={handleSetMapMode}
       currentMapMode={currentMapMode}
@@ -368,6 +387,7 @@ function MapsForm({
       mapId={initialData?.id}
       onSummaryClick={openSummaryDialog}
       isTablet={isTablet}
+      allowReports={initialData?.actions?.reports}
     />
   );
 
@@ -376,10 +396,28 @@ function MapsForm({
     name: 'municipalities',
   });
 
+  const isReadOnlyMode = !!(initialData as { actions?: { readOnly?: boolean } })?.actions?.readOnly;
+
+  const initialMunicipalitiesData = useMemo(() => {
+    const municipalities = initialData?.municipalities;
+    if (!municipalities?.length) return undefined;
+    return municipalities as unknown as MunicipalitiesModel[];
+  }, [initialData?.municipalities]);
+
+  const selectedMunicipalityIds = useMemo(
+    () =>
+      selectedMunicipalities?.map((m: string | { id: string }) =>
+        typeof m === 'string' ? m : m.id,
+      ) ?? [],
+    [selectedMunicipalities],
+  );
+
   const { combinedBoundary } = useMunicipalityBoundaries({
-    selectedMunicipalities,
+    selectedMunicipalities: selectedMunicipalityIds,
     apiService,
     trackingState,
+    disableFetch: isReadOnlyMode,
+    initialMunicipalities: initialMunicipalitiesData,
   });
 
   const visualizationProps: MapsFormVisualizationProps = useMemo(
@@ -451,11 +489,12 @@ function MapsForm({
         isOpen={isSummaryDialogOpen}
         onClose={closeSummaryDialog}
         mapName={getValues('name')}
-        mapStyle={getValues('style_url')}
+        mapStyle={readOnlyStyleName ?? ''}
         mapScope={getValues('scope')}
         plots={currentPlots}
         layers={getValues('layers')}
-        municipalities={getValues('municipalities')}
+        municipalities={(initialData?.municipalities ?? []) as unknown as MunicipalitiesModel[]}
+        isUserLoggedIn={isUserLoggedIn}
       />
       <UnsavedChangesGuard isDirty={isDirty && !isReadOnly} />
     </Box>

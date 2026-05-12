@@ -28,6 +28,7 @@ describe('MapsFormToolbar', () => {
     mapId: undefined,
     enableFirstPersonView: false,
     isTablet: false,
+    isEmbedded: false,
   };
 
   beforeEach(() => {
@@ -53,6 +54,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(
@@ -79,6 +81,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(
@@ -105,6 +108,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(
@@ -131,6 +135,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.buttons.mapSettings' }));
@@ -156,6 +161,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -191,6 +197,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
@@ -216,6 +223,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -238,6 +246,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.saving' })).toBeInTheDocument();
@@ -262,6 +271,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).not.toBeDisabled();
@@ -284,6 +294,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByRole('button', { name: 'common.save' })).toBeDisabled();
@@ -308,6 +319,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(
@@ -334,6 +346,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={defaultProps.isTablet}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.queryAllByRole('button', { name: 'common.save' })).toHaveLength(1);
@@ -359,6 +372,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     // Verify that the component renders without errors with isTablet=true
@@ -384,6 +398,7 @@ describe('MapsFormToolbar', () => {
         mapId={defaultProps.mapId}
         enableFirstPersonView={defaultProps.enableFirstPersonView}
         isTablet={false}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     // Verify that the component renders without errors with isTablet=false

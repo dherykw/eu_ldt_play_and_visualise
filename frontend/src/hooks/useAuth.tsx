@@ -6,19 +6,39 @@
  *   Luis Aviles
  *   Anthony Leon
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import { User } from '../models/user.model';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
-import { isAuthenticated, redirectToLogin, refreshTokens } from '../services/auth.service';
+import {
+  hasSessionEvidence,
+  isAuthenticated,
+  redirectToLogin,
+  refreshTokens,
+} from '../services/auth.service';
 
-const useAuth = () => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { setUser, setExpiredActiveSession } = useActiveSession();
+interface UseAuthOptions {
+  required?: boolean;
+}
+
+let refreshIntervalId: NodeJS.Timeout | undefined;
+
+function clearRefreshInterval() {
+  if (refreshIntervalId) {
+    clearInterval(refreshIntervalId);
+    refreshIntervalId = undefined;
+  }
+}
+
+const useAuth = ({ required = true }: UseAuthOptions = {}) => {
+  const { user, setUser, setExpiredActiveSession } = useActiveSession();
+  const [currentUser, setCurrentUser] = useState<User | null>(user);
+  const [loading, setLoading] = useState(!user);
   const { config } = useAppConfigContext();
+  const userRef = useRef(user);
+  userRef.current = user;
 
   const apiService = useMemo(() => {
     if (config) {
@@ -28,10 +48,26 @@ const useAuth = () => {
   }, [config]);
 
   useEffect(() => {
-    let intervalId: NodeJS.Timeout | undefined;
+    if (!user) {
+      clearRefreshInterval();
+    }
+    setCurrentUser(user);
+  }, [user]);
+
+  useEffect(() => {
+    if (userRef.current) {
+      setCurrentUser(userRef.current);
+      setLoading(false);
+      return;
+    }
 
     const fetchUser = async () => {
       if (!config || !apiService) {
+        setLoading(false);
+        return;
+      }
+
+      if (!required && !hasSessionEvidence()) {
         setLoading(false);
         return;
       }
@@ -46,21 +82,23 @@ const useAuth = () => {
         const loggedUser = await isAuthenticated(apiService);
         setUser(loggedUser);
         setCurrentUser(loggedUser);
+        sessionStorage.removeItem('auth_callback');
 
-        intervalId = setInterval(async () => {
+        clearRefreshInterval();
+        refreshIntervalId = setInterval(async () => {
           try {
             await refreshTokens(apiService);
           } catch (error) {
             if (!(error instanceof CustomError && error.category === 'network')) {
               setExpiredActiveSession(true);
             }
-            if (intervalId) {
-              clearInterval(intervalId);
-            }
+            clearRefreshInterval();
           }
         }, refreshInterval);
       } catch (error) {
-        if (!(error instanceof CustomError && error.category === 'network')) {
+        sessionStorage.removeItem('auth_callback');
+        sessionStorage.removeItem('token');
+        if (required && !(error instanceof CustomError && error.category === 'network')) {
           redirectToLogin(config.apiBaseUrl);
         }
       } finally {
@@ -70,11 +108,9 @@ const useAuth = () => {
     fetchUser();
 
     return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
+      clearRefreshInterval();
     };
-  }, [setUser, setExpiredActiveSession, config, apiService]);
+  }, [setUser, setExpiredActiveSession, config, apiService, required]);
 
   return { loading, user: currentUser };
 };

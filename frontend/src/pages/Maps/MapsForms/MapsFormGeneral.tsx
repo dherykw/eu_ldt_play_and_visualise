@@ -36,6 +36,9 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onReports?: () => void;
   readonly disableExportButton: boolean;
   readonly isTablet: boolean;
+  readonly readOnlyMunicipalityNames?: string[];
+  readonly readOnlyStyleName?: string;
+  readonly isUserLoggedIn?: boolean;
 }
 
 function MapsFormGeneral({
@@ -70,6 +73,9 @@ function MapsFormGeneral({
   onEditPlot,
   onDeletePlot,
   onTogglePlotVisibility,
+  readOnlyMunicipalityNames,
+  readOnlyStyleName,
+  isUserLoggedIn,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -106,7 +112,7 @@ function MapsFormGeneral({
         >
           {mapName}
         </Typography>
-        {isReadOnly && (
+        {isReadOnly && isUserLoggedIn && (
           <Tooltip title={t('common.edit')}>
             <IconButton aria-label="Edit map" onClick={onEdit} data-testid="edit-map-button">
               <CreateOutlinedIcon sx={{ color: '#21272A' }} />
@@ -203,6 +209,8 @@ function MapsFormGeneral({
           validateName={validateName}
           isReadOnly={isReadOnly}
           mapStyleError={mapStyleError}
+          readOnlyMunicipalityNames={readOnlyMunicipalityNames}
+          readOnlyStyleName={readOnlyStyleName}
         />
       )}
 

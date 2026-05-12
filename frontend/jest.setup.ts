@@ -14,6 +14,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: stableT, // Use the stable reference
     i18n: {
+      language: 'en-GB',
       changeLanguage: () => new Promise(() => {}),
       // you can add other i18n properties here if your component relies on them
     },

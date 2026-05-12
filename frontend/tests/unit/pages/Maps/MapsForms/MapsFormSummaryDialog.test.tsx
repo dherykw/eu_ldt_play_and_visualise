@@ -5,8 +5,9 @@
  *   Fernando Navarro Páez
  */
 import { render } from '@testing-library/react';
+import { MapLayer, MapPlot } from '../../../../../src/models/maps.model';
+import { MunicipalitiesModel } from '../../../../../src/models/municipalities.model';
 import { MapsFormSummaryDialog } from '../../../../../src/pages/Maps/MapsForms/MapsFormSummaryDialog';
-import { MapPlot, MapLayer } from '../../../../../src/models/maps.model';
 
 const mockMapSummary = jest.fn();
 
@@ -61,7 +62,24 @@ describe('MapsFormSummaryDialog', () => {
     },
   ];
 
-  const mockMunicipalities = ['municipality-1', 'municipality-2'];
+  const mockMunicipalities: MunicipalitiesModel[] = [
+    {
+      id: 'municipality-1',
+      name: 'Municipality 1',
+      region: 'Region 1',
+      geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 },
+      createdAt: '2024-01-01',
+      updatedAt: '2024-01-01',
+    },
+    {
+      id: 'municipality-2',
+      name: 'Municipality 2',
+      region: 'Region 2',
+      geographicalBoundary: { minLatitude: 0, minLongitude: 0, maxLatitude: 1, maxLongitude: 1 },
+      createdAt: '2024-01-01',
+      updatedAt: '2024-01-01',
+    },
+  ];
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -79,6 +97,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
+          isUserLoggedIn={true}
         />,
       );
 
@@ -92,6 +111,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
+        isUserLoggedIn: true,
       });
     });
 
@@ -106,6 +126,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
+          isUserLoggedIn={true}
         />,
       );
 
@@ -119,6 +140,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
+        isUserLoggedIn: true,
       });
     });
 
@@ -133,6 +155,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
+          isUserLoggedIn={true}
         />,
       );
 
@@ -146,6 +169,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
+        isUserLoggedIn: true,
       });
     });
   });

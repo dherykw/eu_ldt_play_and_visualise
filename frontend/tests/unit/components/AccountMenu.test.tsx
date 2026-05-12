@@ -5,9 +5,17 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import AccountMenu from '../../../src/components/AccountMenu/AccountMenu';
+import { useActiveSession } from '../../../src/context/ActiveSessionContext';
+import { useAppConfigContext } from '../../../src/context/AppConfigContext';
 
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(),
+}));
+jest.mock('../../../src/context/AppConfigContext', () => ({
+  useAppConfigContext: jest.fn(),
+}));
 jest.mock('../../../src/components/LogoutDialog/LogoutDialog', () => ({
   __esModule: true,
   default: jest.fn(({ open, handleClose }) => {
@@ -28,6 +36,18 @@ describe('AccountMenu', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+      setUser: jest.fn(),
+    });
+    (useAppConfigContext as jest.Mock).mockReturnValue({
+      config: { apiBaseUrl: 'http://localhost:3000/api' },
+      loading: false,
+      error: null,
+      retry: jest.fn(),
+    });
   });
 
   test('should render the AccountMenu when open', () => {

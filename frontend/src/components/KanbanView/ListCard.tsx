@@ -16,6 +16,7 @@ import {
   Chip,
   Tooltip,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,29 +30,56 @@ interface ListCardItem {
   name: string;
   description?: string;
   imageUrl?: string;
+  scope?: string;
 }
 
 interface ListCardProps<TModel extends ListCardItem> {
   readonly card: TModel;
   readonly actions: ListActions<TModel>;
   readonly handleOpenShowMap: (card: TModel) => void;
+  readonly isReadOnly: boolean;
+  readonly allowReports: boolean;
 }
 
 export default function ListCard<TModel extends ListCardItem>({
   card,
   actions: newActions,
   handleOpenShowMap,
+  isReadOnly,
+  allowReports,
 }: ListCardProps<TModel>) {
   const { t } = useTranslation();
+  const theme = useTheme();
+
+  const scopeChipStyles = {
+    PUBLIC: {
+      color: theme.palette.success.main,
+      backgroundColor: theme.palette.success.light,
+    },
+    RESTRICTED: {
+      color: theme.palette.primary.main,
+      backgroundColor: '#D8E2FF',
+    },
+    PRIVATE: {
+      color: theme.palette.error.main,
+      backgroundColor: theme.palette.error.light,
+    },
+  };
+
+  const chipStyles =
+    (card.scope && scopeChipStyles[card.scope as keyof typeof scopeChipStyles]) ??
+    scopeChipStyles.PUBLIC;
 
   const actions = useMemo(
     () =>
       createMapsPVActions(t, {
-        onEdit: newActions?.onEdit ? () => newActions.onEdit?.(card) : undefined,
-        onReports: newActions?.onReports ? () => newActions.onReports?.(card) : undefined,
-        onRemove: newActions?.onRemove ? () => newActions.onRemove?.(card) : undefined,
+        onEdit: !isReadOnly && newActions?.onEdit ? () => newActions.onEdit?.(card) : undefined,
+        onReports:
+          allowReports && newActions?.onReports ? () => newActions.onReports?.(card) : undefined,
+        onRemove:
+          !isReadOnly && newActions?.onRemove ? () => newActions.onRemove?.(card) : undefined,
       }),
-    [t, newActions, card],
+    [t, newActions, card, isReadOnly],
   );
 
   return (
@@ -79,11 +107,10 @@ export default function ListCard<TModel extends ListCardItem>({
         onClick={(e) => e.stopPropagation()}
       >
         <Chip
-          label={t('common.information')}
+          label={t(`domains.maps.scopeTypes.${card.scope}`)}
           size="small"
           sx={{
-            backgroundColor: '#D8E2FF',
-            color: '#004494',
+            ...chipStyles,
             fontWeight: 'bold',
             display: 'flex',
             alignItems: 'center',

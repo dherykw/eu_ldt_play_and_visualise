@@ -23,6 +23,10 @@ export interface LayerItem {
   name: string;
 }
 
+export interface ReportActions {
+  readOnly: boolean;
+}
+
 export interface ReportsModel {
   id: string;
   name: string;
@@ -55,6 +59,7 @@ export interface ReportsModel {
       };
     }>;
   };
+  actions?: ReportActions;
 }
 
 export interface ReportsFormData {

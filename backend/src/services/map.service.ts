@@ -30,18 +30,18 @@ import {
   MapScope,
   MapWithDataLayerPlot,
 } from '../types/map.types.js';
+import { Roles } from '../types/roles.enum.js';
 import {
   createAssetHandler,
   deleteAssetHandler,
   updateAssetHandler,
 } from '../utils/assetHelper.js';
-import { buildQuery } from '../utils/buildQueryFilter.js';
 import {
   processMapLayerDependencies,
   processMapPlotDependencies,
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
-import { MapResponse, toMapResponse } from '../utils/maps.mapper.js';
+import { MapResponse, toMapResponse, toMapResponseWithActions } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { getDataLayerByIdService } from './dataLayer.service.js';
@@ -49,6 +49,26 @@ import {
   analyzeMapDependencies,
   cascadeDeleteMap,
 } from './deleteDependencies/deleteMap.service.js';
+import { buildScopedFilters } from '../utils/buildQueryFilter.js';
+
+export async function hasReportsActions(
+  mapId: string,
+  userRoles: string[]
+): Promise<boolean> {
+  const isAdminOrTechnician = userRoles.includes(Roles.ADMIN) || userRoles.includes(Roles.TECHNICIAN);
+  
+  if (isAdminOrTechnician) {
+    return true;
+  }
+
+  const publicReport = await Report.findOne({
+    where: { map_id: mapId, scope: MapScope.PUBLIC },
+    attributes: ['id'],
+    raw: true,
+  });
+
+  return publicReport !== null;
+}
 
 export async function getMapByNameService(name: string) {
   if (!name) {
@@ -262,6 +282,11 @@ export async function createMapService(body: MapBody, userId: string) {
             attributes: ['configuration'],
           },
         },
+        {
+          model: DataLayer,
+          as: 'styleDataLayer',
+          attributes: ['id', 'name'],
+        },
       ],
       transaction,
     });
@@ -277,19 +302,16 @@ export async function createMapService(body: MapBody, userId: string) {
   }
 }
 
-export async function getMapByIdService(mapId: string) {
+export async function getMapByIdService(
+  mapId: string,
+  userRoles?: string[]
+) {
   if (!mapId) {
     throw new Error('MapId is required');
   }
 
   const map = await Map.findByPk(mapId, {
-    include: [
-      {
-        model: Municipality,
-        as: 'Municipalities',
-        through: { attributes: [] },
-      },
-    ],
+    include: buildMapIncludes(),
   });
   if (!map) {
     throw new Error('Map not found');
@@ -325,21 +347,12 @@ export async function getMapByIdService(mapId: string) {
     subQuery: false,
   });
 
-  return toMapResponse(map, { dlRows, plotRows });
-}
+  const response = toMapResponse(map, { dlRows, plotRows });
+  
+  const reportAction = await hasReportsActions(mapId, userRoles ?? []);
+  response.actions.reports = reportAction;
 
-function buildMapFilters(filters: FilterParams[], userId: string) {
-  const filter = buildQuery(filters, Map);
-
-  const permissionFilter = {
-    [Op.or]: [
-      { scope_type: MapScope.PUBLIC },
-      { scope_type: MapScope.RESTRICTED },
-      { [Op.and]: [{ scope_type: MapScope.PRIVATE }, { owner_id: userId }] },
-    ],
-  };
-
-  return { [Op.and]: [filter, permissionFilter] };
+  return response;
 }
 
 function buildMapIncludes() {
@@ -348,6 +361,11 @@ function buildMapIncludes() {
       model: Municipality,
       as: 'Municipalities',
       through: { attributes: [] },
+    },
+    {
+      model: DataLayer,
+      as: 'styleDataLayer',
+      attributes: ['id', 'name'],
     },
   ];
 }
@@ -401,6 +419,7 @@ function groupByMapId(rows: any[]): Record<string, any[]> {
 export async function listMapsService(
   filters: FilterParams[],
   userId: string,
+  roles: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -414,7 +433,7 @@ export async function listMapsService(
       pageSize: number;
     }
 > {
-  const combinedFilter = buildMapFilters(filters, userId);
+  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, 'scope_type');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildMapIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -457,10 +476,19 @@ export async function listMapsService(
     const dlByMapId = groupByMapId(dlRows);
     const plotByMapId = groupByMapId(plotRows);
 
-    mapResponses = maps.map((map) =>
-      toMapResponse(map, {
-        dlRows: dlByMapId[map.id] ?? [],
-        plotRows: plotByMapId[map.id] ?? [],
+    mapResponses = await Promise.all(
+      maps.map(async (map) => {
+        const reportAction = await hasReportsActions(map.id, roles);
+        return toMapResponseWithActions(
+          map,
+          userId,
+          roles,
+          reportAction,
+          {
+            dlRows: dlByMapId[map.id] ?? [],
+            plotRows: plotByMapId[map.id] ?? [],
+          }
+        );
       })
     );
   }

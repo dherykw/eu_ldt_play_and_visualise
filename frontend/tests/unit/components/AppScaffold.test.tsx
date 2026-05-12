@@ -11,7 +11,21 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AppScaffold from '../../../src/components/AppScaffold/AppScaffold';
+import { useActiveSession } from '../../../src/context/ActiveSessionContext';
 import { AppConfigProvider } from '../../../src/context/AppConfigContext';
+
+jest.mock('../../../src/hooks/useAuth', () => jest.fn(() => ({ loading: false, user: null })));
+
+jest.mock('../../../src/context/ActiveSessionContext', () => ({
+  useActiveSession: jest.fn(() => ({ user: null })),
+}));
+
+jest.mock('../../../src/components/CookieBanner/CookiePreferencesButton', () => {
+  function CookiePreferencesButtonMock({ onClick }: { readonly onClick: () => void }) {
+    return <button onClick={onClick}>Cookie Preferences</button>;
+  }
+  return CookiePreferencesButtonMock;
+});
 
 jest.mock('@mui/material', () => ({
   ...jest.requireActual('@mui/material'),
@@ -68,7 +82,7 @@ describe('AppScaffold component', () => {
     render(
       <MemoryRouter>
         <AppConfigProvider>
-          <AppScaffold />
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
         </AppConfigProvider>
       </MemoryRouter>,
     );
@@ -83,7 +97,7 @@ describe('AppScaffold component', () => {
     render(
       <MemoryRouter>
         <AppConfigProvider>
-          <AppScaffold />
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
         </AppConfigProvider>
       </MemoryRouter>,
     );
@@ -107,7 +121,7 @@ describe('AppScaffold component', () => {
     render(
       <MemoryRouter initialEntries={['/test']}>
         <AppConfigProvider>
-          <AppScaffold />
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
           <Routes>
             <Route path="/test" element={<MockDataSources />} />
           </Routes>
@@ -134,7 +148,7 @@ describe('AppScaffold component', () => {
     render(
       <MemoryRouter>
         <AppConfigProvider>
-          <AppScaffold />
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
         </AppConfigProvider>
       </MemoryRouter>,
     );
@@ -156,7 +170,7 @@ describe('AppScaffold component', () => {
       <MemoryRouter initialEntries={['/test-path']}>
         <AppConfigProvider>
           <Routes>
-            <Route path="/test-path" element={<AppScaffold />}>
+            <Route path="/test-path" element={<AppScaffold onOpenCookiePreferences={jest.fn()} />}>
               <Route index element={<div>Test Content</div>} />
             </Route>
           </Routes>
@@ -181,7 +195,7 @@ describe('AppScaffold component', () => {
       >
         <AppConfigProvider>
           <Routes>
-            <Route path="/test-path" element={<AppScaffold />}>
+            <Route path="/test-path" element={<AppScaffold onOpenCookiePreferences={jest.fn()} />}>
               <Route index element={<div>Test Content with Timestamp</div>} />
             </Route>
           </Routes>
@@ -191,5 +205,33 @@ describe('AppScaffold component', () => {
 
     expect(container).toBeInTheDocument();
     expect(screen.getByText('Test Content with Timestamp')).toBeInTheDocument();
+  });
+
+  it('shows CookiePreferencesButton when user is logged in', () => {
+    (useActiveSession as jest.Mock).mockReturnValue({ user: { id: '1', name: 'Test User' } });
+
+    render(
+      <MemoryRouter>
+        <AppConfigProvider>
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Cookie Preferences')).toBeInTheDocument();
+  });
+
+  it('hides CookiePreferencesButton when user is not logged in', () => {
+    (useActiveSession as jest.Mock).mockReturnValue({ user: null });
+
+    render(
+      <MemoryRouter>
+        <AppConfigProvider>
+          <AppScaffold onOpenCookiePreferences={jest.fn()} />
+        </AppConfigProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByText('Cookie Preferences')).not.toBeInTheDocument();
   });
 });

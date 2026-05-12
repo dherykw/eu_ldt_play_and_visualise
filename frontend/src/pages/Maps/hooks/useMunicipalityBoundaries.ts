@@ -17,6 +17,9 @@ interface UseMunicipalityBoundariesParams {
   selectedMunicipalities: string[];
   apiService: IApiService;
   trackingState: MapTrackingState;
+  disableFetch?: boolean;
+  initialMunicipalities?: MunicipalitiesModel[];
+  loadingDelay?: number;
 }
 
 interface UseMunicipalityBoundariesReturn {
@@ -30,10 +33,18 @@ export function useMunicipalityBoundaries({
   selectedMunicipalities,
   apiService,
   trackingState,
+  disableFetch = false,
+  initialMunicipalities,
+  loadingDelay = 1000,
 }: UseMunicipalityBoundariesParams): UseMunicipalityBoundariesReturn {
   const [boundaries, setBoundaries] = useState<GeographicalBoundary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+
+  const initialBoundaries = useMemo(
+    () => initialMunicipalities?.map((m) => m.geographicalBoundary) ?? [],
+    [initialMunicipalities],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +54,21 @@ export function useMunicipalityBoundaries({
         setBoundaries([]);
         setIsLoading(false);
         setError(null);
+        return;
+      }
+
+      if (disableFetch) {
+        if (initialBoundaries.length > 0) {
+          setIsLoading(true);
+          await new Promise((resolve) => setTimeout(resolve, loadingDelay));
+
+          if (!cancelled) {
+            setBoundaries(initialBoundaries);
+            setIsLoading(false);
+          }
+        } else {
+          setIsLoading(false);
+        }
         return;
       }
 
@@ -75,7 +101,7 @@ export function useMunicipalityBoundaries({
     return () => {
       cancelled = true;
     };
-  }, [selectedMunicipalities, apiService]);
+  }, [selectedMunicipalities, apiService, disableFetch, initialBoundaries]);
 
   const combinedBoundary = useMemo(() => {
     const baseBoundary =

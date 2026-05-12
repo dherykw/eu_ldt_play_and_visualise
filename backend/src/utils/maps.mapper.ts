@@ -6,6 +6,7 @@
  *   Luis Aviles
  */
 import { MapLayersPlots, MapScope } from '../types/map.types';
+import { AccessTypeEnum, hasAccessToRecord } from './access.utils.js';
 
 export interface Municipality {
   id: string;
@@ -25,10 +26,15 @@ export interface MapResponse {
   scope: MapScope;
   description: string;
   style_url: string;
+  style_url_name?: string;
   map_image: string;
   municipalities: Municipality[];
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
+  actions: {
+    readOnly: boolean;
+    reports: boolean;
+  };
 }
 
 export function toMapResponse(
@@ -93,9 +99,37 @@ export function toMapResponse(
     scope: map?.dataValues?.scope_type ?? map?.scope_type,
     description: map?.dataValues?.description ?? map?.description,
     style_url: map?.dataValues?.style_url ?? map?.style_url,
+    style_url_name: map?.dataValues?.styleDataLayer?.name ?? map?.styleDataLayer?.name,
     map_image: map?.dataValues?.map_image ?? map?.map_image,
     municipalities,
     layers,
     plots,
+    actions: {
+      readOnly: false,
+      reports: true,
+    },
   };
+}
+
+export function toMapResponseWithActions(
+  map: any,
+  userId: string | null,
+  userRoles: string[],
+  reportAction: boolean,
+  opts?: { dlRows?: any[]; plotRows?: any[] }
+): Omit<MapResponse, 'owner'> {
+  const response = toMapResponse(map, opts);
+
+  const hasWriteAccess = hasAccessToRecord(
+    AccessTypeEnum.WRITE,
+    { owner: response.owner, scope: response.scope },
+    userId,
+    userRoles
+  );
+
+  response.actions.readOnly = !hasWriteAccess;
+  response.actions.reports = reportAction;
+
+  const { owner, ...responseWithoutOwner } = response;
+  return responseWithoutOwner;
 }

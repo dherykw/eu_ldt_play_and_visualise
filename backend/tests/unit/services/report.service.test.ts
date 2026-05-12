@@ -20,6 +20,7 @@ import {
   removeParentLineage,
   updateAssetWithLineage,
 } from '../../../src/services/asset.service.js';
+import { getMapByIdService } from '../../../src/services/map.service.js';
 import {
   createReportService,
   deleteReportService,
@@ -50,6 +51,7 @@ vi.mock('../../../src/models/mapPlot.model.js');
 vi.mock('../../../src/models/plot.model.js');
 vi.mock('../../../src/utils/assetHelper.js');
 vi.mock('../../../src/services/asset.service.js');
+vi.mock('../../../src/services/map.service.js');
 vi.mock('../../../src/utils/report.utils.js');
 vi.mock('../../../src/services/mapExport.service.js');
 
@@ -604,17 +606,9 @@ describe('Report Service', () => {
         BASE_MOCK_REPORT_RESTRICTED,
       ];
 
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
       const expectedCombinedFilter = {
         [Op.and]: [
           { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
         ],
       };
 
@@ -629,6 +623,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
+        attributes: undefined,
         order: [['updated_at', 'DESC']],
         include: [
           {
@@ -643,77 +638,23 @@ describe('Report Service', () => {
       expect(result[1].instances).toBe(0);
       expect(result[0].map?.isOwner).toBe(true);
       expect(result[1].map?.isOwner).toBe(false);
+      expect(result[0].actions?.readOnly).toBe(false);
+      expect(result[1].actions?.readOnly).toBe(false);
     });
 
-    it('should list reports with filters successfully for technician', async () => {
-      const userId = 'user-123';
-      const userRoles = [Roles.TECHNICIAN];
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'lk', value: 'Test Report' },
-      ];
-
-      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
-
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
-      const expectedCombinedFilter = {
-        [Op.and]: [
-          { name: { [Op.iLike]: '%Test Report%' } },
-          expectedPermissionFilter,
-        ],
-      };
-
-      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
-      vi.mocked(Instance.findAll).mockResolvedValue([]);
-
-      const result = await listReportsService(filters, userId, userRoles);
-
-      expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
-        order: [['updated_at', 'DESC']],
-        include: [
-          {
-            model: Map,
-            as: 'map',
-          },
-        ],
-      });
-
-      expect(result).toHaveLength(1);
-    });
-
-    it('should throw error when user role is USER', async () => {
-      const userId = 'user-123';
-      const userRoles = [Roles.USER];
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'lk', value: 'Test Report' },
-      ];
-
-      await expect(
-        listReportsService(filters, userId, userRoles)
-      ).rejects.toThrow('User must have at least one valid role');
-    });
-
-    it('should list reports without filters successfully', async () => {
+    it('should list reports without filters successfully for admin', async () => {
       const userId = 'user-123';
       const userRoles = [Roles.ADMIN];
 
       const mockReports = [BASE_MOCK_REPORT_PUBLIC];
 
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
       const expectedCombinedFilter = {
-        [Op.and]: [{}, expectedPermissionFilter],
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
@@ -727,6 +668,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: expectedCombinedFilter,
+        attributes: undefined,
         order: [['updated_at', 'DESC']],
         include: [
           {
@@ -738,16 +680,7 @@ describe('Report Service', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].map?.isOwner).toBe(true);
-    });
-
-    it('should throw error when userId is missing', async () => {
-      const filters: FilterParams[] = [
-        { field: 'name', op: 'equals', value: 'Test Report' },
-      ];
-
-      await expect(listReportsService(filters, '')).rejects.toThrow(
-        'UserId is required'
-      );
+      expect(result[0].actions?.readOnly).toBe(false);
     });
 
     it('should return empty array when no reports found', async () => {
@@ -764,14 +697,30 @@ describe('Report Service', () => {
       expect(result).toEqual([]);
     });
 
-    it('should throw error when user has no valid roles', async () => {
+    it('should return only PUBLIC reports when user has no valid roles', async () => {
       const userId = 'user-123';
       const userRoles: string[] = [];
       const filters: FilterParams[] = [];
 
-      await expect(
-        listReportsService(filters, userId, userRoles)
-      ).rejects.toThrow('User must have at least one valid role');
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(filters, userId, userRoles) as ReportResponseData[];
+
+      expect(Report.findAll).toHaveBeenCalledWith({
+        where: { scope: MapScope.PUBLIC },
+        attributes: undefined,
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
+      });
+      expect(result).toHaveLength(1);
+      expect(result[0].actions?.readOnly).toBe(true);
     });
 
     it('should return only id and name when select parameter is true', async () => {
@@ -793,15 +742,13 @@ describe('Report Service', () => {
         },
       ];
 
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
       const expectedCombinedFilter = {
-        [Op.and]: [{}, expectedPermissionFilter],
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
       };
 
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
@@ -850,15 +797,13 @@ describe('Report Service', () => {
         },
       ];
 
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { [Op.and]: [{ scope: 'PRIVATE' }, { owner_id: userId }] },
-        ],
-      };
       const expectedCombinedFilter = {
-        [Op.and]: [{}, expectedPermissionFilter],
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
       };
 
       vi.mocked(Report.findAndCountAll).mockResolvedValue({
@@ -893,6 +838,147 @@ describe('Report Service', () => {
         pageSize: 10,
       });
       expect(Instance.findAll).not.toHaveBeenCalled();
+    });
+
+    it('should return readOnly=false for technician who owns the report', async () => {
+      const userId = 'user-1';
+      const userRoles = [Roles.TECHNICIAN];
+      const filters: FilterParams[] = [];
+
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
+
+      const expectedCombinedFilter = {
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
+      };
+
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles
+      ) as ReportResponseData[];
+
+      expect(Report.findAll).toHaveBeenCalledWith({
+        where: expectedCombinedFilter,
+        attributes: undefined,
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
+      });
+
+      expect(result).toHaveLength(1);
+      expect(result[0].actions?.readOnly).toBe(false);
+    });
+
+    it('should return readOnly=true for technician who does not own a PUBLIC report', async () => {
+      const userId = 'user-999';
+      const userRoles = [Roles.TECHNICIAN];
+      const filters: FilterParams[] = [];
+
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
+
+      const expectedCombinedFilter = {
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
+      };
+
+      vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles
+      ) as ReportResponseData[];
+
+      expect(Report.findAll).toHaveBeenCalledWith({
+        where: expectedCombinedFilter,
+        attributes: undefined,
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
+      });
+
+      expect(result).toHaveLength(1);
+      expect(result[0].actions?.readOnly).toBe(true);
+    });
+
+    it('should return paginated response with actions field', async () => {
+      const userId = 'user-123';
+      const userRoles = [Roles.ADMIN];
+      const filters: FilterParams[] = [];
+
+      const mockReports = [BASE_MOCK_REPORT_PUBLIC];
+
+      const expectedCombinedFilter = {
+        [Op.or]: [
+          { owner_id: userId },
+          { scope: MapScope.PUBLIC },
+          { scope: MapScope.RESTRICTED },
+          { scope: MapScope.PRIVATE },
+        ],
+      };
+
+      vi.mocked(Report.findAndCountAll).mockResolvedValue({
+        rows: mockReports,
+        count: 1,
+      } as any);
+      vi.mocked(Instance.findAll).mockResolvedValue([]);
+
+      const result = await listReportsService(
+        filters,
+        userId,
+        userRoles,
+        1,
+        10
+      );
+
+      expect(Report.findAndCountAll).toHaveBeenCalledWith({
+        where: expectedCombinedFilter,
+        attributes: undefined,
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Map,
+            as: 'map',
+          },
+        ],
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(result).toEqual({
+        reports: expect.arrayContaining([
+          expect.objectContaining({
+            id: 'report-1',
+            actions: expect.objectContaining({
+              readOnly: false,
+            }),
+          }),
+        ]),
+        total: 1,
+        page: 1,
+        pageSize: 10,
+      });
     });
   });
 
@@ -946,6 +1032,19 @@ describe('Report Service', () => {
       const mapId = 'map-123';
       const reportId = 'report-123';
 
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        name: 'Test Map',
+        owner: 'user-123',
+        scope: MapScope.PRIVATE,
+        description: 'Test Description',
+        style_url: 'style-url-uuid',
+        map_image: 'base64imagestring',
+        municipalities: [],
+        layers: [],
+        plots: [],
+        actions: { readOnly: false, reports: false },
+      } as any);
       vi.mocked(Report.findOne).mockResolvedValue({
         dataValues: {
           id: reportId,
@@ -1429,7 +1528,7 @@ describe('Report Service', () => {
     it('should throw error when userId is missing', async () => {
       await expect(
         deleteReportService('map-123', 'report-123', '', mockTransaction)
-      ).rejects.toThrow('Owner ID is required');
+      ).rejects.toThrow('User ID is required');
     });
 
     it('should throw error when map is not found', async () => {

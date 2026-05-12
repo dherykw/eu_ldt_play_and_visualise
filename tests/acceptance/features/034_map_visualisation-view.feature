@@ -45,7 +45,6 @@ Feature: [P&V-VIZ01] Select map to display
     Then I can see maps:
       | MAP_admin_pub |
       | MAP_admin_res |
-    Then I can not see maps:
       | MAP_admin_priv |
     When I set filter with "MAP_tech" 
     Then I can see maps:
@@ -83,8 +82,8 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC03 - The system does not display hidden layers in the 2D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_admin_pub" 
-    And I open more "MAP_admin_pub" in maps
+    And I set filter with "MAP_tech_pub" 
+    And I open more "MAP_tech_pub" in maps
     And I click "Edit" menu item
     Then a form to add a new map visualisation is displayed
     When I open Layers information

@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  *   Pablo Bruixola
  */
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SearchFilterField from '../../../src/components/Filters/SearchFilterField';
 
 describe('SearchFilterField', () => {
@@ -78,9 +78,9 @@ describe('SearchFilterField', () => {
     expect(onFilterIconClick).toHaveBeenCalledTimes(1);
   });
 
-  it('disables filter icon when onFilterIconClick is not provided', () => {
+  it('does not render filter icon when onFilterIconClick is not provided', () => {
     render(<SearchFilterField value="" onChange={jest.fn()} />);
-    const filterIcon = screen.getByLabelText('filter icon');
-    expect(filterIcon).toBeDisabled();
+    const filterIcon = screen.queryByLabelText('filter icon');
+    expect(filterIcon).not.toBeInTheDocument();
   });
 });

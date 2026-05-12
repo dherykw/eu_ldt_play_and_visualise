@@ -5,7 +5,7 @@
  *   Piotr Gajownik
  *   Fernando Navarro Páez
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
@@ -17,6 +17,8 @@ const DEFAULT_MAP_FIELDS = {
   plots: [],
   municipalities: [],
 };
+
+const DEFAULT_IMAGE_EXPORT_PAYLOAD = {"format":"png","width":800,"height":600,"legend":false,"layers":[]}
 
 function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
@@ -57,18 +59,20 @@ function getPlotPayload(dataLayerId: string) {
   };
 }
 
-test.describe('Maps CRUD', () => {
+test.describe('Maps', () => {
+  const mapBase = JSON.parse(
+    fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
+  );
+  const municipality = JSON.parse(
+    fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/Valencia.json', 'utf8')
+  );
+  const mapLayer = getLayerPayload();
+  const mapPlot = getPlotPayload(mapLayer.id);
+
   test('POST -> PUT -> DELETE', async () => {
     const api = await newApiContext();
+    const anonApi = await request.newContext();
     const name = `test-map-${randSuffix()}`;
-    const mapBase = JSON.parse(
-      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/dataLayers/Liberty_layer.json', 'utf8')
-    );
-    const municipality = JSON.parse(
-      fs.readFileSync(__dirname + '/../../acceptance_setup/temp/municipalities/Valencia.json', 'utf8')
-    );
-    const mapLayer = getLayerPayload();
-    const mapPlot = getPlotPayload(mapLayer.id);
 
     const createPayload: any = {
       ...DEFAULT_MAP_FIELDS,
@@ -98,6 +102,40 @@ test.describe('Maps CRUD', () => {
       ],
       changes: ['CREATE'],
     });
+
+    const getResUser = await api.get(baseURL + `/maps/${id}`);
+    expect(getResUser.status()).toBe(200);
+    const getResDataUser = await getResUser.json();
+    expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+
+    const exportImageResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+    expect(exportImageResUser.status(), `Map should be exportable for users`).toBe(200);
+
+    const exportDataResUser = await api.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+    expect(exportDataResUser.status(), `Map data should be exportable for users`).toBe(200);
+
+    const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+    expect(getPlotResUser.status()).toBe(200);
+
+    const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
+    expect(getResAnon.status()).toBe(200);
+    const getResDataAnon = await getResAnon.json();
+    expect(getResDataAnon.actions, 'Anonymous user actions should be readOnly and no reports').toStrictEqual({ readOnly: true, reports: false})
+
+    const exportImageResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+    expect(exportImageResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
+
+    const exportDataResAnon = await anonApi.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+    expect(exportDataResAnon.status(), `Map data should be exportable for anonymous users`).toBe(200);
+
+    const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+    expect(getPlotResAnon.status(), 'Anonymous user should have access to the plot').toBe(200);
+
+    const exportPlotImageResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+    expect(exportPlotImageResAnon.status(), 'Anonymous user should have access to export plot as image').toBe(200);
+
+    const exportDataPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+    expect(exportDataPlotResAnon.status(), 'Anonymous user should have access to export plot data').toBe(200);
 
     const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
 
@@ -161,4 +199,75 @@ test.describe('Maps CRUD', () => {
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
+
+  ['PRIVATE', 'RESTRICTED'].forEach((scope) => {
+    test(`Anonymous user - ${scope} Maps`, async () => {
+      const api = await newApiContext();
+      const name = `test-map-${randSuffix()}`;
+
+      const createPayload: any = {
+        ...DEFAULT_MAP_FIELDS,
+        name,
+        scope,
+        style_url: mapBase.id,
+        municipalities: [],
+        layers: [mapLayer],
+        plots: [mapPlot],
+      };
+      const createRes = await api.post(baseURL + '/maps', { data: createPayload });
+      expect(createRes.status()).toBe(201);
+
+      const created = await createRes.json();
+      const id = created?.id;
+      expect(id, 'Map ID should be returned').toBeDefined();
+
+      const exportMapDataResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+      expect(exportMapDataResUser.status(), `${scope} map should be exportable`).toBe(200);
+
+      const listResUser = await api.get(baseURL + '/maps');
+      expect(listResUser.status()).toBe(200);
+      const listDataUser = await listResUser.json();
+      const found = listDataUser.find((m: any) => m.id === id);
+      expect(found, 'Created map should be visible in the list').toBeDefined();
+
+      const getByIdResUser = await api.get(baseURL + `/maps/${id}`);
+      expect(getByIdResUser.status(), 'Created map should be retrievable by ID').toBe(200);
+
+      const getResDataUser = await getByIdResUser.json();
+      expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+
+      const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
+      expect(getPlotResUser.status()).toBe(200);
+
+      const exportPlotImageResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+      expect(exportPlotImageResUser.status(), 'Anonymous user should have access to export plot as image').toBe(200);
+
+      const exportDataPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+      expect(exportDataPlotResUser.status(), 'Anonymous user should have access to export plot data').toBe(200);
+
+      const anonApi = await request.newContext({baseURL});
+      const listResAnon = await anonApi.get(baseURL + '/maps');
+      expect(listResAnon.status()).toBe(200);
+
+      const listDataAnon = await listResAnon.json();
+      const allPublic = listDataAnon.every((m: any) => m.scope === 'PUBLIC' && m.actions.readOnly === true);
+      expect(allPublic, 'All maps visible to anonymous users should be PUBLIC and readOnly').toBe(true);
+
+      const foundAnon = listDataAnon.find((m: any) => m.id === id);
+      expect(foundAnon, `${scope} map should not be visible to anonymous users`).toBeUndefined();
+
+      const getByIdResAnon = await anonApi.get(baseURL + `/maps/${id}`);
+      expect(getByIdResAnon.status(), `${scope} map should return 403 for anonymous users`).toBe(403);
+
+      const exportImageResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+      expect(exportImageResAnon.status(), `${scope} map should not be exportable for anonymous users`).toBe(403);
+
+      const exportDataResAnon = await anonApi.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+      expect(exportDataResAnon.status(), `Map data should not be exportable for anonymous users`).toBe(403);
+
+      const deleteRes = await api.delete(baseURL + `/maps/${id}`);
+      expect(deleteRes.status()).toBe(204);
+    });
+  });
+
 });

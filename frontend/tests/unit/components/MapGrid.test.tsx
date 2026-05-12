@@ -19,13 +19,29 @@ jest.mock('react-router-dom', () => ({
 }));
 
 const mockItems = [
-  { id: '1', name: 'Map 1', description: 'Description 1', imageUrl: 'image1.jpg' },
-  { id: '2', name: 'Map 2', description: 'Description 2', imageUrl: 'image2.jpg' },
+  {
+    id: '1',
+    name: 'Map 1',
+    description: 'Description 1',
+    imageUrl: 'image1.jpg',
+    scope: 'PUBLIC',
+    actions: { readOnly: false, reports: true },
+  },
+  {
+    id: '2',
+    name: 'Map 2',
+    description: 'Description 2',
+    imageUrl: 'image2.jpg',
+    scope: 'PRIVATE',
+    actions: { readOnly: false, reports: true },
+  },
   {
     id: '3',
     name: 'Complex Map Name With Spaces',
     description: 'Description 3',
     imageUrl: 'image3.jpg',
+    scope: 'PUBLIC',
+    actions: { readOnly: false, reports: true },
   },
 ];
 
@@ -329,5 +345,19 @@ describe('MapGrid', () => {
       const rowsPerPageDisplay = screen.getByRole('combobox');
       expect(rowsPerPageDisplay).toHaveTextContent('10');
     });
+  });
+
+  it('does not show edit and remove actions when items are read-only', () => {
+    const readOnlyItems = mockItems.map((item) => ({
+      ...item,
+      actions: { readOnly: true, reports: true },
+    }));
+
+    renderWithRouter(
+      <MapGrid data={readOnlyItems} actions={{ onEdit: mockOnEdit, onRemove: mockOnRemove }} />,
+    );
+    expect(screen.queryByText('common.edit')).not.toBeInTheDocument();
+    expect(screen.queryByText('common.remove')).not.toBeInTheDocument();
+    expect(screen.getAllByText('common.open')[0]).toBeInTheDocument();
   });
 });

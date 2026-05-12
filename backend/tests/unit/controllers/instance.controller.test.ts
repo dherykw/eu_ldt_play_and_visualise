@@ -36,6 +36,10 @@ vi.mock('../../../src/models/instance.model.js', () => ({
 
 const FAKE_BEARER_TOKEN = `Bearer fake-jwt-token-${Date.now()}`;
 
+const mockUserPermissions = [`resource_access.tool1.roles.${Roles.USER}`];
+const mockTechnicianPermissions = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
+const mockAdminPermissions = [`resource_access.tool1.roles.${Roles.ADMIN}`];
+
 describe('instance.controller', () => {
   let mockReply: FastifyReply;
   let mockRequest: FastifyRequest<{
@@ -102,6 +106,7 @@ describe('instance.controller', () => {
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: 'user-id' },
         roles: [],
+        permissions: [],
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue(mockInstances as any);
 
@@ -111,6 +116,7 @@ describe('instance.controller', () => {
       expect(listInstancesService).toHaveBeenCalledWith(
         [],
         'user-id',
+        [],
         [],
         undefined,
         undefined
@@ -138,8 +144,16 @@ describe('instance.controller', () => {
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user-id' },
+        userInfo: {
+          sub: 'user-id',
+          resource_access: {
+            tool1: {
+              roles: [Roles.USER]
+            }
+          }
+        },
         roles: [Roles.USER],
+        permissions: mockUserPermissions,
       } as any);
       vi.mocked(listInstancesService).mockRejectedValue(
         new Error('Database connection failed')
@@ -165,8 +179,16 @@ describe('instance.controller', () => {
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user-id' },
+        userInfo: {
+          sub: 'user-id',
+          resource_access: {
+            tool1: {
+              roles: [Roles.TECHNICIAN]
+            }
+          }
+        },
         roles: [Roles.TECHNICIAN],
+        permissions: mockTechnicianPermissions,
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue([]);
 
@@ -176,6 +198,7 @@ describe('instance.controller', () => {
         filters,
         'user-id',
         [Roles.TECHNICIAN],
+        mockTechnicianPermissions,
         undefined,
         undefined
       );
@@ -187,8 +210,16 @@ describe('instance.controller', () => {
       (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: 'user-id' },
+        userInfo: {
+          sub: 'user-id',
+          resource_access: {
+            tool1: {
+              roles: [Roles.ADMIN]
+            }
+          }
+        },
         roles: [Roles.ADMIN],
+        permissions: mockAdminPermissions,
       } as any);
       vi.mocked(listInstancesService).mockResolvedValue({
         instances: [],
@@ -199,7 +230,7 @@ describe('instance.controller', () => {
 
       await listInstances(mockRequest, mockReply);
 
-      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id', [Roles.ADMIN], 2, 20);
+      expect(listInstancesService).toHaveBeenCalledWith([], 'user-id', [Roles.ADMIN], mockAdminPermissions, 2, 20);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         data: [],

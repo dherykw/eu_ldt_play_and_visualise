@@ -456,7 +456,7 @@ export async function listReportsService(
     }
 > {
 
-  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, 'scope');
+  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, permissions, 'scope');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildReportIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -530,7 +530,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], 'scope');
+  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], [], 'scope');
 
   const filteredReports = await Report.findAll({
     where: {

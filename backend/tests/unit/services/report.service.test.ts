@@ -649,15 +649,6 @@ describe('Report Service', () => {
 
       const mockReports = [BASE_MOCK_REPORT_PUBLIC];
 
-      const expectedCombinedFilter = {
-        [Op.or]: [
-          { owner_id: userId },
-          { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
-          { scope: MapScope.PRIVATE },
-        ],
-      };
-
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
       vi.mocked(Instance.findAll).mockResolvedValue([]);
 
@@ -669,7 +660,7 @@ describe('Report Service', () => {
       )) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
+        where: {},
         attributes: undefined,
         order: [['updated_at', 'DESC']],
         include: [
@@ -744,15 +735,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const expectedCombinedFilter = {
-        [Op.or]: [
-          { owner_id: userId },
-          { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
-          { scope: MapScope.PRIVATE },
-        ],
-      };
-
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
       const result = await listReportsService(
@@ -766,7 +748,7 @@ describe('Report Service', () => {
       );
 
       expect(Report.findAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
+        where: {},
         attributes: ['id', 'name'],
         include: [],
         order: [['updated_at', 'DESC']],
@@ -800,15 +782,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const expectedCombinedFilter = {
-        [Op.or]: [
-          { owner_id: userId },
-          { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
-          { scope: MapScope.PRIVATE },
-        ],
-      };
-
       vi.mocked(Report.findAndCountAll).mockResolvedValue({
         rows: mockReports,
         count: 15,
@@ -825,7 +798,7 @@ describe('Report Service', () => {
       );
 
       expect(Report.findAndCountAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
+        where: {},
         attributes: ['id', 'name'],
         include: [],
         order: [['updated_at', 'DESC']],
@@ -847,6 +820,7 @@ describe('Report Service', () => {
     it('should return readOnly=false for technician who owns the report', async () => {
       const userId = 'user-1';
       const userRoles = [Roles.TECHNICIAN];
+      const permissions = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
       const filters: FilterParams[] = [];
 
       const mockReports = [BASE_MOCK_REPORT_PUBLIC];
@@ -855,8 +829,18 @@ describe('Report Service', () => {
         [Op.or]: [
           { owner_id: userId },
           { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
           { scope: MapScope.PRIVATE },
+          {
+            [Op.and]: [
+              { scope: MapScope.RESTRICTED },
+              {
+                [Op.or]: [
+                  { restricted_read: { [Op.overlap]: permissions } },
+                  { restricted_write: { [Op.overlap]: permissions } },
+                ],
+              },
+            ],
+          },
         ],
       };
 
@@ -867,7 +851,7 @@ describe('Report Service', () => {
         filters,
         userId,
         userRoles,
-        []
+        permissions
       ) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -889,6 +873,7 @@ describe('Report Service', () => {
     it('should return readOnly=true for technician who does not own a PUBLIC report', async () => {
       const userId = 'user-999';
       const userRoles = [Roles.TECHNICIAN];
+      const permissions = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
       const filters: FilterParams[] = [];
 
       const mockReports = [BASE_MOCK_REPORT_PUBLIC];
@@ -897,8 +882,18 @@ describe('Report Service', () => {
         [Op.or]: [
           { owner_id: userId },
           { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
           { scope: MapScope.PRIVATE },
+          {
+            [Op.and]: [
+              { scope: MapScope.RESTRICTED },
+              {
+                [Op.or]: [
+                  { restricted_read: { [Op.overlap]: permissions } },
+                  { restricted_write: { [Op.overlap]: permissions } },
+                ],
+              },
+            ],
+          },
         ],
       };
 
@@ -909,7 +904,7 @@ describe('Report Service', () => {
         filters,
         userId,
         userRoles,
-        []
+        permissions
       ) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -935,15 +930,6 @@ describe('Report Service', () => {
 
       const mockReports = [BASE_MOCK_REPORT_PUBLIC];
 
-      const expectedCombinedFilter = {
-        [Op.or]: [
-          { owner_id: userId },
-          { scope: MapScope.PUBLIC },
-          { scope: MapScope.RESTRICTED },
-          { scope: MapScope.PRIVATE },
-        ],
-      };
-
       vi.mocked(Report.findAndCountAll).mockResolvedValue({
         rows: mockReports,
         count: 1,
@@ -960,7 +946,7 @@ describe('Report Service', () => {
       );
 
       expect(Report.findAndCountAll).toHaveBeenCalledWith({
-        where: expectedCombinedFilter,
+        where: {},
         attributes: undefined,
         order: [['updated_at', 'DESC']],
         include: [

@@ -38,7 +38,7 @@ export const listInstances = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
@@ -53,6 +53,7 @@ export const listInstances = async (
       filters,
       userId,
       userRoles,
+      permissions,
       page,
       pageSize
     );

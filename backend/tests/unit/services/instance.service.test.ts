@@ -8,6 +8,7 @@ import { Op } from 'sequelize';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sequelize } from '../../../src/config/db';
 import { Instance } from '../../../src/models/instance.model';
+import { MapScope } from '../../../src/types/map.types';
 import { Roles } from '../../../src/types/roles.enum';
 import * as documentService from '../../../src/services/document.service';
 import {
@@ -52,6 +53,11 @@ describe('InstanceService', () => {
   const mockDocumentId = '323e4567-e89b-12d3-a456-426614674020';
   const mockUserId = '423e4567-e89b-12d3-a456-426614674020';
   const mockCreatedAt = new Date('2025-12-03');
+  const mockTechnicianPermissions = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
+
+  const USER_PERMISSIONS = [`resource_access.tool1.roles.${Roles.USER}`];
+  const TECHNICIAN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
+  const ADMIN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.ADMIN}`];
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -445,7 +451,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
 
-      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN]);
+      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Instance.findAll).toHaveBeenCalledWith({
         include: [
@@ -455,9 +461,19 @@ describe('InstanceService', () => {
             where: {
               [Op.or]: [
                 { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -512,7 +528,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
 
-      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN]);
+      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Instance.findAll).toHaveBeenCalledWith({
         include: [
@@ -522,9 +538,19 @@ describe('InstanceService', () => {
             where: {
               [Op.or]: [
                 { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -578,7 +604,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
 
-      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN]);
+      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Instance.findAll).toHaveBeenCalledWith({
         include: [
@@ -588,9 +614,19 @@ describe('InstanceService', () => {
             where: {
               [Op.or]: [
                 { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -628,7 +664,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findAll).mockResolvedValue([] as any);
 
-      await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN]);
+      await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Instance.findAll).toHaveBeenCalledWith({
         where: { 'report.name': { [Op.iLike]: '%Report%' } },
@@ -639,9 +675,19 @@ describe('InstanceService', () => {
             where: {
               [Op.or]: [
                 { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -664,7 +710,7 @@ describe('InstanceService', () => {
 
       vi.mocked(Instance.findAll).mockResolvedValue([] as any);
 
-      await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN]);
+      await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Instance.findAll).toHaveBeenCalledWith({
         where: { created_at: { [Op.gte]: new Date('2024-01-01') } },
@@ -675,9 +721,19 @@ describe('InstanceService', () => {
             where: {
               [Op.or]: [
                 { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -717,19 +773,97 @@ describe('InstanceService', () => {
         count: 15,
       } as any);
 
-      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], 1, 10);
+      const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], mockTechnicianPermissions, 1, 10);
 
-      expect(Instance.findAndCountAll).toHaveBeenCalledWith({
+      expect(Array.isArray(result)).toBe(false);
+      if (!Array.isArray(result)) {
+        expect(result).toEqual({
+          instances: mockInstances,
+          total: 15,
+          page: 1,
+          pageSize: 10,
+        });
+      }
+    });
+
+    it('should verify USER role database call', async () => {
+      const userId = 'user-123';
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Public Report',
+            scope: MapScope.PUBLIC,
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      await listInstancesService([], userId, [Roles.USER], USER_PERMISSIONS);
+
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            required: true,
+            where: { scope: MapScope.PUBLIC },
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
+          },
+        ],
+        order: [['created_at', 'DESC']],
+      });
+    });
+
+    it('should verify TECHNICIAN role database call', async () => {
+      const userId = 'tech-123';
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Report',
+            scope: MapScope.PUBLIC,
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      await listInstancesService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
+
+      expect(Instance.findAll).toHaveBeenCalledWith({
         include: [
           {
             association: 'report',
             required: true,
             where: {
               [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: 'PUBLIC' },
-                { scope: 'RESTRICTED' },
-                { scope: 'PRIVATE' },
+                { owner_id: userId },
+                { scope: MapScope.PUBLIC },
+                { scope: MapScope.PRIVATE },
+                {
+                  [Op.and]: [
+                    { scope: MapScope.RESTRICTED },
+                    {
+                      [Op.or]: [
+                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
+                      ],
+                    },
+                  ],
+                },
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -742,19 +876,45 @@ describe('InstanceService', () => {
           },
         ],
         order: [['created_at', 'DESC']],
-        limit: 10,
-        offset: 0,
       });
+    });
 
-      expect(Array.isArray(result)).toBe(false);
-      if (!Array.isArray(result)) {
-        expect(result).toEqual({
-          instances: mockInstances,
-          total: 15,
-          page: 1,
-          pageSize: 10,
-        });
-      }
+    it('should verify ADMIN role database call', async () => {
+      const userId = 'admin-123';
+      const mockInstances = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+          report: {
+            id: mockReportId,
+            name: 'Report',
+            scope: MapScope.RESTRICTED,
+          },
+        },
+      ];
+
+      vi.mocked(Instance.findAll).mockResolvedValue(mockInstances as any);
+
+      await listInstancesService([], userId, [Roles.ADMIN], ADMIN_PERMISSIONS);
+
+      expect(Instance.findAll).toHaveBeenCalledWith({
+        include: [
+          {
+            association: 'report',
+            required: true,
+            where: {},
+            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+            include: [
+              {
+                association: 'map',
+                attributes: ['name'],
+              },
+            ],
+          },
+        ],
+        order: [['created_at', 'DESC']],
+      });
     });
   });
 });

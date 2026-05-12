@@ -434,7 +434,7 @@ export async function listMapsService(
       pageSize: number;
     }
 > {
-  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, 'scope_type');
+  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, permissions, 'scope_type');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildMapIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;

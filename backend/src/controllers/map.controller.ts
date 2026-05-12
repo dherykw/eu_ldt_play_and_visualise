@@ -49,20 +49,18 @@ const getMapData = async (
   mapId: string,
   accessToken: string | undefined,
 ) => {
-  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+  const { userId, userRoles, permissions } = await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId, userRoles);
   const hasAccess = hasAccessToRecord(
     AccessTypeEnum.READ,
     mapDataRaw,
-    userId,
-    userRoles
+    { id: userId, roles: userRoles, permissions }
   );
 
   const hasWriteAccess = hasAccessToRecord(
     AccessTypeEnum.WRITE,
     mapDataRaw,
-    userId,
-    userRoles
+    { id: userId, roles: userRoles, permissions }
   );
   mapDataRaw.actions.readOnly = !hasWriteAccess;
 
@@ -157,7 +155,7 @@ export const listMaps = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
@@ -173,6 +171,7 @@ export const listMaps = async (
       filters,
       userId,
       userRoles,
+      permissions,
       page,
       pageSize,
       select
@@ -460,15 +459,14 @@ export const getInstanceFile = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
     const hasAccess = hasAccessToRecord(
       AccessTypeEnum.READ,
       { owner: instance.report.owner_id, scope: instance.report.scope },
-      userId,
-      userRoles
+      { id: userId, roles: userRoles, permissions }
     );
     if (!hasAccess) {
       req.raw.context!.errorMessage =

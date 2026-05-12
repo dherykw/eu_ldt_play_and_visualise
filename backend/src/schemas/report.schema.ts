@@ -89,6 +89,18 @@ export const reportItemBaseSchema = {
       items: { type: 'string' },
       description: 'Plot IDs for the report',
     },
+    restricted_read: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'List read access roles. Only applicable when scope is RESTRICTED (optional)',
+    },
+    restricted_write: {
+      type: 'array',
+      items: { type: 'string' },
+      description:
+        'List read write access roles. Only applicable when scope is RESTRICTED (optional)',
+    },
     frecuency: {
       type: 'string',
       description: 'iCalendar recurrence rule (RRULE format)',
@@ -253,6 +265,22 @@ export const reportBodySchema = {
         'iCalendar recurrence rule (RRULE format). Examples: "DTSTART:20251106T090000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO" or "DTSTART:20251106T090000Z\nRRULE:FREQ=DAILY;COUNT=10"',
       minLength: 1,
       pattern: String.raw`^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$`,
+    },
+    restricted_read: {
+      type: 'array',
+      items: {
+        type: 'string',
+      },
+      description:
+        'List read access roles. Only applicable when scope is RESTRICTED (optional)',
+    },
+    restricted_write: {
+      type: 'array',
+      items: {
+        type: 'string',
+      },
+      description:
+        'List read write access roles. Only applicable when scope is RESTRICTED (optional)',
     },
   },
   additionalProperties: false,

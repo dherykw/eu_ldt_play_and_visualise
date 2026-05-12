@@ -79,6 +79,7 @@ export function toReportResponseWithActions(
   report: ReportSetup,
   userId: string | null,
   userRoles: string[],
+  permissions: string[],
   instanceCount: number = 0,
   mapData?: MapResponse
 ): Omit<ReportResponseData, 'owner'> {
@@ -87,8 +88,7 @@ export function toReportResponseWithActions(
   const hasWriteAccess = hasAccessToRecord(
     AccessTypeEnum.WRITE,
     { owner: response.owner, scope: response.scope },
-    userId,
-    userRoles
+    { id: userId, roles: userRoles, permissions }
   );
 
   response.actions = {

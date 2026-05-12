@@ -35,6 +35,8 @@ export interface MapResponse {
     readOnly: boolean;
     reports: boolean;
   };
+  restricted_read?: string[];
+  restricted_write?: string[];
 }
 
 export function toMapResponse(
@@ -115,6 +117,7 @@ export function toMapResponseWithActions(
   map: any,
   userId: string | null,
   userRoles: string[],
+  permissions: string[],
   reportAction: boolean,
   opts?: { dlRows?: any[]; plotRows?: any[] }
 ): Omit<MapResponse, 'owner'> {
@@ -123,8 +126,7 @@ export function toMapResponseWithActions(
   const hasWriteAccess = hasAccessToRecord(
     AccessTypeEnum.WRITE,
     { owner: response.owner, scope: response.scope },
-    userId,
-    userRoles
+    { id: userId, roles: userRoles, permissions }
   );
 
   response.actions.readOnly = !hasWriteAccess;

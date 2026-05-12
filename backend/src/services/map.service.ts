@@ -420,6 +420,7 @@ export async function listMapsService(
   filters: FilterParams[],
   userId: string,
   roles: string[],
+  permissions: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -483,6 +484,7 @@ export async function listMapsService(
           map,
           userId,
           roles,
+          permissions,
           reportAction,
           {
             dlRows: dlByMapId[map.id] ?? [],

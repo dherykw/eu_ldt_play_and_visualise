@@ -441,6 +441,7 @@ export async function listReportsService(
   filters: FilterParams[],
   userId: string,
   userRoles: string[],
+  permissions: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -499,6 +500,7 @@ export async function listReportsService(
       report,
       userId,
       userRoles,
+      permissions,
       instanceCount
     );
 

@@ -102,16 +102,15 @@ async function getAndCheckReportById(
   accessToken: string | undefined
 ) {
 
-  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+  const { userId, userRoles, permissions } = await getUserInfoSummary(accessToken);
 
   const hasAccess = hasAccessToRecord(
     action,
     data,
-    userId,
-    userRoles
+    { id: userId, roles: userRoles, permissions }
   );
 
-  return { userId, userRoles, hasAccess };
+  return { userId, userRoles, permissions, hasAccess };
 }
 
 async function validateReportAccess(
@@ -120,8 +119,8 @@ async function validateReportAccess(
   res: FastifyReply,
   operation: string,
   data: { owner: string; scope: MapScope }
-): Promise<{ success: boolean; userId: string | null; userRoles: string[] }> {
-  const { hasAccess, userId, userRoles } = await getAndCheckReportById(
+): Promise<{ success: boolean; userId: string | null; userRoles: string[]; permissions: string[] }> {
+  const { hasAccess, userId, userRoles, permissions } = await getAndCheckReportById(
     action,
     data,
     req.cookies.access_token
@@ -135,10 +134,10 @@ async function validateReportAccess(
       operation,
       FORBIDDEN_MESSAGE
     );
-    return { success: false, userId: null, userRoles: [] };
+    return { success: false, userId: null, userRoles: [], permissions: [] };
   }
 
-  return { success: true, userId, userRoles };
+  return { success: true, userId, userRoles, permissions };
 }
 
 async function validateReportForWriteOperation(
@@ -294,7 +293,7 @@ export const listReports = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
@@ -311,6 +310,7 @@ export const listReports = async (
       filters,
       userId,
       userRoles,
+      permissions,
       page,
       pageSize,
       select
@@ -413,8 +413,7 @@ export const getReportById = async (
     const hasWriteAccess = hasAccessToRecord(
       AccessTypeEnum.WRITE,
       { owner: reportResponse.owner, scope: reportResponse.scope },
-      hasAccess.userId,
-      hasAccess.userRoles
+      { id: hasAccess.userId, roles: hasAccess.userRoles, permissions: hasAccess.permissions }
     );
 
     const reportResponseWithActions = {

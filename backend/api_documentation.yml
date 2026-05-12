@@ -6216,6 +6216,20 @@ paths:
                   type: string
                   format: uuid
                 description: List of municipalities IDs
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
             additionalProperties: false
       responses:
         '201':
@@ -6224,7 +6238,11 @@ paths:
             example:
               id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
               name: Traffic Analysis Map
-              scope: PUBLIC
+              scope: RESTRICTED
+              restricted_read:
+                - resource_access.tool1.roles.User
+              restricted_write:
+                - resource_access.tool1.roles.Technician
               description: >-
                 A map showing traffic flow and congestion levels in major
                 European cities
@@ -6366,7 +6384,11 @@ paths:
             example:
               - id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
                 name: Traffic Analysis Map
-                scope: PUBLIC
+                scope: RESTRICTED
+                restricted_read:
+                  - resource_access.tool1.roles.User
+                restricted_write:
+                  - resource_access.tool1.roles.Technician
                 description: >-
                   A map showing traffic flow and congestion levels in major
                   European cities
@@ -6452,7 +6474,11 @@ paths:
             example:
               id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
               name: Traffic Analysis Map
-              scope: PUBLIC
+              scope: RESTRICTED
+              restricted_read:
+                - resource_access.tool1.roles.User
+              restricted_write:
+                - resource_access.tool1.roles.Technician
               description: >-
                 A map showing traffic flow and congestion levels in major
                 European cities
@@ -6743,6 +6769,20 @@ paths:
                   type: string
                   format: uuid
                 description: List of municipalities IDs
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
             additionalProperties: false
         - type: string
           format: uuid
@@ -6757,7 +6797,11 @@ paths:
             example:
               id: m1a2p3i4-d5e6-7890-abcd-ef1234567890
               name: Traffic Analysis Map
-              scope: PUBLIC
+              scope: RESTRICTED
+              restricted_read:
+                - resource_access.tool1.roles.User
+              restricted_write:
+                - resource_access.tool1.roles.Technician
               description: >-
                 A map showing traffic flow and congestion levels in major
                 European cities
@@ -7553,6 +7597,20 @@ paths:
                 items:
                   type: string
                 description: Plot IDs for the report
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
@@ -7767,6 +7825,20 @@ paths:
                 minLength: 1
                 pattern: >-
                   ^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
             additionalProperties: false
         - type: string
           format: uuid
@@ -7818,6 +7890,20 @@ paths:
                 items:
                   type: string
                 description: Plot IDs for the report
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)
@@ -8117,6 +8203,20 @@ paths:
                   items:
                     type: string
                   description: Plot IDs for the report
+                restricted_read:
+                  type: array
+                  items:
+                    type: string
+                  description: >-
+                    List read access roles. Only applicable when scope is
+                    RESTRICTED (optional)
+                restricted_write:
+                  type: array
+                  items:
+                    type: string
+                  description: >-
+                    List read write access roles. Only applicable when scope is
+                    RESTRICTED (optional)
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
@@ -8349,6 +8449,20 @@ paths:
                       items:
                         type: string
                       description: Plot IDs for the report
+                    restricted_read:
+                      type: array
+                      items:
+                        type: string
+                      description: >-
+                        List read access roles. Only applicable when scope is
+                        RESTRICTED (optional)
+                    restricted_write:
+                      type: array
+                      items:
+                        type: string
+                      description: >-
+                        List read write access roles. Only applicable when scope
+                        is RESTRICTED (optional)
                     frecuency:
                       type: string
                       description: iCalendar recurrence rule (RRULE format)
@@ -8501,6 +8615,20 @@ paths:
                           items:
                             type: string
                           description: Plot IDs for the report
+                        restricted_read:
+                          type: array
+                          items:
+                            type: string
+                          description: >-
+                            List read access roles. Only applicable when scope
+                            is RESTRICTED (optional)
+                        restricted_write:
+                          type: array
+                          items:
+                            type: string
+                          description: >-
+                            List read write access roles. Only applicable when
+                            scope is RESTRICTED (optional)
                         frecuency:
                           type: string
                           description: iCalendar recurrence rule (RRULE format)
@@ -8781,6 +8909,20 @@ paths:
                   items:
                     type: string
                   description: Plot IDs for the report
+                restricted_read:
+                  type: array
+                  items:
+                    type: string
+                  description: >-
+                    List read access roles. Only applicable when scope is
+                    RESTRICTED (optional)
+                restricted_write:
+                  type: array
+                  items:
+                    type: string
+                  description: >-
+                    List read write access roles. Only applicable when scope is
+                    RESTRICTED (optional)
                 frecuency:
                   type: string
                   description: iCalendar recurrence rule (RRULE format)
@@ -8992,6 +9134,20 @@ paths:
                 minLength: 1
                 pattern: >-
                   ^DTSTART:[0-9]{8}T[0-9]{6}Z(\nRRULE:FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z0-9=,;]+)?)?$
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
             additionalProperties: false
         - type: string
           format: uuid
@@ -9037,6 +9193,20 @@ paths:
                 items:
                   type: string
                 description: Plot IDs for the report
+              restricted_read:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read access roles. Only applicable when scope is
+                  RESTRICTED (optional)
+              restricted_write:
+                type: array
+                items:
+                  type: string
+                description: >-
+                  List read write access roles. Only applicable when scope is
+                  RESTRICTED (optional)
               frecuency:
                 type: string
                 description: iCalendar recurrence rule (RRULE format)

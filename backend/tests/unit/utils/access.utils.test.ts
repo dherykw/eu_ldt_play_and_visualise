@@ -36,11 +36,17 @@ const TEST_MAP_DATA: MapResponse = {
   }
 };
 
+const USER_PERMISSIONS = [
+  `resource_access.tool1.roles.${Roles.USER}`,
+  'groups.TestGroup',
+];
+
 const TEST_CASES_BY_USER_TYPE = [
   {
     userType: 'Anonymous user',
     userId: null,
     roles: [],
+    permissions: [],
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: false },
@@ -66,6 +72,7 @@ const TEST_CASES_BY_USER_TYPE = [
     userType: 'USER role',
     userId: 'user',
     roles: [Roles.USER],
+    permissions: USER_PERMISSIONS,
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: false },
@@ -88,16 +95,22 @@ const TEST_CASES_BY_USER_TYPE = [
     ],
   },
   {
-    userType: 'TECHNICIAN role not owner',
+    userType: 'TECHNICIAN role not owner nor permissions',
     userId: 'technician',
     roles: [Roles.TECHNICIAN],
+    permissions: [
+      ...USER_PERMISSIONS,
+      `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+    ],
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
       {
         action: AccessTypeEnum.READ,
         scope: MapScope.RESTRICTED,
-        expected: true,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
+        expected: false,
       },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
       {
@@ -108,20 +121,89 @@ const TEST_CASES_BY_USER_TYPE = [
       {
         action: AccessTypeEnum.WRITE,
         scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
         expected: false,
       },
     ],
   },
   {
-    userType: 'TECHNICIAN role owner',
-    userId: 'owner',
+    userType: 'TECHNICIAN role not owner but has permissions',
+    userId: 'technician',
     roles: [Roles.TECHNICIAN],
+    permissions: [
+      ...USER_PERMISSIONS,
+      `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+    ],
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
       {
         action: AccessTypeEnum.READ,
         scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['anything', `resource_access.tool1.roles.${Roles.TECHNICIAN}`],
+        restricted_write: ['anything'],
+        expected: true,
+      },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        restricted_read: [],
+        restricted_write: [`resource_access.tool1.roles.${Roles.TECHNICIAN}`],
+        expected: true,
+      },      
+      { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.PRIVATE,
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        restricted_read: [`resource_access.tool1.roles.${Roles.TECHNICIAN}`],
+        restricted_write: ['anything'],
+        expected: false,
+      },
+      {
+        action: AccessTypeEnum.WRITE,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: [`resource_access.tool1.roles.${Roles.TECHNICIAN}`],
+        expected: true,
+      },
+    ],
+  },  
+  {
+    userType: 'TECHNICIAN role owner',
+    userId: 'owner',
+    roles: [Roles.TECHNICIAN],
+    permissions: [
+      ...USER_PERMISSIONS,
+      `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+    ],
+    cases: [
+      { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
+      { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
+      {
+        action: AccessTypeEnum.READ,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
         expected: true,
       },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: true },
@@ -137,12 +219,18 @@ const TEST_CASES_BY_USER_TYPE = [
     userType: 'Admin role',
     userId: 'admin',
     roles: [Roles.ADMIN],
+    permissions: [
+      ...USER_PERMISSIONS,
+      `resource_access.tool1.roles.${Roles.ADMIN}`,
+    ],
     cases: [
       { action: AccessTypeEnum.READ, scope: MapScope.PUBLIC, expected: true },
       { action: AccessTypeEnum.READ, scope: MapScope.PRIVATE, expected: true },
       {
         action: AccessTypeEnum.READ,
         scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
         expected: true,
       },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: true },
@@ -150,6 +238,8 @@ const TEST_CASES_BY_USER_TYPE = [
       {
         action: AccessTypeEnum.WRITE,
         scope: MapScope.RESTRICTED,
+        restricted_read: ['anything'],
+        restricted_write: ['anything'],
         expected: true,
       },
     ],
@@ -157,47 +247,55 @@ const TEST_CASES_BY_USER_TYPE = [
 ];
 
 describe('hasAccessToRecord', () => {
-  TEST_CASES_BY_USER_TYPE.forEach(({ userType, userId, roles, cases }) => {
+  TEST_CASES_BY_USER_TYPE.forEach(({ userType, userId, roles, permissions, cases }) => {
     describe(userType, () => {
-      it.each(cases)(
-        `should return $expected for $action access when map is $scope`,
-        ({ action, scope, expected }) => {
-          const mapData: MapResponse = { ...TEST_MAP_DATA, scope };
+      cases.forEach(({ action, scope, restricted_read, restricted_write, expected }: any) => {
+        const restrictedInfo = scope === MapScope.RESTRICTED && (restricted_read || restricted_write)
+          ? ` (restricted_read: ${restricted_read}, restricted_write: ${restricted_write})`
+          : '';
+        
+        it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
+          const mapData: MapResponse = { ...TEST_MAP_DATA, scope, restricted_read, restricted_write };
 
-          const result = hasAccessToRecord(action, mapData, userId, roles);
+          const result = hasAccessToRecord(action, mapData, { id: userId, roles, permissions });
 
           expect(result).toBe(expected);
-        }
-      );
+        });
+      });
     });
   });
 });
 
 describe('hasReadAccess', () => {
-  TEST_CASES_BY_USER_TYPE.map(({ userType, userId, roles, cases }) => ({
+  TEST_CASES_BY_USER_TYPE.map(({ userType, userId, roles, permissions, cases }) => ({
     userType,
     userId,
     roles,
+    permissions,
     cases: cases.filter((c) => c.action === AccessTypeEnum.READ),
-  })).forEach(({ userType, userId, roles, cases }) => {
+  })).forEach(({ userType, userId, roles, permissions, cases }) => {
     describe(userType, () => {
-      it.each(cases)(
-        `should return $expected for $action access when map is $scope`,
-        ({ action, scope, expected }) => {
-          const mapData: MapResponse = { ...TEST_MAP_DATA, scope };
+      cases.forEach(({ action, scope, restricted_read, restricted_write, expected }: any) => {
+        const restrictedInfo = scope === MapScope.RESTRICTED && (restricted_read || restricted_write)
+          ? ` (restricted_read: ${JSON.stringify(restricted_read ?? [])}, restricted_write: ${JSON.stringify(restricted_write ?? [])})`
+          : '';
+        
+        it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
+          const mapData: MapResponse = { ...TEST_MAP_DATA, scope, restricted_read, restricted_write };
 
-          const result = hasAccessToRecord(action, mapData, userId, roles);
+          const result = hasAccessToRecord(action, mapData, { id: userId, roles, permissions });
 
           expect(result).toBe(expected);
 
           const layerAccess = hasReadAccess(
-            [{ owner: 'anyone', scope }],
+            [{ owner: mapData.owner, scope, restricted_read, restricted_write }],
             userId,
-            roles
+            roles,
+            permissions
           );
           expect(layerAccess).toBe(expected);
-        }
-      );
+        });
+      });
     });
   });
 
@@ -209,7 +307,7 @@ describe('hasReadAccess', () => {
   ])(
     'should return $expected for READ access when no maps and user is $testUser',
     ({ userId, roles, expected }) => {
-      const result = hasReadAccess([], userId, roles);
+      const result = hasReadAccess([], userId, roles, []);
       expect(result).toBe(expected);
     }
   );
@@ -221,8 +319,16 @@ describe('getUserInfoSummary', () => {
     vi.clearAllMocks();
   });
 
-  it('should return userId and userRoles when authProvider succeeds', async () => {
-    const mockUserInfo = { sub: 'user-123' };
+  it('should return userId, userRoles and permissions for valid token', async () => {
+    const mockUserInfo = {
+      sub: 'user-123',
+      resource_access: {
+        tool1: {
+          roles: ['User'],
+        },
+      },
+      groups: ['Tool2'],
+    };
     const mockRoles = [Roles.TECHNICIAN];
 
     vi.mocked(authProvider.getUserInfo).mockResolvedValue({
@@ -235,11 +341,15 @@ describe('getUserInfoSummary', () => {
     expect(result).toStrictEqual({
       userId: mockUserInfo.sub,
       userRoles: mockRoles,
+      permissions: [
+        'resource_access.tool1.roles.User',
+        'groups.Tool2',
+      ],
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(mockAccessToken);
   });
 
-  it('should return null userId and empty userRoles when authProvider fails', async () => {
+  it('should return null userId when token is invalid', async () => {
     vi.mocked(authProvider.getUserInfo).mockRejectedValue(
       new Error('Auth failed')
     );
@@ -249,6 +359,7 @@ describe('getUserInfoSummary', () => {
     expect(result).toStrictEqual({
       userId: null,
       userRoles: [],
+      permissions: [],
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(mockAccessToken);
   });

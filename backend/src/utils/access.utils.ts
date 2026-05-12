@@ -15,23 +15,61 @@ export enum AccessTypeEnum {
 
 type AccessType = keyof typeof AccessTypeEnum;
 
-export function hasAccessToRecord(action: AccessType, data: { owner: string; scope: MapScope }, userId: string | null, roles: string[]): boolean {
-    const isAdmin = roles.includes(Roles.ADMIN);
-    const isTechnician = roles.includes(Roles.TECHNICIAN);
-    const isOwner = userId === data.owner;
-    const isPublic = data.scope === MapScope.PUBLIC;
+interface User {
+  id: string | null;
+  roles: string[];
+  permissions: string[];
+}
 
-    if (action === AccessTypeEnum.READ) {
-        return isPublic || isTechnician || isAdmin;
+interface Data {
+  owner: string;
+  scope: MapScope;
+  restricted_read?: string[];
+  restricted_write?: string[];
+}
+
+export function hasAccessToRecord(action: AccessType, data: Data, user: User): boolean {
+    const isAdmin = user.roles.includes(Roles.ADMIN);
+    const isTechnician = user.roles.includes(Roles.TECHNICIAN);
+    const isOwner = user.id === data.owner;
+    const isPublic = data.scope === MapScope.PUBLIC;
+    const isRestricted = data.scope === MapScope.RESTRICTED;
+
+    if (isAdmin || isOwner) {
+        return true;
     }
 
-    return isOwner || isAdmin;
+    if (action === AccessTypeEnum.READ) {
+        if (isPublic) {
+            return true;
+        }
+        
+        if (isRestricted) {
+            if (!data.restricted_read || data.restricted_read.length === 0) {
+                return isTechnician;
+            }
+            return user.permissions.some(perm => data.restricted_read?.includes(perm));
+        }
+        
+        return isTechnician;
+    }
+
+    if (action === AccessTypeEnum.WRITE) {
+        if (isRestricted && data.restricted_write && data.restricted_write.length > 0) {
+            return user.permissions.some(perm => data.restricted_write?.includes(perm));
+        }
+        
+        return false;
+    }
+
+    return false;
 }
 
 export function hasReadAccess(
-  data: Array<{ owner: string; scope: MapScope }>,
+  data: Array<{ owner: string; scope: MapScope; restricted_read?: string[]; restricted_write?: string[] }>,
   userId: string | null,
-  roles: string[]
+  roles: string[],
+  permissions: string[] = []
 ): boolean {
   const isAdmin = roles.includes(Roles.ADMIN);
   const isTechnician = roles.includes(Roles.TECHNICIAN);
@@ -41,21 +79,23 @@ export function hasReadAccess(
   }
 
   return data.some((map) =>
-    hasAccessToRecord(AccessTypeEnum.READ, map, userId, roles)
+    hasAccessToRecord(AccessTypeEnum.READ, map, { id: userId, roles, permissions })
   );
 }
 
 export const getUserInfoSummary = async (accessToken: string | undefined) => {
   let userId;
   let userRoles: string[] = [];
+  let permissions: string[] = [];
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
     userId = userInfo.sub;
     userRoles = roles;
+    permissions = getUserPermissions(userInfo);
   } catch {
     userId = null;
   }
-  return { userId, userRoles };
+  return { userId, userRoles, permissions };
 };
 
 function processValue(value: unknown, newPrefix: string): string[] {

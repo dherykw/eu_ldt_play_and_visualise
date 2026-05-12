@@ -102,7 +102,7 @@ describe('Report Controller', () => {
       header: vi.fn().mockReturnThis(),
     };
 
-    vi.mocked(Report.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked((Report.sequelize as any).transaction).mockResolvedValue(mockTransaction);
 
     vi.clearAllMocks();
   });
@@ -1032,6 +1032,7 @@ describe('Report Controller', () => {
         filters,
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         false
@@ -1116,6 +1117,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         false
@@ -1161,6 +1163,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         1,
         10,
         false
@@ -1212,6 +1215,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         true
@@ -1778,7 +1782,7 @@ describe('Report Controller', () => {
         commit: vi.fn(),
         rollback: vi.fn(),
       };
-      vi.mocked(Report.sequelize!.transaction).mockResolvedValue(
+      vi.mocked((Report.sequelize as any).transaction).mockResolvedValue(
         mockTransaction
       );
     });

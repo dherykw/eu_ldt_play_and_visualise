@@ -338,11 +338,11 @@ export const getDataLayerData = async (
 
     const mapsUsingDataLayer = await getMapsUsingDataLayer(dataLayerId);
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
-    const hasAccess = hasReadAccess(mapsUsingDataLayer, userId, userRoles);
+    const hasAccess = hasReadAccess(mapsUsingDataLayer, userId, userRoles, permissions);
 
     if (!hasAccess) {
       req.raw.context!.errorMessage =

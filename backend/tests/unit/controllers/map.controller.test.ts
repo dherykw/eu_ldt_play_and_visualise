@@ -413,6 +413,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -453,6 +454,7 @@ describe('map.controller', () => {
         mockFilters,
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -477,6 +479,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -538,6 +541,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         1,
         10,
         false
@@ -583,6 +587,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         true

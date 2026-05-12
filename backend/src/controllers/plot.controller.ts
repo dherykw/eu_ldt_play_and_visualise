@@ -51,8 +51,8 @@ async function checkPlotReadAccess(
   accessToken: string | undefined
 ): Promise<boolean> {
   const mapsUsingPlot = await getMapsUsingPlot(plotId);
-  const { userId, userRoles } = await getUserInfoSummary(accessToken);
-  return hasReadAccess(mapsUsingPlot, userId, userRoles);
+  const { userId, userRoles, permissions } = await getUserInfoSummary(accessToken);
+  return hasReadAccess(mapsUsingPlot, userId, userRoles, permissions);
 }
 export const createPlot = async (
   req: FastifyRequest<{ Body: PlotBody; Params: PlotParams }>,

@@ -346,7 +346,7 @@ describe('maps.mapper', () => {
         },
       };
 
-      const result = toMapResponseWithActions(mockMap, null, [], true);
+      const result = toMapResponseWithActions(mockMap, null, [], [], true);
 
       expect(result).toEqual({
         id: 'map-001',

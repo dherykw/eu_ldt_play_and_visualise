@@ -11,15 +11,25 @@ import { Map } from '../../../src/models/map.model';
 
 vi.mock('../../../src/models/base.model.js', () => {
   class MockBaseModel {
-    static init() {}
+    static init() {
+      return this;
+    }
 
-    static associate() {}
+    static associate() {
+      return this;
+    }
 
-    static belongsToMany() {}
+    static belongsToMany() {
+      return this;
+    }
 
-    static hasMany() {}
+    static hasMany() {
+      return this;
+    }
 
-    static belongsTo() {}
+    static belongsTo() {
+      return this;
+    }
   }
   return {
     BaseModel: MockBaseModel,
@@ -64,6 +74,14 @@ describe('Map Model', () => {
           type: DataTypes.UUID,
           allowNull: false,
         },
+        restricted_read: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
+        restricted_write: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
         scope_type: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -103,6 +121,7 @@ describe('Map Model', () => {
       const mockModels = {
         UserMunicipality: 'MockUserMunicipalityModel',
         DataLayer: 'MockDataLayerModel',
+        MapDatalayer: 'MockMapDatalayerModel',
         Report: 'MockReportModel',
         Plot: 'MockPlotModel',
         Municipality: 'MockMunicipalityModel',

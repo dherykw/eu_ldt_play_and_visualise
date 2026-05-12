@@ -618,7 +618,8 @@ describe('Report Service', () => {
       const result = (await listReportsService(
         filters,
         userId,
-        userRoles
+        userRoles,
+        []
       )) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -663,7 +664,8 @@ describe('Report Service', () => {
       const result = (await listReportsService(
         [],
         userId,
-        userRoles
+        userRoles,
+        []
       )) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -692,7 +694,7 @@ describe('Report Service', () => {
 
       vi.mocked(Report.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService(filters, userId, userRoles);
+      const result = await listReportsService(filters, userId, userRoles, []);
 
       expect(result).toEqual([]);
     });
@@ -706,7 +708,7 @@ describe('Report Service', () => {
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
       vi.mocked(Instance.findAll).mockResolvedValue([]);
 
-      const result = await listReportsService(filters, userId, userRoles) as ReportResponseData[];
+      const result = await listReportsService(filters, userId, userRoles, []) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: { scope: MapScope.PUBLIC },
@@ -757,6 +759,7 @@ describe('Report Service', () => {
         filters,
         userId,
         userRoles,
+        [],
         undefined,
         undefined,
         true
@@ -815,6 +818,7 @@ describe('Report Service', () => {
         filters,
         userId,
         userRoles,
+        [],
         1,
         10,
         true
@@ -862,7 +866,8 @@ describe('Report Service', () => {
       const result = await listReportsService(
         filters,
         userId,
-        userRoles
+        userRoles,
+        []
       ) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -903,7 +908,8 @@ describe('Report Service', () => {
       const result = await listReportsService(
         filters,
         userId,
-        userRoles
+        userRoles,
+        []
       ) as ReportResponseData[];
 
       expect(Report.findAll).toHaveBeenCalledWith({
@@ -948,6 +954,7 @@ describe('Report Service', () => {
         filters,
         userId,
         userRoles,
+        [],
         1,
         10
       );

@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it } from 'vitest';
-import { toMapResponse, toMapResponseWithActions } from '../../../src/utils/maps.mapper';
+import { toMapResponse, toMapListResponse } from '../../../src/utils/maps.mapper';
 import { MapScope } from '../../../src/types/map.types';
 
 describe('maps.mapper', () => {
@@ -328,7 +328,7 @@ describe('maps.mapper', () => {
     });
   });
 
-  describe('toMapResponseWithActions', () => {
+  describe('toMapListResponse', () => {
     it('should set readOnly to true for anonymous user without write access', () => {
       const mockMap = {
         dataValues: {
@@ -346,7 +346,7 @@ describe('maps.mapper', () => {
         },
       };
 
-      const result = toMapResponseWithActions(mockMap, null, [], [], true);
+      const result = toMapListResponse(mockMap, null, [], [], true);
 
       expect(result).toEqual({
         id: 'map-001',

@@ -4,6 +4,7 @@
  * Authors:
  *   Diego Urseira
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { MapLayersPlots, MapScope } from '../types/map.types';
 import { AccessTypeEnum, hasAccessToRecord } from './access.utils.js';
@@ -94,6 +95,9 @@ export function toMapResponse(
     })
   );
 
+  const restrictedRead = map?.dataValues?.restricted_read ?? map?.restricted_read;
+  const restrictedWrite = map?.dataValues?.restricted_write ?? map?.restricted_write;
+
   return {
     id: map?.dataValues?.id ?? map?.id,
     name: map?.dataValues?.name ?? map?.name,
@@ -103,6 +107,8 @@ export function toMapResponse(
     style_url: map?.dataValues?.style_url ?? map?.style_url,
     style_url_name: map?.dataValues?.styleDataLayer?.name ?? map?.styleDataLayer?.name,
     map_image: map?.dataValues?.map_image ?? map?.map_image,
+    ...(restrictedRead != null && { restricted_read: restrictedRead }),
+    ...(restrictedWrite != null && { restricted_write: restrictedWrite }),
     municipalities,
     layers,
     plots,
@@ -113,7 +119,7 @@ export function toMapResponse(
   };
 }
 
-export function toMapResponseWithActions(
+export function toMapListResponse(
   map: any,
   userId: string | null,
   userRoles: string[],
@@ -132,6 +138,6 @@ export function toMapResponseWithActions(
   response.actions.readOnly = !hasWriteAccess;
   response.actions.reports = reportAction;
 
-  const { owner, ...responseWithoutOwner } = response;
+  const { owner, restricted_read, restricted_write, ...responseWithoutOwner } = response;
   return responseWithoutOwner;
 }

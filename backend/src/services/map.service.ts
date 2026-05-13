@@ -41,7 +41,7 @@ import {
   processMapPlotDependencies,
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
-import { MapResponse, toMapResponse, toMapResponseWithActions } from '../utils/maps.mapper.js';
+import { MapResponse, toMapResponse, toMapListResponse } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { getDataLayerByIdService } from './dataLayer.service.js';
@@ -206,6 +206,10 @@ export async function createMapService(body: MapBody, userId: string) {
         description: body.description,
         style_url: body.style_url,
         map_image: '',
+        ...(body.scope === MapScope.RESTRICTED && {
+          restricted_read: body.restricted_read,
+          restricted_write: body.restricted_write,
+        }),
       },
       { transaction }
     );
@@ -480,7 +484,7 @@ export async function listMapsService(
     mapResponses = await Promise.all(
       maps.map(async (map) => {
         const reportAction = await hasReportsActions(map.id, roles);
-        return toMapResponseWithActions(
+        return toMapListResponse(
           map,
           userId,
           roles,
@@ -510,6 +514,15 @@ export async function buildUpdateData(
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
+  
+  if (body.scope === MapScope.RESTRICTED) {
+    updateData.restricted_read = body.restricted_read ?? undefined;
+    updateData.restricted_write = body.restricted_write ?? undefined;
+  } else {
+    updateData.restricted_read = undefined;
+    updateData.restricted_write = undefined;
+  }
+  
   updateData.map_image = await generateMapImage(mapData);
   updateData.updated_at = new Date();
 

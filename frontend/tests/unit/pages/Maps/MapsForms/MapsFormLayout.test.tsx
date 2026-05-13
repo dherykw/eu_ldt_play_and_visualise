@@ -76,6 +76,7 @@ describe('MapsFormLayout', () => {
     currentMapMode: MAP_MODES.TWO_D_VIEW,
     plots: [],
     onTrackingChange: jest.fn(),
+    isEmbedded: false,
   };
 
   beforeEach(() => {
@@ -83,7 +84,7 @@ describe('MapsFormLayout', () => {
   });
 
   it('should render toolbar and visualization content regardless of sidebar state', () => {
-    render(
+    const { container } = render(
       <MapsFormLayout
         isSidebarOpen={defaultProps.isSidebarOpen}
         onCloseSidebar={defaultProps.onCloseSidebar}
@@ -97,10 +98,14 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
     expect(screen.getByTestId('visualization-content')).toBeInTheDocument();
+
+    const mainBox = container.firstChild as HTMLElement;
+    expect(mainBox).toHaveStyle({ height: 'calc(100vh - 161px)' });
   });
 
   it('should render sidebar content and close button when isSidebarOpen is true', () => {
@@ -118,6 +123,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -139,6 +145,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -160,6 +167,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={MAP_MODES.COMPARE}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -181,6 +189,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -202,6 +211,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -224,6 +234,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -259,6 +270,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -287,6 +299,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -324,6 +337,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={MAP_MODES.COMPARE}
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -358,6 +372,7 @@ describe('MapsFormLayout', () => {
         currentMapMode={defaultProps.currentMapMode}
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded={defaultProps.isEmbedded}
       />,
     );
 
@@ -367,5 +382,28 @@ describe('MapsFormLayout', () => {
     fireEvent.click(plotButton);
 
     expect(screen.getByTestId('details-panel')).toBeInTheDocument();
+  });
+
+  it('should render with full viewport height when isEmbedded is true', () => {
+    const { container } = render(
+      <MapsFormLayout
+        isSidebarOpen={defaultProps.isSidebarOpen}
+        onCloseSidebar={defaultProps.onCloseSidebar}
+        sidebarContent={defaultProps.sidebarContent}
+        toolbarContent={defaultProps.toolbarContent}
+        VisualizationComponent={defaultProps.VisualizationComponent}
+        visualizationProps={defaultProps.visualizationProps}
+        onVisualizationErrors={defaultProps.onVisualizationErrors}
+        properties={defaultProps.properties}
+        onCloseDetailsPanel={defaultProps.onCloseDetailsPanel}
+        currentMapMode={defaultProps.currentMapMode}
+        plots={defaultProps.plots}
+        onTrackingChange={defaultProps.onTrackingChange}
+        isEmbedded
+      />,
+    );
+
+    const mainBox = container.firstChild as HTMLElement;
+    expect(mainBox).toHaveStyle({ height: '100vh' });
   });
 });

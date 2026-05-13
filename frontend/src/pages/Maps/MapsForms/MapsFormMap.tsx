@@ -250,10 +250,13 @@ function MapsFormMap({
           {isReadOnly ? (
             <TextField
               label={t('maps.municipalities')}
-              value={readOnlyMunicipalityNames?.join(', ') ?? ''}
+              value={readOnlyMunicipalityNames?.join(', ')}
               disabled
               fullWidth
-              slotProps={{ input: { sx: inputStyleSx } }}
+              slotProps={{
+                input: { sx: inputStyleSx },
+                inputLabel: { shrink: true },
+              }}
             />
           ) : (
             <PVDataSelect

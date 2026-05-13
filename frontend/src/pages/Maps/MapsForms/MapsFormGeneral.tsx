@@ -38,6 +38,8 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly isTablet: boolean;
   readonly readOnlyMunicipalityNames?: string[];
   readonly readOnlyStyleName?: string;
+  readonly readOnlyRestrictedRead?: string[];
+  readonly readOnlyRestrictedWrite?: string[];
   readonly isUserLoggedIn?: boolean;
 }
 
@@ -75,6 +77,8 @@ function MapsFormGeneral({
   onTogglePlotVisibility,
   readOnlyMunicipalityNames,
   readOnlyStyleName,
+  readOnlyRestrictedRead,
+  readOnlyRestrictedWrite,
   isUserLoggedIn,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
@@ -211,6 +215,8 @@ function MapsFormGeneral({
           mapStyleError={mapStyleError}
           readOnlyMunicipalityNames={readOnlyMunicipalityNames}
           readOnlyStyleName={readOnlyStyleName}
+          readOnlyRestrictedRead={readOnlyRestrictedRead}
+          readOnlyRestrictedWrite={readOnlyRestrictedWrite}
         />
       )}
 

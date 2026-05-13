@@ -83,7 +83,7 @@ describe('RestrictedPermissionField', () => {
       const textField = screen.getByLabelText(label);
       expect(textField).toBeInTheDocument();
       expect(textField).toBeDisabled();
-      expect(textField).toHaveValue('permission1, permission2');
+      expect(textField).toHaveValue('permission1 permission2');
     });
 
     it('should render empty value when isReadOnly is true and readOnlyValue is undefined', () => {

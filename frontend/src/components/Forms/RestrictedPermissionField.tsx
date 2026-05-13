@@ -53,10 +53,15 @@ export function RestrictedPermissionField({
     return (
       <TextField
         label={label}
-        value={readOnlyValue?.join(', ') ?? ''}
+        value={readOnlyValue?.join(' ') ?? ''}
         disabled
         fullWidth
-        slotProps={{ input: { sx: inputStyleSx } }}
+        multiline
+        maxRows={5}
+        slotProps={{
+          input: { sx: inputStyleSx },
+          inputLabel: { shrink: true },
+        }}
       />
     );
   }

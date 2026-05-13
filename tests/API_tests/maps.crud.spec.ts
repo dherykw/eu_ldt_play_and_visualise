@@ -16,6 +16,8 @@ const DEFAULT_MAP_FIELDS = {
   layers: [],
   plots: [],
   municipalities: [],
+  restricted_read: ['test_restricted_read', 'other.users'],
+  restricted_write: ['test_restricted_write'],
 };
 
 const DEFAULT_IMAGE_EXPORT_PAYLOAD = {"format":"png","width":800,"height":600,"legend":false,"layers":[]}
@@ -107,6 +109,8 @@ test.describe('Maps', () => {
     expect(getResUser.status()).toBe(200);
     const getResDataUser = await getResUser.json();
     expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+    expect(getResDataUser.restricted_read).toBeUndefined();
+    expect(getResDataUser.restricted_write).toBeUndefined();
 
     const exportImageResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
     expect(exportImageResUser.status(), `Map should be exportable for users`).toBe(200);
@@ -235,6 +239,14 @@ test.describe('Maps', () => {
 
       const getResDataUser = await getByIdResUser.json();
       expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+
+      if (scope === 'RESTRICTED') {
+        expect(getResDataUser.restricted_read).toEqual(DEFAULT_MAP_FIELDS.restricted_read);
+        expect(getResDataUser.restricted_write).toEqual(DEFAULT_MAP_FIELDS.restricted_write);
+      } else {
+        expect(getResDataUser.restricted_read).toBeUndefined();
+        expect(getResDataUser.restricted_write).toBeUndefined();
+      }
 
       const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
       expect(getPlotResUser.status()).toBe(200);

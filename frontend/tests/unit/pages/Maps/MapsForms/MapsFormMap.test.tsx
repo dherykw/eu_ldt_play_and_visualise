@@ -5,7 +5,7 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import { act, render, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
@@ -227,5 +227,37 @@ describe('MapsFormMap Component', () => {
     expect(
       screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
     ).not.toBeInTheDocument();
+  });
+
+  it('should filter overlapping permissions from restricted_read when restricted_write changes', async () => {
+    const { result } = renderHook(() => {
+      const formMethods = useForm<MapsFormData>({
+        defaultValues: {
+          scope: MapScopeEnum.RESTRICTED,
+          restricted_read: ['perm1', 'perm2', 'perm3'],
+          restricted_write: ['perm4'],
+        } as MapsFormData,
+      });
+
+      return formMethods;
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormMap
+          control={result.current.control}
+          validateName={jest.fn().mockResolvedValue(true)}
+          isReadOnly={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await act(async () => {
+      result.current.setValue('restricted_write', ['perm4', 'perm2']);
+    });
+
+    await waitFor(() => {
+      expect(result.current.getValues('restricted_read')).toEqual(['perm1', 'perm3']);
+    });
   });
 });

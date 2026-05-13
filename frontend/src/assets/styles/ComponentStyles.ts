@@ -113,3 +113,23 @@ export const autocompleteTextFieldStyles: SxProps<Theme> = {
     borderColor: '#6F797A',
   },
 };
+
+export const multiSelectInputStyleSx: SxProps<Theme> = {
+  ...inputStyleSx,
+  '& .MuiInputBase-root': {
+    minHeight: '56px',
+    height: 'auto',
+    maxHeight: 'none',
+    alignItems: 'flex-start',
+    paddingTop: '14px',
+    paddingBottom: '14px',
+  },
+  '& .MuiAutocomplete-inputRoot': {
+    flexWrap: 'wrap',
+    gap: '6px',
+    paddingRight: '65px !important',
+  },
+  '& .MuiInputBase-input': {
+    minWidth: '30px',
+  },
+};

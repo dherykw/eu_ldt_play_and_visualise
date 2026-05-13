@@ -9,12 +9,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
-import { User } from '../models/user.model';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
 import {
   hasSessionEvidence,
-  isAuthenticated,
+  fetchUser,
   redirectToLogin,
   refreshTokens,
 } from '../services/auth.service';
@@ -34,7 +33,6 @@ function clearRefreshInterval() {
 
 const useAuth = ({ required = true }: UseAuthOptions = {}) => {
   const { user, setUser, setExpiredActiveSession } = useActiveSession();
-  const [currentUser, setCurrentUser] = useState<User | null>(user);
   const [loading, setLoading] = useState(!user);
   const { config } = useAppConfigContext();
   const userRef = useRef(user);
@@ -51,17 +49,15 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
     if (!user) {
       clearRefreshInterval();
     }
-    setCurrentUser(user);
   }, [user]);
 
   useEffect(() => {
     if (userRef.current) {
-      setCurrentUser(userRef.current);
       setLoading(false);
       return;
     }
 
-    const fetchUser = async () => {
+    const authenticateUser = async () => {
       if (!config || !apiService) {
         setLoading(false);
         return;
@@ -79,9 +75,8 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
           refreshInterval = Number.parseInt(refreshResponse.message, 10);
         }
 
-        const loggedUser = await isAuthenticated(apiService);
+        const loggedUser = await fetchUser(apiService);
         setUser(loggedUser);
-        setCurrentUser(loggedUser);
         sessionStorage.removeItem('auth_callback');
 
         clearRefreshInterval();
@@ -105,14 +100,14 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
         setLoading(false);
       }
     };
-    fetchUser();
+    authenticateUser();
 
     return () => {
       clearRefreshInterval();
     };
   }, [setUser, setExpiredActiveSession, config, apiService, required]);
 
-  return { loading, user: currentUser };
+  return { loading, user };
 };
 
 export default useAuth;

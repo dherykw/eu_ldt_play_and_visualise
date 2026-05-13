@@ -9,7 +9,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import { MapsFormData } from '../../../../../src/models/maps.model';
+import { MapsFormData, MapScopeEnum } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
 import { IApiService } from '../../../../../src/services/api';
 
@@ -188,5 +188,44 @@ describe('MapsFormMap Component', () => {
     const styleField = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style *`);
     expect(styleField).toBeDisabled();
     expect(styleField).toHaveValue('');
+  });
+
+  it('should display restricted_read and restricted_write fields when scope is RESTRICTED', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.RESTRICTED } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
+    ).toBeInTheDocument();
+  });
+
+  it('should not display restricted_read and restricted_write fields when scope is PUBLIC', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PUBLIC } as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should not display restricted_read and restricted_write fields when scope is PRIVATE', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PRIVATE } as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
+    ).not.toBeInTheDocument();
   });
 });

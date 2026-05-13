@@ -256,7 +256,9 @@
         "minValue": "Min",
         "maxValue": "Max",
         "minColor": "Farbe",
-        "maxColor": "Farbe"
+        "maxColor": "Farbe",
+        "restricted_read": "Nur-Lese-Zugriff",
+        "restricted_write": "Vollzugriff"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -275,7 +277,9 @@
         "catColors": "{\"kategorie\": \"#farbe\"}",
         "minValue": "Mindestwert",
         "maxValue": "Maximalwert",
-        "maxColor": "Farbe"
+        "maxColor": "Farbe",
+        "restricted_read": "Nur-Lese-Berechtigungen auswählen",
+        "restricted_write": "Vollzugriffsberechtigungen auswählen"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"

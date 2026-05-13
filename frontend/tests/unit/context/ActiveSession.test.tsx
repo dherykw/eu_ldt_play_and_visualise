@@ -39,6 +39,7 @@ function TestComponent() {
             family_name: 'User',
             email: 'test@example.com',
             roles: ['User'],
+            permissions: ['read', 'write'],
           };
           setUser(testUser);
         }}

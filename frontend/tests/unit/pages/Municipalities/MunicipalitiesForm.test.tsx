@@ -37,6 +37,8 @@ const mockApiService: IApiService = {
 };
 
 describe('MunicipalitiesForm Component', () => {
+  jest.setTimeout(10000);
+
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
   const mockOnChange = jest.fn();

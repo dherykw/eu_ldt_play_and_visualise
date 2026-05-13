@@ -9,7 +9,7 @@
 import { User } from '../models/user.model';
 import { IApiService } from './api/IApiService';
 
-export async function isAuthenticated(apiService: IApiService): Promise<User> {
+export async function fetchUser(apiService: IApiService): Promise<User> {
   const user = await apiService.request<User>('/getUser', 'GET', { credentials: 'include' });
   return user;
 }

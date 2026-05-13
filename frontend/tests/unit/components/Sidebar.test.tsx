@@ -150,6 +150,7 @@ describe('Sidebar', () => {
         family_name: 'User',
         email: 'test.user@example.com',
         roles: [],
+        permissions: [],
       } as User,
     });
     render(

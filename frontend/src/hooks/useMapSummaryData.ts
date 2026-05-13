@@ -43,14 +43,15 @@ export function useMapSummaryData(
 
         const uniqueIds = [...new Set(allIds)];
 
+        let dataLayersInfo: DataLayerModel[] = [];
         if (isUserLoggedIn) {
-          const dataLayersInfo = await Promise.all(
+          dataLayersInfo = await Promise.all(
             uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
           );
           setDataLayersData(dataLayersInfo);
         }
 
-        const dataLayerNameMap = new Map(dataLayersData.map((dl) => [dl.id, dl.name]));
+        const dataLayerNameMap = new Map(dataLayersInfo.map((dl) => [dl.id, dl.name]));
 
         setLayersData(
           layers.map((l) => ({

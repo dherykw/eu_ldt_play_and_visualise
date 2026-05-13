@@ -35,6 +35,7 @@ interface MapsFormLayoutProps {
   readonly currentMapMode: string;
   readonly plots: MapPlot[];
   readonly onTrackingChange: (state: MapTrackingState) => void;
+  readonly isEmbedded: boolean;
 }
 
 function MapsFormLayout({
@@ -51,6 +52,7 @@ function MapsFormLayout({
   currentMapMode,
   plots,
   onTrackingChange,
+  isEmbedded,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -91,7 +93,7 @@ function MapsFormLayout({
     <Box
       sx={{
         display: 'flex',
-        height: 'calc(100vh - 161px)',
+        height: isEmbedded ? '100vh' : 'calc(100vh - 161px)',
         width: '100%',
         minWidth: 0,
         position: 'relative',

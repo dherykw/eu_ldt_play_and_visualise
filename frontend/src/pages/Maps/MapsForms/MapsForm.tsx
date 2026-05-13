@@ -471,6 +471,7 @@ function MapsForm({
           currentMapMode={currentMapMode}
           plots={currentPlots}
           onTrackingChange={setTrackingState}
+          isEmbedded={isEmbedded}
         />
       </form>
       <MapsFormDeleteDialog

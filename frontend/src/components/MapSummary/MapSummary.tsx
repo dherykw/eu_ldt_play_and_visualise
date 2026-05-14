@@ -18,7 +18,8 @@ interface MapSummaryProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly mapName: string;
-  readonly mapStyle?: string;
+  readonly mapStyleId?: string;
+  readonly mapStyleName?: string;
   readonly mapScope?: string;
   readonly layers: MapLayer[];
   readonly plots: MapPlot[];
@@ -30,7 +31,8 @@ function MapSummary({
   open,
   onClose,
   mapName,
-  mapStyle,
+  mapStyleId,
+  mapStyleName,
   mapScope,
   layers,
   plots,
@@ -47,6 +49,7 @@ function MapSummary({
     layers,
     plots,
     isUserLoggedIn,
+    mapStyleId,
   );
   return (
     <MapSummaryDialog
@@ -60,7 +63,7 @@ function MapSummary({
           isLoading={isLoading}
           error={error ? error.message : null}
           mapName={mapName}
-          mapStyleData={mapStyle}
+          mapStyleData={mapStyleName}
           mapScope={mapScope}
           dataLayers={dataLayersData}
           municipality={municipalities}

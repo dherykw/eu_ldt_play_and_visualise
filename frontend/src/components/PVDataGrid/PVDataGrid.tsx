@@ -25,7 +25,7 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
   readonly pageSize?: number;
   readonly disableRowSelectionOnClick?: boolean;
   readonly testId?: string;
-  readonly height?: number;
+  readonly height?: number | string;
   readonly variants: PVDataGridProps['variants'];
   readonly hidePagination?: boolean;
   readonly getRowId?: (row: T) => string | number;
@@ -39,8 +39,16 @@ interface GenericDataGridProps<T extends GridValidRowModel> {
 }
 
 const DEFAULT_PAGE_SIZE = 10;
+const ROW_HEIGHT = 48;
+const HEADER_HEIGHT = 48;
+const CRUD_VIEWPORT_OFFSET = 448;
 
 const SortIcon = () => <UnfoldMoreIcon fontSize="small" />;
+
+function getCrudAutoHeight(rowCount: number): string {
+  const contentHeight = rowCount * ROW_HEIGHT + HEADER_HEIGHT + 2;
+  return `min(${contentHeight}px, calc(100vh - ${CRUD_VIEWPORT_OFFSET}px))`;
+}
 
 export default function GenericDataGrid<T extends GridValidRowModel>(
   props: GenericDataGridProps<T>,
@@ -105,16 +113,40 @@ export default function GenericDataGrid<T extends GridValidRowModel>(
     }
   };
 
+  const resolvedHeight =
+    height ?? (variants.scope === 'crud' ? getCrudAutoHeight(displayRows.length) : undefined);
+
   return (
-    <Box sx={{ height, width: '100%' }}>
+    <Box sx={{ height: resolvedHeight, width: '100%' }}>
       <DataGrid
-        sx={dataGridStyles}
+        sx={{
+          ...dataGridStyles,
+          '& .MuiDataGrid-scrollbar--vertical': {
+            '&::-webkit-scrollbar': {
+              width: '7px',
+            },
+            '&::-webkit-scrollbar-track': {
+              background: '#f1f1f1',
+              borderRadius: '6px',
+            },
+            '&::-webkit-scrollbar-thumb': {
+              background: '#c1c1c1',
+              borderRadius: '6px',
+              '&:hover': {
+                background: '#a8a8a8',
+              },
+            },
+          },
+          '& .MuiDataGrid-scrollbarFiller': {
+            backgroundColor: `${theme.palette.grey[50]} !important`,
+            borderTop: 'none !important',
+          },
+        }}
         className="data-grid-table"
         rows={displayRows}
         columns={columns}
         rowHeight={48}
         columnHeaderHeight={48}
-        scrollbarSize={0}
         paginationModel={{
           page: 0,
           pageSize: activeRowsPerPage,

@@ -19,7 +19,7 @@ export function useMapSummaryData(
   layers: MapLayer[],
   plots: MapPlot[],
   isUserLoggedIn: boolean,
-  mapStyle?: string,
+  mapStyleId?: string,
 ) {
   const [dataLayersData, setDataLayersData] = useState<DataLayerModel[]>([]);
   const [layersData, setLayersData] = useState<LayerMapSummary[]>([]);
@@ -39,18 +39,19 @@ export function useMapSummaryData(
         const plotIds = plots.map((p) => p.configuration?.dataLayerId).filter(Boolean);
 
         const allIds = [...layerIds, ...plotIds];
-        if (mapStyle) allIds.push(mapStyle);
+        if (mapStyleId) allIds.push(mapStyleId);
 
         const uniqueIds = [...new Set(allIds)];
 
+        let dataLayersInfo: DataLayerModel[] = [];
         if (isUserLoggedIn) {
-          const dataLayersInfo = await Promise.all(
+          dataLayersInfo = await Promise.all(
             uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
           );
           setDataLayersData(dataLayersInfo);
         }
 
-        const dataLayerNameMap = new Map(dataLayersData.map((dl) => [dl.id, dl.name]));
+        const dataLayerNameMap = new Map(dataLayersInfo.map((dl) => [dl.id, dl.name]));
 
         setLayersData(
           layers.map((l) => ({
@@ -79,7 +80,7 @@ export function useMapSummaryData(
     };
 
     fetchData();
-  }, [open, api, municipalities, layers, plots, mapStyle]);
+  }, [open, api, municipalities, layers, plots, mapStyleId]);
 
   return {
     isLoading,

@@ -490,7 +490,8 @@ function MapsForm({
         isOpen={isSummaryDialogOpen}
         onClose={closeSummaryDialog}
         mapName={getValues('name')}
-        mapStyle={readOnlyStyleName ?? ''}
+        mapStyleId={getValues('style_url') ?? ''}
+        mapStyleName={readOnlyStyleName ?? ''}
         mapScope={getValues('scope')}
         plots={currentPlots}
         layers={getValues('layers')}

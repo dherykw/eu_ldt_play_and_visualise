@@ -86,7 +86,7 @@ describe('MapSummary', () => {
     open: true,
     onClose: jest.fn(),
     mapName: 'Test Map',
-    mapStyle: 'style-1',
+    mapStyleName: 'style-1',
     mapScope: 'EU',
     layers: [] as MapLayer[],
     plots: [] as MapPlot[],
@@ -130,7 +130,7 @@ describe('MapSummary', () => {
           open={false}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -158,7 +158,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -187,7 +187,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -217,7 +217,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -255,7 +255,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -285,7 +285,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={onCloseMock}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -342,7 +342,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle="base-style-1"
+          mapStyleName="base-style-1"
           mapScope={defaultProps.mapScope}
           layers={layers}
           plots={plots}
@@ -359,6 +359,7 @@ describe('MapSummary', () => {
       layers,
       plots,
       true,
+      undefined,
     );
   });
 
@@ -394,6 +395,7 @@ describe('MapSummary', () => {
       [],
       [],
       true,
+      undefined,
     );
   });
 
@@ -412,7 +414,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}
@@ -477,7 +479,7 @@ describe('MapSummary', () => {
           open={defaultProps.open}
           onClose={defaultProps.onClose}
           mapName={defaultProps.mapName}
-          mapStyle={defaultProps.mapStyle}
+          mapStyleName={defaultProps.mapStyleName}
           mapScope={defaultProps.mapScope}
           layers={defaultProps.layers}
           plots={defaultProps.plots}

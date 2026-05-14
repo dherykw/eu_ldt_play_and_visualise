@@ -24,6 +24,9 @@ export function toReportResponse(
   mapData?: MapResponse
 ): ReportResponseData {
   const data = report?.dataValues ?? report ?? {};
+  const restrictedRead = data.restricted_read;
+  const restrictedWrite = data.restricted_write;
+  
   const baseResponse = {
     id: data.id as string,
     name: data.name as string,
@@ -33,6 +36,8 @@ export function toReportResponse(
     scope: data.scope as ReportAttributes['scope'],
     layers: data.layers ?? [],
     plots: data.plots ?? [],
+    ...(restrictedRead != null && { restricted_read: restrictedRead }),
+    ...(restrictedWrite != null && { restricted_write: restrictedWrite }),
     frecuency: data.frecuency as string,
     instances: instanceCount,
     next_run: data.next_run ?? null,
@@ -87,7 +92,12 @@ export function toReportResponseWithActions(
 
   const hasWriteAccess = hasAccessToRecord(
     AccessTypeEnum.WRITE,
-    { owner: response.owner, scope: response.scope },
+    {
+      owner: response.owner,
+      scope: response.scope,
+      restricted_read: response.restricted_read,
+      restricted_write: response.restricted_write,
+    },
     { id: userId, roles: userRoles, permissions }
   );
 
@@ -95,6 +105,6 @@ export function toReportResponseWithActions(
     readOnly: !hasWriteAccess,
   };
 
-  const { owner, ...responseWithoutOwner } = response;
+  const { owner, restricted_read, restricted_write, ...responseWithoutOwner } = response;
   return responseWithoutOwner;
 }

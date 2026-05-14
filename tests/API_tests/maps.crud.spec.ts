@@ -204,6 +204,54 @@ test.describe('Maps', () => {
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
 
+  ['PUBLIC', 'PRIVATE'].forEach((targetScope) => {
+    test(`PUT should clear restricted fields when changing from RESTRICTED to ${targetScope}`, async () => {
+      const api = await newApiContext();
+      const name = `test-map-restricted-${randSuffix()}`;
+
+      const createPayload: any = {
+        ...DEFAULT_MAP_FIELDS,
+        name,
+        scope: 'RESTRICTED',
+        style_url: mapBase.id,
+        municipalities: [],
+        layers: [mapLayer],
+        plots: [mapPlot],
+      };
+
+      const createRes = await api.post(baseURL + '/maps', { data: createPayload });
+      expect(createRes.status()).toBe(201);
+
+      const created = await createRes.json();
+      const id = created?.id;
+      expect(id, 'Map ID should be returned').toBeDefined();
+
+      const getCreatedRes = await api.get(baseURL + `/maps/${id}`);
+      expect(getCreatedRes.status()).toBe(200);
+      const createdData = await getCreatedRes.json();
+      expect(createdData.scope).toBe('RESTRICTED');
+      expect(createdData.restricted_read).toEqual(DEFAULT_MAP_FIELDS.restricted_read);
+      expect(createdData.restricted_write).toEqual(DEFAULT_MAP_FIELDS.restricted_write);
+
+      const updateRes = await api.put(baseURL + `/maps/${id}`, {
+        data: {
+          ...createPayload,
+          scope: targetScope,
+        },
+      });
+      expect(updateRes.status()).toBe(200);
+
+      const getUpdatedRes = await api.get(baseURL + `/maps/${id}`);
+      expect(getUpdatedRes.status()).toBe(200);
+      const updatedData = await getUpdatedRes.json();
+      expect(updatedData.scope).toBe(targetScope);
+      expect(updatedData.restricted_read, `restricted_read should be undefined when scope is ${targetScope}`).toBeUndefined();
+      expect(updatedData.restricted_write, `restricted_write should be undefined when scope is ${targetScope}`).toBeUndefined();
+
+      await api.delete(baseURL + `/maps/${id}`);
+    });
+  });
+
   ['PRIVATE', 'RESTRICTED'].forEach((scope) => {
     test(`Anonymous user - ${scope} Maps`, async () => {
       const api = await newApiContext();

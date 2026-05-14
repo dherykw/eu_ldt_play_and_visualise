@@ -2408,14 +2408,14 @@ describe('map.service', () => {
         expect.objectContaining({
           name: 'PublicTestMap',
           scope_type: MapScope.PUBLIC,
-          restricted_read: undefined,
-          restricted_write: undefined,
+          restricted_read: null,
+          restricted_write: null,
         }),
         { transaction: mockTransaction }
       );
     });
 
-    it('should set restricted_read and restricted_write to undefined when scope is RESTRICTED but they are not provided', async () => {
+    it('should set restricted_read and restricted_write to null when scope is RESTRICTED but they are not provided', async () => {
       const mapId = 'test-id';
       const body = {
         name: 'RestrictedMap',
@@ -2459,8 +2459,8 @@ describe('map.service', () => {
 
       expect(mockMap.update).toHaveBeenCalled();
       const updateCall = vi.mocked(mockMap.update).mock.calls[0][0];
-      expect(updateCall.restricted_read).toBe(undefined);
-      expect(updateCall.restricted_write).toBe(undefined);
+      expect(updateCall.restricted_read).toBe(null);
+      expect(updateCall.restricted_write).toBe(null);
     });
   });
 

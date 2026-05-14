@@ -1172,6 +1172,8 @@ describe('Report Service', () => {
         scope: updateData.scope,
         layers: updateData.layers,
         plots: updateData.plots,
+        restricted_read: null,
+        restricted_write: null,
         frecuency: updateData.frecuency,
         next_run: updateCall?.next_run,
       });
@@ -1288,6 +1290,8 @@ describe('Report Service', () => {
         name: updateData.name,
         description: updateData.description,
         scope: updateData.scope,
+        restricted_read: null,
+        restricted_write: null,
         layers: updateData.layers,
         plots: updateData.plots,
         frecuency: updateData.frecuency,

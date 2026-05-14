@@ -504,11 +504,16 @@ export async function listMapsService(
     : mapResponses;
 }
 
+type MapUpdateData = Omit<Partial<Map>, 'restricted_read' | 'restricted_write'> & {
+  restricted_read?: string[] | null;
+  restricted_write?: string[] | null;
+};
+
 export async function buildUpdateData(
   mapData: MapResponse,
   body: MapBody
-): Promise<Partial<Map>> {
-  const updateData: Partial<Map> = {};
+): Promise<MapUpdateData> {
+  const updateData: MapUpdateData = {};
 
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
@@ -516,11 +521,11 @@ export async function buildUpdateData(
   if (body.style_url) updateData.style_url = body.style_url;
   
   if (body.scope === MapScope.RESTRICTED) {
-    updateData.restricted_read = body.restricted_read ?? undefined;
-    updateData.restricted_write = body.restricted_write ?? undefined;
+    updateData.restricted_read = body.restricted_read ?? null;
+    updateData.restricted_write = body.restricted_write ?? null;
   } else {
-    updateData.restricted_read = undefined;
-    updateData.restricted_write = undefined;
+    updateData.restricted_read = null;
+    updateData.restricted_write = null;
   }
   
   updateData.map_image = await generateMapImage(mapData);
@@ -755,7 +760,7 @@ export async function updateMapService(
     }
 
     const updateData = await buildUpdateData(mapData, body);
-    await map.update(updateData, { transaction });
+    await map.update(updateData as any, { transaction });
 
     const mapWithRelations = await getMapByIdService(mapId);
     mapWithRelations.municipalities = mapData.municipalities;

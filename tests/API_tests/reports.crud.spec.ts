@@ -13,6 +13,8 @@ const DEFAULT_REPORT_FIELDS = {
   scope: 'PUBLIC',
   plots: [],
   frecuency: 'DTSTART:20300701T090000Z\nRRULE:FREQ=DAILY;COUNT=1',
+  restricted_read: ['test_restricted_read', 'other.users'],
+  restricted_write: ['test_restricted_write'],
 };
 
 function randSuffix() {
@@ -167,6 +169,54 @@ test.describe('Reports CRUD', () => {
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
 
+  ['PUBLIC', 'PRIVATE'].forEach((targetScope) => {
+    test(`PUT should clear restricted fields when changing from RESTRICTED to ${targetScope}`, async () => {
+      const api = await newApiContext();
+      const reportName = `test-report-restricted-${randSuffix()}`;
+
+      const { mapId, layerIds, plotIds } = await getMapWithLayers(api);
+
+      const createReportPayload: any = {
+        ...DEFAULT_REPORT_FIELDS,
+        name: reportName,
+        scope: 'RESTRICTED',
+        layers: layerIds,
+        plots: plotIds,
+      };
+
+      const createReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
+      expect(createReportRes.status()).toBe(201);
+
+      const createdReport = await createReportRes.json();
+      const reportId = createdReport.id;
+      expect(reportId, 'Report ID should be returned').toBeDefined();
+
+      const getCreatedRes = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      expect(getCreatedRes.status()).toBe(200);
+      const createdData = await getCreatedRes.json();
+      expect(createdData.scope).toBe('RESTRICTED');
+      expect(createdData.restricted_read).toEqual(DEFAULT_REPORT_FIELDS.restricted_read);
+      expect(createdData.restricted_write).toEqual(DEFAULT_REPORT_FIELDS.restricted_write);
+
+      const updateRes = await api.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
+        data: {
+          ...createReportPayload,
+          scope: targetScope,
+        },
+      });
+      expect(updateRes.status()).toBe(200);
+
+      const getUpdatedRes = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
+      expect(getUpdatedRes.status()).toBe(200);
+      const updatedData = await getUpdatedRes.json();
+      expect(updatedData.scope).toBe(targetScope);
+      expect(updatedData.restricted_read, `restricted_read should be undefined when scope is ${targetScope}`).toBeUndefined();
+      expect(updatedData.restricted_write, `restricted_write should be undefined when scope is ${targetScope}`).toBeUndefined();
+
+      await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
+    });
+  });
+
   test('Anonymous user - PUBLIC Reports', async () => {
     const api = await newApiContext();
     const reportName = `test-public-report-${randSuffix()}`;
@@ -201,12 +251,17 @@ test.describe('Reports CRUD', () => {
 
     const getByIdResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(getByIdResUser.status(), 'Created report should be retrievable by ID').toBe(200);
+    const getByIdDataUser = await getByIdResUser.json();
+    expect(getByIdDataUser.restricted_read).toBeUndefined();
+    expect(getByIdDataUser.restricted_write).toBeUndefined();
 
     const reportDetailsResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(reportDetailsResUser.status(), 'Should be able to access Report Details').toBe(200);
     const reportDetailsDataUser = await reportDetailsResUser.json();
     expect(reportDetailsDataUser.actions.readOnly, 'Report Details should not be readOnly').toBe(false);
     expect(reportDetailsDataUser.instances, 'Report should not have instances').toBe(0);
+    expect(reportDetailsDataUser.restricted_read).toBeUndefined();
+    expect(reportDetailsDataUser.restricted_write).toBeUndefined();
 
     const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
     expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
@@ -296,6 +351,14 @@ test.describe('Reports CRUD', () => {
       expect(reportDetailsResUser.status(), 'Should be able to access Report Details').toBe(200);
       const reportDetailsDataUser = await reportDetailsResUser.json();
       expect(reportDetailsDataUser.actions.readOnly, 'Report Details should not be readOnly').toBe(false);
+
+      if (scope === 'RESTRICTED') {
+        expect(reportDetailsDataUser.restricted_read).toEqual(DEFAULT_REPORT_FIELDS.restricted_read);
+        expect(reportDetailsDataUser.restricted_write).toEqual(DEFAULT_REPORT_FIELDS.restricted_write);
+      } else {
+        expect(reportDetailsDataUser.restricted_read).toBeUndefined();
+        expect(reportDetailsDataUser.restricted_write).toBeUndefined();
+      }
 
       const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
       expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);

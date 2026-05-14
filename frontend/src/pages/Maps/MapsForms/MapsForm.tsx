@@ -364,7 +364,7 @@ function MapsForm({
       readOnlyStyleName={readOnlyStyleName}
       readOnlyRestrictedRead={readOnlyRestrictedRead}
       readOnlyRestrictedWrite={readOnlyRestrictedWrite}
-      isUserLoggedIn={isUserLoggedIn}
+      isEditable={isUserLoggedIn && initialData?.actions?.readOnly === false}
     />
   );
 

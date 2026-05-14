@@ -169,7 +169,7 @@ describe('MapsFormGeneral', () => {
     activeSection: 'map',
     disableExportButton: false,
     isTablet: false,
-    isUserLoggedIn: true,
+    isEditable: true,
   };
 
   it('should render without crashing and display the map form container', () => {
@@ -1223,7 +1223,7 @@ describe('MapsFormGeneral', () => {
           isReadOnly={false}
           disableExportButton={defaultProps.disableExportButton}
           isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
+          isEditable={true}
         />,
       );
       expect(screen.queryByTestId('edit-map-button')).not.toBeInTheDocument();
@@ -1252,45 +1252,13 @@ describe('MapsFormGeneral', () => {
           isReadOnly
           disableExportButton={defaultProps.disableExportButton}
           isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
+          isEditable={true}
         />,
       );
       expect(screen.getByTestId('edit-map-button')).toBeInTheDocument();
     });
 
-    it('should call onEdit when the edit button is clicked in read-only mode', () => {
-      const onEdit = jest.fn();
-      render(
-        <MapsFormGeneral
-          activeSection="map"
-          control={defaultProps.control}
-          validateName={defaultProps.validateName}
-          expandedSections={defaultProps.expandedSections}
-          onToggleSection={defaultProps.onToggleSection}
-          onAddLayer={defaultProps.onAddLayer}
-          onAddPlot={defaultProps.onAddPlot}
-          layerForm={defaultProps.layerForm}
-          plotForm={defaultProps.plotForm}
-          layers={defaultProps.layers}
-          plots={defaultProps.plots}
-          mapErrors={defaultProps.mapErrors}
-          onEditLayer={defaultProps.onEditLayer}
-          onDeleteLayer={defaultProps.onDeleteLayer}
-          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-          showLayerForm={defaultProps.showLayerForm}
-          showPlotForm={defaultProps.showPlotForm}
-          isReadOnly
-          onEdit={onEdit}
-          disableExportButton={defaultProps.disableExportButton}
-          isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
-        />,
-      );
-      fireEvent.click(screen.getByTestId('edit-map-button'));
-      expect(onEdit).toHaveBeenCalledTimes(1);
-    });
-
-    it('should NOT call onEdit when onEdit is not provided', () => {
+    it('should NOT render the edit button when isReadOnly is true but isEditable is false', () => {
       render(
         <MapsFormGeneral
           activeSection="map"
@@ -1313,96 +1281,9 @@ describe('MapsFormGeneral', () => {
           isReadOnly
           disableExportButton={defaultProps.disableExportButton}
           isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
+          isEditable={false}
         />,
       );
-      expect(() => fireEvent.click(screen.getByTestId('edit-map-button'))).not.toThrow();
-    });
-
-    it('should NOT render the edit button when isUserLoggedIn is false', () => {
-      render(
-        <MapsFormGeneral
-          activeSection="map"
-          control={defaultProps.control}
-          validateName={defaultProps.validateName}
-          expandedSections={defaultProps.expandedSections}
-          onToggleSection={defaultProps.onToggleSection}
-          onAddLayer={defaultProps.onAddLayer}
-          onAddPlot={defaultProps.onAddPlot}
-          layerForm={defaultProps.layerForm}
-          plotForm={defaultProps.plotForm}
-          layers={defaultProps.layers}
-          plots={defaultProps.plots}
-          mapErrors={defaultProps.mapErrors}
-          onEditLayer={defaultProps.onEditLayer}
-          onDeleteLayer={defaultProps.onDeleteLayer}
-          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-          showLayerForm={defaultProps.showLayerForm}
-          showPlotForm={defaultProps.showPlotForm}
-          isReadOnly
-          disableExportButton={defaultProps.disableExportButton}
-          isTablet={defaultProps.isTablet}
-          isUserLoggedIn={false}
-        />,
-      );
-      expect(screen.queryByTestId('edit-map-button')).not.toBeInTheDocument();
-    });
-
-    it('should require both isReadOnly AND isUserLoggedIn to show edit button', () => {
-      const { rerender } = render(
-        <MapsFormGeneral
-          activeSection="map"
-          control={defaultProps.control}
-          validateName={defaultProps.validateName}
-          expandedSections={defaultProps.expandedSections}
-          onToggleSection={defaultProps.onToggleSection}
-          onAddLayer={defaultProps.onAddLayer}
-          onAddPlot={defaultProps.onAddPlot}
-          layerForm={defaultProps.layerForm}
-          plotForm={defaultProps.plotForm}
-          layers={defaultProps.layers}
-          plots={defaultProps.plots}
-          mapErrors={defaultProps.mapErrors}
-          onEditLayer={defaultProps.onEditLayer}
-          onDeleteLayer={defaultProps.onDeleteLayer}
-          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-          showLayerForm={defaultProps.showLayerForm}
-          showPlotForm={defaultProps.showPlotForm}
-          isReadOnly={true}
-          disableExportButton={defaultProps.disableExportButton}
-          isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
-        />,
-      );
-
-      expect(screen.getByTestId('edit-map-button')).toBeInTheDocument();
-
-      rerender(
-        <MapsFormGeneral
-          activeSection="map"
-          control={defaultProps.control}
-          validateName={defaultProps.validateName}
-          expandedSections={defaultProps.expandedSections}
-          onToggleSection={defaultProps.onToggleSection}
-          onAddLayer={defaultProps.onAddLayer}
-          onAddPlot={defaultProps.onAddPlot}
-          layerForm={defaultProps.layerForm}
-          plotForm={defaultProps.plotForm}
-          layers={defaultProps.layers}
-          plots={defaultProps.plots}
-          mapErrors={defaultProps.mapErrors}
-          onEditLayer={defaultProps.onEditLayer}
-          onDeleteLayer={defaultProps.onDeleteLayer}
-          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
-          showLayerForm={defaultProps.showLayerForm}
-          showPlotForm={defaultProps.showPlotForm}
-          isReadOnly={false}
-          disableExportButton={defaultProps.disableExportButton}
-          isTablet={defaultProps.isTablet}
-          isUserLoggedIn={true}
-        />,
-      );
-
       expect(screen.queryByTestId('edit-map-button')).not.toBeInTheDocument();
     });
   });

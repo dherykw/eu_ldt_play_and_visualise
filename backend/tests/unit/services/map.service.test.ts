@@ -403,6 +403,68 @@ describe('map.service', () => {
         'create failed'
       );
     });
+
+    it('should create a map with RESTRICTED scope including restricted_read and restricted_write', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+        restricted_write: ['resource_access.tool1.roles.ADMIN'],
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+          DataLayers: [],
+          Plots: [],
+        },
+        reload: vi.fn(),
+        setMunicipalities: vi.fn(),
+        update: vi.fn(),
+      };
+      const mockAssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        type: AssetsType.MAP,
+        owner: 'user-id-123',
+        lineage: [],
+        change: {
+          user_id: 'user-id-123',
+          action: ActionType.CREATE,
+          fields: [],
+        },
+      } as any;
+
+      vi.mocked(Map.create).mockResolvedValue(mockMap);
+      mockMap.reload.mockResolvedValue(mockMap);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      const result = await createMapService(mockBody, 'user-id-123');
+
+      expect(Map.create).toHaveBeenCalledWith(
+        {
+          name: 'TestMap',
+          owner_id: 'user-id-123',
+          description: 'Description Test',
+          style_url: mockStyleUrl,
+          map_image: '',
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        },
+        { transaction: mockTransaction }
+      );
+      expect(result.scope).toBe(MapScope.RESTRICTED);
+    });
   });
 
   describe('createMapService error handling', () => {
@@ -2175,6 +2237,230 @@ describe('map.service', () => {
       const generateImageCalls = vi.mocked(generateMapImage).mock.calls;
       expect(generateImageCalls[0][0].style_url).toBe(newStyleUrl);
       expect(generateImageCalls[0][0].style_url).not.toBe(oldStyleUrl);
+    });
+
+    it('should update map scope to RESTRICTED with restricted_read and restricted_write', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'RestrictedTestMap',
+        description: 'Restricted Description',
+        style_url: mockStyleUrl,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+        restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'PublicMap',
+          description: 'Public Description',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+        name: 'PublicMap',
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      } as any;
+
+      const updatedMap = {
+        id: mapId,
+        name: 'RestrictedTestMap',
+        owner: 'user-id-123',
+        description: 'Restricted Description',
+        style_url: mockStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.RESTRICTED,
+        layers: [],
+        plots: [],
+        municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(mockMap.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'RestrictedTestMap',
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        }),
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should clear restricted_read and restricted_write when changing from RESTRICTED to PUBLIC scope', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'PublicTestMap',
+        description: 'Public Description',
+        style_url: mockStyleUrl,
+        scope: MapScope.PUBLIC,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'RestrictedMap',
+          description: 'Restricted Description',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+          Municipalities: [],
+        },
+        name: 'RestrictedMap',
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      } as any;
+
+      const updatedMap = {
+        id: mapId,
+        name: 'PublicTestMap',
+        owner: 'user-id-123',
+        description: 'Public Description',
+        style_url: mockStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.PUBLIC,
+        layers: [],
+        plots: [],
+        municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(mockMap.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'PublicTestMap',
+          scope_type: MapScope.PUBLIC,
+          restricted_read: undefined,
+          restricted_write: undefined,
+        }),
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should set restricted_read and restricted_write to undefined when scope is RESTRICTED but they are not provided', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'RestrictedMap',
+        scope: MapScope.RESTRICTED,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'Map',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { user_id: 'user-id-123', action: ActionType.UPDATE, fields: [] },
+        assetLineage: [],
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue({} as any);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(mapId, body as any, 'user-id-123', mockTransaction);
+
+      expect(mockMap.update).toHaveBeenCalled();
+      const updateCall = vi.mocked(mockMap.update).mock.calls[0][0];
+      expect(updateCall.restricted_read).toBe(undefined);
+      expect(updateCall.restricted_write).toBe(undefined);
     });
   });
 

@@ -95,8 +95,10 @@ export function toMapResponse(
     })
   );
 
-  const restrictedRead = map?.dataValues?.restricted_read ?? map?.restricted_read;
-  const restrictedWrite = map?.dataValues?.restricted_write ?? map?.restricted_write;
+  const restrictedRead =
+    map?.dataValues?.restricted_read ?? map?.restricted_read;
+  const restrictedWrite =
+    map?.dataValues?.restricted_write ?? map?.restricted_write;
 
   return {
     id: map?.dataValues?.id ?? map?.id,
@@ -105,7 +107,8 @@ export function toMapResponse(
     scope: map?.dataValues?.scope_type ?? map?.scope_type,
     description: map?.dataValues?.description ?? map?.description,
     style_url: map?.dataValues?.style_url ?? map?.style_url,
-    style_url_name: map?.dataValues?.styleDataLayer?.name ?? map?.styleDataLayer?.name,
+    style_url_name:
+      map?.dataValues?.styleDataLayer?.name ?? map?.styleDataLayer?.name,
     map_image: map?.dataValues?.map_image ?? map?.map_image,
     ...(restrictedRead != null && { restricted_read: restrictedRead }),
     ...(restrictedWrite != null && { restricted_write: restrictedWrite }),
@@ -131,13 +134,19 @@ export function toMapListResponse(
 
   const hasWriteAccess = hasAccessToRecord(
     AccessTypeEnum.WRITE,
-    { owner: response.owner, scope: response.scope },
+    {
+      owner: response.owner,
+      scope: response.scope,
+      restricted_read: response.restricted_read,
+      restricted_write: response.restricted_write,
+    },
     { id: userId, roles: userRoles, permissions }
   );
 
   response.actions.readOnly = !hasWriteAccess;
   response.actions.reports = reportAction;
 
-  const { owner, restricted_read, restricted_write, ...responseWithoutOwner } = response;
+  const { owner, restricted_read, restricted_write, ...responseWithoutOwner } =
+    response;
   return responseWithoutOwner;
 }

@@ -1,22 +1,8 @@
 # ============================================================
 # Resource Group
 # ============================================================
-resource "azurerm_resource_group" "main" {
-  name     = var.resource_group_name
-  location = var.location
-  tags     = local.tags
-}
-
-# ============================================================
-# Azure Container Registry
-# ============================================================
-resource "azurerm_container_registry" "acr" {
-  name                = var.acr_name
-  resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
-  sku                 = "Standard"
-  admin_enabled       = true
-  tags                = local.tags
+data "azurerm_resource_group" "main" {
+  name = var.resource_group_name
 }
 
 # ============================================================
@@ -25,8 +11,8 @@ resource "azurerm_container_registry" "acr" {
 resource "azurerm_kubernetes_cluster" "aks" {
   name                = "eu-ldt-tool-01-${var.aks_cluster_name}-${var.environment_name}"
   kubernetes_version  = var.aks_kubernetes_version
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   dns_prefix          = "eu-ldt-tool-01-${var.aks_cluster_name}-${var.environment_name}"
 
   default_node_pool {
@@ -45,6 +31,8 @@ resource "azurerm_kubernetes_cluster" "aks" {
   identity {
     type = "SystemAssigned"
   }
+
+  oidc_issuer_enabled = true
 
   network_profile {
     network_plugin    = "azure"

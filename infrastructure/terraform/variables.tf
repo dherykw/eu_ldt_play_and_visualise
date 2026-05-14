@@ -41,11 +41,6 @@ variable "environment_name" {
   type        = string
 }
 
-variable "acr_name" {
-  description = "Azure Container Registry name (globally unique, 5-50 alphanumeric lowercase)"
-  type        = string
-}
-
 # ============================================================
 # AKS
 # ============================================================
@@ -98,12 +93,6 @@ variable "tool_subnet_address_prefixes" {
   description = "IP address range for the tool subnet (e.g. 10.0.5.0/24)"
   type        = string
   default     = "10.0.5.0/24"
-}
-
-variable "vnet_address_space" {
-  description = "Address space for the Virtual Network"
-  type        = string
-  default     = "10.0.0.0/8"
 }
 
 locals {

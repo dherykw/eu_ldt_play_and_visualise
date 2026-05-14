@@ -42,8 +42,6 @@ function MapSummary({
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
 
-  console.log('Map', mapStyleId, mapStyleName);
-
   const { isLoading, error, dataLayersData, layersData, plotsData } = useMapSummaryData(
     open,
     apiService,

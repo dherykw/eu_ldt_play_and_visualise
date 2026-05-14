@@ -195,12 +195,8 @@ describe('MapsFormMap Component', () => {
       render(<TestWrapper defaultValues={{ scope: MapScopeEnum.RESTRICTED } as MapsFormData} />);
     });
 
-    expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('common.restricted_read_placeholder')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('common.restricted_write_placeholder')).toBeInTheDocument();
   });
 
   it('should not display restricted_read and restricted_write fields when scope is PUBLIC', async () => {
@@ -209,10 +205,10 @@ describe('MapsFormMap Component', () => {
     });
 
     expect(
-      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
+      screen.queryByPlaceholderText('common.restricted_read_placeholder'),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
+      screen.queryByPlaceholderText('common.restricted_write_placeholder'),
     ).not.toBeInTheDocument();
   });
 
@@ -222,10 +218,10 @@ describe('MapsFormMap Component', () => {
     });
 
     expect(
-      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_read`),
+      screen.queryByPlaceholderText('common.restricted_read_placeholder'),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByLabelText(`${TRANSLATION_PREFIX}.fields.restricted_write`),
+      screen.queryByPlaceholderText('common.restricted_write_placeholder'),
     ).not.toBeInTheDocument();
   });
 

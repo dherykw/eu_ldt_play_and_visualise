@@ -4,10 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { Control } from 'react-hook-form';
-
+import { Control, FieldValues, Path } from 'react-hook-form';
 import { inputStyleSx, multiSelectInputStyleSx } from '../../assets/styles/ComponentStyles';
-import { MapsFormData } from '../../models/maps.model';
 import TextField from '@mui/material/TextField';
 import PVSelect from './PVSelect';
 
@@ -30,17 +28,17 @@ export function getFilteredOptions(
   return filteredOptions;
 }
 
-interface RestrictedPermissionFieldProps {
-  readonly name: 'restricted_read' | 'restricted_write';
+interface RestrictedPermissionFieldProps<T extends FieldValues> {
+  readonly name: Path<T>;
   readonly isReadOnly: boolean;
   readonly readOnlyValue?: string[];
   readonly label: string;
   readonly placeholder: string;
-  readonly control: Control<MapsFormData>;
+  readonly control: Control<T>;
   readonly options: { label: string; value: string }[];
 }
 
-export function RestrictedPermissionField({
+export function RestrictedPermissionField<T extends FieldValues>({
   name,
   isReadOnly,
   readOnlyValue,
@@ -48,7 +46,7 @@ export function RestrictedPermissionField({
   placeholder,
   control,
   options,
-}: RestrictedPermissionFieldProps): React.ReactElement {
+}: RestrictedPermissionFieldProps<T>): React.ReactElement {
   if (isReadOnly) {
     return (
       <TextField

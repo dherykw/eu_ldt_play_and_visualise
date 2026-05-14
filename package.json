@@ -54,7 +54,7 @@
   "lint-staged": {
     "frontend/**/*.{js,jsx,ts,tsx,scss,css}": [
       "npm run lint --workspace=frontend",
-      "npm run tests --workspace=frontend -- --findRelatedTests --passWithNoTests",
+      "npm run tests --workspace=frontend -- --findRelatedTests --passWithNoTests --coverage=false",
       "npm run i18n:check"
     ],
     "backend/**/*.{js,ts}": [

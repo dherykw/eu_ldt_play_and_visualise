@@ -256,9 +256,7 @@
         "minValue": "Min",
         "maxValue": "Max",
         "minColor": "Farbe",
-        "maxColor": "Farbe",
-        "restricted_read": "Nur-Lese-Zugriff",
-        "restricted_write": "Vollzugriff"
+        "maxColor": "Farbe"
       },
       "placeholders": {
         "name": "Geben Sie den Kartennamen ein",
@@ -277,9 +275,7 @@
         "catColors": "{\"kategorie\": \"#farbe\"}",
         "minValue": "Mindestwert",
         "maxValue": "Maximalwert",
-        "maxColor": "Farbe",
-        "restricted_read": "Nur-Lese-Berechtigungen auswählen",
-        "restricted_write": "Vollzugriffsberechtigungen auswählen"
+        "maxColor": "Farbe"
       },
       "confirmation": {
         "mapsModified": "Die Karte wurde geändert. Möchten Sie die Änderungen speichern?"
@@ -728,7 +724,11 @@
     "creation_date": "Erstellungsdatum",
     "date_range_invalid": "Das Startdatum muss vor dem Enddatum liegen",
     "reset": "Zurücksetzen",
-    "apply": "Anwenden"
+    "apply": "Anwenden",
+    "restricted_read": "Nur-Lese-Zugriff",
+    "restricted_write": "Vollzugriff",
+    "restricted_read_placeholder": "Nur-Lese-Berechtigungen auswählen",
+    "restricted_write_placeholder": "Vollzugriffsberechtigungen auswählen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

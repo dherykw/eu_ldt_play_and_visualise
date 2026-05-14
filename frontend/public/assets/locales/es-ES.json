@@ -256,9 +256,7 @@
         "minValue": "Mín",
         "maxValue": "Máx",
         "minColor": "Color",
-        "maxColor": "Color",
-        "restricted_read": "Acceso de solo lectura",
-        "restricted_write": "Acceso completo"
+        "maxColor": "Color"
       },
       "placeholders": {
         "name": "Ingrese el nombre del mapa",
@@ -277,9 +275,7 @@
         "catColors": "{\"categoría\": \"#color\"}",
         "minValue": "Valor mínimo",
         "maxValue": "Valor máximo",
-        "maxColor": "Color",
-        "restricted_read": "Seleccionar permisos de solo lectura",
-        "restricted_write": "Seleccionar permisos de acceso completo"
+        "maxColor": "Color"
       },
       "confirmation": {
         "mapsModified": "El mapa ha sido modificado. ¿Desea guardar los cambios?"
@@ -729,7 +725,11 @@
     "creation_date": "Fecha de creación",
     "date_range_invalid": "La fecha desde debe ser anterior a la fecha hasta",
     "reset": "Restablecer",
-    "apply": "Aplicar"
+    "apply": "Aplicar",
+    "restricted_read": "Acceso de solo lectura",
+    "restricted_write": "Acceso completo",
+    "restricted_read_placeholder": "Seleccionar permisos de solo lectura",
+    "restricted_write_placeholder": "Seleccionar permisos de acceso completo"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

@@ -256,9 +256,7 @@
         "minValue": "Min",
         "maxValue": "Max",
         "minColor": "Colour",
-        "maxColor": "Colour",
-        "restricted_read": "Read-only access",
-        "restricted_write": "Full access"
+        "maxColor": "Colour"
       },
       "placeholders": {
         "name": "Enter the map name",
@@ -277,9 +275,7 @@
         "catColors": "{\"category\": \"#colour\"}",
         "minValue": "Minimum value",
         "maxValue": "Maximum value",
-        "maxColor": "Colour",
-        "restricted_read": "Select read-only permissions",
-        "restricted_write": "Select full access permissions"
+        "maxColor": "Colour"
       },
       "confirmation": {
         "mapsModified": "The map has been modified. Do you want to save the changes?"
@@ -727,7 +723,11 @@
     "creation_date": "Creation date",
     "date_range_invalid": "From date must be before To date",
     "reset": "Reset",
-    "apply": "Apply"
+    "apply": "Apply",
+    "restricted_read": "Read-only access",
+    "restricted_write": "Full access",
+    "restricted_read_placeholder": "Select read-only permissions",
+    "restricted_write_placeholder": "Select full access permissions"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

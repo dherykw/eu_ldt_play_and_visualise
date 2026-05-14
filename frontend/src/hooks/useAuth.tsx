@@ -11,16 +11,7 @@ import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
-import {
-  hasSessionEvidence,
-  fetchUser,
-  redirectToLogin,
-  refreshTokens,
-} from '../services/auth.service';
-
-interface UseAuthOptions {
-  required?: boolean;
-}
+import { fetchUser, refreshTokens } from '../services/auth.service';
 
 let refreshIntervalId: NodeJS.Timeout | undefined;
 
@@ -31,7 +22,7 @@ function clearRefreshInterval() {
   }
 }
 
-const useAuth = ({ required = true }: UseAuthOptions = {}) => {
+const useAuth = () => {
   const { user, setUser, setExpiredActiveSession } = useActiveSession();
   const [loading, setLoading] = useState(!user);
   const { config } = useAppConfigContext();
@@ -63,21 +54,17 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
         return;
       }
 
-      if (!required && !hasSessionEvidence()) {
-        setLoading(false);
-        return;
-      }
-
       try {
+        const loggedUser = await fetchUser(apiService);
+        setUser(loggedUser);
+        sessionStorage.removeItem('auth_callback');
+
+        // User authenticated via cookie, set up token refresh
         const refreshResponse = await refreshTokens(apiService);
         let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
         if (refreshResponse?.message) {
           refreshInterval = Number.parseInt(refreshResponse.message, 10);
         }
-
-        const loggedUser = await fetchUser(apiService);
-        setUser(loggedUser);
-        sessionStorage.removeItem('auth_callback');
 
         clearRefreshInterval();
         refreshIntervalId = setInterval(async () => {
@@ -90,12 +77,10 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
             clearRefreshInterval();
           }
         }, refreshInterval);
-      } catch (error) {
+      } catch {
+        // Silent fail - continue as anonymous user
         sessionStorage.removeItem('auth_callback');
         sessionStorage.removeItem('token');
-        if (required && !(error instanceof CustomError && error.category === 'network')) {
-          redirectToLogin(config.apiBaseUrl);
-        }
       } finally {
         setLoading(false);
       }
@@ -105,7 +90,7 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
     return () => {
       clearRefreshInterval();
     };
-  }, [setUser, setExpiredActiveSession, config, apiService, required]);
+  }, [setUser, setExpiredActiveSession, config, apiService]);
 
   return { loading, user };
 };

@@ -14,12 +14,7 @@ import { AppConfigProvider, useAppConfigContext } from '../../../src/context/App
 import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import useAuth from '../../../src/hooks/useAuth';
 import { CustomError, IApiService } from '../../../src/services/api/IApiService';
-import {
-  fetchUser,
-  hasSessionEvidence,
-  redirectToLogin,
-  refreshTokens,
-} from '../../../src/services/auth.service';
+import { fetchUser, redirectToLogin, refreshTokens } from '../../../src/services/auth.service';
 import { MOCK_USER } from '../../constants';
 
 jest.mock('../../../src/config/config.const', () => ({
@@ -144,9 +139,8 @@ describe('useAuth', () => {
     expect(refreshTokens).toHaveBeenCalledTimes(2);
   });
 
-  test('should call redirectToLogin when refreshTokens fails', async () => {
-    (refreshTokens as jest.Mock).mockRejectedValueOnce(new Error('Refresh token is missing'));
-    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+  test('should silently fail when fetchUser fails', async () => {
+    (fetchUser as jest.Mock).mockRejectedValueOnce(new Error('Unauthorized'));
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -156,15 +150,13 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
-    expect(fetchUser).not.toHaveBeenCalled();
-    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
+    expect(fetchUser).toHaveBeenCalledWith(mockApiService);
+    expect(redirectToLogin).not.toHaveBeenCalled();
     expect(result.current.user).toBe(null);
   });
 
-  test('should not start interval if initial refreshTokens fails', async () => {
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Refresh failed'));
-    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+  test('should not start interval if fetchUser fails', async () => {
+    (fetchUser as jest.Mock).mockRejectedValue(new Error('Unauthorized'));
 
     const setIntervalSpy = jest.spyOn(globalThis, 'setInterval');
 
@@ -177,14 +169,13 @@ describe('useAuth', () => {
     });
 
     expect(setIntervalSpy).not.toHaveBeenCalled();
-    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
+    expect(redirectToLogin).not.toHaveBeenCalled();
     expect(result.current.user).toBe(null);
   });
 
-  test('should not call redirectToLogin when initial refreshTokens fails with network error', async () => {
+  test('should not call redirectToLogin when fetchUser fails with network error', async () => {
     const networkError = new CustomError('Network error', 'NETWORK_ERROR', 'network');
-    (refreshTokens as jest.Mock).mockRejectedValue(networkError);
-    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+    (fetchUser as jest.Mock).mockRejectedValue(networkError);
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
@@ -194,7 +185,7 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(fetchUser).toHaveBeenCalledWith(mockApiService);
     expect(redirectToLogin).not.toHaveBeenCalled();
     expect(result.current.user).toBe(null);
   });
@@ -239,11 +230,10 @@ describe('useAuth', () => {
     expect(fetchUser).not.toHaveBeenCalled();
   });
 
-  test('should not redirect to login when required is false and auth fails', async () => {
-    (refreshTokens as jest.Mock).mockRejectedValueOnce(new Error('Refresh failed'));
-    (redirectToLogin as jest.Mock).mockImplementation(() => {});
+  test('should not redirect to login when auth fails', async () => {
+    (fetchUser as jest.Mock).mockRejectedValueOnce(new Error('Unauthorized'));
 
-    const { result } = renderHook(() => useAuth({ required: false }), {
+    const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
@@ -255,14 +245,14 @@ describe('useAuth', () => {
     expect(result.current.user).toBe(null);
   });
 
-  test('should skip fetch when required is false and user already exists in context', async () => {
+  test('should skip fetch when user already exists in context', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({
       user: MOCK_USER,
       setUser,
       setExpiredActiveSession,
     });
 
-    const { result } = renderHook(() => useAuth({ required: false }), {
+    const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
@@ -272,10 +262,10 @@ describe('useAuth', () => {
     expect(fetchUser).not.toHaveBeenCalled();
   });
 
-  test('should skip fetch when required is false and no session evidence exists', async () => {
-    (hasSessionEvidence as jest.Mock).mockReturnValue(false);
+  test('should always attempt fetchUser and silently fail if not authenticated', async () => {
+    (fetchUser as jest.Mock).mockRejectedValueOnce(new Error('Unauthorized'));
 
-    const { result } = renderHook(() => useAuth({ required: false }), {
+    const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
@@ -283,17 +273,16 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    expect(refreshTokens).not.toHaveBeenCalled();
-    expect(fetchUser).not.toHaveBeenCalled();
+    expect(fetchUser).toHaveBeenCalledWith(mockApiService);
+    expect(redirectToLogin).not.toHaveBeenCalled();
     expect(result.current.user).toBe(null);
   });
 
-  test('should attempt fetch when required is false and session evidence exists', async () => {
-    (hasSessionEvidence as jest.Mock).mockReturnValue(true);
-    (refreshTokens as jest.Mock).mockReset().mockResolvedValue({ message: '300000' });
+  test('should authenticate user when cookie exists', async () => {
     (fetchUser as jest.Mock).mockReset().mockResolvedValue(MOCK_USER);
+    (refreshTokens as jest.Mock).mockReset().mockResolvedValue({ message: '300000' });
 
-    const { result } = renderHook(() => useAuth({ required: false }), {
+    const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
@@ -301,8 +290,8 @@ describe('useAuth', () => {
       expect(result.current.loading).toBe(false);
     });
 
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
     expect(fetchUser).toHaveBeenCalledWith(mockApiService);
+    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
     expect(setUser).toHaveBeenCalledWith(MOCK_USER);
   });
 

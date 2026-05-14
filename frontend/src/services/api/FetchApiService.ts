@@ -5,16 +5,16 @@
  *   Fernando Navarro Páez
  *   Diego Urseira
  */
-import {
-  IApiService,
-  GetAllParams,
-  CustomError,
-  HttpMethod,
-  RequestOptions,
-  ErrorCategory,
-  PaginatedResponse,
-} from './IApiService';
 import { redirectToLogin } from '../auth.service';
+import {
+  CustomError,
+  ErrorCategory,
+  GetAllParams,
+  HttpMethod,
+  IApiService,
+  PaginatedResponse,
+  RequestOptions,
+} from './IApiService';
 
 function categorizeError(statusCode: string, isNetworkError: boolean): ErrorCategory {
   if (isNetworkError) return 'network';
@@ -161,7 +161,8 @@ class FetchApiService implements IApiService {
       throw new CustomError('Network error', 'NETWORK_ERROR', 'network');
     }
 
-    const skipRedirectOn401 = cleanedResourceName.includes('auth/refresh-token');
+    const skipRedirectOn401 =
+      cleanedResourceName.includes('auth/refresh-token') || cleanedResourceName.includes('getUser');
     const responseBody = await this.handleResponse<T>(
       response,
       options?.responseFormat,

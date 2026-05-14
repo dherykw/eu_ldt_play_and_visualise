@@ -16,7 +16,8 @@ interface MapsFormSummaryDialogProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly mapName: string;
-  readonly mapStyle: string | undefined;
+  readonly mapStyleId: string;
+  readonly mapStyleName: string | undefined;
   readonly mapScope: string;
   readonly plots: MapPlot[];
   readonly layers: MapLayer[];
@@ -28,7 +29,8 @@ export function MapsFormSummaryDialog({
   isOpen,
   onClose,
   mapName,
-  mapStyle,
+  mapStyleName,
+  mapStyleId,
   mapScope,
   plots,
   layers,
@@ -40,7 +42,8 @@ export function MapsFormSummaryDialog({
       open={isOpen}
       onClose={onClose}
       mapName={mapName}
-      mapStyle={mapStyle ?? ''}
+      mapStyleName={mapStyleName}
+      mapStyleId={mapStyleId}
       mapScope={mapScope}
       plots={plots}
       layers={layers}

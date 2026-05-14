@@ -16,7 +16,8 @@ jest.mock('../../../../../src/components/MapSummary/MapSummary', () => {
     open: boolean;
     onClose: () => void;
     mapName: string;
-    mapStyle?: string;
+    mapStyleId?: string;
+    mapStyleName?: string;
     mapScope?: string;
     layers: MapLayer[];
     plots: MapPlot[];
@@ -92,7 +93,8 @@ describe('MapsFormSummaryDialog', () => {
           isOpen={true}
           onClose={mockOnClose}
           mapName="Test Map"
-          mapStyle="test-style"
+          mapStyleId="test-style-id"
+          mapStyleName="test-style"
           mapScope="PUBLIC"
           plots={mockPlots}
           layers={mockLayers}
@@ -106,7 +108,8 @@ describe('MapsFormSummaryDialog', () => {
         open: true,
         onClose: mockOnClose,
         mapName: 'Test Map',
-        mapStyle: 'test-style',
+        mapStyleId: 'test-style-id',
+        mapStyleName: 'test-style',
         mapScope: 'PUBLIC',
         plots: mockPlots,
         layers: mockLayers,
@@ -121,7 +124,8 @@ describe('MapsFormSummaryDialog', () => {
           isOpen={false}
           onClose={mockOnClose}
           mapName="Test Map"
-          mapStyle="test-style"
+          mapStyleId="test-style-id"
+          mapStyleName="test-style"
           mapScope="PRIVATE"
           plots={mockPlots}
           layers={mockLayers}
@@ -135,7 +139,8 @@ describe('MapsFormSummaryDialog', () => {
         open: false,
         onClose: mockOnClose,
         mapName: 'Test Map',
-        mapStyle: 'test-style',
+        mapStyleId: 'test-style-id',
+        mapStyleName: 'test-style',
         mapScope: 'PRIVATE',
         plots: mockPlots,
         layers: mockLayers,
@@ -144,13 +149,14 @@ describe('MapsFormSummaryDialog', () => {
       });
     });
 
-    it('should convert undefined mapStyle to empty string', () => {
+    it('should pass undefined mapStyleName to MapSummary', () => {
       render(
         <MapsFormSummaryDialog
           isOpen={true}
           onClose={mockOnClose}
           mapName="Test Map"
-          mapStyle={undefined}
+          mapStyleId=""
+          mapStyleName={undefined}
           mapScope="PUBLIC"
           plots={mockPlots}
           layers={mockLayers}
@@ -164,7 +170,8 @@ describe('MapsFormSummaryDialog', () => {
         open: true,
         onClose: mockOnClose,
         mapName: 'Test Map',
-        mapStyle: '',
+        mapStyleId: '',
+        mapStyleName: undefined,
         mapScope: 'PUBLIC',
         plots: mockPlots,
         layers: mockLayers,

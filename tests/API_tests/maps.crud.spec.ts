@@ -5,11 +5,12 @@
  *   Piotr Gajownik
  *   Fernando Navarro Páez
  */
-import { test, expect, request, APIRequestContext } from '@playwright/test';
+import { test, expect, request } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
 import { ApiUser } from '../acceptance_setup/getToken';
+import { verifyMapAccess } from './utils/helpers';
 
 const DEFAULT_MAP_FIELDS = {
   scope: 'PUBLIC',
@@ -60,67 +61,6 @@ function getPlotPayload(dataLayerId: string) {
       dataLayerId,
     },
   };
-}
-
-function verifyField(
-  testCase: string,
-  actualData: any,
-  expectedData: any,
-  field: string,
-  matcher: 'strict' | 'loose' = 'loose'
-) {
-  const expectMethod = matcher === 'strict' ? 'toStrictEqual' : 'toEqual';
-  
-  if (field in expectedData) {
-    const expectedValue = expectedData[field];
-    if (expectedValue !== undefined) {
-      expect(actualData[field], `${testCase}: Field '${field}' should match expected value`)[expectMethod](expectedValue);
-    } else {
-      expect(actualData[field], `${testCase}: Field '${field}' should be undefined`).toBeUndefined();
-    }
-  } else {
-    expect(actualData[field], `${testCase}: Field '${field}' should be undefined`).toBeUndefined();
-  }
-}
-
-async function verifyMapAccess(
-  id: string,
-  name: string,
-  apiContext: APIRequestContext,
-  testCase: string,
-  expectedResult: {
-    status: number;
-    shouldBeInList: boolean;
-    actions?: { readOnly: boolean; reports: boolean };
-    restricted_read?: string[];
-    restricted_write?: string[];
-  }
-) {
-
-  const filters = JSON.stringify([{ field: 'name', op: 'lk', value: name }]);
-  const listRes = await apiContext.get(baseURL + `/maps?filters=${encodeURIComponent(filters)}`);
-  expect(listRes.status()).toBe(200);
-  
-  const listData = await listRes.json();
-  const foundInList = listData.find((m: any) => m.id === id);
-  
-  if (expectedResult.shouldBeInList) {
-    expect(foundInList, `${testCase}:  Map should be visible in the list`).toBeDefined();
-  } else {
-    expect(foundInList, `${testCase}:  Map should not be visible in the list`).toBeUndefined();
-  }
-  
-  const getRes = await apiContext.get(baseURL + `/maps/${id}`);
-  const actualStatus = getRes.status();
-  expect(actualStatus, `${testCase}:  Expected status ${expectedResult.status}`).toBe(expectedResult.status);
-
-  if (actualStatus === 200) {
-    const getResData = await getRes.json();
-    
-    verifyField(testCase, getResData, expectedResult, 'actions', 'strict');
-    verifyField(testCase, getResData, expectedResult, 'restricted_read');
-    verifyField(testCase, getResData, expectedResult, 'restricted_write');
-  }
 }
 
 test.describe('Maps', () => {
@@ -423,7 +363,7 @@ test.describe('Maps', () => {
     });
   });
 
-  test.only('RESTRICTED should works as expected', async () => {
+  test('RESTRICTED should works as expected', async () => {
     const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
     const technicianApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
     const userApi = await newApiContext(ApiUser.TOOL1_USER);

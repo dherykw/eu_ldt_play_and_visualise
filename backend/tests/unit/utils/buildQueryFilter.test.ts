@@ -12,6 +12,7 @@ import {
   buildQuery,
   getFilters,
   buildScopedFilters,
+  getRestrictedCondition,
   FILTERS_ERROR_MESSAGE,
 } from '../../../src/utils/buildQueryFilter';
 import { MapScope } from '../../../src/types/map.types';
@@ -311,7 +312,12 @@ describe('buildScopedFilters', () => {
     const filters: FilterParams[] = [];
     const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.USER], USER_PERMISSIONS, 'scope_type');
 
-    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { scope_type: MapScope.PUBLIC },
+        getRestrictedCondition('scope_type', USER_PERMISSIONS),
+      ],
+    });
   });
 
   test('should work with authenticated User with filters', () => {
@@ -321,7 +327,12 @@ describe('buildScopedFilters', () => {
     expect(result).toStrictEqual({
       [Op.and]: [
         { name: { [Op.eq]: 'Test Map' } },
-        { scope_type: MapScope.PUBLIC },
+        {
+          [Op.or]: [
+            { scope_type: MapScope.PUBLIC },
+            getRestrictedCondition('scope_type', USER_PERMISSIONS),
+          ],
+        },
       ],
     });
   });
@@ -335,17 +346,7 @@ describe('buildScopedFilters', () => {
         { owner_id: TEST_USER_ID },
         { scope_type: MapScope.PUBLIC },
         { scope_type: MapScope.PRIVATE },
-        {
-          [Op.and]: [
-            { scope_type: MapScope.RESTRICTED },
-            {
-              [Op.or]: [
-                { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-              ],
-            },
-          ],
-        },
+        getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
       ],
     });
   });
@@ -362,17 +363,7 @@ describe('buildScopedFilters', () => {
             { owner_id: TEST_USER_ID },
             { scope_type: MapScope.PUBLIC },
             { scope_type: MapScope.PRIVATE },
-            {
-              [Op.and]: [
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.or]: [
-                    { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                    { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                  ],
-                },
-              ],
-            },
+            getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
           ],
         },
       ],

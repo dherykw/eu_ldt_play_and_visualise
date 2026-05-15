@@ -39,33 +39,34 @@ import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   AccessTypeEnum,
+  getReadWriteAccess,
   getUserInfoSummary,
   hasAccessToRecord,
 } from '../utils/access.utils.js';
 
 const FILE = 'map.controller.ts';
 
-const getMapData = async (
-  mapId: string,
-  accessToken: string | undefined,
-) => {
-  const { userId, userRoles, permissions } = await getUserInfoSummary(accessToken);
+const getMapData = async (mapId: string, accessToken: string | undefined) => {
+  const { userId, userRoles, permissions } =
+    await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId, userRoles);
-  const hasAccess = hasAccessToRecord(
-    AccessTypeEnum.READ,
+
+  const { hasReadAccess, hasWriteAccess } = getReadWriteAccess(
     mapDataRaw,
-    { id: userId, roles: userRoles, permissions }
+    userId,
+    userRoles,
+    permissions
   );
 
-  const hasWriteAccess = hasAccessToRecord(
-    AccessTypeEnum.WRITE,
-    mapDataRaw,
-    { id: userId, roles: userRoles, permissions }
-  );
   mapDataRaw.actions.readOnly = !hasWriteAccess;
-
   const { owner, ...mapData } = mapDataRaw;
-  return { mapData, mapDataRaw, userId, hasAccess, hasWriteAccess };
+  return {
+    mapData,
+    mapDataRaw,
+    userId,
+    hasAccess: hasReadAccess,
+    hasWriteAccess,
+  };
 };
 
 export const createMap = async (
@@ -118,7 +119,7 @@ export const getMapById = async (
 
     const { mapData, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {
@@ -221,7 +222,7 @@ export const updateMap = async (
 
     const { userId, hasWriteAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasWriteAccess) {
@@ -263,7 +264,7 @@ export const deleteMap = async (
   try {
     const { userId, hasWriteAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasWriteAccess) {
@@ -344,7 +345,7 @@ export const exportMapImage = async (
 
     const { mapData, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {
@@ -390,7 +391,7 @@ export const exportMapData = async (
 
     const { mapDataRaw, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {

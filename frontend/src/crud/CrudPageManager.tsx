@@ -8,6 +8,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { ReactElement, ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Crumb } from '../config/interfaces';
+import { ACCESS_PERMISSIONS } from '../config/routes.const';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useCrudPage } from '../hooks/useCrudPage';
 import CrudView from './CrudView';
@@ -88,16 +89,19 @@ export function CrudPageManager<TModel extends { id: string }, TFormData>({
   const { crudViewProps } = useCrudPage<TModel, TFormData>(config);
 
   const { user } = useActiveSession();
-  const isUserLoggedIn = !!user;
+  const canCreate =
+    user?.roles?.some((role) =>
+      ([ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN] as string[]).includes(role),
+    ) ?? false;
 
   const emptyStateConfig = useMemo(() => {
-    if (!isUserLoggedIn) {
+    if (!canCreate) {
       return {
         title: t(`${domainKey}.no_data`),
       };
     }
     return undefined;
-  }, [isUserLoggedIn, t, domainKey]);
+  }, [canCreate, t, domainKey]);
 
   const enhancedPageActions = useMemo(
     () =>

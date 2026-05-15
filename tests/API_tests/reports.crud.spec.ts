@@ -7,6 +7,8 @@
 import { test, expect, APIRequestContext, request } from '@playwright/test';
 import { baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
+import { verifyReportAccess } from './utils/helpers';
+import { ApiUser } from '../acceptance_setup/getToken';
 
 const DEFAULT_REPORT_FIELDS = {
   description: 'Test report description',
@@ -406,6 +408,123 @@ test.describe('Reports CRUD', () => {
       const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(deleteReportRes.status()).toBe(204);
     });
+  });
+
+  test('RESTRICTED should works as expected', async () => {
+    const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
+    const technicianApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
+    const userApi = await newApiContext(ApiUser.TOOL1_USER);
+
+    const { mapId, layerIds, plotIds } = await getMapWithLayers(adminApi);
+
+    const name = `test-report-restricted-${randSuffix()}`;
+
+    const createPayload: any = {
+      ...DEFAULT_REPORT_FIELDS,
+      name,
+      scope: 'RESTRICTED',
+      restricted_read: ['test_restricted_read'],
+      restricted_write: ['test_restricted_write'],
+      layers: layerIds,
+      plots: plotIds,
+    };
+
+    const createRes = await adminApi.post(baseURL + `/maps/${mapId}/reports`, { data: createPayload });
+    expect(createRes.status()).toBe(201);
+
+    const created = await createRes.json();
+    const reportId = created?.id;
+    expect(reportId, 'Report ID should be returned').toBeDefined();
+
+    // Report only ADMIN
+    await verifyReportAccess(mapId, reportId, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, technicianApi, 'TECHNICIAN without access', {
+      status: 403,
+      shouldBeInList: false,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, userApi, 'USER without access', {
+      status: 403,
+      shouldBeInList: false,
+    });
+
+    // Read access for all users
+    const newRestrictedRead = [...createPayload.restricted_read, 'scope.openid'];
+    const updateResReadAccess = await adminApi.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
+      data: {
+        ...createPayload,
+        restricted_read: newRestrictedRead,
+      },
+    });
+    expect(updateResReadAccess.status()).toBe(200);
+
+    await verifyReportAccess(mapId, reportId, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, technicianApi, 'TECHNICIAN with read access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: true },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, userApi, 'USER with read access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: true },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    // Full access for all logged users
+    const newRestrictedWrite = [...createPayload.restricted_write, 'scope.openid'];
+    const updateResWriteAccess = await adminApi.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
+      data: {
+        ...createPayload,
+        restricted_write: newRestrictedWrite,
+      },
+    });
+    expect(updateResWriteAccess.status()).toBe(200);
+
+    await verifyReportAccess(mapId, reportId, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, technicianApi, 'TECHNICIAN with write access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    await verifyReportAccess(mapId, reportId, name, userApi, 'USER with write access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    const deleteRes = await technicianApi.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
+    expect(deleteRes.status()).toBe(204);
   });
 
 });

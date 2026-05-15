@@ -1418,6 +1418,15 @@ describe('Report Controller', () => {
         cookies: { access_token: INVALID_TOKEN },
       });
 
+      const mockReport = {
+        dataValues: {
+          id: VALID_REPORT_ID,
+          scope: MapScope.PRIVATE,
+          owner: ANOTHER_USER_ID,
+        },
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       const error = new Error('Failed to fetch user info');
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
 
@@ -1427,8 +1436,8 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        details: "Forbidden access to report",
         error: 'Error updating report',
+        details: "Forbidden access to report",
       });
     });
 

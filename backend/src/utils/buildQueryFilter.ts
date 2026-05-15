@@ -234,6 +234,20 @@ export function getFilters(
   }
 }
 
+export function getRestrictedCondition(scopeFieldName: string, permissions: string[]) {
+  return {
+    [Op.and]: [
+      { [scopeFieldName]: MapScope.RESTRICTED },
+      {
+        [Op.or]: [
+          { restricted_read: { [Op.overlap]: permissions } },
+          { restricted_write: { [Op.overlap]: permissions } },
+        ],
+      },
+    ],
+  };
+}
+
 export function buildScopedFilters(
   model: ModelStatic<Model>,
   filters: FilterParams[],
@@ -246,34 +260,38 @@ export function buildScopedFilters(
   const hasFilters = Object.keys(filter).length > 0;
   const isAdmin = roles?.includes(Roles.ADMIN);
   const isTechnician = roles?.includes(Roles.TECHNICIAN);
+  const isUser = roles?.includes(Roles.USER);
 
   if (isAdmin) {
     return hasFilters ? { [Op.and]: [filter] } : {};
   }
 
   if (isTechnician) {
-    const technicianScope = {
+    const scopeConditions = {
       [Op.or]: [
         { owner_id: userId },
         { [scopeFieldName]: MapScope.PUBLIC },
         { [scopeFieldName]: MapScope.PRIVATE },
-        {
-          [Op.and]: [
-            { [scopeFieldName]: MapScope.RESTRICTED },
-            {
-              [Op.or]: [
-                { restricted_read: { [Op.overlap]: permissions } },
-                { restricted_write: { [Op.overlap]: permissions } },
-              ],
-            },
-          ],
-        },
+        getRestrictedCondition(scopeFieldName, permissions),
       ],
     };
     
     return hasFilters 
-      ? { [Op.and]: [filter, technicianScope] }
-      : technicianScope;
+      ? { [Op.and]: [filter, scopeConditions] }
+      : scopeConditions;
+  }
+
+  if (isUser) {
+    const scopeConditions = {
+      [Op.or]: [
+        { [scopeFieldName]: MapScope.PUBLIC },
+        getRestrictedCondition(scopeFieldName, permissions),
+      ],
+    };
+    
+    return hasFilters 
+      ? { [Op.and]: [filter, scopeConditions] }
+      : scopeConditions;
   }
 
   return hasFilters

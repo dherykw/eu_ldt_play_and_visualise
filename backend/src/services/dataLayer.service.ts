@@ -366,7 +366,15 @@ export async function checkDataLayerDependenciesService(dataLayerId: string) {
 
 export async function getMapsUsingDataLayer(
   dataLayerId: string
-): Promise<Array<{ id: string; scope: MapScope; owner: string }>> {
+): Promise<
+  Array<{
+    id: string;
+    scope: MapScope;
+    owner: string;
+    restricted_read?: string[];
+    restricted_write?: string[];
+  }>
+> {
   const mapsUsingLayer = await MapModel.findAll({
     where: {
       [Op.or]: [
@@ -389,12 +397,20 @@ export async function getMapsUsingDataLayer(
         required: false,
       },
     ],
-    attributes: ['id', 'scope_type', 'owner_id'],
-  });
+    attributes: [
+      'id',
+      'scope_type',
+      'owner_id',
+      'restricted_read',
+      'restricted_write',
+    ],
+    });
 
   return mapsUsingLayer.map((map) => ({
     id: map.id,
     scope: map.scope_type as MapScope,
     owner: map.owner_id,
+    restricted_read: map.restricted_read ?? undefined,
+    restricted_write: map.restricted_write ?? undefined,
   }));
 }

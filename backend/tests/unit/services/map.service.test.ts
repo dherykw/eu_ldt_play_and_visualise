@@ -40,6 +40,7 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { getRestrictedCondition } from '../../../src/utils/buildQueryFilter';
 import { generateMapImage } from '../../../src/utils/generateMapImage';
 import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
@@ -699,7 +700,12 @@ describe('map.service', () => {
       await listMapsService([], userId, [Roles.USER], USER_PERMISSIONS);
 
       expect(Map.findAll).toHaveBeenCalledWith({
-        where: { scope_type: MapScope.PUBLIC },
+        where: {
+          [Op.or]: [
+            { scope_type: MapScope.PUBLIC },
+            getRestrictedCondition('scope_type', USER_PERMISSIONS),
+          ],
+        },
         order: [['updated_at', 'DESC']],
         include: [
           {
@@ -740,17 +746,7 @@ describe('map.service', () => {
             { owner_id: userId },
             { scope_type: MapScope.PUBLIC },
             { scope_type: MapScope.PRIVATE },
-            {
-              [Op.and]: [
-                { scope_type: MapScope.RESTRICTED },
-                {
-                  [Op.or]: [
-                    { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                    { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                  ],
-                },
-              ],
-            },
+            getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
           ],
         },
         order: [['updated_at', 'DESC']],

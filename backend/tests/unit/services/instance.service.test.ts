@@ -11,6 +11,7 @@ import { Instance } from '../../../src/models/instance.model';
 import { MapScope } from '../../../src/types/map.types';
 import { Roles } from '../../../src/types/roles.enum';
 import * as documentService from '../../../src/services/document.service';
+import { getRestrictedCondition } from '../../../src/utils/buildQueryFilter';
 import {
   createInstanceService,
   createInstanceWithDocumentService,
@@ -463,17 +464,7 @@ describe('InstanceService', () => {
                 { owner_id: mockUserId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -540,17 +531,7 @@ describe('InstanceService', () => {
                 { owner_id: mockUserId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -616,17 +597,7 @@ describe('InstanceService', () => {
                 { owner_id: mockUserId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -677,17 +648,7 @@ describe('InstanceService', () => {
                 { owner_id: mockUserId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -723,17 +684,7 @@ describe('InstanceService', () => {
                 { owner_id: mockUserId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
@@ -810,7 +761,12 @@ describe('InstanceService', () => {
           {
             association: 'report',
             required: true,
-            where: { scope: MapScope.PUBLIC },
+            where: {
+              [Op.or]: [
+                { scope: MapScope.PUBLIC },
+                getRestrictedCondition('scope', USER_PERMISSIONS),
+              ],
+            },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
             include: [
               {
@@ -853,17 +809,7 @@ describe('InstanceService', () => {
                 { owner_id: userId },
                 { scope: MapScope.PUBLIC },
                 { scope: MapScope.PRIVATE },
-                {
-                  [Op.and]: [
-                    { scope: MapScope.RESTRICTED },
-                    {
-                      [Op.or]: [
-                        { restricted_read: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                        { restricted_write: { [Op.overlap]: TECHNICIAN_PERMISSIONS } },
-                      ],
-                    },
-                  ],
-                },
+                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
               ],
             },
             attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],

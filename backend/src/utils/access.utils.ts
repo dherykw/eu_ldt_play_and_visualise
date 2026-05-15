@@ -79,9 +79,32 @@ export function hasReadAccess(
   }
 
   return data.some((map) =>
-    hasAccessToRecord(AccessTypeEnum.READ, map, { id: userId, roles, permissions })
+    getReadWriteAccess(map, userId, roles, permissions).hasReadAccess
   );
 }
+
+export const getReadWriteAccess = (
+  data: Data,
+  userId: string | null,
+  userRoles: string[],
+  permissions: string[]
+) => {
+  const hasAccess = hasAccessToRecord(AccessTypeEnum.READ, data, {
+    id: userId,
+    roles: userRoles,
+    permissions,
+  });
+
+  const hasWriteAccess = hasAccessToRecord(AccessTypeEnum.WRITE, data, {
+    id: userId,
+    roles: userRoles,
+    permissions,
+  });
+
+  const hasReadAccess = hasAccess || hasWriteAccess;
+
+  return { hasReadAccess, hasWriteAccess };
+};
 
 export const getUserInfoSummary = async (accessToken: string | undefined) => {
   let userId;

@@ -11,6 +11,7 @@ import {
   AccessTypeEnum,
   getUserInfoSummary,
   getUserPermissions,
+  getReadWriteAccess,
 } from '../../../src/utils/access.utils.js';
 import { MapScope } from '../../../src/types/map.types.js';
 import { MapResponse } from '../../../src/utils/maps.mapper.js';
@@ -32,8 +33,8 @@ const TEST_MAP_DATA: MapResponse = {
   plots: [],
   actions: {
     readOnly: false,
-    reports: true
-  }
+    reports: true,
+  },
 };
 
 const USER_PERMISSIONS = [
@@ -148,7 +149,10 @@ const TEST_CASES_BY_USER_TYPE = [
       {
         action: AccessTypeEnum.READ,
         scope: MapScope.RESTRICTED,
-        restricted_read: ['anything', `resource_access.tool1.roles.${Roles.TECHNICIAN}`],
+        restricted_read: [
+          'anything',
+          `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+        ],
         restricted_write: ['anything'],
         expected: true,
       },
@@ -158,7 +162,7 @@ const TEST_CASES_BY_USER_TYPE = [
         restricted_read: [],
         restricted_write: [`resource_access.tool1.roles.${Roles.TECHNICIAN}`],
         expected: true,
-      },      
+      },
       { action: AccessTypeEnum.WRITE, scope: MapScope.PUBLIC, expected: false },
       {
         action: AccessTypeEnum.WRITE,
@@ -187,7 +191,7 @@ const TEST_CASES_BY_USER_TYPE = [
         expected: true,
       },
     ],
-  },  
+  },
   {
     userType: 'TECHNICIAN role owner',
     userId: 'owner',
@@ -247,62 +251,126 @@ const TEST_CASES_BY_USER_TYPE = [
 ];
 
 describe('hasAccessToRecord', () => {
-  TEST_CASES_BY_USER_TYPE.forEach(({ userType, userId, roles, permissions, cases }) => {
-    describe(userType, () => {
-      cases.forEach(({ action, scope, restricted_read, restricted_write, expected }: any) => {
-        const restrictedInfo = scope === MapScope.RESTRICTED && (restricted_read || restricted_write)
-          ? ` (restricted_read: ${restricted_read}, restricted_write: ${restricted_write})`
-          : '';
-        
-        it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
-          const mapData: MapResponse = { ...TEST_MAP_DATA, scope, restricted_read, restricted_write };
+  TEST_CASES_BY_USER_TYPE.forEach(
+    ({ userType, userId, roles, permissions, cases }) => {
+      describe(userType, () => {
+        cases.forEach(
+          ({
+            action,
+            scope,
+            restricted_read,
+            restricted_write,
+            expected,
+          }: any) => {
+            const restrictedInfo =
+              scope === MapScope.RESTRICTED &&
+              (restricted_read || restricted_write)
+                ? ` (restricted_read: ${restricted_read}, restricted_write: ${restricted_write})`
+                : '';
 
-          const result = hasAccessToRecord(action, mapData, { id: userId, roles, permissions });
+            it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
+              const mapData: MapResponse = {
+                ...TEST_MAP_DATA,
+                scope,
+                restricted_read,
+                restricted_write,
+              };
 
-          expect(result).toBe(expected);
-        });
+              const result = hasAccessToRecord(action, mapData, {
+                id: userId,
+                roles,
+                permissions,
+              });
+
+              expect(result).toBe(expected);
+            });
+          }
+        );
       });
-    });
-  });
+    }
+  );
 });
 
 describe('hasReadAccess', () => {
-  TEST_CASES_BY_USER_TYPE.map(({ userType, userId, roles, permissions, cases }) => ({
-    userType,
-    userId,
-    roles,
-    permissions,
-    cases: cases.filter((c) => c.action === AccessTypeEnum.READ),
-  })).forEach(({ userType, userId, roles, permissions, cases }) => {
+  TEST_CASES_BY_USER_TYPE.map(
+    ({ userType, userId, roles, permissions, cases }) => ({
+      userType,
+      userId,
+      roles,
+      permissions,
+      cases: cases.filter((c) => c.action === AccessTypeEnum.READ),
+    })
+  ).forEach(({ userType, userId, roles, permissions, cases }) => {
     describe(userType, () => {
-      cases.forEach(({ action, scope, restricted_read, restricted_write, expected }: any) => {
-        const restrictedInfo = scope === MapScope.RESTRICTED && (restricted_read || restricted_write)
-          ? ` (restricted_read: ${JSON.stringify(restricted_read ?? [])}, restricted_write: ${JSON.stringify(restricted_write ?? [])})`
-          : '';
-        
-        it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
-          const mapData: MapResponse = { ...TEST_MAP_DATA, scope, restricted_read, restricted_write };
+      cases.forEach(
+        ({
+          action,
+          scope,
+          restricted_read,
+          restricted_write,
+          expected,
+        }: any) => {
+          const restrictedInfo =
+            scope === MapScope.RESTRICTED &&
+            (restricted_read || restricted_write)
+              ? ` (restricted_read: ${JSON.stringify(restricted_read ?? [])}, restricted_write: ${JSON.stringify(restricted_write ?? [])})`
+              : '';
 
-          const result = hasAccessToRecord(action, mapData, { id: userId, roles, permissions });
+          it(`should return ${expected} for ${action} access when map is ${scope}${restrictedInfo}`, () => {
+            const mapData: MapResponse = {
+              ...TEST_MAP_DATA,
+              scope,
+              restricted_read,
+              restricted_write,
+            };
 
-          expect(result).toBe(expected);
+            const result = hasAccessToRecord(action, mapData, {
+              id: userId,
+              roles,
+              permissions,
+            });
 
-          const layerAccess = hasReadAccess(
-            [{ owner: mapData.owner, scope, restricted_read, restricted_write }],
-            userId,
-            roles,
-            permissions
-          );
-          expect(layerAccess).toBe(expected);
-        });
-      });
+            expect(result).toBe(expected);
+
+            const layerAccess = hasReadAccess(
+              [
+                {
+                  owner: mapData.owner,
+                  scope,
+                  restricted_read,
+                  restricted_write,
+                },
+              ],
+              userId,
+              roles,
+              permissions
+            );
+            expect(layerAccess).toBe(expected);
+          });
+        }
+      );
     });
   });
 
   it.each([
-    { testUser: Roles.ADMIN, userId: 'admin', roles: [Roles.ADMIN], expected: true },
-    { testUser: Roles.TECHNICIAN, userId: 'technician', roles: [Roles.TECHNICIAN], expected: true },
-    { testUser: Roles.USER, userId: 'user', roles: [Roles.USER], expected: false },
+    {
+      testUser: Roles.ADMIN,
+      userId: 'admin',
+      roles: [Roles.ADMIN],
+      expected: true,
+    },
+    {
+      testUser: Roles.TECHNICIAN,
+      userId: 'technician',
+      roles: [Roles.TECHNICIAN],
+      expected: true,
+    },
+    {
+      testUser: Roles.USER,
+      userId: 'user',
+      roles: [Roles.USER],
+      expected: false,
+    },
     { testUser: 'Anonymous', userId: null, roles: [], expected: false },
   ])(
     'should return $expected for READ access when no maps and user is $testUser',
@@ -341,10 +409,7 @@ describe('getUserInfoSummary', () => {
     expect(result).toStrictEqual({
       userId: mockUserInfo.sub,
       userRoles: mockRoles,
-      permissions: [
-        'resource_access.tool1.roles.User',
-        'groups.Tool2',
-      ],
+      permissions: ['resource_access.tool1.roles.User', 'groups.Tool2'],
     });
     expect(authProvider.getUserInfo).toHaveBeenCalledWith(mockAccessToken);
   });
@@ -444,7 +509,7 @@ describe('getUserPermissions', () => {
       'scp.read',
       'scp.write',
     ]);
-  });  
+  });
 
   it('Should exclude specific keys', async () => {
     const decodedAccessToken = {
@@ -463,11 +528,76 @@ describe('getUserPermissions', () => {
         roles: ['user'],
       },
     };
-    
+
     const result = getUserPermissions(decodedAccessToken);
 
-    expect(result).toEqual([
-      'resource_access.test1.roles.Admin',
-    ]);
+    expect(result).toEqual(['resource_access.test1.roles.Admin']);
+  });
+});
+
+describe('getReadWriteAccess', () => {
+  it('should return hasReadAccess true and hasWriteAccess false for PUBLIC scope', () => {
+    const result = getReadWriteAccess(
+      { owner: 'owner-123', scope: MapScope.PUBLIC },
+      'user-456',
+      [Roles.USER],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: true,
+      hasWriteAccess: false,
+    });
+  });
+
+  it('should return hasReadAccess true and hasWriteAccess true for RESTRICTED scope with write permissions', () => {
+    const result = getReadWriteAccess(
+      {
+        owner: 'owner-123',
+        scope: MapScope.RESTRICTED,
+        restricted_write: USER_PERMISSIONS,
+      },
+      'user-456',
+      [Roles.USER],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: true,
+      hasWriteAccess: true,
+    });
+  });
+
+  it('should return hasReadAccess false and hasWriteAccess false for PRIVATE scope non-owner', () => {
+    const result = getReadWriteAccess(
+      { owner: 'owner-123', scope: MapScope.PRIVATE },
+      'user-456',
+      [Roles.USER],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: false,
+      hasWriteAccess: false,
+    });
+  });
+
+  it('should grant read access when user has only write permissions on RESTRICTED scope', () => {
+    const result = getReadWriteAccess(
+      {
+        owner: 'owner-123',
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['other.permission'],
+        restricted_write: USER_PERMISSIONS,
+      },
+      'user-456',
+      [Roles.USER],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: true,
+      hasWriteAccess: true,
+    });
   });
 });

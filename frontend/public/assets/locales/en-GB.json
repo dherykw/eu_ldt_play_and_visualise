@@ -285,6 +285,20 @@
         "RESTRICTED": "Restricted",
         "PRIVATE": "Private"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Public Scope",
+          "description": "Everyone will be able to view this map in read-only mode."
+        },
+        "restricted":{
+          "title": "Restricted Scope",
+          "description": "Only users with the selected roles and permissions will be able to access this map."
+        },
+        "private":{
+          "title": "Private Scope",
+          "description": "Only authenticated users within your organisation will be able to access this map."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fixed",
         "NUM": "By value",

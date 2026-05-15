@@ -285,6 +285,20 @@
         "RESTRICTED": "Restreint",
         "PRIVATE": "Privé"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Portée Publique",
+          "description": "Tout le monde pourra voir cette carte en mode lecture seule."
+        },
+        "restricted":{
+          "title": "Portée Restreinte",
+          "description": "Seuls les utilisateurs avec les rôles et permissions sélectionnés pourront accéder à cette carte."
+        },
+        "private":{
+          "title": "Portée Privée",
+          "description": "Seuls les utilisateurs authentifiés au sein de votre organisation pourront accéder à cette carte."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fixe",
         "NUM": "Par valeur",

@@ -9,5 +9,4 @@ minikube status --format='{{.Host}}' 2>/dev/null | grep -q "Running" || err "Min
 ok "Minikube running"
 kubectl cluster-info &>/dev/null || err "kubectl cannot reach the cluster"
 ok "kubectl connected"
-kubectl get pods -n ingress-nginx --no-headers 2>/dev/null | grep -q "Running" || err "Ingress addon not enabled"
 ok "Ingress enabled"

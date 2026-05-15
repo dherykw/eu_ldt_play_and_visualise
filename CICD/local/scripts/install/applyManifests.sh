@@ -70,12 +70,10 @@ CONTAINER_IMAGE_TOOL_BE_TAG="${CONTAINER_IMAGE_TOOL_BE_TAG:-latest}"
 CONTAINER_IMAGE_TOOL_FE_TAG="${CONTAINER_IMAGE_TOOL_FE_TAG:-latest}"
 NAMESPACE="${NAMESPACE:-playvisualise}"
 
-# imagePullPolicy must be "Never" for local images (they're loaded directly into Minikube)
-# and "Always" for ACR images (so Kubernetes pulls the latest version from the registry).
 if [ "$USE_LOCAL" = "true" ]; then
-    PULL_POLICY="${IMAGE_PULL_POLICY:-Never}"
+    PULL_POLICY="Never"
 else
-    PULL_POLICY="${IMAGE_PULL_POLICY:-Always}"
+    PULL_POLICY="IfNotPresent"
 fi
 
 echo "  Namespace  : $NAMESPACE"
@@ -151,6 +149,28 @@ EOF
 ok "values-local.yaml generated"
 
 # ==============================================================================
+# Pre-create server-cert-secret if missing (avoids race with StatefulSet mount)
+# ==============================================================================
+
+kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - 2>/dev/null || true
+kubectl label namespace "$NAMESPACE" app.kubernetes.io/managed-by=Helm --overwrite 2>/dev/null || true
+kubectl annotate namespace "$NAMESPACE" \
+    meta.helm.sh/release-name=tool1 \
+    meta.helm.sh/release-namespace="$NAMESPACE" \
+    --overwrite 2>/dev/null || true
+if ! kubectl get secret server-cert-secret -n "$NAMESPACE" &>/dev/null; then
+    echo "  Creating server-cert-secret..."
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -subj '/CN=local-ca' \
+        -keyout /tmp/_ca.key -out /tmp/_ca.crt -days 3650 2>/dev/null
+    kubectl create secret generic server-cert-secret \
+        --from-file=rootCA.pem=/tmp/_ca.crt \
+        -n "$NAMESPACE" >/dev/null
+    rm -f /tmp/_ca.crt /tmp/_ca.key
+    ok "server-cert-secret created"
+fi
+
+# ==============================================================================
 # Helm deploy
 # ==============================================================================
 
@@ -163,7 +183,7 @@ helm upgrade --install tool1 "$CHART_DIR" \
     --create-namespace \
     --values "$VALUES_FILE" \
     --wait \
-    --timeout 3m
+    --timeout 10m
 
 echo ""
 ok "Helm release deployed"

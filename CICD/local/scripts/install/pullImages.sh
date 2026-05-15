@@ -148,4 +148,9 @@ else
     load_image_into_minikube "$FE_IMAGE"
 fi
 
+PG_IMAGE="postgres:${TOOL1_PG_VERSION:-17.3}"
+echo "  Pulling $PG_IMAGE..."
+docker pull "$PG_IMAGE" 2>/dev/null && load_image_into_minikube "$PG_IMAGE" \
+    || warn "Could not pre-load $PG_IMAGE"
+
 ok "Step 2 complete"

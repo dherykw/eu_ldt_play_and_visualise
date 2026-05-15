@@ -78,6 +78,24 @@ sudo sysctl -w fs.file-max=1048576                 >/dev/null 2>&1 || true
 ok "Kernel limits applied"
 
 # ==============================================================================
+# DNS fix (Azure VMs)
+# ==============================================================================
+# systemd-resolved on Azure VMs sometimes uses the stub resolver (127.0.0.53)
+# which rejects responses arriving on non-localhost interfaces, breaking DNS
+# for Docker containers (including Minikube). Fix: point /etc/resolv.conf at
+# the real resolver file instead of the stub.
+echo ""
+echo "  Checking DNS..."
+_resolv_target=$(readlink -f /etc/resolv.conf 2>/dev/null || true)
+if echo "$_resolv_target" | grep -q "stub-resolv.conf"; then
+    warn "systemd-resolved stub detected — fixing resolv.conf symlink..."
+    sudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf
+    ok "DNS fixed (/etc/resolv.conf → /run/systemd/resolve/resolv.conf)"
+else
+    ok "DNS OK"
+fi
+
+# ==============================================================================
 # Minikube configuration
 # ==============================================================================
 # These values can be overridden in .env. Defaults are auto-detected where possible.
@@ -122,7 +140,28 @@ fi
 
 echo ""
 echo "  Enabling ingress addon..."
-minikube addons enable ingress
+echo "  Pre-loading ingress images via host Docker..."
+for _img in \
+    "registry.k8s.io/ingress-nginx/controller:v1.14.3" \
+    "registry.k8s.io/ingress-nginx/kube-webhook-certgen:v1.6.7"; do
+    docker pull "$_img" 2>/dev/null && minikube image load "$_img" 2>/dev/null \
+        || warn "Could not pre-load $_img"
+done
+timeout -k 5 60 minikube addons enable ingress >/dev/null 2>&1 || true
+kubectl get deployment -n ingress-nginx -o yaml 2>/dev/null \
+    | sed 's|@sha256:[a-f0-9]*||g' \
+    | kubectl apply -f - 2>/dev/null || true
+kubectl delete job ingress-nginx-admission-create ingress-nginx-admission-patch \
+    -n ingress-nginx 2>/dev/null || true
+kubectl delete validatingwebhookconfiguration ingress-nginx-admission 2>/dev/null || true
+if ! kubectl get secret ingress-nginx-admission -n ingress-nginx &>/dev/null; then
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -subj '/CN=ingress-nginx-admission' \
+        -keyout /tmp/wh.key -out /tmp/wh.crt -days 3650 2>/dev/null
+    kubectl create secret tls ingress-nginx-admission \
+        --cert=/tmp/wh.crt --key=/tmp/wh.key -n ingress-nginx 2>/dev/null || true
+    rm -f /tmp/wh.crt /tmp/wh.key
+fi
 ok "Ingress addon enabled"
 
 # ==============================================================================

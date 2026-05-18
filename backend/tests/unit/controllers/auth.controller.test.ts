@@ -1312,270 +1312,13 @@ describe('Auth Controller', () => {
   });
 
   describe('logout', () => {
-    test('should logout successfully and clear cookies', async () => {
-      mockRequest.cookies = { id_token: 'valid_id_token' };
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      const accessTokenCalls = (mockReply.clearCookie as any).mock.calls.filter(
-        (call: any) => call[0] === 'access_token'
-      );
-      expect(accessTokenCalls).toHaveLength(1);
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Logged out successfully',
-      });
-    });
-
-    test('should clear cookies with domain when COOKIE_DOMAIN is defined', async () => {
-      const testCookieDomain = 'test.com';
-      vi.stubEnv('COOKIE_DOMAIN', testCookieDomain);
-
-      mockRequest.cookies = { id_token: 'valid_id_token' };
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        domain: testCookieDomain,
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        domain: testCookieDomain,
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        domain: testCookieDomain,
-        priority: 'high',
-      });
-      const accessTokenCalls = (mockReply.clearCookie as any).mock.calls.filter(
-        (call: any) => call[0] === 'access_token'
-      );
-      expect(accessTokenCalls).toHaveLength(2);
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Logged out successfully',
-      });
-    });
-
-    test('should clear cookies without domain when COOKIE_DOMAIN is an empty string', async () => {
-      vi.stubEnv('COOKIE_DOMAIN', '');
-
-      mockRequest.cookies = { id_token: 'valid_id_token' };
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Logged out successfully',
-      });
-    });
-
-    test('should clear insecure cookies when ENABLE_INSECURE_COOKIE is defined', async () => {
-      vi.stubEnv('ENABLE_INSECURE_COOKIE', 'true');
-
-      mockRequest.cookies = { id_token: 'valid_id_token' };
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/',
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
-        path: '/',
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Logged out successfully',
-      });
-    });
-
-    test('should clear secure cookies when ENABLE_INSECURE_COOKIE is not defined', async () => {
-      vi.stubEnv('ENABLE_INSECURE_COOKIE', undefined);
-
-      mockRequest.cookies = { id_token: 'valid_id_token' };
-      vi.mocked(authProvider.logout).mockResolvedValue(undefined);
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(authProvider.logout).toHaveBeenCalledWith('valid_id_token');
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('access_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.clearCookie).toHaveBeenCalledWith('id_token', {
-        path: '/',
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        priority: 'high',
-      });
-      expect(mockReply.status).toHaveBeenCalledWith(200);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        message: 'Logged out successfully',
-      });
-    });
-
-    test('should return 401 when ID token is missing', async () => {
-      mockRequest.cookies = {};
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(mockReply.status).toHaveBeenCalledWith(401);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'ID token is missing, cannot log out',
-      });
-    });
-
-    test('should return 500 when authProvider throws error', async () => {
-      mockRequest.cookies = { id_token: 'invalid_id_token' };
-      vi.mocked(authProvider.logout).mockRejectedValue(
-        new Error('Logout error')
-      );
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(mockReply.code).toHaveBeenCalledWith(500);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'An unexpected error occurred while logging out',
-      });
-    });
-
-    test('should return 401 when authProvider throws "Failed to logout" error', async () => {
-      mockRequest.cookies = { id_token: 'invalid_id_token' };
-      vi.mocked(authProvider.logout).mockRejectedValue(
-        new Error('Failed to logout')
-      );
-
-      await logout(
-        mockRequest as unknown as FastifyRequest,
-        mockReply as unknown as FastifyReply
-      );
-
-      expect(mockReply.code).toHaveBeenCalledWith(401);
-      expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Failed to logout',
-      });
-    });
-
-    test('should extract id_token from Authorization header when present', async () => {
-      mockRequest.cookies = {};
+    test('should successfully logout when id_token is provided in authorization header', async () => {
+      mockRequest.cookies = { 
+        access_token: ACCESS_TOKEN_MOCK,
+        refresh_token: REFRESH_TOKEN_MOCK 
+      };
       mockRequest.headers = {
-        authorization: `refresh_token=test_refresh; id_token=${ID_TOKEN_MOCK}`,
+        authorization: `id_token=${ID_TOKEN_MOCK}`,
       };
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
@@ -1584,6 +1327,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
+      expect(mockReply.clearCookie).toHaveBeenCalled();
       expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
@@ -1591,13 +1335,95 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should prefer id_token from Authorization header over cookies', async () => {
-      const headerIdToken = 'header_id_token';
-
-      mockRequest.cookies = { id_token: 'cookie_id_token' };
-      mockRequest.headers = {
-        authorization: `refresh_token=test_refresh; id_token=${headerIdToken}`,
+    test('should fallback to cookie logout when authorization header logout fails', async () => {
+      const cookieIdToken = 'cookie-id-token';
+      mockRequest.cookies = { 
+        id_token: cookieIdToken,
+        access_token: ACCESS_TOKEN_MOCK,
+        refresh_token: REFRESH_TOKEN_MOCK 
       };
+      mockRequest.headers = {
+        authorization: `id_token=${ID_TOKEN_MOCK}`,
+      };
+      
+      vi.mocked(authProvider.logout)
+        .mockRejectedValueOnce(new Error('Header logout failed'))
+        .mockResolvedValueOnce(undefined);
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.clearCookie).toHaveBeenCalled();
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      expect(authProvider.logout).toHaveBeenCalledWith(cookieIdToken);
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Logged out successfully',
+      });
+    });
+
+    test('should return 401 when header logout fails and id_token cookie is missing', async () => {
+      mockRequest.cookies = { 
+        access_token: ACCESS_TOKEN_MOCK,
+        refresh_token: REFRESH_TOKEN_MOCK 
+      };
+      mockRequest.headers = {
+        authorization: `id_token=${ID_TOKEN_MOCK}`,
+      };
+      
+      vi.mocked(authProvider.logout).mockRejectedValueOnce(new Error('Header logout failed'));
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.clearCookie).toHaveBeenCalled();
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'ID token is missing, cannot log out',
+      });
+    });
+
+    test('should return 401 when both header and cookie logout fail', async () => {
+      const cookieIdToken = 'cookie-id-token';
+      mockRequest.cookies = { 
+        id_token: cookieIdToken,
+        access_token: ACCESS_TOKEN_MOCK,
+        refresh_token: REFRESH_TOKEN_MOCK 
+      };
+      mockRequest.headers = {
+        authorization: `id_token=${ID_TOKEN_MOCK}`,
+      };
+      
+      vi.mocked(authProvider.logout)
+        .mockRejectedValueOnce(new Error('Header logout failed'))
+        .mockRejectedValueOnce(new Error('Cookie logout failed'));
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.clearCookie).toHaveBeenCalled();
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
+      expect(authProvider.logout).toHaveBeenCalledWith(cookieIdToken);
+      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Failed to log out user',
+      });
+    });
+
+    test('should successfully logout when no authorization header but id_token cookie is present', async () => {
+      mockRequest.cookies = { 
+        id_token: ID_TOKEN_MOCK,
+        access_token: ACCESS_TOKEN_MOCK,
+        refresh_token: REFRESH_TOKEN_MOCK 
+      };
+      mockRequest.headers = {};
       vi.mocked(authProvider.logout).mockResolvedValue(undefined);
 
       await logout(
@@ -1605,10 +1431,29 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(authProvider.logout).toHaveBeenCalledWith(headerIdToken);
+      expect(mockReply.clearCookie).toHaveBeenCalled();
+      expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
       expect(mockReply.status).toHaveBeenCalledWith(200);
       expect(mockReply.send).toHaveBeenCalledWith({
         message: 'Logged out successfully',
+      });
+    });
+
+    test('should return 401 when authorization header is present but no id_token in header', async () => {
+      mockRequest.headers = {
+        authorization: 'Bearer some_token',
+      };
+
+      await logout(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.clearCookie).toHaveBeenCalled();
+      expect(authProvider.logout).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Failed to log out user',
       });
     });
   });

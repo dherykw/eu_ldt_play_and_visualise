@@ -39,7 +39,7 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
 
-    userInfo.permissions = getUserPermissions(userInfo); 
+    userInfo.permissions = getUserPermissions(userInfo);
     userInfo.roles = roles;
 
     return reply.code(200).send(userInfo);
@@ -172,32 +172,55 @@ export async function refreshToken(
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'logout';
-  const { idToken } = extractTokensFromRequest(request);
 
-  if (!idToken) {
+  let isLoggedOut = false;
+  let logoutError = 'Failed to log out user';
+
+  clearAuthCookies(reply, process.env.COOKIE_DOMAIN, request.cookies);
+
+  let useCookieLogout: boolean | undefined;
+
+  if (request.headers?.authorization) {
+    const idTokenFromHeader = extractTokensFromRequest(request).idToken;
+    if (idTokenFromHeader) {
+      try {
+        await authProvider.logout(idTokenFromHeader);
+        useCookieLogout = false;
+        isLoggedOut = true;
+      } catch (error) {
+        logoutError = String(error);
+        useCookieLogout = true;
+      }
+    }
+  } else {
+    useCookieLogout = true;
+  }
+
+  if (useCookieLogout && request.cookies?.id_token === undefined) {
     request.raw.context!.errorMessage = 'ID token is missing';
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'ID token is missing, cannot log out' });
   }
 
-  try {
-    await performLogout(idToken, reply, process.env.COOKIE_DOMAIN, request.cookies);
+  if (useCookieLogout && request.cookies?.id_token !== undefined) {
+    try {
+      await authProvider.logout(request.cookies.id_token);
+      isLoggedOut = true;
+    } catch (error) {
+      logoutError = String(error);
+      isLoggedOut = false;
+    }
+  }
 
+  if (isLoggedOut) {
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Logged out successfully' });
-  } catch (err: any) {
-    if (err.message?.includes('Failed to logout')) {
-      request.raw.context!.errorMessage = err.message;
-      return reply
-        .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-        .send({ error: 'Failed to logout' });
-    }
-
-    serializeErrorForLogging(request, err);
-    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'An unexpected error occurred while logging out',
-    });
+  } else {
+    request.raw.context!.errorMessage = logoutError;
+    return reply
+      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+      .send({ error: 'Failed to log out user' });
   }
 }

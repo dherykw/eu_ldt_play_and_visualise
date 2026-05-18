@@ -9,8 +9,8 @@ import React from 'react';
 import { Control, FieldValues, Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useRestrictedPermissions } from '../../hooks/useRestrictedPermissions';
-import { RestrictedPermissionField } from './RestrictedPermissionField';
 import { MapScopeEnum } from '../../models/maps.model';
+import { RestrictedPermissionField } from './RestrictedPermissionField';
 
 interface RestrictedScopeProps<T extends FieldValues> {
   readonly control: Control<T>;
@@ -38,7 +38,7 @@ export function RestrictedScope<T extends FieldValues>({
 
   return (
     <>
-      <Box sx={{ flex: '1 1 48%', maxWidth: '402px', minWidth: 0 }}>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px', minWidth: 0, marginTop: '16px' }}>
         <RestrictedPermissionField
           name={'restricted_read' as Path<T>}
           isReadOnly={isReadOnly}
@@ -49,7 +49,7 @@ export function RestrictedScope<T extends FieldValues>({
           options={readOptions}
         />
       </Box>
-      <Box sx={{ flex: '1 1 48%', maxWidth: '402px', minWidth: 0 }}>
+      <Box sx={{ flex: '1 1 48%', maxWidth: '402px', minWidth: 0, marginTop: '16px' }}>
         <RestrictedPermissionField
           name={'restricted_write' as Path<T>}
           isReadOnly={isReadOnly}

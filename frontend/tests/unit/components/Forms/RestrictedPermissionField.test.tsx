@@ -4,7 +4,8 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -137,6 +138,110 @@ describe('RestrictedPermissionField', () => {
       const selectField = screen.getByLabelText(label);
       expect(selectField).toBeInTheDocument();
       expect(selectField).not.toBeDisabled();
+    });
+
+    it('should display chips when options are selected', async () => {
+      const label = 'Permissions';
+      const placeholder = 'Select permissions';
+      const options = [
+        { label: 'Permission 1', value: 'perm1' },
+        { label: 'Permission 2', value: 'perm2' },
+        { label: 'Permission 3', value: 'perm3' },
+      ];
+      const user = userEvent.setup();
+
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <RestrictedPermissionField
+              name="restricted_write"
+              isReadOnly={false}
+              label={label}
+              placeholder={placeholder}
+              control={control}
+              options={options}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      const autocomplete = screen.getByLabelText(label);
+      await user.click(autocomplete);
+
+      const option1 = await screen.findByRole('option', { name: 'Permission 1' });
+      await user.click(option1);
+
+      const matches = screen.getAllByText(/Permission 1/);
+      expect(matches.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('should remove chip when delete icon is clicked', async () => {
+      const label = 'Permissions';
+      const placeholder = 'Select permissions';
+      const options = [
+        { label: 'Permission 1', value: 'perm1' },
+        { label: 'Permission 2', value: 'perm2' },
+      ];
+      const user = userEvent.setup();
+
+      function TestWrapperWithDefaults() {
+        const methods = useForm<MapsFormData>({
+          defaultValues: { restricted_write: ['perm1', 'perm2'] } as unknown as MapsFormData,
+        });
+        return (
+          <RestrictedPermissionField
+            name="restricted_write"
+            isReadOnly={false}
+            label={label}
+            placeholder={placeholder}
+            control={methods.control}
+            options={options}
+          />
+        );
+      }
+
+      await act(async () => {
+        render(<TestWrapperWithDefaults />);
+      });
+
+      // Both chips should be rendered
+      expect(screen.getByText(/Permission 1/)).toBeInTheDocument();
+      expect(screen.getByText(/Permission 2/)).toBeInTheDocument();
+
+      // Click the delete icon of the first chip
+      const deleteButtons = screen.getAllByRole('button', { name: '' });
+      await user.click(deleteButtons[0]);
+
+      // First chip should be removed
+      expect(screen.queryByText(/Permission 1/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Permission 2/)).toBeInTheDocument();
+    });
+
+    it('should show no chips when no options are selected', () => {
+      const label = 'Permissions';
+      const placeholder = 'Select permissions';
+      const options = [
+        { label: 'Permission 1', value: 'perm1' },
+        { label: 'Permission 2', value: 'perm2' },
+      ];
+
+      render(
+        <TestWrapper>
+          {({ control }) => (
+            <RestrictedPermissionField
+              name="restricted_write"
+              isReadOnly={false}
+              label={label}
+              placeholder={placeholder}
+              control={control}
+              options={options}
+            />
+          )}
+        </TestWrapper>,
+      );
+
+      // No chips should be rendered (no MuiChip elements)
+      expect(screen.queryByRole('button', { name: '' })).not.toBeInTheDocument();
     });
   });
 });

@@ -9,7 +9,7 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import { MapsFormData, MapScopeEnum } from '../../../../../src/models/maps.model';
+import { MapScopeEnum, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
 import { IApiService } from '../../../../../src/services/api';
 
@@ -223,6 +223,74 @@ describe('MapsFormMap Component', () => {
     expect(
       screen.queryByPlaceholderText('common.restricted_write_placeholder'),
     ).not.toBeInTheDocument();
+  });
+
+  it('should display scope info message when PUBLIC scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PUBLIC } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should display scope info message when RESTRICTED scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.RESTRICTED } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.restricted.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should display scope info message when PRIVATE scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PRIVATE } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.private.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should not display scope info message when no scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: undefined } as unknown as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.restricted.description`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.private.description`),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should display scope info after selecting a scope', async () => {
+    await act(async () => {
+      render(<TestWrapper />);
+    });
+
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).not.toBeInTheDocument();
+
+    const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`);
+    await user.click(scopeSelect);
+
+    const publicOption = screen.getByRole('option', {
+      name: `${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`,
+    });
+    await user.click(publicOption);
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).toBeInTheDocument();
   });
 
   it('should filter overlapping permissions from restricted_read when restricted_write changes', async () => {

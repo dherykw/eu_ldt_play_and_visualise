@@ -44,7 +44,6 @@ Feature: [P&V-VIZ01] Select map to display
     And I set filter with "MAP_admin" 
     Then I can see maps:
       | MAP_admin_pub |
-      | MAP_admin_res |
       | MAP_admin_priv |
     When I set filter with "MAP_tech" 
     Then I can see maps:

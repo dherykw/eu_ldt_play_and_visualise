@@ -104,10 +104,10 @@ Feature: [P&V-VIZ01] Select map to display
     And I click Open on "MAP_admin_pub" map
     And I click "Map Settings" button
     And I open Layers information
-    And visibility icon display hidden value for "VIS_Pinkie" layer
+    And visibility icon display show value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
-    And visibility icon display show value for "VIS_Pinkie" layer
+    And visibility icon display hidden value for "VIS_Pinkie" layer
 
 
   @TC12830 @tech

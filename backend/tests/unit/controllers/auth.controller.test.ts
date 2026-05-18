@@ -455,7 +455,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockRequest.log!.error).toHaveBeenCalledWith(
+      expect(mockRequest.log?.error).toHaveBeenCalledWith(
         'Error setting cookies: ',
         expect.any(Error)
       );
@@ -806,7 +806,7 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockRequest.log!.error).not.toHaveBeenCalledWith(
+      expect(mockRequest.log?.error).not.toHaveBeenCalledWith(
         'Error validating user permissions: ',
         mockError
       );

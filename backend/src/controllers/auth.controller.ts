@@ -12,6 +12,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
+  clearAuthCookies,
   extractTokensFromRequest,
   getUserPermission,
   performLogout,
@@ -45,6 +46,7 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   } catch (err: any) {
     if (err.message?.includes('Failed to fetch user info')) {
       request.raw.context!.errorMessage = err.message;
+      clearAuthCookies(reply, process.env.COOKIE_DOMAIN, request.cookies);
       return reply
         .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
         .send({ error: 'Failed to fetch user info' });

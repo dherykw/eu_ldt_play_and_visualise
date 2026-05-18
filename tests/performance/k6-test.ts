@@ -87,7 +87,6 @@ export default function () {
     const dataLayerPayload = {
         "name": `testVu${__VU}Iter${__ITER}DL`,
         "dataSource": responseCreateDataSource.id,
-        "scope": {"type": "UNIVERSAL", "municipality": municipalitiesId},
         "type": "BASE",
         "configuration": {}
     }

@@ -8,17 +8,21 @@
  *   Pablo Bruixola
  */
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionSummary, Box, TextField, Typography } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import { Accordion, AccordionSummary, Box, TextField, Typography, useTheme } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx, inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVSelect from '../../../components/Forms/PVSelect';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { RestrictedScope } from '../../../components/Forms/RestrictedScope';
 import { MapError } from '../../../components/Maps/maps.interfaces';
 import PVDataSelect from '../../../components/PVDataSelect/PVDataSelect';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
-import { MapsFormData } from '../../../models/maps.model';
+import { useActiveSession } from '../../../context/ActiveSessionContext';
+import { MapScopeEnum, MapsFormData } from '../../../models/maps.model';
 import MapsFormBaseLayerSelect from './MapsFormBaseLayerSelect';
 
 interface MapsFormMapProps {
@@ -28,6 +32,8 @@ interface MapsFormMapProps {
   readonly mapStyleError?: MapError;
   readonly readOnlyMunicipalityNames?: string[];
   readonly readOnlyStyleName?: string;
+  readonly readOnlyRestrictedRead?: string[];
+  readonly readOnlyRestrictedWrite?: string[];
 }
 
 function MapsFormMap({
@@ -37,11 +43,47 @@ function MapsFormMap({
   mapStyleError,
   readOnlyMunicipalityNames,
   readOnlyStyleName,
+  readOnlyRestrictedRead,
+  readOnlyRestrictedWrite,
 }: MapsFormMapProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
+  const { user } = useActiveSession();
   const descriptionValue = useWatch({ control, name: 'description' }) ?? '';
   const descriptionCharCount = String(descriptionValue).length;
+  const scopeValue = useWatch({ control, name: 'scope' });
+  const theme = useTheme();
+
+  const scopeInfoMap: Record<
+    MapScopeEnum,
+    {
+      description: string;
+      icon: React.ReactElement;
+      bgColor: string;
+      color: string;
+    }
+  > = {
+    [MapScopeEnum.PUBLIC]: {
+      description: t(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+      icon: <WarningAmberIcon fontSize="small" />,
+      bgColor: '#FFF9C4',
+      color: '#663C00',
+    },
+    [MapScopeEnum.RESTRICTED]: {
+      description: t(`${TRANSLATION_PREFIX}.scopesInfo.restricted.description`),
+      icon: <WarningAmberIcon fontSize="small" />,
+      bgColor: '#FFF9C4',
+      color: '#663C00',
+    },
+    [MapScopeEnum.PRIVATE]: {
+      description: t(`${TRANSLATION_PREFIX}.scopesInfo.private.description`),
+      icon: <InfoOutlinedIcon fontSize="small" />,
+      bgColor: '#EDF0FF',
+      color: '#004494',
+    },
+  };
+
+  const scopeInfo = scopeValue ? scopeInfoMap[scopeValue] : undefined;
 
   return (
     <Box display="flex" flexDirection="column">
@@ -65,8 +107,7 @@ function MapsFormMap({
         <Box
           sx={{
             display: 'flex',
-            flexWrap: 'wrap',
-            gap: 3,
+            flexDirection: 'column',
             paddingLeft: '16px',
             paddingRight: '16px',
             paddingBottom: '16px',
@@ -96,7 +137,7 @@ function MapsFormMap({
               }}
             />
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box sx={{ flex: '1 1 48%', maxWidth: '402px', marginTop: '16px' }}>
             <PVTextField
               name="description"
               control={control}
@@ -131,20 +172,28 @@ function MapsFormMap({
               {descriptionCharCount}/{MAX_LENGTH_FIELDS.LONG}
             </Typography>
           </Box>
-          <Box sx={{ flex: '1 1 48%', maxWidth: '402px' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1,
+              flex: '1 1 48%',
+              marginTop: '16px',
+            }}
+          >
             <PVSelect
               name="scope"
               control={control}
               label={t(`${TRANSLATION_PREFIX}.fields.scope`) + ' *'}
               options={[
-                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`), value: 'PUBLIC' },
+                { label: t(`${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`), value: MapScopeEnum.PUBLIC },
                 {
                   label: t(`${TRANSLATION_PREFIX}.scopeTypes.RESTRICTED`),
-                  value: 'RESTRICTED',
+                  value: MapScopeEnum.RESTRICTED,
                 },
                 {
                   label: t(`${TRANSLATION_PREFIX}.scopeTypes.PRIVATE`),
-                  value: 'PRIVATE',
+                  value: MapScopeEnum.PRIVATE,
                 },
               ]}
               rules={{ required: t('common.required_field') }}
@@ -157,6 +206,39 @@ function MapsFormMap({
               }}
             />
           </Box>
+          {scopeInfo && (
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 1,
+                flex: '1 1 48%',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                marginTop: '8px',
+                ...(scopeInfo.bgColor && { backgroundColor: scopeInfo.bgColor }),
+              }}
+            >
+              <Box sx={{ display: 'flex', gap: '12px' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', color: scopeInfo.color }}>
+                  {scopeInfo.icon}
+                </Box>
+                <Box>
+                  <Typography sx={{ ...theme.typography.bodySmall, color: scopeInfo.color }}>
+                    {scopeInfo.description}
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          )}
+          <RestrictedScope
+            control={control}
+            scopeValue={scopeValue}
+            isReadOnly={isReadOnly}
+            readOnlyRestrictedRead={readOnlyRestrictedRead}
+            readOnlyRestrictedWrite={readOnlyRestrictedWrite}
+            userPermissions={user?.permissions}
+          />
         </Box>
       </Accordion>
       <Accordion
@@ -191,10 +273,13 @@ function MapsFormMap({
           {isReadOnly ? (
             <TextField
               label={t('maps.municipalities')}
-              value={readOnlyMunicipalityNames?.join(', ') ?? ''}
+              value={readOnlyMunicipalityNames?.join(', ')}
               disabled
               fullWidth
-              slotProps={{ input: { sx: inputStyleSx } }}
+              slotProps={{
+                input: { sx: inputStyleSx },
+                inputLabel: { shrink: true },
+              }}
             />
           ) : (
             <PVDataSelect
@@ -255,7 +340,3 @@ function MapsFormMap({
 }
 
 export default MapsFormMap;
-
-MapsFormMap.defaultProps = {
-  mapStyleError: undefined,
-};

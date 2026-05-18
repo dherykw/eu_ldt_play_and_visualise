@@ -14,6 +14,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 dotenv.config({ path: `${__dirname}/../acceptance/.env` });
 
+export enum ApiUser {
+  TOOL1_ADMIN = 'tool1_admin',
+  TOOL1_TECHNICIAN = 'tool1_technician',
+  TOOL1_USER = 'tool1_user',
+  TOOL1_NOACCESS = 'tool1_noaccess',
+}
+
 interface KeycloakConfig {
   keycloakUrl: string;
   redirectUrl: string;
@@ -35,7 +42,7 @@ interface TokenResponse {
 }
 
 class KeycloakAuth {
-  private config: KeycloakConfig;
+  private readonly config: KeycloakConfig;
 
   constructor(config: KeycloakConfig) {
     this.config = config;
@@ -81,16 +88,18 @@ class KeycloakAuth {
   }
 }
 
-// Usage example
-export async function getToken() {
+export async function getToken(user?: ApiUser) {
+  const username = user || process.env.USERNAME || '';
+  const password = user ? (process.env[user.toUpperCase().replace(/-/g, '_')] || '') : (process.env.PASSWORD || '');
+  
   const config: KeycloakConfig = {
     keycloakUrl: process.env.OAUTH2_BASE_URL || '',
     redirectUrl: process.env.OAUTH2_CALLBACK_URL || '',
-    username: process.env.USERNAME || '',
+    username,
     realm: process.env.OAUTH2_REALM || '',
     clientId: process.env.OAUTH2_CLIENT_ID || '',
     clientSecret: process.env.OAUTH2_CLIENT_SECRET || '',
-    password: process.env.PASSWORD || '',
+    password,
   };
   const keycloakAuth = new KeycloakAuth(config);
   let tokens: any;

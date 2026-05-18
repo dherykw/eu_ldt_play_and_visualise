@@ -34,6 +34,8 @@ export interface MapBody {
   layers: MapLayersPlots[];
   plots: MapLayersPlots[];
   municipalities: string[];
+  restricted_read?: string[];
+  restricted_write?: string[];
 }
 
 export interface MapParams {

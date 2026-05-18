@@ -9,6 +9,8 @@ import { test, expect, request } from '@playwright/test';
 import { __dirname, baseURL, newApiContext } from './utils/apiClient';
 import { getAssetData } from './utils/checkAssets';
 import * as fs from 'fs';
+import { ApiUser } from '../acceptance_setup/getToken';
+import { verifyMapAccess } from './utils/helpers';
 
 const DEFAULT_MAP_FIELDS = {
   scope: 'PUBLIC',
@@ -16,9 +18,11 @@ const DEFAULT_MAP_FIELDS = {
   layers: [],
   plots: [],
   municipalities: [],
+  restricted_read: ['test_restricted_read', 'other.users'],
+  restricted_write: ['test_restricted_write'],
 };
 
-const DEFAULT_IMAGE_EXPORT_PAYLOAD = {"format":"png","width":800,"height":600,"legend":false,"layers":[]}
+const DEFAULT_IMAGE_EXPORT_PAYLOAD = { format: 'png', width: 800, height: 600, legend: false, layers: [] };
 
 function randSuffix() {
   return Math.random().toString(36).slice(2, 8);
@@ -106,12 +110,18 @@ test.describe('Maps', () => {
     const getResUser = await api.get(baseURL + `/maps/${id}`);
     expect(getResUser.status()).toBe(200);
     const getResDataUser = await getResUser.json();
-    expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+    expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true });
+    expect(getResDataUser.restricted_read).toBeUndefined();
+    expect(getResDataUser.restricted_write).toBeUndefined();
 
-    const exportImageResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+    const exportImageResUser = await api.get(
+      baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`
+    );
     expect(exportImageResUser.status(), `Map should be exportable for users`).toBe(200);
 
-    const exportDataResUser = await api.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+    const exportDataResUser = await api.get(
+      baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`
+    );
     expect(exportDataResUser.status(), `Map data should be exportable for users`).toBe(200);
 
     const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
@@ -120,21 +130,32 @@ test.describe('Maps', () => {
     const getResAnon = await anonApi.get(baseURL + `/maps/${id}`);
     expect(getResAnon.status()).toBe(200);
     const getResDataAnon = await getResAnon.json();
-    expect(getResDataAnon.actions, 'Anonymous user actions should be readOnly and no reports').toStrictEqual({ readOnly: true, reports: false})
+    expect(getResDataAnon.actions, 'Anonymous user actions should be readOnly and no reports').toStrictEqual({
+      readOnly: true,
+      reports: false,
+    });
 
-    const exportImageResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+    const exportImageResAnon = await anonApi.get(
+      baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`
+    );
     expect(exportImageResAnon.status(), `Map should be exportable for anonymous users`).toBe(200);
 
-    const exportDataResAnon = await anonApi.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+    const exportDataResAnon = await anonApi.get(
+      baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`
+    );
     expect(exportDataResAnon.status(), `Map data should be exportable for anonymous users`).toBe(200);
 
     const getPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
     expect(getPlotResAnon.status(), 'Anonymous user should have access to the plot').toBe(200);
 
-    const exportPlotImageResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+    const exportPlotImageResAnon = await anonApi.get(
+      baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`
+    );
     expect(exportPlotImageResAnon.status(), 'Anonymous user should have access to export plot as image').toBe(200);
 
-    const exportDataPlotResAnon = await anonApi.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+    const exportDataPlotResAnon = await anonApi.get(
+      baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`
+    );
     expect(exportDataPlotResAnon.status(), 'Anonymous user should have access to export plot data').toBe(200);
 
     const duplicateRes = await api.post(baseURL + '/maps', { data: createPayload });
@@ -200,6 +221,60 @@ test.describe('Maps', () => {
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
 
+  ['PUBLIC', 'PRIVATE'].forEach((targetScope) => {
+    test(`PUT should clear restricted fields when changing from RESTRICTED to ${targetScope}`, async () => {
+      const api = await newApiContext();
+      const name = `test-map-restricted-${randSuffix()}`;
+
+      const createPayload: any = {
+        ...DEFAULT_MAP_FIELDS,
+        name,
+        scope: 'RESTRICTED',
+        style_url: mapBase.id,
+        municipalities: [],
+        layers: [mapLayer],
+        plots: [mapPlot],
+      };
+
+      const createRes = await api.post(baseURL + '/maps', { data: createPayload });
+      expect(createRes.status()).toBe(201);
+
+      const created = await createRes.json();
+      const id = created?.id;
+      expect(id, 'Map ID should be returned').toBeDefined();
+
+      const getCreatedRes = await api.get(baseURL + `/maps/${id}`);
+      expect(getCreatedRes.status()).toBe(200);
+      const createdData = await getCreatedRes.json();
+      expect(createdData.scope).toBe('RESTRICTED');
+      expect(createdData.restricted_read).toEqual(DEFAULT_MAP_FIELDS.restricted_read);
+      expect(createdData.restricted_write).toEqual(DEFAULT_MAP_FIELDS.restricted_write);
+
+      const updateRes = await api.put(baseURL + `/maps/${id}`, {
+        data: {
+          ...createPayload,
+          scope: targetScope,
+        },
+      });
+      expect(updateRes.status()).toBe(200);
+
+      const getUpdatedRes = await api.get(baseURL + `/maps/${id}`);
+      expect(getUpdatedRes.status()).toBe(200);
+      const updatedData = await getUpdatedRes.json();
+      expect(updatedData.scope).toBe(targetScope);
+      expect(
+        updatedData.restricted_read,
+        `restricted_read should be undefined when scope is ${targetScope}`
+      ).toBeUndefined();
+      expect(
+        updatedData.restricted_write,
+        `restricted_write should be undefined when scope is ${targetScope}`
+      ).toBeUndefined();
+
+      await api.delete(baseURL + `/maps/${id}`);
+    });
+  });
+
   ['PRIVATE', 'RESTRICTED'].forEach((scope) => {
     test(`Anonymous user - ${scope} Maps`, async () => {
       const api = await newApiContext();
@@ -221,7 +296,9 @@ test.describe('Maps', () => {
       const id = created?.id;
       expect(id, 'Map ID should be returned').toBeDefined();
 
-      const exportMapDataResUser = await api.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+      const exportMapDataResUser = await api.get(
+        baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`
+      );
       expect(exportMapDataResUser.status(), `${scope} map should be exportable`).toBe(200);
 
       const listResUser = await api.get(baseURL + '/maps');
@@ -234,18 +311,30 @@ test.describe('Maps', () => {
       expect(getByIdResUser.status(), 'Created map should be retrievable by ID').toBe(200);
 
       const getResDataUser = await getByIdResUser.json();
-      expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true})
+      expect(getResDataUser.actions).toStrictEqual({ readOnly: false, reports: true });
+
+      if (scope === 'RESTRICTED') {
+        expect(getResDataUser.restricted_read).toEqual(DEFAULT_MAP_FIELDS.restricted_read);
+        expect(getResDataUser.restricted_write).toEqual(DEFAULT_MAP_FIELDS.restricted_write);
+      } else {
+        expect(getResDataUser.restricted_read).toBeUndefined();
+        expect(getResDataUser.restricted_write).toBeUndefined();
+      }
 
       const getPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}`);
       expect(getPlotResUser.status()).toBe(200);
 
-      const exportPlotImageResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`);
+      const exportPlotImageResUser = await api.get(
+        baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export/image?format=png&width=800&height=600`
+      );
       expect(exportPlotImageResUser.status(), 'Anonymous user should have access to export plot as image').toBe(200);
 
-      const exportDataPlotResUser = await api.get(baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`);
+      const exportDataPlotResUser = await api.get(
+        baseURL + `/dataLayers/${mapLayer.id}/plots/${mapPlot.id}/export?format=json`
+      );
       expect(exportDataPlotResUser.status(), 'Anonymous user should have access to export plot data').toBe(200);
 
-      const anonApi = await request.newContext({baseURL});
+      const anonApi = await request.newContext({ baseURL });
       const listResAnon = await anonApi.get(baseURL + '/maps');
       expect(listResAnon.status()).toBe(200);
 
@@ -259,10 +348,14 @@ test.describe('Maps', () => {
       const getByIdResAnon = await anonApi.get(baseURL + `/maps/${id}`);
       expect(getByIdResAnon.status(), `${scope} map should return 403 for anonymous users`).toBe(403);
 
-      const exportImageResAnon = await anonApi.get(baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`);
+      const exportImageResAnon = await anonApi.get(
+        baseURL + `/maps/${id}/image?exportData=${encodeURIComponent(JSON.stringify(DEFAULT_IMAGE_EXPORT_PAYLOAD))}`
+      );
       expect(exportImageResAnon.status(), `${scope} map should not be exportable for anonymous users`).toBe(403);
 
-      const exportDataResAnon = await anonApi.get(baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`);
+      const exportDataResAnon = await anonApi.get(
+        baseURL + `/maps/${id}/data?layers=${encodeURIComponent(JSON.stringify([mapLayer.id]))}`
+      );
       expect(exportDataResAnon.status(), `Map data should not be exportable for anonymous users`).toBe(403);
 
       const deleteRes = await api.delete(baseURL + `/maps/${id}`);
@@ -270,4 +363,135 @@ test.describe('Maps', () => {
     });
   });
 
+  test('RESTRICTED should works as expected', async () => {
+    const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
+    const technicianApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
+    const userApi = await newApiContext(ApiUser.TOOL1_USER);
+
+    const name = `test-map-restricted-${randSuffix()}`;
+
+    const createPayload: any = {
+      ...DEFAULT_MAP_FIELDS,
+      name,
+      scope: 'RESTRICTED',
+      restricted_read: ['test_restricted_read'],
+      restricted_write: ['test_restricted_write'],
+      style_url: mapBase.id,
+      municipalities: [],
+      layers: [mapLayer],
+      plots: [mapPlot],
+    };
+
+    const createRes = await adminApi.post(baseURL + '/maps', { data: createPayload });
+    expect(createRes.status()).toBe(201);
+
+    const created = await createRes.json();
+    const id = created?.id;
+    expect(id, 'Map ID should be returned').toBeDefined();
+
+    // Map only ADMIN
+    await verifyMapAccess(id, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false, reports: true },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    await verifyMapAccess(id, name, technicianApi, 'TECHNICIAN without access', {
+      status: 403,
+      shouldBeInList: false,
+    });
+
+    await verifyMapAccess(id, name, userApi, 'USER without access', {
+      status: 403,
+      shouldBeInList: false,
+    });
+
+    // Read access for all users
+    const newRestrictedRead = [...createPayload.restricted_read, 'scope.openid'];
+    const updateResReadAccess = await adminApi.put(baseURL + `/maps/${id}`, {
+      data: {
+        ...createPayload,
+        restricted_read: newRestrictedRead,
+      },
+    });
+    expect(updateResReadAccess.status()).toBe(200);
+
+    await verifyMapAccess(id, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false, reports: true },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    await verifyMapAccess(id, name, technicianApi, 'TECHNICIAN with read access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: true, reports: true },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+
+    const technicianTryToEdit = await technicianApi.put(baseURL + `/maps/${id}`, {
+      data: { ...createPayload },
+    });
+    expect(technicianTryToEdit.status(), 'Technician should not be able to edit with read-only access').toBe(403);
+
+    const technicianTryToDelete = await technicianApi.delete(baseURL + `/maps/${id}`);
+    expect(technicianTryToDelete.status(), 'Technician should not be able to delete with read-only access').toBe(403);
+
+    await verifyMapAccess(id, name, userApi, 'USER with read access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: true, reports: false },
+      restricted_read: newRestrictedRead,
+      restricted_write: createPayload.restricted_write,
+    });
+    const userTryToEdit = await userApi.put(baseURL + `/maps/${id}`, {
+      data: { ...createPayload },
+    });
+    expect(userTryToEdit.status(), 'User should not be able to edit with read-only access').toBe(403);
+
+    const userTryToDelete = await userApi.delete(baseURL + `/maps/${id}`);
+    expect(userTryToDelete.status(), 'User should not be able to delete with read-only access').toBe(403);
+
+    // Full access for all logged users
+    const newRestrictedWrite = [...createPayload.restricted_write, 'scope.openid'];
+    const updateResWriteAccess = await adminApi.put(baseURL + `/maps/${id}`, {
+      data: {
+        ...createPayload,
+        restricted_write: newRestrictedWrite,
+      },
+    });
+    expect(updateResWriteAccess.status()).toBe(200);
+
+    await verifyMapAccess(id, name, adminApi, 'ADMIN', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false, reports: true },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    await verifyMapAccess(id, name, technicianApi, 'TECHNICIAN with write access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: false, reports: true },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    await verifyMapAccess(id, name, userApi, 'USER does not have write access', {
+      status: 200,
+      shouldBeInList: true,
+      actions: { readOnly: true, reports: false },
+      restricted_read: createPayload.restricted_read,
+      restricted_write: newRestrictedWrite,
+    });
+
+    const deleteRes = await technicianApi.delete(baseURL + `/maps/${id}`);
+    expect(deleteRes.status()).toBe(204);
+  });
 });

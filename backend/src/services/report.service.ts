@@ -55,6 +55,7 @@ import { createInstanceWithDocumentService } from './instance.service.js';
 import { getMapByIdService } from './map.service.js';
 import { exportMapAsImage } from './mapExport.service.js';
 import { buildScopedFilters } from '../utils/buildQueryFilter.js';
+import { MapScope } from '../types/map.types.js';
 
 async function addMapParentLineage(
   mapId: string,
@@ -382,6 +383,10 @@ export async function createReportService(
       plots: body.plots || [],
       frecuency: body.frecuency,
       next_run: calculateNextRun(body.frecuency, new Date(), null),
+      ...(body.scope === MapScope.RESTRICTED && {
+        restricted_read: body.restricted_read,
+        restricted_write: body.restricted_write,
+      }),
     };
 
     const report = await Report.create(reportData, { transaction });
@@ -441,6 +446,7 @@ export async function listReportsService(
   filters: FilterParams[],
   userId: string,
   userRoles: string[],
+  permissions: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -455,7 +461,7 @@ export async function listReportsService(
     }
 > {
 
-  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, 'scope');
+  const combinedFilter = buildScopedFilters(Report, filters, userId, userRoles, permissions, 'scope');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildReportIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -499,6 +505,7 @@ export async function listReportsService(
       report,
       userId,
       userRoles,
+      permissions,
       instanceCount
     );
 
@@ -528,7 +535,7 @@ export async function getReportsService(
     throw new Error('MapId is required');
   }
 
-  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], 'scope');
+  const permissionFilter = buildScopedFilters(Report, [], userId, userRoles ?? [], [], 'scope');
 
   const filteredReports = await Report.findAll({
     where: {
@@ -567,6 +574,11 @@ export async function getReportWithMapAndPlotsByIdService(
 
   return mapInfo;
 }
+
+type ReportUpdateData = Omit<Partial<Report>, 'restricted_read' | 'restricted_write'> & {
+  restricted_read?: string[] | null;
+  restricted_write?: string[] | null;
+};
 
 export async function updateReportService(
   mapId: string,
@@ -607,7 +619,7 @@ export async function updateReportService(
       ? null
       : calculateNextRun(body.frecuency, new Date(), null, lastRunDateUtc);
 
-    const updateData = {
+    const updateData: ReportUpdateData = {
       name: body.name,
       description: body.description,
       scope: body.scope,
@@ -617,7 +629,15 @@ export async function updateReportService(
       next_run: nextRunValue,
     };
 
-    await existingReport.update(updateData, { transaction });
+    if (body.scope === MapScope.RESTRICTED) {
+      updateData.restricted_read = body.restricted_read ?? null;
+      updateData.restricted_write = body.restricted_write ?? null;
+    } else {
+      updateData.restricted_read = null;
+      updateData.restricted_write = null;
+    }
+
+    await existingReport.update(updateData as any, { transaction });
     await existingReport.reload({ transaction });
     await updateReportAssets(
       body,

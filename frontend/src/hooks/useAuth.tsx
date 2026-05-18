@@ -9,19 +9,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
-import { User } from '../models/user.model';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
-import {
-  hasSessionEvidence,
-  isAuthenticated,
-  redirectToLogin,
-  refreshTokens,
-} from '../services/auth.service';
-
-interface UseAuthOptions {
-  required?: boolean;
-}
+import { fetchUser, refreshTokens } from '../services/auth.service';
 
 let refreshIntervalId: NodeJS.Timeout | undefined;
 
@@ -32,9 +22,8 @@ function clearRefreshInterval() {
   }
 }
 
-const useAuth = ({ required = true }: UseAuthOptions = {}) => {
+const useAuth = () => {
   const { user, setUser, setExpiredActiveSession } = useActiveSession();
-  const [currentUser, setCurrentUser] = useState<User | null>(user);
   const [loading, setLoading] = useState(!user);
   const { config } = useAppConfigContext();
   const userRef = useRef(user);
@@ -51,38 +40,31 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
     if (!user) {
       clearRefreshInterval();
     }
-    setCurrentUser(user);
   }, [user]);
 
   useEffect(() => {
     if (userRef.current) {
-      setCurrentUser(userRef.current);
       setLoading(false);
       return;
     }
 
-    const fetchUser = async () => {
+    const authenticateUser = async () => {
       if (!config || !apiService) {
         setLoading(false);
         return;
       }
 
-      if (!required && !hasSessionEvidence()) {
-        setLoading(false);
-        return;
-      }
-
       try {
+        const loggedUser = await fetchUser(apiService);
+        setUser(loggedUser);
+        sessionStorage.removeItem('auth_callback');
+
+        // User authenticated via cookie, set up token refresh
         const refreshResponse = await refreshTokens(apiService);
         let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
         if (refreshResponse?.message) {
           refreshInterval = Number.parseInt(refreshResponse.message, 10);
         }
-
-        const loggedUser = await isAuthenticated(apiService);
-        setUser(loggedUser);
-        setCurrentUser(loggedUser);
-        sessionStorage.removeItem('auth_callback');
 
         clearRefreshInterval();
         refreshIntervalId = setInterval(async () => {
@@ -95,24 +77,22 @@ const useAuth = ({ required = true }: UseAuthOptions = {}) => {
             clearRefreshInterval();
           }
         }, refreshInterval);
-      } catch (error) {
+      } catch {
+        // Silent fail - continue as anonymous user
         sessionStorage.removeItem('auth_callback');
         sessionStorage.removeItem('token');
-        if (required && !(error instanceof CustomError && error.category === 'network')) {
-          redirectToLogin(config.apiBaseUrl);
-        }
       } finally {
         setLoading(false);
       }
     };
-    fetchUser();
+    authenticateUser();
 
     return () => {
       clearRefreshInterval();
     };
-  }, [setUser, setExpiredActiveSession, config, apiService, required]);
+  }, [setUser, setExpiredActiveSession, config, apiService]);
 
-  return { loading, user: currentUser };
+  return { loading, user };
 };
 
 export default useAuth;

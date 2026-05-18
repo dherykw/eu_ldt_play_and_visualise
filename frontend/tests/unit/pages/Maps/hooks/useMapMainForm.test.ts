@@ -7,7 +7,12 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { TFunction } from 'i18next';
 import { IApiService } from '../../../../../src/services/api';
-import { MapLayer, MapPlot, MapsFormData } from '../../../../../src/models/maps.model';
+import {
+  MapLayer,
+  MapPlot,
+  MapsFormData,
+  MapScopeEnum,
+} from '../../../../../src/models/maps.model';
 import { useMapMainForm } from '../../../../../src/pages/Maps/hooks/useMapMainForm';
 import * as useValidateUniqueModule from '../../../../../src/hooks/useValidateUnique';
 
@@ -401,7 +406,7 @@ describe('useMapMainForm', () => {
           }),
         {
           initialProps: {
-            initialData: { name: 'Original Name' } as Partial<MapsFormData>,
+            initialData: { name: 'Original Name' },
           },
         },
       );
@@ -411,7 +416,7 @@ describe('useMapMainForm', () => {
       });
 
       rerender({
-        initialData: { name: 'Updated Name' } as Partial<MapsFormData>,
+        initialData: { name: 'Updated Name' },
       });
 
       await waitFor(() => {
@@ -465,7 +470,10 @@ describe('useMapMainForm', () => {
     });
 
     it('should reset all form fields to default values', async () => {
-      const { result, rerender } = renderHook(
+      const { result, rerender } = renderHook<
+        ReturnType<typeof useMapMainForm>,
+        { initialData?: Partial<MapsFormData> }
+      >(
         ({ initialData }) =>
           useMapMainForm({
             initialData,
@@ -479,13 +487,13 @@ describe('useMapMainForm', () => {
             initialData: {
               name: 'Test',
               description: 'Desc',
-              scope: 'PUBLIC',
-            } as Partial<MapsFormData>,
+              scope: MapScopeEnum.PUBLIC,
+            },
           },
         },
       );
 
-      rerender({ initialData: {} });
+      rerender({ initialData: undefined });
 
       await waitFor(() => {
         const values = result.current.getValues();
@@ -498,7 +506,7 @@ describe('useMapMainForm', () => {
 
   describe('Form Submit', () => {
     it('should submit form with cleaned data', async () => {
-      const layer = createMockLayer({ rhfId: 'temp-id' } as Partial<MapLayer>);
+      const layer = createMockLayer({ rhfId: 'temp-id' });
       const plot = createMockPlot();
 
       const { result } = renderUseMapMainForm({
@@ -527,7 +535,7 @@ describe('useMapMainForm', () => {
     });
 
     it('should remove rhfId from layers before submit', async () => {
-      const layer = createMockLayer({ rhfId: 'temp-rhf-id' } as Partial<MapLayer>);
+      const layer = createMockLayer({ rhfId: 'temp-rhf-id' });
 
       const { result } = renderUseMapMainForm({
         name: 'Test Map',

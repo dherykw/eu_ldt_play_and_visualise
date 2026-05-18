@@ -152,7 +152,7 @@ describe('map.controller', () => {
       afterCommit: vi.fn(),
       LOCK: {},
     };
-    vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked((Map.sequelize?.transaction) as any).mockResolvedValue(mockTransaction);
   });
 
   describe('createMap', () => {
@@ -413,6 +413,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -453,6 +454,7 @@ describe('map.controller', () => {
         mockFilters,
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -477,6 +479,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         false
@@ -538,6 +541,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         1,
         10,
         false
@@ -583,6 +587,7 @@ describe('map.controller', () => {
         [],
         '123e4567-e89b-12d3-a456-426614175000',
         [Roles.TECHNICIAN],
+        [],
         undefined,
         undefined,
         true
@@ -1114,7 +1119,7 @@ describe('map.controller', () => {
       (mockRequest as any).params = {
         mapId: '123e4567-e89b-12d3-a456-426614174000',
       };
-      (mockRequest as any).body = undefined as unknown as MapBody;
+      (mockRequest as any).body = undefined;
       await updateMap(mockRequest as any, mockReply);
       expect(mockRequest.raw.context.file).toBe('map.controller.ts');
       expect(mockRequest.raw.context.function).toBe('updateMap');

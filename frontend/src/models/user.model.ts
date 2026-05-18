@@ -14,4 +14,5 @@ export interface User {
   family_name: string;
   email: string;
   roles: string[];
+  permissions: string[];
 }

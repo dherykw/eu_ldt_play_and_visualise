@@ -33,7 +33,7 @@ function AppScaffold({ onOpenCookiePreferences }: AppScaffoldProps) {
 
   const { user } = useActiveSession();
 
-  useAuth({ required: false });
+  useAuth();
 
   const handleSetIsMapLayout = useCallback((value: boolean) => {
     setIsMapLayout(value);

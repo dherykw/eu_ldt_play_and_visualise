@@ -25,6 +25,8 @@ export interface MapAttributes {
   Plots?: any[];
   DataLayers?: any[];
   Municipalities?: any[];
+  restricted_read?: string[];
+  restricted_write?: string[];
 }
 
 interface MapCreationAttributes
@@ -52,6 +54,10 @@ export class Map
   declare style_url: string;
 
   declare map_image: string;
+
+  declare restricted_read?: string[];
+
+  declare restricted_write?: string[];
 
   declare created_at: Date;
 
@@ -88,6 +94,14 @@ export class Map
         map_image: {
           type: DataTypes.TEXT,
           allowNull: false,
+        },
+        restricted_read: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
+        restricted_write: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
         },
         created_at: {
           type: DataTypes.DATE,

@@ -165,4 +165,76 @@ describe('CrudPageManager', () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  it('should not show create button when user has USER role and data is empty', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { roles: ['User'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    render(
+      <TestWrapper>
+        <CrudPageManager<TestModel, TestFormData>
+          domain="municipalities"
+          domainKey="municipalities"
+          breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}
+          components={{ Filters: TestFilters, List: TestList, FormComponent: TestForm }}
+        />
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('no-records-action')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('no-records-description')).not.toBeInTheDocument();
+    });
+  });
+
+  it('should show create button and description when user has ADMIN role and data is empty', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { roles: ['Admin'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    render(
+      <TestWrapper>
+        <CrudPageManager<TestModel, TestFormData>
+          domain="municipalities"
+          domainKey="municipalities"
+          breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}
+          components={{ Filters: TestFilters, List: TestList, FormComponent: TestForm }}
+        />
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('no-records-action')).toBeInTheDocument();
+      expect(screen.getByTestId('no-records-description')).toBeInTheDocument();
+    });
+  });
+
+  it('should show create button and description when user has TECHNICIAN role and data is empty', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { roles: ['Technician'] },
+      setUser: jest.fn(),
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    render(
+      <TestWrapper>
+        <CrudPageManager<TestModel, TestFormData>
+          domain="municipalities"
+          domainKey="municipalities"
+          breadcrumb={{ label: 'Municipalities', path: '/municipalities' }}
+          components={{ Filters: TestFilters, List: TestList, FormComponent: TestForm }}
+        />
+      </TestWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('no-records-action')).toBeInTheDocument();
+      expect(screen.getByTestId('no-records-description')).toBeInTheDocument();
+    });
+  });
 });

@@ -16,6 +16,8 @@ export interface BaseReportData {
   layers: string[];
   plots: string[];
   frecuency: string;
+  restricted_read?: string[];
+  restricted_write?: string[];
 }
 
 export interface ReportBody extends BaseReportData {}
@@ -24,6 +26,8 @@ export interface ReportCreationData extends BaseReportData {
   map_id: string;
   owner_id: string;
   next_run?: Date | null;
+  restricted_read?: string[];
+  restricted_write?: string[];
 }
 
 export interface ReportResponseData extends BaseReportData {
@@ -34,6 +38,8 @@ export interface ReportResponseData extends BaseReportData {
   next_run: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  restricted_read?: string[];
+  restricted_write?: string[];
   map?: MapResponseData;
   actions?: {
     readOnly: boolean;

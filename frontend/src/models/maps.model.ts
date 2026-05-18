@@ -62,6 +62,12 @@ export interface MapPlot {
 
 export type MapScope = 'PRIVATE' | 'RESTRICTED' | 'PUBLIC';
 
+export enum MapScopeEnum {
+  PRIVATE = 'PRIVATE',
+  RESTRICTED = 'RESTRICTED',
+  PUBLIC = 'PUBLIC',
+}
+
 export interface MapActions {
   readOnly: boolean;
   reports: boolean;
@@ -71,6 +77,8 @@ export interface MapsModel {
   id: string;
   name: string;
   scope: MapScope;
+  restricted_read?: string[];
+  restricted_write?: string[];
   style_url: string | undefined;
   description: string;
   map_image?: string;

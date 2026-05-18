@@ -1011,4 +1011,104 @@ describe('Reports component', () => {
       expect(screen.getByText('Maps Page')).toBeInTheDocument();
     });
   });
+
+  it('should not show edit/delete actions in detail view when report is readOnly', async () => {
+    const readOnlyReports = testReports.map((report) => ({
+      ...report,
+      instances: 1,
+      actions: { readOnly: true },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: readOnlyReports,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    const headerMoreButton = screen.queryByLabelText('more');
+    if (headerMoreButton) {
+      act(() => {
+        fireEvent.click(headerMoreButton);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByRole('menuitem', { name: /common\.edit/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('menuitem', { name: /common\.remove/i })).not.toBeInTheDocument();
+      });
+    }
+  });
+
+  it('should show edit/delete actions in detail view when report is not readOnly', async () => {
+    const editableReports = testReports.map((report) => ({
+      ...report,
+      instances: 1,
+      actions: { readOnly: false },
+    }));
+
+    (useList as jest.Mock).mockReturnValue({
+      ...mockUseListReturn,
+      data: editableReports,
+    });
+
+    renderWithContext(<Reports />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+      expect(screen.getByText('Weekly Report')).toBeInTheDocument();
+    });
+
+    const actionButtons = screen.getAllByLabelText('more');
+    act(() => {
+      fireEvent.click(actionButtons[0]);
+    });
+
+    await waitFor(() => {
+      const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+      expect(detailsMenuItem).toBeInTheDocument();
+    });
+
+    const detailsMenuItem = screen.getByRole('menuitem', { name: /details|common\.details/i });
+    act(() => {
+      fireEvent.click(detailsMenuItem);
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+    });
+
+    const headerMoreButton = screen.getByLabelText('more');
+    act(() => {
+      fireEvent.click(headerMoreButton);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: /common\.edit/i })).toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: /common\.remove/i })).toBeInTheDocument();
+    });
+  });
 });

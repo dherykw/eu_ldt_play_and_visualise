@@ -500,37 +500,7 @@ describe('MapsForm', () => {
     expect(mockHandleDeletePlot).toHaveBeenCalledWith(mockPlot);
   });
 
-  it('should pass isUserLoggedIn=true to MapsFormGeneral when user is logged in', async () => {
-    (useActiveSession as jest.Mock).mockReturnValue({
-      user: { id: 'user-1', name: 'Test User' },
-      setUser: jest.fn(),
-    });
-
-    const mockMapsFormGeneral = jest.fn(() => <div data-testid="maps-form-general" />);
-    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(mockMapsFormGeneral);
-
-    await act(async () => {
-      renderWithProviders(
-        <MapsForm
-          onSubmit={mockSubmit}
-          onCancel={mockCancel}
-          isLoading={defaultMapsFormProps.isLoading}
-          onMapStyleData={defaultMapsFormProps.onMapStyleData}
-          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
-          initialData={undefined}
-        />,
-      );
-    });
-
-    expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        isUserLoggedIn: true,
-      }),
-      undefined,
-    );
-  });
-
-  it('should pass isUserLoggedIn=false to MapsFormGeneral when user is not logged in', async () => {
+  it('should pass isEditable=false to MapsFormGeneral when user is not logged in', async () => {
     (useActiveSession as jest.Mock).mockReturnValue({
       user: null,
       setUser: jest.fn(),
@@ -556,7 +526,71 @@ describe('MapsForm', () => {
 
     expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        isUserLoggedIn: false,
+        isEditable: false,
+      }),
+      undefined,
+    );
+  });
+
+  it('should pass isEditable=true to MapsFormGeneral when user is logged in and actions.readOnly is false', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+      setUser: jest.fn(),
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const mockMapsFormGeneral = jest.fn(() => <div data-testid="maps-form-general" />);
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(mockMapsFormGeneral);
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={defaultMapsFormProps.isLoading}
+          onMapStyleData={defaultMapsFormProps.onMapStyleData}
+          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
+          initialData={{ actions: { readOnly: false, reports: true } }}
+        />,
+      );
+    });
+
+    expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isEditable: true,
+      }),
+      undefined,
+    );
+  });
+
+  it('should pass isEditable=false to MapsFormGeneral when user is logged in but actions.readOnly is true', async () => {
+    (useActiveSession as jest.Mock).mockReturnValue({
+      user: { id: 'user-1', name: 'Test User' },
+      setUser: jest.fn(),
+      expiredActiveSession: false,
+      setExpiredActiveSession: jest.fn(),
+    });
+
+    const mockMapsFormGeneral = jest.fn(() => <div data-testid="maps-form-general" />);
+    (MapsFormGeneral as unknown as jest.Mock).mockImplementation(mockMapsFormGeneral);
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={defaultMapsFormProps.isLoading}
+          onMapStyleData={defaultMapsFormProps.onMapStyleData}
+          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
+          initialData={{ actions: { readOnly: true, reports: true } }}
+        />,
+      );
+    });
+
+    expect(mockMapsFormGeneral).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        isEditable: false,
       }),
       undefined,
     );

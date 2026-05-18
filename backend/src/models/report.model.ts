@@ -24,6 +24,8 @@ export interface ReportAttributes {
   plots: string[] | null;
   frecuency: string;
   next_run: Date | null;
+  restricted_read?: string[];
+  restricted_write?: string[];
   created_at?: Date;
   updated_at?: Date;
 }
@@ -48,6 +50,8 @@ export class Report extends BaseModel<
   declare plots: string[] | null;
   declare frecuency: string;
   declare next_run: Date | null;
+  declare restricted_read?: string[];
+  declare restricted_write?: string[];
   declare created_at: Date;
   declare updated_at: Date;
 
@@ -95,6 +99,14 @@ export class Report extends BaseModel<
         },
         next_run: {
           type: DataTypes.DATE,
+          allowNull: true,
+        },
+        restricted_read: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
+        restricted_write: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
           allowNull: true,
         },
         created_at: {

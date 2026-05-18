@@ -239,6 +239,20 @@ export const mapBodySchema = {
       },
       description: 'List of municipalities IDs',
     },
+    restricted_read: {
+      type: 'array',
+      items: {
+        type: 'string',
+      },
+      description: 'List read access roles. Only applicable when scope is RESTRICTED (optional)',
+    },
+    restricted_write: {
+      type: 'array',
+      items: {
+        type: 'string',
+      },
+      description: 'List read write access roles. Only applicable when scope is RESTRICTED (optional)',
+    },
   },
   additionalProperties: false,
 };

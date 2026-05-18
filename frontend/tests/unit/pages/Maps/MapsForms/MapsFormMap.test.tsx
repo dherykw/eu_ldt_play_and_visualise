@@ -5,11 +5,11 @@
  *   Fernando Navarro Páez
  *   Luis Aviles
  */
-import { act, render, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { ApiServiceContext } from '../../../../../src/context/ApiServiceContext';
-import { MapsFormData } from '../../../../../src/models/maps.model';
+import { MapScopeEnum, MapsFormData } from '../../../../../src/models/maps.model';
 import MapsFormMap from '../../../../../src/pages/Maps/MapsForms/MapsFormMap';
 import { IApiService } from '../../../../../src/services/api';
 
@@ -188,5 +188,140 @@ describe('MapsFormMap Component', () => {
     const styleField = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.style *`);
     expect(styleField).toBeDisabled();
     expect(styleField).toHaveValue('');
+  });
+
+  it('should display restricted_read and restricted_write fields when scope is RESTRICTED', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.RESTRICTED } as MapsFormData} />);
+    });
+
+    expect(screen.getByPlaceholderText('common.restricted_read_placeholder')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('common.restricted_write_placeholder')).toBeInTheDocument();
+  });
+
+  it('should not display restricted_read and restricted_write fields when scope is PUBLIC', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PUBLIC } as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByPlaceholderText('common.restricted_read_placeholder'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText('common.restricted_write_placeholder'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should not display restricted_read and restricted_write fields when scope is PRIVATE', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PRIVATE } as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByPlaceholderText('common.restricted_read_placeholder'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText('common.restricted_write_placeholder'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should display scope info message when PUBLIC scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PUBLIC } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should display scope info message when RESTRICTED scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.RESTRICTED } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.restricted.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should display scope info message when PRIVATE scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: MapScopeEnum.PRIVATE } as MapsFormData} />);
+    });
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.private.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should not display scope info message when no scope is selected', async () => {
+    await act(async () => {
+      render(<TestWrapper defaultValues={{ scope: undefined } as unknown as MapsFormData} />);
+    });
+
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.restricted.description`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.private.description`),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should display scope info after selecting a scope', async () => {
+    await act(async () => {
+      render(<TestWrapper />);
+    });
+
+    expect(
+      screen.queryByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).not.toBeInTheDocument();
+
+    const scopeSelect = screen.getByLabelText(`${TRANSLATION_PREFIX}.fields.scope *`);
+    await user.click(scopeSelect);
+
+    const publicOption = screen.getByRole('option', {
+      name: `${TRANSLATION_PREFIX}.scopeTypes.PUBLIC`,
+    });
+    await user.click(publicOption);
+
+    expect(
+      screen.getByText(`${TRANSLATION_PREFIX}.scopesInfo.public.description`),
+    ).toBeInTheDocument();
+  });
+
+  it('should filter overlapping permissions from restricted_read when restricted_write changes', async () => {
+    const { result } = renderHook(() => {
+      const formMethods = useForm<MapsFormData>({
+        defaultValues: {
+          scope: MapScopeEnum.RESTRICTED,
+          restricted_read: ['perm1', 'perm2', 'perm3'],
+          restricted_write: ['perm4'],
+        } as MapsFormData,
+      });
+
+      return formMethods;
+    });
+
+    render(
+      <ApiServiceContext.Provider value={mockApiService}>
+        <MapsFormMap
+          control={result.current.control}
+          validateName={jest.fn().mockResolvedValue(true)}
+          isReadOnly={false}
+        />
+      </ApiServiceContext.Provider>,
+    );
+
+    await act(async () => {
+      result.current.setValue('restricted_write', ['perm4', 'perm2']);
+    });
+
+    await waitFor(() => {
+      expect(result.current.getValues('restricted_read')).toEqual(['perm1', 'perm3']);
+    });
   });
 });

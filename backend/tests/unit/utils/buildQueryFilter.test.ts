@@ -12,6 +12,7 @@ import {
   buildQuery,
   getFilters,
   buildScopedFilters,
+  getRestrictedCondition,
   FILTERS_ERROR_MESSAGE,
 } from '../../../src/utils/buildQueryFilter';
 import { MapScope } from '../../../src/types/map.types';
@@ -63,6 +64,11 @@ const mockModel = {
     unknownField: undefined,
   }),
 } as unknown as ModelStatic<Model>;
+
+const TEST_USER_ID = 'user-123';
+const USER_PERMISSIONS = [`resource_access.tool1.roles.${Roles.USER}`];
+const TECHNICIAN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
+const ADMIN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.ADMIN}`];
 
 describe('buildQuery', () => {
   test('should handle eq operator with string field', () => {
@@ -283,18 +289,16 @@ describe('getFilters', () => {
 describe('buildScopedFilters', () => {
   test('should work with anonymous user without filters', () => {
     const filters: FilterParams[] = [];
-    const userId = 'user-123';
 
-    const result = buildScopedFilters(Map as any, filters, userId, [], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [], [], 'scope_type');
 
     expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
   });
 
   test('should work with anonymous user and filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
-    const userId = 'user-123';
 
-    const result = buildScopedFilters(Map as any, filters, userId, [], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [], [], 'scope_type');
 
     expect(result).toStrictEqual({
       [Op.and]: [
@@ -306,71 +310,76 @@ describe('buildScopedFilters', () => {
 
   test('should work with authenticated User without filters', () => {
     const filters: FilterParams[] = [];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.USER], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.USER], USER_PERMISSIONS, 'scope_type');
 
-    expect(result).toStrictEqual({ scope_type: MapScope.PUBLIC });
+    expect(result).toStrictEqual({
+      [Op.or]: [
+        { scope_type: MapScope.PUBLIC },
+        getRestrictedCondition('scope_type', USER_PERMISSIONS),
+      ],
+    });
   });
 
   test('should work with authenticated User with filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.USER], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.USER], USER_PERMISSIONS, 'scope_type');
 
     expect(result).toStrictEqual({
       [Op.and]: [
         { name: { [Op.eq]: 'Test Map' } },
-        { scope_type: MapScope.PUBLIC },
+        {
+          [Op.or]: [
+            { scope_type: MapScope.PUBLIC },
+            getRestrictedCondition('scope_type', USER_PERMISSIONS),
+          ],
+        },
       ],
     });
   });
 
   test('should work with authenticated Technician without filters', () => {
     const filters: FilterParams[] = [];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.TECHNICIAN], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 'scope_type');
 
     expect(result).toStrictEqual({
       [Op.or]: [
-        { owner_id: userId },
+        { owner_id: TEST_USER_ID },
         { scope_type: MapScope.PUBLIC },
-        { scope_type: MapScope.RESTRICTED },
         { scope_type: MapScope.PRIVATE },
+        getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
       ],
     });
   });
 
   test('should work with authenticated Technician with filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.TECHNICIAN], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 'scope_type');
 
     expect(result).toStrictEqual({
       [Op.and]: [
         { name: { [Op.eq]: 'Test Map' } },
+        {
+          [Op.or]: [
+            { owner_id: TEST_USER_ID },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.PRIVATE },
+            getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
+          ],
+        },
       ],
     });
   });
 
   test('should work with authenticated Admin without filters', () => {
     const filters: FilterParams[] = [];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.ADMIN], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.ADMIN], ADMIN_PERMISSIONS, 'scope_type');
 
-    expect(result).toStrictEqual({
-      [Op.or]: [
-        { owner_id: userId },
-        { scope_type: MapScope.PUBLIC },
-        { scope_type: MapScope.RESTRICTED },
-        { scope_type: MapScope.PRIVATE },
-      ],
-    });
+    expect(result).toStrictEqual({});
   });
 
   test('should work with authenticated Admin with filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
-    const userId = 'user-123';
-    const result = buildScopedFilters(Map as any, filters, userId, [Roles.ADMIN], 'scope_type');
+    const result = buildScopedFilters(Map as any, filters, TEST_USER_ID, [Roles.ADMIN], ADMIN_PERMISSIONS, 'scope_type');
 
     expect(result).toStrictEqual({
       [Op.and]: [
@@ -382,7 +391,7 @@ describe('buildScopedFilters', () => {
   test('should work with anonymous user for Reports with filters', () => {
     const filters = [{ field: 'name', op: 'eq', value: 'Test Map' }];
 
-    const result = buildScopedFilters(Report as any, filters, undefined, [], 'scope');
+    const result = buildScopedFilters(Report as any, filters, undefined, [], [], 'scope');
 
     expect(result).toStrictEqual({
       [Op.and]: [
@@ -395,7 +404,7 @@ describe('buildScopedFilters', () => {
   test('should work with anonymous user for Reports without filters', () => {
     const filters: FilterParams[] = [];
 
-    const result = buildScopedFilters(Report as any, filters, undefined, [], 'scope');
+    const result = buildScopedFilters(Report as any, filters, undefined, [], [], 'scope');
 
     expect(result).toStrictEqual({ scope: MapScope.PUBLIC });
   });

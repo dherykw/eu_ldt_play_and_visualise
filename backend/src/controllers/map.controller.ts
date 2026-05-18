@@ -39,35 +39,34 @@ import { validateExportData } from '../utils/mapExport.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   AccessTypeEnum,
+  getReadWriteAccess,
   getUserInfoSummary,
   hasAccessToRecord,
 } from '../utils/access.utils.js';
 
 const FILE = 'map.controller.ts';
 
-const getMapData = async (
-  mapId: string,
-  accessToken: string | undefined,
-) => {
-  const { userId, userRoles } = await getUserInfoSummary(accessToken);
+const getMapData = async (mapId: string, accessToken: string | undefined) => {
+  const { userId, userRoles, permissions } =
+    await getUserInfoSummary(accessToken);
   const mapDataRaw = await getMapByIdService(mapId, userRoles);
-  const hasAccess = hasAccessToRecord(
-    AccessTypeEnum.READ,
+
+  const { hasReadAccess, hasWriteAccess } = getReadWriteAccess(
     mapDataRaw,
     userId,
-    userRoles
+    userRoles,
+    permissions
   );
 
-  const hasWriteAccess = hasAccessToRecord(
-    AccessTypeEnum.WRITE,
-    mapDataRaw,
-    userId,
-    userRoles
-  );
   mapDataRaw.actions.readOnly = !hasWriteAccess;
-
   const { owner, ...mapData } = mapDataRaw;
-  return { mapData, mapDataRaw, userId, hasAccess, hasWriteAccess };
+  return {
+    mapData,
+    mapDataRaw,
+    userId,
+    hasAccess: hasReadAccess,
+    hasWriteAccess,
+  };
 };
 
 export const createMap = async (
@@ -120,7 +119,7 @@ export const getMapById = async (
 
     const { mapData, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {
@@ -157,7 +156,7 @@ export const listMaps = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
@@ -173,6 +172,7 @@ export const listMaps = async (
       filters,
       userId,
       userRoles,
+      permissions,
       page,
       pageSize,
       select
@@ -222,7 +222,7 @@ export const updateMap = async (
 
     const { userId, hasWriteAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasWriteAccess) {
@@ -264,7 +264,7 @@ export const deleteMap = async (
   try {
     const { userId, hasWriteAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasWriteAccess) {
@@ -345,7 +345,7 @@ export const exportMapImage = async (
 
     const { mapData, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {
@@ -391,7 +391,7 @@ export const exportMapData = async (
 
     const { mapDataRaw, hasAccess } = await getMapData(
       mapId,
-      req.cookies.access_token,
+      req.cookies.access_token
     );
 
     if (!hasAccess) {
@@ -460,15 +460,14 @@ export const getInstanceFile = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
     const hasAccess = hasAccessToRecord(
       AccessTypeEnum.READ,
       { owner: instance.report.owner_id, scope: instance.report.scope },
-      userId,
-      userRoles
+      { id: userId, roles: userRoles, permissions }
     );
     if (!hasAccess) {
       req.raw.context!.errorMessage =

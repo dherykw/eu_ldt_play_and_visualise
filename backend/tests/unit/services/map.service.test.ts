@@ -33,7 +33,6 @@ import {
   validateAndSetMunicipalities,
 } from '../../../src/services/map.service';
 import { ActionType, AssetsType } from '../../../src/types/asset.type';
-import { FilterParams } from '../../../src/types/filter.type';
 import { MapScope } from '../../../src/types/map.types';
 import { Roles } from '../../../src/types/roles.enum';
 import {
@@ -41,11 +40,16 @@ import {
   deleteAssetHandler,
   updateAssetHandler,
 } from '../../../src/utils/assetHelper';
+import { getRestrictedCondition } from '../../../src/utils/buildQueryFilter';
 import { generateMapImage } from '../../../src/utils/generateMapImage';
 import { compressDataUrl } from '../../../src/utils/mapImageReduce';
 
 const mockB64Image = 'data:image/png;base64,iVBORw0KGgoAA...=';
 const mockStyleUrl = '7865e58e-73a2-44c2-8ecf-eed890996dd2';
+
+const USER_PERMISSIONS = [`resource_access.tool1.roles.${Roles.USER}`];
+const TECHNICIAN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
+const ADMIN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.ADMIN}`];
 
 vi.mock('../../../src/models/map.model', () => ({
   Map: {
@@ -157,7 +161,7 @@ describe('map.service', () => {
       afterCommit: vi.fn(),
       LOCK: {},
     };
-    vi.mocked(Map.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked(Map.sequelize?.transaction as any).mockResolvedValue(mockTransaction);
     vi.mocked(compressDataUrl).mockResolvedValue(mockB64Image);
     vi.mocked(DataLayer.findAll).mockResolvedValue([]);
     vi.mocked(Plot.findAll).mockResolvedValue([]);
@@ -400,6 +404,68 @@ describe('map.service', () => {
         'create failed'
       );
     });
+
+    it('should create a map with RESTRICTED scope including restricted_read and restricted_write', async () => {
+      const mockBody = {
+        ...mockBodyBase,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+        restricted_write: ['resource_access.tool1.roles.ADMIN'],
+      };
+      const mockMap = {
+        dataValues: {
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          name: 'TestMap',
+          description: 'Description Test',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+          DataLayers: [],
+          Plots: [],
+        },
+        reload: vi.fn(),
+        setMunicipalities: vi.fn(),
+        update: vi.fn(),
+      };
+      const mockAssetBody = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        name: 'TestMap',
+        type: AssetsType.MAP,
+        owner: 'user-id-123',
+        lineage: [],
+        change: {
+          user_id: 'user-id-123',
+          action: ActionType.CREATE,
+          fields: [],
+        },
+      } as any;
+
+      vi.mocked(Map.create).mockResolvedValue(mockMap);
+      mockMap.reload.mockResolvedValue(mockMap);
+      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody);
+      vi.mocked(insertAsset).mockResolvedValue(undefined);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      const result = await createMapService(mockBody, 'user-id-123');
+
+      expect(Map.create).toHaveBeenCalledWith(
+        {
+          name: 'TestMap',
+          owner_id: 'user-id-123',
+          description: 'Description Test',
+          style_url: mockStyleUrl,
+          map_image: '',
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        },
+        { transaction: mockTransaction }
+      );
+      expect(result.scope).toBe(MapScope.RESTRICTED);
+    });
   });
 
   describe('createMapService error handling', () => {
@@ -504,21 +570,140 @@ describe('map.service', () => {
   });
 
   describe('listMapsService', () => {
-    it('should handle empty maps', async () => {
+    it('should return empty array when no maps found', async () => {
       vi.mocked(Map.findAll).mockResolvedValue([]);
 
-      const params: FilterParams[] = [];
-      const userId = 'any-user-id';
+      const result = await listMapsService([], 'user-id', [Roles.USER], USER_PERMISSIONS);
 
-      const result = await listMapsService(params, userId, [Roles.TECHNICIAN]);
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toEqual([]);
+    });
+
+    it('should return maps for USER role', async () => {
+      const userId = 'user-id';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-1',
+            name: 'Public Map',
+            owner_id: 'other-user',
+            scope_type: MapScope.PUBLIC,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService([], userId, [Roles.USER], USER_PERMISSIONS);
+
+      expect(Map.findAll).toHaveBeenCalled();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(1);
+    });
+
+    it('should return maps for TECHNICIAN role', async () => {
+      const userId = 'tech-user-id';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-1',
+            name: 'Public Map',
+            owner_id: 'other-user',
+            scope_type: MapScope.PUBLIC,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+        {
+          dataValues: {
+            id: 'map-2',
+            name: 'Private Map',
+            owner_id: 'other-user',
+            scope_type: MapScope.PRIVATE,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
+
+      expect(Map.findAll).toHaveBeenCalled();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(2);
+    });
+
+    it('should return maps for ADMIN role', async () => {
+      const userId = 'admin-user-id';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-1',
+            name: 'Public Map',
+            owner_id: 'user-1',
+            scope_type: MapScope.PUBLIC,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+        {
+          dataValues: {
+            id: 'map-2',
+            name: 'Private Map',
+            owner_id: 'user-2',
+            scope_type: MapScope.PRIVATE,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+        {
+          dataValues: {
+            id: 'map-3',
+            name: 'Restricted Map',
+            owner_id: 'user-3',
+            scope_type: MapScope.RESTRICTED,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      const result = await listMapsService([], userId, [Roles.ADMIN], ADMIN_PERMISSIONS);
+
+      expect(Map.findAll).toHaveBeenCalled();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(3);
+    });
+
+    it('should verify USER role database call', async () => {
+      const userId = 'user-123';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'public-map',
+            name: 'Public Map',
+            scope_type: MapScope.PUBLIC,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      await listMapsService([], userId, [Roles.USER], USER_PERMISSIONS);
 
       expect(Map.findAll).toHaveBeenCalledWith({
         where: {
           [Op.or]: [
-            { owner_id: userId },
             { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { scope_type: MapScope.PRIVATE },
+            getRestrictedCondition('scope_type', USER_PERMISSIONS),
           ],
         },
         order: [['updated_at', 'DESC']],
@@ -535,21 +720,98 @@ describe('map.service', () => {
           },
         ],
       });
-      expect(result).toEqual([]);
     });
 
-    it('should return paginated maps when page and pageSize are provided', async () => {
-      const userId = 'owner-id-1';
+    it('should verify TECHNICIAN role database call', async () => {
+      const userId = 'tech-123';
       const mockMaps = [
         {
           dataValues: {
-            id: 'public-map-id',
-            name: 'Public Map',
-            owner_id: 'owner-id-1',
-            description: 'Public description',
+            id: 'map-1',
+            name: 'Map',
+            scope_type: MapScope.PUBLIC,
             style_url: mockStyleUrl,
             map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {
+          [Op.or]: [
+            { owner_id: userId },
+            { scope_type: MapScope.PUBLIC },
+            { scope_type: MapScope.PRIVATE },
+            getRestrictedCondition('scope_type', TECHNICIAN_PERMISSIONS),
+          ],
+        },
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
+          },
+        ],
+      });
+    });
+
+    it('should verify ADMIN role database call', async () => {
+      const userId = 'admin-123';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-1',
+            name: 'Map',
+            scope_type: MapScope.RESTRICTED,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
+          },
+        },
+      ];
+
+      vi.mocked(Map.findAll).mockResolvedValue(mockMaps as any);
+
+      await listMapsService([], userId, [Roles.ADMIN], ADMIN_PERMISSIONS);
+
+      expect(Map.findAll).toHaveBeenCalledWith({
+        where: {},
+        order: [['updated_at', 'DESC']],
+        include: [
+          {
+            model: Municipality,
+            as: 'Municipalities',
+            through: { attributes: [] },
+          },
+          {
+            model: DataLayer,
+            as: 'styleDataLayer',
+            attributes: ['id', 'name'],
+          },
+        ],
+      });
+    });
+
+    it('should return paginated maps when page and pageSize are provided', async () => {
+      const userId = 'user-id';
+      const mockMaps = [
+        {
+          dataValues: {
+            id: 'map-1',
+            name: 'Map 1',
+            owner_id: userId,
             scope_type: MapScope.PUBLIC,
+            style_url: mockStyleUrl,
+            map_image: mockB64Image,
           },
         },
       ];
@@ -563,35 +825,9 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 1, 10);
 
-      expect(Map.findAndCountAll).toHaveBeenCalledWith({
-        where: {
-          [Op.or]: [
-            { owner_id: userId },
-            { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { scope_type: MapScope.PRIVATE },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        limit: 10,
-        offset: 0,
-        distinct: true,
-        include: [
-          {
-            model: Municipality,
-            as: 'Municipalities',
-            through: { attributes: [] },
-          },
-          {
-            model: DataLayer,
-            as: 'styleDataLayer',
-            attributes: ['id', 'name'],
-          },
-        ],
-      });
-
+      expect(Map.findAndCountAll).toHaveBeenCalled();
       expect(Array.isArray(result)).toBe(false);
       if (!Array.isArray(result)) {
         expect(result.total).toBe(1);
@@ -602,17 +838,16 @@ describe('map.service', () => {
     });
 
     it('should calculate correct offset for page 2', async () => {
-      const userId = 'owner-id-1';
+      const userId = 'user-id';
       const mockMaps = [
         {
           dataValues: {
             id: 'map-3',
             name: 'Map 3',
-            owner_id: 'owner-id-1',
-            description: 'desc',
+            owner_id: userId,
+            scope_type: MapScope.PUBLIC,
             style_url: mockStyleUrl,
             map_image: mockB64Image,
-            scope_type: MapScope.PUBLIC,
           },
         },
       ];
@@ -626,7 +861,7 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 2, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 2, 10);
 
       expect(Map.findAndCountAll).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -644,14 +879,14 @@ describe('map.service', () => {
     });
 
     it('should return empty paginated result when no maps found', async () => {
-      const userId = 'owner-id-1';
+      const userId = 'user-id';
 
       vi.mocked(Map.findAndCountAll).mockResolvedValue({
         rows: [] as any,
         count: 0,
       } as any);
 
-      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 1, 10);
 
       expect(Array.isArray(result)).toBe(false);
       if (!Array.isArray(result)) {
@@ -663,17 +898,16 @@ describe('map.service', () => {
     });
 
     it('should return simple array when page and pageSize are not provided', async () => {
-      const userId = 'owner-id-1';
+      const userId = 'user-id';
       const mockMaps = [
         {
           dataValues: {
-            id: 'public-map-id',
-            name: 'Public Map',
-            owner_id: 'owner-id-1',
-            description: 'Public description',
+            id: 'map-1',
+            name: 'Map 1',
+            owner_id: userId,
+            scope_type: MapScope.PUBLIC,
             style_url: mockStyleUrl,
             map_image: mockB64Image,
-            scope_type: MapScope.PUBLIC,
           },
         },
       ];
@@ -683,24 +917,24 @@ describe('map.service', () => {
         .mockResolvedValueOnce([] as any)
         .mockResolvedValueOnce([] as any);
 
-      const result = await listMapsService([], userId, [Roles.TECHNICIAN]);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
       expect(Map.findAndCountAll).not.toHaveBeenCalled();
       expect(Array.isArray(result)).toBe(true);
     });
 
     it('should return only id and name when select parameter is true', async () => {
-      const userId = 'owner-id-1';
+      const userId = 'user-id';
       const mockMaps = [
         {
           dataValues: {
-            id: 'map-id-1',
+            id: 'map-1',
             name: 'Map One',
           },
         },
         {
           dataValues: {
-            id: 'map-id-2',
+            id: 'map-2',
             name: 'Map Two',
           },
         },
@@ -712,46 +946,39 @@ describe('map.service', () => {
         [],
         userId,
         [Roles.TECHNICIAN],
+        TECHNICIAN_PERMISSIONS,
         undefined,
         undefined,
         true
       );
 
-      expect(Map.findAll).toHaveBeenCalledWith({
-        where: {
-          [Op.or]: [
-            { owner_id: userId },
-            { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { scope_type: MapScope.PRIVATE },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        attributes: ['id', 'name'],
-        include: [],
-      });
+      expect(Map.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          attributes: ['id', 'name'],
+        })
+      );
 
       expect(Array.isArray(result)).toBe(true);
       if (Array.isArray(result)) {
         expect(result).toEqual([
-          { id: 'map-id-1', name: 'Map One' },
-          { id: 'map-id-2', name: 'Map Two' },
+          { id: 'map-1', name: 'Map One' },
+          { id: 'map-2', name: 'Map Two' },
         ]);
       }
     });
 
     it('should return paginated select response when select=true with pagination', async () => {
-      const userId = 'owner-id-1';
+      const userId = 'user-id';
       const mockMaps = [
         {
           dataValues: {
-            id: 'map-id-1',
+            id: 'map-1',
             name: 'Map One',
           },
         },
         {
           dataValues: {
-            id: 'map-id-2',
+            id: 'map-2',
             name: 'Map Two',
           },
         },
@@ -762,28 +989,20 @@ describe('map.service', () => {
         count: 15,
       } as any);
 
-      const result = await listMapsService([], userId, [Roles.TECHNICIAN], 1, 10, true);
+      const result = await listMapsService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS, 1, 10, true);
 
-      expect(Map.findAndCountAll).toHaveBeenCalledWith({
-        where: {
-          [Op.or]: [
-            { owner_id: userId },
-            { scope_type: MapScope.PUBLIC },
-            { scope_type: MapScope.RESTRICTED },
-            { scope_type: MapScope.PRIVATE },
-          ],
-        },
-        order: [['updated_at', 'DESC']],
-        attributes: ['id', 'name'],
-        include: [],
-        limit: 10,
-        offset: 0,
-        distinct: true,
-      });
+      expect(Map.findAndCountAll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          attributes: ['id', 'name'],
+          limit: 10,
+          offset: 0,
+        })
+      );
+      
       expect(result).toEqual({
         maps: [
-          { id: 'map-id-1', name: 'Map One' },
-          { id: 'map-id-2', name: 'Map Two' },
+          { id: 'map-1', name: 'Map One' },
+          { id: 'map-2', name: 'Map Two' },
         ],
         total: 15,
         page: 1,
@@ -2014,6 +2233,230 @@ describe('map.service', () => {
       const generateImageCalls = vi.mocked(generateMapImage).mock.calls;
       expect(generateImageCalls[0][0].style_url).toBe(newStyleUrl);
       expect(generateImageCalls[0][0].style_url).not.toBe(oldStyleUrl);
+    });
+
+    it('should update map scope to RESTRICTED with restricted_read and restricted_write', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'RestrictedTestMap',
+        description: 'Restricted Description',
+        style_url: mockStyleUrl,
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+        restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'PublicMap',
+          description: 'Public Description',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+        name: 'PublicMap',
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      } as any;
+
+      const updatedMap = {
+        id: mapId,
+        name: 'RestrictedTestMap',
+        owner: 'user-id-123',
+        description: 'Restricted Description',
+        style_url: mockStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.RESTRICTED,
+        layers: [],
+        plots: [],
+        municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(mockMap.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'RestrictedTestMap',
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+        }),
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should clear restricted_read and restricted_write when changing from RESTRICTED to PUBLIC scope', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'PublicTestMap',
+        description: 'Public Description',
+        style_url: mockStyleUrl,
+        scope: MapScope.PUBLIC,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'RestrictedMap',
+          description: 'Restricted Description',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          map_image: mockB64Image,
+          scope_type: MapScope.RESTRICTED,
+          restricted_read: ['resource_access.tool1.roles.TECHNICIAN'],
+          restricted_write: ['resource_access.tool1.roles.ADMIN'],
+          Municipalities: [],
+        },
+        name: 'RestrictedMap',
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: {
+          user_id: 'user-id-123',
+          action: ActionType.UPDATE,
+          fields: [],
+        },
+        assetLineage: [],
+      } as any;
+
+      const updatedMap = {
+        id: mapId,
+        name: 'PublicTestMap',
+        owner: 'user-id-123',
+        description: 'Public Description',
+        style_url: mockStyleUrl,
+        map_image: mockB64Image,
+        scope: MapScope.PUBLIC,
+        layers: [],
+        plots: [],
+        municipalities: [],
+        actions: {
+          readOnly: false,
+          reports: true,
+        },
+      };
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue(
+        updatedMap
+      );
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(
+        mapId,
+        body as any,
+        'user-id-123',
+        mockTransaction
+      );
+
+      expect(mockMap.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'PublicTestMap',
+          scope_type: MapScope.PUBLIC,
+          restricted_read: null,
+          restricted_write: null,
+        }),
+        { transaction: mockTransaction }
+      );
+    });
+
+    it('should set restricted_read and restricted_write to null when scope is RESTRICTED but they are not provided', async () => {
+      const mapId = 'test-id';
+      const body = {
+        name: 'RestrictedMap',
+        scope: MapScope.RESTRICTED,
+        layers: [],
+        plots: [],
+        municipalities: [],
+      };
+
+      const mockMap = {
+        dataValues: {
+          id: mapId,
+          name: 'Map',
+          owner_id: 'user-id-123',
+          style_url: mockStyleUrl,
+          scope_type: MapScope.PUBLIC,
+          Municipalities: [],
+        },
+        Plots: [],
+        update: vi.fn().mockResolvedValue(undefined),
+        reload: vi.fn().mockImplementation(function (this: any) {
+          this.dataValues.Municipalities = [];
+          return Promise.resolve(this);
+        }),
+        setMunicipalities: vi.fn().mockResolvedValue(undefined),
+      } as any;
+
+      const mockAssetsData = {
+        assetId: 'asset-123',
+        assetChange: { user_id: 'user-id-123', action: ActionType.UPDATE, fields: [] },
+        assetLineage: [],
+      } as any;
+
+      vi.mocked(Map.findByPk).mockResolvedValue(mockMap);
+      vi.mocked(updateAssetHandler).mockResolvedValue(mockAssetsData);
+      vi.mocked(updateAssetWithLineage).mockResolvedValue(undefined);
+      vi.spyOn({ getMapByIdService }, 'getMapByIdService').mockResolvedValue({} as any);
+      vi.mocked(generateMapImage).mockResolvedValue(mockB64Image);
+
+      await updateMapService(mapId, body as any, 'user-id-123', mockTransaction);
+
+      expect(mockMap.update).toHaveBeenCalled();
+      const updateCall = vi.mocked(mockMap.update).mock.calls[0][0];
+      expect(updateCall.restricted_read).toBe(null);
+      expect(updateCall.restricted_write).toBe(null);
     });
   });
 

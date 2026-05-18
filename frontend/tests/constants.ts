@@ -16,6 +16,7 @@ export const MOCK_USER: User = {
   family_name: 'Leon',
   email: 'anthony.leon@nunsys.com',
   roles: ['Admin'],
+  permissions: ['resource_access.tool1.roles.test', 'resource_access.tool1.roles.Admin'],
 };
 
 export default MOCK_USER;

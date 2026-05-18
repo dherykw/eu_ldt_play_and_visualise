@@ -285,6 +285,20 @@
         "RESTRICTED": "Restricted",
         "PRIVATE": "Private"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Public Scope",
+          "description": "Everyone will be able to view this map in read-only mode."
+        },
+        "restricted":{
+          "title": "Restricted Scope",
+          "description": "Only users with the selected roles and permissions will be able to access this map."
+        },
+        "private":{
+          "title": "Private Scope",
+          "description": "Only authenticated users within your organisation will be able to access this map."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fixed",
         "NUM": "By value",
@@ -723,7 +737,11 @@
     "creation_date": "Creation date",
     "date_range_invalid": "From date must be before To date",
     "reset": "Reset",
-    "apply": "Apply"
+    "apply": "Apply",
+    "restricted_read": "Read-only access",
+    "restricted_write": "Full access",
+    "restricted_read_placeholder": "Select read-only permissions",
+    "restricted_write_placeholder": "Select full access permissions"
   },
   "errorBoundary": {
     "title": "Oops! Something went wrong.",

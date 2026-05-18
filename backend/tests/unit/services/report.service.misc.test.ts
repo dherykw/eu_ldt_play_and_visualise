@@ -146,7 +146,7 @@ describe('Report Service', () => {
       const userRoles = [Roles.ADMIN];
       const mockMap = {
         id: mapId,
-        scope_type: 'PUBLIC',
+        scope_type: MapScope.PUBLIC,
         owner_id: 'different-user',
       };
 
@@ -157,7 +157,7 @@ describe('Report Service', () => {
           description: 'Description 1',
           owner_id: 'user-1',
           map_id: 'map-123',
-          scope: 'PUBLIC' as MapScope,
+          scope: MapScope.PUBLIC,
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=WEEKLY',
@@ -170,7 +170,7 @@ describe('Report Service', () => {
           description: 'Description 2',
           owner_id: 'user-2',
           map_id: 'map-123',
-          scope: 'PRIVATE' as MapScope,
+          scope: MapScope.PRIVATE,
           layers: [],
           plots: [],
           frecuency: 'DTSTART=20250101T000000Z\nFREQ=MONTHLY',
@@ -179,15 +179,6 @@ describe('Report Service', () => {
         },
       ];
 
-      const expectedPermissionFilter = {
-        [Op.or]: [
-          { owner_id: userId },
-          { scope: 'PUBLIC' },
-          { scope: 'RESTRICTED' },
-          { scope: 'PRIVATE' },
-        ],
-      };
-
       vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findAll).mockResolvedValue(mockReports as any);
 
@@ -195,7 +186,7 @@ describe('Report Service', () => {
 
       expect(Report.findAll).toHaveBeenCalledWith({
         where: {
-          [Op.and]: [{ map_id: mapId }, expectedPermissionFilter],
+          [Op.and]: [{ map_id: mapId }, {}],
         },
         order: [['created_at', 'DESC']],
       });

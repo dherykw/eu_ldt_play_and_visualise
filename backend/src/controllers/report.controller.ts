@@ -32,7 +32,7 @@ import { handleControllerError } from '../utils/errorUtils.js';
 import { toReportResponse } from '../utils/report.mapper.js';
 import { getFileReportName } from '../utils/report.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
-import { AccessTypeEnum, getUserInfoSummary, hasAccessToRecord } from '../utils/access.utils.js';
+import { getReadWriteAccess, getUserInfoSummary } from '../utils/access.utils.js';
 import { MapScope } from '../types/map.types.js';
 
 const FILE = 'report.controller.ts';
@@ -97,35 +97,46 @@ function validateMapAndReportIds(
 }
 
 async function getAndCheckReportById(
-  action: AccessTypeEnum,
-  data: { owner: string; scope: MapScope },
+  data: {
+    owner: string;
+    scope: MapScope;
+    restricted_read?: string[];
+    restricted_write?: string[];
+  },
   accessToken: string | undefined
 ) {
+  const { userId, userRoles, permissions } =
+    await getUserInfoSummary(accessToken);
 
-  const { userId, userRoles } = await getUserInfoSummary(accessToken);
-
-  const hasAccess = hasAccessToRecord(
-    action,
+  const { hasReadAccess, hasWriteAccess } = getReadWriteAccess(
     data,
     userId,
-    userRoles
+    userRoles,
+    permissions
   );
 
-  return { userId, userRoles, hasAccess };
+  return { userId, userRoles, permissions, hasAccess: hasReadAccess, hasWriteAccess };
 }
 
 async function validateReportAccess(
-  action: AccessTypeEnum,
   req: FastifyRequest<{ Params: { mapId: string; reportId: string } }>,
   res: FastifyReply,
   operation: string,
-  data: { owner: string; scope: MapScope }
-): Promise<{ success: boolean; userId: string | null; userRoles: string[] }> {
-  const { hasAccess, userId, userRoles } = await getAndCheckReportById(
-    action,
-    data,
-    req.cookies.access_token
-  );
+  data: {
+    owner: string;
+    scope: MapScope;
+    restricted_read?: string[];
+    restricted_write?: string[];
+  }
+): Promise<{
+  success: boolean;
+  userId: string | null;
+  userRoles: string[];
+  permissions: string[];
+  hasWriteAccess?: boolean;
+}> {
+  const { hasAccess, hasWriteAccess, userId, userRoles, permissions } =
+    await getAndCheckReportById(data, req.cookies.access_token);
 
   if (!hasAccess) {
     sendError(
@@ -135,10 +146,10 @@ async function validateReportAccess(
       operation,
       FORBIDDEN_MESSAGE
     );
-    return { success: false, userId: null, userRoles: [] };
+    return { success: false, userId: null, userRoles: [], permissions: [] };
   }
 
-  return { success: true, userId, userRoles };
+  return { success: true, userId, userRoles, permissions, hasWriteAccess };
 }
 
 async function validateReportForWriteOperation(
@@ -156,13 +167,22 @@ async function validateReportForWriteOperation(
 
   const report = await getReportDataById(mapId, reportId);
 
-  const hasAccess = await validateReportAccess(AccessTypeEnum.WRITE, req, res, operation, {
+  const hasAccess = await validateReportAccess(req, res, operation, {
     owner: report.owner,
     scope: report.scope,
+    restricted_read: report.restricted_read,
+    restricted_write: report.restricted_write,
   });
 
-  if (!hasAccess.success || !hasAccess.userId) {
+  if (!hasAccess.hasWriteAccess) {
     await transaction.rollback();
+    sendError(
+      req,
+      res,
+      HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
+      operation,
+      FORBIDDEN_MESSAGE
+    );
     return { success: false, userId: null, report: null };
   }
 
@@ -294,7 +314,7 @@ export const listReports = async (
       });
     }
 
-    const { userId, userRoles } = await getUserInfoSummary(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
@@ -311,6 +331,7 @@ export const listReports = async (
       filters,
       userId,
       userRoles,
+      permissions,
       page,
       pageSize,
       select
@@ -400,27 +421,19 @@ export const getReportById = async (
       reportId
     );
 
-    const hasAccess = await validateReportAccess(
-      AccessTypeEnum.READ,
-      req,
-      res,
-       'fetching',
-      { owner: reportResponse.owner, scope: reportResponse.scope }
-    );
+    const hasAccess = await validateReportAccess(req, res, 'fetching', {
+      owner: reportResponse.owner,
+      scope: reportResponse.scope,
+      restricted_read: reportResponse.restricted_read,
+      restricted_write: reportResponse.restricted_write,
+    });
 
     if (!hasAccess.success) return;
-
-    const hasWriteAccess = hasAccessToRecord(
-      AccessTypeEnum.WRITE,
-      { owner: reportResponse.owner, scope: reportResponse.scope },
-      hasAccess.userId,
-      hasAccess.userRoles
-    );
 
     const reportResponseWithActions = {
       ...reportResponse,
       actions: {
-        readOnly: !hasWriteAccess,
+        readOnly: !hasAccess.hasWriteAccess,
       },
     };
 
@@ -462,7 +475,12 @@ export const updateReport = async (
 
     const { mapId, reportId } = req.params;
 
-    const validation = await validateReportForWriteOperation(req, res, 'updating', transaction);
+    const validation = await validateReportForWriteOperation(
+      req,
+      res,
+      'updating',
+      transaction
+    );
     if (!validation.success || !validation.userId) {
       return;
     }
@@ -507,10 +525,17 @@ export const getReportFile = async (
 
     const report = await getReportDataById(mapId, reportId);
 
-    const hasAccess = await validateReportAccess(AccessTypeEnum.READ, req, res, 'generating report file', {
-      owner: report.owner,
-      scope: report.scope,
-    });
+    const hasAccess = await validateReportAccess(
+      req,
+      res,
+      'generating report file',
+      {
+        owner: report.owner,
+        scope: report.scope,
+        restricted_read: report.restricted_read,
+        restricted_write: report.restricted_write,
+      }
+    );
 
     if (!hasAccess.success) {
       return;
@@ -546,7 +571,12 @@ export const deleteReport = async (
   try {
     const { mapId, reportId } = req.params;
 
-    const validation = await validateReportForWriteOperation(req, res, 'deleting', transaction);
+    const validation = await validateReportForWriteOperation(
+      req,
+      res,
+      'deleting',
+      transaction
+    );
     if (!validation.success || !validation.userId) {
       return;
     }

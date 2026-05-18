@@ -23,7 +23,13 @@ import {
 import { getIdFromObjectOrString } from '../../../components/Forms/utils/formUtils';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { useValidateUnique } from '../../../hooks/useValidateUnique';
-import { MapLayer, MapPlot, MapsFormData, MapsModel } from '../../../models/maps.model';
+import {
+  MapLayer,
+  MapPlot,
+  MapsFormData,
+  MapsModel,
+  MapScopeEnum,
+} from '../../../models/maps.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { sortByBeforeKey, withBeforeKeysFromOrder } from '../../../utils/layerOrder';
 import { getFormLayersToDB } from '../../../utils/mapLayerUtils';
@@ -90,6 +96,8 @@ export function useMapMainForm({
       layers: initialData?.layers ?? [],
       plots: initialData?.plots ?? [],
       municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
+      restricted_read: initialData?.restricted_read ?? [],
+      restricted_write: initialData?.restricted_write ?? [],
     },
   });
 
@@ -153,6 +161,8 @@ export function useMapMainForm({
       layers: normalized,
       plots: initialData?.plots ?? [],
       municipalities: initialData?.municipalities?.map((m) => getIdFromObjectOrString(m)) ?? [],
+      restricted_read: initialData?.restricted_read ?? [],
+      restricted_write: initialData?.restricted_write ?? [],
     });
   }, [initialData]);
 
@@ -167,6 +177,11 @@ export function useMapMainForm({
       municipalities: getValues('municipalities'),
     };
     const { map_image: _image, ...payload } = updatedFormData;
+
+    if (payload.scope !== MapScopeEnum.RESTRICTED) {
+      delete payload.restricted_read;
+      delete payload.restricted_write;
+    }
 
     onSubmit(payload);
   };

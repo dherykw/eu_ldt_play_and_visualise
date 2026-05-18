@@ -41,7 +41,7 @@ import {
   processMapPlotDependencies,
 } from '../utils/deleteDependencies/processDependencieshelper.js';
 import { generateMapImage } from '../utils/generateMapImage.js';
-import { MapResponse, toMapResponse, toMapResponseWithActions } from '../utils/maps.mapper.js';
+import { MapResponse, toMapResponse, toMapListResponse } from '../utils/maps.mapper.js';
 import { toSelectResponse } from '../utils/response.mapper.js';
 import { insertAsset, updateAssetWithLineage } from './asset.service.js';
 import { getDataLayerByIdService } from './dataLayer.service.js';
@@ -206,6 +206,10 @@ export async function createMapService(body: MapBody, userId: string) {
         description: body.description,
         style_url: body.style_url,
         map_image: '',
+        ...(body.scope === MapScope.RESTRICTED && {
+          restricted_read: body.restricted_read,
+          restricted_write: body.restricted_write,
+        }),
       },
       { transaction }
     );
@@ -420,6 +424,7 @@ export async function listMapsService(
   filters: FilterParams[],
   userId: string,
   roles: string[],
+  permissions: string[],
   page?: number,
   pageSize?: number,
   select?: boolean
@@ -433,7 +438,7 @@ export async function listMapsService(
       pageSize: number;
     }
 > {
-  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, 'scope_type');
+  const combinedFilter = buildScopedFilters(Map, filters, userId, roles, permissions, 'scope_type');
   const attributes = select ? ['id', 'name'] : undefined;
   const includes = select ? [] : buildMapIncludes();
   const isPaginated = page !== undefined && pageSize !== undefined;
@@ -479,10 +484,11 @@ export async function listMapsService(
     mapResponses = await Promise.all(
       maps.map(async (map) => {
         const reportAction = await hasReportsActions(map.id, roles);
-        return toMapResponseWithActions(
+        return toMapListResponse(
           map,
           userId,
           roles,
+          permissions,
           reportAction,
           {
             dlRows: dlByMapId[map.id] ?? [],
@@ -498,16 +504,30 @@ export async function listMapsService(
     : mapResponses;
 }
 
+type MapUpdateData = Omit<Partial<Map>, 'restricted_read' | 'restricted_write'> & {
+  restricted_read?: string[] | null;
+  restricted_write?: string[] | null;
+};
+
 export async function buildUpdateData(
   mapData: MapResponse,
   body: MapBody
-): Promise<Partial<Map>> {
-  const updateData: Partial<Map> = {};
+): Promise<MapUpdateData> {
+  const updateData: MapUpdateData = {};
 
   if (body.name) updateData.name = body.name;
   if (body.scope) updateData.scope_type = body.scope;
   if (body.description) updateData.description = body.description;
   if (body.style_url) updateData.style_url = body.style_url;
+  
+  if (body.scope === MapScope.RESTRICTED) {
+    updateData.restricted_read = body.restricted_read ?? null;
+    updateData.restricted_write = body.restricted_write ?? null;
+  } else {
+    updateData.restricted_read = null;
+    updateData.restricted_write = null;
+  }
+  
   updateData.map_image = await generateMapImage(mapData);
   updateData.updated_at = new Date();
 
@@ -740,7 +760,7 @@ export async function updateMapService(
     }
 
     const updateData = await buildUpdateData(mapData, body);
-    await map.update(updateData, { transaction });
+    await map.update(updateData as any, { transaction });
 
     const mapWithRelations = await getMapByIdService(mapId);
     mapWithRelations.municipalities = mapData.municipalities;

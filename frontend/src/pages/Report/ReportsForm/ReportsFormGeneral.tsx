@@ -22,8 +22,10 @@ import { Control, Controller, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx, inputStyleSx } from '../../../assets/styles/ComponentStyles';
 import PVTextField from '../../../components/Forms/PVTextField';
+import { RestrictedScope } from '../../../components/Forms/RestrictedScope';
 import { createUniqueNameValidator } from '../../../components/Forms/validations/useUniqueNameValidator';
 import { MAX_LENGTH_FIELDS } from '../../../config/config.const';
+import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ReportsFormData } from '../../../models/reports.model';
 import theme from '../../../theme/theme';
 import ReportsFormDetailsGeneral from './ReportsFormDetailsGeneral';
@@ -36,6 +38,8 @@ interface ReportsFormGeneralProps {
   readonly isLoadingMap: boolean;
   readonly isReadOnly?: boolean;
   readonly initialData?: Partial<ReportsFormData>;
+  readonly readOnlyRestrictedRead?: string[];
+  readonly readOnlyRestrictedWrite?: string[];
 }
 
 function ReportsFormGeneral({
@@ -46,11 +50,15 @@ function ReportsFormGeneral({
   isLoadingMap,
   isReadOnly = false,
   initialData,
+  readOnlyRestrictedRead,
+  readOnlyRestrictedWrite,
 }: ReportsFormGeneralProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.reports';
+  const { user } = useActiveSession();
   const descriptionValue = useWatch({ control, name: 'description' }) ?? '';
   const descriptionCharCount = String(descriptionValue).length;
+  const scopeValue = useWatch({ control, name: 'scope' });
 
   if (isReadOnly) {
     return (
@@ -175,6 +183,14 @@ function ReportsFormGeneral({
               )}
             />
           </FormControl>
+          <RestrictedScope
+            control={control}
+            scopeValue={scopeValue}
+            isReadOnly={isReadOnly}
+            readOnlyRestrictedRead={readOnlyRestrictedRead}
+            readOnlyRestrictedWrite={readOnlyRestrictedWrite}
+            userPermissions={user?.permissions}
+          />
         </Box>
         {!isLoadingMap && mapImage && (
           <Box sx={{ flex: 1 }}>

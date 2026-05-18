@@ -335,16 +335,21 @@ const Reports = function ReportsComponent(): ReactElement {
     [handlers, isAllReports],
   );
 
+  const isReportReadOnly = state.current?.actions?.readOnly === true;
+
   return (
     <Box>
       {state.status === CS.FORM_VIEW && state.current && (
         <ReportsPageHeader
           title={pageTitle}
           actions={{
+            ...(isUserLoggedIn &&
+              !isReportReadOnly && {
+                onEdit: handlers.onSwitchToEdit,
+                onDelete: () => handlers.onRemove(state.current!),
+                onConfirmDelete: handlers.onConfirmRemove,
+              }),
             ...(isUserLoggedIn && {
-              onEdit: handlers.onSwitchToEdit,
-              onDelete: () => handlers.onRemove(state.current!),
-              onConfirmDelete: handlers.onConfirmRemove,
               onExport: () => handlers.onExport(state.current!.id),
             }),
             ...(state.current.instances && state.current.instances > 0
@@ -361,7 +366,7 @@ const Reports = function ReportsComponent(): ReactElement {
         pageTitle={state.status === CS.FORM_VIEW ? '' : pageTitle}
         pageActions={pageActions()}
         activeSnackbars={activeSnackbars}
-        listHookError={listHookError as { code?: string; message?: string } | null}
+        listHookError={listHookError}
         loadErrorMessage={formattedLoadError}
         items={state.items}
         currentRecord={state.current ?? null}

@@ -1,5 +1,5 @@
-if [ -f .env ]; then
-  source .env
+if [ -f ./.env ]; then
+  source ./.env
 else
   echo ".env file not exists!"
   exit 1

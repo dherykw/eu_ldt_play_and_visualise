@@ -90,6 +90,14 @@ describe('Report Model', () => {
           allowNull: true,
           defaultValue: [],
         },
+        restricted_read: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
+        restricted_write: {
+          type: DataTypes.ARRAY(DataTypes.STRING),
+          allowNull: true,
+        },
         frecuency: {
           type: DataTypes.STRING,
           allowNull: false,

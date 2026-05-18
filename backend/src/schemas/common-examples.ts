@@ -113,7 +113,9 @@ export const mapPlotExample = {
 export const mapExample = {
   id: commonUUIDs.map,
   name: 'Traffic Analysis Map',
-  scope: 'PUBLIC',
+  scope: 'RESTRICTED',
+  restricted_read: ['resource_access.tool1.roles.User'],
+  restricted_write: ['resource_access.tool1.roles.Technician'],
   description:
     'A map showing traffic flow and congestion levels in major European cities',
   style_url: commonUUIDs.style_url,

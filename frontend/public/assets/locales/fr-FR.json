@@ -285,6 +285,20 @@
         "RESTRICTED": "Restreint",
         "PRIVATE": "Privé"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Portée Publique",
+          "description": "Tout le monde pourra voir cette carte en mode lecture seule."
+        },
+        "restricted":{
+          "title": "Portée Restreinte",
+          "description": "Seuls les utilisateurs avec les rôles et permissions sélectionnés pourront accéder à cette carte."
+        },
+        "private":{
+          "title": "Portée Privée",
+          "description": "Seuls les utilisateurs authentifiés au sein de votre organisation pourront accéder à cette carte."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fixe",
         "NUM": "Par valeur",
@@ -724,7 +738,11 @@
     "creation_date": "Date de création",
     "date_range_invalid": "La date de début doit être antérieure à la date de fin",
     "reset": "Réinitialiser",
-    "apply": "Appliquer"
+    "apply": "Appliquer",
+    "restricted_read": "Accès en lecture seule",
+    "restricted_write": "Accès complet",
+    "restricted_read_placeholder": "Sélectionner les permissions en lecture seule",
+    "restricted_write_placeholder": "Sélectionner les permissions d'accès complet"
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

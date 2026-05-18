@@ -15,23 +15,74 @@ export enum AccessTypeEnum {
 
 type AccessType = keyof typeof AccessTypeEnum;
 
-export function hasAccessToRecord(action: AccessType, data: { owner: string; scope: MapScope }, userId: string | null, roles: string[]): boolean {
-    const isAdmin = roles.includes(Roles.ADMIN);
-    const isTechnician = roles.includes(Roles.TECHNICIAN);
-    const isOwner = userId === data.owner;
-    const isPublic = data.scope === MapScope.PUBLIC;
+interface User {
+  id: string | null;
+  roles: string[];
+  permissions: string[];
+}
 
-    if (action === AccessTypeEnum.READ) {
-        return isPublic || isTechnician || isAdmin;
+interface Data {
+  owner: string;
+  scope: MapScope;
+  restricted_read?: string[];
+  restricted_write?: string[];
+}
+
+function hasMatchingPermission(userPermissions: string[], allowedPermissions?: string[]): boolean {
+    if (!allowedPermissions || allowedPermissions.length === 0) {
+        return false;
+    }
+    return userPermissions.some(perm => allowedPermissions.includes(perm));
+}
+
+export function hasAccessToRecord(action: AccessType, data: Data, user: User): boolean {
+    const isAdmin = user.roles.includes(Roles.ADMIN);
+    const isTechnician = user.roles.includes(Roles.TECHNICIAN);
+    const isOwner = user.id === data.owner;
+
+    if (isAdmin || isOwner) {
+        return true;
     }
 
-    return isOwner || isAdmin;
+    const { scope, restricted_read, restricted_write } = data;
+
+    if (action === AccessTypeEnum.READ) {
+        if (scope === MapScope.PUBLIC) {
+            return true;
+        }
+        
+        if (scope === MapScope.PRIVATE) {
+            return isTechnician;
+        }
+        
+        if (scope === MapScope.RESTRICTED) {
+            if (!restricted_read || restricted_read.length === 0) {
+                return isTechnician;
+            }
+            const hasReadPerm = hasMatchingPermission(user.permissions, restricted_read);
+            const hasWritePerm = hasMatchingPermission(user.permissions, restricted_write);
+            return hasReadPerm || hasWritePerm;
+        }
+        
+        return false;
+    }
+
+    if (action === AccessTypeEnum.WRITE) {
+        if (scope === MapScope.RESTRICTED && isTechnician) {
+            return hasMatchingPermission(user.permissions, restricted_write);
+        }
+        
+        return false;
+    }
+
+    return false;
 }
 
 export function hasReadAccess(
-  data: Array<{ owner: string; scope: MapScope }>,
+  data: Array<{ owner: string; scope: MapScope; restricted_read?: string[]; restricted_write?: string[] }>,
   userId: string | null,
-  roles: string[]
+  roles: string[],
+  permissions: string[] = []
 ): boolean {
   const isAdmin = roles.includes(Roles.ADMIN);
   const isTechnician = roles.includes(Roles.TECHNICIAN);
@@ -41,21 +92,46 @@ export function hasReadAccess(
   }
 
   return data.some((map) =>
-    hasAccessToRecord(AccessTypeEnum.READ, map, userId, roles)
+    getReadWriteAccess(map, userId, roles, permissions).hasReadAccess
   );
 }
+
+export const getReadWriteAccess = (
+  data: Data,
+  userId: string | null,
+  userRoles: string[],
+  permissions: string[]
+) => {
+  const hasAccess = hasAccessToRecord(AccessTypeEnum.READ, data, {
+    id: userId,
+    roles: userRoles,
+    permissions,
+  });
+
+  const hasWriteAccess = hasAccessToRecord(AccessTypeEnum.WRITE, data, {
+    id: userId,
+    roles: userRoles,
+    permissions,
+  });
+
+  const hasReadAccess = hasAccess || hasWriteAccess;
+
+  return { hasReadAccess, hasWriteAccess };
+};
 
 export const getUserInfoSummary = async (accessToken: string | undefined) => {
   let userId;
   let userRoles: string[] = [];
+  let permissions: string[] = [];
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
     userId = userInfo.sub;
     userRoles = roles;
+    permissions = getUserPermissions(userInfo);
   } catch {
     userId = null;
   }
-  return { userId, userRoles };
+  return { userId, userRoles, permissions };
 };
 
 function processValue(value: unknown, newPrefix: string): string[] {

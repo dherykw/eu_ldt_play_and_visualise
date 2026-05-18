@@ -28,7 +28,7 @@ describe('MapsFilter Component', () => {
     mockOnFiltersChange.mockClear();
     mockGetAll.mockClear();
     mockUseActiveSession.mockReturnValue({
-      user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+      user: { sub: 'test-sub', name: 'Test User', roles: ['Admin'] },
       expiredActiveSession: false,
       setExpiredActiveSession: jest.fn(),
       setUser: jest.fn(),
@@ -40,7 +40,7 @@ describe('MapsFilter Component', () => {
       delete: jest.fn(),
       request: jest.fn(),
       subscribeToSse: jest.fn(),
-    } as unknown as IApiService);
+    } as IApiService);
   });
 
   it('renders without crashing', async () => {
@@ -437,6 +437,103 @@ describe('MapsFilter Component', () => {
     await waitFor(() => {
       expect(screen.getByText('Base Layer 1')).toBeInTheDocument();
       expect(screen.getByText('Base Layer 2')).toBeInTheDocument();
+    });
+  });
+
+  describe('role-based filtering', () => {
+    it('still shows filter icon when user has no Admin or Technician role', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+      });
+      expect(screen.getByRole('button', { name: 'filter icon' })).toBeInTheDocument();
+    });
+
+    it('does not fetch data layers when user has no Admin or Technician role', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+      });
+      expect(mockGetAll).not.toHaveBeenCalled();
+    });
+
+    it('does not show style filter chip when user has no Admin or Technician role', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      const filters: IFilter[] = [{ field: 'style_url', op: IFilterOperator.EQ, value: 'dl-1' }];
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+      });
+      expect(screen.queryByTestId('applied-style-filter-box')).not.toBeInTheDocument();
+    });
+
+    it('shows scope filter chip even without Admin or Technician role', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: { sub: 'test-sub', name: 'Test User', roles: ['User'] },
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      const filters: IFilter[] = [{ field: 'scope_type', op: IFilterOperator.EQ, value: 'PUBLIC' }];
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+      });
+      expect(screen.getByTestId('applied-scope-filter-box')).toBeInTheDocument();
+    });
+
+    it('shows filter icon when user has Technician role', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: { sub: 'test-sub', name: 'Test User', roles: ['Technician'] },
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={[]} />);
+      });
+      await waitFor(() => {
+        expect(mockGetAll).toHaveBeenCalled();
+      });
+      expect(screen.getByRole('button', { name: 'filter icon' })).toBeInTheDocument();
+    });
+
+    it('does not show any filters when user is null', async () => {
+      mockUseActiveSession.mockReturnValue({
+        user: null,
+        expiredActiveSession: false,
+        setExpiredActiveSession: jest.fn(),
+        setUser: jest.fn(),
+      });
+      mockGetAll.mockResolvedValue([]);
+      const filters: IFilter[] = [
+        { field: 'scope_type', op: IFilterOperator.EQ, value: 'PUBLIC' },
+        { field: 'style_url', op: IFilterOperator.EQ, value: 'dl-1' },
+      ];
+      await waitFor(() => {
+        render(<MapsFilter onFiltersChange={mockOnFiltersChange} currentFilters={filters} />);
+      });
+      expect(screen.queryByTestId('applied-scope-filter-box')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('applied-style-filter-box')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'filter icon' })).not.toBeInTheDocument();
     });
   });
 });

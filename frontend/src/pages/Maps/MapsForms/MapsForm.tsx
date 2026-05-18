@@ -319,6 +319,14 @@ function MapsForm({
     return (initialData as unknown as { style_url_name?: string })?.style_url_name;
   }, [initialData]);
 
+  const readOnlyRestrictedRead = useMemo(() => {
+    return initialData?.restricted_read;
+  }, [initialData?.restricted_read]);
+
+  const readOnlyRestrictedWrite = useMemo(() => {
+    return initialData?.restricted_write;
+  }, [initialData?.restricted_write]);
+
   const sidebarContent = (
     <MapsFormGeneral
       control={control}
@@ -354,7 +362,9 @@ function MapsForm({
       isTablet={isTablet}
       readOnlyMunicipalityNames={readOnlyMunicipalityNames}
       readOnlyStyleName={readOnlyStyleName}
-      isUserLoggedIn={isUserLoggedIn}
+      readOnlyRestrictedRead={readOnlyRestrictedRead}
+      readOnlyRestrictedWrite={readOnlyRestrictedWrite}
+      isEditable={isUserLoggedIn && initialData?.actions?.readOnly === false}
     />
   );
 

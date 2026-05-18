@@ -31,6 +31,7 @@ import ReportsFormLayers from './layers/ReportsFormLayers';
 import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import ReportsFormGeneral from './ReportsFormGeneral';
+import { MapScopeEnum } from '../../../models/maps.model';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -123,6 +124,15 @@ function ReportsForm({
   );
   const effectiveLoading = reportId ? isLoadingReport : allMapsLoading;
 
+  const readOnlyRestrictedRead = useMemo(
+    () => (reportData ?? initialData)?.restricted_read,
+    [reportData, initialData],
+  );
+  const readOnlyRestrictedWrite = useMemo(
+    () => (reportData ?? initialData)?.restricted_write,
+    [reportData, initialData],
+  );
+
   const [mapErrors] = useState<MapError[]>([]);
 
   const {
@@ -140,6 +150,8 @@ function ReportsForm({
       name: initialData?.name ?? '',
       description: initialData?.description ?? '',
       scope: initialData?.scope ?? 'PRIVATE',
+      restricted_read: initialData?.restricted_read ?? [],
+      restricted_write: initialData?.restricted_write ?? [],
       layers: transformDataSources(initialData?.layers),
       plots: transformDataSources(initialData?.plots),
       frecuency: initialData?.frecuency ?? {
@@ -180,16 +192,19 @@ function ReportsForm({
       effectiveAvailablePlots.length > 0 &&
       !isLoading
     ) {
+      const dataToUse = reportData ?? initialData;
       reset({
         name: initialData.name ?? '',
         description: initialData.description ?? '',
         scope: initialData.scope ?? 'PRIVATE',
+        restricted_read: dataToUse.restricted_read ?? [],
+        restricted_write: dataToUse.restricted_write ?? [],
         layers: transformDataSources(initialData.layers),
         plots: transformDataSources(initialData.plots),
         frecuency: initialData.frecuency,
       });
     }
-  }, [initialData, reset, effectiveAvailableLayers, effectiveAvailablePlots]);
+  }, [initialData, reportData, reset, effectiveAvailableLayers, effectiveAvailablePlots]);
 
   const actualIsSubmitting: boolean = isSubmitting || isLoading;
   const isDisabledByEditState: boolean = !Object.keys(dirtyFields).length;
@@ -244,6 +259,10 @@ function ReportsForm({
       plots: transformedPlots,
     };
 
+    if (data.scope !== MapScopeEnum.RESTRICTED) {
+      delete transformedData.restricted_read;
+      delete transformedData.restricted_write;
+    }
     onSubmit(transformedData);
   };
 
@@ -269,6 +288,8 @@ function ReportsForm({
         isLoadingMap={effectiveLoading}
         initialData={initialData}
         isReadOnly={isReadOnly}
+        readOnlyRestrictedRead={readOnlyRestrictedRead}
+        readOnlyRestrictedWrite={readOnlyRestrictedWrite}
       />
 
       {!isReadOnly && (

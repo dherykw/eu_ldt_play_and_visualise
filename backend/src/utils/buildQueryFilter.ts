@@ -12,6 +12,8 @@ import { FilterParams } from '../types/filter.type.js';
 import { MapScope } from '../types/map.types.js';
 import { Roles } from '../types/roles.enum.js';
 
+export const FILTERS_ERROR_MESSAGE = 'Invalid filters format';
+
 function getOperatorMap(op: string): symbol | undefined {
   const operatorMap: Record<string, symbol> = {
     eq: Op.eq,
@@ -104,8 +106,6 @@ export function buildQuery(filters: FilterParams[], model: ModelStatic<Model>) {
 
   return where;
 }
-
-export const FILTERS_ERROR_MESSAGE = 'Invalid filters format';
 
 function isValidFilterStructure(filter: any): boolean {
   return (
@@ -234,37 +234,67 @@ export function getFilters(
   }
 }
 
+export function getRestrictedCondition(scopeFieldName: string, permissions: string[]) {
+  return {
+    [Op.and]: [
+      { [scopeFieldName]: MapScope.RESTRICTED },
+      {
+        [Op.or]: [
+          { restricted_read: { [Op.overlap]: permissions } },
+          { restricted_write: { [Op.overlap]: permissions } },
+        ],
+      },
+    ],
+  };
+}
+
 export function buildScopedFilters(
   model: ModelStatic<Model>,
   filters: FilterParams[],
   userId: string | undefined,
   roles: string[],
+  permissions: string[],
   scopeFieldName: string
 ) {
   const filter = buildQuery(filters, model);
   const hasFilters = Object.keys(filter).length > 0;
-  const isPrivilegedUser = roles && (roles.includes(Roles.ADMIN) || roles.includes(Roles.TECHNICIAN));
+  const isAdmin = roles?.includes(Roles.ADMIN);
+  const isTechnician = roles?.includes(Roles.TECHNICIAN);
+  const isUser = roles?.includes(Roles.USER);
 
-  if (isPrivilegedUser && hasFilters) {
-    return { [Op.and]: [filter] };
+  if (isAdmin) {
+    return hasFilters ? { [Op.and]: [filter] } : {};
   }
 
-  if (isPrivilegedUser) {
-    return {
+  if (isTechnician) {
+    const scopeConditions = {
       [Op.or]: [
         { owner_id: userId },
         { [scopeFieldName]: MapScope.PUBLIC },
-        { [scopeFieldName]: MapScope.RESTRICTED },
         { [scopeFieldName]: MapScope.PRIVATE },
+        getRestrictedCondition(scopeFieldName, permissions),
       ],
     };
+    
+    return hasFilters 
+      ? { [Op.and]: [filter, scopeConditions] }
+      : scopeConditions;
   }
 
-  if (hasFilters) {
-    return {
-      [Op.and]: [filter, { [scopeFieldName]: MapScope.PUBLIC }],
+  if (isUser) {
+    const scopeConditions = {
+      [Op.or]: [
+        { [scopeFieldName]: MapScope.PUBLIC },
+        getRestrictedCondition(scopeFieldName, permissions),
+      ],
     };
+    
+    return hasFilters 
+      ? { [Op.and]: [filter, scopeConditions] }
+      : scopeConditions;
   }
 
-  return { [scopeFieldName]: MapScope.PUBLIC };
+  return hasFilters
+    ? { [Op.and]: [filter, { [scopeFieldName]: MapScope.PUBLIC }] }
+    : { [scopeFieldName]: MapScope.PUBLIC };
 }

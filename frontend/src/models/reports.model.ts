@@ -34,6 +34,8 @@ export interface ReportsModel {
   map_id: string;
   owner_id: string;
   scope: ReportScope;
+  restricted_read?: string[];
+  restricted_write?: string[];
   layers: string[];
   plots: string[];
   frecuency: string;
@@ -66,6 +68,8 @@ export interface ReportsFormData {
   name: string;
   description: string;
   scope: ReportScope;
+  restricted_read?: string[];
+  restricted_write?: string[];
   layers: string[];
   plots: string[];
   frecuency: ReportSchedule;

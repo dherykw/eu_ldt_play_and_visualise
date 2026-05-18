@@ -285,6 +285,20 @@
         "RESTRICTED": "Restringido",
         "PRIVATE": "Privado"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Alcance Público",
+          "description": "Todos podrán ver este mapa en modo de solo lectura."
+        },
+        "restricted":{
+          "title": "Alcance Restringido",
+          "description": "Solo los usuarios con los roles y permisos seleccionados podrán acceder a este mapa."
+        },
+        "private":{
+          "title": "Alcance Privado",
+          "description": "Solo los usuarios autenticados dentro de su organización podrán acceder a este mapa."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fijo",
         "NUM": "Por valor",
@@ -725,7 +739,11 @@
     "creation_date": "Fecha de creación",
     "date_range_invalid": "La fecha desde debe ser anterior a la fecha hasta",
     "reset": "Restablecer",
-    "apply": "Aplicar"
+    "apply": "Aplicar",
+    "restricted_read": "Acceso de solo lectura",
+    "restricted_write": "Acceso completo",
+    "restricted_read_placeholder": "Seleccionar permisos de solo lectura",
+    "restricted_write_placeholder": "Seleccionar permisos de acceso completo"
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

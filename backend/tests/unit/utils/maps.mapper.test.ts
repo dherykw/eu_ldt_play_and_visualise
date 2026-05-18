@@ -5,8 +5,41 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it } from 'vitest';
-import { toMapResponse, toMapResponseWithActions } from '../../../src/utils/maps.mapper';
+import {
+  toMapResponse,
+  toMapListResponse,
+} from '../../../src/utils/maps.mapper';
 import { MapScope } from '../../../src/types/map.types';
+import { Roles } from '../../../src/types/roles.enum';
+
+const TEST_MAP_BASE = {
+  id: 'map-001',
+  name: 'Test Map',
+  owner_id: 'owner-001',
+  scope_type: MapScope.PUBLIC,
+  description: 'A test map',
+  style_url: 'http://example.com/style.json',
+  map_image: 'http://example.com/image.png',
+  Municipalities: [],
+  DataLayers: [],
+  Plots: [],
+  styleDataLayer: { name: 'Action Test Style' },
+  restricted_read: ['perm1', 'perm3'],
+  restricted_write: ['perm2'],
+};
+
+const TEST_EXPECTED_RESPONSE_BASE = {
+  id: TEST_MAP_BASE.id,
+  name: TEST_MAP_BASE.name,
+  scope: MapScope.PUBLIC,
+  description: TEST_MAP_BASE.description,
+  style_url: TEST_MAP_BASE.style_url,
+  style_url_name: TEST_MAP_BASE.styleDataLayer.name,
+  map_image: TEST_MAP_BASE.map_image,
+  municipalities: TEST_MAP_BASE.Municipalities,
+  layers: TEST_MAP_BASE.DataLayers,
+  plots: TEST_MAP_BASE.Plots,
+};
 
 describe('maps.mapper', () => {
   describe('toMapResponse', () => {
@@ -328,41 +361,167 @@ describe('maps.mapper', () => {
     });
   });
 
-  describe('toMapResponseWithActions', () => {
-    it('should set readOnly to true for anonymous user without write access', () => {
-      const mockMap = {
-        dataValues: {
-          id: 'map-001',
-          name: 'Test Map',
-          owner_id: 'owner-001',
-          scope_type: MapScope.PUBLIC,
-          description: 'A test map',
-          style_url: 'http://example.com/style.json',
-          map_image: 'http://example.com/image.png',
-          Municipalities: [],
-          DataLayers: [],
-          Plots: [],
-          styleDataLayer: { name: 'Action Test Style' },
-        },
-      };
+  describe('toMapListResponse', () => {
+    const USER_PERMISSIONS = [
+      `resource_access.tool1.roles.${Roles.USER}`,
+      'groups.TestGroup',
+    ];
 
-      const result = toMapResponseWithActions(mockMap, null, [], true);
-
-      expect(result).toEqual({
-        id: 'map-001',
-        name: 'Test Map',
-        scope: MapScope.PUBLIC,
-        description: 'A test map',
-        style_url: 'http://example.com/style.json',
-        style_url_name: 'Action Test Style',
-        map_image: 'http://example.com/image.png',
-        municipalities: [],
-        layers: [],
-        plots: [],
-        actions: {
-          readOnly: true,
-          reports: true,
+    const TEST_CASES_BY_USER_TYPE = [
+      {
+        case: 'anonymous user',
+        user: {
+          userId: null,
+          roles: [],
+          permissions: [],
         },
+        map: { scope: MapScope.PUBLIC },
+        expected: true,
+      },
+      {
+        case: 'USER role',
+        user: {
+          userId: 'user',
+          roles: [Roles.USER],
+          permissions: USER_PERMISSIONS,
+        },
+        map: { scope: MapScope.PUBLIC },
+        expected: true,
+      },
+      {
+        case: 'TECHNICIAN non owner nor permission',
+        user: {
+          userId: 'technician',
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+          ],
+        },
+        map: { scope: MapScope.PUBLIC },
+        expected: true,
+      },
+      {
+        case: 'TECHNICIAN non owner nor permission',
+        user: {
+          userId: 'technician',
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+          ],
+        },
+        map: { scope: MapScope.RESTRICTED },
+        expected: true,
+      },      
+      {
+        case: 'TECHNICIAN non owner nor permission',
+        user: {
+          userId: 'technician',
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+          ],
+        },
+        map: { scope: MapScope.PRIVATE },
+        expected: true,
+      },      
+      {
+        case: 'TECHNICIAN read permission',
+        user: {
+          userId: 'technician',
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+            TEST_MAP_BASE.restricted_read[1],
+          ],
+        },
+        map: { scope: MapScope.RESTRICTED },
+        expected: true,
+      },      
+      {
+        case: 'TECHNICIAN write permission',
+        user: {
+          userId: 'technician',
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+            TEST_MAP_BASE.restricted_write[0],
+          ],
+        },
+        map: { scope: MapScope.RESTRICTED },
+        expected: false,
+      },      
+      {
+        case: 'TECHNICIAN owner',
+        user: {
+          userId: TEST_MAP_BASE.owner_id,
+          roles: [Roles.TECHNICIAN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.TECHNICIAN}`,
+          ],
+        },
+        map: { scope: MapScope.PUBLIC },
+        expected: false,
+      },      
+      {
+        case: 'ADMIN role',
+        user: {
+          userId: 'admin',
+          roles: [Roles.ADMIN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.ADMIN}`,
+          ],
+        },
+        map: { scope: MapScope.PUBLIC },
+        expected: false,
+      },
+      {
+        case: 'ADMIN role',
+        user: {
+          userId: 'admin',
+          roles: [Roles.ADMIN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.ADMIN}`,
+          ],
+        },
+        map: { scope: MapScope.RESTRICTED },
+        expected: false,
+      },      
+      {
+        case: 'ADMIN role',
+        user: {
+          userId: 'admin',
+          roles: [Roles.ADMIN],
+          permissions: [
+            ...USER_PERMISSIONS,
+            `resource_access.tool1.roles.${Roles.ADMIN}`,
+          ],
+        },
+        map: { scope: MapScope.PRIVATE },
+        expected: false,
+      },      
+    ];
+
+    TEST_CASES_BY_USER_TYPE.forEach(({ case: testCase, user, map, expected }) => {
+      it(`should set readOnly to ${expected} for ${testCase} on ${map.scope} maps`, () => {
+        const mockMap = { dataValues: { ...TEST_MAP_BASE, scope_type: map.scope } };
+        const result = toMapListResponse(mockMap, user.userId, user.roles, user.permissions, true);
+
+        expect(result).toEqual({
+          ...TEST_EXPECTED_RESPONSE_BASE,
+          scope: map.scope,
+          actions: {
+            readOnly: expected,
+            reports: true,
+          },
+        });
       });
     });
   });

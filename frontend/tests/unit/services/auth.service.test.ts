@@ -7,12 +7,11 @@
  *   Anthony Leon
  */
 import '@testing-library/jest-dom';
-import UnauthorizedError from '../../../src/exceptions/UnauthorizedException';
 import { IApiService } from '../../../src/services/api/IApiService';
 import {
   buildAuthRequestOptions,
+  fetchUser,
   hasSessionEvidence,
-  isAuthenticated,
   logout,
   redirectToLogin,
   refreshTokens,
@@ -47,28 +46,22 @@ describe('Auth Service', () => {
     sessionStorage.clear();
   });
 
-  describe('isAuthenticated', () => {
-    it('should return user if authenticated', async () => {
-      const mockUser = MOCK_USER;
-      (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockUser);
+  describe('fetchUser', () => {
+    it('should call request with correct parameters and return user', async () => {
+      (mockApiService.request as jest.Mock).mockResolvedValueOnce(MOCK_USER);
 
-      const user = await isAuthenticated(mockApiService);
-      expect(user).toEqual(mockUser);
+      const result = await fetchUser(mockApiService);
+
       expect(mockApiService.request).toHaveBeenCalledWith('/getUser', 'GET', {
         credentials: 'include',
       });
+      expect(result).toEqual(MOCK_USER);
     });
 
-    it('should throw UnauthorizedError if response is 401', async () => {
-      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new UnauthorizedError());
+    it('should throw error when request fails', async () => {
+      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('Network error'));
 
-      await expect(isAuthenticated(mockApiService)).rejects.toThrow(UnauthorizedError);
-    });
-
-    it('should throw an error for non-200 responses', async () => {
-      (mockApiService.request as jest.Mock).mockRejectedValueOnce(new Error('HTTP error: 500'));
-
-      await expect(isAuthenticated(mockApiService)).rejects.toThrow('HTTP error: 500');
+      await expect(fetchUser(mockApiService)).rejects.toThrow('Network error');
     });
   });
 

@@ -102,7 +102,7 @@ describe('Report Controller', () => {
       header: vi.fn().mockReturnThis(),
     };
 
-    vi.mocked(Report.sequelize!.transaction).mockResolvedValue(mockTransaction);
+    vi.mocked((Report.sequelize as any).transaction).mockResolvedValue(mockTransaction);
 
     vi.clearAllMocks();
   });
@@ -1032,6 +1032,7 @@ describe('Report Controller', () => {
         filters,
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         false
@@ -1116,6 +1117,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         false
@@ -1161,6 +1163,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         1,
         10,
         false
@@ -1212,6 +1215,7 @@ describe('Report Controller', () => {
         [],
         VALID_USER_ID,
         [Roles.ADMIN],
+        [],
         undefined,
         undefined,
         true
@@ -1414,6 +1418,15 @@ describe('Report Controller', () => {
         cookies: { access_token: INVALID_TOKEN },
       });
 
+      const mockReport = {
+        dataValues: {
+          id: VALID_REPORT_ID,
+          scope: MapScope.PRIVATE,
+          owner: ANOTHER_USER_ID,
+        },
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
       const error = new Error('Failed to fetch user info');
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
 
@@ -1423,8 +1436,8 @@ describe('Report Controller', () => {
         HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
       );
       expect(mockReply.send).toHaveBeenCalledWith({
-        details: "Forbidden access to report",
         error: 'Error updating report',
+        details: "Forbidden access to report",
       });
     });
 
@@ -1637,6 +1650,46 @@ describe('Report Controller', () => {
       });
     });
 
+    it('should return forbidden when user does not have read access to report', async () => {
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
+      const anotherUserId = ANOTHER_USER_ID;
+
+      const getReportFileRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        owner: anotherUserId,
+        scope: MapScope.PRIVATE,
+        restricted_read: [],
+        restricted_write: [],
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles: [Roles.USER],
+      } as any);
+
+      await getReportFile(getReportFileRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error generating report file report',
+        details: 'Forbidden access to report',
+      });
+      expect(generateReportWithInstanceService).not.toHaveBeenCalled();
+    });
+
     it('should handle "is required" service error', async () => {
       const mapId = VALID_MAP_ID;
       const reportId = VALID_REPORT_ID;
@@ -1778,7 +1831,7 @@ describe('Report Controller', () => {
         commit: vi.fn(),
         rollback: vi.fn(),
       };
-      vi.mocked(Report.sequelize!.transaction).mockResolvedValue(
+      vi.mocked((Report.sequelize as any).transaction).mockResolvedValue(
         mockTransaction
       );
     });

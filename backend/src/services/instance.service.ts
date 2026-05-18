@@ -95,6 +95,7 @@ export async function listInstancesService(
   filters: FilterParams[],
   userId: string,
   roles: string[],
+  permissions: string[],
   page?: number,
   pageSize?: number
 ): Promise<
@@ -112,6 +113,7 @@ export async function listInstancesService(
     [],
     userId,
     roles,
+    permissions,
     'scope'
   );
 

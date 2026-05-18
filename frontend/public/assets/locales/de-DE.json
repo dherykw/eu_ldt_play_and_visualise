@@ -285,6 +285,20 @@
         "RESTRICTED": "Eingeschränkt",
         "PRIVATE": "Privat"
       },
+      "scopesInfo":{
+        "public":{
+          "title": "Öffentlicher Geltungsbereich",
+          "description": "Jeder kann diese Karte im Nur-Lese-Modus anzeigen."
+        },
+        "restricted":{
+          "title": "Eingeschränkter Geltungsbereich",
+          "description": "Nur Benutzer mit den ausgewählten Rollen und Berechtigungen können auf diese Karte zugreifen."
+        },
+        "private":{
+          "title": "Privater Geltungsbereich",
+          "description": "Nur authentifizierte Benutzer innerhalb Ihrer Organisation können auf diese Karte zugreifen."
+        }
+      }, 
       "colorTypes": {
         "FIX": "Fest",
         "NUM": "Nach Wert",
@@ -724,7 +738,11 @@
     "creation_date": "Erstellungsdatum",
     "date_range_invalid": "Das Startdatum muss vor dem Enddatum liegen",
     "reset": "Zurücksetzen",
-    "apply": "Anwenden"
+    "apply": "Anwenden",
+    "restricted_read": "Nur-Lese-Zugriff",
+    "restricted_write": "Vollzugriff",
+    "restricted_read_placeholder": "Nur-Lese-Berechtigungen auswählen",
+    "restricted_write_placeholder": "Vollzugriffsberechtigungen auswählen"
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

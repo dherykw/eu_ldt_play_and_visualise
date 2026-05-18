@@ -1650,6 +1650,46 @@ describe('Report Controller', () => {
       });
     });
 
+    it('should return forbidden when user does not have read access to report', async () => {
+      const mapId = VALID_MAP_ID;
+      const reportId = VALID_REPORT_ID;
+      const userId = VALID_USER_ID;
+      const anotherUserId = ANOTHER_USER_ID;
+
+      const getReportFileRequest = createMockRequest<{
+        Params: { mapId: string; reportId: string };
+      }>({
+        params: { mapId, reportId },
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      const mockReport = {
+        id: reportId,
+        name: 'Test Report',
+        owner: anotherUserId,
+        scope: MapScope.PRIVATE,
+        restricted_read: [],
+        restricted_write: [],
+      };
+
+      vi.mocked(getReportDataById).mockResolvedValue(mockReport as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: userId },
+        roles: [Roles.USER],
+      } as any);
+
+      await getReportFile(getReportFileRequest, mockReply as FastifyReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error generating report file report',
+        details: 'Forbidden access to report',
+      });
+      expect(generateReportWithInstanceService).not.toHaveBeenCalled();
+    });
+
     it('should handle "is required" service error', async () => {
       const mapId = VALID_MAP_ID;
       const reportId = VALID_REPORT_ID;

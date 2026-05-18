@@ -434,6 +434,14 @@ test.describe('Maps', () => {
       restricted_write: createPayload.restricted_write,
     });
 
+    const technicianTryToEdit = await technicianApi.put(baseURL + `/maps/${id}`, {
+      data: { ...createPayload },
+    });
+    expect(technicianTryToEdit.status(), 'Technician should not be able to edit with read-only access').toBe(403);
+
+    const technicianTryToDelete = await technicianApi.delete(baseURL + `/maps/${id}`);
+    expect(technicianTryToDelete.status(), 'Technician should not be able to delete with read-only access').toBe(403);
+
     await verifyMapAccess(id, name, userApi, 'USER with read access', {
       status: 200,
       shouldBeInList: true,
@@ -441,6 +449,13 @@ test.describe('Maps', () => {
       restricted_read: newRestrictedRead,
       restricted_write: createPayload.restricted_write,
     });
+    const userTryToEdit = await userApi.put(baseURL + `/maps/${id}`, {
+      data: { ...createPayload },
+    });
+    expect(userTryToEdit.status(), 'User should not be able to edit with read-only access').toBe(403);
+
+    const userTryToDelete = await userApi.delete(baseURL + `/maps/${id}`);
+    expect(userTryToDelete.status(), 'User should not be able to delete with read-only access').toBe(403);
 
     // Full access for all logged users
     const newRestrictedWrite = [...createPayload.restricted_write, 'scope.openid'];
@@ -468,10 +483,10 @@ test.describe('Maps', () => {
       restricted_write: newRestrictedWrite,
     });
 
-    await verifyMapAccess(id, name, userApi, 'USER with write access', {
+    await verifyMapAccess(id, name, userApi, 'USER does not have write access', {
       status: 200,
       shouldBeInList: true,
-      actions: { readOnly: false, reports: false },
+      actions: { readOnly: true, reports: false },
       restricted_read: createPayload.restricted_read,
       restricted_write: newRestrictedWrite,
     });

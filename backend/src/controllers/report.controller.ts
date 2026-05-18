@@ -174,8 +174,15 @@ async function validateReportForWriteOperation(
     restricted_write: report.restricted_write,
   });
 
-  if (!hasAccess.success || !hasAccess.userId) {
+  if (!hasAccess.hasWriteAccess) {
     await transaction.rollback();
+    sendError(
+      req,
+      res,
+      HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN,
+      operation,
+      FORBIDDEN_MESSAGE
+    );
     return { success: false, userId: null, report: null };
   }
 

@@ -38,7 +38,6 @@ const TEST_MAP_DATA: MapResponse = {
 };
 
 const USER_PERMISSIONS = [
-  `resource_access.tool1.roles.${Roles.USER}`,
   'groups.TestGroup',
 ];
 
@@ -558,7 +557,7 @@ describe('getReadWriteAccess', () => {
         restricted_write: USER_PERMISSIONS,
       },
       'user-456',
-      [Roles.USER],
+      [Roles.TECHNICIAN],
       USER_PERMISSIONS
     );
 
@@ -582,7 +581,26 @@ describe('getReadWriteAccess', () => {
     });
   });
 
-  it('should grant read access when user has only write permissions on RESTRICTED scope', () => {
+  it('should grant read and write access when technician has only write permissions on RESTRICTED scope', () => {
+    const result = getReadWriteAccess(
+      {
+        owner: 'owner-123',
+        scope: MapScope.RESTRICTED,
+        restricted_read: ['other.permission'],
+        restricted_write: USER_PERMISSIONS,
+      },
+      'user-456',
+      [Roles.TECHNICIAN],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: true,
+      hasWriteAccess: true,
+    });
+  });
+
+  it('should grant read access only when USER has only write permissions on RESTRICTED scope', () => {
     const result = getReadWriteAccess(
       {
         owner: 'owner-123',
@@ -597,7 +615,7 @@ describe('getReadWriteAccess', () => {
 
     expect(result).toEqual({
       hasReadAccess: true,
-      hasWriteAccess: true,
+      hasWriteAccess: false,
     });
-  });
+  });  
 });

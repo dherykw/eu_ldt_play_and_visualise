@@ -28,35 +28,48 @@ interface Data {
   restricted_write?: string[];
 }
 
+function hasMatchingPermission(userPermissions: string[], allowedPermissions?: string[]): boolean {
+    if (!allowedPermissions || allowedPermissions.length === 0) {
+        return false;
+    }
+    return userPermissions.some(perm => allowedPermissions.includes(perm));
+}
+
 export function hasAccessToRecord(action: AccessType, data: Data, user: User): boolean {
     const isAdmin = user.roles.includes(Roles.ADMIN);
     const isTechnician = user.roles.includes(Roles.TECHNICIAN);
     const isOwner = user.id === data.owner;
-    const isPublic = data.scope === MapScope.PUBLIC;
-    const isRestricted = data.scope === MapScope.RESTRICTED;
 
     if (isAdmin || isOwner) {
         return true;
     }
 
+    const { scope, restricted_read, restricted_write } = data;
+
     if (action === AccessTypeEnum.READ) {
-        if (isPublic) {
+        if (scope === MapScope.PUBLIC) {
             return true;
         }
         
-        if (isRestricted) {
-            if (!data.restricted_read || data.restricted_read.length === 0) {
-                return isTechnician;
-            }
-            return user.permissions.some(perm => data.restricted_read?.includes(perm));
+        if (scope === MapScope.PRIVATE) {
+            return isTechnician;
         }
         
-        return isTechnician;
+        if (scope === MapScope.RESTRICTED) {
+            if (!restricted_read || restricted_read.length === 0) {
+                return isTechnician;
+            }
+            const hasReadPerm = hasMatchingPermission(user.permissions, restricted_read);
+            const hasWritePerm = hasMatchingPermission(user.permissions, restricted_write);
+            return hasReadPerm || hasWritePerm;
+        }
+        
+        return false;
     }
 
     if (action === AccessTypeEnum.WRITE) {
-        if (isRestricted && data.restricted_write && data.restricted_write.length > 0) {
-            return user.permissions.some(perm => data.restricted_write?.includes(perm));
+        if (scope === MapScope.RESTRICTED && isTechnician) {
+            return hasMatchingPermission(user.permissions, restricted_write);
         }
         
         return false;

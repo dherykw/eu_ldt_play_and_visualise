@@ -481,6 +481,17 @@ test.describe('Reports CRUD', () => {
       restricted_write: createPayload.restricted_write,
     });
 
+    const technicianTryToEdit = await technicianApi.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
+      data: {
+        ...createPayload,
+        restricted_read: newRestrictedRead,
+      },
+    });
+    expect(technicianTryToEdit.status(), 'Technician should not be able to edit with read-only access').toBe(403);
+
+    const technicianTryToDelete = await technicianApi.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
+    expect(technicianTryToDelete.status(), 'Technician should not be able to delete with read-only access').toBe(403);
+
     await verifyReportAccess(mapId, reportId, name, userApi, 'USER with read access', {
       status: 200,
       shouldBeInList: true,
@@ -488,6 +499,18 @@ test.describe('Reports CRUD', () => {
       restricted_read: newRestrictedRead,
       restricted_write: createPayload.restricted_write,
     });
+
+    const userTryToEdit = await userApi.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
+      data: {
+        ...createPayload,
+        restricted_read: newRestrictedRead,
+      },
+    });
+    expect(userTryToEdit.status(), 'User should not be able to edit with read-only access').toBe(403);
+
+    const userTryToDelete = await userApi.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
+    expect(userTryToDelete.status(), 'User should not be able to delete with read-only access').toBe(403);
+
 
     // Full access for all logged users
     const newRestrictedWrite = [...createPayload.restricted_write, 'scope.openid'];
@@ -515,10 +538,10 @@ test.describe('Reports CRUD', () => {
       restricted_write: newRestrictedWrite,
     });
 
-    await verifyReportAccess(mapId, reportId, name, userApi, 'USER with write access', {
+    await verifyReportAccess(mapId, reportId, name, userApi, 'USER does not have write access', {
       status: 200,
       shouldBeInList: true,
-      actions: { readOnly: false },
+      actions: { readOnly: true },
       restricted_read: createPayload.restricted_read,
       restricted_write: newRestrictedWrite,
     });

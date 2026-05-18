@@ -71,18 +71,54 @@ export function RestrictedPermissionField<T extends FieldValues>({
 
   if (isReadOnly) {
     return (
-      <TextField
-        label={label}
-        value={readOnlyValue?.join(' ') ?? ''}
-        disabled
-        fullWidth
-        multiline
-        maxRows={5}
-        slotProps={{
-          input: { sx: inputStyleSx },
-          inputLabel: { shrink: true },
-        }}
-      />
+      <Box sx={{ width: '100%' }}>
+        <TextField
+          label={label}
+          value=""
+          fullWidth
+          placeholder={placeholder}
+          slotProps={{
+            input: { sx: inputStyleSx, readOnly: true },
+            inputLabel: { shrink: true },
+          }}
+        />
+        {readOnlyValue && readOnlyValue.length > 0 && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              mt: 1,
+            }}
+          >
+            {readOnlyValue.map((value) => (
+              <Tooltip key={value} title={value} placement="top">
+                <Chip
+                  label={`\u200E${value}`}
+                  sx={{
+                    maxWidth: '100%',
+                    height: '32px',
+                    borderRadius: '8px',
+                    '&.MuiChip-root': {
+                      backgroundColor: 'transparent',
+                    },
+                    '& .MuiChip-label': {
+                      ...theme.typography.labelLarge,
+                      direction: 'rtl',
+                      textAlign: 'left',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      fontWeight: 400,
+                    },
+                    border: '1px solid #BFC8CA',
+                  }}
+                />
+              </Tooltip>
+            ))}
+          </Box>
+        )}
+      </Box>
     );
   }
 
@@ -112,7 +148,7 @@ export function RestrictedPermissionField<T extends FieldValues>({
                 field.onChange(newValue.map((opt) => opt.value));
               }}
               onBlur={field.onBlur}
-              renderTags={() => null}
+              slotProps={{ chip: { sx: { display: 'none' } } }}
               renderOption={(renderProps, option) => {
                 const isSelected = selectedValues.includes(option.value);
                 const { key, ...restProps } = renderProps;

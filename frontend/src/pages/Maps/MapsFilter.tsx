@@ -14,6 +14,7 @@ import FilterPanelContent from '../../components/Filters/FilterPanelContent';
 import FilterSection from '../../components/Filters/FilterSection';
 import { useFilterPanel } from '../../components/Filters/useFilterPanel';
 import { IFilter, IFilterOperator } from '../../config/interfaces';
+import { ACCESS_PERMISSIONS } from '../../config/routes.const';
 import { useActiveSession } from '../../context/ActiveSessionContext';
 import { useApiService } from '../../context/ApiServiceContext';
 import { DataLayerModel } from '../../models/dataLayers.model';
@@ -31,6 +32,10 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
   const { t } = useTranslation();
   const { user } = useActiveSession();
   const apiService = useApiService();
+  const canFilter = [ACCESS_PERMISSIONS.ADMIN, ACCESS_PERMISSIONS.TECHNICIAN].some((role) =>
+    user?.roles?.includes(role),
+  );
+
   const [tempScope, setTempScope] = useState<string>('');
   const [tempStyle, setTempStyle] = useState<string>('');
   const [dataLayers, setDataLayers] = useState<DataLayerModel[]>([]);
@@ -67,10 +72,10 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
       });
       setDataLayersMap(map);
     };
-    if (user) {
+    if (canFilter) {
       void fetchDataLayers();
     }
-  }, [apiService, user]);
+  }, [apiService, canFilter]);
 
   useEffect(() => {
     if (showFiltersPanel) {
@@ -130,7 +135,7 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
         />
       )}
 
-      {user && styleFilter && (
+      {user && canFilter && styleFilter && (
         <AppliedFilterChip
           label={t('domains.maps.fields.style')}
           value={getStyleFilterValue(styleFilter.value as string)}
@@ -150,14 +155,16 @@ function MapsFilter({ onFiltersChange, currentFilters }: MapsFilterProps) {
             isOptionEqualToValue={isScopeEqual}
           />
 
-          <FilterAutocomplete
-            value={dataLayers.find((dl) => dl.id === tempStyle) ?? null}
-            onChange={handleStyleChange}
-            options={dataLayers}
-            getOptionLabel={getStyleLabel}
-            label={t('domains.maps.fields.style')}
-            isOptionEqualToValue={isStyleEqual}
-          />
+          {canFilter && (
+            <FilterAutocomplete
+              value={dataLayers.find((dl) => dl.id === tempStyle) ?? null}
+              onChange={handleStyleChange}
+              options={dataLayers}
+              getOptionLabel={getStyleLabel}
+              label={t('domains.maps.fields.style')}
+              isOptionEqualToValue={isStyleEqual}
+            />
+          )}
         </FilterPanelContent>
 
         <FilterPanelActions

@@ -52,7 +52,7 @@ describe('MapSummaryContent', () => {
     translation: mockTranslation,
     mapScope: 'PUBLIC',
     onClose: mockOnClose,
-    isUserLoggedIn: true,
+    isUserLoggedInAndHasRole: true,
   };
 
   beforeEach(() => {
@@ -1093,7 +1093,7 @@ describe('MapSummaryContent', () => {
     });
   });
 
-  describe('isUserLoggedIn behavior', () => {
+  describe('isUserLoggedInAndHasRole behavior', () => {
     const layersWithDataLayer: LayerMapSummary[] = [
       {
         id: 'layer-1',
@@ -1139,7 +1139,7 @@ describe('MapSummaryContent', () => {
       render(
         <MapSummaryContent
           {...defaultProps}
-          isUserLoggedIn={false}
+          isUserLoggedInAndHasRole={false}
           dataLayers={dataLayersData}
           layers={layersWithDataLayer}
           plots={plotsWithDataLayer}
@@ -1153,7 +1153,7 @@ describe('MapSummaryContent', () => {
       render(
         <MapSummaryContent
           {...defaultProps}
-          isUserLoggedIn={true}
+          isUserLoggedInAndHasRole={true}
           dataLayers={dataLayersData}
           layers={layersWithDataLayer}
           plots={plotsWithDataLayer}
@@ -1167,7 +1167,7 @@ describe('MapSummaryContent', () => {
       render(
         <MapSummaryContent
           {...defaultProps}
-          isUserLoggedIn={false}
+          isUserLoggedInAndHasRole={false}
           dataLayers={[]}
           layers={layersWithDataLayer}
           plots={[]}
@@ -1182,7 +1182,7 @@ describe('MapSummaryContent', () => {
       render(
         <MapSummaryContent
           {...defaultProps}
-          isUserLoggedIn={true}
+          isUserLoggedInAndHasRole={true}
           dataLayers={[]}
           layers={layersWithDataLayer}
           plots={[]}
@@ -1196,7 +1196,7 @@ describe('MapSummaryContent', () => {
       render(
         <MapSummaryContent
           {...defaultProps}
-          isUserLoggedIn={false}
+          isUserLoggedInAndHasRole={false}
           dataLayers={[]}
           layers={[]}
           plots={plotsWithDataLayer}

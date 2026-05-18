@@ -99,7 +99,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
-          isUserLoggedIn={true}
+          isUserLoggedInAndHasRole={true}
         />,
       );
 
@@ -114,7 +114,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
-        isUserLoggedIn: true,
+        isUserLoggedInAndHasRole: true,
       });
     });
 
@@ -130,7 +130,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
-          isUserLoggedIn={true}
+          isUserLoggedInAndHasRole={true}
         />,
       );
 
@@ -145,7 +145,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
-        isUserLoggedIn: true,
+        isUserLoggedInAndHasRole: true,
       });
     });
 
@@ -161,7 +161,7 @@ describe('MapsFormSummaryDialog', () => {
           plots={mockPlots}
           layers={mockLayers}
           municipalities={mockMunicipalities}
-          isUserLoggedIn={true}
+          isUserLoggedInAndHasRole={true}
         />,
       );
 
@@ -176,7 +176,7 @@ describe('MapsFormSummaryDialog', () => {
         plots: mockPlots,
         layers: mockLayers,
         municipalities: mockMunicipalities,
-        isUserLoggedIn: true,
+        isUserLoggedInAndHasRole: true,
       });
     });
   });

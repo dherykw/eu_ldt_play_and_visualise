@@ -29,7 +29,7 @@ interface MapSummaryContentProps {
   readonly translation: (key: string) => string;
   readonly mapScope?: string;
   readonly onClose: () => void;
-  readonly isUserLoggedIn: boolean;
+  readonly isUserLoggedInAndHasRole: boolean;
 }
 
 export default function MapSummaryContent({
@@ -44,7 +44,7 @@ export default function MapSummaryContent({
   dataLayers,
   translation,
   onClose,
-  isUserLoggedIn,
+  isUserLoggedInAndHasRole,
 }: MapSummaryContentProps): React.ReactElement {
   const theme = useTheme();
 
@@ -230,7 +230,7 @@ export default function MapSummaryContent({
         return type ? translation(`domains.maps.layers.types.${type}`) : 'N/A';
       },
     },
-    ...(isUserLoggedIn
+    ...(isUserLoggedInAndHasRole
       ? [
           {
             field: 'dataLayerName',
@@ -322,7 +322,7 @@ export default function MapSummaryContent({
         return plotType ? translation(`domains.plots.plotTypes.${plotType}`) : 'N/A';
       },
     },
-    ...(isUserLoggedIn
+    ...(isUserLoggedInAndHasRole
       ? [
           {
             field: 'dataLayerName',
@@ -415,7 +415,7 @@ export default function MapSummaryContent({
           />
         </Box>
       )}
-      {dataLayers && dataLayers.length > 0 && isUserLoggedIn && (
+      {dataLayers && dataLayers.length > 0 && isUserLoggedInAndHasRole && (
         <Box
           data-testid="map-summary-datalayers"
           sx={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}

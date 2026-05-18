@@ -462,6 +462,7 @@ test.describe('Maps', () => {
     const updateResWriteAccess = await adminApi.put(baseURL + `/maps/${id}`, {
       data: {
         ...createPayload,
+        restricted_read: [],
         restricted_write: newRestrictedWrite,
       },
     });
@@ -471,7 +472,7 @@ test.describe('Maps', () => {
       status: 200,
       shouldBeInList: true,
       actions: { readOnly: false, reports: true },
-      restricted_read: createPayload.restricted_read,
+      restricted_read: [],
       restricted_write: newRestrictedWrite,
     });
 
@@ -479,7 +480,7 @@ test.describe('Maps', () => {
       status: 200,
       shouldBeInList: true,
       actions: { readOnly: false, reports: true },
-      restricted_read: createPayload.restricted_read,
+      restricted_read: [],
       restricted_write: newRestrictedWrite,
     });
 
@@ -487,7 +488,7 @@ test.describe('Maps', () => {
       status: 200,
       shouldBeInList: true,
       actions: { readOnly: true, reports: false },
-      restricted_read: createPayload.restricted_read,
+      restricted_read: [],
       restricted_write: newRestrictedWrite,
     });
 

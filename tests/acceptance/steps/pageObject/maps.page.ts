@@ -441,8 +441,8 @@ export class MapsPage extends CommonPage {
     }
 
     async compareClickButton(buttonName: string, leftOrRight: string) {
-        const buttonsLocator = this.page.getByTestId('map-toolbar-side-by-side').nth(leftOrRight === 'right' ? 1 : 0)
-        await buttonsLocator.getByRole('button', {name: buttonName}).click()
+        const buttonsLocator = this.page.getByTestId(`map-compare-${leftOrRight}`)
+        await buttonsLocator.getByText(buttonName).click()
     }
 
     async clickZoomButton(option: string) {

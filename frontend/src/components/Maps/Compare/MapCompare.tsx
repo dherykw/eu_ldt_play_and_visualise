@@ -77,6 +77,7 @@ function MapCompare({
           borderTopLeftRadius: '8px',
           borderBottomLeftRadius: '8px',
         }}
+        data-testid="map-compare-left"
       >
         <MapCompareOne
           sources={sources}
@@ -99,6 +100,7 @@ function MapCompare({
           borderTopRightRadius: '8px',
           borderBottomRightRadius: '8px',
         }}
+        data-testid="map-compare-right"
       >
         <MapCompareOne
           sources={sources}

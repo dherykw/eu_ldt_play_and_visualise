@@ -11,7 +11,7 @@ import { useActiveSession } from '../context/ActiveSessionContext';
 import { useAppConfigContext } from '../context/AppConfigContext';
 import FetchApiService from '../services/api/FetchApiService';
 import { CustomError } from '../services/api/IApiService';
-import { fetchUser, refreshTokens } from '../services/auth.service';
+import { fetchUser, redirectToLogin, refreshTokens } from '../services/auth.service';
 
 let refreshIntervalId: NodeJS.Timeout | undefined;
 
@@ -60,23 +60,30 @@ const useAuth = () => {
         sessionStorage.removeItem('auth_callback');
 
         // User authenticated via cookie, set up token refresh
-        const refreshResponse = await refreshTokens(apiService);
-        let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
-        if (refreshResponse?.message) {
-          refreshInterval = Number.parseInt(refreshResponse.message, 10);
-        }
-
-        clearRefreshInterval();
-        refreshIntervalId = setInterval(async () => {
-          try {
-            await refreshTokens(apiService);
-          } catch (error) {
-            if (!(error instanceof CustomError && error.category === 'network')) {
-              setExpiredActiveSession(true);
-            }
-            clearRefreshInterval();
+        try {
+          const refreshResponse = await refreshTokens(apiService);
+          let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
+          if (refreshResponse?.message) {
+            refreshInterval = Number.parseInt(refreshResponse.message, 10);
           }
-        }, refreshInterval);
+
+          clearRefreshInterval();
+          refreshIntervalId = setInterval(async () => {
+            try {
+              await refreshTokens(apiService);
+            } catch (error) {
+              if (!(error instanceof CustomError && error.category === 'network')) {
+                setExpiredActiveSession(true);
+              }
+              clearRefreshInterval();
+            }
+          }, refreshInterval);
+        } catch {
+          if (sessionStorage.getItem('token') === null) {
+            redirectToLogin(config.apiBaseUrl);
+            return;
+          }
+        }
       } catch {
         // Silent fail - continue as anonymous user
         sessionStorage.removeItem('auth_callback');

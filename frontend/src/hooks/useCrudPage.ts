@@ -24,6 +24,7 @@ import {
 } from '../crud/crudReducer';
 import { getShowUI } from '../crud/getShowUI';
 import type { CrudPageConfig, CrudPageResult } from '../crud/types';
+import { CustomError } from '../services/api/IApiService';
 import { DependencyResponse } from '../types/dependencies.types';
 import { useCrudHandlersFactory } from './crud/useCrudHandlersFactory';
 import { useCrudListLifecycle } from './crud/useCrudListLifecycle';
@@ -197,8 +198,8 @@ export function useCrudPage<TModel extends { id: string }, TFormData>(
       try {
         const record = await recordLoader.loadById(recordLoader.recordId);
         dispatch({ type: CAT.VIEW_FORM_REQ, payload: record });
-      } catch {
-        recordLoader.onNotFound();
+      } catch (error) {
+        navigate(error instanceof CustomError ? `/${error.code}` : '/400');
       }
     };
 

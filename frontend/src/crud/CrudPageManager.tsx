@@ -28,7 +28,6 @@ interface CrudPageWrapperProps<TModel extends { id: string }, TFormData> {
   readonly recordLoader?: {
     recordId: string;
     loadById: (id: string) => Promise<TModel>;
-    onNotFound: () => void;
   };
 }
 

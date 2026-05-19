@@ -990,7 +990,7 @@ describe('Maps component', () => {
       mockParamsId = undefined;
     });
 
-    it('should navigate to /404 when id param exists but record is not found', async () => {
+    it('should navigate to /400 when id param exists but record is not found', async () => {
       mockParamsId = 'non-existent-id';
 
       (mockApiService.request as jest.Mock).mockRejectedValue(new Error('Not found'));
@@ -1012,7 +1012,7 @@ describe('Maps component', () => {
       });
 
       await waitFor(() => {
-        expect(mockNavigateGlobal).toHaveBeenCalledWith('/404');
+        expect(mockNavigateGlobal).toHaveBeenCalledWith('/400');
       });
 
       mockParamsId = undefined;

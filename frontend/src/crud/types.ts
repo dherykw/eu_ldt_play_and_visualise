@@ -4,10 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import type { CrudViewProps, FiltersProps, ListProps } from './CrudView';
-import type { CrudStateType } from './crudReducer';
 import type { FormComponentRenderProps } from '../components/Forms/FormManager';
 import type { Crumb } from '../config/interfaces';
+import type { CrudViewProps, FiltersProps, ListProps } from './CrudView';
+import type { CrudStateType } from './crudReducer';
 
 export interface CrudPageConfig<TModel, TFormData> {
   domain: string | (() => string);
@@ -43,7 +43,6 @@ export interface CrudPageConfig<TModel, TFormData> {
   recordLoader?: {
     recordId: string;
     loadById: (id: string) => Promise<TModel>;
-    onNotFound: () => void;
   };
 }
 

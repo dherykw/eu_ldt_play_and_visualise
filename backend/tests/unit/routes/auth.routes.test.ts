@@ -331,7 +331,7 @@ describe('authRoutes', () => {
     });
   });
 
-  test('POST /auth/logout returns 500 on authProvider.logout error', async () => {
+  test('POST /auth/logout returns 401 on authProvider.logout error', async () => {
     vi.spyOn(authProvider, 'logout').mockRejectedValue(
       new Error('Logout error')
     );
@@ -342,9 +342,7 @@ describe('authRoutes', () => {
       cookies: { id_token: 'invalid_id_token' },
     });
 
-    expect(response.statusCode).toBe(500);
-    // Controller sends error without 'detail' field, causing serialization issues
-    // Just verify we get a 500 status code
+    expect(response.statusCode).toBe(401);
   });
 
   test('GET /auth/callback sets cookies with domain when COOKIE_DOMAIN is set', async () => {

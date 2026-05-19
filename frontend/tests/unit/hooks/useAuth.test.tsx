@@ -245,21 +245,24 @@ describe('useAuth', () => {
     expect(result.current.user).toBe(null);
   });
 
-  test('should skip fetch when user already exists in context', async () => {
-    (useActiveSession as jest.Mock).mockReturnValue({
-      user: MOCK_USER,
-      setUser,
-      setExpiredActiveSession,
+  test('should return early when config is not available', async () => {
+    (useAppConfigContext as jest.Mock).mockReturnValue({
+      config: null,
+      loading: false,
+      error: null,
     });
 
     const { result } = renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
-    expect(result.current.loading).toBe(false);
-    expect(result.current.user).toEqual(MOCK_USER);
-    expect(refreshTokens).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(result.current.user).toBe(null);
     expect(fetchUser).not.toHaveBeenCalled();
+    expect(refreshTokens).not.toHaveBeenCalled();
   });
 
   test('should always attempt fetchUser and silently fail if not authenticated', async () => {
@@ -308,7 +311,6 @@ describe('useAuth', () => {
 
     expect(result.current.user).toEqual(MOCK_USER);
 
-    // Simulate user being cleared in context (e.g. logout from another tab)
     (useActiveSession as jest.Mock).mockReturnValue({
       user: null,
       setUser,
@@ -318,5 +320,33 @@ describe('useAuth', () => {
     rerender();
 
     expect(result.current.user).toBe(null);
+  });
+
+  test('should redirect to login when refreshTokens fails and no token in sessionStorage', async () => {
+    const sessionStorageMock = {
+      getItem: jest.fn().mockReturnValue(null),
+      removeItem: jest.fn(),
+    };
+    Object.defineProperty(window, 'sessionStorage', {
+      value: sessionStorageMock,
+      writable: true,
+    });
+
+    (fetchUser as jest.Mock).mockResolvedValue(MOCK_USER);
+    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Token refresh failed'));
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(fetchUser).toHaveBeenCalledWith(mockApiService);
+    expect(setUser).toHaveBeenCalledWith(MOCK_USER);
+    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
+    expect(sessionStorageMock.getItem).toHaveBeenCalledWith('token');
+    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 });

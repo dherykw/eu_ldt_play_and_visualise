@@ -12,6 +12,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { authProvider } from '../providers/provider-resolver.js';
 import {
+  clearAuthCookies,
   extractTokensFromRequest,
   getUserPermission,
   performLogout,
@@ -38,13 +39,14 @@ export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   try {
     const { userInfo, roles } = await authProvider.getUserInfo(accessToken);
 
-    userInfo.permissions = getUserPermissions(userInfo); 
+    userInfo.permissions = getUserPermissions(userInfo);
     userInfo.roles = roles;
 
     return reply.code(200).send(userInfo);
   } catch (err: any) {
     if (err.message?.includes('Failed to fetch user info')) {
       request.raw.context!.errorMessage = err.message;
+      clearAuthCookies(reply, process.env.COOKIE_DOMAIN, request.cookies);
       return reply
         .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
         .send({ error: 'Failed to fetch user info' });
@@ -167,35 +169,61 @@ export async function refreshToken(
   }
 }
 
+async function attemptLogout(idToken: string): Promise<boolean> {
+  try {
+    await authProvider.logout(idToken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getIdTokens(request: FastifyRequest): {
+  fromHeader?: string;
+  fromCookie?: string;
+} {
+  let fromHeader: string | undefined;
+  
+  if (request.headers?.authorization) {
+    fromHeader = extractTokensFromRequest(request).idToken;
+  }
+  
+  return {
+    fromHeader,
+    fromCookie: request.cookies?.id_token,
+  };
+}
+
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'logout';
-  const { idToken } = extractTokensFromRequest(request);
 
-  if (!idToken) {
+  clearAuthCookies(reply, process.env.COOKIE_DOMAIN, request.cookies);
+
+  const { fromHeader, fromCookie } = getIdTokens(request);
+
+  if (!fromHeader && !fromCookie) {
     request.raw.context!.errorMessage = 'ID token is missing';
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'ID token is missing, cannot log out' });
   }
 
-  try {
-    await performLogout(idToken, reply, process.env.COOKIE_DOMAIN, request.cookies);
+  const logoutResults = await Promise.all([
+    fromHeader ? attemptLogout(fromHeader) : Promise.resolve(false),
+    fromCookie ? attemptLogout(fromCookie) : Promise.resolve(false),
+  ]);
 
+  const successfulLogout = logoutResults.some((result) => result);
+
+  if (successfulLogout) {
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Logged out successfully' });
-  } catch (err: any) {
-    if (err.message?.includes('Failed to logout')) {
-      request.raw.context!.errorMessage = err.message;
-      return reply
-        .code(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-        .send({ error: 'Failed to logout' });
-    }
-
-    serializeErrorForLogging(request, err);
-    return reply.code(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-      error: 'An unexpected error occurred while logging out',
-    });
   }
+
+  request.raw.context!.errorMessage = 'Failed to log out user';
+  return reply
+    .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+    .send({ error: 'Failed to log out user' });
 }

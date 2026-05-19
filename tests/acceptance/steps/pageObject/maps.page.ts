@@ -434,8 +434,8 @@ export class MapsPage extends CommonPage {
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
         await this.waitForZoomToNotChange(1)
-        const leftMap = await this.mapCompareLocator.nth(0).screenshot();
-        const rightMap = await this.mapCompareLocator.nth(1).screenshot();
+        const leftMap = await this.mapCompareLocator.nth(0).locator('canvas').screenshot();
+        const rightMap = await this.mapCompareLocator.nth(1).locator('canvas').screenshot();
 
         await compareImages(leftMap, rightMap, !isNotSame, 50)
     }

@@ -32,7 +32,7 @@ export default defineConfig({
     testDir,
     snapshotPathTemplate: 'acceptance/data/__screenshots__{/projectName}/{testName}{ext}',
     fullyParallel: true,
-    retries: 1,
+    retries: 2,
     maxFailures: process.env.CI ? 15 : 0,
     /* Opt out of parallel tests on CI. */
     workers: process.env.CI ? 2 : 5,

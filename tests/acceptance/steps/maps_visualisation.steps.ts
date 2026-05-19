@@ -111,7 +111,7 @@ When(/^I click on "([^"]*)" in (left|right) map$/, async ({}, buttonName: string
 });
 When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
     await page.getByRole('button', {name: 'Hide layer'}).nth(layerRow - 1).click()
-    await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
+    await page.keyboard.press('Escape');
 });
 
 Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDisabled: string) => {

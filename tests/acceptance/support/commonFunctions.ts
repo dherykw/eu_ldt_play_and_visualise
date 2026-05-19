@@ -164,7 +164,7 @@ export async function compareImages(image1: any, image2: any, isSame?: boolean, 
         alpha: 0.1, // Opacity of original image in diff output
         aaColor: [255, 255, 0], // Color of anti-aliased pixels in diff output
         diffColor: [255, 0, 255], // Color of different pixels in diff output
-        diffColorAlt: null, // Alternative color to use for different pixels
+        // diffColorAlt: null, // Alternative color to use for different pixels
     });
 
     console.log(`Pixel difference count: ${pixelDiff}`);

@@ -1384,7 +1384,7 @@ describe('Auth Controller', () => {
       expect(authProvider.logout).toHaveBeenCalledWith(ID_TOKEN_MOCK);
       expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'ID token is missing, cannot log out',
+        error: 'Failed to log out user',
       });
     });
 
@@ -1453,7 +1453,7 @@ describe('Auth Controller', () => {
       expect(authProvider.logout).not.toHaveBeenCalled();
       expect(mockReply.status).toHaveBeenCalledWith(401);
       expect(mockReply.send).toHaveBeenCalledWith({
-        error: 'Failed to log out user',
+        error: 'ID token is missing, cannot log out',
       });
     });
   });

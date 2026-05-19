@@ -169,58 +169,61 @@ export async function refreshToken(
   }
 }
 
+async function attemptLogout(idToken: string): Promise<boolean> {
+  try {
+    await authProvider.logout(idToken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getIdTokens(request: FastifyRequest): {
+  fromHeader?: string;
+  fromCookie?: string;
+} {
+  let fromHeader: string | undefined;
+  
+  if (request.headers?.authorization) {
+    fromHeader = extractTokensFromRequest(request).idToken;
+  }
+  
+  return {
+    fromHeader,
+    fromCookie: request.cookies?.id_token,
+  };
+}
+
 export async function logout(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
   request.raw.context!.function = 'logout';
 
-  let isLoggedOut = false;
-  let logoutError = 'Failed to log out user';
-
   clearAuthCookies(reply, process.env.COOKIE_DOMAIN, request.cookies);
 
-  let useCookieLogout: boolean | undefined;
+  const { fromHeader, fromCookie } = getIdTokens(request);
 
-  if (request.headers?.authorization) {
-    const idTokenFromHeader = extractTokensFromRequest(request).idToken;
-    if (idTokenFromHeader) {
-      try {
-        await authProvider.logout(idTokenFromHeader);
-        useCookieLogout = false;
-        isLoggedOut = true;
-      } catch (error) {
-        logoutError = String(error);
-        useCookieLogout = true;
-      }
-    }
-  } else {
-    useCookieLogout = true;
-  }
-
-  if (useCookieLogout && request.cookies?.id_token === undefined) {
+  if (!fromHeader && !fromCookie) {
     request.raw.context!.errorMessage = 'ID token is missing';
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
       .send({ error: 'ID token is missing, cannot log out' });
   }
 
-  if (useCookieLogout && request.cookies?.id_token !== undefined) {
-    try {
-      await authProvider.logout(request.cookies.id_token);
-      isLoggedOut = true;
-    } catch (error) {
-      logoutError = String(error);
-      isLoggedOut = false;
-    }
-  }
+  const logoutResults = await Promise.all([
+    fromHeader ? attemptLogout(fromHeader) : Promise.resolve(false),
+    fromCookie ? attemptLogout(fromCookie) : Promise.resolve(false),
+  ]);
 
-  if (isLoggedOut) {
+  const successfulLogout = logoutResults.some((result) => result);
+
+  if (successfulLogout) {
     return reply
       .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
       .send({ message: 'Logged out successfully' });
-  } else {
-    request.raw.context!.errorMessage = logoutError;
-    return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-      .send({ error: 'Failed to log out user' });
   }
+
+  request.raw.context!.errorMessage = 'Failed to log out user';
+  return reply
+    .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
+    .send({ error: 'Failed to log out user' });
 }

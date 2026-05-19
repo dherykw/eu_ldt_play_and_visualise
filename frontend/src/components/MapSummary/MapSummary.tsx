@@ -24,7 +24,7 @@ interface MapSummaryProps {
   readonly layers: MapLayer[];
   readonly plots: MapPlot[];
   readonly municipalities: MunicipalitiesModel[];
-  readonly isUserLoggedIn: boolean;
+  readonly isUserLoggedInAndHasRole: boolean;
 }
 
 function MapSummary({
@@ -37,7 +37,7 @@ function MapSummary({
   layers,
   plots,
   municipalities,
-  isUserLoggedIn,
+  isUserLoggedInAndHasRole,
 }: MapSummaryProps): React.ReactElement {
   const { t } = useTranslation();
   const apiService: IApiService = useContext(ApiServiceContext)!;
@@ -48,7 +48,7 @@ function MapSummary({
     municipalities,
     layers,
     plots,
-    isUserLoggedIn,
+    isUserLoggedInAndHasRole,
     mapStyleId,
   );
   return (
@@ -71,7 +71,7 @@ function MapSummary({
           plots={plotsData}
           translation={t}
           onClose={onClose}
-          isUserLoggedIn={isUserLoggedIn}
+          isUserLoggedInAndHasRole={isUserLoggedInAndHasRole}
         />
       }
     />

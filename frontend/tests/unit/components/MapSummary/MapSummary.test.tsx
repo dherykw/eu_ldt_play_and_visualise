@@ -108,7 +108,7 @@ describe('MapSummary', () => {
         updatedAt: '2025-01-01',
       },
     ] as MunicipalitiesModel[],
-    isUserLoggedIn: true,
+    isUserLoggedInAndHasRole: true,
   };
 
   beforeEach(() => {
@@ -135,7 +135,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -163,7 +163,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -192,7 +192,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -222,7 +222,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -260,7 +260,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -290,7 +290,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -347,7 +347,7 @@ describe('MapSummary', () => {
           layers={layers}
           plots={plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -383,7 +383,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -419,7 +419,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );
@@ -484,7 +484,7 @@ describe('MapSummary', () => {
           layers={defaultProps.layers}
           plots={defaultProps.plots}
           municipalities={defaultProps.municipalities}
-          isUserLoggedIn={defaultProps.isUserLoggedIn}
+          isUserLoggedInAndHasRole={defaultProps.isUserLoggedInAndHasRole}
         />
       </ApiServiceContext.Provider>,
     );

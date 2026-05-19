@@ -532,6 +532,26 @@ describe('getUserPermissions', () => {
 
     expect(result).toEqual(['resource_access.test1.roles.Admin']);
   });
+
+  it('should handle top-level string values without splitting by space', async () => {
+    const decodedAccessToken = {
+      aud: 'single-audience',
+      permissions: 'read:all',
+      resource_access: {
+        test1: {
+          roles: ['Admin'],
+        },
+      },
+    };
+
+    const result = getUserPermissions(decodedAccessToken);
+
+    expect(result).toEqual([
+      'resource_access.test1.roles.Admin',
+      'aud.single-audience',
+      'permissions.read:all',
+    ]);
+  });
 });
 
 describe('getReadWriteAccess', () => {
@@ -618,4 +638,23 @@ describe('getReadWriteAccess', () => {
       hasWriteAccess: false,
     });
   });  
+
+  it('should grant read access only when USER has only write permissions and empty restricted_read on RESTRICTED scope', () => {
+    const result = getReadWriteAccess(
+      {
+        owner: 'owner-123',
+        scope: MapScope.RESTRICTED,
+        restricted_read: [],
+        restricted_write: USER_PERMISSIONS,
+      },
+      'user-456',
+      [Roles.USER],
+      USER_PERMISSIONS
+    );
+
+    expect(result).toEqual({
+      hasReadAccess: true,
+      hasWriteAccess: false,
+    });
+  });    
 });

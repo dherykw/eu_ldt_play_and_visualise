@@ -122,6 +122,10 @@ function MapsForm({
   const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
   const { user } = useActiveSession();
   const isUserLoggedIn = !!user;
+  const isUserLoggedInAndHasRole = !!(
+    user?.roles &&
+    (user.roles.includes('Admin') || user.roles.includes('Technician'))
+  );
 
   const navigate = useNavigate();
 
@@ -506,7 +510,7 @@ function MapsForm({
         plots={currentPlots}
         layers={getValues('layers')}
         municipalities={(initialData?.municipalities ?? []) as unknown as MunicipalitiesModel[]}
-        isUserLoggedIn={isUserLoggedIn}
+        isUserLoggedInAndHasRole={isUserLoggedInAndHasRole}
       />
       <UnsavedChangesGuard isDirty={isDirty && !isReadOnly} />
     </Box>

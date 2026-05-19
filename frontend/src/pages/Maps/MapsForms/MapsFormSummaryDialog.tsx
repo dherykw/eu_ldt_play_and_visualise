@@ -22,7 +22,7 @@ interface MapsFormSummaryDialogProps {
   readonly plots: MapPlot[];
   readonly layers: MapLayer[];
   readonly municipalities: MunicipalitiesModel[];
-  readonly isUserLoggedIn: boolean;
+  readonly isUserLoggedInAndHasRole: boolean;
 }
 
 export function MapsFormSummaryDialog({
@@ -35,7 +35,7 @@ export function MapsFormSummaryDialog({
   plots,
   layers,
   municipalities,
-  isUserLoggedIn,
+  isUserLoggedInAndHasRole,
 }: Readonly<MapsFormSummaryDialogProps>): React.ReactElement {
   return (
     <MapSummary
@@ -48,7 +48,7 @@ export function MapsFormSummaryDialog({
       plots={plots}
       layers={layers}
       municipalities={municipalities}
-      isUserLoggedIn={isUserLoggedIn}
+      isUserLoggedInAndHasRole={isUserLoggedInAndHasRole}
     />
   );
 }

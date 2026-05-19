@@ -18,7 +18,7 @@ export function useMapSummaryData(
   municipalities: MunicipalitiesModel[],
   layers: MapLayer[],
   plots: MapPlot[],
-  isUserLoggedIn: boolean,
+  isUserLoggedInAndHasRole: boolean,
   mapStyleId?: string,
 ) {
   const [dataLayersData, setDataLayersData] = useState<DataLayerModel[]>([]);
@@ -44,7 +44,7 @@ export function useMapSummaryData(
         const uniqueIds = [...new Set(allIds)];
 
         let dataLayersInfo: DataLayerModel[] = [];
-        if (isUserLoggedIn) {
+        if (isUserLoggedInAndHasRole) {
           dataLayersInfo = await Promise.all(
             uniqueIds.map((id) => api.request<DataLayerModel>(`dataLayers/${id}`, 'GET')),
           );

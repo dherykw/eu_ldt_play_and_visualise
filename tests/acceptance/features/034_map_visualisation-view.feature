@@ -141,10 +141,10 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "3D view" menu item
     And I click "Map Settings" button
     And I open Layers information
-    And visibility icon display hidden value for "VIS_Pinkie" layer
+    And visibility icon display show value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
-    And visibility icon display show value for "VIS_Pinkie" layer
+    And visibility icon display hidden value for "VIS_Pinkie" layer
     And I see button "3D view" is enabled in maps actions
 
   @TC12919 @tech

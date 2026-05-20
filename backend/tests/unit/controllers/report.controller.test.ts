@@ -169,7 +169,13 @@ describe('Report Controller', () => {
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
+        userInfo: { sub: userId, roles: [Roles.ADMIN] },
+        roles: [Roles.ADMIN],
+      } as any);
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        owner: userId,
+        scope: MapScope.PUBLIC,
       } as any);
       vi.mocked(createReportService).mockResolvedValue(
         mockCreatedReport as any
@@ -178,6 +184,7 @@ describe('Report Controller', () => {
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
       expect(createReportService).toHaveBeenCalledWith(
         mapId,
         mockReportData,
@@ -211,7 +218,13 @@ describe('Report Controller', () => {
       });
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
-        userInfo: { sub: userId },
+        userInfo: { sub: userId, roles: [Roles.ADMIN] },
+        roles: [Roles.ADMIN],
+      } as any);
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        owner: userId,
+        scope: MapScope.PUBLIC,
       } as any);
       vi.mocked(createReportService).mockResolvedValue({
         id: VALID_REPORT_ID,
@@ -452,6 +465,73 @@ describe('Report Controller', () => {
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
         details: 'A report with this name already exists',
+      });
+    });
+
+    it('should return 400 when map is not found', async () => {
+      const mapId = '923e4567-e89b-12d3-a456-426614174999';
+
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(getMapByIdService).mockResolvedValue(null as any);
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(authProvider.getUserInfo).not.toHaveBeenCalled();
+      expect(createReportService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'The requested resource was not found',
+      });
+    });
+
+    it('should return 403 when user does not have read access to map', async () => {
+      const mapId = VALID_MAP_ID;
+      const mapOwner = ANOTHER_USER_ID;
+      const requestingUser = VALID_USER_ID;
+
+      const createReportRequest = createMockRequest<{
+        Params: { mapId: string };
+        Body: ReportBody;
+      }>({
+        params: { mapId },
+        body: mockReportData,
+        cookies: { access_token: VALID_TOKEN },
+      });
+
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        owner: mapOwner,
+        scope: MapScope.PRIVATE,
+      } as any);
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: requestingUser, roles: [] },
+        roles: [],
+      } as any);
+
+      await createReport(createReportRequest, mockReply as FastifyReply);
+
+      expect(getMapByIdService).toHaveBeenCalledWith(mapId);
+      expect(authProvider.getUserInfo).toHaveBeenCalledWith(VALID_TOKEN);
+      expect(createReportService).not.toHaveBeenCalled();
+      expect(mockReply.status).toHaveBeenCalledWith(
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      );
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error creating report',
+        details: 'You do not have permission to access this report',
       });
     });
   });

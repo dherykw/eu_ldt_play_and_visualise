@@ -12,11 +12,11 @@ import { FastifySchema } from 'fastify';
 
 export const AuthLoginUrlSchema: FastifySchema = {
   tags: ['Auth'],
-  summary: 'Get OAuth2 Login URL',
+  summary: 'Redirect to OAuth2 Login',
   description: `
-    Generates the login URL (OAuth2).
-    This URL allows redirecting the user to the OAuth2 provider to
-    complete the authentication flow.
+    Redirects the user to the OAuth2 provider's login page.
+    This endpoint performs an HTTP 302 redirect to complete the authentication flow.
+    Use a real browser or HTTP client that follows redirects.
   `,
   querystring: {
     type: 'object',
@@ -24,20 +24,15 @@ export const AuthLoginUrlSchema: FastifySchema = {
     required: [],
   },
   response: {
-    200: {
-      type: 'object',
-      description: 'Returns the authentication URL in a JSON object.',
-      properties: {
-        loginUrl: {
+    302: {
+      description: 'Redirects to the OAuth2 authentication URL.',
+      headers: {
+        Location: {
           type: 'string',
-          description: 'The OAuth2 authentication URL.',
+          description: 'OAuth2 provider authentication URL',
+          example: 'https://oauth2.provider.com/authorize?response_type=code&client_id=...',
         },
       },
-      required: ['loginUrl'],
-      example: 
-        {
-          loginUrl: 'https://oauth2.provider.com/authorize?response_type=...',
-        },
     },
     500: {
       type: 'object',

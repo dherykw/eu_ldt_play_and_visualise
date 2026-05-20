@@ -100,29 +100,26 @@ paths:
               detail: Invalid access token
   /api/auth/login-url:
     get:
-      summary: Get OAuth2 Login URL
+      summary: Redirect to OAuth2 Login
       description: |2-
 
-            Generates the login URL (OAuth2).
-            This URL allows redirecting the user to the OAuth2 provider to
-            complete the authentication flow.
+            Redirects the user to the OAuth2 provider's login page.
+            This endpoint performs an HTTP 302 redirect to complete the authentication flow.
+            Use a real browser or HTTP client that follows redirects.
           
       tags:
         - Auth
       responses:
-        '200':
-          description: Returns the authentication URL in a JSON object.
+        '302':
+          description: Redirects to the OAuth2 authentication URL.
+          headers:
+            Location:
+              type: string
+              description: OAuth2 provider authentication URL
+              example: >-
+                https://oauth2.provider.com/authorize?response_type=code&client_id=...
           schema:
-            type: object
-            description: Returns the authentication URL in a JSON object.
-            properties:
-              loginUrl:
-                type: string
-                description: The OAuth2 authentication URL.
-            required:
-              - loginUrl
-            example:
-              loginUrl: https://oauth2.provider.com/authorize?response_type=...
+            description: Redirects to the OAuth2 authentication URL.
         '500':
           description: Error generating the login URL or processing authentication.
           schema:
@@ -143,6 +140,7 @@ paths:
             Handles the OAuth2 callback, receiving the 'code' from the provider.
             Exchanges the code for access, refresh, and id tokens, sets them as HTTP-only cookies
             (id_token, access_token, refresh_token), and redirects to the frontend URL.
+            Use a real browser or HTTP client that follows redirects.
           
       tags:
         - Auth
@@ -153,13 +151,8 @@ paths:
           in: query
           name: code
       responses:
-        '200':
-          description: |2-
-
-                    Indicates successful authentication: sets HTTP-only cookies for id_token,
-                    access_token, and refresh_token (if provided), and redirects to the frontend URL
-                    (configured via FRONTEND_URL or defaults to '/').
-                  
+        '302':
+          description: Redirects to the frontend URL.
           headers:
             set-cookie:
               type: string
@@ -1125,20 +1118,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -3212,20 +3191,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -4313,20 +4278,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -5626,20 +5577,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -7028,20 +6965,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -8325,34 +8248,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '403':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Forbidden
-              details: No permission to do this action
-        '409':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Conflict
-              details: Resource already exists
         '500':
           description: Default Response
           schema:
@@ -9043,20 +8938,6 @@ paths:
               - error
             example:
               error: Authentication required
-        '403':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Forbidden
-              details: No permission to do this action
         '500':
           description: Default Response
           schema:

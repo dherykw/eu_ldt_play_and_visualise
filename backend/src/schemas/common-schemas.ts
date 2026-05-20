@@ -130,6 +130,5 @@ export const publicErrors = {
 export const standardErrorsByName = {
   ...errorResponse400,
   ...errorResponse401,
-  ...errorResponse409,
   ...errorResponse500,
 } as const;

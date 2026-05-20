@@ -22,6 +22,7 @@ export interface PVActionsMenuItem<T extends BaseModel> {
   label: string;
   icon: SvgIconComponent;
   onClick: (record: T) => void;
+  disabled?: boolean;
 }
 
 interface PVActionsMenuProps<T extends BaseModel> {
@@ -83,9 +84,12 @@ function PVActionsMenu<T extends BaseModel>({
           <MenuItem
             key={`${action.label}-${record.id}`}
             onClick={() => {
-              action.onClick(record);
-              handleClose();
+              if (!action.disabled) {
+                action.onClick(record);
+                handleClose();
+              }
             }}
+            disabled={action.disabled}
             sx={{
               '&:hover': {
                 fontWeight: 'bold',

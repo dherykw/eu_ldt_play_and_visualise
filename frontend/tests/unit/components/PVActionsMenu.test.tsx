@@ -5,10 +5,10 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
-import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { TFunction } from 'i18next';
 import PVActionsMenu, {
   createDefaultPVActions,
@@ -104,6 +104,36 @@ describe('PVActionsMenu', () => {
 
     fireEvent.keyDown(menu, { key: 'Escape' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('renders a disabled menu item when action has disabled set to true', () => {
+    const mockOnClick = jest.fn();
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Disabled Action',
+      icon: EditOutlinedIcon,
+      onClick: mockOnClick,
+      disabled: true,
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
+    fireEvent.click(screen.getByLabelText('more'));
+
+    const menuItem = screen.getByRole('menuitem', { name: 'Disabled Action' });
+    expect(menuItem).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('does not call onClick when a disabled action is clicked', () => {
+    const mockOnClick = jest.fn();
+    const mockAction: PVActionsMenuItem<MockModel> = {
+      label: 'Disabled Action',
+      icon: EditOutlinedIcon,
+      onClick: mockOnClick,
+      disabled: true,
+    };
+    render(<PVActionsMenu record={mockRecord} actions={[mockAction]} />);
+    fireEvent.click(screen.getByLabelText('more'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Disabled Action' }));
+
+    expect(mockOnClick).not.toHaveBeenCalled();
   });
 
   it('applies default width of 20ch when flexWidth is not provided', () => {

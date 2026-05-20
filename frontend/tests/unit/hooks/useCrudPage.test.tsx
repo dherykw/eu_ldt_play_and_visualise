@@ -841,6 +841,24 @@ describe('useCrudPage', () => {
     });
   });
 
+  it('should navigate to error code path when record loading fails with a CustomError', async () => {
+    const { CustomError } = await import('../../../src/services/api/IApiService');
+    const mockLoadById = jest.fn().mockRejectedValue(new CustomError('Not found', '404'));
+
+    const config = createConfig({
+      recordLoader: {
+        recordId: '999',
+        loadById: mockLoadById,
+      },
+    });
+
+    renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/404');
+    });
+  });
+
   it('should use pageTitleOverride when provided', async () => {
     const customTitle = 'Custom Page Title';
     const config = createConfig({

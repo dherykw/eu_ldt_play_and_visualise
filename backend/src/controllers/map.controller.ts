@@ -19,6 +19,7 @@ import {
   deleteMapService,
   getMapByIdService,
   getMapByNameService,
+  hasReportsActions,
   listMapsService,
   updateMapService,
 } from '@services/map.service.js';
@@ -59,6 +60,8 @@ const getMapData = async (mapId: string, accessToken: string | undefined) => {
   );
 
   mapDataRaw.actions.readOnly = !hasWriteAccess;
+  mapDataRaw.actions.reports = await hasReportsActions(mapId, userRoles);
+  
   const { owner, ...mapData } = mapDataRaw;
   return {
     mapData,

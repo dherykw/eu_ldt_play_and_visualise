@@ -77,9 +77,6 @@ const Maps = function MapsComponent(): ReactElement {
               setIsReadOnly(true);
               return record;
             },
-            onNotFound: () => {
-              navigate('/404');
-            },
           }
         : undefined,
     [id, apiService, setIsReadOnly, navigate],

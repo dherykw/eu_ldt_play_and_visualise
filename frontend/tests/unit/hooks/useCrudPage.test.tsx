@@ -806,7 +806,6 @@ describe('useCrudPage', () => {
       recordLoader: {
         recordId: '123',
         loadById: mockLoadById,
-        onNotFound: mockOnNotFound,
       },
     });
 
@@ -820,27 +819,43 @@ describe('useCrudPage', () => {
     await waitFor(() => {
       expect(mockSetBreadcrumbs).toHaveBeenCalled();
       const calls = mockSetBreadcrumbs.mock.calls;
-      const breadcrumbs = calls[calls.length - 1][0];
+      const breadcrumbs = calls.at(-1)[0];
       expect(breadcrumbs).toContainEqual({ label: 'domains.test.view' });
     });
   });
 
-  it('should call onNotFound when record loading fails', async () => {
+  it('should navigate to /400 when record loading fails with a generic error', async () => {
     const mockLoadById = jest.fn().mockRejectedValue(new Error('Not found'));
-    const mockOnNotFound = jest.fn();
 
     const config = createConfig({
       recordLoader: {
         recordId: '999',
         loadById: mockLoadById,
-        onNotFound: mockOnNotFound,
       },
     });
 
     renderHook(() => useCrudPage(config));
 
     await waitFor(() => {
-      expect(mockOnNotFound).toHaveBeenCalled();
+      expect(mockNavigate).toHaveBeenCalledWith('/400');
+    });
+  });
+
+  it('should navigate to error code path when record loading fails with a CustomError', async () => {
+    const { CustomError } = await import('../../../src/services/api/IApiService');
+    const mockLoadById = jest.fn().mockRejectedValue(new CustomError('Not found', '404'));
+
+    const config = createConfig({
+      recordLoader: {
+        recordId: '999',
+        loadById: mockLoadById,
+      },
+    });
+
+    renderHook(() => useCrudPage(config));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/404');
     });
   });
 
@@ -910,14 +925,12 @@ describe('useCrudPage', () => {
   it('should navigate when closing form on FORM_VIEW', async () => {
     const mockRecord: TestModel = { id: '1', name: 'Item' };
     const mockLoadById = jest.fn().mockResolvedValue(mockRecord);
-    const mockOnNotFound = jest.fn();
     mockApiRequest.mockResolvedValue(mockRecord);
 
     const config = createConfig({
       recordLoader: {
         recordId: '1',
         loadById: mockLoadById,
-        onNotFound: mockOnNotFound,
       },
     });
 
@@ -953,7 +966,7 @@ describe('useCrudPage', () => {
     });
 
     const setBreadcrumbsCalls = mockSetBreadcrumbs.mock.calls;
-    const lastCall = setBreadcrumbsCalls[setBreadcrumbsCalls.length - 1];
+    const lastCall = setBreadcrumbsCalls.at(-1);
     const combinedBreadcrumbs = lastCall[0];
 
     expect(combinedBreadcrumbs[0]).toEqual(parentBreadcrumbs[0]);

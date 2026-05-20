@@ -114,8 +114,9 @@ function AppContent() {
             </Route>
           </Route>
 
+          <Route path="/400" element={<ErrorPage code={400} apiBaseUrl={config.apiBaseUrl} />} />
+          <Route path="/401" element={<ErrorPage code={401} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/403" element={<ErrorPage code={403} apiBaseUrl={config.apiBaseUrl} />} />
-          <Route path="/404" element={<ErrorPage code={404} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/500" element={<ErrorPage code={500} apiBaseUrl={config.apiBaseUrl} />} />
           <Route path="/503" element={<ErrorPage code={503} apiBaseUrl={config.apiBaseUrl} />} />
           <Route
@@ -130,8 +131,6 @@ function AppContent() {
             path={`${APP_ROUTES.EMBED_MAPS_VISUALISATION}/:id`}
             element={<ReadOnlyMapsVisualisation isEmbedded={true} />}
           />
-
-          <Route path="*" element={<Navigate to="/404" replace />} />
         </Routes>
       </ErrorBoundary>
       <SessionExpiredDialog open={expiredActiveSession} />

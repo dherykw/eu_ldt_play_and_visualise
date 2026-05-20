@@ -55,6 +55,8 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
   });
 
   const errorMessages: Record<number, ErrorConfig> = {
+    400: createErrorConfig('notFound', 'returnToDashboard', 'dashboard'),
+    401: createErrorConfig('unauthorized', 'loginToAccess', 'login'),
     403: createErrorConfig('unauthorized', 'loginToAccess', 'login'),
     404: createErrorConfig('notFound', 'returnToDashboard', 'dashboard'),
     500: createErrorConfig('internalServerError', 'returnToLoginPage', 'login'),

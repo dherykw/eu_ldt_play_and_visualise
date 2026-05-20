@@ -143,6 +143,7 @@ function MapsFormGeneral({
                     label: t('domains.maps.export.name'),
                     icon: FileUploadOutlinedIcon,
                     onClick: () => onExport?.(),
+                    disabled: !isReadOnly,
                   },
                 ]}
                 flexWidth

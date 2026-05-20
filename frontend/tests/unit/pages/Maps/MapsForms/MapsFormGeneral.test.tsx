@@ -27,6 +27,7 @@ interface MockAction {
   label: string;
   icon: unknown;
   onClick: (record: unknown) => void;
+  disabled?: boolean;
 }
 
 jest.mock('../../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
@@ -59,7 +60,8 @@ jest.mock('../../../../../src/components/PVDataGrid/PVActionsMenu', () => ({
           <button
             key={`direct-${action.label}`}
             data-testid={`action-${action.label}`}
-            onClick={() => action.onClick(record)}
+            onClick={() => !action.disabled && action.onClick(record)}
+            disabled={action.disabled}
           >
             {action.label}
           </button>
@@ -1353,7 +1355,7 @@ describe('MapsFormGeneral', () => {
       expect(onSummaryClick).toHaveBeenCalledTimes(1);
     });
 
-    it('should call onExport when Export action is clicked in tablet mode', () => {
+    it('should call onExport when Export action is clicked in tablet mode and isReadOnly is true', () => {
       const onExport = jest.fn();
       render(
         <MapsFormGeneral
@@ -1374,7 +1376,7 @@ describe('MapsFormGeneral', () => {
           onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
           showLayerForm={defaultProps.showLayerForm}
           showPlotForm={defaultProps.showPlotForm}
-          isReadOnly={defaultProps.isReadOnly}
+          isReadOnly
           disableExportButton={defaultProps.disableExportButton}
           isTablet
           onExport={onExport}
@@ -1383,6 +1385,96 @@ describe('MapsFormGeneral', () => {
       const exportButton = screen.getByTestId('action-domains.maps.export.name');
       fireEvent.click(exportButton);
       expect(onExport).toHaveBeenCalledTimes(1);
+    });
+
+    it('should render the export action disabled in the tablet menu when not in read-only mode', () => {
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly={false}
+          disableExportButton={defaultProps.disableExportButton}
+          isTablet
+        />,
+      );
+      const exportButton = screen.getByTestId('action-domains.maps.export.name');
+      expect(exportButton).toBeDisabled();
+    });
+
+    it('should render the export action enabled in the tablet menu when in read-only mode', () => {
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly
+          disableExportButton={defaultProps.disableExportButton}
+          isTablet
+        />,
+      );
+      const exportButton = screen.getByTestId('action-domains.maps.export.name');
+      expect(exportButton).not.toBeDisabled();
+    });
+
+    it('should NOT call onExport when export action is clicked in tablet mode and not in read-only mode', () => {
+      const onExport = jest.fn();
+      render(
+        <MapsFormGeneral
+          activeSection="map"
+          control={defaultProps.control}
+          validateName={defaultProps.validateName}
+          expandedSections={defaultProps.expandedSections}
+          onToggleSection={defaultProps.onToggleSection}
+          onAddLayer={defaultProps.onAddLayer}
+          onAddPlot={defaultProps.onAddPlot}
+          layerForm={defaultProps.layerForm}
+          plotForm={defaultProps.plotForm}
+          layers={defaultProps.layers}
+          plots={defaultProps.plots}
+          mapErrors={defaultProps.mapErrors}
+          onEditLayer={defaultProps.onEditLayer}
+          onDeleteLayer={defaultProps.onDeleteLayer}
+          onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+          showLayerForm={defaultProps.showLayerForm}
+          showPlotForm={defaultProps.showPlotForm}
+          isReadOnly={false}
+          disableExportButton={defaultProps.disableExportButton}
+          isTablet
+          onExport={onExport}
+        />,
+      );
+      const exportButton = screen.getByTestId('action-domains.maps.export.name');
+      fireEvent.click(exportButton);
+      expect(onExport).not.toHaveBeenCalled();
     });
 
     it('should render actions menu with all three actions in tablet mode', () => {

@@ -51,25 +51,6 @@ export default function ListCard<TModel extends ListCardItem>({
   const { t } = useTranslation();
   const theme = useTheme();
 
-  const scopeChipStyles = {
-    PUBLIC: {
-      color: theme.palette.success.main,
-      backgroundColor: theme.palette.success.light,
-    },
-    RESTRICTED: {
-      color: theme.palette.primary.main,
-      backgroundColor: '#D8E2FF',
-    },
-    PRIVATE: {
-      color: theme.palette.error.main,
-      backgroundColor: theme.palette.error.light,
-    },
-  };
-
-  const chipStyles =
-    (card.scope && scopeChipStyles[card.scope as keyof typeof scopeChipStyles]) ??
-    scopeChipStyles.PUBLIC;
-
   const actions = useMemo(
     () =>
       createMapsPVActions(t, {
@@ -110,7 +91,8 @@ export default function ListCard<TModel extends ListCardItem>({
           label={t(`domains.maps.scopeTypes.${card.scope}`)}
           size="small"
           sx={{
-            ...chipStyles,
+            color: theme.palette.primary.main,
+            backgroundColor: '#D8E2FF',
             fontWeight: 'bold',
             display: 'flex',
             alignItems: 'center',

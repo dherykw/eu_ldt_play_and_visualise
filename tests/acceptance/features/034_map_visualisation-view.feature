@@ -3,11 +3,9 @@
 # Authors:
 #   Piotr Gajownik
 #   Fernando Navarro Páez
-@TS127541 @TP12613 @mode:serial @webGL
+@TS127541 @TP12613 @webGL
 Feature: [P&V-VIZ01] Select map to display
 
-
-  @precondition
   Scenario Outline: Add maps to visual testing
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -81,8 +79,8 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC03 - The system does not display hidden layers in the 2D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_pub" 
-    And I open more "MAP_tech_pub" in maps
+    And I set filter with "MAP_tech_priv" 
+    And I open more "MAP_tech_priv" in maps
     And I click "Edit" menu item
     Then a form to add a new map visualisation is displayed
     When I open Layers information

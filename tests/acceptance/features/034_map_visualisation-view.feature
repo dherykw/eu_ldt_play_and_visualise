@@ -3,11 +3,10 @@
 # Authors:
 #   Piotr Gajownik
 #   Fernando Navarro Páez
-@TS127541 @TP12613 @mode:serial @webGL
+@TS127541 @TP12613 @webGL
 Feature: [P&V-VIZ01] Select map to display
 
 
-  @precondition
   Scenario Outline: Add maps to visual testing
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -28,14 +27,13 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see success message
 
     Examples:
-      | user       | name           | description | scopeType  | mapStyleInformation |
-      | admin      | MAP_admin_priv | test        | Private    | BaseLayer           |
-      | admin      | MAP_admin_pub  | test        | Public     | BaseLayer           |
-      | admin      | MAP_admin_res  | test        | Restricted | BaseLayer           |
-      | technician | MAP_tech_priv  | test        | Private    | BaseLayer           |
-      | technician | MAP_tech_pub   | test        | Public     | BaseLayer           |
-      | technician | MAP_tech_res   | test        | Restricted | BaseLayer           |
-
+      | user       | name               | description | scopeType  | mapStyleInformation |
+      | admin      | MAP_VIS_admin_priv | test        | Private    | BaseLayer           |
+      | admin      | MAP_VIS_admin_pub  | test        | Public     | BaseLayer           |
+      | admin      | MAP_VIS_admin_res  | test        | Restricted | BaseLayer           |
+      | technician | MAP_VIS_tech_priv  | test        | Private    | BaseLayer           |
+      | technician | MAP_VIS_tech_pub   | test        | Public     | BaseLayer           |
+      | technician | MAP_VIS_tech_res   | test        | Restricted | BaseLayer           |
 
   @TC12824 @tech
   Scenario: P&V-VIZ01-FTC01 - The system successfully displays map when selected from the gallery.

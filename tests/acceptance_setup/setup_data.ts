@@ -8,7 +8,7 @@
 import * as dotenv from 'dotenv';
 import * as fs from "fs";
 import axios from "axios";
-import {getToken} from "./getToken";
+import {getToken, ApiUser} from "./getToken";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
 
@@ -127,6 +127,55 @@ export async function createData(dataName: string, tokens: any, repeat = 1) {
     }
 }
 
+async function createVisualTestMaps() {
+    const adminTokens = await getToken(ApiUser.TOOL1_ADMIN);
+    const techTokens = await getToken(ApiUser.TOOL1_TECHNICIAN);
+
+    // Get required layer IDs
+    const baseLayer = JSON.parse(fs.readFileSync(__dirname + `/temp/dataLayers/BaseLayer.json`, 'utf8'));
+    const riversLayer = JSON.parse(fs.readFileSync(__dirname + `/temp/dataLayers/Rivers.json`, 'utf8'));
+
+    const mapsConfig = [
+        { name: 'MAP_admin_priv', scope: 'PRIVATE', tokens: adminTokens },
+        { name: 'MAP_admin_pub', scope: 'PUBLIC', tokens: adminTokens },
+        { name: 'MAP_admin_res', scope: 'RESTRICTED', tokens: adminTokens },
+        { name: 'MAP_tech_priv', scope: 'PRIVATE', tokens: techTokens },
+        { name: 'MAP_tech_pub', scope: 'PUBLIC', tokens: techTokens },
+        { name: 'MAP_tech_res', scope: 'RESTRICTED', tokens: techTokens },
+    ];
+
+    for (const config of mapsConfig) {
+        const mapObject = {
+            name: config.name,
+            description: 'test',
+            scope: config.scope,
+            style_url: baseLayer.id,
+            layers: [
+                {
+                    id: riversLayer.id,
+                    configuration: {
+                        key: riversLayer.id + '-line',
+                        name: 'VIS_Pinkie',
+                        type: 'line',
+                        unit: 'M',
+                        color: '#ffc0cbff',
+                        height: '0',
+                        opacity: '100',
+                        beforeKey: null,
+                        visibility: 'true',
+                        interactive: 'false'
+                    }
+                }
+            ],
+            plots: [],
+            municipalities: []
+        };
+
+        const response = await sendData(mapObject, 'api/maps', config.tokens);
+        console.log(`Created map: ${response.data.name} with scope ${response.data.scope}`);
+    }
+}
+
 export default async function globalSetup() {
     const tokens = await getToken()
     await createData('dataSources', tokens);
@@ -134,6 +183,7 @@ export default async function globalSetup() {
     await createData('dataLayers', tokens);
     await createData('plots', tokens);
     await createData('maps', tokens, 5);
+    await createVisualTestMaps();
     await createData('reports', tokens);
 }
 

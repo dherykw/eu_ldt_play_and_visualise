@@ -84,6 +84,7 @@ export default function ListCard<TModel extends ListCardItem>({
           justifyContent: 'space-between',
           alignItems: 'center',
           p: '0px',
+          minHeight: '40px',
         }}
         onClick={(e) => e.stopPropagation()}
       >

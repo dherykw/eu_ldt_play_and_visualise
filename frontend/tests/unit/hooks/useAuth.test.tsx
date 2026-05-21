@@ -53,7 +53,6 @@ describe('useAuth', () => {
   const setExpiredActiveSession = jest.fn();
 
   beforeEach(() => {
-    jest.spyOn(console, 'log').mockImplementation(() => {});
     (useActiveSession as jest.Mock).mockReturnValue({
       user: null,
       setUser,

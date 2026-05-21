@@ -28,13 +28,13 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see success message
 
     Examples:
-      | user       | name           | description | scopeType  | mapStyleInformation |
-      | admin      | MAP_admin_priv | test        | Private    | BaseLayer           |
-      | admin      | MAP_admin_pub  | test        | Public     | BaseLayer           |
-      | admin      | MAP_admin_res  | test        | Restricted | BaseLayer           |
-      | technician | MAP_tech_priv  | test        | Private    | BaseLayer           |
-      | technician | MAP_tech_pub   | test        | Public     | BaseLayer           |
-      | technician | MAP_tech_res   | test        | Restricted | BaseLayer           |
+      | user       | name              | description | scopeType  | mapStyleInformation |
+      | admin      | MAP_UI_admin_priv | test        | Private    | BaseLayer           |
+      | admin      | MAP_UI_admin_pub  | test        | Public     | BaseLayer           |
+      | admin      | MAP_UI_admin_res  | test        | Restricted | BaseLayer           |
+      | technician | MAP_UI_tech_priv  | test        | Private    | BaseLayer           |
+      | technician | MAP_UI_tech_pub   | test        | Public     | BaseLayer           |
+      | technician | MAP_UI_tech_res   | test        | Restricted | BaseLayer           |
 
 
   @TC12824 @tech

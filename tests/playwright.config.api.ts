@@ -23,6 +23,6 @@ export default defineConfig({
   workers: 3,
   reporter: process.env.CI ? [['junit', { outputFile: `${__dirname}/reports/api/junit-api-report.xml` }], ['list']] : [['html', { outputFolder: `${__dirname}/reports/api/html`, open: 'never' }], ['list']],
   use: {
-     trace: 'retain-on-failure',
+    //  trace: 'retain-on-failure',
   },
 });

@@ -213,6 +213,9 @@ export const createReport = async (
       return;
     }
 
+    const map = await getMapByIdService(mapId);
+    if (!map) throw new Error('Map not found');
+
     if (
       !req.body.layers ||
       !Array.isArray(req.body.layers) ||
@@ -231,6 +234,18 @@ export const createReport = async (
     const { userInfo } = await authProvider.getUserInfo(
       req.cookies.access_token
     );
+
+    const { hasReadAccess } = getReadWriteAccess(
+      map,
+      userInfo.sub,
+      userInfo.roles ?? [],
+      userInfo.permissions ?? []
+    );
+
+    if (!hasReadAccess) {
+      throw new Error('Forbidden access to map');
+    }
+
     const createdReport = await createReportService(
       mapId,
       req.body,

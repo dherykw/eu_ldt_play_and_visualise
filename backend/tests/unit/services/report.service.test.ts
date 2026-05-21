@@ -102,7 +102,6 @@ describe('Report Service', () => {
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
-      const mockMap = { id: mapId };
       const mockReport = {
         id: 'report-123',
         ...reportData,
@@ -132,7 +131,6 @@ describe('Report Service', () => {
         { dataValues: { id: 'plot-2' } },
       ];
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(null);
       vi.mocked(MapDatalayer.findAll).mockResolvedValue(
         mockMapDataLayers as any
@@ -154,7 +152,6 @@ describe('Report Service', () => {
 
       const result = await createReportService(mapId, reportData, userId);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledOnce();
       expect(MapDatalayer.findAll).toHaveBeenCalledWith({
         where: {
@@ -229,7 +226,6 @@ describe('Report Service', () => {
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
-      const mockMap = { id: mapId };
       const mockReport = {
         id: 'report-123',
         ...reportData,
@@ -257,7 +253,6 @@ describe('Report Service', () => {
         { getDataValue: vi.fn().mockReturnValue('plot-2') },
       ];
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(null);
       vi.mocked(MapDatalayer.findAll).mockResolvedValue([]);
       vi.mocked(Plot.findAll).mockResolvedValue(mockMapPlots as any);
@@ -307,7 +302,6 @@ describe('Report Service', () => {
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
-      const mockMap = { id: mapId };
       const mockReport = {
         id: 'report-123',
         ...reportData,
@@ -330,7 +324,6 @@ describe('Report Service', () => {
         type: 'REPORT',
       };
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(null);
       vi.mocked(Report.create).mockResolvedValue(mockReport as any);
       vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
@@ -338,7 +331,6 @@ describe('Report Service', () => {
 
       const result = await createReportService(mapId, reportData, userId);
 
-      expect(Map.findByPk).toHaveBeenCalledWith(mapId);
       expect(Report.findOne).toHaveBeenCalledOnce();
 
       const createCallEmpty = vi.mocked(Report.create).mock.calls[0][0];
@@ -359,23 +351,6 @@ describe('Report Service', () => {
       expect(result).toEqual(mockReport);
     });
 
-    it('should throw error when map is not found', async () => {
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        scope: MapScope.PUBLIC,
-        layers: [],
-        plots: [],
-        frecuency: TEST_REPORT_FREQUENCY,
-      };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(null);
-
-      await expect(
-        createReportService('map-123', reportData, 'user-123')
-      ).rejects.toThrow('Map not found');
-    });
-
     it('should throw error when report name already exists in map', async () => {
       const mapId = 'map-123';
       const userId = 'user-123';
@@ -388,10 +363,8 @@ describe('Report Service', () => {
         frecuency: TEST_REPORT_FREQUENCY,
       };
 
-      const mockMap = { id: mapId };
       const existingReport = { id: 'existing-report' };
 
-      vi.mocked(Map.findByPk).mockResolvedValue(mockMap as any);
       vi.mocked(Report.findOne).mockResolvedValue(existingReport as any);
 
       await expect(
@@ -483,62 +456,6 @@ describe('Report Service', () => {
       expect(mockTransaction.rollback).toHaveBeenCalled();
     });
 
-    it('should throw error when user does not have access to a private map', async () => {
-      const mapId = 'map-123';
-      const mapOwnerId = 'user-a';
-      const currentUserId = 'user-b';
-      const reportData = {
-        name: 'Test Report',
-        description: 'Test Description',
-        scope: MapScope.PUBLIC,
-        layers: ['layer-1'],
-        plots: [],
-        frecuency: TEST_REPORT_FREQUENCY,
-      };
-
-      const mockPrivateMap = {
-        id: mapId,
-        scope_type: 'PRIVATE',
-        owner_id: mapOwnerId,
-      };
-
-      const mockMapDataLayers = [{ id: 'layer-1' }];
-
-      const mockReport = {
-        id: 'report-123',
-        ...reportData,
-        map_id: mapId,
-        owner_id: currentUserId,
-        dataValues: {
-          id: 'report-123',
-          ...reportData,
-          map_id: mapId,
-          owner_id: currentUserId,
-        },
-      };
-
-      const mockAssetBody = {
-        name: 'Test Asset',
-        type: 'REPORT',
-      };
-
-      vi.mocked(Map.findByPk).mockResolvedValue(mockPrivateMap as any);
-      vi.mocked(Report.findOne).mockResolvedValue(null);
-      vi.mocked(MapDatalayer.findAll).mockResolvedValue(
-        mockMapDataLayers as any
-      );
-      vi.mocked(Plot.findAll).mockResolvedValue([]);
-      vi.mocked(Report.create).mockResolvedValue(mockReport as any);
-      vi.mocked(createAssetHandler).mockResolvedValue(mockAssetBody as any);
-      vi.mocked(insertAsset).mockResolvedValue(undefined);
-
-      await expect(
-        createReportService(mapId, reportData, currentUserId)
-      ).rejects.toThrow('Forbidden access to private map');
-
-      expect(mockTransaction.rollback).toHaveBeenCalled();
-      expect(Report.create).not.toHaveBeenCalled();
-    });
   });
 
   describe('listReportsService', () => {

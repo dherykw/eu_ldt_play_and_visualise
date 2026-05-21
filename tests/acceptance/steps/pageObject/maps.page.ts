@@ -434,15 +434,15 @@ export class MapsPage extends CommonPage {
         await expect(this.mapCompareLocator).toHaveCount(2)
         await this.waitForZoomToNotChange()
         await this.waitForZoomToNotChange(1)
-        const leftMap = await this.mapCompareLocator.nth(0).screenshot();
-        const rightMap = await this.mapCompareLocator.nth(1).screenshot();
+        const leftMap = await this.mapCompareLocator.nth(0).locator('canvas').screenshot();
+        const rightMap = await this.mapCompareLocator.nth(1).locator('canvas').screenshot();
 
         await compareImages(leftMap, rightMap, !isNotSame, 50)
     }
 
     async compareClickButton(buttonName: string, leftOrRight: string) {
-        const buttonsLocator = this.page.getByTestId('map-toolbar-side-by-side').nth(leftOrRight === 'right' ? 1 : 0)
-        await buttonsLocator.getByRole('button', {name: buttonName}).click()
+        const buttonsLocator = this.page.getByTestId(`map-compare-${leftOrRight}`)
+        await buttonsLocator.getByText(buttonName).click()
     }
 
     async clickZoomButton(option: string) {

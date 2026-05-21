@@ -19,6 +19,7 @@ export const AuthCallbackSchema: FastifySchema = {
     Handles the OAuth2 callback, receiving the 'code' from the provider.
     Exchanges the code for access, refresh, and id tokens, sets them as HTTP-only cookies
     (id_token, access_token, refresh_token), and redirects to the frontend URL.
+    Use a real browser or HTTP client that follows redirects.
   `,
   querystring: {
     type: 'object',
@@ -31,13 +32,9 @@ export const AuthCallbackSchema: FastifySchema = {
     required: ['code'],
   },
   response: {
-    200: {
+    302: {
       type: 'null',
-      description: `
-        Indicates successful authentication: sets HTTP-only cookies for id_token,
-        access_token, and refresh_token (if provided), and redirects to the frontend URL
-        (configured via FRONTEND_URL or defaults to '/').
-      `,
+      description: 'Redirects to the frontend URL.',
       headers: {
         'set-cookie': {
           type: 'string',

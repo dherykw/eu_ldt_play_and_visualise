@@ -60,7 +60,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And maps are unavailable
-    When I set filter with "MAP_admin_pub" 
+    When I set filter with "MAP_admin_pub" with no check
     Then error message "Error processing the request on the server. Please try again later. Error loading the map" appear
 
 

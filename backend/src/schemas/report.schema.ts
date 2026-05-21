@@ -319,8 +319,6 @@ export const getReportByNameSchema: FastifySchema = {
         },
       ],
     },
-    ...errorResponse403,
-    ...errorResponse409,
     ...standardErrors,
   },
 };
@@ -449,7 +447,6 @@ export const getReportsSchema: FastifySchema = {
       items: reportItemSchema,
       example: [reportItemExample],
     },
-    ...errorResponse403,
     ...standardErrors,
   },
 };

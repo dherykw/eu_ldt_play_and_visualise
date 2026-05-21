@@ -175,7 +175,7 @@ export class CommonPage {
             .click();
     }
 
-    async setFilterWith(name: string) {
+    async setFilterWith(name: string, skipCheck: boolean) {
         await this.page.waitForLoadState("networkidle");
         if (!await this.page.getByRole("grid").isVisible()) await this.page.waitForTimeout(500);
         await this.filterContainer.getByRole("textbox", {name: UI.FILTER_SEARCH_LABEL})
@@ -185,10 +185,12 @@ export class CommonPage {
         
         await this.page.waitForLoadState("networkidle");
         
-        if (await this.page.getByTestId(UI.KANBAN_CONTAINER).isVisible()) {
-            await expect(this.page.getByLabel(name).first()).toBeVisible({timeout: 5000});
-        } else {
-            await expect(this.page.getByRole('gridcell', { name }).first()).toBeVisible({timeout: 5000});
+        if (!skipCheck) {
+            if (await this.page.getByTestId(UI.KANBAN_CONTAINER).isVisible()) {
+                await expect(this.page.getByLabel(name).first()).toBeVisible({timeout: 5000});
+            } else {
+                await expect(this.page.getByRole('gridcell', { name }).first()).toBeVisible({timeout: 5000});
+            }
         }
     }
 

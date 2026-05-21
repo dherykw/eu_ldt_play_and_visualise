@@ -361,13 +361,6 @@ export async function createReportService(
   const transaction = await Report.sequelize!.transaction();
 
   try {
-    const map = await Map.findByPk(mapId);
-    if (!map) throw new Error('Map not found');
-
-    if (map.scope_type === 'PRIVATE' && map.owner_id !== userId) {
-      throw new Error('Forbidden access to private map');
-    }
-
     const existingReport = await getReportByNameService(body.name, mapId);
     if (existingReport) throw new Error('Report name already exists');
 

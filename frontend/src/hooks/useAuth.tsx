@@ -66,8 +66,6 @@ const useAuth = () => {
         }
         refreshSucceeded = true;
       } catch (error) {
-        console.log('Token refresh failed:', error);
-        console.log('Code:', error instanceof CustomError ? error.code : 'N/A');
         if (error instanceof CustomError && error.code === FORBIDDEN_STATUS_CODE.toString()) {
           redirectToLogin(config.apiBaseUrl);
         }

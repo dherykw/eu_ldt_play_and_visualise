@@ -11,20 +11,20 @@ import { CookieSerializeOptions } from '@fastify/cookie';
 import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
-    callback,
-    getLoginUrl,
-    getUser,
-    logout,
-    refreshToken,
+  callback,
+  getLoginUrl,
+  getUser,
+  logout,
+  refreshToken,
 } from '../../../src/controllers/auth.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
 import * as authService from '../../../src/services/auth-back.service';
 import { Roles } from '../../../src/types/roles.enum';
 import {
-    ACCESS_TOKEN_MOCK,
-    ID_TOKEN_MOCK,
-    INVALID_TOKEN_MOCK,
-    REFRESH_TOKEN_MOCK,
+  ACCESS_TOKEN_MOCK,
+  ID_TOKEN_MOCK,
+  INVALID_TOKEN_MOCK,
+  REFRESH_TOKEN_MOCK,
 } from '../../constants';
 
 interface CustomFastifyRequest extends FastifyRequest {
@@ -1100,7 +1100,7 @@ describe('Auth Controller', () => {
       });
     });
 
-    test('should return 401 when authProvider throws error', async () => {
+    test('should return 500 when authProvider throws error', async () => {
       mockRequest.cookies = { refresh_token: 'invalid_refresh_token' };
       vi.mocked(authProvider.refreshToken).mockRejectedValue(
         new Error('Refresh error')
@@ -1111,7 +1111,24 @@ describe('Auth Controller', () => {
         mockReply as unknown as FastifyReply
       );
 
-      expect(mockReply.status).toHaveBeenCalledWith(401);
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Failed to refresh token',
+      });
+    });
+
+    test('should return 403 when authProvider throws error containing "grant"', async () => {
+      mockRequest.cookies = { refresh_token: 'invalid_refresh_token' };
+      vi.mocked(authProvider.refreshToken).mockRejectedValue(
+        new Error('invalid_grant: token expired')
+      );
+
+      await refreshToken(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.status).toHaveBeenCalledWith(403);
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Failed to refresh token',
       });

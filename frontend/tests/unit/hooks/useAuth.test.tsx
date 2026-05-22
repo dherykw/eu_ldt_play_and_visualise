@@ -322,31 +322,18 @@ describe('useAuth', () => {
     expect(result.current.user).toBe(null);
   });
 
-  test('should redirect to login when refreshTokens fails and no token in sessionStorage', async () => {
-    const sessionStorageMock = {
-      getItem: jest.fn().mockReturnValue(null),
-      removeItem: jest.fn(),
-    };
-    Object.defineProperty(window, 'sessionStorage', {
-      value: sessionStorageMock,
-      writable: true,
-    });
+  test('should redirect to login when initial refreshTokens fails with 403 forbidden error', async () => {
+    const forbiddenError = new CustomError('Forbidden', '403', 'client');
+    (refreshTokens as jest.Mock).mockRejectedValue(forbiddenError);
 
-    (fetchUser as jest.Mock).mockResolvedValue(MOCK_USER);
-    (refreshTokens as jest.Mock).mockRejectedValue(new Error('Token refresh failed'));
-
-    const { result } = renderHook(() => useAuth(), {
+    renderHook(() => useAuth(), {
       wrapper: ({ children }) => <AppConfigProvider>{children}</AppConfigProvider>,
     });
 
     await waitFor(() => {
-      expect(result.current.loading).toBe(false);
+      expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
     });
 
-    expect(fetchUser).toHaveBeenCalledWith(mockApiService);
-    expect(setUser).toHaveBeenCalledWith(MOCK_USER);
-    expect(refreshTokens).toHaveBeenCalledWith(mockApiService);
-    expect(sessionStorageMock.getItem).toHaveBeenCalledWith('token');
-    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
+    expect(fetchUser).not.toHaveBeenCalled();
   });
 });

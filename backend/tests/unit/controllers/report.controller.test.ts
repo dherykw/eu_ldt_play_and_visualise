@@ -328,14 +328,21 @@ describe('Report Controller', () => {
 
       const error = new Error('Failed to fetch user info');
       vi.mocked(authProvider.getUserInfo).mockRejectedValue(error);
+      
+      vi.mocked(getMapByIdService).mockResolvedValue({
+        id: mapId,
+        owner: VALID_USER_ID,
+        scope: MapScope.PRIVATE,
+      } as any);
 
       await createReport(createReportRequest, mockReply as FastifyReply);
 
       expect(mockReply.status).toHaveBeenCalledWith(
-        HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR
+        HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
       );
       expect(mockReply.send).toHaveBeenCalledWith({
         error: 'Error creating report',
+        details: 'You do not have permission to access this report',
       });
     });
 

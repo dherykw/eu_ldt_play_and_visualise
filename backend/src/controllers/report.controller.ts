@@ -21,7 +21,6 @@ import {
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { validate as isValidUUID } from 'uuid';
-import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { ReportBody, ReportResponseData } from '../types/report.types.js';
 import {
@@ -231,15 +230,15 @@ export const createReport = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
 
     const { hasReadAccess } = getReadWriteAccess(
       map,
-      userInfo.sub,
-      userInfo.roles ?? [],
-      userInfo.permissions ?? []
+      userId,
+      userRoles ?? [],
+      permissions ?? []
     );
 
     if (!hasReadAccess) {
@@ -249,7 +248,7 @@ export const createReport = async (
     const createdReport = await createReportService(
       mapId,
       req.body,
-      userInfo.sub
+      userId
     );
     const response: ReportResponseData = toReportResponse(createdReport);
 

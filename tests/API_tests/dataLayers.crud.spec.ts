@@ -36,10 +36,10 @@ test.describe('DataLayers CRUD', () => {
     expect(createRes.status()).toBe(201);
 
     const created = await createRes.json();
-    const id = created?.data?.id || created?.id || created?.dataLayerId || created?.dataLayer?.id;
-    if (!id) return;
+    const createdId = created?.id;
+    expect(createdId).toBeTruthy();
 
-    const createAssetData = await getAssetData(api, baseURL, id);
+    const createAssetData = await getAssetData(api, baseURL, createdId);
     expect(createAssetData).toStrictEqual({
       name,
       type: 'DataLayer',
@@ -51,7 +51,7 @@ test.describe('DataLayers CRUD', () => {
     const duplicateRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
 
     const newName = `updated-${name}`;
-    const updateRes = await api.put(baseURL + `/dataLayers/${id}`, {
+    const updateRes = await api.put(baseURL + `/dataLayers/${createdId}`, {
       data: {
         ...createPayload,
         name: newName,
@@ -59,7 +59,7 @@ test.describe('DataLayers CRUD', () => {
     });
     expect(updateRes.status()).toBe(200);
 
-    const updateAssetData = await getAssetData(api, baseURL, id);
+    const updateAssetData = await getAssetData(api, baseURL, createdId);
     expect(updateAssetData).toStrictEqual({
       name: newName,
       type: 'DataLayer',
@@ -68,10 +68,10 @@ test.describe('DataLayers CRUD', () => {
       changes: ['CREATE', 'UPDATE'],
     });
 
-    const deleteRes = await api.delete(baseURL + `/dataLayers/${id}`);
+    const deleteRes = await api.delete(baseURL + `/dataLayers/${createdId}`);
     expect(deleteRes.status()).toBe(204);
 
-    const deleteAssetData = await getAssetData(api, baseURL, id);
+    const deleteAssetData = await getAssetData(api, baseURL, createdId);
     expect(deleteAssetData).toStrictEqual({
       name: newName,
       type: 'DataLayer',
@@ -119,4 +119,60 @@ test.describe('DataLayers CRUD', () => {
 
     expect(updateRes.status(), 'Resource with same name should not be updated.').toBe(409);
   });
+
+  test('should return GEO data', async () => {
+    const api = await newApiContext();
+    const name = `test-dl-${randSuffix()}`;
+    const createPayload: any = {
+      name,
+      dataSource: dataSource.id,
+      ...DEFAULT_DATA_LAYER_FIELDS,
+    };
+
+    const createRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
+    expect(createRes.status()).toBe(201);
+
+    const created = await createRes.json();
+    expect(created.id).toBeTruthy();
+
+    const dataRes = await api.get(baseURL + `/dataLayers/${created.id}/updateLayer?type=geo`);
+    expect(dataRes.status()).toBe(200);
+    const responseData = await dataRes.json();
+
+    expect(responseData.data).toHaveProperty('type', 'FeatureCollection');
+    expect(responseData.data).toHaveProperty('features');
+    expect(Array.isArray(responseData.data.features)).toBe(true);
+    expect(responseData.errors).toStrictEqual([]);
+
+    const deleteRes = await api.delete(baseURL + `/dataLayers/${created.id}`);
+    expect(deleteRes.status()).toBe(204);
+
+  });
+  test('should return PLOT data', async () => {
+    const api = await newApiContext();
+    const name = `test-dl-${randSuffix()}`;
+    const createPayload: any = {
+      name,
+      dataSource: dataSource.id,
+      ...DEFAULT_DATA_LAYER_FIELDS,
+    };
+
+    const createRes = await api.post(baseURL + '/dataLayers', { data: createPayload });
+    expect(createRes.status()).toBe(201);
+
+    const created = await createRes.json();
+    expect(created.id).toBeTruthy();
+
+    const dataRes = await api.get(baseURL + `/dataLayers/${created.id}/updateLayer?type=plot`);
+    expect(dataRes.status()).toBe(200);
+    const responseData = await dataRes.json();
+
+    expect(Array.isArray(responseData.data)).toBe(true);
+    expect(responseData.errors).toStrictEqual([]);
+
+    const deleteRes = await api.delete(baseURL + `/dataLayers/${created.id}`);
+    expect(deleteRes.status()).toBe(204);
+
+  });
+
 });

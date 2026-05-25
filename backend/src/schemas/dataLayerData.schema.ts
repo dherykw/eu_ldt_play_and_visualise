@@ -62,6 +62,50 @@ export const getDataLayerDataSchema: FastifySchema = {
             'Bounding box of the geographical data [minX, minY, maxX, maxY]',
           nullable: true,
         },
+        attribution: {
+          type: 'string',
+          description: 'Attribution text for the data source',
+          nullable: true,
+        },
+        batch: {
+          type: 'object',
+          description: 'Batch execution information',
+          nullable: true,
+          properties: {
+            parameters: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  name: { type: 'string' },
+                  type: { type: 'string' },
+                  unit: { type: 'string' },
+                  values: { type: 'array', items: { type: 'string' } },
+                },
+              },
+            },
+            executions: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  id: { type: 'string' },
+                  parameters: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'string' },
+                        value: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
       required: ['data', 'properties', 'errors', 'bounds'],
       example: 

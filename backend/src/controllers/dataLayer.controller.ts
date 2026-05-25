@@ -410,7 +410,7 @@ export const getDataLayerData = async (
     }
 
     // REST logic if not SSE
-    const { data, properties, errors, bounds, attribution } =
+    const { data, properties, errors, bounds, attribution, batch: batchResponse } =
       await fetchDataLayerData(
         dataLayerId,
         {
@@ -422,9 +422,16 @@ export const getDataLayerData = async (
         type
       );
 
-    res
-      .status(HTTP_CONSTANTS.HTTP_STATUS_OK)
-      .send({ data, properties, errors, bounds, attribution });
+    const response = {
+      data,
+      properties,
+      errors,
+      bounds,
+      attribution,
+      ...(batchResponse?.batch && { batch: batchResponse.batch }),
+    };
+
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(response);
     return undefined;
   } catch (error: any) {
     const errorMessage = String(error);

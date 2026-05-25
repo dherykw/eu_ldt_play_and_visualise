@@ -4,12 +4,15 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+import type { BatchResponse } from '../ucs.utils.js';
+
 export type ApiHeaders = Readonly<Record<string, string>>;
 
 export interface RawApiResponse {
   body: ArrayBuffer;
   headers: ApiHeaders;
   errors: string[];
+  batch?: BatchResponse | null;
 }
 
 export type SuperType = 'BINARY' | 'JSON_LIKE' | 'TEXT' | 'EMPTY';

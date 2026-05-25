@@ -11,6 +11,7 @@ import { SourceConfiguration } from '@models/sourceConfiguration.model.js';
 import { DataLayerDataType } from '../types/dataLayer.types.js';
 import { SourceType } from '../types/dataSource.types.js';
 import { getExpectedResponse } from '../utils/apiResponseTransformer/getExpectedResponse.js';
+import { BatchResponse, getUCSResponse } from '../utils/ucs.utils.js';
 import { BoundingBox } from '../utils/apiResponseTransformer/getFeaturesBounds.js';
 import { IGetUCSToken } from '../utils/dataLayerData/getUCSToken.js';
 import {
@@ -149,6 +150,7 @@ export const fetchDataLayerData = async (
   errors: string[];
   bounds: BoundingBox | null;
   attribution?: string | null;
+  batch?: BatchResponse | null;
 }> => {
   const {
     getDataFromDB: getDataFromDBImpl,
@@ -161,6 +163,7 @@ export const fetchDataLayerData = async (
   const properties: string[] = [];
   let bounds: BoundingBox | null = null;
   let attribution: string | null = null;
+  let batch: BatchResponse | null = null;
 
   try {
     const { dataLayer: dataLayerWithConfigs, error: dbError } =
@@ -174,6 +177,7 @@ export const fetchDataLayerData = async (
         errors: allErrors,
         bounds: null,
         attribution: null,
+        batch: null,
       };
     }
 
@@ -186,6 +190,7 @@ export const fetchDataLayerData = async (
         errors: allErrors,
         bounds: null,
         attribution: null,
+        batch: null,
       };
     }
 
@@ -229,6 +234,7 @@ export const fetchDataLayerData = async (
           errors: allErrors,
           bounds: null,
           attribution,
+          batch: null,
         };
       }
     }
@@ -240,18 +246,34 @@ export const fetchDataLayerData = async (
     } = await getDataFromAPIImpl(url, headers);
     allErrors.push(...apiErrors);
 
+    let processedBody = apiBody;
+    if (
+      allErrors.length === 0 &&
+      dataLayerWithConfigs?.datasource?.SourceConfiguration?.source_type_id ===
+      SourceType.EU_LDT_USE_CASES_SCENARIOS &&
+      apiBody
+    ) {
+      const { body: ucsBody, errors: ucsErrors, batch: ucsBatch } = await getUCSResponse(
+        apiBody,
+        headers,
+        url,
+        getDataFromAPIImpl
+      );
+      processedBody = ucsBody;
+      allErrors.push(...ucsErrors);
+      if (ucsBatch) {
+        allErrors.push(...ucsBatch.errors);
+      }
+      batch = ucsBatch ?? null;
+    }
+
     if (allErrors.length === 0) {
       const {
         data: resData,
         errors: resErrors,
         properties: resProperties,
         bounds: resBounds,
-      } = await getExpectedResponse(
-        apiBody,
-        apiHeaders,
-        type,
-        dataLayerWithConfigs?.datasource?.SourceConfiguration?.source_type_id
-      );
+      } = await getExpectedResponse(processedBody, apiHeaders, type);
       allErrors.push(...resErrors);
       properties.push(...resProperties);
       bounds = resBounds;
@@ -262,5 +284,5 @@ export const fetchDataLayerData = async (
     allErrors.push(errorMessage);
   }
 
-  return { data, properties, errors: allErrors, bounds, attribution };
+  return { data, properties, errors: allErrors, bounds, attribution, batch };
 };

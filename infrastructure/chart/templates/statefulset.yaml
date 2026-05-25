@@ -21,22 +21,6 @@ spec:
       imagePullSecrets:
         - name: acr-secret
       {{- end }}
-      initContainers:
-        - name: setup-ca
-          image: {{ include "tool1.backendImage" . }}
-          imagePullPolicy: {{ .Values.images.pullPolicy }}
-          command: ["/bin/sh", "-c"]
-          args:
-            - |
-              mkdir -p /ca-bundle
-              cat /certs/ca.pem > /ca-bundle/ca-certificates.crt
-              echo "CA certificate setup completed"
-          volumeMounts:
-            - name: server-cert-volume
-              mountPath: /certs
-              readOnly: true
-            - name: ca-volume
-              mountPath: /ca-bundle
       containers:
         - name: tool1-be
           image: {{ include "tool1.backendImage" . }}
@@ -77,14 +61,7 @@ spec:
                 configMapKeyRef:
                   name: tool1-config
                   key: ENVIRONMENT_NAME
-            - name: NODE_EXTRA_CA_CERTS
-              value: /ca-bundle/ca-certificates.crt
-            - name: CURL_CA_BUNDLE
-              value: /ca-bundle/ca-certificates.crt
           volumeMounts:
-            - name: ca-volume
-              mountPath: /ca-bundle
-              readOnly: true
         - name: tool1-fe
           image: {{ include "tool1.frontendImage" . }}
           imagePullPolicy: {{ .Values.images.pullPolicy }}
@@ -155,15 +132,6 @@ spec:
             items:
               - key: setup.json
                 path: setup.json
-        - name: server-cert-volume
-          secret:
-            secretName: server-cert-secret
-            items:
-              - key: rootCA.pem
-                path: ca.pem
-            defaultMode: 0644
-        - name: ca-volume
-          emptyDir: {}
         - name: pg-init-volume
           configMap:
             name: tool1-pg-init

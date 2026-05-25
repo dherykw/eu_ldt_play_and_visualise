@@ -763,8 +763,8 @@
     },
     "serviceUnavailable": {
       "title": "Entschuldigung, der Service ist vorübergehend nicht verfügbar",
-      "description": "Unsere Website ist derzeit wegen Wartungsarbeiten oder aufgrund hoher Auslastung nicht erreichbar.",
-      "summary": "Wir entschuldigen uns für die Unannehmlichkeiten und danken Ihnen für Ihre Geduld."
+      "description": "Bei der Verbindung zum Identifizierungsdienst ist ein Netzwerkfehler aufgetreten.",
+      "summary": "Bitte versuchen Sie es später erneut."
     },
     "notFound": {
       "title": "Hoppla! Wir konnten die gesuchte Seite nicht finden",
@@ -779,7 +779,8 @@
     "button": {
       "loginToAccess": "Anmelden zum Zugriff",
       "returnToLoginPage": "Zurück zur Anmeldeseite",
-      "returnToDashboard": "Zurück zum Dashboard"
+      "returnToDashboard": "Zurück zum Dashboard",
+      "retry": "Erneut versuchen"
     },
     "support": {
       "message": "Benötigen Sie Hilfe? Wenden Sie sich an unser ",

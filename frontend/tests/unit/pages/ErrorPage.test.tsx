@@ -98,9 +98,7 @@ describe('ErrorPage', () => {
     expect(screen.getByText('errorPage.serviceUnavailable.title')).toBeInTheDocument();
     expect(screen.getByText('errorPage.serviceUnavailable.description')).toBeInTheDocument();
     expect(screen.getByText('errorPage.serviceUnavailable.summary')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'errorPage.button.returnToDashboard' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'errorPage.button.retry' })).toBeInTheDocument();
   });
 
   test('should render error page with default error message for unknown error codes', () => {
@@ -155,16 +153,15 @@ describe('ErrorPage', () => {
     expect(redirectToLogin).not.toHaveBeenCalled();
   });
 
-  test('should navigate to dashboard when Return to dashboard button is clicked (503)', () => {
+  test('should call redirectToLogin when Retry button is clicked (503)', () => {
     renderWithProvider(<ErrorPage code={503} apiBaseUrl={MOCK_API_BASE_URL} />);
 
-    const button = screen.getByRole('button', { name: 'errorPage.button.returnToDashboard' });
+    const button = screen.getByRole('button', { name: 'errorPage.button.retry' });
     expect(button).toBeInTheDocument();
 
     fireEvent.click(button);
 
-    expect(globalThis.location.href).toBe(`http://localhost:3000${APP_ROUTES.MAPS_VISUALISATION}`);
-    expect(redirectToLogin).not.toHaveBeenCalled();
+    expect(redirectToLogin).toHaveBeenCalledWith(MOCK_API_BASE_URL);
   });
 
   test('should call redirectToLogin when button is clicked for unknown error code', () => {

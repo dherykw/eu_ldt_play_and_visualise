@@ -18,9 +18,9 @@ import {
   performLogout,
   setAuthCookies,
 } from '../services/auth-back.service.js';
+import { getUserPermissions } from '../utils/access.utils.js';
 import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { getRefreshInterval } from '../utils/jwt.utils.js';
-import { getUserPermissions } from '../utils/access.utils.js';
 
 const FILE = 'auth.controller.ts';
 
@@ -94,6 +94,9 @@ export async function callback(request: FastifyRequest, reply: FastifyReply) {
     tokens = await authProvider.exchangeCodeForTokens(code);
   } catch (err: any) {
     serializeErrorForLogging(request, err);
+    if (String(err).toLocaleLowerCase().includes('fetch failed')) {
+          return reply.redirect(`${process.env.FRONTEND_URL}/503`);
+    }
     if (String(err).toLocaleLowerCase().includes('code not valid')) {
       return reply
         .code(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)

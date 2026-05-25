@@ -60,7 +60,7 @@ const ErrorPage = function ErrorPage({ code, apiBaseUrl }: Props) {
     403: createErrorConfig('unauthorized', 'loginToAccess', 'login'),
     404: createErrorConfig('notFound', 'returnToDashboard', 'dashboard'),
     500: createErrorConfig('internalServerError', 'returnToLoginPage', 'login'),
-    503: createErrorConfig('serviceUnavailable', 'returnToDashboard', 'dashboard'),
+    503: createErrorConfig('serviceUnavailable', 'retry', 'login'),
   };
 
   const defaultError: ErrorConfig = createErrorConfig('defaultError', 'returnToLoginPage', 'login');

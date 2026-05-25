@@ -762,8 +762,8 @@
     },
     "serviceUnavailable": {
       "title": "Our apologies, the service is temporarily unavailable",
-      "description": "Our site is currently down for maintenance or experiencing high traffic.",
-      "summary": "We apologize for the inconvenience and thank you for your patience."
+      "description": "A network error occurred while calling the identification service.",
+      "summary": "Try again later."
     },
     "notFound": {
       "title": "Oops! We couldn't find the page you're looking for",
@@ -778,7 +778,8 @@
     "button": {
       "loginToAccess": "Login to access",
       "returnToLoginPage": "Return to Login page",
-      "returnToDashboard": "Return to dashboard"
+      "returnToDashboard": "Return to dashboard",
+      "retry": "Retry"
     },
     "support": {
       "message": "Need help? Reach out to our ",

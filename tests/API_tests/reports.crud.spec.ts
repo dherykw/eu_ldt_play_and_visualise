@@ -24,8 +24,15 @@ function randSuffix() {
 }
 
 test.describe('Reports CRUD', () => {
-  async function getMapWithLayers(api: APIRequestContext) {
-    const getMapsRes = await api.get(baseURL + `/maps?page=1&pageSize=20`);
+  async function getMapWithLayers(
+    api: APIRequestContext,
+    filter?: Array<{ field: string; op: string; value: string | boolean | number }>
+  ) {
+    const queryParams = new URLSearchParams({ page: '1', pageSize: '20' });
+    if (filter) {
+      queryParams.append('filter', JSON.stringify(filter));
+    }
+    const getMapsRes = await api.get(baseURL + `/maps?${queryParams.toString()}`);
     expect(getMapsRes.status()).toBe(200);
 
     const mapsData = await getMapsRes.json();
@@ -41,8 +48,10 @@ test.describe('Reports CRUD', () => {
 
     return {
       mapId: existingMap.id,
+      style_url: existingMap.style_url,
       layerIds: existingMap.layers?.map((l: any) => l?.layerId).filter(Boolean),
       dataLayersIds: existingMap.layers?.map((l: any) => l?.id).filter(Boolean),
+      layers: existingMap.layers,
       plotIds: existingMap.plots?.map((p: any) => p?.id).filter(Boolean),
     };
   }
@@ -71,7 +80,7 @@ test.describe('Reports CRUD', () => {
 
     const layersLineage = dataLayersIds.map((layerId: string) => ({ asset_id: layerId, relation: 'USES' }));
     const plotsLineage = plotIds.map((plotId: string) => ({ asset_id: plotId, relation: 'USES' }));
-    
+
     const createAssetData = await getAssetData(api, baseURL, reportId);
     expect(createAssetData).toStrictEqual({
       name: reportName,
@@ -82,7 +91,9 @@ test.describe('Reports CRUD', () => {
     });
 
     const createRelatedParent = await getAssetData(api, baseURL, mapId);
-    const createRelatedLineage = createRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
+    const createRelatedLineage = createRelatedParent.lineage.filter(
+      (l: { asset_id: string }) => l.asset_id === reportId
+    );
     expect(createRelatedLineage).toStrictEqual([{ asset_id: reportId, relation: 'PARENT' }]);
 
     const duplicateReportRes = await api.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
@@ -93,7 +104,7 @@ test.describe('Reports CRUD', () => {
         ...createReportPayload,
         name: newName,
         description: 'Updated report description',
-        plots: []
+        plots: [],
       },
     });
     expect(updateReportRes.status()).toBe(200);
@@ -108,8 +119,10 @@ test.describe('Reports CRUD', () => {
     });
 
     const updateRelatedParent = await getAssetData(api, baseURL, mapId);
-    const updateRelatedLineage = updateRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
-    expect(updateRelatedLineage).toStrictEqual([{ asset_id: reportId, relation: 'PARENT' }]);    
+    const updateRelatedLineage = updateRelatedParent.lineage.filter(
+      (l: { asset_id: string }) => l.asset_id === reportId
+    );
+    expect(updateRelatedLineage).toStrictEqual([{ asset_id: reportId, relation: 'PARENT' }]);
 
     const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(deleteReportRes.status()).toBe(204);
@@ -124,8 +137,10 @@ test.describe('Reports CRUD', () => {
     });
 
     const deleteRelatedParent = await getAssetData(api, baseURL, mapId);
-    const deleteRelatedLineage = deleteRelatedParent.lineage.filter((l: { asset_id: string; }) => l.asset_id === reportId);
-    expect(deleteRelatedLineage).toStrictEqual([]);    
+    const deleteRelatedLineage = deleteRelatedParent.lineage.filter(
+      (l: { asset_id: string }) => l.asset_id === reportId
+    );
+    expect(deleteRelatedLineage).toStrictEqual([]);
 
     expect(duplicateReportRes.status(), 'Resource with same name should not be created.').toBe(409);
   });
@@ -212,8 +227,14 @@ test.describe('Reports CRUD', () => {
       expect(getUpdatedRes.status()).toBe(200);
       const updatedData = await getUpdatedRes.json();
       expect(updatedData.scope).toBe(targetScope);
-      expect(updatedData.restricted_read, `restricted_read should be undefined when scope is ${targetScope}`).toBeUndefined();
-      expect(updatedData.restricted_write, `restricted_write should be undefined when scope is ${targetScope}`).toBeUndefined();
+      expect(
+        updatedData.restricted_read,
+        `restricted_read should be undefined when scope is ${targetScope}`
+      ).toBeUndefined();
+      expect(
+        updatedData.restricted_write,
+        `restricted_write should be undefined when scope is ${targetScope}`
+      ).toBeUndefined();
 
       await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
     });
@@ -249,7 +270,10 @@ test.describe('Reports CRUD', () => {
     const getMapByIdResUser = await api.get(baseURL + `/maps/${mapId}`);
     expect(getMapByIdResUser.status(), 'Should be able to access parent Map details').toBe(200);
     const getMapByIdDataUser = await getMapByIdResUser.json();
-    expect(getMapByIdDataUser.actions, 'Parent Map actions should be readOnly and reports').toStrictEqual({ readOnly: false, reports: true });
+    expect(getMapByIdDataUser.actions, 'Parent Map actions should be readOnly and reports').toStrictEqual({
+      readOnly: false,
+      reports: true,
+    });
 
     const getByIdResUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(getByIdResUser.status(), 'Created report should be retrievable by ID').toBe(200);
@@ -266,12 +290,14 @@ test.describe('Reports CRUD', () => {
     expect(reportDetailsDataUser.restricted_write).toBeUndefined();
 
     const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
-    expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
+    expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(
+      200
+    );
 
     const listInstancesUser = await api.get(baseURL + `/instances`);
     expect(listInstancesUser.status(), 'Should be able to list report instances').toBe(200);
     const listInstancesDataUser = await listInstancesUser.json();
-    
+
     const foundInstanceUser = listInstancesDataUser.find((r: any) => r.report_id === reportId);
     expect(foundInstanceUser, 'Created report instance should be visible in the list').toBeDefined();
 
@@ -279,8 +305,10 @@ test.describe('Reports CRUD', () => {
     expect(reportWithInstance.status(), 'Should be able to access Report Details').toBe(200);
     const reportWithInstanceData = await reportWithInstance.json();
     expect(reportWithInstanceData.instances, 'Report should have instances').toBe(1);
-    
-    const instanceFileUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`);
+
+    const instanceFileUser = await api.get(
+      baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`
+    );
     expect(instanceFileUser.status(), 'Created report instance file should be retrievable by ID').toBe(200);
 
     const anonApi = await request.newContext({ baseURL });
@@ -299,7 +327,9 @@ test.describe('Reports CRUD', () => {
     expect(getByIdResAnon.status(), 'PUBLIC report should be retrievable by anonymous users').toBe(200);
 
     const generateInstanceAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
-    expect(generateInstanceAnon.status(), 'PUBLIC report instance should not be generated by anonymous users').toBe(401);
+    expect(generateInstanceAnon.status(), 'PUBLIC report instance should not be generated by anonymous users').toBe(
+      401
+    );
 
     const listInstancesAnon = await anonApi.get(baseURL + `/instances`);
     expect(listInstancesAnon.status(), 'Should be able to list report instances').toBe(200);
@@ -307,11 +337,13 @@ test.describe('Reports CRUD', () => {
     const listInstancesDataAnon = await listInstancesAnon.json();
     const allPublicInstances = listInstancesDataAnon.every((r: any) => r.report.scope === 'PUBLIC');
     expect(allPublicInstances, 'All report instances visible to anonymous users should be PUBLIC').toBe(true);
-    
+
     const foundInstanceAnon = listInstancesDataAnon.find((r: any) => r.report_id === reportId);
     expect(foundInstanceAnon, 'Created PUBLIC report instance should be visible to anonymous users').toBeDefined();
 
-    const instanceFileAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceAnon.id}/file`);
+    const instanceFileAnon = await anonApi.get(
+      baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceAnon.id}/file`
+    );
     expect(instanceFileAnon.status(), 'PUBLIC report instance file should be retrievable by anonymous users').toBe(200);
 
     const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
@@ -363,16 +395,20 @@ test.describe('Reports CRUD', () => {
       }
 
       const generateInstanceUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
-      expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(200);
+      expect(generateInstanceUser.status(), 'Created report instance should be generated and retrievable by ID').toBe(
+        200
+      );
 
       const listInstancesUser = await api.get(baseURL + `/instances`);
       expect(listInstancesUser.status(), 'Should be able to list report instances').toBe(200);
       const listInstancesDataUser = await listInstancesUser.json();
-      
+
       const foundInstanceUser = listInstancesDataUser.find((r: any) => r.report_id === reportId);
       expect(foundInstanceUser, 'Created report instance should be visible in the list').toBeDefined();
-      
-      const instanceFileUser = await api.get(baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`);
+
+      const instanceFileUser = await api.get(
+        baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`
+      );
       expect(instanceFileUser.status(), 'Created report instance file should be retrievable by ID').toBe(200);
 
       const anonApi = await request.newContext({ baseURL });
@@ -390,7 +426,9 @@ test.describe('Reports CRUD', () => {
       expect(getByIdResAnon.status(), `${scope} report should return 403 for anonymous users`).toBe(403);
 
       const generateInstanceAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/file`);
-      expect(generateInstanceAnon.status(), `${scope} generate instance should return 401 for anonymous users`).toBe(401);
+      expect(generateInstanceAnon.status(), `${scope} generate instance should return 401 for anonymous users`).toBe(
+        401
+      );
 
       const listInstancesAnon = await anonApi.get(baseURL + `/instances`);
       expect(listInstancesAnon.status(), 'Should be able to list report instances').toBe(200);
@@ -398,24 +436,33 @@ test.describe('Reports CRUD', () => {
       const listInstancesDataAnon = await listInstancesAnon.json();
       const allPublicInstances = listInstancesDataAnon.every((r: any) => r.report.scope === 'PUBLIC');
       expect(allPublicInstances, 'All report instances visible to anonymous users should be PUBLIC').toBe(true);
-      
+
       const foundInstanceAnon = listInstancesDataAnon.find((r: any) => r.report_id === reportId);
       expect(foundInstanceAnon, 'Created report instance should not be visible in the list').toBeUndefined();
 
-      const instanceFileAnon = await anonApi.get(baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`);
-      expect(instanceFileAnon.status(), 'Created report instance file should not be retrievable by anonymous users').toBe(403);
+      const instanceFileAnon = await anonApi.get(
+        baseURL + `/maps/${mapId}/reports/${reportId}/instances/${foundInstanceUser.id}/file`
+      );
+      expect(
+        instanceFileAnon.status(),
+        'Created report instance file should not be retrievable by anonymous users'
+      ).toBe(403);
 
       const deleteReportRes = await api.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
       expect(deleteReportRes.status()).toBe(204);
     });
   });
 
-  test('RESTRICTED should works as expected', async () => {
+  test('RESTRICTED report on PUBLIC map should works as expected', async () => {
     const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
     const technicianApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
     const userApi = await newApiContext(ApiUser.TOOL1_USER);
 
-    const { mapId, layerIds, plotIds } = await getMapWithLayers(adminApi);
+    const mapFilter = [
+      { field: 'scope', op: 'eq', value: 'PUBLIC' },
+      { field: 'actions.reports', op: 'eq', value: false },
+    ];
+    const { mapId, layerIds, plotIds } = await getMapWithLayers(adminApi, mapFilter);
 
     const name = `test-report-restricted-${randSuffix()}`;
 
@@ -511,7 +558,6 @@ test.describe('Reports CRUD', () => {
     const userTryToDelete = await userApi.delete(baseURL + `/maps/${mapId}/reports/${reportId}`);
     expect(userTryToDelete.status(), 'User should not be able to delete with read-only access').toBe(403);
 
-
     // Full access for all logged users
     const newRestrictedWrite = [...createPayload.restricted_write, 'scope.openid'];
     const updateResWriteAccess = await adminApi.put(baseURL + `/maps/${mapId}/reports/${reportId}`, {
@@ -550,4 +596,60 @@ test.describe('Reports CRUD', () => {
     expect(deleteRes.status()).toBe(204);
   });
 
+  test('Admin can create a RESTRICTED report when is not the map owner', async () => {
+    const userApi = await newApiContext(ApiUser.TOOL1_USER);
+    const technicianApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
+    const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
+
+    const mapFilter = [{ field: 'scope', op: 'eq', value: 'PUBLIC' }];
+    const { layers, style_url } = await getMapWithLayers(adminApi, mapFilter);
+
+    const createMapPayload = {
+      name: `test-restricted-tech-${randSuffix()}`,
+      description: 'string',
+      scope: 'RESTRICTED',
+      style_url,
+      layers,
+      plots: [],
+      municipalities: [],
+      restricted_read: [],
+      restricted_write: ['scope.openid'],
+    };
+
+    const createMapRes = await technicianApi.post(baseURL + `/maps`, { data: createMapPayload });
+    expect(createMapRes.status()).toBe(201);
+
+    const createdMap = await createMapRes.json();
+    const mapId = createdMap.id;
+    expect(mapId, 'Map ID should be returned').toBeDefined();
+
+    const reportName = `report-restricted-admin-${randSuffix()}`;
+
+    const createReportPayload: any = {
+      ...DEFAULT_REPORT_FIELDS,
+      name: reportName,
+      description: 'Report created by admin on a restricted map owned by technician',
+      scope: 'RESTRICTED',
+      layers: createdMap.layers.map((l: any) => l.layerId),
+      plots: [],
+      restricted_read: [],
+      restricted_write: ['scope.openid'],
+    };
+
+    const createReportAdminRes = await adminApi.post(baseURL + `/maps/${mapId}/reports`, { data: createReportPayload });
+    expect(createReportAdminRes.status()).toBe(201);
+
+    const createReportTechnicianRes = await technicianApi.post(baseURL + `/maps/${mapId}/reports`, {
+      data: { ...createReportPayload, name: createReportPayload.name + '-tech' },
+    });
+    expect(createReportTechnicianRes.status()).toBe(201);
+
+    const createReportUserRes = await userApi.post(baseURL + `/maps/${mapId}/reports`, {
+      data: { ...createReportPayload, name: createReportPayload.name + '-user' },
+    });
+    expect(createReportUserRes.status()).toBe(403);
+
+    const deleteMapRes = await technicianApi.delete(baseURL + `/maps/${mapId}`);
+    expect(deleteMapRes.status()).toBe(204);
+  });
 });

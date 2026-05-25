@@ -104,8 +104,9 @@ Given('I open more {string} in table', async ({}, name: string) => {
     await commonPage.openMoreInTable(name)
 });
 
-Given('I set filter with {string}', async ({}, name) => {
-    await commonPage.setFilterWith(name);
+Given('I set filter with {string}( with no check)', async ({$step}, name) => {
+    const skipCheck = $step.title.includes('with no check');
+    await commonPage.setFilterWith(name, skipCheck);
 });
 
 Then(/^I can see "([^"]*)" information$/, async ({page}, information: string) => {

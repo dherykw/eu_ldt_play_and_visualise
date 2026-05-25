@@ -15,6 +15,8 @@ import { fetchUser, redirectToLogin, refreshTokens } from '../services/auth.serv
 
 let refreshIntervalId: NodeJS.Timeout | undefined;
 
+const FORBIDDEN_STATUS_CODE = 403;
+
 function clearRefreshInterval() {
   if (refreshIntervalId) {
     clearInterval(refreshIntervalId);
@@ -54,40 +56,40 @@ const useAuth = () => {
         return;
       }
 
+      let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
+      let refreshSucceeded = false;
+
+      try {
+        const refreshResponse = await refreshTokens(apiService);
+        if (refreshResponse?.message) {
+          refreshInterval = Number.parseInt(refreshResponse.message, 10);
+        }
+        refreshSucceeded = true;
+      } catch (error) {
+        if (error instanceof CustomError && error.code === FORBIDDEN_STATUS_CODE.toString()) {
+          redirectToLogin(config.apiBaseUrl);
+        }
+      }
+
+      if (!refreshSucceeded) return;
+
       try {
         const loggedUser = await fetchUser(apiService);
         setUser(loggedUser);
-        sessionStorage.removeItem('auth_callback');
 
-        // User authenticated via cookie, set up token refresh
-        try {
-          const refreshResponse = await refreshTokens(apiService);
-          let refreshInterval = 1000 * 60 * 5; // Default to 5 minutes
-          if (refreshResponse?.message) {
-            refreshInterval = Number.parseInt(refreshResponse.message, 10);
-          }
-
-          clearRefreshInterval();
-          refreshIntervalId = setInterval(async () => {
-            try {
-              await refreshTokens(apiService);
-            } catch (error) {
-              if (!(error instanceof CustomError && error.category === 'network')) {
-                setExpiredActiveSession(true);
-              }
-              clearRefreshInterval();
+        clearRefreshInterval();
+        refreshIntervalId = setInterval(async () => {
+          try {
+            await refreshTokens(apiService);
+          } catch (error) {
+            if (!(error instanceof CustomError && error.category === 'network')) {
+              setExpiredActiveSession(true);
             }
-          }, refreshInterval);
-        } catch {
-          if (sessionStorage.getItem('token') === null) {
-            redirectToLogin(config.apiBaseUrl);
-            return;
+            clearRefreshInterval();
           }
-        }
+        }, refreshInterval);
       } catch {
         // Silent fail - continue as anonymous user
-        sessionStorage.removeItem('auth_callback');
-        sessionStorage.removeItem('token');
       } finally {
         setLoading(false);
       }

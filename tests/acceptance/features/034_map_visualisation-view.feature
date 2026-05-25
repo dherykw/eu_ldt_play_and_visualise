@@ -3,11 +3,9 @@
 # Authors:
 #   Piotr Gajownik
 #   Fernando Navarro Páez
-@TS127541 @TP12613 @mode:serial @webGL
+@TS127541 @TP12613 @webGL
 Feature: [P&V-VIZ01] Select map to display
 
-
-  @precondition
   Scenario Outline: Add maps to visual testing
     Given I am logged in as <user>
     And I navigate to "Maps"
@@ -28,13 +26,13 @@ Feature: [P&V-VIZ01] Select map to display
     Then I should see success message
 
     Examples:
-      | user       | name           | description | scopeType  | mapStyleInformation |
-      | admin      | MAP_admin_priv | test        | Private    | BaseLayer           |
-      | admin      | MAP_admin_pub  | test        | Public     | BaseLayer           |
-      | admin      | MAP_admin_res  | test        | Restricted | BaseLayer           |
-      | technician | MAP_tech_priv  | test        | Private    | BaseLayer           |
-      | technician | MAP_tech_pub   | test        | Public     | BaseLayer           |
-      | technician | MAP_tech_res   | test        | Restricted | BaseLayer           |
+      | user       | name              | description | scopeType  | mapStyleInformation |
+      | admin      | MAP_UI_admin_priv | test        | Private    | BaseLayer           |
+      | admin      | MAP_UI_admin_pub  | test        | Public     | BaseLayer           |
+      | admin      | MAP_UI_admin_res  | test        | Restricted | BaseLayer           |
+      | technician | MAP_UI_tech_priv  | test        | Private    | BaseLayer           |
+      | technician | MAP_UI_tech_pub   | test        | Public     | BaseLayer           |
+      | technician | MAP_UI_tech_res   | test        | Restricted | BaseLayer           |
 
 
   @TC12824 @tech
@@ -60,7 +58,7 @@ Feature: [P&V-VIZ01] Select map to display
     Given I am logged in as technician
     And I navigate to "Maps"
     And maps are unavailable
-    When I set filter with "MAP_admin_pub" 
+    When I set filter with "MAP_admin_pub" with no check
     Then error message "Error processing the request on the server. Please try again later. Error loading the map" appear
 
 
@@ -81,8 +79,8 @@ Feature: [P&V-VIZ01] Select map to display
   Scenario: P&V-VIZ07-FTC03 - The system does not display hidden layers in the 2D mode.
     Given I am logged in as technician
     And I navigate to "Maps"
-    And I set filter with "MAP_tech_pub" 
-    And I open more "MAP_tech_pub" in maps
+    And I set filter with "MAP_tech_priv" 
+    And I open more "MAP_tech_priv" in maps
     And I click "Edit" menu item
     Then a form to add a new map visualisation is displayed
     When I open Layers information
@@ -170,10 +168,10 @@ Feature: [P&V-VIZ01] Select map to display
     And I click "3D view" menu item
     And I click "Map Settings" button
     And I open Layers information
-    And visibility icon display hidden value for "VIS_Pinkie" layer
+    And visibility icon display show value for "VIS_Pinkie" layer
     When I click visibility on "VIS_Pinkie" layer
     Then the map visualization should have changed
-    And visibility icon display show value for "VIS_Pinkie" layer
+    And visibility icon display hidden value for "VIS_Pinkie" layer
     And I see button "3D view" is enabled in maps actions
 
   @webGL @slow

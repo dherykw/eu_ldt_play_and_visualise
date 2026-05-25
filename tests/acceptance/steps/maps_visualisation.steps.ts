@@ -5,12 +5,10 @@
  *   Piotr Gajownik
  */
 import {When, Then, Before, Given} from "../support/hooks";
-import {checkAxeIfTagged} from "../support/commonFunctions";
+import {checkAxeIfTagged, createRegexString} from "../support/commonFunctions";
 import {MapsPage} from "./pageObject/maps.page";
 import {DataTable} from "playwright-bdd";
 import {expect} from "@playwright/test";
-import {createRegexString} from "../support/commonFunctions";
-
 
 let mapsPage: MapsPage
 
@@ -110,11 +108,10 @@ Then('maps should( not) be same', async ({$step, browser}) => {
 });
 When(/^I click on "([^"]*)" in (left|right) map$/, async ({}, buttonName: string, leftOrRight: string) => {
     await mapsPage.compareClickButton(buttonName, leftOrRight)
-
 });
 When(/^I hide (\d+) layer$/, async ({page}, layerRow: number) => {
     await page.getByRole('button', {name: 'Hide layer'}).nth(layerRow - 1).click()
-    await page.locator('.MuiPopover-root.MuiModal-root.css-17ewevk > .MuiBackdrop-root').click();
+    await page.keyboard.press('Escape');
 });
 
 Then(/^I see button "([^"]*)" is (disabled|enabled) in maps actions$/, async ({}, buttonName: string, isDisabled: string) => {

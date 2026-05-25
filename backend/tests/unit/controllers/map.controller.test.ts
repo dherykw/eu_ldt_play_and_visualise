@@ -34,6 +34,7 @@ import {
   deleteMapService,
   getMapByIdService,
   getMapByNameService,
+  hasReportsActions,
   listMapsService,
   updateMapService,
 } from '../../../src/services/map.service';
@@ -80,6 +81,7 @@ vi.mock('../../../src/services/map.service', () => ({
   checkMapDependenciesService: vi.fn(),
   checkMapLayerDependenciesService: vi.fn(),
   checkMapPlotDependenciesService: vi.fn(),
+  hasReportsActions: vi.fn(),
 }));
 
 vi.mock('../../../src/services/instance.service', () => ({
@@ -132,6 +134,7 @@ describe('map.controller', () => {
       userInfo: { sub: '123e4567-e89b-12d3-a456-426614175000' },
       roles: [Roles.TECHNICIAN],
     });
+    vi.mocked(hasReportsActions).mockResolvedValue(true);
 
     mockRequest = {
       raw: {

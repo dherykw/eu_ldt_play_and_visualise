@@ -23,6 +23,7 @@ import { serializeErrorForLogging } from '../utils/errorUtils.js';
 import { getRefreshInterval } from '../utils/jwt.utils.js';
 
 const FILE = 'auth.controller.ts';
+const FORBIDDEN_ERRORS = ['grant'];
 
 export async function getUser(request: FastifyRequest, reply: FastifyReply) {
   request.raw.context!.file = FILE;
@@ -166,9 +167,12 @@ export async function refreshToken(
     });
   } catch (error: any) {
     serializeErrorForLogging(request, error);
-    return reply
-      .status(HTTP_CONSTANTS.HTTP_STATUS_UNAUTHORIZED)
-      .send({ error: 'Failed to refresh token' });
+    const errorCode = FORBIDDEN_ERRORS.some((err) =>
+      String(error).toLocaleLowerCase().includes(err)
+    )
+      ? HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN
+      : HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR;
+    return reply.status(errorCode).send({ error: 'Failed to refresh token' });
   }
 }
 
@@ -186,11 +190,11 @@ function getIdTokens(request: FastifyRequest): {
   fromCookie?: string;
 } {
   let fromHeader: string | undefined;
-  
+
   if (request.headers?.authorization) {
     fromHeader = extractTokensFromRequest(request).idToken;
   }
-  
+
   return {
     fromHeader,
     fromCookie: request.cookies?.id_token,

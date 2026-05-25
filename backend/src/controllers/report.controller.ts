@@ -21,7 +21,6 @@ import {
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { constants as HTTP_CONSTANTS } from 'node:http2';
 import { validate as isValidUUID } from 'uuid';
-import { authProvider } from '../providers/provider-resolver.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { ReportBody, ReportResponseData } from '../types/report.types.js';
 import {
@@ -213,6 +212,9 @@ export const createReport = async (
       return;
     }
 
+    const map = await getMapByIdService(mapId);
+    if (!map) throw new Error('Map not found');
+
     if (
       !req.body.layers ||
       !Array.isArray(req.body.layers) ||
@@ -228,13 +230,25 @@ export const createReport = async (
       return;
     }
 
-    const { userInfo } = await authProvider.getUserInfo(
+    const { userId, userRoles, permissions } = await getUserInfoSummary(
       req.cookies.access_token
     );
+
+    const { hasReadAccess } = getReadWriteAccess(
+      map,
+      userId,
+      userRoles ?? [],
+      permissions ?? []
+    );
+
+    if (!hasReadAccess) {
+      throw new Error('Forbidden access to map');
+    }
+
     const createdReport = await createReportService(
       mapId,
       req.body,
-      userInfo.sub
+      userId
     );
     const response: ReportResponseData = toReportResponse(createdReport);
 

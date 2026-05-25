@@ -763,8 +763,8 @@
     },
     "serviceUnavailable": {
       "title": "Nos excuses, le service est temporairement indisponible",
-      "description": "Notre site est actuellement en maintenance ou rencontre un trafic élevé.",
-      "summary": "Nous nous excusons pour le désagrément et vous remercions de votre patience."
+      "description": "Une erreur réseau est survenue lors de l'appel au service d'identification.",
+      "summary": "Veuillez réessayer plus tard."
     },
     "notFound": {
       "title": "Oups ! Nous n'avons pas trouvé la page que vous recherchez",
@@ -779,7 +779,8 @@
     "button": {
       "loginToAccess": "Se connecter pour accéder",
       "returnToLoginPage": "Retour à la page de connexion",
-      "returnToDashboard": "Retour au tableau de bord"
+      "returnToDashboard": "Retour au tableau de bord",
+      "retry": "Réessayer"
     },
     "support": {
       "message": "Besoin d'aide? Contactez notre ",

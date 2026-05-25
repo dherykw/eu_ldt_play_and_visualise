@@ -392,6 +392,22 @@ describe('Auth Controller', () => {
       });
     });
 
+    test('should redirect to /503 when exchangeCodeForTokens throws "fetch failed" error', async () => {
+      mockRequest.query = { code: 'auth_code' };
+      vi.mocked(authProvider.exchangeCodeForTokens).mockRejectedValue(
+        new Error('fetch failed')
+      );
+
+      await callback(
+        mockRequest as unknown as FastifyRequest,
+        mockReply as unknown as FastifyReply
+      );
+
+      expect(mockReply.redirect).toHaveBeenCalledWith(
+        'http://localhost:3000/503'
+      );
+    });
+
     test('should log error and redirect to 403 when logout throws error after unauthorized user', async () => {
       const mockTokens = {
         accessToken: 'access_token',

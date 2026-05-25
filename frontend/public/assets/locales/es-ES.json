@@ -764,8 +764,8 @@
     },
     "serviceUnavailable": {
       "title": "Nuestras disculpas, el servicio está temporalmente no disponible",
-      "description": "Nuestro sitio está actualmente en mantenimiento o experimentando un alto tráfico.",
-      "summary": "Nos disculpamos por las molestias y agradecemos tu paciencia."
+      "description": "Se ha producido un error de red al llamar al servicio de identificación.",
+      "summary": "Inténtelo de nuevo más tarde."
     },
     "notFound": {
       "title": "¡Ups! No pudimos encontrar la página que buscas",
@@ -780,7 +780,8 @@
     "button": {
       "loginToAccess": "Iniciar sesión para acceder",
       "returnToLoginPage": "Volver a la página de inicio de sesión",
-      "returnToDashboard": "Volver al panel principal"
+      "returnToDashboard": "Volver al panel principal",
+      "retry": "Reintentar"
     },
     "support": {
       "message": "¿Necesitas ayuda? Contacta con nuestro ",

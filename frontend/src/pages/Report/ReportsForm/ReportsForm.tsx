@@ -23,6 +23,7 @@ import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import useAvailableMapItems from '../../../hooks/useAvailableMapItems';
 import useSelectedMapItems from '../../../hooks/useSelectedMapItems';
 import useValidateUniqueHook from '../../../hooks/useValidateUnique';
+import { MapScopeEnum } from '../../../models/maps.model';
 import { ReportsFormData, ReportsModel } from '../../../models/reports.model';
 import { IApiService } from '../../../services/api/IApiService';
 import { parseRRULE } from '../utils/reportsRules';
@@ -31,7 +32,6 @@ import ReportsFormLayers from './layers/ReportsFormLayers';
 import ReportsFormPlots from './plots/ReportsFormPlots';
 import ReportsFormFrequency from './ReportsFormFrequency';
 import ReportsFormGeneral from './ReportsFormGeneral';
-import { MapScopeEnum } from '../../../models/maps.model';
 
 dayjs.extend(utc);
 dayjs.extend(customParseFormat);
@@ -188,8 +188,7 @@ function ReportsForm({
   useEffect(() => {
     if (
       initialData &&
-      effectiveAvailableLayers.length > 0 &&
-      effectiveAvailablePlots.length > 0 &&
+      (effectiveAvailableLayers.length > 0 || effectiveAvailablePlots.length > 0) &&
       !isLoading
     ) {
       const dataToUse = reportData ?? initialData;

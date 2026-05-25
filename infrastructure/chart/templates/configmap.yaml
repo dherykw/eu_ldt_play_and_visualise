@@ -21,3 +21,4 @@ data:
   COOKIE_DOMAIN: {{ .Values.app.cookieDomain | quote }}
   TOOLS_LIST_API: {{ .Values.app.toolsListApi | quote }}
   ENVIRONMENT_NAME: {{ .Values.app.environmentName | quote }}
+  NODE_TLS_REJECT_UNAUTHORIZED: "0"

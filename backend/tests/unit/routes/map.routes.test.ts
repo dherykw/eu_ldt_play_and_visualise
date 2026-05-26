@@ -844,7 +844,7 @@ describe('mapRoutes', () => {
           name: 'Test Publication',
           description: 'Test description',
           categories: 'category-1',
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
         },
       });
 
@@ -870,7 +870,7 @@ describe('mapRoutes', () => {
           name: 'Test Publication',
           description: 'Test description',
           categories: 'category-1',
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
         },
       });
 
@@ -888,7 +888,7 @@ describe('mapRoutes', () => {
           name: 'Test Publication',
           description: 'Test description',
           categories: 'category-1',
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
         },
       });
 

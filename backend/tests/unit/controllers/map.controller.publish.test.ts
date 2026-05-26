@@ -162,7 +162,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: ['category1', 'category2'],
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -190,7 +190,7 @@ describe('map.controller - publish', () => {
           name: 'Published Map',
           description: 'Map description',
           categories: ['category1', 'category2'],
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
           price: 0,
         }
       );
@@ -201,7 +201,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: '["category1", "category2", "category3"]',
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -229,7 +229,7 @@ describe('map.controller - publish', () => {
           name: 'Published Map',
           description: 'Map description',
           categories: ['category1', 'category2', 'category3'],
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
           price: 0,
         }
       );
@@ -240,7 +240,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: 'category1, category2, category3',
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -268,7 +268,7 @@ describe('map.controller - publish', () => {
           name: 'Published Map',
           description: 'Map description',
           categories: ['category1', 'category2', 'category3'],
-          licence: 'MIT',
+          licence: 'EUPL-1.2',
           price: 0,
         }
       );
@@ -281,7 +281,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: ['category1', 'category2'],
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -314,7 +314,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: ['category1', 'category2'],
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -344,7 +344,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: ['category1', 'category2'],
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 
@@ -373,7 +373,7 @@ describe('map.controller - publish', () => {
         name: 'Published Map',
         description: 'Map description',
         categories: ['category1', 'category2'],
-        licence: 'MIT',
+        licence: 'EUPL-1.2',
         price: 0,
       };
 

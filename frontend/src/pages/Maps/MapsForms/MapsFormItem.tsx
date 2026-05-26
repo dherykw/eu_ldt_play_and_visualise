@@ -14,7 +14,7 @@ import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
-import PVBatch from '../../../components/PVBatch/PVBatch';
+import PVBatchGeneral from '../../../components/PVBatchGeneral/PVBatchGeneral';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
 import { renderTextWithEllipsis } from '../../../utils/ellipsis.utils';
@@ -150,8 +150,8 @@ function MapsFormItem({
           </Box>
         </Box>
         {batchData && batchData.length > 0 && (
-          <Box sx={{ padding: '16px' }}>
-            <PVBatch />
+          <Box sx={{ padding: '0px' }}>
+            <PVBatchGeneral batchData={batchData} />
           </Box>
         )}
         <ShowError errors={errors} />

@@ -1,33 +1,62 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import Accordion from '@mui/material/Accordion';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PVSlider from '../PVSlider/PVSlider';
 
-export default function PVBatch(): React.ReactElement {
-  const [value, setValue] = useState(0);
+export interface PVBatchParameter {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+  values: string[];
+}
+
+export interface PVBatchProps {
+  readonly parameters: PVBatchParameter[];
+  readonly onChange?: (parameterId: string, value: string) => void;
+}
+
+function PVBatchSlider({
+  parameter,
+  onChange,
+}: {
+  readonly parameter: PVBatchParameter;
+  readonly onChange?: (parameterId: string, value: string) => void;
+}): React.ReactElement {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    onChange?.(parameter.id, parameter.values[0]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Box>
-      <Accordion>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Typography>Batch</Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <PVSlider
-            value={value}
-            onChange={(_event, newValue) => setValue(newValue as number)}
-            min={0}
-            max={100}
-            step={10}
-            aria-label="batch-slider"
-            data-testid="pv-batch-slider"
-          />
-        </AccordionDetails>
-      </Accordion>
+      <Typography variant="body2" data-testid={`pv-batch-value-${parameter.id}`}>
+        {parameter.name}: {parameter.values[index]} {parameter.unit}
+      </Typography>
+      <PVSlider
+        value={index}
+        onChange={(_event, newValue) => {
+          const newIndex = newValue as number;
+          setIndex(newIndex);
+          onChange?.(parameter.id, parameter.values[newIndex]);
+        }}
+        min={0}
+        max={parameter.values.length - 1}
+        step={1}
+        aria-label={`batch-slider-${parameter.id}`}
+        data-testid={`pv-batch-slider-${parameter.id}`}
+      />
+    </Box>
+  );
+}
+
+export default function PVBatch({ parameters, onChange }: PVBatchProps): React.ReactElement {
+  return (
+    <Box>
+      {parameters.map((parameter) => (
+        <PVBatchSlider key={parameter.id} parameter={parameter} onChange={onChange} />
+      ))}
     </Box>
   );
 }

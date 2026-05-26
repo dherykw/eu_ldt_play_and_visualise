@@ -174,6 +174,21 @@ echo ""
 ok "Helm release deployed"
 
 # ==============================================================================
+# nginx-ingress: increase header/cookie buffers for Keycloak JWT tokens
+# ==============================================================================
+# JWT tokens from Keycloak are large (~4-8 KB each). The default nginx buffer
+# (1k / 4×8k) causes "400 Request Header Or Cookie Too Large" after login.
+# This ConfigMap is owned by the Minikube ingress addon (not by this Helm
+# release), so it must be patched with kubectl rather than managed via Helm.
+
+kubectl patch configmap ingress-nginx-controller \
+    -n ingress-nginx \
+    --type=merge \
+    -p '{"data":{"hsts":"false","client-header-buffer-size":"64k","large-client-header-buffers":"4 64k"}}' \
+    2>/dev/null && ok "nginx-ingress header buffers configured (64k)" || \
+    warn "nginx-ingress ConfigMap not found — ingress addon may not be ready yet"
+
+# ==============================================================================
 # /etc/hosts
 # ==============================================================================
 # Add a hosts entry so the tool's hostname resolves to the Minikube IP.

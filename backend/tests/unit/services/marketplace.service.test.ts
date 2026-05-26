@@ -5,9 +5,13 @@
  *   Fernando Navarro Páez
  */
 import { describe, expect, it, vi } from 'vitest';
-import { getPublishCategories } from '../../../src/services/marketplace.service';
+import { 
+  getPublishCategories,
+  uploadAndPublishAsset,
+} from '../../../src/services/marketplace.service';
 import * as apiAuthUtils from '../../../src/utils/dataLayerData/getAPIAuthInfo';
 import * as dataLayerService from '../../../src/services/dataLayerData.service';
+import * as marketplaceApiService from '../../../src/services/marketplaceApi.service';
 
 vi.mock('../../../src/utils/dataLayerData/getAPIAuthInfo');
 
@@ -82,5 +86,260 @@ describe('getPublishCategories', () => {
     await expect(
       getPublishCategories('https://marketplace.example.com/categories')
     ).rejects.toThrow('Failed to fetch categories: No data received');
+  });
+});
+
+describe('uploadAndPublishAsset', () => {
+  const baseUrl = 'https://marketplace.example.com';
+  const mockFileBuffer = Buffer.from('test-file-content');
+  const mockFileName = 'test-map.png';
+  const mockMetadata = {
+    name: 'Test Asset',
+    description: 'Test description',
+    categories: ['cat1', 'cat2'],
+    licence: 'MIT',
+    price: 0,
+  };
+
+  it('should successfully upload and publish asset', async () => {
+    const mockUploadResponse = { id: 'asset-123' };
+    const mockPublishResponse = { id: 'asset-123', status: 'published' };
+
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    const encoder = new TextEncoder();
+    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+      .mockResolvedValueOnce({
+        body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      })
+      .mockResolvedValueOnce({
+        body: encoder.encode(JSON.stringify(mockPublishResponse)).buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toStrictEqual(mockPublishResponse);
+    expect(result.errors).toStrictEqual([]);
+  });
+
+  it('should handle upload errors and prefix them with "Upload failed"', async () => {
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    vi.spyOn(marketplaceApiService, 'postDataToAPI').mockResolvedValueOnce({
+      body: null,
+      headers: {},
+      statusCode: 500,
+      errors: ['Network timeout', 'Connection refused'],
+    });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toStrictEqual([
+      'Upload failed: Network timeout',
+      'Upload failed: Connection refused',
+    ]);
+  });
+
+  it('should handle unexpected no response body from upload', async () => {
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    vi.spyOn(marketplaceApiService, 'postDataToAPI').mockResolvedValueOnce({
+      body: null,
+      headers: {},
+      statusCode: 200,
+      errors: [],
+    });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toStrictEqual([
+      'Unexpected error: No response body from https://marketplace.example.com/assets',
+    ]);
+  });
+
+  it('should handle JSON parse error from upload response', async () => {
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    const encoder = new TextEncoder();
+    vi.spyOn(marketplaceApiService, 'postDataToAPI').mockResolvedValueOnce({
+      body: encoder.encode('invalid json {').buffer,
+      headers: {},
+      statusCode: 200,
+      errors: [],
+    });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toContain('Failed to parse upload response:');
+  });
+
+  it('should handle publish errors and prefix them with "Publish failed"', async () => {
+    const mockUploadResponse = { id: 'asset-123' };
+
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    const encoder = new TextEncoder();
+    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+      .mockResolvedValueOnce({
+        body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      })
+      .mockResolvedValueOnce({
+        body: null,
+        headers: {},
+        statusCode: 500,
+        errors: ['Invalid metadata', 'Category not found'],
+      });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toStrictEqual([
+      'Publish failed: Invalid metadata',
+      'Publish failed: Category not found',
+    ]);
+  });
+
+  it('should handle unexpected no response body from publish', async () => {
+    const mockUploadResponse = { id: 'asset-123' };
+
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    const encoder = new TextEncoder();
+    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+      .mockResolvedValueOnce({
+        body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      })
+      .mockResolvedValueOnce({
+        body: null,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toStrictEqual([
+      'Unexpected error: No response body from https://marketplace.example.com/assets/asset-123/publish',
+    ]);
+  });
+
+  it('should handle JSON parse error from publish response', async () => {
+    const mockUploadResponse = { id: 'asset-123' };
+
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: { Authorization: 'Bearer token' },
+      errors: [],
+    });
+
+    const encoder = new TextEncoder();
+    vi.spyOn(marketplaceApiService, 'postDataToAPI')
+      .mockResolvedValueOnce({
+        body: encoder.encode(JSON.stringify(mockUploadResponse)).buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      })
+      .mockResolvedValueOnce({
+        body: encoder.encode('invalid json}').buffer,
+        headers: {},
+        statusCode: 200,
+        errors: [],
+      });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toContain('Failed to parse publish response:');
+  });
+
+  it('should return null data when authentication fails', async () => {
+    vi.mocked(apiAuthUtils.getAPIAuthInfo).mockResolvedValue({
+      headers: {},
+      errors: ['Invalid credentials', 'Token expired'],
+    });
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      mockFileBuffer,
+      mockFileName,
+      mockMetadata
+    );
+
+    expect(result.data).toBeNull();
+    expect(result.errors).toStrictEqual([
+      'Invalid credentials',
+      'Token expired',
+    ]);
   });
 });

@@ -27,9 +27,12 @@ import {
   exportMapAsData,
   exportMapAsImage,
 } from '@services/mapExport.service.js';
-import { getPublishCategories as getPublishCategoriesService } from '@services/marketplace.service.js';
+import { 
+  getPublishCategories as getPublishCategoriesService,
+  uploadAndPublishAsset,
+} from '@services/marketplace.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
-import { ExportRoute } from '../types/export.type.js';
+import { ExportRoute, PublishRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
 import { MapBody, MapParams } from '../types/map.types.js';
 import {
@@ -320,6 +323,60 @@ const mimeTypes: { [key: string]: string } = {
   gif: 'image/gif',
 };
 
+interface MapExportAccessParams {
+  mapId: string;
+}
+
+interface MapExportAccessQuery {
+  exportData?: string;
+}
+
+const validateMapExportAccess = async (
+  req: FastifyRequest<{ Params: MapExportAccessParams; Querystring: MapExportAccessQuery }>,
+  res: FastifyReply,
+  requireWriteAccess: boolean = false
+): Promise<{ mapId: string; mapData: any; exportData: any } | null> => {
+  const { mapId } = req.params;
+
+  if (!mapId) {
+    req.raw.context!.errorMessage = 'mapId parameter is missing';
+    res
+      .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
+      .send({ error: 'Error exporting map', details: 'mapId is required' });
+    return null;
+  }
+
+  const exportData = validateExportData(req.query.exportData ?? '{}');
+
+  if (!exportData) {
+    req.raw.context!.errorMessage = 'Invalid exportData query parameter';
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+      error: 'Error exporting maps',
+      details: 'Invalid exportData query format',
+    });
+    return null;
+  }
+
+  const { mapData, hasAccess, hasWriteAccess } = await getMapData(
+    mapId,
+    req.cookies.access_token
+  );
+
+  const hasRequiredAccess = requireWriteAccess ? hasWriteAccess : hasAccess;
+
+  if (!hasRequiredAccess) {
+    req.raw.context!.errorMessage =
+      'User attempted to export private map they do not own';
+    res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+      error: 'Error fetching map',
+      details: 'You do not have permission to access this map',
+    });
+    return null;
+  }
+
+  return { mapId, mapData, exportData };
+};
+
 export const exportMapImage = async (
   req: FastifyRequest<ExportRoute>,
   res: FastifyReply
@@ -328,38 +385,10 @@ export const exportMapImage = async (
   req.raw.context!.function = 'exportMapImage';
 
   try {
-    const { mapId } = req.params;
+    const validated = await validateMapExportAccess(req, res, false);
+    if (!validated) return;
 
-    if (!mapId) {
-      req.raw.context!.errorMessage = 'mapId parameter is missing';
-      return res
-        .status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST)
-        .send({ error: 'Error exporting map', details: 'mapId is required' });
-    }
-
-    const exportData = validateExportData(req.query.exportData ?? '{}');
-
-    if (!exportData) {
-      req.raw.context!.errorMessage = 'Invalid exportData query parameter';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
-        error: 'Error exporting maps',
-        details: 'Invalid exportData query format',
-      });
-    }
-
-    const { mapData, hasAccess } = await getMapData(
-      mapId,
-      req.cookies.access_token
-    );
-
-    if (!hasAccess) {
-      req.raw.context!.errorMessage =
-        'User attempted to export private map they do not own';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
-        error: 'Error fetching map',
-        details: 'You do not have permission to access this map',
-      });
-    }
+    const { mapData, exportData } = validated;
 
     const imageBuffer = await exportMapAsImage(mapData, exportData);
     const format = exportData.format.toLowerCase();
@@ -373,6 +402,73 @@ export const exportMapImage = async (
     return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(imageBuffer);
   } catch (error) {
     handleControllerError(req, res, error, 'exporting map', 'map');
+  }
+};
+
+export const publishMap = async (
+  req: FastifyRequest<PublishRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'publishMap';
+
+  try {
+    if (!process.env.MARKETPLACE_URL) {
+      req.raw.context!.errorMessage = 'MARKETPLACE_URL not configured';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+        error: 'Error publishing map',
+        details: 'Marketplace service not configured',
+      });
+    }
+
+    const validated = await validateMapExportAccess(req, res, true);
+    if (!validated) return;
+
+    const { mapData, exportData } = validated;
+    const { name, description, categories, licence, price } = req.body;
+
+    let categoriesArray: string[];
+    try {
+      categoriesArray = typeof categories === 'string' 
+        ? JSON.parse(categories) 
+        : categories;
+    } catch {
+      categoriesArray = categories.split(',').map(c => c.trim());
+    }
+
+    const imageBuffer = await exportMapAsImage(mapData, exportData);
+    const format = exportData.format.toLowerCase();
+    const fileName = `maps/map-${mapData.id}.${format}`;
+
+    const baseUrl = process.env.MARKETPLACE_URL.replace(/\/$/, '');
+    const metadata = {
+      name,
+      description,
+      categories: categoriesArray,
+      licence,
+      price,
+    };
+
+    const result = await uploadAndPublishAsset(
+      baseUrl,
+      imageBuffer,
+      fileName,
+      metadata
+    );
+
+    if (result.errors.length > 0) {
+      req.raw.context!.errorMessage = `Publish failed: ${result.errors.join(', ')}`;
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
+        error: 'Error publishing map',
+        details: result.errors,
+      });
+    }
+
+    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
+      message: 'Map published successfully',
+    });
+  } catch (error) {
+    handleControllerError(req, res, error, 'publishing map', 'map');
   }
 };
 

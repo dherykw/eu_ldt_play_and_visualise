@@ -18,6 +18,7 @@ import {
   getMapByName,
   getPublishCategories,
   listMaps,
+  publishMap,
   updateMap,
 } from '@controllers/map.controller.js';
 import {
@@ -33,6 +34,7 @@ import {
   getMapByNameSchema,
   getPublishCategoriesSchema,
   listMapSchema,
+  publishMapSchema,
   updateMapSchema,
 } from '@schemas/map.schema.js';
 import { FastifyInstance } from 'fastify';
@@ -152,5 +154,14 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: getPublishCategoriesSchema,
     },
     getPublishCategories
+  );
+
+  server.post(
+    '/maps/:mapId/publish',
+    {
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: publishMapSchema,
+    },
+    publishMap
   );
 }

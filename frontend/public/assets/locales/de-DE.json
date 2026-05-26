@@ -742,7 +742,27 @@
     "restricted_read": "Nur-Lese-Zugriff",
     "restricted_write": "Vollzugriff",
     "restricted_read_placeholder": "Nur-Lese-Berechtigungen auswählen",
-    "restricted_write_placeholder": "Vollzugriffsberechtigungen auswählen"
+    "restricted_write_placeholder": "Vollzugriffsberechtigungen auswählen",
+    "publish": {
+      "button": "Im MarketPlace veröffentlichen",
+      "title": "Im Marketplace veröffentlichen",
+      "name": "Name",
+      "description": "Beschreibung",
+      "categories": "Kategorien",
+      "licence": "Lizenz",
+      "price": "Preis",
+      "publishing": "Veröffentlichen...",
+      "success": "Karte im Marketplace veröffentlicht",
+      "error": "Beim Versuch zu veröffentlichen ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
+      "categoriesError": "Kategorien konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+      "placeholders": {
+        "name": "Veröffentlichungsname eingeben",
+        "description": "Veröffentlichungsbeschreibung eingeben",
+        "categories": "Kategorie auswählen",
+        "licence": "Lizenzinformationen eingeben",
+        "price": "Preis eingeben (optional)"
+      }
+    }
   },
   "errorBoundary": {
     "title": "Hoppla! Etwas ist schief gelaufen.",

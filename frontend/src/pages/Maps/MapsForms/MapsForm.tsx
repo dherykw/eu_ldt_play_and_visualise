@@ -15,6 +15,7 @@ import { MapRef } from 'react-map-gl/maplibre';
 import { useNavigate } from 'react-router-dom';
 import { FormComponentRenderProps } from '../../../components/Forms/FormManager';
 import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
+import PVSnackbar from '../../../components/PVSnackbar/PVSnackbar';
 import {
   LayerConfig,
   MapError,
@@ -27,6 +28,7 @@ import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
+import { usePublish } from '../../../hooks/usePublish';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
@@ -42,6 +44,7 @@ import MapsFormLayer from './layers/MapsFormLayer';
 import { LayerFormProps, MapsFormProps, PlotFormProps } from './MapsForm.types';
 import { MapsFormDeleteDialog } from './MapsFormDeleteDialog';
 import { MapsFormExportDialog } from './MapsFormExportDialog';
+import PublishDialog from '../../../components/Publish/PublishDialog';
 import MapsFormGeneral from './MapsFormGeneral';
 import MapsFormLayout from './MapsFormLayout/MapsFormLayout';
 import MapsFormPlot from './MapsFormPlot';
@@ -179,6 +182,32 @@ function MapsForm({
     apiService,
     getVisibleLayers: () => getValues('layers'),
   });
+
+  const [publishSuccessMessage, setPublishSuccessMessage] = useState<string | null>(null);
+
+  const {
+    isPublishing,
+    publishError,
+    isPublishModalOpen,
+    categories,
+    loadingCategories,
+    handlePublishSubmit,
+    openPublishModal: handleOpenPublishModal,
+    closePublishModal: handleClosePublishModal,
+  } = usePublish({
+    resourceType: 'maps',
+    resourceId: initialData?.id,
+    apiService,
+    getVisibleLayers: () => getValues('layers'),
+    onSuccess: () => setPublishSuccessMessage(t('common.publish.success')),
+  });
+
+  React.useEffect(() => {
+    if (publishSuccessMessage) {
+      const timer = setTimeout(() => setPublishSuccessMessage(null), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [publishSuccessMessage]);
 
   const disableExportButton: boolean = !isReadOnly || onlyLayers.length === 0;
 
@@ -359,6 +388,7 @@ function MapsForm({
       isReadOnly={isReadOnly}
       onReorderLayers={handleReorder}
       onExport={handleOpenExportModal}
+      onPublish={handleOpenPublishModal}
       onEdit={handleSwitchToEdit}
       onSummaryClick={openSummaryDialog}
       onReports={() => handleSetMapMode(MAP_MODES.REPORT)}
@@ -470,6 +500,7 @@ function MapsForm({
   return (
     <Box>
       <ErrorUniqueSnackbar />
+      {publishSuccessMessage && <PVSnackbar severity="success" message={publishSuccessMessage} />}
       <form data-testid="maps-form">
         <MapsFormLayout
           isSidebarOpen={isSidebarOpen}
@@ -499,6 +530,17 @@ function MapsForm({
         exportError={exportError}
         onSubmit={handleExportSubmit}
         onClose={handleCloseExportModal}
+      />
+      <PublishDialog
+        isOpen={isPublishModalOpen}
+        isPublishing={isPublishing}
+        publishError={publishError}
+        onSubmit={handlePublishSubmit}
+        onClose={handleClosePublishModal}
+        initialName={getValues('name')}
+        initialDescription={getValues('description')}
+        categories={categories}
+        loadingCategories={loadingCategories}
       />
       <MapsFormSummaryDialog
         isOpen={isSummaryDialogOpen}

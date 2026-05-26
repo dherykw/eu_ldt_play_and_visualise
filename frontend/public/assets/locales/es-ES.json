@@ -743,7 +743,27 @@
     "restricted_read": "Acceso de solo lectura",
     "restricted_write": "Acceso completo",
     "restricted_read_placeholder": "Seleccionar permisos de solo lectura",
-    "restricted_write_placeholder": "Seleccionar permisos de acceso completo"
+    "restricted_write_placeholder": "Seleccionar permisos de acceso completo",
+    "publish": {
+      "button": "Publicar en MarketPlace",
+      "title": "Publicar en Marketplace",
+      "name": "Nombre",
+      "description": "Descripción",
+      "categories": "Categorías",
+      "licence": "Licencia",
+      "price": "Precio",
+      "publishing": "Publicando...",
+      "success": "Mapa publicado en Marketplace",
+      "error": "Se produjo un error al intentar publicar. Por favor, inténtelo de nuevo más tarde.",
+      "categoriesError": "No se pudieron cargar las categorías. Por favor, inténtelo de nuevo más tarde.",
+      "placeholders": {
+        "name": "Introduzca el nombre de la publicación",
+        "description": "Introduzca la descripción de la publicación",
+        "categories": "Seleccione una categoría",
+        "licence": "Introduzca la información de licencia",
+        "price": "Introduzca el precio (opcional)"
+      }
+    }
   },
   "errorBoundary": {
     "title": "¡Ups! Algo salió mal.",

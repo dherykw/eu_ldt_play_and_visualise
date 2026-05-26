@@ -1,0 +1,19 @@
+# nginx-ingress controller configuration
+# Increases header/cookie buffers to handle large Keycloak JWT tokens.
+# Default values (1k / 4×8k) cause "400 Request Header Or Cookie Too Large"
+# after OAuth2 login. These directives are controller-level only — per-ingress
+# annotations are silently ignored for client_header_buffer_size and
+# large_client_header_buffers.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+  labels:
+    app.kubernetes.io/component: controller
+    app.kubernetes.io/instance: ingress-nginx
+    app.kubernetes.io/name: ingress-nginx
+data:
+  hsts: "false"
+  client-header-buffer-size: "64k"
+  large-client-header-buffers: "4 64k"

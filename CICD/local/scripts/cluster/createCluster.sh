@@ -164,27 +164,13 @@ if ! kubectl get secret ingress-nginx-admission -n ingress-nginx &>/dev/null; th
 fi
 ok "Ingress addon enabled"
 
-# ==============================================================================
-# Expose ingress to Azure Application Gateway via iptables
-# ==============================================================================
-# The App Gateway backend pool targets this VM's IP on ports 80 and 443.
-# We forward those ports to the Minikube ingress controller so incoming traffic
-# from the App Gateway reaches nginx inside Minikube.
-# Rules use -C (check) before -A (append) so they are idempotent.
-
-echo ""
-echo "  Setting up App Gateway → Minikube port forwarding..."
-MINIKUBE_IP=$(minikube ip)
+# Enable IP forwarding (required for Minikube with Docker driver)
 sudo sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1 || true
-for _port in 80 443; do
-    sudo iptables -t nat -C PREROUTING -p tcp --dport "$_port" -j DNAT \
-        --to-destination "${MINIKUBE_IP}:${_port}" 2>/dev/null || \
-    sudo iptables -t nat -A PREROUTING -p tcp --dport "$_port" -j DNAT \
-        --to-destination "${MINIKUBE_IP}:${_port}"
-done
-sudo iptables -t nat -C POSTROUTING -j MASQUERADE 2>/dev/null || \
-    sudo iptables -t nat -A POSTROUTING -j MASQUERADE
-ok "Ports 80 and 443 → Minikube (${MINIKUBE_IP}) forwarding active"
+
+# NOTE: iptables rules to expose Minikube to the Azure Application Gateway
+# are NOT applied here — they depend on the VM's network interface name and
+# must be configured manually. See the README section
+# "Network routing: Azure VM → Minikube (iptables)" for the exact commands.
 
 echo ""
 kubectl cluster-info

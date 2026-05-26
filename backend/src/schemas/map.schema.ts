@@ -15,8 +15,10 @@ import {
   selectItemExample,
 } from './common-examples.js';
 import {
+  errorResponse401,
   errorResponse403,
   errorResponse409,
+  errorResponse500,
   listAllDescription,
   standardErrors,
   standardErrorsByName,
@@ -604,5 +606,35 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
     },
     ...errorResponse403,
     ...standardErrors,
+  },
+};
+
+export const getPublishCategoriesSchema: FastifySchema = {
+  tags: ['Maps'],
+  summary: 'Get publish categories',
+  description: 'Retrieves the list of available publish categories',
+  response: {
+    200: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Category identifier' },
+          name: { type: 'string', description: 'Category name' },
+          description: { type: 'string', description: 'Category description' },
+        },
+        required: ['id', 'name', 'description'],
+      },
+      example: [
+        {
+          id: 'analytics',
+          name: 'Analytics',
+          description: 'Data analytics and visualisation tools',
+        },
+      ],
+    },
+    ...errorResponse401,
+    ...errorResponse403,
+    ...errorResponse500,
   },
 };

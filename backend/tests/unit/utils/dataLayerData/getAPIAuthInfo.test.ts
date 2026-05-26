@@ -46,7 +46,6 @@ describe('getAPIAuthInfo', () => {
     const { headers, errors } = await getAPIAuthInfo(mockSecurityConfig);
 
     expect(getLDTToken).toHaveBeenCalledWith(
-      mockSecurityConfig,
       { 'x-test': 'test-value' },
       []
     );

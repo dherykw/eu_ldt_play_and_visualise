@@ -81,7 +81,7 @@ export const errorResponse400 = {
   },
 } as const;
 
-const errorResponse401 = {
+export const errorResponse401 = {
   401: {
     ...errorResponseSchema,
     example: commonErrorExamples.unauthorized,
@@ -108,9 +108,6 @@ export const errorResponse500 = {
     example: commonErrorExamples.internalError,
   },
 } as const;
-
-export const errorResponseSchema401 = errorResponse401;
-export const errorResponseSchema500 = errorResponse500;
 
 export const standardPublicErrors = {
   ...errorResponse400,

@@ -43,6 +43,8 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+const FAKE_TOKEN = `fake-token-${Date.now()}`;
+
 describe('map.controller - publish', () => {
   let mockReply: FastifyReply;
   let mockRequest: Partial<FastifyRequest> & {
@@ -169,7 +171,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(uploadAndPublishAsset).mockResolvedValue({
         data: { id: 'asset-123', status: 'published' },
@@ -208,7 +210,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(uploadAndPublishAsset).mockResolvedValue({
         data: { id: 'asset-123', status: 'published' },
@@ -247,7 +249,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(uploadAndPublishAsset).mockResolvedValue({
         data: { id: 'asset-123', status: 'published' },
@@ -288,7 +290,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       await publishMap(mockRequest as any, mockReply);
 
@@ -321,7 +323,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(authProvider.getUserInfo).mockResolvedValue({
         userInfo: { sub: userId },
@@ -351,7 +353,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(uploadAndPublishAsset).mockResolvedValue({
         data: null,
@@ -380,7 +382,7 @@ describe('map.controller - publish', () => {
       (mockRequest as any).params = { mapId };
       (mockRequest as any).body = mockBody;
       (mockRequest as any).query = { exportData: JSON.stringify(mockExportData) };
-      (mockRequest as any).cookies = { access_token: 'fake-token' };
+      (mockRequest as any).cookies = { access_token: FAKE_TOKEN };
 
       vi.mocked(uploadAndPublishAsset).mockRejectedValue(
         new Error('Network error')

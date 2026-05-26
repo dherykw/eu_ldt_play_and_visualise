@@ -17,6 +17,7 @@ import { FormComponentRenderProps } from '../../../components/Forms/FormManager'
 import UnsavedChangesGuard from '../../../components/Forms/UnsavedChangesGuard';
 import {
   LayerConfig,
+  MapBatchData,
   MapError,
   MapStyleInfo,
   MapTrackingState,
@@ -118,6 +119,7 @@ function MapsForm({
   const apiService: IApiService = useContext(ApiServiceContext)!;
   const mapRef = useRef<MapRef | null>(null);
   const [mapErrorsFromController, setMapErrorsFromController] = useState<MapError[]>([]);
+  const [batchDataFromController, setBatchDataFromController] = useState<MapBatchData[]>([]);
 
   const { isReadOnly, setIsReadOnly, isEmbedded } = useReadOnly();
   const { user } = useActiveSession();
@@ -258,6 +260,13 @@ function MapsForm({
     [setMapErrorsFromController],
   );
 
+  const handleBatchData = useCallback(
+    (data: MapBatchData[]) => {
+      setBatchDataFromController(data);
+    },
+    [setBatchDataFromController],
+  );
+
   const currentStyle = useWatch({
     control,
     name: 'style_url',
@@ -369,6 +378,7 @@ function MapsForm({
       readOnlyRestrictedRead={readOnlyRestrictedRead}
       readOnlyRestrictedWrite={readOnlyRestrictedWrite}
       isEditable={isUserLoggedIn && initialData?.actions?.readOnly === false}
+      batchData={batchDataFromController}
     />
   );
 
@@ -441,6 +451,7 @@ function MapsForm({
       mapRef,
       layers: layerFields as unknown[] as LayerConfig[],
       onMapControllerErrors: handleMapControllerErrors,
+      onBatchData: handleBatchData,
       onFeatureClick: handleFeatureClick,
       onMapStyleData,
       currentMapMode,
@@ -455,6 +466,7 @@ function MapsForm({
       mapRef,
       layerFields,
       handleMapControllerErrors,
+      handleBatchData,
       handleFeatureClick,
       onMapStyleData,
       currentMapMode,

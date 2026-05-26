@@ -13,7 +13,8 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
+import PVBatch from '../../../components/PVBatch/PVBatch';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot } from '../../../models/maps.model';
 import { renderTextWithEllipsis } from '../../../utils/ellipsis.utils';
@@ -63,6 +64,7 @@ export interface MapsFormItemProps {
   readonly record: MapLayer | MapPlot;
   readonly actions: PVActionsMenuItem<{ id: string }>[];
   readonly isReadOnly: boolean;
+  readonly batchData?: MapBatchData[];
 }
 
 function MapsFormItem({
@@ -76,6 +78,7 @@ function MapsFormItem({
   record,
   actions,
   isReadOnly,
+  batchData,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
   return (
@@ -146,6 +149,11 @@ function MapsFormItem({
             )}
           </Box>
         </Box>
+        {batchData && batchData.length > 0 && (
+          <Box sx={{ padding: '16px' }}>
+            <PVBatch />
+          </Box>
+        )}
         <ShowError errors={errors} />
       </Box>
     </Box>

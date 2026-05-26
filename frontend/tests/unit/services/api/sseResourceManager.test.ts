@@ -82,7 +82,12 @@ describe('SseResourceManager', () => {
     manager.startFetching(['layer1'], { onData, onError, onComplete });
     const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
     handleMessage({ data: JSON.stringify({ data: { foo: 'bar' } }) });
-    expect(onData).toHaveBeenCalledWith({ id: 'layer1', data: { foo: 'bar' } });
+    expect(onData).toHaveBeenCalledWith({
+      id: 'layer1',
+      data: { foo: 'bar' },
+      attribution: undefined,
+      batch: null,
+    });
   });
 
   it('should call onError and onComplete on parse error', () => {
@@ -124,6 +129,31 @@ describe('SseResourceManager', () => {
     const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
     handleMessage({ data: JSON.stringify({ message: 'done' }) });
     expect(onComplete).toHaveBeenCalledWith('layer1');
+  });
+
+  it('should pass attribution and batch data in onData callback', () => {
+    const onData = jest.fn();
+    const onError = jest.fn();
+    const onComplete = jest.fn();
+    manager.startFetching(['layer1'], { onData, onError, onComplete });
+    const [[, handleMessage]] = (mockApiService.subscribeToSse as jest.Mock).mock.calls;
+    const batchPayload = {
+      parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1', '2'] }],
+      executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+    };
+    handleMessage({
+      data: JSON.stringify({
+        data: { type: 'FeatureCollection', features: [] },
+        attribution: 'Test Attribution',
+        batch: batchPayload,
+      }),
+    });
+    expect(onData).toHaveBeenCalledWith({
+      id: 'layer1',
+      data: { type: 'FeatureCollection', features: [] },
+      attribution: 'Test Attribution',
+      batch: batchPayload,
+    });
   });
 
   it('should retry on error and eventually call onError after max retries', () => {

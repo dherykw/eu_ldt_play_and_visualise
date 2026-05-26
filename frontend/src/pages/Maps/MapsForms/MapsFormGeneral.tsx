@@ -17,7 +17,7 @@ import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import React from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { BaseMapFormProps, MapError } from '../../../components/Maps/maps.interfaces';
+import { BaseMapFormProps, MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
 import PVActionsMenu from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapLayer, MapPlot, MapsFormData } from '../../../models/maps.model';
 import MapsFormListItem from './MapsFormListItem';
@@ -41,6 +41,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly readOnlyRestrictedRead?: string[];
   readonly readOnlyRestrictedWrite?: string[];
   readonly isEditable?: boolean;
+  readonly batchData?: MapBatchData[];
 }
 
 function MapsFormGeneral({
@@ -80,6 +81,7 @@ function MapsFormGeneral({
   readOnlyRestrictedRead,
   readOnlyRestrictedWrite,
   isEditable,
+  batchData,
 }: Readonly<MapsFormGeneralProps>): React.ReactElement {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -233,6 +235,7 @@ function MapsFormGeneral({
             onAdd={onAddLayer}
             form={layerForm}
             errors={mapErrors}
+            batchData={batchData}
             onEditItem={(item) => onEditLayer(item as MapLayer)}
             onDeleteItem={(item) => onDeleteLayer(item as MapLayer)}
             onToggleVisibility={(item) => onToggleLayerVisibility(item as MapLayer)}
@@ -272,6 +275,7 @@ MapsFormGeneral.defaultProps = {
   onEdit: undefined,
   onSummaryClick: undefined,
   onReports: undefined,
+  batchData: undefined,
 };
 
 export default MapsFormGeneral;

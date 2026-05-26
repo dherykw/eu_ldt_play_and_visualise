@@ -25,7 +25,7 @@ import { Accordion, AccordionSummary, Box, Typography } from '@mui/material';
 import { FieldArrayWithId } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx } from '../../../assets/styles/ComponentStyles';
-import { MapError } from '../../../components/Maps/maps.interfaces';
+import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
 import PVButton from '../../../components/PVButton/PVButton';
 import { createDefaultPVActions } from '../../../components/PVDataGrid/PVActionsMenu';
 import { MapsFormData } from '../../../models/maps.model';
@@ -51,6 +51,7 @@ interface MapsFormListItemProps {
   readonly onAdd?: () => void;
   readonly form?: React.ReactNode;
   readonly errors: MapError[];
+  readonly batchData?: MapBatchData[];
   readonly onEditItem?: (item: ItemType) => void;
   readonly onDeleteItem?: (item: ItemType) => void;
   readonly onToggleVisibility?: (item: ItemType) => void;
@@ -79,6 +80,7 @@ function MapsFormListItem({
   onAdd,
   form,
   errors,
+  batchData,
   onEditItem,
   onDeleteItem,
   onToggleVisibility,
@@ -168,6 +170,7 @@ function MapsFormListItem({
               >
                 {items.map((item) => {
                   const itemErrors = errors.filter((error) => error.id === item.id);
+                  const itemBatchData = batchData?.filter((bd) => bd.id === item.id);
                   const actions = createDefaultPVActions(
                     t,
                     onEditItem ? () => onEditItem(item) : undefined,
@@ -189,6 +192,7 @@ function MapsFormListItem({
                       record={item}
                       actions={actions}
                       isReadOnly={isReadOnly}
+                      batchData={itemBatchData}
                     />
                   );
                 })}
@@ -204,6 +208,7 @@ function MapsFormListItem({
 MapsFormListItem.defaultProps = {
   onAdd: undefined,
   form: undefined,
+  batchData: undefined,
   onEditItem: undefined,
   onDeleteItem: undefined,
   onToggleVisibility: undefined,

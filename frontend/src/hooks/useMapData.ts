@@ -4,15 +4,16 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { IApiService, CustomError } from '../services/api';
-import { SseResourceManager } from '../services/api/sseResourceManager';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  MapBatchData,
   MapDataResponse,
-  MapSource,
   MapError,
+  MapSource,
   UseSourcesDataHookResult,
 } from '../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from '../services/api';
+import { SseResourceManager } from '../services/api/sseResourceManager';
 import { useSseResources } from './useSseResources';
 
 const useMapData = (
@@ -115,11 +116,20 @@ const useMapData = (
     return allErrors;
   }, [metadataError, resourceErrors]);
 
+  const batchData = useMemo((): MapBatchData[] => {
+    return resources
+      .filter((resource) => resource.batch != null)
+      .map((resource) => ({
+        id: resource.id,
+        batch: resource.batch!,
+      }));
+  }, [resources]);
+
   const isLoadingMapData = isMetadataLoading || areResourcesLoading;
 
   return useMemo(
-    () => ({ mapSources, isLoadingMapData, mapErrors }),
-    [mapSources, isLoadingMapData, mapErrors],
+    () => ({ mapSources, isLoadingMapData, mapErrors, batchData }),
+    [mapSources, isLoadingMapData, mapErrors, batchData],
   );
 };
 

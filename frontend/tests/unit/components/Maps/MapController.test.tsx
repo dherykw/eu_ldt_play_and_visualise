@@ -91,6 +91,7 @@ describe('MapController', () => {
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
     (mockApiService.subscribeToSse as jest.Mock).mockImplementation((_resourceName, onMessage) => {
       setTimeout(() => {
@@ -118,6 +119,7 @@ describe('MapController', () => {
       ],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
 
     await act(async () => {
@@ -598,6 +600,7 @@ describe('MapController', () => {
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
 
     await act(async () => {
@@ -635,6 +638,7 @@ describe('MapController', () => {
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
 
     await act(async () => {
@@ -685,6 +689,7 @@ describe('MapController', () => {
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
 
     await act(async () => {
@@ -743,6 +748,7 @@ describe('MapController', () => {
       mapSources: [],
       isLoadingMapData: false,
       mapErrors: [],
+      batchData: [],
     });
 
     await act(async () => {
@@ -769,6 +775,52 @@ describe('MapController', () => {
     await waitFor(() => {
       expect(screen.getByTestId('map-mode-controller-mock')).toBeInTheDocument();
       expect(onFirstPersonViewStatusChangeMock).toHaveBeenCalledWith(true);
+    });
+  });
+
+  test('should call onBatchData with batch data from useMapData', async () => {
+    const onBatchDataMock = jest.fn();
+    const mockBatchData = [
+      {
+        id: 'layer1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    jest.spyOn(useMapData, 'default').mockReturnValue({
+      mapSources: [],
+      isLoadingMapData: false,
+      mapErrors: [],
+      batchData: mockBatchData,
+    });
+
+    await act(async () => {
+      render(
+        <MapController
+          apiService={defaultProps.apiService}
+          initialViewState={defaultProps.initialViewState}
+          mapStyle={defaultProps.mapStyle}
+          style={defaultProps.style}
+          id="test-id"
+          mapRef={mockMapRef}
+          layers={[]}
+          onErrors={jest.fn()}
+          onMapStyleData={jest.fn()}
+          onBatchData={onBatchDataMock}
+          currentMapMode={MAP_MODES.TWO_D_VIEW}
+          on3DStatusChange={jest.fn()}
+          onFirstPersonViewStatusChange={jest.fn()}
+          combineBoundary={{ minLongitude: 0, minLatitude: 0, maxLongitude: 1, maxLatitude: 1 }}
+        />,
+      );
+      jest.runAllTimers();
+    });
+
+    await waitFor(() => {
+      expect(onBatchDataMock).toHaveBeenCalledWith(mockBatchData);
     });
   });
 });

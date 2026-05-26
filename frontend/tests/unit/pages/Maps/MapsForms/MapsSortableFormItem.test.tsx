@@ -181,4 +181,30 @@ describe('MapsSortableFormItem', () => {
     expect(sortableBox).toHaveAttribute('tabindex', '0');
     expect(sortableBox).not.toHaveAttribute('role', 'button');
   });
+
+  it('should pass batchData prop to MapsFormItem', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
+
+    render(
+      <MapsSortableFormItem
+        id="sortable-item-batch"
+        name="Batch Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+        batchData={batchData}
+      />,
+    );
+    expect(screen.getByText('Batch Test Item')).toBeInTheDocument();
+    expect(screen.getByText('Batch')).toBeInTheDocument();
+  });
 });

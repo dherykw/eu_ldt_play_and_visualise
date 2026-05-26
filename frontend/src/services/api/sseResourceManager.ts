@@ -4,13 +4,19 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { IApiService, CustomError } from './IApiService';
 import { MapError } from '../../components/Maps/maps.interfaces';
+import { CustomError, IApiService } from './IApiService';
+
+export interface SseBatchData {
+  parameters: { id: string; name: string; type: string; unit: string; values: string[] }[];
+  executions: { id: string; parameters: { id: string; value: string }[] }[];
+}
 
 export interface SseResource {
   id: string;
   data: unknown;
   attribution?: string;
+  batch?: SseBatchData | null;
 }
 
 export interface SseCallbacks {
@@ -89,6 +95,7 @@ export class SseResourceManager {
               id: resourceId,
               data: responseData.data,
               attribution: responseData.attribution,
+              batch: responseData.batch ?? null,
             });
           }
         } catch (e: unknown) {

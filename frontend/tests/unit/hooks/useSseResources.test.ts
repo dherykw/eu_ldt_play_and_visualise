@@ -13,6 +13,7 @@ describe('useSseResources', () => {
     startFetching: jest.Mock;
     abort: jest.Mock;
     close: jest.Mock;
+    updateResourceBid: jest.Mock;
   };
 
   beforeEach(() => {
@@ -20,6 +21,7 @@ describe('useSseResources', () => {
       startFetching: jest.fn(),
       abort: jest.fn(),
       close: jest.fn(),
+      updateResourceBid: jest.fn(),
     };
   });
 
@@ -45,6 +47,7 @@ describe('useSseResources', () => {
         onError: expect.any(Function),
         onComplete: expect.any(Function),
       }),
+      undefined,
     );
   });
 
@@ -62,7 +65,7 @@ describe('useSseResources', () => {
     expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 1 } }]);
   });
 
-  it('should not add duplicate resources on onData', () => {
+  it('should update existing resource on onData', () => {
     const ids = ['x'];
     let onData: SseCallbacks['onData'] = () => {};
     mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
@@ -77,7 +80,7 @@ describe('useSseResources', () => {
     act(() => {
       onData({ id: 'x', data: { foo: 2 } });
     });
-    expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 1 } }]);
+    expect(result.current.resources).toEqual([{ id: 'x', data: { foo: 2 } }]);
     expect(result.current.resources.length).toBe(1);
   });
 
@@ -87,7 +90,11 @@ describe('useSseResources', () => {
       initialProps: { ids: ['a', 'b'] },
     });
     expect(mockManager.startFetching).toHaveBeenCalledTimes(1);
-    expect(mockManager.startFetching).toHaveBeenCalledWith(['a', 'b'], expect.any(Object));
+    expect(mockManager.startFetching).toHaveBeenCalledWith(
+      ['a', 'b'],
+      expect.any(Object),
+      undefined,
+    );
 
     rerender({ ids: ['a'] });
 
@@ -152,5 +159,48 @@ describe('useSseResources', () => {
     expect(result.current.resources).toEqual([{ id: 'a', data: 1 }]);
     expect(result.current.errors).toEqual([]);
     expect(result.current.isLoading).toBe(true);
+  });
+
+  it('should call updateResourceBid when bid changes for existing resources', () => {
+    const ids = ['a', 'b'];
+    let onData: SseCallbacks['onData'] = () => {};
+    mockManager.startFetching.mockImplementation((_, callbacks: SseCallbacks) => {
+      onData = callbacks.onData;
+    });
+    const manager = mockManager as unknown as SseResourceManager;
+    const { result, rerender } = renderHook(
+      ({ manager, ids, bid }) => useSseResources(manager, ids, bid),
+      {
+        initialProps: { manager, ids, bid: 'bid-1' },
+      },
+    );
+    expect(mockManager.startFetching).toHaveBeenCalledTimes(1);
+    expect(mockManager.startFetching).toHaveBeenCalledWith(ids, expect.any(Object), 'bid-1');
+    expect(mockManager.updateResourceBid).not.toHaveBeenCalled();
+
+    act(() => {
+      onData({ id: 'a', data: { value: 100 } });
+      onData({ id: 'b', data: { value: 200 } });
+    });
+    expect(result.current.resources).toEqual([
+      { id: 'a', data: { value: 100 } },
+      { id: 'b', data: { value: 200 } },
+    ]);
+
+    rerender({ manager, ids, bid: 'bid-2' });
+
+    expect(mockManager.startFetching).toHaveBeenCalledTimes(1);
+    expect(mockManager.updateResourceBid).toHaveBeenCalledTimes(2);
+    expect(mockManager.updateResourceBid).toHaveBeenCalledWith('a', 'bid-2');
+    expect(mockManager.updateResourceBid).toHaveBeenCalledWith('b', 'bid-2');
+
+    act(() => {
+      onData({ id: 'a', data: { value: 300 } });
+      onData({ id: 'b', data: { value: 400 } });
+    });
+    expect(result.current.resources).toEqual([
+      { id: 'a', data: { value: 300 } },
+      { id: 'b', data: { value: 400 } },
+    ]);
   });
 });

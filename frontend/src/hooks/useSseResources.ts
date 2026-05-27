@@ -17,6 +17,7 @@ export interface UseSseResourcesResult {
 export const useSseResources = (
   manager: SseResourceManager,
   resourceIds: string[],
+  bid?: string,
 ): UseSseResourcesResult => {
   const [resources, setResources] = useState<SseResource[]>([]);
   const [errors, setErrors] = useState<MapError[]>([]);
@@ -28,10 +29,17 @@ export const useSseResources = (
     return JSON.stringify(sortedIds);
   }, [resourceIds]);
 
+  const bidKey = useMemo(() => bid ?? '', [bid]);
+
   const handleResourceData = useCallback((resource: SseResource) => {
     setResources((prev) => {
-      const exists = prev.some((r) => r.id === resource.id);
-      return exists ? prev : [...prev, resource];
+      const existingIndex = prev.findIndex((r) => r.id === resource.id);
+      if (existingIndex !== -1) {
+        const updated = [...prev];
+        updated[existingIndex] = resource;
+        return updated;
+      }
+      return [...prev, resource];
     });
   }, []);
 
@@ -60,27 +68,40 @@ export const useSseResources = (
     }
 
     const newIds = parsedResourceIds.filter((id) => !fetchedIdsRef.current.has(id));
+    const existingIds = parsedResourceIds.filter((id) => fetchedIdsRef.current.has(id));
 
-    if (newIds.length === 0) {
-      return;
+    if (newIds.length > 0) {
+      newIds.forEach((id) => fetchedIdsRef.current.add(id));
+
+      setLoadingIds((prev) => {
+        const updated = new Set(prev);
+        newIds.forEach((id) => updated.add(id));
+        return updated;
+      });
+
+      const callbacks: SseCallbacks = {
+        onData: handleResourceData,
+        onError: handleResourceError,
+        onComplete: handleResourceComplete,
+      };
+
+      manager.startFetching(newIds, callbacks, bid);
     }
 
-    newIds.forEach((id) => fetchedIdsRef.current.add(id));
-
-    setLoadingIds((prev) => {
-      const updated = new Set(prev);
-      newIds.forEach((id) => updated.add(id));
-      return updated;
-    });
-
-    const callbacks: SseCallbacks = {
-      onData: handleResourceData,
-      onError: handleResourceError,
-      onComplete: handleResourceComplete,
-    };
-
-    manager.startFetching(newIds, callbacks);
-  }, [manager, resourceIdKey, handleResourceData, handleResourceError, handleResourceComplete]);
+    if (existingIds.length > 0) {
+      existingIds.forEach((id) => {
+        manager.updateResourceBid(id, bid);
+      });
+    }
+  }, [
+    manager,
+    resourceIdKey,
+    bidKey,
+    handleResourceData,
+    handleResourceError,
+    handleResourceComplete,
+    bid,
+  ]);
 
   useEffect(() => {
     return () => {

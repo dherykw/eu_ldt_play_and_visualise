@@ -20,6 +20,7 @@ const useMapData = (
   apiService: IApiService,
   map_id: string,
   additionalLayerIds: string[] = [],
+  bid?: string,
 ): UseSourcesDataHookResult => {
   const [layerIds, setLayerIds] = useState<string[]>([]);
   const [metadataError, setMetadataError] = useState<MapError | null>(null);
@@ -90,7 +91,7 @@ const useMapData = (
     return Array.from(new Set(combined));
   }, [layerIds, additionalLayerIds]);
 
-  const sseResult = useSseResources(sseManager, allLayerIds);
+  const sseResult = useSseResources(sseManager, allLayerIds, bid);
   const { resources, errors: resourceErrors } = sseResult;
   const areResourcesLoading = sseResult.isLoading;
 

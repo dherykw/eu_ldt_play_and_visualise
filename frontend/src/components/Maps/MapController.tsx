@@ -127,10 +127,13 @@ function MapController({
     return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
   }, [layers]);
 
+  const bid = undefined; // batchId
+
   const { mapSources, isLoadingMapData, mapErrors, batchData } = useMapData(
     apiService,
     id ?? '',
     additionalLayerIds,
+    bid,
   );
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
@@ -304,7 +307,7 @@ function MapController({
           const filtered = Object.fromEntries(
             Object.entries(properties ?? {}).filter(([key]) => !key.startsWith('pv-color-')),
           );
-          onFeatureClick?.(filtered as GeoJSON.GeoJsonProperties | null);
+          onFeatureClick?.(filtered);
         }}
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}

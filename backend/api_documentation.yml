@@ -4387,6 +4387,11 @@ paths:
           in: query
           name: type
         - type: string
+          description: Batch execution ID for batch data layers
+          required: false
+          in: query
+          name: bid
+        - type: string
           format: uuid
           description: ID of the data layer
           required: true

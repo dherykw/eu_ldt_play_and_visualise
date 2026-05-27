@@ -66,10 +66,13 @@ export async function getDataFromDB(
 
 export function getUrlDataSetup(
   sourceConfig: SourceConfiguration,
-  authHeaders?: Record<string, string>
+  authHeaders?: Record<string, string>,
+  bid?: string
 ): { url: string; headers: Record<string, string> } {
-  const { url } = sourceConfig;
+  let { url } = sourceConfig;
   let headers: Record<string, string> = {};
+
+  if (bid) url = `${url}/${bid}`;
 
   if (Array.isArray(sourceConfig?.headers)) {
     sourceConfig.headers.forEach(
@@ -143,7 +146,8 @@ export const fetchDataLayerData = async (
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
   },
-  type: DataLayerDataType = DataLayerDataType.GEO
+  type: DataLayerDataType = DataLayerDataType.GEO,
+  bid?: string
 ): Promise<{
   data: unknown;
   properties: string[];
@@ -206,7 +210,8 @@ export const fetchDataLayerData = async (
 
     const { url, headers: urlHeaders } = getUrlDataSetup(
       dataLayerWithConfigs.datasource.SourceConfiguration,
-      authHeaders
+      authHeaders,
+      bid
     );
     Object.assign(headers, urlHeaders);
 

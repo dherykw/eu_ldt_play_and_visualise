@@ -151,7 +151,8 @@ describe('getDataLayerData', () => {
         getDataFromAPI,
         getUCSToken,
       },
-      DataLayerDataType.GEO
+      DataLayerDataType.GEO,
+      undefined
     );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
@@ -260,7 +261,8 @@ describe('getDataLayerData', () => {
         getDataFromAPI,
         getUCSToken,
       },
-      DataLayerDataType.BASE
+      DataLayerDataType.BASE,
+      undefined
     );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
@@ -291,7 +293,8 @@ describe('getDataLayerData', () => {
         getDataFromAPI,
         getUCSToken,
       },
-      DataLayerDataType.GEO
+      DataLayerDataType.GEO,
+      undefined
     );
     expect(mockReply.status).toHaveBeenCalledWith(400);
     expect(mockReply.send).toHaveBeenCalledWith({
@@ -330,7 +333,8 @@ describe('getDataLayerData', () => {
         getDataFromAPI,
         getUCSToken,
       },
-      DataLayerDataType.GEO
+      DataLayerDataType.GEO,
+      undefined
     );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
@@ -365,7 +369,8 @@ describe('getDataLayerData', () => {
         getDataFromAPI,
         getUCSToken,
       },
-      DataLayerDataType.GEO
+      DataLayerDataType.GEO,
+      undefined
     );
     expect(mockReply.status).toHaveBeenCalledWith(200);
     expect(mockReply.send).toHaveBeenCalledWith(mockFetchedData);
@@ -414,7 +419,9 @@ describe('getDataLayerData', () => {
         getAPIAuthInfo,
         getDataFromAPI,
         getUCSToken,
-      }
+      },
+      DataLayerDataType.GEO,
+      undefined
     );
     expect(sseMock).toHaveBeenCalledWith({ key: 'value' });
     expect(endMock).toHaveBeenCalled();
@@ -568,5 +575,83 @@ describe('getDataLayerData', () => {
       attribution: mockFetchedData.attribution,
       batch: mockFetchedData.batch.batch,
     });
+  });
+
+  test('should pass bid parameter to fetchDataLayerData for REST requests', async () => {
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
+    const bid = 'test-batch-id-123';
+    const mockRequest = createMockFastifyRequest({
+      params: { dataLayerId },
+      cookies: { access_token: FAKE_TOKEN },
+      query: { type: DataLayerDataType.GEO, bid },
+    });
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    };
+    const mockFetchedData = {
+      data: [{ key: 'value' }],
+      properties: ['feat1'],
+      bounds: null,
+      errors: [],
+      attribution: 'Test Attribution',
+    };
+    vi.mocked(fetchDataLayerData).mockResolvedValue(mockFetchedData);
+    await getDataLayerData(mockRequest, mockReply as any);
+    expect(fetchDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getUCSToken,
+      },
+      DataLayerDataType.GEO,
+      bid
+    );
+    expect(mockReply.status).toHaveBeenCalledWith(200);
+  });
+
+  test('should pass bid parameter to streamDataLayerData for SSE requests', async () => {
+    const dataLayerId = '123e4567-e89b-12d3-a456-426614174000';
+    const bid = 'test-batch-id-456';
+    const mockRequest = {
+      params: { dataLayerId },
+      headers: { accept: 'text/event-stream' },
+      cookies: { access_token: FAKE_TOKEN },
+      query: { bid },
+      raw: mockRaw,
+      socket: mockRaw.socket,
+    };
+    const sseMock = vi.fn();
+    const endMock = vi.fn();
+    const mockReply = {
+      status: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+      raw: mockRaw,
+      sse: sseMock,
+      sseContext: { source: { end: endMock } },
+    };
+    vi.mocked(
+      dataLayerDataStreamService.streamDataLayerData
+    ).mockImplementation(async (id, streamer) => {
+      streamer.write({ key: 'value' });
+      streamer.close();
+    });
+    await getDataLayerData(mockRequest as any, mockReply as any);
+    expect(dataLayerDataStreamService.streamDataLayerData).toHaveBeenCalledWith(
+      dataLayerId,
+      expect.any(Object),
+      {
+        getDataFromDB,
+        getAPIAuthInfo,
+        getDataFromAPI,
+        getUCSToken,
+      },
+      DataLayerDataType.GEO,
+      bid
+    );
+    expect(sseMock).toHaveBeenCalledWith({ key: 'value' });
+    expect(endMock).toHaveBeenCalled();
   });
 });

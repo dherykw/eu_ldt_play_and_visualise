@@ -83,16 +83,20 @@ async function fetchAndStreamData(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const allErrors: string[] = [];
   try {
+    const dataType = type ?? (dataLayer.type === DataLayerType.BASE
+      ? DataLayerDataType.BASE
+      : DataLayerDataType.GEO);
     const { data, properties, errors, attribution, batch: batchResponse } = await fetchDataLayerData(
       dataLayer.id,
       dependencies,
-      dataLayer.type === DataLayerType.BASE
-        ? DataLayerDataType.BASE
-        : DataLayerDataType.GEO
+      dataType,
+      bid
     );
     allErrors.push(...errors);
 
@@ -115,7 +119,9 @@ async function handleSingleEventSSE(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const resolvedDependencies = dependencies ?? {
     getDataFromDB,
@@ -123,7 +129,7 @@ async function handleSingleEventSSE(
     getDataFromAPI,
     getUCSToken,
   };
-  await fetchAndStreamData(streamer, dataLayer, resolvedDependencies);
+  await fetchAndStreamData(streamer, dataLayer, resolvedDependencies, type, bid);
   streamer.write(sseFormat({ message: 'done' }));
   streamer.close();
 }
@@ -136,7 +142,9 @@ async function handleScheduledSSE(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const resolvedDependencies = dependencies ?? {
     getDataFromDB,
@@ -153,7 +161,7 @@ async function handleScheduledSSE(
   const scheduledIntervalMs = scheduledInterval * 60 * 1000;
 
   const executeFetchAndStream = async () => {
-    await fetchAndStreamData(streamer, dataLayer, resolvedDependencies);
+    await fetchAndStreamData(streamer, dataLayer, resolvedDependencies, type, bid);
     timeoutId = setTimeout(executeFetchAndStream, scheduledIntervalMs);
   };
 
@@ -172,7 +180,9 @@ async function handleRealTimeSSE(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const resolvedDependencies = dependencies ?? {
     getDataFromDB,
@@ -182,7 +192,7 @@ async function handleRealTimeSSE(
   };
   const eventHandler = async (record: { datalayer_id?: string }) => {
     if (record?.datalayer_id === dataLayer.id) {
-      await fetchAndStreamData(streamer, dataLayer, resolvedDependencies);
+      await fetchAndStreamData(streamer, dataLayer, resolvedDependencies, type, bid);
     }
   };
 
@@ -192,7 +202,7 @@ async function handleRealTimeSSE(
     sharedEventEmitter.off('newNotification', eventHandler);
   });
 
-  await fetchAndStreamData(streamer, dataLayer, resolvedDependencies);
+  await fetchAndStreamData(streamer, dataLayer, resolvedDependencies, type, bid);
 }
 
 async function handleLongLivedSSE(
@@ -203,7 +213,9 @@ async function handleLongLivedSSE(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const resolvedDependencies = dependencies ?? {
     getDataFromDB,
@@ -237,10 +249,10 @@ async function handleLongLivedSSE(
 
   switch (dataLayerType) {
     case DataLayerType.SCHEDULED:
-      await handleScheduledSSE(streamer, dataLayer, resolvedDependencies);
+      await handleScheduledSSE(streamer, dataLayer, resolvedDependencies, type, bid);
       break;
     case DataLayerType.REAL_TIME:
-      await handleRealTimeSSE(streamer, dataLayer, resolvedDependencies);
+      await handleRealTimeSSE(streamer, dataLayer, resolvedDependencies, type, bid);
       break;
     default:
       break;
@@ -255,7 +267,9 @@ export async function streamDataLayerData(
     getAPIAuthInfo: IGetAPIAuthInfo;
     getDataFromAPI: IGetDataFromAPI;
     getUCSToken: IGetUCSToken;
-  }
+  },
+  type?: DataLayerDataType,
+  bid?: string
 ): Promise<void> {
   const resolvedDependencies = dependencies ?? {
     getDataFromDB,
@@ -290,7 +304,9 @@ export async function streamDataLayerData(
       await handleSingleEventSSE(
         wrappedStreamer,
         dataLayerWithConfigs,
-        resolvedDependencies
+        resolvedDependencies,
+        type,
+        bid
       );
       break;
     case DataLayerType.SCHEDULED:
@@ -298,7 +314,9 @@ export async function streamDataLayerData(
       await handleLongLivedSSE(
         wrappedStreamer,
         dataLayerWithConfigs,
-        resolvedDependencies
+        resolvedDependencies,
+        type,
+        bid
       );
       break;
     default:

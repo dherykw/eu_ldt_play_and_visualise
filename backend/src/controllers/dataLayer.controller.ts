@@ -316,7 +316,7 @@ export const getDataLayerByName = async (
 export const getDataLayerData = async (
   req: FastifyRequest<{
     Params: DataLayerParams;
-    Querystring: { type?: DataLayerDataType };
+    Querystring: { type?: DataLayerDataType; bid?: string };
   }>,
   res: FastifyReply
 ): Promise<void> => {
@@ -375,6 +375,8 @@ export const getDataLayerData = async (
       ? req.query.type
       : DataLayerDataType.GEO;
 
+    const bid = req.query.bid;
+
     if (isSSE) {
       res.raw.writeHead(HTTP_CONSTANTS.HTTP_STATUS_OK, {
         'Content-Type': 'text/event-stream',
@@ -405,7 +407,7 @@ export const getDataLayerData = async (
         getAPIAuthInfo,
         getDataFromAPI,
         getUCSToken,
-      });
+      }, type, bid);
       return undefined;
     }
 
@@ -419,7 +421,8 @@ export const getDataLayerData = async (
           getDataFromAPI,
           getUCSToken,
         },
-        type
+        type,
+        bid
       );
 
     const response = {

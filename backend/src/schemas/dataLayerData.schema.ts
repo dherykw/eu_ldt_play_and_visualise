@@ -31,6 +31,10 @@ export const getDataLayerDataSchema: FastifySchema = {
         enum: ['geo', 'base', 'plot'],
         description: 'Type of data layer data to retrieve',
       },
+      bid: {
+        type: 'string',
+        description: 'Batch execution ID for batch data layers',
+      },
     },
   },
   response: {

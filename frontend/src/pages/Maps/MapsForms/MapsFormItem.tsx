@@ -12,6 +12,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import slidersIcon from '../../../assets/images/tune-icon.svg';
 import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
@@ -82,6 +83,8 @@ function MapsFormItem({
   batchData,
 }: MapsFormItemProps): React.ReactElement {
   const { t } = useTranslation();
+  const [isBatchOpen, setIsBatchOpen] = useState(false);
+  const onOpenBatch = () => setIsBatchOpen((prev) => !prev);
   return (
     <Box data-testid="maps-form-item">
       <Box
@@ -102,66 +105,86 @@ function MapsFormItem({
               alignSelf: 'stretch',
               backgroundColor: color,
               borderRadius: '4px',
-              marginRight: 1.5,
+              marginRight: 1,
             }}
           />
-          {/* Name + type */}
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography
-              fontWeight={500}
-              variant="body2"
-              component="div"
-              sx={{ minWidth: 0, width: '100%' }}
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                width: '100%',
+              }}
             >
-              {renderTextWithEllipsis(name)}
-            </Typography>
-            {type && (
-              <Typography variant="caption" color="text.secondary">
-                [{t(`domains.maps.layers.types.${type}`)}]
-              </Typography>
-            )}
-          </Box>
-          {/* Actions */}
-          <Box sx={{ display: 'flex', gap: 0.5 }}>
-            {onZoom && (
-              <Tooltip title={t('domains.maps.layers.zoom')} data-testid="maps-form-list-item-zoom">
-                <IconButton size="small" onClick={onZoom}>
-                  <ZoomOutMapIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-            <Tooltip
-              title={t('domains.maps.layers.visibility')}
-              data-testid="maps-form-list-item-visibility"
-            >
-              <IconButton size="small" onClick={onZoom}>
-                <img src={slidersIcon} width={16} height={16} alt="sliders" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip
-              title={t('domains.maps.layers.visibility')}
-              data-testid="maps-form-list-item-visibility"
-            >
-              <IconButton size="small" onClick={onToggleVisibility}>
-                {visibility ? (
-                  <VisibilityIcon fontSize="small" data-testid="visibility-on" />
-                ) : (
-                  <VisibilityOffIcon fontSize="small" data-testid="visibility-off" />
+              {/* Name + type */}
+              <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                <Typography
+                  fontWeight={500}
+                  variant="body2"
+                  component="div"
+                  sx={{ minWidth: 0, width: '100%' }}
+                >
+                  {renderTextWithEllipsis(name)}
+                </Typography>
+                {type && (
+                  <Typography variant="caption" color="text.secondary">
+                    [{t(`domains.maps.layers.types.${type}`)}]
+                  </Typography>
                 )}
-              </IconButton>
-            </Tooltip>
-            {!isReadOnly && (
-              <Tooltip title={t('domains.maps.layers.options')}>
-                <PVActionsMenu record={record} actions={actions} />
-              </Tooltip>
+              </Box>
+              {/* Actions */}
+              <Box sx={{ display: 'flex', gap: 0.5 }}>
+                {onZoom && (
+                  <Tooltip
+                    title={t('domains.maps.layers.zoom')}
+                    data-testid="maps-form-list-item-zoom"
+                  >
+                    <IconButton size="small" onClick={onZoom}>
+                      <ZoomOutMapIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                {/* batch icon */}
+                {batchData && batchData.length > 0 && (
+                  <Tooltip
+                    title={t('domains.maps.layers.visibility')}
+                    data-testid="maps-form-list-item-visibility"
+                  >
+                    <IconButton size="small" onClick={onOpenBatch}>
+                      <img src={slidersIcon} width={16} height={16} alt="sliders" />
+                    </IconButton>
+                  </Tooltip>
+                )}
+
+                <Tooltip
+                  title={t('domains.maps.layers.visibility')}
+                  data-testid="maps-form-list-item-visibility"
+                >
+                  <IconButton size="small" onClick={onToggleVisibility}>
+                    {visibility ? (
+                      <VisibilityIcon fontSize="small" data-testid="visibility-on" />
+                    ) : (
+                      <VisibilityOffIcon fontSize="small" data-testid="visibility-off" />
+                    )}
+                  </IconButton>
+                </Tooltip>
+                {!isReadOnly && (
+                  <Tooltip title={t('domains.maps.layers.options')}>
+                    <PVActionsMenu record={record} actions={actions} />
+                  </Tooltip>
+                )}
+              </Box>
+            </Box>
+
+            {batchData && batchData.length > 0 && isBatchOpen && (
+              <Box sx={{ marginTop: '16px', paddingRight: '16px', paddingLeft: '16px' }}>
+                <PVBatchGeneral batchData={batchData} />
+              </Box>
             )}
           </Box>
         </Box>
-        {batchData && batchData.length > 0 && (
-          <Box sx={{ padding: '0px' }}>
-            <PVBatchGeneral batchData={batchData} />
-          </Box>
-        )}
+
         <ShowError errors={errors} />
       </Box>
     </Box>

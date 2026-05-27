@@ -567,7 +567,7 @@ describe('MapsFormListItem', () => {
       );
 
       const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
-      fireEvent.click(visibilityButtons[1]);
+      fireEvent.click(visibilityButtons[0]);
       expect(mockOnToggleVisibility).toHaveBeenCalledWith(items[0]);
     });
   });

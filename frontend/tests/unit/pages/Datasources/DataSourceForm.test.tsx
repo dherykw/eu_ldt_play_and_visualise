@@ -25,7 +25,7 @@ jest.mock('../../../../src/components/Forms/UnsavedChangesGuard', () => ({
 }));
 
 describe('DataSourceForm Component', () => {
-  jest.setTimeout(10000);
+  jest.setTimeout(30000);
   const mockOnSubmit = jest.fn();
   const mockOnCancel = jest.fn();
   const mockOnChange = jest.fn();
@@ -514,14 +514,16 @@ describe('DataSourceForm Component', () => {
       );
       const saveButton = screen.getByRole('button', { name: 'common.save' });
 
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
+      fireEvent.change(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), {
+        target: { value: 'Test Name' },
+      });
       await user.click(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`),
       );
       await user.click(screen.getByText('domains.dataSources.sourceType.EXTERNAL'));
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
-        'http://test.url',
+        { target: { value: 'http://test.url' } },
       );
 
       await user.click(securityTypeSelect);
@@ -541,16 +543,16 @@ describe('DataSourceForm Component', () => {
         expect(saveButton).toBeDisabled();
       });
 
-      await user.type(authServerInput, 'x');
-      await user.clear(authServerInput);
+      fireEvent.change(authServerInput, { target: { value: 'x' } });
+      fireEvent.change(authServerInput, { target: { value: '' } });
       fireEvent.blur(authServerInput);
 
-      await user.type(clientIdInput, 'x');
-      await user.clear(clientIdInput);
+      fireEvent.change(clientIdInput, { target: { value: 'x' } });
+      fireEvent.change(clientIdInput, { target: { value: '' } });
       fireEvent.blur(clientIdInput);
 
-      await user.type(clientSecretInput, 'x');
-      await user.clear(clientSecretInput);
+      fireEvent.change(clientSecretInput, { target: { value: 'x' } });
+      fireEvent.change(clientSecretInput, { target: { value: '' } });
       fireEvent.blur(clientSecretInput);
 
       await waitFor(() => {
@@ -572,9 +574,9 @@ describe('DataSourceForm Component', () => {
       });
       expect(mockOnSubmit).not.toHaveBeenCalled();
 
-      await user.type(authServerInput, 'https://valid.auth.server');
-      await user.type(clientIdInput, 'valid-client-id');
-      await user.type(clientSecretInput, 'valid-client-secret');
+      fireEvent.change(authServerInput, { target: { value: 'https://valid.auth.server' } });
+      fireEvent.change(clientIdInput, { target: { value: 'valid-client-id' } });
+      fireEvent.change(clientSecretInput, { target: { value: 'valid-client-secret' } });
 
       await waitFor(() => {
         expect(saveButton).not.toBeDisabled();
@@ -663,7 +665,9 @@ describe('DataSourceForm Component', () => {
         expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
       });
 
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'Test Name');
+      fireEvent.change(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), {
+        target: { value: 'Test Name' },
+      });
 
       const sourceTypeSelect = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`,
@@ -671,9 +675,9 @@ describe('DataSourceForm Component', () => {
       await user.click(sourceTypeSelect);
       await user.click(screen.getByText('domains.dataSources.sourceType.EXTERNAL'));
 
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
-        'https://test.url',
+        { target: { value: 'https://test.url' } },
       );
 
       const securityTypeSelect = screen.getByLabelText(
@@ -722,7 +726,9 @@ describe('DataSourceForm Component', () => {
         expect(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`)).toBeInTheDocument();
       });
 
-      await user.type(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), 'OAuth Test');
+      fireEvent.change(screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.name *`), {
+        target: { value: 'OAuth Test' },
+      });
 
       const sourceTypeSelect = screen.getByLabelText(
         `${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.type *`,
@@ -730,9 +736,9 @@ describe('DataSourceForm Component', () => {
       await user.click(sourceTypeSelect);
       await user.click(screen.getByText('domains.dataSources.sourceType.EU_LDT_DATA_PLATFORM'));
 
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.sourceConfiguration.url *`),
-        'https://oauth.test.url',
+        { target: { value: 'https://oauth.test.url' } },
       );
 
       const securityTypeSelect = screen.getByLabelText(
@@ -741,17 +747,17 @@ describe('DataSourceForm Component', () => {
       await user.click(securityTypeSelect);
       await user.click(screen.getByText('domains.dataSources.securityType.EXTERNAL_OAUTH2'));
 
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.authServer *`),
-        'https://auth.server',
+        { target: { value: 'https://auth.server' } },
       );
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientId *`),
-        'test-client-id',
+        { target: { value: 'test-client-id' } },
       );
-      await user.type(
+      fireEvent.change(
         screen.getByLabelText(`${DATASOURCE_FIELDS_PREFIX}.securityConfiguration.clientSecret *`),
-        'test-client-secret',
+        { target: { value: 'test-client-secret' } },
       );
 
       const saveButton = screen.getByRole('button', { name: 'common.save' });

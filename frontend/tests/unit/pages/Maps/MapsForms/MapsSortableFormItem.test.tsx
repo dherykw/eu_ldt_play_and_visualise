@@ -208,6 +208,6 @@ describe('MapsSortableFormItem', () => {
       </BatchExecutionsProvider>,
     );
     expect(screen.getByText('Batch Test Item')).toBeInTheDocument();
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
 });

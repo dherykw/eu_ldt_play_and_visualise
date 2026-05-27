@@ -1,3 +1,4 @@
+import { useTheme } from '@mui/material';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
@@ -25,9 +26,14 @@ function PVBatchSlider({
 }): React.ReactElement {
   const [index, setIndex] = useState(0);
 
+  const theme = useTheme();
+
   return (
     <Box>
-      <Typography variant="body2" data-testid={`pv-batch-value-${parameter.id}`}>
+      <Typography
+        sx={{ ...theme.typography.bodySmall }}
+        data-testid={`pv-batch-value-${parameter.id}`}
+      >
         {parameter.name}: {parameter.values[index]} {parameter.unit}
       </Typography>
       <PVSlider

@@ -1,5 +1,4 @@
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
 import { useRef } from 'react';
 import { MapBatchData } from '../Maps/maps.interfaces';
 import PVBatch from '../PVBatch/PVBatch';
@@ -11,6 +10,7 @@ export interface PVBatchGeneralProps {
 export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): React.ReactElement {
   const selectedValuesRef = useRef<Record<string, Record<string, string>>>({});
   const { setSelectedExecution } = useBatchExecutions();
+  const theme = useTheme();
 
   if (Object.keys(selectedValuesRef.current).length === 0) {
     batchData.forEach((batch) => {
@@ -50,20 +50,18 @@ export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): Reac
 
   return (
     <Box>
-      <Accordion>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ margin: '0px' }}>
-          <Typography sx={{ margin: '0px' }}>Batch</Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          {batchData.map((batch) => (
-            <PVBatch
-              key={batch.id}
-              parameters={batch.batch.parameters}
-              onChange={handleSliderChange(batch.id)}
-            />
-          ))}
-        </AccordionDetails>
-      </Accordion>
+      <Typography sx={{ marginBottom: '8px', ...theme.typography.buttonBold, color: '#52585B' }}>
+        Batch
+      </Typography>
+      <Box>
+        {batchData.map((batch) => (
+          <PVBatch
+            key={batch.id}
+            parameters={batch.batch.parameters}
+            onChange={handleSliderChange(batch.id)}
+          />
+        ))}
+      </Box>
     </Box>
   );
 }

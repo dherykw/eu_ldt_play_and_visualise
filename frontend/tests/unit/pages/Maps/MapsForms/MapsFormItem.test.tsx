@@ -133,8 +133,7 @@ describe('MapsFormItem', () => {
       />,
     );
     const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
-    // The actual visibility toggle is the second button with that label
-    fireEvent.click(visibilityButtons[1]);
+    fireEvent.click(visibilityButtons[0]);
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
@@ -253,6 +252,15 @@ describe('MapsFormItem', () => {
   });
 
   it('should render the sliders icon button', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
     render(
       <MapsFormItem
         name="Test Item"
@@ -260,12 +268,22 @@ describe('MapsFormItem', () => {
         record={layer as MapLayer}
         actions={[]}
         isReadOnly={false}
+        batchData={batchData}
       />,
     );
     expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
 
   it('should render two visibility-labelled buttons (sliders and toggle)', () => {
+    const batchData = [
+      {
+        id: '1234',
+        batch: {
+          parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1'] }],
+          executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+        },
+      },
+    ];
     render(
       <MapsFormItem
         name="Test Item"
@@ -273,6 +291,7 @@ describe('MapsFormItem', () => {
         record={layer as MapLayer}
         actions={[]}
         isReadOnly={false}
+        batchData={batchData}
       />,
     );
     const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');

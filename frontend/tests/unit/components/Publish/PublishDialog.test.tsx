@@ -128,4 +128,20 @@ describe('PublishDialog', () => {
     const categoryField = screen.getByPlaceholderText('common.publish.placeholders.categories');
     expect(categoryField).toHaveClass('Mui-disabled');
   });
+
+  it('disables submit button when no categories available', () => {
+    render(
+      <PublishDialog
+        isOpen={true}
+        isPublishing={false}
+        publishError={null}
+        onSubmit={jest.fn()}
+        onClose={jest.fn()}
+        categories={[]}
+      />,
+    );
+
+    const submitButton = screen.getByRole('button', { name: 'common.publish.button' });
+    expect(submitButton).toBeDisabled();
+  });
 });

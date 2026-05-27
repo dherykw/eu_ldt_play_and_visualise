@@ -129,6 +129,7 @@ function MapsForm({
     user?.roles &&
     (user.roles.includes('Admin') || user.roles.includes('Technician'))
   );
+  const isEditable = isUserLoggedIn && initialData?.actions?.readOnly === false;
 
   const navigate = useNavigate();
 
@@ -398,7 +399,7 @@ function MapsForm({
       readOnlyStyleName={readOnlyStyleName}
       readOnlyRestrictedRead={readOnlyRestrictedRead}
       readOnlyRestrictedWrite={readOnlyRestrictedWrite}
-      isEditable={isUserLoggedIn && initialData?.actions?.readOnly === false}
+      isEditable={isEditable}
     />
   );
 
@@ -517,6 +518,7 @@ function MapsForm({
           plots={currentPlots}
           onTrackingChange={setTrackingState}
           isEmbedded={isEmbedded}
+          isEditable={isEditable}
         />
       </form>
       <MapsFormDeleteDialog

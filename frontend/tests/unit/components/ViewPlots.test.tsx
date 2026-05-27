@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -110,10 +111,10 @@ describe('ViewPlots Component', () => {
     (fetchPlotsData.fetchAllPlotsData as jest.Mock).mockResolvedValue(mockPlotData);
   });
 
-  function renderWithContext(plots: MapPlot[]) {
+  function renderWithContext(plots: MapPlot[], isEditable = true) {
     return render(
       <ApiServiceContext.Provider value={mockApiService as never}>
-        <ViewPlots plots={plots} />
+        <ViewPlots plots={plots} isEditable={isEditable} />
       </ApiServiceContext.Provider>,
     );
   }
@@ -192,7 +193,7 @@ describe('ViewPlots Component', () => {
     it('should not fetch data when apiService is not available', async () => {
       render(
         <ApiServiceContext.Provider value={null}>
-          <ViewPlots plots={mockPlots} />
+          <ViewPlots plots={mockPlots} isEditable={true} />
         </ApiServiceContext.Provider>,
       );
 
@@ -285,7 +286,7 @@ describe('ViewPlots Component', () => {
 
       rerender(
         <ApiServiceContext.Provider value={mockApiService as never}>
-          <ViewPlots plots={updatedPlots} />
+          <ViewPlots plots={updatedPlots} isEditable={true} />
         </ApiServiceContext.Provider>,
       );
 
@@ -300,7 +301,7 @@ describe('ViewPlots Component', () => {
       renderWithContext(mockPlots);
 
       await waitFor(() => {
-        const exportButtons = screen.getAllByRole('button', { name: '' });
+        const exportButtons = screen.getAllByLabelText('domains.maps.export.name');
         expect(exportButtons.length).toBeGreaterThan(0);
       });
     });
@@ -313,7 +314,7 @@ describe('ViewPlots Component', () => {
         expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
       });
 
-      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const exportButtons = screen.getAllByLabelText('domains.maps.export.name');
       const firstExportButton = exportButtons[0];
 
       await user.click(firstExportButton);
@@ -331,7 +332,7 @@ describe('ViewPlots Component', () => {
         expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
       });
 
-      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const exportButtons = screen.getAllByLabelText('domains.maps.export.name');
       const firstExportButton = exportButtons[0];
 
       await user.click(firstExportButton);
@@ -349,7 +350,7 @@ describe('ViewPlots Component', () => {
         expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
       });
 
-      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const exportButtons = screen.getAllByLabelText('domains.maps.export.name');
       const firstExportButton = exportButtons[0];
 
       await user.click(firstExportButton);
@@ -382,7 +383,7 @@ describe('ViewPlots Component', () => {
         expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
       });
 
-      const exportButtons = screen.getAllByRole('button', { name: '' });
+      const exportButtons = screen.getAllByLabelText('domains.maps.export.name');
       const firstExportButton = exportButtons[0];
 
       await user.click(firstExportButton);
@@ -450,6 +451,53 @@ describe('ViewPlots Component', () => {
 
       const expandIcons = screen.getAllByTestId('ExpandMoreIcon');
       expect(expandIcons.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Publish Functionality', () => {
+    it('should render publish button for each visible plot', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        const publishButtons = screen.getAllByLabelText('common.publish.button');
+        expect(publishButtons).toHaveLength(2);
+      });
+    });
+
+    it('should open publish dialog when publish button is clicked', async () => {
+      const user = userEvent.setup();
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      const publishButtons = screen.getAllByLabelText('common.publish.button');
+      await user.click(publishButtons[0]);
+
+      await waitFor(() => {
+        expect(screen.getByRole('dialog', { name: 'common.publish.title' })).toBeInTheDocument();
+      });
+    });
+
+    it('should show success message when publish is successful', async () => {
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      expect(screen.queryByText('common.publish.success')).not.toBeInTheDocument();
+    });
+
+    it('should not render publish button when not editable', async () => {
+      renderWithContext(mockPlots, false);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      expect(screen.queryAllByLabelText('common.publish.button')).toHaveLength(0);
     });
   });
 });

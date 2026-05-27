@@ -48,10 +48,10 @@ export function PublishDialog({
         variants: { type: 'primary', scope: 'export' },
         type: 'submit',
         form: 'publish-form',
-        modifiers: { disabled: isPublishing },
+        modifiers: { disabled: isPublishing || !categories || categories.length === 0 },
       },
     ],
-    [t, isPublishing, onClose],
+    [t, isPublishing, onClose, categories],
   );
 
   return (

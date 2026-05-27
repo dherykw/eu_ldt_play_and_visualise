@@ -7463,77 +7463,6 @@ paths:
               - error
             example:
               error: Internal server error
-  /api/maps/publish/categories:
-    get:
-      summary: Get publish categories
-      description: Retrieves the list of available publish categories
-      tags:
-        - Maps
-      responses:
-        '200':
-          description: Default Response
-          schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  description: Category identifier
-                name:
-                  type: string
-                  description: Category name
-                description:
-                  type: string
-                  description: Category description
-              required:
-                - id
-                - name
-                - description
-            example:
-              - id: analytics
-                name: Analytics
-                description: Data analytics and visualisation tools
-        '401':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Authentication required
-        '403':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Forbidden
-              details: No permission to do this action
-        '500':
-          description: Default Response
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-              details:
-                type: string
-            required:
-              - error
-            example:
-              error: Internal server error
   /api/maps/{mapId}/publish:
     post:
       summary: Publish map image to marketplace
@@ -7597,6 +7526,77 @@ paths:
                 description: Response message
             example:
               message: Map published successfully
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
+  /api/marketplace/categories:
+    get:
+      summary: Get publish categories
+      description: Retrieves the list of available publish categories
+      tags:
+        - Marketplace
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: Category identifier
+                name:
+                  type: string
+                  description: Category name
+                description:
+                  type: string
+                  description: Category description
+              required:
+                - id
+                - name
+                - description
+            example:
+              - id: analytics
+                name: Analytics
+                description: Data analytics and visualisation tools
         '401':
           description: Default Response
           schema:

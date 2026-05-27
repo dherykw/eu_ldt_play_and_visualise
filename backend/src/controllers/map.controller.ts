@@ -28,7 +28,6 @@ import {
   exportMapAsImage,
 } from '@services/mapExport.service.js';
 import { 
-  getPublishCategories as getPublishCategoriesService,
   uploadAndPublishAsset,
 } from '@services/marketplace.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
@@ -704,31 +703,5 @@ export const checkMapPlotDependencies = async (
       'checking map plot dependencies',
       'map plot'
     );
-  }
-};
-
-export const getPublishCategories = async (
-  req: FastifyRequest,
-  res: FastifyReply
-): Promise<void> => {
-  req.raw.context!.file = FILE;
-  req.raw.context!.function = 'getPublishCategories';
-
-  try {    
-    if (!process.env.MARKETPLACE_URL) {
-      req.raw.context!.errorMessage = 'MARKETPLACE_URL not configured';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-        error: 'Error fetching publish categories',
-        details: 'Marketplace service not configured',
-      });
-    }
-
-    const baseUrl = process.env.MARKETPLACE_URL.replace(/\/$/, '');
-    const url = `${baseUrl}/categories`;
-    const categories = await getPublishCategoriesService(url);
-
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(categories);
-  } catch (error) {
-    handleControllerError(req, res, error, 'fetching publish categories');
   }
 };

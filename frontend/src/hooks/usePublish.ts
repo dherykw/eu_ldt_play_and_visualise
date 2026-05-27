@@ -86,8 +86,7 @@ export function usePublish({
   const fetchCategories = useCallback(async () => {
     setLoadingCategories(true);
     try {
-      const endpoint = `/${resourceType}/publish/categories`;
-      const response = await apiService.request<Category[]>(endpoint, 'GET');
+      const response = await apiService.request<Category[]>('/marketplace/categories', 'GET');
       setCategories(response ?? []);
     } catch (error) {
       setCategories([]);
@@ -97,7 +96,7 @@ export function usePublish({
     } finally {
       setLoadingCategories(false);
     }
-  }, [resourceType, apiService, t]);
+  }, [apiService, t]);
 
   useEffect(() => {
     if (isPublishModalOpen) {

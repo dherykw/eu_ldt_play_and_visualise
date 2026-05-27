@@ -609,36 +609,6 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
   },
 };
 
-export const getPublishCategoriesSchema: FastifySchema = {
-  tags: ['Maps'],
-  summary: 'Get publish categories',
-  description: 'Retrieves the list of available publish categories',
-  response: {
-    200: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', description: 'Category identifier' },
-          name: { type: 'string', description: 'Category name' },
-          description: { type: 'string', description: 'Category description' },
-        },
-        required: ['id', 'name', 'description'],
-      },
-      example: [
-        {
-          id: 'analytics',
-          name: 'Analytics',
-          description: 'Data analytics and visualisation tools',
-        },
-      ],
-    },
-    ...errorResponse401,
-    ...errorResponse403,
-    ...errorResponse500,
-  },
-};
-
 export const publishMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'Publish map image to marketplace',

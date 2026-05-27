@@ -110,7 +110,7 @@ describe('usePublish', () => {
         expect(result.current.categories).toEqual(mockCategories);
       });
 
-      expect(mockApiService.request).toHaveBeenCalledWith('/maps/publish/categories', 'GET');
+      expect(mockApiService.request).toHaveBeenCalledWith('/marketplace/categories', 'GET');
       expect(result.current.loadingCategories).toBe(false);
     });
 

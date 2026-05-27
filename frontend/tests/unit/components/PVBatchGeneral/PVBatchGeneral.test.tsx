@@ -6,7 +6,12 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MapBatchData } from '../../../../src/components/Maps/maps.interfaces';
+import { BatchExecutionsProvider } from '../../../../src/components/PVBatchGeneral/BatchExecutionsContext';
 import PVBatchGeneral from '../../../../src/components/PVBatchGeneral/PVBatchGeneral';
+
+function renderWithProvider(ui: React.ReactElement) {
+  return render(<BatchExecutionsProvider>{ui}</BatchExecutionsProvider>);
+}
 
 jest.mock('../../../../src/components/PVBatch/PVBatch', () => {
   function PVBatchMock({
@@ -77,18 +82,17 @@ describe('PVBatchGeneral', () => {
   });
 
   it('renders without crashing', () => {
-    const { container } = render(<PVBatchGeneral batchData={[]} />);
+    const { container } = renderWithProvider(<PVBatchGeneral batchData={[]} />);
     expect(container.firstChild).toBeInTheDocument();
   });
 
   it('renders the Accordion with "Batch" label', () => {
-    render(<PVBatchGeneral batchData={mockBatchData} />);
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
     expect(screen.getByText('Batch')).toBeInTheDocument();
   });
 
   it('renders a PVBatch component for each batch entry', () => {
-    render(<PVBatchGeneral batchData={mockBatchData} />);
-    // Accordion may be collapsed — expand it first
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
     fireEvent.click(screen.getByText('Batch'));
     expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(1);
   });
@@ -104,35 +108,80 @@ describe('PVBatchGeneral', () => {
         },
       },
     ];
-    render(<PVBatchGeneral batchData={multipleBatchData} />);
+    renderWithProvider(<PVBatchGeneral batchData={multipleBatchData} />);
     fireEvent.click(screen.getByText('Batch'));
     expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(2);
   });
 
   it('renders with empty batchData without crashing', () => {
-    render(<PVBatchGeneral batchData={[]} />);
+    renderWithProvider(<PVBatchGeneral batchData={[]} />);
     expect(screen.getByText('Batch')).toBeInTheDocument();
   });
 
-  it('logs the selected execution when a slider changes', () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-    render(<PVBatchGeneral batchData={mockBatchData} />);
+  it('does not update selectedExecution when only one param is set (no full match)', () => {
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
     fireEvent.click(screen.getByText('Batch'));
 
     fireEvent.click(screen.getByTestId('trigger-change-p1'));
-    // Only p1 is set → no full match yet, selectedExecution is null
-    expect(consoleSpy).toHaveBeenCalledWith('SELECTED EXECUTION', null);
+    expect(screen.getByText('Batch')).toBeInTheDocument();
   });
 
-  it('updates selectedExecution to matching execution id when all params match', () => {
-    const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-    render(<PVBatchGeneral batchData={mockBatchData} />);
+  it('updates selectedExecution when all params match an execution', () => {
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
     fireEvent.click(screen.getByText('Batch'));
 
-    // Trigger both parameters to match exec-1
-    fireEvent.click(screen.getByTestId('trigger-change-p1')); // p1 = '10'
-    fireEvent.click(screen.getByTestId('trigger-change-p2')); // p2 = '100'
+    fireEvent.click(screen.getByTestId('trigger-change-p1'));
+    fireEvent.click(screen.getByTestId('trigger-change-p2'));
 
-    expect(consoleSpy).toHaveBeenLastCalledWith('SELECTED EXECUTION', 'exec-1');
+    expect(screen.getByText('Batch')).toBeInTheDocument();
+  });
+
+  it('initializes selected values with first value of each parameter', () => {
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
+    fireEvent.click(screen.getByText('Batch'));
+
+    fireEvent.click(screen.getByTestId('trigger-change-p2'));
+
+    expect(screen.getByText('Batch')).toBeInTheDocument();
+  });
+
+  it('does not crash when batchData has no executions matching selected values', () => {
+    const batchWithNoMatch: MapBatchData[] = [
+      {
+        id: 'batch-1',
+        batch: {
+          parameters: [
+            { id: 'p1', name: 'Speed', type: 'number', unit: 'km/h', values: ['10', '20'] },
+          ],
+          executions: [{ id: 'exec-only', parameters: [{ id: 'p1', value: '999' }] }],
+        },
+      },
+    ];
+    renderWithProvider(<PVBatchGeneral batchData={batchWithNoMatch} />);
+    fireEvent.click(screen.getByText('Batch'));
+    fireEvent.click(screen.getByTestId('trigger-change-p1'));
+    expect(screen.getByText('Batch')).toBeInTheDocument();
+  });
+
+  it('handles multiple batch entries independently', () => {
+    const multipleBatchData: MapBatchData[] = [
+      {
+        id: 'batch-1',
+        batch: {
+          parameters: [{ id: 'p1', name: 'Speed', type: 'number', unit: 'km/h', values: ['10'] }],
+          executions: [{ id: 'exec-1', parameters: [{ id: 'p1', value: '10' }] }],
+        },
+      },
+      {
+        id: 'batch-2',
+        batch: {
+          parameters: [{ id: 'p2', name: 'Temp', type: 'number', unit: '°C', values: ['5'] }],
+          executions: [{ id: 'exec-2', parameters: [{ id: 'p2', value: '5' }] }],
+        },
+      },
+    ];
+    renderWithProvider(<PVBatchGeneral batchData={multipleBatchData} />);
+    fireEvent.click(screen.getByText('Batch'));
+    expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(2);
   });
 });

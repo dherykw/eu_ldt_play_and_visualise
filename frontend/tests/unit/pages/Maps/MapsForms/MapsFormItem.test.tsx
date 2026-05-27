@@ -81,7 +81,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    expect(screen.getByLabelText('domains.maps.layers.visibility')).toBeInTheDocument();
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    expect(visibilityButtons.length).toBeGreaterThanOrEqual(1);
     expect(screen.getByLabelText('more')).toBeInTheDocument();
     expect(screen.queryAllByLabelText('domains.maps.layers.zoom').length).toBe(0);
   });
@@ -96,7 +97,8 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.mouseOver(screen.getByLabelText('domains.maps.layers.visibility'));
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    fireEvent.mouseOver(visibilityButtons[0]);
     expect(await screen.findByText('domains.maps.layers.visibility')).toBeInTheDocument();
 
     expect(screen.queryAllByLabelText('domains.maps.layers.zoom').length).toBe(0);
@@ -130,7 +132,9 @@ describe('MapsFormItem', () => {
         isReadOnly={false}
       />,
     );
-    fireEvent.click(screen.getByLabelText('domains.maps.layers.visibility'));
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    // The actual visibility toggle is the second button with that label
+    fireEvent.click(visibilityButtons[1]);
     expect(mockOnToggleVisibility).toHaveBeenCalledTimes(1);
   });
 
@@ -246,5 +250,32 @@ describe('MapsFormItem', () => {
       />,
     );
     expect(screen.queryByText(/Error/)).not.toBeInTheDocument();
+  });
+
+  it('should render the sliders icon button', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
+  });
+
+  it('should render two visibility-labelled buttons (sliders and toggle)', () => {
+    render(
+      <MapsFormItem
+        name="Test Item"
+        errors={[]}
+        record={layer as MapLayer}
+        actions={[]}
+        isReadOnly={false}
+      />,
+    );
+    const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
+    expect(visibilityButtons).toHaveLength(2);
   });
 });

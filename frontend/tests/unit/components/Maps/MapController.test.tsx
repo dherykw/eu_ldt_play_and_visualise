@@ -48,6 +48,13 @@ jest.mock('../../../../src/components/Maps/MapModeController', () => ({
   }),
 }));
 
+jest.mock('../../../../src/components/PVBatchGeneral/BatchExecutionsContext', () => ({
+  useBatchExecutions: () => ({
+    selectedExecution: null,
+    setSelectedExecution: jest.fn(),
+  }),
+}));
+
 const mockApiService: IApiService = {
   getAll: jest.fn(),
   create: jest.fn(),

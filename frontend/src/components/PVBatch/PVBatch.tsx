@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import PVSlider from '../PVSlider/PVSlider';
 
 export interface PVBatchParameter {
@@ -24,10 +24,6 @@ function PVBatchSlider({
   readonly onChange?: (parameterId: string, value: string) => void;
 }): React.ReactElement {
   const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    onChange?.(parameter.id, parameter.values[0]);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Box>

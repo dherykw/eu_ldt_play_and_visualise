@@ -14,13 +14,13 @@ import {
 } from '../components/Maps/maps.interfaces';
 import { CustomError, IApiService } from '../services/api';
 import { SseResourceManager } from '../services/api/sseResourceManager';
-import { useSseResources } from './useSseResources';
+import { LayerBid, useSseResources } from './useSseResources';
 
 const useMapData = (
   apiService: IApiService,
   map_id: string,
   additionalLayerIds: string[] = [],
-  bid?: string,
+  bid?: LayerBid,
 ): UseSourcesDataHookResult => {
   const [layerIds, setLayerIds] = useState<string[]>([]);
   const [metadataError, setMetadataError] = useState<MapError | null>(null);

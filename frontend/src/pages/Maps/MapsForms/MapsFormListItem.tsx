@@ -88,6 +88,131 @@ function MapsFormListItem({
   isReadOnly,
   onReorder,
 }: MapsFormListItemProps): React.ReactElement {
+  // const batchDataMock = {
+  //   parameters: [
+  //     {
+  //       id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b',
+  //       name: 'Budget Valencia',
+  //       type: 'numeric',
+  //       unit: '€',
+  //       values: ['5000000', '15000000', '25000000', '35000000', '45000000'],
+  //     },
+  //     {
+  //       id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619',
+  //       name: 'Target Valencia',
+  //       type: 'numeric',
+  //       unit: 'm',
+  //       values: ['0', '1', '2'],
+  //     },
+  //   ],
+  //   executions: [
+  //     {
+  //       id: '7cc23004-9770-4d42-a88d-639a4b0442fb',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '5000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '0' },
+  //       ],
+  //     },
+  //     {
+  //       id: '51fa27ea-98ad-4433-a7ca-0deb638ade62',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '5000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '1' },
+  //       ],
+  //     },
+  //     {
+  //       id: 'aaf8e3ed-507c-4b08-ab4d-e608eed1d243',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '5000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '2' },
+  //       ],
+  //     },
+  //     {
+  //       id: '75e7aafd-071c-4ade-ade1-686df5f4063d',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '15000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '0' },
+  //       ],
+  //     },
+  //     {
+  //       id: '12e6df2e-a9e4-4c3d-9d0a-b67afb6855bd',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '15000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '1' },
+  //       ],
+  //     },
+  //     {
+  //       id: '304775c7-3a92-4d98-a1ee-591a6e02dc05',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '15000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '2' },
+  //       ],
+  //     },
+  //     {
+  //       id: '774f8344-2d62-41cc-b84c-76b8ade50d1e',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '25000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '0' },
+  //       ],
+  //     },
+  //     {
+  //       id: 'd885182c-fbe0-4fb2-a679-245b99b7f8ef',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '25000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '1' },
+  //       ],
+  //     },
+  //     {
+  //       id: '1804d61a-2970-4dcd-b5e5-12d2b5a991c3',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '25000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '2' },
+  //       ],
+  //     },
+  //     {
+  //       id: '6f42b8b6-4768-458f-aade-aa1d9862593b',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '35000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '0' },
+  //       ],
+  //     },
+  //     {
+  //       id: 'e7f23b5b-9b04-46d0-aeff-d2de1abf3c16',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '35000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '1' },
+  //       ],
+  //     },
+  //     {
+  //       id: '0d32354f-74d1-4225-8404-f302efb72c45',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '35000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '2' },
+  //       ],
+  //     },
+  //     {
+  //       id: '0df6abd8-8018-4440-a5ae-bdaf32aef81b',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '45000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '0' },
+  //       ],
+  //     },
+  //     {
+  //       id: '5e3bc988-3575-44cd-b48f-7be73a151e86',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '45000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '1' },
+  //       ],
+  //     },
+  //     {
+  //       id: '8142aad0-6ca3-4656-bd79-c76dcab6c154',
+  //       parameters: [
+  //         { id: 'b180e763-fef4-4c4a-b09e-e88f81a7ac6b', value: '45000000' },
+  //         { id: 'f77b06ef-0c3a-41f7-8ff3-c1e05b3a2619', value: '2' },
+  //       ],
+  //     },
+  //   ],
+  // };
   const { t } = useTranslation();
 
   const sensors = useSensors(
@@ -193,6 +318,7 @@ function MapsFormListItem({
                       actions={actions}
                       isReadOnly={isReadOnly}
                       batchData={itemBatchData}
+                      // batchData={[{ id: item.id, batch: batchDataMock }]}
                     />
                   );
                 })}

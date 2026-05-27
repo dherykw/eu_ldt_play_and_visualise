@@ -79,10 +79,9 @@ describe('PVBatch', () => {
     expect(screen.getByTestId('pv-batch-value-param-2')).toHaveTextContent('Pressure: 1 bar');
   });
 
-  it('calls onChange with initial value for each parameter on mount', () => {
+  it('does not call onChange on mount (initial render)', () => {
     render(<PVBatch parameters={mockParameters} onChange={mockOnChange} />);
-    expect(mockOnChange).toHaveBeenCalledWith('param-1', '10');
-    expect(mockOnChange).toHaveBeenCalledWith('param-2', '1');
+    expect(mockOnChange).not.toHaveBeenCalled();
   });
 
   it('updates displayed value and calls onChange when slider changes', () => {

@@ -13,6 +13,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import slidersIcon from '../../../assets/images/tune-icon.svg';
 import { MapBatchData, MapError } from '../../../components/Maps/maps.interfaces';
 import PVBatchGeneral from '../../../components/PVBatchGeneral/PVBatchGeneral';
 import PVActionsMenu, { PVActionsMenuItem } from '../../../components/PVDataGrid/PVActionsMenu';
@@ -98,7 +99,7 @@ function MapsFormItem({
             data-testid="color-bar"
             sx={{
               width: '4px',
-              height: '40px',
+              alignSelf: 'stretch',
               backgroundColor: color,
               borderRadius: '4px',
               marginRight: 1.5,
@@ -129,7 +130,14 @@ function MapsFormItem({
                 </IconButton>
               </Tooltip>
             )}
-
+            <Tooltip
+              title={t('domains.maps.layers.visibility')}
+              data-testid="maps-form-list-item-visibility"
+            >
+              <IconButton size="small" onClick={onZoom}>
+                <img src={slidersIcon} width={16} height={16} alt="sliders" />
+              </IconButton>
+            </Tooltip>
             <Tooltip
               title={t('domains.maps.layers.visibility')}
               data-testid="maps-form-list-item-visibility"

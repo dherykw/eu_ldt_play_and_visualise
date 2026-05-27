@@ -17,6 +17,7 @@ import { GeographicalBoundary } from '../../models/municipalities.model';
 import { CustomError, IApiService } from '../../services/api';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import { getMapStyleInfo } from '../../utils/mapUtils';
+import { useBatchExecutions } from '../PVBatchGeneral/BatchExecutionsContext';
 import PVButton from '../PVButton/PVButton';
 import MapModeController from './MapModeController';
 import {
@@ -127,7 +128,9 @@ function MapController({
     return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
   }, [layers]);
 
-  const bid = undefined; // batchId
+  const { selectedExecution } = useBatchExecutions();
+
+  const bid = selectedExecution ?? undefined;
 
   const { mapSources, isLoadingMapData, mapErrors, batchData } = useMapData(
     apiService,
@@ -314,6 +317,7 @@ function MapController({
         is3DEnabled={is3DEnabled}
         mapKey={mapKey}
         combineBoundary={combineBoundary}
+        batchData={batchData}
       />
     </Box>
   );

@@ -10,6 +10,7 @@ import { CSSProperties, lazy, Suspense, useEffect, useMemo, useRef, useState } f
 import { Box } from '@mui/material';
 import {
   LayerConfig,
+  MapBatchData,
   MapInitialViewState,
   MapLibreErrorMessage,
   MapSource,
@@ -44,6 +45,7 @@ export interface MapModeControllerProps {
   readonly is3DEnabled: boolean;
   readonly mapKey: string;
   readonly combineBoundary: GeographicalBoundary;
+  readonly batchData?: MapBatchData[];
 }
 
 function MapModeController({
@@ -63,6 +65,7 @@ function MapModeController({
   is3DEnabled,
   mapKey,
   combineBoundary,
+  batchData,
 }: MapModeControllerProps): React.ReactElement {
   const [comparedLayers, setComparedLayers] = useState<LayerConfig[] | null>(null);
   const prevModeRef = useRef(currentMapMode);
@@ -98,6 +101,7 @@ function MapModeController({
           onComparedLayersChange={setComparedLayers}
           is3DEnabled={is3DEnabled}
           combineBoundary={combineBoundary}
+          batchData={batchData}
         />
       )}
       {currentMapMode !== MAP_MODES.FIRST_PERSON_VIEW && (
@@ -153,4 +157,5 @@ MapModeController.defaultProps = {
   mapStyleData: undefined,
   onFeatureClick: undefined,
   onApplyCompareResult: undefined,
+  batchData: undefined,
 };

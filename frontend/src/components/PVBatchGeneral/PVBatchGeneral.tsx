@@ -1,16 +1,25 @@
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { MapBatchData } from '../Maps/maps.interfaces';
 import PVBatch from '../PVBatch/PVBatch';
+import { useBatchExecutions } from './BatchExecutionsContext';
 
 export interface PVBatchGeneralProps {
   readonly batchData: MapBatchData[];
 }
 export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): React.ReactElement {
   const selectedValuesRef = useRef<Record<string, Record<string, string>>>({});
-  const [selectedExecutionId, setSelectedExecutionId] = useState<string | null>(null);
-  console.log('SELECTED EXECUTION', selectedExecutionId);
+  const { setSelectedExecution } = useBatchExecutions();
+
+  if (Object.keys(selectedValuesRef.current).length === 0) {
+    batchData.forEach((batch) => {
+      selectedValuesRef.current[batch.id] = {};
+      batch.batch.parameters.forEach((p) => {
+        selectedValuesRef.current[batch.id][p.id] = p.values[0];
+      });
+    });
+  }
 
   const findMatchingExecution = (batchId: string) => {
     const batch = batchData.find((b) => b.id === batchId);
@@ -34,7 +43,9 @@ export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): Reac
     selectedValuesRef.current[batchId][parameterId] = value;
 
     const matchingExecution = findMatchingExecution(batchId);
-    setSelectedExecutionId(matchingExecution ? matchingExecution.id : null);
+    if (matchingExecution) {
+      setSelectedExecution({ layerId: batchId, executionId: matchingExecution.id });
+    }
   };
 
   return (

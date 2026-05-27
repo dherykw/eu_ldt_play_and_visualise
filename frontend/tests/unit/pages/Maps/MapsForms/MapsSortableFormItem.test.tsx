@@ -4,10 +4,11 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { render, screen } from '@testing-library/react';
 import { useSortable } from '@dnd-kit/sortable';
-import MapsSortableFormItem from '../../../../../src/pages/Maps/MapsForms/MapsSortableFormItem';
+import { render, screen } from '@testing-library/react';
+import { BatchExecutionsProvider } from '../../../../../src/components/PVBatchGeneral/BatchExecutionsContext';
 import { MapLayer } from '../../../../../src/models/maps.model';
+import MapsSortableFormItem from '../../../../../src/pages/Maps/MapsForms/MapsSortableFormItem';
 
 jest.mock('@dnd-kit/sortable', () => ({
   useSortable: jest.fn(),
@@ -194,15 +195,17 @@ describe('MapsSortableFormItem', () => {
     ];
 
     render(
-      <MapsSortableFormItem
-        id="sortable-item-batch"
-        name="Batch Test Item"
-        errors={[]}
-        record={layer as MapLayer}
-        actions={[]}
-        isReadOnly={false}
-        batchData={batchData}
-      />,
+      <BatchExecutionsProvider>
+        <MapsSortableFormItem
+          id="sortable-item-batch"
+          name="Batch Test Item"
+          errors={[]}
+          record={layer as MapLayer}
+          actions={[]}
+          isReadOnly={false}
+          batchData={batchData}
+        />
+      </BatchExecutionsProvider>,
     );
     expect(screen.getByText('Batch Test Item')).toBeInTheDocument();
     expect(screen.getByText('Batch')).toBeInTheDocument();

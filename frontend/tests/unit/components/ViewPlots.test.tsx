@@ -5,14 +5,14 @@
  *   Luis Aviles
  *   Fernando Navarro Páez
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ViewPlots from '../../../src/components/ViewPlots/ViewPlots';
 import { ApiServiceContext } from '../../../src/context/ApiServiceContext';
 import { MapPlot } from '../../../src/pages/Plots/utils/shared';
 import * as fetchPlotsData from '../../../src/utils/fetchPlotsData';
+import * as usePublishModule from '../../../src/hooks/usePublish';
 
-// Mock PlotPreview component
 jest.mock('../../../src/pages/Plots/PlotPreview', () => {
   function PlotPreviewMock() {
     return <div data-testid="plot-preview">Plot Preview Mock</div>;
@@ -20,7 +20,6 @@ jest.mock('../../../src/pages/Plots/PlotPreview', () => {
   return PlotPreviewMock;
 });
 
-// Mock ExportPlots component
 jest.mock('../../../src/components/ExportPlots/ExportPlots', () => {
   function ExportPlotsMock({
     open,
@@ -44,11 +43,10 @@ jest.mock('../../../src/components/ExportPlots/ExportPlots', () => {
   return ExportPlotsMock;
 });
 
-// Mock fetchAllPlotsData
 jest.mock('../../../src/utils/fetchPlotsData');
+jest.mock('../../../src/hooks/usePublish');
 
 const createDelayedPromise = (data: Map<string, unknown>) =>
-  // eslint-disable-next-line implicit-arrow-linebreak
   new Promise((resolve) => {
     setTimeout(() => resolve(data), 100);
   });
@@ -109,6 +107,18 @@ describe('ViewPlots Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (fetchPlotsData.fetchAllPlotsData as jest.Mock).mockResolvedValue(mockPlotData);
+
+    (usePublishModule.usePublish as jest.Mock).mockReturnValue({
+      isPublishing: false,
+      publishError: null,
+      isPublishModalOpen: false,
+      categories: [],
+      loadingCategories: false,
+      handlePublishSubmit: jest.fn(),
+      openPublishModal: jest.fn(),
+      closePublishModal: jest.fn(),
+      clearError: jest.fn(),
+    });
   });
 
   function renderWithContext(plots: MapPlot[], isEditable = true) {
@@ -466,6 +476,20 @@ describe('ViewPlots Component', () => {
 
     it('should open publish dialog when publish button is clicked', async () => {
       const user = userEvent.setup();
+      const mockOpenPublishModal = jest.fn();
+
+      (usePublishModule.usePublish as jest.Mock).mockReturnValue({
+        isPublishing: false,
+        publishError: null,
+        isPublishModalOpen: false,
+        categories: [],
+        loadingCategories: false,
+        handlePublishSubmit: jest.fn(),
+        openPublishModal: mockOpenPublishModal,
+        closePublishModal: jest.fn(),
+        clearError: jest.fn(),
+      });
+
       renderWithContext(mockPlots);
 
       await waitFor(() => {
@@ -475,12 +499,27 @@ describe('ViewPlots Component', () => {
       const publishButtons = screen.getAllByLabelText('common.publish.button');
       await user.click(publishButtons[0]);
 
-      await waitFor(() => {
-        expect(screen.getByRole('dialog', { name: 'common.publish.title' })).toBeInTheDocument();
-      });
+      expect(mockOpenPublishModal).toHaveBeenCalledTimes(1);
     });
 
     it('should show success message when publish is successful', async () => {
+      let capturedOnSuccess: (() => void) | undefined;
+
+      (usePublishModule.usePublish as jest.Mock).mockImplementation((params) => {
+        capturedOnSuccess = params.onSuccess;
+        return {
+          isPublishing: false,
+          publishError: null,
+          isPublishModalOpen: false,
+          categories: [],
+          loadingCategories: false,
+          handlePublishSubmit: jest.fn(),
+          openPublishModal: jest.fn(),
+          closePublishModal: jest.fn(),
+          clearError: jest.fn(),
+        };
+      });
+
       renderWithContext(mockPlots);
 
       await waitFor(() => {
@@ -488,6 +527,63 @@ describe('ViewPlots Component', () => {
       });
 
       expect(screen.queryByText('common.publish.success')).not.toBeInTheDocument();
+
+      act(() => {
+        capturedOnSuccess?.();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('common.publish.success')).toBeInTheDocument();
+      });
+    });
+
+    it('should clear success message after 6000ms', async () => {
+      jest.useFakeTimers();
+
+      let capturedOnSuccess: (() => void) | undefined;
+
+      (usePublishModule.usePublish as jest.Mock).mockImplementation((params) => {
+        capturedOnSuccess = params.onSuccess;
+        return {
+          isPublishing: false,
+          publishError: null,
+          isPublishModalOpen: false,
+          categories: [],
+          loadingCategories: false,
+          handlePublishSubmit: jest.fn(),
+          openPublishModal: jest.fn(),
+          closePublishModal: jest.fn(),
+          clearError: jest.fn(),
+        };
+      });
+
+      renderWithContext(mockPlots);
+
+      await act(async () => {
+        jest.advanceTimersByTime(0);
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('Test Plot 1')).toBeInTheDocument();
+      });
+
+      act(() => {
+        capturedOnSuccess?.();
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText('common.publish.success')).toBeInTheDocument();
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(6000);
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByText('common.publish.success')).not.toBeInTheDocument();
+      });
+
+      jest.useRealTimers();
     });
 
     it('should not render publish button when not editable', async () => {

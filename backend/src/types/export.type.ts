@@ -23,5 +23,3 @@ export interface ExportRoute extends RouteGenericInterface {
     layers?: string;
   };
 }
-
-// PublishRoute has been moved to marketplace.type.ts as PublishMapRoute

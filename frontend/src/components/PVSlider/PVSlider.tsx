@@ -8,6 +8,7 @@ import Box from '@mui/material/Box';
 import Slider from '@mui/material/Slider';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
+import { useMemo } from 'react';
 import getComponentStyles from '../../theme/getComponentStyles';
 
 export interface PVSliderMark {
@@ -54,6 +55,18 @@ export default function PVSlider(props: PVSliderProps) {
     ...variants,
   });
 
+  const computedMarks = useMemo(() => {
+    if (marks === true) {
+      const range = max - min;
+      const count = Math.round(range / step);
+      const maxPosition = range * 0.98;
+      return Array.from({ length: count + 1 }, (_, i) => ({
+        value: min + (i / count) * maxPosition,
+      }));
+    }
+    return marks;
+  }, [marks, min, max, step]);
+
   return (
     <Box data-testid={dataTestId}>
       {label && <Typography gutterBottom>{label}</Typography>}
@@ -64,7 +77,7 @@ export default function PVSlider(props: PVSliderProps) {
         min={min}
         max={max}
         step={step}
-        marks={marks}
+        marks={computedMarks}
         disabled={disabled}
         valueLabelDisplay={valueLabelDisplay}
         aria-label={ariaLabel}

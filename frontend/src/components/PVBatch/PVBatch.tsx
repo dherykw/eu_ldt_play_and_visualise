@@ -15,14 +15,17 @@ export interface PVBatchParameter {
 export interface PVBatchProps {
   readonly parameters: PVBatchParameter[];
   readonly onChange?: (parameterId: string, value: string) => void;
+  readonly disabled?: boolean;
 }
 
 function PVBatchSlider({
   parameter,
   onChange,
+  disabled,
 }: {
   readonly parameter: PVBatchParameter;
   readonly onChange?: (parameterId: string, value: string) => void;
+  readonly disabled?: boolean;
 }): React.ReactElement {
   const [index, setIndex] = useState(0);
 
@@ -31,7 +34,7 @@ function PVBatchSlider({
   return (
     <Box>
       <Typography
-        sx={{ ...theme.typography.bodySmall }}
+        sx={{ ...theme.typography.bodySmall, color: '#52585B' }}
         data-testid={`pv-batch-value-${parameter.id}`}
       >
         {parameter.name}: {parameter.values[index]} {parameter.unit}
@@ -46,6 +49,8 @@ function PVBatchSlider({
         min={0}
         max={parameter.values.length - 1}
         step={1}
+        disabled={disabled}
+        valueLabelDisplay="off"
         aria-label={`batch-slider-${parameter.id}`}
         data-testid={`pv-batch-slider-${parameter.id}`}
       />
@@ -53,11 +58,20 @@ function PVBatchSlider({
   );
 }
 
-export default function PVBatch({ parameters, onChange }: PVBatchProps): React.ReactElement {
+export default function PVBatch({
+  parameters,
+  onChange,
+  disabled,
+}: PVBatchProps): React.ReactElement {
   return (
     <Box>
       {parameters.map((parameter) => (
-        <PVBatchSlider key={parameter.id} parameter={parameter} onChange={onChange} />
+        <PVBatchSlider
+          key={parameter.id}
+          parameter={parameter}
+          onChange={onChange}
+          disabled={disabled}
+        />
       ))}
     </Box>
   );

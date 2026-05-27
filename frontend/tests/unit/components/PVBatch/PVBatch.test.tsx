@@ -15,6 +15,7 @@ jest.mock('../../../../src/components/PVSlider/PVSlider', () => {
     value,
     min,
     max,
+    disabled,
   }: {
     readonly 'aria-label'?: string;
     readonly 'data-testid'?: string;
@@ -22,6 +23,7 @@ jest.mock('../../../../src/components/PVSlider/PVSlider', () => {
     readonly value: number;
     readonly min?: number;
     readonly max?: number;
+    readonly disabled?: boolean;
   }) {
     return (
       <input
@@ -31,6 +33,7 @@ jest.mock('../../../../src/components/PVSlider/PVSlider', () => {
         value={value}
         min={min ?? 0}
         max={max ?? 100}
+        disabled={disabled}
         onChange={(e) => onChange(e.nativeEvent, Number(e.target.value))}
       />
     );
@@ -110,5 +113,21 @@ describe('PVBatch', () => {
 
   it('works without onChange prop', () => {
     expect(() => render(<PVBatch parameters={mockParameters} />)).not.toThrow();
+  });
+
+  it('renders sliders as disabled when disabled prop is true', () => {
+    render(<PVBatch parameters={mockParameters} onChange={mockOnChange} disabled={true} />);
+    const slider1 = screen.getByTestId('pv-batch-slider-param-1');
+    const slider2 = screen.getByTestId('pv-batch-slider-param-2');
+    expect(slider1).toBeDisabled();
+    expect(slider2).toBeDisabled();
+  });
+
+  it('renders sliders as enabled when disabled prop is false', () => {
+    render(<PVBatch parameters={mockParameters} onChange={mockOnChange} disabled={false} />);
+    const slider1 = screen.getByTestId('pv-batch-slider-param-1');
+    const slider2 = screen.getByTestId('pv-batch-slider-param-2');
+    expect(slider1).not.toBeDisabled();
+    expect(slider2).not.toBeDisabled();
   });
 });

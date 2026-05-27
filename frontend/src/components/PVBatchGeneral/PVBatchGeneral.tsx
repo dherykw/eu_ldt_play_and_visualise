@@ -1,5 +1,6 @@
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MapBatchData } from '../Maps/maps.interfaces';
 import PVBatch from '../PVBatch/PVBatch';
 import { useBatchExecutions } from './BatchExecutionsContext';
@@ -9,8 +10,9 @@ export interface PVBatchGeneralProps {
 }
 export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): React.ReactElement {
   const selectedValuesRef = useRef<Record<string, Record<string, string>>>({});
-  const { setSelectedExecution } = useBatchExecutions();
+  const { setSelectedExecution, isBatchLoading, setIsBatchLoading } = useBatchExecutions();
   const theme = useTheme();
+  const { t } = useTranslation();
 
   if (Object.keys(selectedValuesRef.current).length === 0) {
     batchData.forEach((batch) => {
@@ -44,21 +46,34 @@ export default function PVBatchGeneral({ batchData }: PVBatchGeneralProps): Reac
 
     const matchingExecution = findMatchingExecution(batchId);
     if (matchingExecution) {
+      setIsBatchLoading(true);
       setSelectedExecution({ layerId: batchId, executionId: matchingExecution.id });
     }
   };
 
   return (
     <Box>
-      <Typography sx={{ marginBottom: '8px', ...theme.typography.buttonBold, color: '#52585B' }}>
-        Batch
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: '8px' }}>
+        <Typography
+          sx={{
+            ...theme.typography.buttonBold,
+            color: '#52585B',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {t('common.batch')}
+        </Typography>
+        {isBatchLoading && <CircularProgress size="14px" />}
+      </Box>
+
       <Box>
         {batchData.map((batch) => (
           <PVBatch
             key={batch.id}
             parameters={batch.batch.parameters}
             onChange={handleSliderChange(batch.id)}
+            disabled={isBatchLoading}
           />
         ))}
       </Box>

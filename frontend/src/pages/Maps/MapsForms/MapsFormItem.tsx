@@ -8,8 +8,8 @@
  *   Pablo Bruixola
  */
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import ZoomOutMapIcon from '@mui/icons-material/ZoomOutMap';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { useState } from 'react';
@@ -145,13 +145,17 @@ function MapsFormItem({
                     </IconButton>
                   </Tooltip>
                 )}
-                {/* batch icon */}
                 {batchData && batchData.length > 0 && (
-                  <Tooltip
-                    title={t('domains.maps.layers.visibility')}
-                    data-testid="maps-form-list-item-visibility"
-                  >
-                    <IconButton size="small" onClick={onOpenBatch}>
+                  <Tooltip title={t('domains.maps.layers.batch')} data-testid="batch-toggle-icon">
+                    <IconButton
+                      sx={{
+                        backgroundColor: isBatchOpen ? 'rgba(67, 73, 80, 0.08)' : 'transparent',
+                        padding: '8px',
+                        color: '#323232',
+                      }}
+                      size="small"
+                      onClick={onOpenBatch}
+                    >
                       <img src={slidersIcon} width={16} height={16} alt="sliders" />
                     </IconButton>
                   </Tooltip>
@@ -163,9 +167,9 @@ function MapsFormItem({
                 >
                   <IconButton size="small" onClick={onToggleVisibility}>
                     {visibility ? (
-                      <VisibilityIcon fontSize="small" data-testid="visibility-on" />
+                      <VisibilityOutlinedIcon fontSize="small" data-testid="visibility-on" />
                     ) : (
-                      <VisibilityOffIcon fontSize="small" data-testid="visibility-off" />
+                      <VisibilityOffOutlinedIcon fontSize="small" data-testid="visibility-off" />
                     )}
                   </IconButton>
                 </Tooltip>

@@ -79,4 +79,34 @@ describe('BatchExecutionsContext', () => {
     });
     expect(result.current.selectedExecution?.executionId).toBe('exec-2');
   });
+
+  it('provides initial isBatchLoading as false', () => {
+    const { result } = renderHook(() => useBatchExecutions(), {
+      wrapper: BatchExecutionsProvider,
+    });
+    expect(result.current.isBatchLoading).toBe(false);
+  });
+
+  it('provides setIsBatchLoading function', () => {
+    const { result } = renderHook(() => useBatchExecutions(), {
+      wrapper: BatchExecutionsProvider,
+    });
+    expect(typeof result.current.setIsBatchLoading).toBe('function');
+  });
+
+  it('updates isBatchLoading when setIsBatchLoading is called', () => {
+    const { result } = renderHook(() => useBatchExecutions(), {
+      wrapper: BatchExecutionsProvider,
+    });
+
+    act(() => {
+      result.current.setIsBatchLoading(true);
+    });
+    expect(result.current.isBatchLoading).toBe(true);
+
+    act(() => {
+      result.current.setIsBatchLoading(false);
+    });
+    expect(result.current.isBatchLoading).toBe(false);
+  });
 });

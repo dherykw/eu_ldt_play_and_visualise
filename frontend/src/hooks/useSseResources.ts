@@ -107,6 +107,11 @@ export const useSseResources = (
     if (existingIds.length > 0 && bid) {
       const targetId = existingIds.find((id) => id === bid.layerId);
       if (targetId) {
+        setLoadingIds((prev) => {
+          const updated = new Set(prev);
+          updated.add(targetId);
+          return updated;
+        });
         manager.updateResourceBid(targetId, bid.executionId);
       }
     }

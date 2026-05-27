@@ -128,7 +128,7 @@ function MapController({
     return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
   }, [layers]);
 
-  const { selectedExecution } = useBatchExecutions();
+  const { selectedExecution, setIsBatchLoading } = useBatchExecutions();
 
   const bid = selectedExecution ?? undefined;
 
@@ -149,6 +149,16 @@ function MapController({
   const { t } = useTranslation();
   const [is3DEnabled, setIs3DEnabled] = useState(false);
   const isFirstRender = useRef(true);
+  const prevIsLoadingMapDataRef = useRef(isLoadingMapData);
+
+  useEffect(() => {
+    const wasLoading = prevIsLoadingMapDataRef.current;
+    prevIsLoadingMapDataRef.current = isLoadingMapData;
+
+    if (wasLoading && !isLoadingMapData && selectedExecution) {
+      setIsBatchLoading(false);
+    }
+  }, [isLoadingMapData, selectedExecution, setIsBatchLoading]);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);

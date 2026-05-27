@@ -274,7 +274,7 @@ describe('MapsFormItem', () => {
     expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
 
-  it('should render two visibility-labelled buttons (sliders and toggle)', () => {
+  it('should render batch toggle and visibility buttons when batchData is provided', () => {
     const batchData = [
       {
         id: '1234',
@@ -295,6 +295,7 @@ describe('MapsFormItem', () => {
       />,
     );
     const visibilityButtons = screen.getAllByLabelText('domains.maps.layers.visibility');
-    expect(visibilityButtons).toHaveLength(2);
+    expect(visibilityButtons).toHaveLength(1);
+    expect(screen.getByAltText('sliders')).toBeInTheDocument();
   });
 });

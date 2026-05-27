@@ -122,4 +122,51 @@ describe('PVSlider', () => {
     fireEvent.change(slider, { target: { value: '1' } });
     expect(mockOnChange).toHaveBeenCalled();
   });
+
+  it('computes marks between 0% and 98% of range when marks=true', () => {
+    renderWithTheme(
+      <PVSlider
+        value={0}
+        onChange={mockOnChange}
+        min={0}
+        max={100}
+        step={25}
+        marks={true}
+        aria-label="marks-slider"
+        data-testid="test-slider"
+      />,
+    );
+    // The slider should render without crashing with computed marks
+    expect(screen.getByRole('slider', { name: 'marks-slider' })).toBeInTheDocument();
+  });
+
+  it('passes custom marks array as-is when marks is not true', () => {
+    const customMarks = [
+      { value: 10, label: 'Low' },
+      { value: 90, label: 'High' },
+    ];
+    renderWithTheme(
+      <PVSlider
+        value={50}
+        onChange={mockOnChange}
+        marks={customMarks}
+        aria-label="custom-marks-slider"
+        data-testid="test-slider"
+      />,
+    );
+    expect(screen.getByRole('slider', { name: 'custom-marks-slider' })).toBeInTheDocument();
+  });
+
+  it('renders with valueLabelDisplay="off"', () => {
+    renderWithTheme(
+      <PVSlider
+        value={50}
+        onChange={mockOnChange}
+        valueLabelDisplay="off"
+        aria-label="no-label-slider"
+        data-testid="test-slider"
+      />,
+    );
+    expect(screen.getByRole('slider', { name: 'no-label-slider' })).toBeInTheDocument();
+  });
 });

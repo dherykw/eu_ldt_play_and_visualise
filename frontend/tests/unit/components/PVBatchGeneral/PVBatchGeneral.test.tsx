@@ -17,6 +17,7 @@ jest.mock('../../../../src/components/PVBatch/PVBatch', () => {
   function PVBatchMock({
     parameters,
     onChange,
+    disabled,
   }: {
     readonly parameters: {
       id: string;
@@ -26,9 +27,10 @@ jest.mock('../../../../src/components/PVBatch/PVBatch', () => {
       values: string[];
     }[];
     readonly onChange?: (parameterId: string, value: string) => void;
+    readonly disabled?: boolean;
   }) {
     return (
-      <div data-testid="pv-batch-mock">
+      <div data-testid="pv-batch-mock" data-disabled={disabled ? 'true' : 'false'}>
         {parameters.map((p) => (
           <button
             key={p.id}
@@ -88,12 +90,11 @@ describe('PVBatchGeneral', () => {
 
   it('renders the Accordion with "Batch" label', () => {
     renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('renders a PVBatch component for each batch entry', () => {
     renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
     expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(1);
   });
 
@@ -109,40 +110,36 @@ describe('PVBatchGeneral', () => {
       },
     ];
     renderWithProvider(<PVBatchGeneral batchData={multipleBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
     expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(2);
   });
 
   it('renders with empty batchData without crashing', () => {
     renderWithProvider(<PVBatchGeneral batchData={[]} />);
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('does not update selectedExecution when only one param is set (no full match)', () => {
     renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
 
     fireEvent.click(screen.getByTestId('trigger-change-p1'));
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('updates selectedExecution when all params match an execution', () => {
     renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
 
     fireEvent.click(screen.getByTestId('trigger-change-p1'));
     fireEvent.click(screen.getByTestId('trigger-change-p2'));
 
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('initializes selected values with first value of each parameter', () => {
     renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
 
     fireEvent.click(screen.getByTestId('trigger-change-p2'));
 
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('does not crash when batchData has no executions matching selected values', () => {
@@ -158,9 +155,8 @@ describe('PVBatchGeneral', () => {
       },
     ];
     renderWithProvider(<PVBatchGeneral batchData={batchWithNoMatch} />);
-    fireEvent.click(screen.getByText('Batch'));
     fireEvent.click(screen.getByTestId('trigger-change-p1'));
-    expect(screen.getByText('Batch')).toBeInTheDocument();
+    expect(screen.getByText('common.batch')).toBeInTheDocument();
   });
 
   it('handles multiple batch entries independently', () => {
@@ -181,7 +177,22 @@ describe('PVBatchGeneral', () => {
       },
     ];
     renderWithProvider(<PVBatchGeneral batchData={multipleBatchData} />);
-    fireEvent.click(screen.getByText('Batch'));
     expect(screen.getAllByTestId('pv-batch-mock')).toHaveLength(2);
+  });
+
+  it('passes disabled=false to PVBatch when isBatchLoading is false', () => {
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
+    const batchMock = screen.getByTestId('pv-batch-mock');
+    expect(batchMock).toHaveAttribute('data-disabled', 'false');
+  });
+
+  it('passes disabled=true to PVBatch after a matching execution triggers loading', () => {
+    renderWithProvider(<PVBatchGeneral batchData={mockBatchData} />);
+
+    fireEvent.click(screen.getByTestId('trigger-change-p1'));
+    fireEvent.click(screen.getByTestId('trigger-change-p2'));
+
+    const batchMock = screen.getByTestId('pv-batch-mock');
+    expect(batchMock).toHaveAttribute('data-disabled', 'true');
   });
 });

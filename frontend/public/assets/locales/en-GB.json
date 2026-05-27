@@ -339,6 +339,7 @@
         },
         "options": "Options",
         "visibility": "Toggle visibility",
+        "batch": "Toggle batch",
         "zoom": "Zoom to layer"
       },
       "mapDetails": {
@@ -671,6 +672,7 @@
     "cancelBody2": "This action cannot be undone."
   },
   "common": {
+    "batch": "Batch",
     "actions": "Actions",
     "search": "Search",
     "cancel": "Cancel",

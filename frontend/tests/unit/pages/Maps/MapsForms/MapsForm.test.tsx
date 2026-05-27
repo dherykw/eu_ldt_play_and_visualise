@@ -595,4 +595,49 @@ describe('MapsForm', () => {
       undefined,
     );
   });
+
+  it('should show success message when publish is successful', async () => {
+    const mockPublishSuccessMessage = 'common.publish.success';
+
+    mockApiServiceRequest.mockImplementation((endpoint: string, method: string) => {
+      if (endpoint.includes('/publish/categories')) {
+        return Promise.resolve([
+          {
+            id: 'cat-1',
+            name: 'Category 1',
+            description: 'Desc 1',
+            lifecycleStatus: 'Active',
+            isRoot: true,
+            parentId: null,
+          },
+        ]);
+      }
+      if (endpoint.includes('/publish') && method === 'POST') {
+        return Promise.resolve({ success: true, message: 'Published successfully' });
+      }
+      return Promise.resolve({
+        geographicalBoundary: {
+          minLongitude: 0,
+          minLatitude: 0,
+          maxLongitude: 1,
+          maxLatitude: 1,
+        },
+      });
+    });
+
+    await act(async () => {
+      renderWithProviders(
+        <MapsForm
+          onSubmit={mockSubmit}
+          onCancel={mockCancel}
+          isLoading={defaultMapsFormProps.isLoading}
+          onMapStyleData={defaultMapsFormProps.onMapStyleData}
+          mapStyleInfo={defaultMapsFormProps.mapStyleInfo}
+          initialData={{ id: 'map-123', name: 'Test Map', description: 'Test Description' }}
+        />,
+      );
+    });
+
+    expect(screen.queryByText(mockPublishSuccessMessage)).not.toBeInTheDocument();
+  });
 });

@@ -22,7 +22,8 @@ BACKEND_VARS := PORT \
             OAUTH2_CLIENT_SECRET \
             OAUTH2_CALLBACK_URL \
             FRONTEND_URL \
-            COOKIE_DOMAIN
+            COOKIE_DOMAIN \
+			MARKETPLACE_URL
 
 
 # Default task

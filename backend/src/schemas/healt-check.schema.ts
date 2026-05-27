@@ -10,7 +10,7 @@
  */
 import { FastifySchema } from 'fastify';
 import { HealthStatus } from '../types/health-status.enum.js';
-import { errorResponseSchema500 } from './common-schemas.js';
+import { errorResponse500 } from './common-schemas.js';
 
 export const HealthCheckSchema: FastifySchema = {
   tags: ['health'],
@@ -61,6 +61,6 @@ export const HealthCheckSchema: FastifySchema = {
         ],
       },
     },
-    ...errorResponseSchema500,
+    ...errorResponse500,
   },
 };

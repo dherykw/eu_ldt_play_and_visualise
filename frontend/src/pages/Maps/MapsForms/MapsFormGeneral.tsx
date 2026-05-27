@@ -8,6 +8,7 @@
  *   Pablo Bruixola
  */
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import CreateOutlinedIcon from '@mui/icons-material/CreateOutlined';
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
 import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
@@ -31,6 +32,7 @@ export interface MapsFormGeneralProps extends BaseMapFormProps {
   readonly onClickShowMapInformation?: () => void;
   readonly onClickShowLayersPlots?: () => void;
   readonly onExport?: () => void;
+  readonly onPublish?: () => void;
   readonly onEdit?: () => void;
   readonly onSummaryClick?: () => void;
   readonly onReports?: () => void;
@@ -68,6 +70,7 @@ function MapsFormGeneral({
   onClickShowMapInformation,
   onClickShowLayersPlots,
   onExport,
+  onPublish,
   onEdit,
   onSummaryClick,
   onReports,
@@ -145,25 +148,52 @@ function MapsFormGeneral({
                     onClick: () => onExport?.(),
                     disabled: !isReadOnly,
                   },
+                  ...(isReadOnly && isEditable
+                    ? [
+                        {
+                          label: t('common.publish.button'),
+                          icon: CloudUploadOutlinedIcon,
+                          onClick: () => onPublish?.(),
+                          disabled: disableExportButton,
+                        },
+                      ]
+                    : []),
                 ]}
                 flexWidth
               />
             </div>
           </Tooltip>
         ) : (
-          <Tooltip title={t('domains.maps.export.name')}>
-            <span>
-              <IconButton
-                aria-label="Export map"
-                onClick={onExport}
-                data-testid="export-map-button"
-                disabled={disableExportButton}
-                sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
-              >
-                <FileUploadOutlinedIcon />
-              </IconButton>
-            </span>
-          </Tooltip>
+          <>
+            {isReadOnly && isEditable && (
+              <Tooltip title={t('common.publish.button')}>
+                <span>
+                  <IconButton
+                    aria-label="Publish map"
+                    onClick={onPublish}
+                    data-testid="publish-map-button"
+                    disabled={disableExportButton}
+                    sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
+                  >
+                    <CloudUploadOutlinedIcon />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            )}
+            <Tooltip title={t('domains.maps.export.name')}>
+              <span>
+                <IconButton
+                  aria-label="Export map"
+                  onClick={onExport}
+                  data-testid="export-map-button"
+                  disabled={disableExportButton}
+                  sx={{ color: '#21272A', '&.Mui-disabled': { color: 'action.disabled' } }}
+                >
+                  <FileUploadOutlinedIcon />
+                </IconButton>
+              </span>
+            </Tooltip>
+          </>
         )}
       </Box>
       <Box
@@ -269,6 +299,7 @@ MapsFormGeneral.defaultProps = {
   mapStyleError: undefined,
   onReorderLayers: undefined,
   onExport: undefined,
+  onPublish: undefined,
   onEdit: undefined,
   onSummaryClick: undefined,
   onReports: undefined,

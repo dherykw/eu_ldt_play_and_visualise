@@ -1507,4 +1507,38 @@ describe('MapsFormGeneral', () => {
       expect(screen.getByTestId('action-domains.maps.export.name')).toBeInTheDocument();
     });
   });
+
+  it('should call onPublish when publish button is clicked', () => {
+    const onPublish = jest.fn();
+    render(
+      <MapsFormGeneral
+        activeSection="map"
+        control={defaultProps.control}
+        validateName={defaultProps.validateName}
+        expandedSections={defaultProps.expandedSections}
+        onToggleSection={defaultProps.onToggleSection}
+        onAddLayer={defaultProps.onAddLayer}
+        onAddPlot={defaultProps.onAddPlot}
+        layerForm={defaultProps.layerForm}
+        plotForm={defaultProps.plotForm}
+        layers={defaultProps.layers}
+        plots={defaultProps.plots}
+        mapErrors={defaultProps.mapErrors}
+        onEditLayer={defaultProps.onEditLayer}
+        onDeleteLayer={defaultProps.onDeleteLayer}
+        onToggleLayerVisibility={defaultProps.onToggleLayerVisibility}
+        showLayerForm={defaultProps.showLayerForm}
+        showPlotForm={defaultProps.showPlotForm}
+        isReadOnly
+        isEditable
+        onPublish={onPublish}
+        disableExportButton={false}
+        isTablet
+      />,
+    );
+
+    const publishButton = screen.getByTestId('action-common.publish.button');
+    fireEvent.click(publishButton);
+    expect(onPublish).toHaveBeenCalledTimes(1);
+  });
 });

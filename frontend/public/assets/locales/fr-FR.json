@@ -742,7 +742,27 @@
     "restricted_read": "Accès en lecture seule",
     "restricted_write": "Accès complet",
     "restricted_read_placeholder": "Sélectionner les permissions en lecture seule",
-    "restricted_write_placeholder": "Sélectionner les permissions d'accès complet"
+    "restricted_write_placeholder": "Sélectionner les permissions d'accès complet",
+    "publish": {
+      "button": "Publier sur MarketPlace",
+      "title": "Publier sur Marketplace",
+      "name": "Nom",
+      "description": "Description",
+      "categories": "Catégories",
+      "licence": "Licence",
+      "price": "Prix",
+      "publishing": "Publication en cours...",
+      "success": "Carte publiée sur le Marketplace",
+      "error": "Une erreur s'est produite lors de la tentative de publication. Veuillez réessayer plus tard.",
+      "categoriesError": "Impossible de charger les catégories. Veuillez réessayer plus tard.",
+      "placeholders": {
+        "name": "Entrez le nom de la publication",
+        "description": "Entrez la description de la publication",
+        "categories": "Sélectionnez une catégorie",
+        "licence": "Entrez les informations de licence",
+        "price": "Entrez le prix (facultatif)"
+      }
+    }
   },
   "errorBoundary": {
     "title": "Oups ! Quelque chose s'est mal passé.",

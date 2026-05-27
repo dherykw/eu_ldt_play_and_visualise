@@ -47,7 +47,7 @@ export async function getAPIAuthInfo(
   try {
     switch (securityConfig.security_type_id) {
       case SecurityType.EU_LDT_IDENTITY_MANAGEMENT:
-        resultHeaders = await getLDTToken(securityConfig, setupHeaders, errors);
+        resultHeaders = await getLDTToken(setupHeaders, errors);
         break;
 
       case SecurityType.EXTERNAL_OAUTH2:

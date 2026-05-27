@@ -4,11 +4,9 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { SecurityConfiguration } from '@models/securityConfiguration.model.js';
 import { BaseAuthProvider } from '../../providers/auth-base.provider.js';
 
 export async function getLDTToken(
-  securityConfig: SecurityConfiguration,
   setupHeaders: Record<string, string>,
   errors: string[]
 ): Promise<Record<string, string>> {

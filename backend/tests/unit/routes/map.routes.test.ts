@@ -19,7 +19,9 @@ import {
   getInstanceFile,
   getMapById,
   getMapByName,
+  getPublishCategories,
   listMaps,
+  publishMap,
   updateMap,
 } from '../../../src/controllers/map.controller';
 import authPlugin from '../../../src/plugins/auth';
@@ -234,6 +236,24 @@ describe('mapRoutes', () => {
               },
             },
           },
+        });
+      }
+    );
+
+    vi.spyOn(controller, 'getPublishCategories').mockImplementation(
+      async (req, reply) => {
+        reply.send([
+          { id: '1', name: 'Category 1', description: 'Description 1' },
+          { id: '2', name: 'Category 2', description: 'Description 2' },
+        ]);
+      }
+    );
+
+    vi.spyOn(controller, 'publishMap').mockImplementation(
+      async (req, reply) => {
+        reply.code(200).send({
+          success: true,
+          message: 'Map published successfully',
         });
       }
     );
@@ -771,6 +791,113 @@ describe('mapRoutes', () => {
       });
     });
   });
+
+  describe('GET /maps/publish/categories', () => {
+    it('should return 200 with categories list', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/maps/publish/categories',
+        headers: {
+          authorization: fakeBearerToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const payload = JSON.parse(response.payload);
+      expect(Array.isArray(payload)).toBe(true);
+      expect(payload).toHaveLength(2);
+      expect(payload[0]).toHaveProperty('id');
+      expect(payload[0]).toHaveProperty('name');
+      expect(payload[0]).toHaveProperty('description');
+    });
+
+    it('should return 401 if no token is provided', async () => {
+      const response = await server.inject({
+        method: 'GET',
+        url: '/maps/publish/categories',
+      });
+
+      expect(response.statusCode).toBe(401);
+    });
+  });
+
+  describe('POST /maps/:mapId/publish', () => {
+    const mapId = '123e4567-e89b-12d3-a456-426614174000';
+    const exportData = JSON.stringify({
+      format: 'png',
+      width: 800,
+      height: 600,
+    });
+
+    test('allows Technician to publish a map', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.TECHNICIAN],
+      });
+
+      const response = await server.inject({
+        method: 'POST',
+        url: `/maps/${mapId}/publish?exportData=${encodeURIComponent(exportData)}`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+        payload: {
+          name: 'Test Publication',
+          description: 'Test description',
+          categories: 'category-1',
+          licence: 'EUPL-1.2',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        message: 'Map published successfully',
+      });
+      expect(controller.publishMap).toHaveBeenCalled();
+    });
+
+    test('denies access if user does not have Technician or Admin role', async () => {
+      vi.spyOn(authProvider, 'getUserInfo').mockResolvedValue({
+        roles: [Roles.USER],
+      });
+
+      const response = await server.inject({
+        method: 'POST',
+        url: `/maps/${mapId}/publish?exportData=${encodeURIComponent(exportData)}`,
+        headers: {
+          authorization: fakeBearerToken,
+        },
+        payload: {
+          name: 'Test Publication',
+          description: 'Test description',
+          categories: 'category-1',
+          licence: 'EUPL-1.2',
+        },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({
+        error: 'Forbidden: insufficient permissions',
+      });
+    });
+
+    test('denies access if no authorization header is provided', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: `/maps/${mapId}/publish?exportData=${encodeURIComponent(exportData)}`,
+        payload: {
+          name: 'Test Publication',
+          description: 'Test description',
+          categories: 'category-1',
+          licence: 'EUPL-1.2',
+        },
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({
+        error: 'Missing token',
+      });
+    });
+  });
 });
 
 describe('mapRoutes - Route Registration', () => {
@@ -791,8 +918,8 @@ describe('mapRoutes - Route Registration', () => {
 
     await mapRoutes(mockServer);
 
-    expect(mockPost).toHaveBeenCalledTimes(1);
-    expect(mockGet).toHaveBeenCalledTimes(9);
+    expect(mockPost).toHaveBeenCalledTimes(2);
+    expect(mockGet).toHaveBeenCalledTimes(10);
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(1);
 
@@ -802,6 +929,13 @@ describe('mapRoutes - Route Registration', () => {
     expect(postCall[1].preValidation).toHaveLength(1);
     expect(postCall[1]).toHaveProperty('schema');
     expect(postCall[2]).toBe(createMap);
+
+    const postCall1 = mockPost.mock.calls[1];
+    expect(postCall1[0]).toBe('/maps/:mapId/publish');
+    expect(postCall1[1]).toHaveProperty('preValidation');
+    expect(postCall1[1].preValidation).toHaveLength(1);
+    expect(postCall1[1]).toHaveProperty('schema');
+    expect(postCall1[2]).toBe(publishMap);
 
     const getCall0 = mockGet.mock.calls[0];
     expect(getCall0[0]).toBe('/maps/:mapId');
@@ -872,7 +1006,14 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall8[1]).toHaveProperty('schema');
     expect(getCall8[2]).toBe(checkMapPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
+    const getCall9 = mockGet.mock.calls[9];
+    expect(getCall9[0]).toBe('/maps/publish/categories');
+    expect(getCall9[1]).toHaveProperty('preValidation');
+    expect(getCall9[1].preValidation).toHaveLength(1);
+    expect(getCall9[1]).toHaveProperty('schema');
+    expect(getCall9[2]).toBe(getPublishCategories);
+
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

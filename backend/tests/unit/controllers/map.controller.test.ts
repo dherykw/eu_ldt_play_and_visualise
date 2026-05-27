@@ -114,6 +114,10 @@ vi.mock('../../../src/providers/provider-resolver', () => ({
   },
 }));
 
+vi.mock('../../../src/services/marketplace.service', () => ({
+  getPublishCategories: vi.fn(),
+}));
+
 describe('map.controller', () => {
   let mockReply: FastifyReply;
   let mockRequest: Partial<FastifyRequest> & {

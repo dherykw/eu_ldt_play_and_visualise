@@ -7,10 +7,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getLDTToken } from '../../../../src/utils/dataLayerData/getLDTToken';
 import { BaseAuthProvider } from '../../../../src/providers/auth-base.provider';
-import { SecurityConfiguration } from '../../../../src/models/securityConfiguration.model';
 
 describe('getLDTToken', () => {
-  const mockSecurityConfig: SecurityConfiguration = {} as SecurityConfiguration;
   const mockSetupHeaders = { 'x-mock-header': 'mock-value' };
   let mockErrors: string[];
 
@@ -31,7 +29,6 @@ describe('getLDTToken', () => {
     ).mockResolvedValueOnce(mockToken);
 
     const result = await getLDTToken(
-      mockSecurityConfig,
       mockSetupHeaders,
       mockErrors
     );
@@ -54,7 +51,6 @@ describe('getLDTToken', () => {
     vi.stubEnv('OAUTH2_BASE_URL', undefined as any);
 
     const result = await getLDTToken(
-      mockSecurityConfig,
       mockSetupHeaders,
       mockErrors
     );
@@ -70,7 +66,6 @@ describe('getLDTToken', () => {
     vi.stubEnv('OAUTH2_REALM', undefined as any);
 
     const result = await getLDTToken(
-      mockSecurityConfig,
       mockSetupHeaders,
       mockErrors
     );
@@ -90,7 +85,6 @@ describe('getLDTToken', () => {
     ).mockRejectedValueOnce(new Error(errorMessage));
 
     const result = await getLDTToken(
-      mockSecurityConfig,
       mockSetupHeaders,
       mockErrors
     );

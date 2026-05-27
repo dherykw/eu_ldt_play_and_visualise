@@ -13,10 +13,10 @@ import {
   dataSourceExample,
 } from './common-examples.js';
 import {
+  errorResponse401,
   errorResponse409,
+  errorResponse500,
   errorResponseSchema,
-  errorResponseSchema401,
-  errorResponseSchema500,
   listAllDescription,
   paginationSchema,
   selectArrayResponseSchema,
@@ -229,8 +229,8 @@ export const deleteDataSourceSchema = {
         dependencies: { dataLayers: ['layer1', 'layer2'] },
       },
     },
-    ...errorResponseSchema401,
-    ...errorResponseSchema500,
+    ...errorResponse401,
+    ...errorResponse500,
   },
 } as const;
 

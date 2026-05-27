@@ -7463,6 +7463,180 @@ paths:
               - error
             example:
               error: Internal server error
+  /api/maps/publish/categories:
+    get:
+      summary: Get publish categories
+      description: Retrieves the list of available publish categories
+      tags:
+        - Maps
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: Category identifier
+                name:
+                  type: string
+                  description: Category name
+                description:
+                  type: string
+                  description: Category description
+              required:
+                - id
+                - name
+                - description
+            example:
+              - id: analytics
+                name: Analytics
+                description: Data analytics and visualisation tools
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
+  /api/maps/{mapId}/publish:
+    post:
+      summary: Publish map image to marketplace
+      description: Publishes a map image to the marketplace
+      tags:
+        - Maps
+      parameters:
+        - type: string
+          description: A URL-encoded JSON object with export parameters.
+          required: true
+          in: query
+          name: exportData
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 100
+                description: Publication name
+              description:
+                type: string
+                minLength: 1
+                maxLength: 500
+                description: Publication description
+              categories:
+                type: string
+                minLength: 1
+                description: Category identifier
+              licence:
+                type: string
+                minLength: 1
+                maxLength: 100
+                description: Licence type
+              price:
+                type: number
+                minimum: 0
+                description: Price for the publication
+            required:
+              - name
+              - description
+              - categories
+              - licence
+            additionalProperties: false
+        - type: string
+          format: uuid
+          description: ID of the map to publish
+          required: true
+          in: path
+          name: mapId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Response message
+            example:
+              message: Map published successfully
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
   /api/maps/{mapId}/reports/{reportId}:
     get:
       summary: Get a specific report by ID

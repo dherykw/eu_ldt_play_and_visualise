@@ -752,8 +752,8 @@
       "price": "Price",
       "publishing": "Publishing...",
       "success": "Map published to Marketplace",
-      "error": "An error occurred while attempting to publish. Please try again later.",
-      "categoriesError": "Unable to load categories. Please try again later.",
+      "error": "An error occurred while attempting to publish",
+      "categoriesError": "Unable to load categories",
       "placeholders": {
         "name": "Enter publication name",
         "description": "Enter publication description",

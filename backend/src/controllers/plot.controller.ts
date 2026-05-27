@@ -33,16 +33,23 @@ import {
   PlotParams,
   PlotRoute,
 } from '../types/plots.type.js';
+import { PublishPlotRoute } from '../types/marketplace.type.js';
 import {
   FILTERS_ERROR_MESSAGE,
   getFilters,
 } from '../utils/buildQueryFilter.js';
 import { handleControllerError } from '../utils/errorUtils.js';
+import { validateExportData } from '../utils/mapExport.js';
+import {
+  parseCategoriesArray,
+  publishAssetToMarketplace,
+  validateMarketplaceConfig,
+} from '../utils/marketplace.utils.js';
 import {
   sanitizeResponse,
   sanitizeXmlResponse,
 } from '../utils/sanitizeResponse.js';
-import { getUserInfoSummary, hasReadAccess } from '../utils/access.utils.js';
+import { getUserInfoSummary, hasReadAccess, getReadWriteAccess } from '../utils/access.utils.js';
 
 const FILE = 'plot.controller.ts';
 
@@ -502,5 +509,85 @@ export const checkPlotDependencies = async (
     });
   } catch (error: unknown) {
     handleControllerError(req, res, error, 'checking plot dependencies', 'plot');
+  }
+};
+
+export const publishPlot = async (
+  req: FastifyRequest<PublishPlotRoute>,
+  res: FastifyReply
+): Promise<void> => {
+  req.raw.context!.file = FILE;
+  req.raw.context!.function = 'publishPlot';
+
+  try {
+    const baseUrl = validateMarketplaceConfig(req, res, 'plot');
+    if (!baseUrl) return;
+
+    const { plotId } = req.params;
+    const exportDataParsed = validateExportData(req.query.exportData ?? '{}');
+
+    if (!exportDataParsed) {
+      req.raw.context!.errorMessage = 'Invalid exportData query parameter';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error publishing plot',
+        details: 'Invalid exportData query format',
+      });
+    }
+
+    const plot = await Plot.findByPk(plotId);
+    if (!plot) {
+      req.raw.context!.errorMessage = 'Plot not found';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_BAD_REQUEST).send({
+        error: 'Error publishing plot',
+        details: 'Plot not found',
+      });
+    }
+
+    const dataLayerId = plot.dataValues.data_layer_id;
+    const mapsUsingPlot = await getMapsUsingPlot(plotId);
+    const { userId, userRoles, permissions } = await getUserInfoSummary(req.cookies.access_token);
+    
+    const hasWriteAccessToAnyMap = mapsUsingPlot.some((map) =>
+      getReadWriteAccess(map, userId, userRoles, permissions).hasWriteAccess
+    );
+
+    if (!hasWriteAccessToAnyMap) {
+      req.raw.context!.errorMessage = 'User attempted to publish plot they do not own';
+      return res.status(HTTP_CONSTANTS.HTTP_STATUS_FORBIDDEN).send({
+        error: 'Error publishing plot',
+        details: 'You do not have permission to publish this plot',
+      });
+    }
+
+    const { name, description, categories, licence, price } = req.body;
+
+    const categoriesArray = parseCategoriesArray(categories);
+
+    const format = exportDataParsed.format.toLowerCase();
+    const imageBuffer = await exportPlotAsImageService(
+      dataLayerId,
+      plotId,
+      format as ExportImageFormat,
+      exportDataParsed.width,
+      exportDataParsed.height
+    );
+
+    const fileName = `plots/plot-${plotId}.${format}`;
+
+    await publishAssetToMarketplace(req, res, {
+      baseUrl,
+      imageBuffer,
+      fileName,
+      metadata: {
+        name,
+        description,
+        categories: categoriesArray,
+        licence,
+        price,
+      },
+      resourceType: 'plot',
+    });
+  } catch (error: unknown) {
+    handleControllerError(req, res, error, 'publishing plot', 'plot');
   }
 };

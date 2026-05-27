@@ -753,8 +753,8 @@
       "price": "Preis",
       "publishing": "Veröffentlichen...",
       "success": "Karte im Marketplace veröffentlicht",
-      "error": "Beim Versuch zu veröffentlichen ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
-      "categoriesError": "Kategorien konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+      "error": "Beim Versuch zu veröffentlichen ist ein Fehler aufgetreten",
+      "categoriesError": "Kategorien konnten nicht geladen werden",
       "placeholders": {
         "name": "Veröffentlichungsname eingeben",
         "description": "Veröffentlichungsbeschreibung eingeben",

@@ -24,18 +24,4 @@ export interface ExportRoute extends RouteGenericInterface {
   };
 }
 
-export interface PublishRoute extends RouteGenericInterface {
-  Params: {
-    mapId: string;
-  };
-  Querystring: {
-    exportData?: string;
-  };
-  Body: {
-    name: string;
-    description: string;
-    categories: string;
-    licence: string;
-    price?: number;
-  };
-}
+// PublishRoute has been moved to marketplace.type.ts as PublishMapRoute

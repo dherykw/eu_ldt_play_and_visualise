@@ -18,6 +18,7 @@ import {
   findDataLayerByName,
   listPlotById,
   listPlots,
+  publishPlot,
   updatePlot,
 } from '../../../src/controllers/plot.controller';
 import authPlugin from '../../../src/plugins/auth';
@@ -944,7 +945,7 @@ describe('plotRoutes - Route Registration', () => {
 
     await plotRoutes(mockServer);
 
-    expect(mockPost).toHaveBeenCalledTimes(1);
+    expect(mockPost).toHaveBeenCalledTimes(2);
     expect(mockGet).toHaveBeenCalledTimes(6);
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(1);
@@ -955,6 +956,13 @@ describe('plotRoutes - Route Registration', () => {
     expect(postCall[1].preValidation).toHaveLength(1);
     expect(postCall[1]).toHaveProperty('schema');
     expect(postCall[2]).toBe(createPlot);
+
+    const postCall1 = mockPost.mock.calls[1];
+    expect(postCall1[0]).toBe('/plots/:plotId/publish');
+    expect(postCall1[1]).toHaveProperty('preValidation');
+    expect(postCall1[1].preValidation).toHaveLength(1);
+    expect(postCall1[1]).toHaveProperty('schema');
+    expect(postCall1[2]).toBe(publishPlot);
 
     const getCall0 = mockGet.mock.calls[0];
     expect(getCall0[0]).toBe('/dataLayers/:dataLayerId/plots');
@@ -1010,7 +1018,7 @@ describe('plotRoutes - Route Registration', () => {
     expect(getCall5[1]).toHaveProperty('schema');
     expect(getCall5[2]).toBe(checkPlotDependencies);
 
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(6);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(7);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

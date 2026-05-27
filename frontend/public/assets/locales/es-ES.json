@@ -754,8 +754,8 @@
       "price": "Precio",
       "publishing": "Publicando...",
       "success": "Mapa publicado en Marketplace",
-      "error": "Se produjo un error al intentar publicar. Por favor, inténtelo de nuevo más tarde.",
-      "categoriesError": "No se pudieron cargar las categorías. Por favor, inténtelo de nuevo más tarde.",
+      "error": "Se produjo un error al intentar publicar",
+      "categoriesError": "No se pudieron cargar las categorías",
       "placeholders": {
         "name": "Introduzca el nombre de la publicación",
         "description": "Introduzca la descripción de la publicación",

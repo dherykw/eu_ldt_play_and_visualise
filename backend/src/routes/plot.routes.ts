@@ -13,6 +13,7 @@ import {
   findDataLayerByName,
   listPlotById,
   listPlots,
+  publishPlot,
   updatePlot,
 } from '@controllers/plot.controller.js';
 import {
@@ -24,9 +25,11 @@ import {
   findPlotByNameSchema,
   listPlotByIdSchema,
   listPlotsSchema,
+  publishPlotSchema,
   updatePlotSchema,
 } from '@schemas/plot.schema.js';
 import { FastifyInstance } from 'fastify';
+import { PublishPlotRoute } from '../types/marketplace.type.js';
 import {
   PlotExportRoute,
   PlotImageExportRoute,
@@ -106,5 +109,14 @@ export async function plotRoutes(server: FastifyInstance) {
       schema: checkPlotDependenciesSchema,
     },
     checkPlotDependencies
+  );
+
+  server.post<PublishPlotRoute>(
+    '/plots/:plotId/publish',
+    {
+      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
+      schema: publishPlotSchema,
+    },
+    publishPlot
   );
 }

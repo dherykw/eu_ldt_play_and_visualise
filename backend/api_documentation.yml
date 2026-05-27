@@ -5847,6 +5847,122 @@ paths:
               - error
             example:
               error: Internal server error
+  /api/plots/{plotId}/publish:
+    post:
+      summary: Publish plot image to marketplace
+      description: Publishes a plot image to the marketplace
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          description: A URL-encoded JSON object with export parameters.
+          required: true
+          in: query
+          name: exportData
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 256
+                description: >-
+                  Display name for the product offering in the marketplace
+                  catalogue
+              description:
+                type: string
+                minLength: 1
+                maxLength: 2048
+                description: Detailed description of the asset
+              categories:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    description: Category identifier (single string or JSON array)
+                  - type: array
+                    items:
+                      type: string
+                    minItems: 1
+                    description: Array of category identifiers
+                description: One or more category identifiers
+              licence:
+                type: string
+                minLength: 1
+                maxLength: 128
+                description: Licence identifier (e.g. Apache-2.0, CC-BY-4.0, MIT)
+              price:
+                type:
+                  - number
+                  - 'null'
+                minimum: 0
+                description: >-
+                  Price in EUR. Omit or set to null for free offerings; 0 also
+                  creates a free offering
+            required:
+              - name
+              - description
+              - categories
+              - licence
+            additionalProperties: false
+        - type: string
+          format: uuid
+          description: ID of the plot to publish
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Response message
+            example:
+              message: Plot published successfully
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -7483,26 +7599,39 @@ paths:
               name:
                 type: string
                 minLength: 1
-                maxLength: 100
-                description: Publication name
+                maxLength: 256
+                description: >-
+                  Display name for the product offering in the marketplace
+                  catalogue
               description:
                 type: string
                 minLength: 1
-                maxLength: 500
-                description: Publication description
+                maxLength: 2048
+                description: Detailed description of the asset
               categories:
-                type: string
-                minLength: 1
-                description: Category identifier
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    description: Category identifier (single string or JSON array)
+                  - type: array
+                    items:
+                      type: string
+                    minItems: 1
+                    description: Array of category identifiers
+                description: One or more category identifiers
               licence:
                 type: string
                 minLength: 1
-                maxLength: 100
-                description: Licence type
+                maxLength: 128
+                description: Licence identifier (e.g. Apache-2.0, CC-BY-4.0, MIT)
               price:
-                type: number
+                type:
+                  - number
+                  - 'null'
                 minimum: 0
-                description: Price for the publication
+                description: >-
+                  Price in EUR. Omit or set to null for free offerings; 0 also
+                  creates a free offering
             required:
               - name
               - description

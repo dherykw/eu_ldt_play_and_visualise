@@ -753,8 +753,8 @@
       "price": "Prix",
       "publishing": "Publication en cours...",
       "success": "Carte publiée sur le Marketplace",
-      "error": "Une erreur s'est produite lors de la tentative de publication. Veuillez réessayer plus tard.",
-      "categoriesError": "Impossible de charger les catégories. Veuillez réessayer plus tard.",
+      "error": "Une erreur s'est produite lors de la tentative de publication",
+      "categoriesError": "Impossible de charger les cat\u00e9gories",
       "placeholders": {
         "name": "Entrez le nom de la publication",
         "description": "Entrez la description de la publication",

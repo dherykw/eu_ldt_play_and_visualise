@@ -4,12 +4,34 @@
  * Authors:
  *   Fernando Navarro Páez
  */
+export interface BatchParameterResponse {
+  id: string;
+  name: string;
+  type: string;
+  unit: string;
+  values: string[];
+}
+
+export interface BatchExecutionResponse {
+  id: string;
+  parameters: {id: string; value: string}[];
+}
+
+export interface BatchResponse {
+  batch: {
+    parameters: BatchParameterResponse[];
+    executions: BatchExecutionResponse[];
+  } | null;
+  errors: string[];
+}
+
 export type ApiHeaders = Readonly<Record<string, string>>;
 
 export interface RawApiResponse {
   body: ArrayBuffer;
   headers: ApiHeaders;
   errors: string[];
+  batch?: BatchResponse | null;
 }
 
 export type SuperType = 'BINARY' | 'JSON_LIKE' | 'TEXT' | 'EMPTY';

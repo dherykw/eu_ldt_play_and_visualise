@@ -7,25 +7,27 @@
  *   Luis Aviles
  */
 import { Alert, Box, Typography } from '@mui/material';
-import React, { CSSProperties, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import React, { CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapRef, StyleSpecification } from 'react-map-gl/maplibre';
+import { MAP_MODES } from '../../config/config.const';
 import useMapData from '../../hooks/useMapData';
 import useProcessedMapSources from '../../hooks/useProcessedMapSources';
+import { GeographicalBoundary } from '../../models/municipalities.model';
 import { CustomError, IApiService } from '../../services/api';
 import { getUniqueErrorMessages } from '../../utils/mapLibreErrorsManager';
 import { getMapStyleInfo } from '../../utils/mapUtils';
+import { useBatchExecutions } from '../PVBatchGeneral/BatchExecutionsContext';
 import PVButton from '../PVButton/PVButton';
 import MapModeController from './MapModeController';
 import {
   LayerConfig,
+  MapBatchData,
   MapError,
   MapInitialViewState,
   MapLibreErrorMessage,
   MapStyleInfo,
 } from './maps.interfaces';
-import { MAP_MODES } from '../../config/config.const';
-import { GeographicalBoundary } from '../../models/municipalities.model';
 
 interface MapControllerProps {
   readonly apiService: IApiService;
@@ -36,6 +38,7 @@ interface MapControllerProps {
   readonly id: string | undefined;
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly onErrors: (errors: MapError[]) => void;
+  readonly onBatchData?: (batchData: MapBatchData[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
@@ -112,6 +115,7 @@ function MapController({
   id,
   mapRef,
   onErrors,
+  onBatchData,
   onFeatureClick,
   onMapStyleData,
   currentMapMode,
@@ -124,10 +128,15 @@ function MapController({
     return layers.map((layer) => layer.id).filter((id): id is string => Boolean(id));
   }, [layers]);
 
-  const { mapSources, isLoadingMapData, mapErrors } = useMapData(
+  const { selectedExecution, setIsBatchLoading } = useBatchExecutions();
+
+  const bid = selectedExecution ?? undefined;
+
+  const { mapSources, isLoadingMapData, mapErrors, batchData } = useMapData(
     apiService,
     id ?? '',
     additionalLayerIds,
+    bid,
   );
   const [interactiveLayers, setInteractiveLayers] = useState<string[] | undefined>(undefined);
   const [mapViewErrors, setMapViewErrors] = useState<MapLibreErrorMessage[]>([]);
@@ -140,6 +149,16 @@ function MapController({
   const { t } = useTranslation();
   const [is3DEnabled, setIs3DEnabled] = useState(false);
   const isFirstRender = useRef(true);
+  const prevIsLoadingMapDataRef = useRef(isLoadingMapData);
+
+  useEffect(() => {
+    const wasLoading = prevIsLoadingMapDataRef.current;
+    prevIsLoadingMapDataRef.current = isLoadingMapData;
+
+    if (wasLoading && !isLoadingMapData && selectedExecution) {
+      setIsBatchLoading(false);
+    }
+  }, [isLoadingMapData, selectedExecution, setIsBatchLoading]);
 
   const handleMapViewError = (error: MapLibreErrorMessage) => {
     setMapViewErrors([error]);
@@ -240,6 +259,12 @@ function MapController({
     onErrors(errorsToPropagate);
   }, [errorsToPropagate, onErrors]);
 
+  useEffect(() => {
+    if (onBatchData) {
+      onBatchData(batchData);
+    }
+  }, [batchData, onBatchData]);
+
   const mapKey = useMemo(
     () => JSON.stringify({ ...initialViewState, retryKey }),
     [initialViewState, retryKey],
@@ -295,13 +320,14 @@ function MapController({
           const filtered = Object.fromEntries(
             Object.entries(properties ?? {}).filter(([key]) => !key.startsWith('pv-color-')),
           );
-          onFeatureClick?.(filtered as GeoJSON.GeoJsonProperties | null);
+          onFeatureClick?.(filtered);
         }}
         currentMapMode={currentMapMode}
         onApplyCompareResult={onApplyCompareResult}
         is3DEnabled={is3DEnabled}
         mapKey={mapKey}
         combineBoundary={combineBoundary}
+        batchData={batchData}
       />
     </Box>
   );
@@ -310,6 +336,7 @@ function MapController({
 export default MapController;
 
 MapController.defaultProps = {
+  onBatchData: undefined,
   onFeatureClick: undefined,
   onApplyCompareResult: undefined,
 };

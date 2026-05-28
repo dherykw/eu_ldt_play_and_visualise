@@ -13,6 +13,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppScaffold from './components/AppScaffold/AppScaffold';
 import CookieBanner from './components/CookieBanner/CookieBanner';
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary';
+import { BatchExecutionsProvider } from './components/PVBatchGeneral/BatchExecutionsContext';
 import SessionExpiredDialog from './components/SessionExpiredDialog';
 import { APP_ROUTES } from './config/routes.const';
 import { useActiveSession } from './context/ActiveSessionContext';
@@ -36,7 +37,9 @@ import theme from './theme/theme';
 function ReadOnlyMapsVisualisation({ isEmbedded }: { readonly isEmbedded: boolean }) {
   return (
     <ReadOnlyProvider isEmbedded={isEmbedded}>
-      <MapsVisualisation />
+      <BatchExecutionsProvider>
+        <MapsVisualisation />
+      </BatchExecutionsProvider>
     </ReadOnlyProvider>
   );
 }

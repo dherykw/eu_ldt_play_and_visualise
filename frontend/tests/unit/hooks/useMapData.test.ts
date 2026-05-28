@@ -4,10 +4,10 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { renderHook, waitFor, act } from '@testing-library/react';
-import useMapData from '../../../src/hooks/useMapData';
-import { IApiService, CustomError } from '../../../src/services/api';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { MapDataResponse } from '../../../src/components/Maps/maps.interfaces';
+import useMapData from '../../../src/hooks/useMapData';
+import { CustomError, IApiService } from '../../../src/services/api';
 
 describe('useMapData', () => {
   let mockApiService: IApiService;
@@ -383,5 +383,108 @@ describe('useMapData', () => {
     expect(result.current.mapSources).toEqual([]);
     expect(result.current.mapErrors).toEqual([]);
     expect(mockApiService.request).toHaveBeenCalledTimes(1);
+  });
+
+  it('should return batchData for resources that include batch information', async () => {
+    const mapId = 'mapWithBatch';
+    const layerId = 'layerWithBatch';
+
+    const mockMapDataResponse: MapDataResponse = {
+      layers: [{ id: layerId }],
+    };
+
+    const mockBatch = {
+      parameters: [{ id: 'p1', name: 'param1', type: 'number', unit: 'm', values: ['1', '2'] }],
+      executions: [{ id: 'e1', parameters: [{ id: 'p1', value: '1' }] }],
+    };
+
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+
+    await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({
+          data: { type: 'FeatureCollection', features: [] },
+          attribution: 'Test Attribution',
+          batch: mockBatch,
+        }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+    });
+
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+
+    expect(result.current.batchData).toEqual([{ id: layerId, batch: mockBatch }]);
+  });
+
+  it('should return empty batchData when resources have no batch information', async () => {
+    const mapId = 'mapNoBatch';
+    const layerId = 'layerNoBatch';
+
+    const mockMapDataResponse: MapDataResponse = {
+      layers: [{ id: layerId }],
+    };
+
+    type SseHandler = {
+      onMessage: (event: MessageEvent) => void;
+      onError: (event: Event) => void;
+    };
+    const sseHandlers: Record<string, SseHandler> = {};
+    (mockApiService.subscribeToSse as jest.Mock).mockImplementation(
+      (resourceName, onMessage, onError) => {
+        sseHandlers[resourceName] = { onMessage, onError };
+        return { close: jest.fn() };
+      },
+    );
+
+    (mockApiService.request as jest.Mock).mockResolvedValueOnce(mockMapDataResponse);
+
+    const { result } = renderHook(() => useMapData(mockApiService, mapId));
+
+    await waitFor(() => {
+      expect(mockApiService.subscribeToSse).toHaveBeenCalledWith(
+        `dataLayers/${layerId}/updateLayer?type=geo`,
+        expect.any(Function),
+        expect.any(Function),
+      );
+    });
+
+    act(() => {
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ data: { type: 'FeatureCollection', features: [] } }),
+      } as MessageEvent);
+
+      sseHandlers[`dataLayers/${layerId}/updateLayer?type=geo`].onMessage({
+        data: JSON.stringify({ message: 'done' }),
+      } as MessageEvent);
+    });
+
+    await waitFor(() => expect(result.current.isLoadingMapData).toBe(false));
+
+    expect(result.current.batchData).toEqual([]);
   });
 });

@@ -6,23 +6,25 @@
  *   Diego Urseira
  *   Fernando Navarro Páez
  */
+import { getDefaultLayerColor } from '@ldt-pv/shared';
 import LayersIcon from '@mui/icons-material/Layers';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOffOutlined';
 import VisibilityIcon from '@mui/icons-material/VisibilityOutlined';
 import { Box, IconButton, Popover, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDefaultLayerColor } from '@ldt-pv/shared';
 import { toBool } from '../../../utils/mapLayerUtils';
+import PVBatchGeneral from '../../PVBatchGeneral/PVBatchGeneral';
 import PVButton from '../../PVButton/PVButton';
-import type { LayerConfig } from '../maps.interfaces';
+import type { LayerConfig, MapBatchData } from '../maps.interfaces';
 
 interface MapLayersDropdownProps {
   readonly layers: LayerConfig[];
   readonly setLayers: React.Dispatch<React.SetStateAction<LayerConfig[]>>;
+  readonly batchData?: MapBatchData[];
 }
 
-function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
+function MapLayersDropdown({ layers, setLayers, batchData }: MapLayersDropdownProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
   const { t } = useTranslation();
@@ -64,52 +66,63 @@ function MapLayersDropdown({ layers, setLayers }: MapLayersDropdownProps) {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         data-testid="map-layers-popover"
       >
-        <Box sx={{ padding: '8px' }}>
-          {layers.map((l) => (
-            <Box
-              key={l.configuration.key}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                marginBottom: '6px',
-                '&:last-child': {
-                  marginBottom: 0,
-                },
-              }}
-            >
+        <Box sx={{ padding: '8px', width: '200px' }}>
+          {layers.map((l) => {
+            const layerBatchData = batchData?.filter((bd) => bd.id === l.configuration.key);
+            return (
               <Box
-                data-testid="color-bar"
+                key={l.configuration.key}
                 sx={{
-                  width: '4px',
-                  height: '40px',
-                  backgroundColor: getDefaultLayerColor(l.configuration.color),
+                  marginBottom: '6px',
+                  '&:last-child': {
+                    marginBottom: 0,
+                  },
                 }}
-              />
-              <Box sx={{ flexGrow: 1 }}>
-                <Typography fontWeight={500} variant="body2">
-                  {l.configuration.name}
-                </Typography>
-                {l.configuration.type && (
-                  <Typography variant="caption" color="text.secondary">
-                    [{t(`domains.maps.layers.types.${l.configuration.type}`)}]
-                  </Typography>
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <Box
+                    data-testid="color-bar"
+                    sx={{
+                      width: '4px',
+                      height: '40px',
+                      backgroundColor: getDefaultLayerColor(l.configuration.color),
+                    }}
+                  />
+                  <Box sx={{ flexGrow: 1 }}>
+                    <Typography fontWeight={500} variant="body2">
+                      {l.configuration.name}
+                    </Typography>
+                    {l.configuration.type && (
+                      <Typography variant="caption" color="text.secondary">
+                        [{t(`domains.maps.layers.types.${l.configuration.type}`)}]
+                      </Typography>
+                    )}
+                  </Box>
+                  <IconButton
+                    size="small"
+                    onClick={() => toggle(l.configuration.key)}
+                    aria-label={toBool(l.configuration.visibility) ? 'Hide layer' : 'Show layer'}
+                    aria-pressed={!toBool(l.configuration.visibility)}
+                  >
+                    {toBool(l.configuration.visibility) ? (
+                      <VisibilityIcon fontSize="small" />
+                    ) : (
+                      <VisibilityOffIcon fontSize="small" />
+                    )}
+                  </IconButton>
+                </Box>
+                {layerBatchData && layerBatchData.length > 0 && (
+                  <PVBatchGeneral batchData={layerBatchData} />
                 )}
               </Box>
-              <IconButton
-                size="small"
-                onClick={() => toggle(l.configuration.key)}
-                aria-label={toBool(l.configuration.visibility) ? 'Hide layer' : 'Show layer'}
-                aria-pressed={!toBool(l.configuration.visibility)}
-              >
-                {toBool(l.configuration.visibility) ? (
-                  <VisibilityIcon fontSize="small" />
-                ) : (
-                  <VisibilityOffIcon fontSize="small" />
-                )}
-              </IconButton>
-            </Box>
-          ))}
+            );
+          })}
         </Box>
       </Popover>
     </>

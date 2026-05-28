@@ -4,9 +4,14 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapError } from '../components/Maps/maps.interfaces';
-import { SseResourceManager, SseCallbacks, SseResource } from '../services/api/sseResourceManager';
+import { SseCallbacks, SseResource, SseResourceManager } from '../services/api/sseResourceManager';
+
+export interface LayerBid {
+  layerId: string;
+  executionId: string;
+}
 
 export interface UseSseResourcesResult {
   resources: SseResource[];
@@ -17,6 +22,7 @@ export interface UseSseResourcesResult {
 export const useSseResources = (
   manager: SseResourceManager,
   resourceIds: string[],
+  bid?: LayerBid,
 ): UseSseResourcesResult => {
   const [resources, setResources] = useState<SseResource[]>([]);
   const [errors, setErrors] = useState<MapError[]>([]);
@@ -28,10 +34,20 @@ export const useSseResources = (
     return JSON.stringify(sortedIds);
   }, [resourceIds]);
 
+  const bidKey = useMemo(() => (bid ? `${bid.layerId}:${bid.executionId}` : ''), [bid]);
+
   const handleResourceData = useCallback((resource: SseResource) => {
     setResources((prev) => {
-      const exists = prev.some((r) => r.id === resource.id);
-      return exists ? prev : [...prev, resource];
+      const existingIndex = prev.findIndex((r) => r.id === resource.id);
+      if (existingIndex !== -1) {
+        const updated = [...prev];
+        updated[existingIndex] = {
+          ...resource,
+          batch: resource.batch ?? prev[existingIndex].batch,
+        };
+        return updated;
+      }
+      return [...prev, resource];
     });
   }, []);
 
@@ -60,27 +76,54 @@ export const useSseResources = (
     }
 
     const newIds = parsedResourceIds.filter((id) => !fetchedIdsRef.current.has(id));
+    const existingIds = parsedResourceIds.filter((id) => fetchedIdsRef.current.has(id));
 
-    if (newIds.length === 0) {
-      return;
+    if (newIds.length > 0) {
+      newIds.forEach((id) => fetchedIdsRef.current.add(id));
+
+      setLoadingIds((prev) => {
+        const updated = new Set(prev);
+        newIds.forEach((id) => updated.add(id));
+        return updated;
+      });
+
+      const callbacks: SseCallbacks = {
+        onData: handleResourceData,
+        onError: handleResourceError,
+        onComplete: handleResourceComplete,
+      };
+
+      const idsWithBid = bid ? newIds.filter((id) => id === bid.layerId) : [];
+      const idsWithoutBid = bid ? newIds.filter((id) => id !== bid.layerId) : newIds;
+
+      if (idsWithoutBid.length > 0) {
+        manager.startFetching(idsWithoutBid, callbacks);
+      }
+      if (idsWithBid.length > 0 && bid) {
+        manager.startFetching(idsWithBid, callbacks, bid.executionId);
+      }
     }
 
-    newIds.forEach((id) => fetchedIdsRef.current.add(id));
-
-    setLoadingIds((prev) => {
-      const updated = new Set(prev);
-      newIds.forEach((id) => updated.add(id));
-      return updated;
-    });
-
-    const callbacks: SseCallbacks = {
-      onData: handleResourceData,
-      onError: handleResourceError,
-      onComplete: handleResourceComplete,
-    };
-
-    manager.startFetching(newIds, callbacks);
-  }, [manager, resourceIdKey, handleResourceData, handleResourceError, handleResourceComplete]);
+    if (existingIds.length > 0 && bid) {
+      const targetId = existingIds.find((id) => id === bid.layerId);
+      if (targetId) {
+        setLoadingIds((prev) => {
+          const updated = new Set(prev);
+          updated.add(targetId);
+          return updated;
+        });
+        manager.updateResourceBid(targetId, bid.executionId);
+      }
+    }
+  }, [
+    manager,
+    resourceIdKey,
+    bidKey,
+    handleResourceData,
+    handleResourceError,
+    handleResourceComplete,
+    bid,
+  ]);
 
   useEffect(() => {
     return () => {

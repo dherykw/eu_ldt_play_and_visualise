@@ -149,6 +149,7 @@ function MapsFormLayout({
                 mapRef={visualizationProps.mapRef}
                 layers={visualizationProps.layers}
                 onMapControllerErrors={onVisualizationErrors}
+                onBatchData={visualizationProps.onBatchData}
                 onFeatureClick={onFeatureClick}
                 onMapStyleData={visualizationProps.onMapStyleData}
                 currentMapMode={currentMapMode}

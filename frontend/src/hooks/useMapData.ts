@@ -4,21 +4,23 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { IApiService, CustomError } from '../services/api';
-import { SseResourceManager } from '../services/api/sseResourceManager';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  MapBatchData,
   MapDataResponse,
-  MapSource,
   MapError,
+  MapSource,
   UseSourcesDataHookResult,
 } from '../components/Maps/maps.interfaces';
-import { useSseResources } from './useSseResources';
+import { CustomError, IApiService } from '../services/api';
+import { SseResourceManager } from '../services/api/sseResourceManager';
+import { LayerBid, useSseResources } from './useSseResources';
 
 const useMapData = (
   apiService: IApiService,
   map_id: string,
   additionalLayerIds: string[] = [],
+  bid?: LayerBid,
 ): UseSourcesDataHookResult => {
   const [layerIds, setLayerIds] = useState<string[]>([]);
   const [metadataError, setMetadataError] = useState<MapError | null>(null);
@@ -89,7 +91,7 @@ const useMapData = (
     return Array.from(new Set(combined));
   }, [layerIds, additionalLayerIds]);
 
-  const sseResult = useSseResources(sseManager, allLayerIds);
+  const sseResult = useSseResources(sseManager, allLayerIds, bid);
   const { resources, errors: resourceErrors } = sseResult;
   const areResourcesLoading = sseResult.isLoading;
 
@@ -115,11 +117,20 @@ const useMapData = (
     return allErrors;
   }, [metadataError, resourceErrors]);
 
+  const batchData = useMemo((): MapBatchData[] => {
+    return resources
+      .filter((resource) => resource.batch != null)
+      .map((resource) => ({
+        id: resource.id,
+        batch: resource.batch!,
+      }));
+  }, [resources]);
+
   const isLoadingMapData = isMetadataLoading || areResourcesLoading;
 
   return useMemo(
-    () => ({ mapSources, isLoadingMapData, mapErrors }),
-    [mapSources, isLoadingMapData, mapErrors],
+    () => ({ mapSources, isLoadingMapData, mapErrors, batchData }),
+    [mapSources, isLoadingMapData, mapErrors, batchData],
   );
 };
 

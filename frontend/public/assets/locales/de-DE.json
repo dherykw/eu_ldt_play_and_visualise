@@ -339,6 +339,7 @@
         },
         "options": "Optionen",
         "visibility": "Sichtbarkeit umschalten",
+        "batch": "Szenarien umschalten",
         "zoom": "Auf Ebene zoomen"
       },
       "mapDetails": {
@@ -672,6 +673,7 @@
     "cancelBody2": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "common": {
+    "batch": "Szenarien",
     "actions": "Aktionen",
     "search": "Suche",
     "cancel": "Abbrechen",

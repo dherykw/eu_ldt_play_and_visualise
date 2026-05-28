@@ -12,13 +12,14 @@ import { MapRef } from 'react-map-gl/maplibre';
 import MapController from '../../../components/Maps/MapController';
 import type {
   LayerConfig,
+  MapBatchData,
   MapError,
   MapInitialViewState,
   MapPosition,
   MapStyleInfo,
 } from '../../../components/Maps/maps.interfaces';
-import { useApiService } from '../../../context/ApiServiceContext';
 import { MAP_MODES } from '../../../config/config.const';
+import { useApiService } from '../../../context/ApiServiceContext';
 
 export interface MapsFormVisualizationProps {
   readonly id: string | undefined;
@@ -26,6 +27,7 @@ export interface MapsFormVisualizationProps {
   readonly mapRef: React.RefObject<MapRef | null>;
   readonly layers: LayerConfig[];
   readonly onMapControllerErrors: (errors: MapError[]) => void;
+  readonly onBatchData?: (batchData: MapBatchData[]) => void;
   readonly onFeatureClick?: (properties: GeoJSON.GeoJsonProperties | null) => void;
   readonly onMapStyleData: (mapStyleInfo: MapStyleInfo) => void;
   readonly currentMapMode: string;
@@ -41,6 +43,7 @@ function MapsFormVisualization({
   mapRef,
   layers,
   onMapControllerErrors,
+  onBatchData,
   onFeatureClick,
   onMapStyleData,
   currentMapMode,
@@ -80,6 +83,7 @@ function MapsFormVisualization({
         layers={layers}
         mapRef={mapRef}
         onErrors={onMapControllerErrors}
+        onBatchData={onBatchData}
         onFeatureClick={onFeatureClick}
         onMapStyleData={onMapStyleData}
         currentMapMode={currentMapMode}
@@ -93,6 +97,7 @@ function MapsFormVisualization({
 }
 
 MapsFormVisualization.defaultProps = {
+  onBatchData: undefined,
   onFeatureClick: undefined,
   onApplyCompareResult: undefined,
 };

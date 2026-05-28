@@ -59,10 +59,19 @@ export interface MapError {
   error: CustomError;
 }
 
+export interface MapBatchData {
+  id: string;
+  batch: {
+    parameters: { id: string; name: string; type: string; unit: string; values: string[] }[];
+    executions: { id: string; parameters: { id: string; value: string }[] }[];
+  };
+}
+
 export interface UseSourcesDataHookResult {
   mapSources: MapSource[];
   isLoadingMapData: boolean;
   mapErrors: MapError[];
+  batchData: MapBatchData[];
 }
 
 export interface BaseMapFormProps {

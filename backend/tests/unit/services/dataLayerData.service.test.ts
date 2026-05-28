@@ -40,7 +40,7 @@ describe('getDataFromDB', () => {
       name: 'Test DataSource',
       SourceConfiguration: {
         type: 'EU_LDT_DATA_PLATFORM',
-        url: 'http://example.com/data',
+        url: 'https://example.com/data',
       },
       SecurityConfiguration: {
         type: 'OTHER',
@@ -109,7 +109,7 @@ describe('getDataFromDB', () => {
 describe('getUrlDataSetup', () => {
   it('should return the URL and merge headers when source headers are provided', () => {
     const sourceConfig = {
-      url: 'http://example.com/api/data',
+      url: 'https://example.com/api/data',
       headers: [{ key: 'x-static-header', value: 'static-value' }],
     };
     const authHeaders = { Authorization: MOCK_BEARER_TOKEN };
@@ -125,7 +125,7 @@ describe('getUrlDataSetup', () => {
 
   it('should return the URL and empty headers when no source headers or auth headers are provided', () => {
     const sourceConfig = {
-      url: 'http://example.com/api/data',
+      url: 'https://example.com/api/data',
       headers: [],
     };
     const authHeaders = {};
@@ -138,7 +138,7 @@ describe('getUrlDataSetup', () => {
 
   it('should return the URL and only auth headers when no source headers are provided', () => {
     const sourceConfig = {
-      url: 'http://example.com/api/data',
+      url: 'https://example.com/api/data',
       headers: [],
     };
     const authHeaders = { Authorization: MOCK_BEARER_TOKEN };
@@ -153,7 +153,7 @@ describe('getUrlDataSetup', () => {
 
   it('should return the URL and only source headers when no auth headers are provided', () => {
     const sourceConfig = {
-      url: 'http://example.com/api/data',
+      url: 'https://example.com/api/data',
       headers: [{ key: 'x-static-header', value: 'static-value' }],
     };
     const authHeaders = {};
@@ -163,6 +163,26 @@ describe('getUrlDataSetup', () => {
     expect(result.url).toBe(sourceConfig.url);
     expect(result.headers).toEqual({
       'x-static-header': 'static-value',
+    });
+  });
+
+  it('should append bid to URL when bid is provided', () => {
+    const baseUrl = 'https://ucs-test.com/api/v1/experiment-batches/4f8365f6-f7ec-405b-ad82-f24ed28eed4b';
+    const bid = 'b3f8d912-4c5e-4a1b-9876-1234567890ab';
+    const expectedUrl = `${baseUrl}/${bid}`;
+
+    const sourceConfig = {
+      url: baseUrl,
+      headers: [{ key: 'x-static-header', value: 'static-value' }],
+    };
+    const authHeaders = { Authorization: MOCK_BEARER_TOKEN };
+
+    const result = getUrlDataSetup(sourceConfig, authHeaders, bid);
+
+    expect(result.url).toBe(expectedUrl);
+    expect(result.headers).toEqual({
+      'x-static-header': 'static-value',
+      Authorization: MOCK_BEARER_TOKEN,
     });
   });
 });
@@ -186,7 +206,7 @@ describe('getDataFromAPI', () => {
       headers: mockHeaders,
     });
 
-    const url = 'http://test.com/api/data';
+    const url = 'https://test.com/api/data';
     const headers = { 'Content-Type': 'application/json' };
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
@@ -207,7 +227,7 @@ describe('getDataFromAPI', () => {
     const errorMessage = 'Failed to fetch';
     mockFetch.mockRejectedValueOnce(new TypeError(errorMessage));
 
-    const url = 'http://test.com/api/data';
+    const url = 'https://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
@@ -227,7 +247,7 @@ describe('getDataFromAPI', () => {
       headers: new Headers(),
     });
 
-    const url = 'http://test.com/api/data';
+    const url = 'https://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
@@ -247,7 +267,7 @@ describe('getDataFromAPI', () => {
       headers: new Headers(),
     });
 
-    const url = 'http://test.com/api/data';
+    const url = 'https://test.com/api/data';
     const headers = {};
     const result: GetDataFromAPIResult = await getDataFromAPI(url, headers);
 
@@ -269,7 +289,7 @@ describe('getDataFromAPI', () => {
             );
           }, 50); // Simulate a timeout after 50ms, well within the test's 6000ms timeout
 
-          if (options && options.signal) {
+          if (options?.signal) {
             options.signal.addEventListener('abort', () => {
               clearTimeout(timeoutId);
               reject(
@@ -280,7 +300,7 @@ describe('getDataFromAPI', () => {
         })
     );
 
-    const url = 'http://test.com/api/data';
+    const url = 'https://test.com/api/data';
     const headers = {};
     const timeout = 10; // 10ms timeout for testing
 

@@ -3,9 +3,11 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
-import { IconButton } from '@mui/material';
+import { IconButton, Tooltip } from '@mui/material';
 import Box from '@mui/material/Box';
 import { GridColDef } from '@mui/x-data-grid';
 import { useState } from 'react';
@@ -29,6 +31,7 @@ interface InstancesListProps {
   readonly currentPageSize?: number;
   readonly onPageChange?: (page: number) => void;
   readonly onPageSizeChange?: (pageSize: number) => void;
+  readonly onPublish: (instance: InstanceModel) => void;
 }
 
 interface SnackbarState {
@@ -43,6 +46,7 @@ function InstancesList({
   currentPageSize,
   onPageChange,
   onPageSizeChange,
+  onPublish,
 }: InstancesListProps) {
   const { t } = useTranslation();
   const { downloadFile } = useFileDownload();
@@ -113,14 +117,31 @@ function InstancesList({
       sortable: false,
       filterable: false,
       disableColumnMenu: true,
-      width: 80,
-      renderCell: (params) => (
-        <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-          <IconButton aria-label="download" onClick={() => handleDownload(params.row)} size="small">
-            <DownloadOutlinedIcon />
-          </IconButton>
-        </Box>
-      ),
+      width: 120,
+      renderCell: (params) => {
+        const canPublish = params.row.actions?.canPublish ?? false;
+
+        return (
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, width: '100%' }}>
+            {canPublish && (
+              <Tooltip title={t('common.publish.button')}>
+                <IconButton aria-label="publish" onClick={() => onPublish(params.row)} size="small">
+                  <CloudUploadOutlinedIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Tooltip title={t('common.download')}>
+              <IconButton
+                aria-label="download"
+                onClick={() => handleDownload(params.row)}
+                size="small"
+              >
+                <DownloadOutlinedIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        );
+      },
     },
   ];
 

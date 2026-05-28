@@ -6,10 +6,12 @@
  */
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listInstances } from '../../../src/controllers/instance.controller';
+import { listInstances, publishInstance } from '../../../src/controllers/instance.controller';
 import { authProvider } from '../../../src/providers/provider-resolver';
-import { listInstancesService } from '../../../src/services/instance.service';
+import { getInstanceByIdService, listInstancesService } from '../../../src/services/instance.service';
+import { uploadAndPublishAsset } from '../../../src/services/marketplace.service';
 import { Roles } from '../../../src/types/roles.enum';
+import { MapScope } from '../../../src/types/map.types';
 
 vi.mock('../../../src/services/instance.service', async () => {
   return {
@@ -17,6 +19,10 @@ vi.mock('../../../src/services/instance.service', async () => {
     listInstancesService: vi.fn(),
   };
 });
+
+vi.mock('../../../src/services/marketplace.service', () => ({
+  uploadAndPublishAsset: vi.fn(),
+}));
 
 vi.mock('../../../src/providers/provider-resolver', () => ({
   authProvider: {
@@ -240,6 +246,232 @@ describe('instance.controller', () => {
           pageSize: 20,
           totalPages: 3,
         },
+      });
+    });
+
+    it('should set canPublish to false when instance has no report', async () => {
+      const mockInstancesWithoutReport = [
+        {
+          id: mockInstanceId,
+          created_at: mockCreatedAt,
+          report_id: mockReportId,
+        },
+      ];
+
+      mockRequest.query = { filters: undefined };
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: { sub: 'user-id' },
+        roles: [Roles.USER],
+        permissions: mockUserPermissions,
+      } as any);
+      vi.mocked(listInstancesService).mockResolvedValue(mockInstancesWithoutReport as any);
+
+      await listInstances(mockRequest, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      const sendCall = vi.mocked(mockReply.send).mock.calls[0][0] as any;
+      expect(sendCall[0].actions.canPublish).toBe(false);
+    });
+  });
+
+  describe('publishInstance', () => {
+    const instanceId = '123e4567-e89b-12d3-a456-426614674030';
+    const userId = '123e4567-e89b-12d3-a456-426614675000';
+    const pdfBuffer = Buffer.from('fake-pdf-content');
+
+    const mockInstanceData = {
+      id: instanceId,
+      created_at: new Date('2025-12-03'),
+      report_id: mockReportId,
+      report: {
+        id: mockReportId,
+        name: 'Test Report',
+        owner_id: userId,
+        scope: MapScope.PUBLIC,
+        map_id: 'map-id',
+      },
+      document: {
+        id: 'doc-id',
+        content: pdfBuffer,
+        created_at: new Date('2025-12-03'),
+      },
+    };
+
+    const mockPublishBody = {
+      name: 'Published Instance',
+      description: 'Instance description',
+      categories: 'category1, category2',
+      licence: 'EUPL-1.2',
+      price: 0,
+    };
+
+    beforeEach(() => {
+      vi.stubEnv('MARKETPLACE_URL', 'https://marketplace.example.com');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('should publish instance successfully when user is owner', async () => {
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstanceData as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: {
+          sub: userId,
+          resource_access: {
+            tool1: {
+              roles: [Roles.USER],
+            },
+          },
+        },
+        roles: [Roles.USER],
+      } as any);
+      vi.mocked(uploadAndPublishAsset).mockResolvedValue({
+        data: { id: 'asset-123', status: 'published' },
+        errors: [],
+      });
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(getInstanceByIdService).toHaveBeenCalledWith(instanceId);
+      expect(uploadAndPublishAsset).toHaveBeenCalledWith(
+        'https://marketplace.example.com',
+        pdfBuffer,
+        `instance-${instanceId}.pdf`,
+        {
+          name: 'Published Instance',
+          description: 'Instance description',
+          categories: ['category1', 'category2'],
+          licence: 'EUPL-1.2',
+          price: 0,
+        }
+      );
+      expect(mockReply.status).toHaveBeenCalledWith(200);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        message: 'Instance published successfully',
+      });
+    });
+
+    it('should return 500 when MARKETPLACE_URL is not configured', async () => {
+      vi.unstubAllEnvs();
+
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error publishing instance',
+        details: 'Marketplace service not configured',
+      });
+    });
+
+    it('should return 400 when instance is not found', async () => {
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(null);
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(400);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error publishing instance',
+        details: 'Instance not found',
+      });
+    });
+
+    it('should return 403 when user does not have permission', async () => {
+      const unauthorizedUserId = 'unauthorized-user-id';
+      const restrictedInstanceData = {
+        ...mockInstanceData,
+        report: {
+          ...mockInstanceData.report,
+          owner_id: userId,
+          scope: MapScope.RESTRICTED,
+          restricted_write: ['permission.that.user.does.not.have'],
+        },
+      };
+
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(restrictedInstanceData as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: {
+          sub: unauthorizedUserId,
+          resource_access: {
+            tool1: {
+              roles: [Roles.TECHNICIAN],
+            },
+          },
+        },
+        roles: [Roles.TECHNICIAN],
+      } as any);
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(403);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error publishing instance',
+        details: 'You do not have permission to publish this instance',
+      });
+    });
+
+    it('should return 500 when marketplace upload fails', async () => {
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      vi.mocked(getInstanceByIdService).mockResolvedValue(mockInstanceData as any);
+      vi.mocked(authProvider.getUserInfo).mockResolvedValue({
+        userInfo: {
+          sub: userId,
+          resource_access: {
+            tool1: {
+              roles: [Roles.USER],
+            },
+          },
+        },
+        roles: [Roles.USER],
+      } as any);
+      vi.mocked(uploadAndPublishAsset).mockResolvedValue({
+        data: null,
+        errors: ['Upload failed', 'Network timeout'],
+      });
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error publishing instance',
+        details: ['Upload failed', 'Network timeout'],
+      });
+    });
+
+    it('should handle unexpected errors with handleControllerError', async () => {
+      (mockRequest as any).params = { instanceId };
+      (mockRequest as any).body = mockPublishBody;
+      (mockRequest as any).cookies = { access_token: FAKE_BEARER_TOKEN };
+
+      const testError = new Error('Database connection failed');
+      vi.mocked(getInstanceByIdService).mockRejectedValue(testError);
+
+      await publishInstance(mockRequest as any, mockReply);
+
+      expect(mockReply.status).toHaveBeenCalledWith(500);
+      expect(mockReply.send).toHaveBeenCalledWith({
+        error: 'Error publishing instance',
       });
     });
   });

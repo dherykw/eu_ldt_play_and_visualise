@@ -124,7 +124,7 @@ export async function listInstancesService(
         association: 'report',
         required: true,
         where: reportScopeFilter,
-        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
+        attributes: ['id', 'name', 'owner_id', 'scope', 'map_id', 'restricted_read', 'restricted_write'],
         include: [
           {
             association: 'map',

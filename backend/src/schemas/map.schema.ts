@@ -15,11 +15,12 @@ import {
   selectItemExample,
 } from './common-examples.js';
 import {
-  errorResponse401,
   errorResponse403,
   errorResponse409,
-  errorResponse500,
   listAllDescription,
+  publishBodySchema,
+  publishQuerystringSchema,
+  publishResponseSchema,
   standardErrors,
   standardErrorsByName,
   standardPublicErrors,
@@ -615,36 +616,6 @@ export const checkMapPlotDependenciesSchema: FastifySchema = {
   },
 };
 
-export const getPublishCategoriesSchema: FastifySchema = {
-  tags: ['Maps'],
-  summary: 'Get publish categories',
-  description: 'Retrieves the list of available publish categories',
-  response: {
-    200: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', description: 'Category identifier' },
-          name: { type: 'string', description: 'Category name' },
-          description: { type: 'string', description: 'Category description' },
-        },
-        required: ['id', 'name', 'description'],
-      },
-      example: [
-        {
-          id: 'analytics',
-          name: 'Analytics',
-          description: 'Data analytics and visualisation tools',
-        },
-      ],
-    },
-    ...errorResponse401,
-    ...errorResponse403,
-    ...errorResponse500,
-  },
-};
-
 export const publishMapSchema: FastifySchema = {
   tags: ['Maps'],
   summary: 'Publish map image to marketplace',
@@ -660,63 +631,15 @@ export const publishMapSchema: FastifySchema = {
     },
     required: ['mapId'],
   },
-  querystring: {
-    type: 'object',
-    required: ['exportData'],
-    properties: {
-      exportData: {
-        type: 'string',
-        description: 'A URL-encoded JSON object with export parameters.',
-      },
-    },
-  },
-  body: {
-    type: 'object',
-    properties: {
-      name: {
-        type: 'string',
-        minLength: 1,
-        maxLength: 100,
-        description: 'Publication name',
-      },
-      description: {
-        type: 'string',
-        minLength: 1,
-        maxLength: 500,
-        description: 'Publication description',
-      },
-      categories: {
-        type: 'string',
-        minLength: 1,
-        description: 'Category identifier',
-      },
-      licence: {
-        type: 'string',
-        minLength: 1,
-        maxLength: 100,
-        description: 'Licence type',
-      },
-      price: {
-        type: 'number',
-        minimum: 0,
-        description: 'Price for the publication',
-      },
-    },
-    required: ['name', 'description', 'categories', 'licence'],
-    additionalProperties: false,
-  },
+  querystring: publishQuerystringSchema,
+  body: publishBodySchema,
   response: {
+    ...publishResponseSchema,
     200: {
-      type: 'object',
-      properties: {
-        message: { type: 'string', description: 'Response message' },
-      },
+      ...publishResponseSchema[200],
       example: {
         message: 'Map published successfully',
       },
     },
-    ...errorResponse401,
-    ...errorResponse403,
-    ...errorResponse500,
   },
 };

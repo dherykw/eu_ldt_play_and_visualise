@@ -379,7 +379,8 @@
         "mapScope": "Kartenscope",
         "mapStyle": "Kartenstil",
         "datalayer": "Datenebene"
-      }
+      },
+      "publish": "Karte im Marketplace veröffentlichen"
     },
     "reports": {
       "home": "Berichte der Karte",
@@ -499,6 +500,9 @@
         "saveFailed": "Fehler beim Speichern der Cookie-Einstellungen"
       }
     },
+    "instances": {
+      "publish": "Berichtsinstanz im Marketplace veröffentlichen"
+    },
     "plots": {
       "home": "Diagramme zu {{dataLayerName}}",
       "configurePlot": "Diagramm konfigurieren",
@@ -596,7 +600,8 @@
         "HISTOGRAM": "Histogramm",
         "SCATTERPLOT": "Punktdiagramm",
         "TIME_SERIES_PLOT": "Zeitreihendiagramm"
-      }
+      },
+      "publish": "Grundstück im Marketplace veröffentlichen"
     }
   },
   "toolbar": {
@@ -703,6 +708,7 @@
     "edit": "Bearbeiten",
     "remove": "Entfernen",
     "details": "Details",
+    "download": "Herunterladen",
     "date": "Datum",
     "kanban_view": "Kanban-Ansicht",
     "list_view": "Listenansicht",
@@ -741,13 +747,13 @@
     "date_range_invalid": "Das Startdatum muss vor dem Enddatum liegen",
     "reset": "Zurücksetzen",
     "apply": "Anwenden",
+    "try_again_later": "Bitte versuchen Sie es später erneut",
     "restricted_read": "Nur-Lese-Zugriff",
     "restricted_write": "Vollzugriff",
     "restricted_read_placeholder": "Nur-Lese-Berechtigungen auswählen",
     "restricted_write_placeholder": "Vollzugriffsberechtigungen auswählen",
     "publish": {
       "button": "Im MarketPlace veröffentlichen",
-      "title": "Im Marketplace veröffentlichen",
       "name": "Name",
       "description": "Beschreibung",
       "categories": "Kategorien",
@@ -755,8 +761,8 @@
       "price": "Preis",
       "publishing": "Veröffentlichen...",
       "success": "Karte im Marketplace veröffentlicht",
-      "error": "Beim Versuch zu veröffentlichen ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
-      "categoriesError": "Kategorien konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+      "error": "Beim Versuch zu veröffentlichen ist ein Fehler aufgetreten",
+      "categoriesError": "Marketplace-Kategorien konnten nicht abgerufen werden",
       "placeholders": {
         "name": "Veröffentlichungsname eingeben",
         "description": "Veröffentlichungsbeschreibung eingeben",

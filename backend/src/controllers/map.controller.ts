@@ -27,13 +27,10 @@ import {
   exportMapAsData,
   exportMapAsImage,
 } from '@services/mapExport.service.js';
-import { 
-  getPublishCategories as getPublishCategoriesService,
-  uploadAndPublishAsset,
-} from '@services/marketplace.service.js';
 import { authProvider } from '../providers/provider-resolver.js';
-import { ExportRoute, PublishRoute } from '../types/export.type.js';
+import { ExportRoute } from '../types/export.type.js';
 import { FilterRoute } from '../types/filter.type.js';
+import { PublishMapRoute } from '../types/marketplace.type.js';
 import { MapBody, MapParams } from '../types/map.types.js';
 import {
   FILTERS_ERROR_MESSAGE,
@@ -41,6 +38,11 @@ import {
 } from '../utils/buildQueryFilter.js';
 import { handleControllerError } from '../utils/errorUtils.js';
 import { validateExportData } from '../utils/mapExport.js';
+import {
+  parseCategoriesArray,
+  publishAssetToMarketplace,
+  validateMarketplaceConfig,
+} from '../utils/marketplace.utils.js';
 import { sanitizeResponse } from '../utils/sanitizeResponse.js';
 import {
   AccessTypeEnum,
@@ -406,20 +408,15 @@ export const exportMapImage = async (
 };
 
 export const publishMap = async (
-  req: FastifyRequest<PublishRoute>,
+  req: FastifyRequest<PublishMapRoute>,
   res: FastifyReply
 ): Promise<void> => {
   req.raw.context!.file = FILE;
   req.raw.context!.function = 'publishMap';
 
   try {
-    if (!process.env.MARKETPLACE_URL) {
-      req.raw.context!.errorMessage = 'MARKETPLACE_URL not configured';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-        error: 'Error publishing map',
-        details: 'Marketplace service not configured',
-      });
-    }
+    const baseUrl = validateMarketplaceConfig(req, res, 'map');
+    if (!baseUrl) return;
 
     const validated = await validateMapExportAccess(req, res, true);
     if (!validated) return;
@@ -427,45 +424,24 @@ export const publishMap = async (
     const { mapData, exportData } = validated;
     const { name, description, categories, licence, price } = req.body;
 
-    let categoriesArray: string[];
-    try {
-      categoriesArray = typeof categories === 'string' 
-        ? JSON.parse(categories) 
-        : categories;
-    } catch {
-      categoriesArray = categories.split(',').map(c => c.trim());
-    }
+    const categoriesArray = parseCategoriesArray(categories);
 
     const imageBuffer = await exportMapAsImage(mapData, exportData);
     const format = exportData.format.toLowerCase();
     const fileName = `maps/map-${mapData.id}.${format}`;
 
-    const baseUrl = process.env.MARKETPLACE_URL.replace(/\/$/, '');
-    const metadata = {
-      name,
-      description,
-      categories: categoriesArray,
-      licence,
-      price,
-    };
-
-    const result = await uploadAndPublishAsset(
+    await publishAssetToMarketplace(req, res, {
       baseUrl,
       imageBuffer,
       fileName,
-      metadata
-    );
-
-    if (result.errors.length > 0) {
-      req.raw.context!.errorMessage = `Publish failed: ${result.errors.join(', ')}`;
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-        error: 'Error publishing map',
-        details: result.errors,
-      });
-    }
-
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send({
-      message: 'Map published successfully',
+      metadata: {
+        name,
+        description,
+        categories: categoriesArray,
+        licence,
+        price,
+      },
+      resourceType: 'map',
     });
   } catch (error) {
     handleControllerError(req, res, error, 'publishing map', 'map');
@@ -704,31 +680,5 @@ export const checkMapPlotDependencies = async (
       'checking map plot dependencies',
       'map plot'
     );
-  }
-};
-
-export const getPublishCategories = async (
-  req: FastifyRequest,
-  res: FastifyReply
-): Promise<void> => {
-  req.raw.context!.file = FILE;
-  req.raw.context!.function = 'getPublishCategories';
-
-  try {    
-    if (!process.env.MARKETPLACE_URL) {
-      req.raw.context!.errorMessage = 'MARKETPLACE_URL not configured';
-      return res.status(HTTP_CONSTANTS.HTTP_STATUS_INTERNAL_SERVER_ERROR).send({
-        error: 'Error fetching publish categories',
-        details: 'Marketplace service not configured',
-      });
-    }
-
-    const baseUrl = process.env.MARKETPLACE_URL.replace(/\/$/, '');
-    const url = `${baseUrl}/categories`;
-    const categories = await getPublishCategoriesService(url);
-
-    return res.status(HTTP_CONSTANTS.HTTP_STATUS_OK).send(categories);
-  } catch (error) {
-    handleControllerError(req, res, error, 'fetching publish categories');
   }
 };

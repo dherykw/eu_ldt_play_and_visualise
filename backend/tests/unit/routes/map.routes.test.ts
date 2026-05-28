@@ -19,7 +19,6 @@ import {
   getInstanceFile,
   getMapById,
   getMapByName,
-  getPublishCategories,
   listMaps,
   publishMap,
   updateMap,
@@ -237,15 +236,6 @@ describe('mapRoutes', () => {
             },
           },
         });
-      }
-    );
-
-    vi.spyOn(controller, 'getPublishCategories').mockImplementation(
-      async (req, reply) => {
-        reply.send([
-          { id: '1', name: 'Category 1', description: 'Description 1' },
-          { id: '2', name: 'Category 2', description: 'Description 2' },
-        ]);
       }
     );
 
@@ -792,35 +782,6 @@ describe('mapRoutes', () => {
     });
   });
 
-  describe('GET /maps/publish/categories', () => {
-    it('should return 200 with categories list', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: '/maps/publish/categories',
-        headers: {
-          authorization: fakeBearerToken,
-        },
-      });
-
-      expect(response.statusCode).toBe(200);
-      const payload = JSON.parse(response.payload);
-      expect(Array.isArray(payload)).toBe(true);
-      expect(payload).toHaveLength(2);
-      expect(payload[0]).toHaveProperty('id');
-      expect(payload[0]).toHaveProperty('name');
-      expect(payload[0]).toHaveProperty('description');
-    });
-
-    it('should return 401 if no token is provided', async () => {
-      const response = await server.inject({
-        method: 'GET',
-        url: '/maps/publish/categories',
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-  });
-
   describe('POST /maps/:mapId/publish', () => {
     const mapId = '123e4567-e89b-12d3-a456-426614174000';
     const exportData = JSON.stringify({
@@ -919,7 +880,7 @@ describe('mapRoutes - Route Registration', () => {
     await mapRoutes(mockServer);
 
     expect(mockPost).toHaveBeenCalledTimes(2);
-    expect(mockGet).toHaveBeenCalledTimes(10);
+    expect(mockGet).toHaveBeenCalledTimes(9);
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(1);
 
@@ -1006,14 +967,7 @@ describe('mapRoutes - Route Registration', () => {
     expect(getCall8[1]).toHaveProperty('schema');
     expect(getCall8[2]).toBe(checkMapPlotDependencies);
 
-    const getCall9 = mockGet.mock.calls[9];
-    expect(getCall9[0]).toBe('/maps/publish/categories');
-    expect(getCall9[1]).toHaveProperty('preValidation');
-    expect(getCall9[1].preValidation).toHaveLength(1);
-    expect(getCall9[1]).toHaveProperty('schema');
-    expect(getCall9[2]).toBe(getPublishCategories);
-
-    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(9);
+    expect(mockAuthorizeRoles).toHaveBeenCalledTimes(8);
     expect(mockAuthorizeRoles).toHaveBeenCalledWith([
       Roles.ADMIN,
       Roles.TECHNICIAN,

@@ -26,7 +26,7 @@ export async function postDataToAPI(
   url: string,
   headers: Record<string, string>,
   body: Record<string, any> | FormData,
-  timeout: number = 10000
+  timeout: number = 3000
 ): Promise<PostDataToAPIResult> {
   const errors: string[] = [];
   let responseBody: ArrayBuffer | null = null;
@@ -35,14 +35,26 @@ export async function postDataToAPI(
 
   try {
     const isFormData = body instanceof FormData;
-    const requestHeaders = isFormData
-      ? headers
-      : { ...headers, 'Content-Type': 'application/json' };
+    
+    let requestHeaders: Record<string, string>;
+    let requestBody: BodyInit;
+    
+    if (isFormData) {
+      requestHeaders = Object.fromEntries(
+        Object.entries(headers).filter(([key]) => 
+          key.toLowerCase() !== 'content-type'
+        )
+      );
+      requestBody = body;
+    } else {
+      requestHeaders = { ...headers, 'Content-Type': 'application/json' };
+      requestBody = JSON.stringify(body);
+    }
 
     const response = await fetch(url, {
       method: 'POST',
       headers: requestHeaders,
-      body: isFormData ? body : JSON.stringify(body),
+      body: requestBody,
       signal: AbortSignal.timeout(timeout),
     });
 

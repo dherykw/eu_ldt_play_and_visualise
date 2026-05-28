@@ -20,6 +20,7 @@ import { dataLayerRoutes } from '../../../src/routes/dataLayer.routes.js';
 import { plotRoutes } from '../../../src/routes/plot.routes.js';
 import { toolsRoutes } from '../../../src/routes/tools.routes.js';
 import { mapRoutes } from '../../../src/routes/map.routes.js';
+import { marketplaceRoutes } from '../../../src/routes/marketplace.routes.js';
 import { notificationsRoutes } from '../../../src/routes/notifications.routes.js';
 import { reportRoutes } from '../../../src/routes/report.routes.js';
 import { instanceRoutes } from '../../../src/routes/instance.routes.js';
@@ -68,6 +69,7 @@ describe('registerRoutes', () => {
       plotRoutes,
       toolsRoutes,
       mapRoutes,
+      marketplaceRoutes,
       reportRoutes,
       instanceRoutes,
       notificationsRoutes,

@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -480,5 +481,72 @@ describe('Instances Component', () => {
     fireEvent.click(nextPageButton);
 
     expect(mockHandlePageChange).toHaveBeenCalledWith(2);
+  });
+
+  it('should open publish modal when publish button is clicked', async () => {
+    const mockInstancesWithPublishAction: InstanceModel[] = mockInstancesData.map((instance) => ({
+      ...instance,
+      actions: { canPublish: true },
+    }));
+
+    mockUseList.mockReturnValue({
+      data: mockInstancesWithPublishAction,
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const publishButtons = screen.getAllByLabelText('publish');
+    expect(publishButtons.length).toBeGreaterThan(0);
+
+    fireEvent.click(publishButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
+    });
+  });
+
+  it('should close publish modal and clear publishing instance', async () => {
+    const mockInstancesWithPublishAction: InstanceModel[] = mockInstancesData.map((instance) => ({
+      ...instance,
+      actions: { canPublish: true },
+    }));
+
+    mockUseList.mockReturnValue({
+      data: mockInstancesWithPublishAction,
+      loading: false,
+      error: null,
+      setTrigger: mockSetTrigger,
+      getAll: mockGetAll,
+    });
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole('grid')).toBeInTheDocument();
+    });
+
+    const publishButtons = screen.getAllByLabelText('publish');
+    fireEvent.click(publishButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
+    });
+
+    const cancelButton = screen.getByText('common.cancel');
+    fireEvent.click(cancelButton);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

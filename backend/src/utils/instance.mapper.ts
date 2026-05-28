@@ -4,8 +4,7 @@
  * Authors:
  *   Fernando Navarro Páez
  */
-import { ReportInstance, ReportData } from '../types/instance.types.js';
-import { DocumentResponse } from '../types/document.types.js';
+import { ReportInstance } from '../types/instance.types.js';
 
 export function toReportInstance(instance: {
   id: string;
@@ -17,6 +16,8 @@ export function toReportInstance(instance: {
     owner_id: string;
     scope: string;
     map_id: string;
+    restricted_read?: string[];
+    restricted_write?: string[];
     map?: {
       name: string;
     };
@@ -40,7 +41,9 @@ export function toReportInstance(instance: {
       owner_id: instance.report.owner_id,
       scope: instance.report.scope as any,
       map_id: instance.report.map_id,
-    } as ReportData;
+      restricted_read: instance.report.restricted_read,
+      restricted_write: instance.report.restricted_write,
+    };
 
     if (instance.report.map) {
       result.report.map = {
@@ -54,7 +57,7 @@ export function toReportInstance(instance: {
       id: instance.document.id,
       created_at: instance.document.created_at,
       content: instance.document.content,
-    } as DocumentResponse;
+    };
   }
 
   return result;

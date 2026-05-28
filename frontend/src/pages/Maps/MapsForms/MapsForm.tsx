@@ -30,7 +30,7 @@ import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
-import { usePublish } from '../../../hooks/usePublish';
+import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../../hooks/usePublish';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
@@ -132,6 +132,7 @@ function MapsForm({
     user?.roles &&
     (user.roles.includes('Admin') || user.roles.includes('Technician'))
   );
+  const isEditable = isUserLoggedIn && initialData?.actions?.readOnly === false;
 
   const navigate = useNavigate();
 
@@ -201,7 +202,7 @@ function MapsForm({
     resourceType: 'maps',
     resourceId: initialData?.id,
     apiService,
-    getVisibleLayers: () => getValues('layers'),
+    exportConfig: { ...DEFAULT_EXPORT_CONFIG, layers: onlyLayers },
     onSuccess: () => setPublishSuccessMessage(t('common.publish.success')),
   });
 
@@ -439,7 +440,7 @@ function MapsForm({
       readOnlyStyleName={readOnlyStyleName}
       readOnlyRestrictedRead={readOnlyRestrictedRead}
       readOnlyRestrictedWrite={readOnlyRestrictedWrite}
-      isEditable={isUserLoggedIn && initialData?.actions?.readOnly === false}
+      isEditable={isEditable}
       batchData={batchDataFromController}
     />
   );
@@ -561,6 +562,7 @@ function MapsForm({
           plots={currentPlots}
           onTrackingChange={setTrackingState}
           isEmbedded={isEmbedded}
+          isEditable={isEditable}
         />
       </form>
       <MapsFormDeleteDialog
@@ -576,6 +578,7 @@ function MapsForm({
         onClose={handleCloseExportModal}
       />
       <PublishDialog
+        resourceType="maps"
         isOpen={isPublishModalOpen}
         isPublishing={isPublishing}
         publishError={publishError}

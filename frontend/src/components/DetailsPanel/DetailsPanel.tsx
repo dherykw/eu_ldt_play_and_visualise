@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
 import ClearIcon from '@mui/icons-material/Clear';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -28,9 +29,15 @@ interface DetailsPanelProps {
   readonly properties: Record<string, unknown>;
   readonly onClose: () => void;
   readonly plots: MapPlot[];
+  readonly isEditable: boolean;
 }
 
-function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.ReactElement {
+function DetailsPanel({
+  properties,
+  onClose,
+  plots,
+  isEditable,
+}: DetailsPanelProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
   const isMobile = useMediaQuery('(pointer: coarse)');
@@ -227,7 +234,7 @@ function DetailsPanel({ properties, onClose, plots }: DetailsPanelProps): React.
             >
               <Typography sx={{ ...theme.typography.titleMedium }}>{t('maps.plots')}</Typography>
             </AccordionSummary>
-            <ViewPlots plots={plots} />
+            <ViewPlots plots={plots} isEditable={isEditable} />
           </Accordion>
         )}
       </Box>

@@ -60,6 +60,23 @@ describe('InstanceService', () => {
   const TECHNICIAN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.TECHNICIAN}`];
   const ADMIN_PERMISSIONS = [`resource_access.tool1.roles.${Roles.ADMIN}`];
 
+  const REPORT_ATTRIBUTES = ['id', 'name', 'owner_id', 'scope', 'map_id', 'restricted_read', 'restricted_write'];
+  const MAP_INCLUDE = { association: 'map', attributes: ['name'] };
+
+  const buildExpectedInclude = (whereCondition: any) => ({
+    association: 'report',
+    required: true,
+    where: whereCondition,
+    attributes: REPORT_ATTRIBUTES,
+    include: [MAP_INCLUDE],
+  });
+
+  const buildExpectedQuery = (whereCondition: any, instanceWhere?: any) => ({
+    where: instanceWhere,
+    include: [buildExpectedInclude(whereCondition)],
+    order: [['created_at', 'DESC']],
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockTransaction = {
@@ -454,30 +471,16 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: mockUserId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        })
+      );
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -521,30 +524,16 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: mockUserId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        })
+      );
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -587,30 +576,16 @@ describe('InstanceService', () => {
 
       const result = await listInstancesService([], mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: mockUserId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        })
+      );
       expect(result).toEqual([
         {
           id: mockInstanceId,
@@ -637,31 +612,16 @@ describe('InstanceService', () => {
 
       await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        where: { 'report.name': { [Op.iLike]: '%Report%' } },
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: mockUserId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        }, { 'report.name': { [Op.iLike]: '%Report%' } })
+      );
       const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
       expect(callArgs).toBeDefined();
     });
@@ -673,31 +633,16 @@ describe('InstanceService', () => {
 
       await listInstancesService(filters, mockUserId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        where: { created_at: { [Op.gte]: new Date('2024-01-01') } },
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: mockUserId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: mockUserId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        }, { created_at: { [Op.gte]: new Date('2024-01-01') } })
+      );
       const callArgs = vi.mocked(Instance.findAll).mock.calls[0];
       expect(callArgs).toBeDefined();
       expect(callArgs?.[0]?.include).toBeDefined();
@@ -756,28 +701,14 @@ describe('InstanceService', () => {
 
       await listInstancesService([], userId, [Roles.USER], USER_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { scope: MapScope.PUBLIC },
-                getRestrictedCondition('scope', USER_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { scope: MapScope.PUBLIC },
+            getRestrictedCondition('scope', USER_PERMISSIONS),
+          ],
+        })
+      );
     });
 
     it('should verify TECHNICIAN role database call', async () => {
@@ -799,30 +730,16 @@ describe('InstanceService', () => {
 
       await listInstancesService([], userId, [Roles.TECHNICIAN], TECHNICIAN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {
-              [Op.or]: [
-                { owner_id: userId },
-                { scope: MapScope.PUBLIC },
-                { scope: MapScope.PRIVATE },
-                getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
-              ],
-            },
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({
+          [Op.or]: [
+            { owner_id: userId },
+            { scope: MapScope.PUBLIC },
+            { scope: MapScope.PRIVATE },
+            getRestrictedCondition('scope', TECHNICIAN_PERMISSIONS),
+          ],
+        })
+      );
     });
 
     it('should verify ADMIN role database call', async () => {
@@ -844,23 +761,9 @@ describe('InstanceService', () => {
 
       await listInstancesService([], userId, [Roles.ADMIN], ADMIN_PERMISSIONS);
 
-      expect(Instance.findAll).toHaveBeenCalledWith({
-        include: [
-          {
-            association: 'report',
-            required: true,
-            where: {},
-            attributes: ['id', 'name', 'owner_id', 'scope', 'map_id'],
-            include: [
-              {
-                association: 'map',
-                attributes: ['name'],
-              },
-            ],
-          },
-        ],
-        order: [['created_at', 'DESC']],
-      });
+      expect(Instance.findAll).toHaveBeenCalledWith(
+        buildExpectedQuery({})
+      );
     });
   });
 });

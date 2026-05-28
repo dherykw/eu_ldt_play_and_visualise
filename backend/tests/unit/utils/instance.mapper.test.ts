@@ -140,6 +140,8 @@ describe('instance.mapper', () => {
           owner_id: mockUserId,
           scope: MapScope.RESTRICTED,
           map_id: mockMapId,
+          restricted_read: ['test_restricted_read'],
+          restricted_write: ['test_restricted_write'],
         },
       };
 
@@ -147,6 +149,8 @@ describe('instance.mapper', () => {
 
       expect(result.report?.owner_id).toBe(mockUserId);
       expect(result.report?.map_id).toBe(mockMapId);
+      expect(result.report?.restricted_read).toEqual(['test_restricted_read']);
+      expect(result.report?.restricted_write).toEqual(['test_restricted_write']);
       expect(result.id).toBe(mockInstanceId);
       expect(result.created_at).toBe(mockCreatedAt);
       expect(result.report_id).toBe(mockReportId);

@@ -23,19 +23,3 @@ export interface ExportRoute extends RouteGenericInterface {
     layers?: string;
   };
 }
-
-export interface PublishRoute extends RouteGenericInterface {
-  Params: {
-    mapId: string;
-  };
-  Querystring: {
-    exportData?: string;
-  };
-  Body: {
-    name: string;
-    description: string;
-    categories: string;
-    licence: string;
-    price?: number;
-  };
-}

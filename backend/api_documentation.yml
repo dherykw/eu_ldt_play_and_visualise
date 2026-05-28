@@ -5894,6 +5894,122 @@ paths:
               - error
             example:
               error: Internal server error
+  /api/plots/{plotId}/publish:
+    post:
+      summary: Publish plot image to marketplace
+      description: Publishes a plot image to the marketplace
+      tags:
+        - Plots
+      parameters:
+        - type: string
+          description: A URL-encoded JSON object with export parameters.
+          required: true
+          in: query
+          name: exportData
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 256
+                description: >-
+                  Display name for the product offering in the marketplace
+                  catalogue
+              description:
+                type: string
+                minLength: 1
+                maxLength: 2048
+                description: Detailed description of the asset
+              categories:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    description: Category identifier (single string or JSON array)
+                  - type: array
+                    items:
+                      type: string
+                    minItems: 1
+                    description: Array of category identifiers
+                description: One or more category identifiers
+              licence:
+                type: string
+                minLength: 1
+                maxLength: 128
+                description: Licence identifier (e.g. Apache-2.0, CC-BY-4.0, MIT)
+              price:
+                type:
+                  - number
+                  - 'null'
+                minimum: 0
+                description: >-
+                  Price in EUR. Omit or set to null for free offerings; 0 also
+                  creates a free offering
+            required:
+              - name
+              - description
+              - categories
+              - licence
+            additionalProperties: false
+        - type: string
+          format: uuid
+          description: ID of the plot to publish
+          required: true
+          in: path
+          name: plotId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Response message
+            example:
+              message: Plot published successfully
+        '401':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Authentication required
+        '403':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Forbidden
+              details: No permission to do this action
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
   /api/getTools:
     get:
       summary: Get list of available tools
@@ -7522,37 +7638,82 @@ paths:
               - error
             example:
               error: Internal server error
-  /api/maps/publish/categories:
-    get:
-      summary: Get publish categories
-      description: Retrieves the list of available publish categories
+  /api/maps/{mapId}/publish:
+    post:
+      summary: Publish map image to marketplace
+      description: Publishes a map image to the marketplace
       tags:
         - Maps
+      parameters:
+        - type: string
+          description: A URL-encoded JSON object with export parameters.
+          required: true
+          in: query
+          name: exportData
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 256
+                description: >-
+                  Display name for the product offering in the marketplace
+                  catalogue
+              description:
+                type: string
+                minLength: 1
+                maxLength: 2048
+                description: Detailed description of the asset
+              categories:
+                anyOf:
+                  - type: string
+                    minLength: 1
+                    description: Category identifier (single string or JSON array)
+                  - type: array
+                    items:
+                      type: string
+                    minItems: 1
+                    description: Array of category identifiers
+                description: One or more category identifiers
+              licence:
+                type: string
+                minLength: 1
+                maxLength: 128
+                description: Licence identifier (e.g. Apache-2.0, CC-BY-4.0, MIT)
+              price:
+                type:
+                  - number
+                  - 'null'
+                minimum: 0
+                description: >-
+                  Price in EUR. Omit or set to null for free offerings; 0 also
+                  creates a free offering
+            required:
+              - name
+              - description
+              - categories
+              - licence
+            additionalProperties: false
+        - type: string
+          format: uuid
+          description: ID of the map to publish
+          required: true
+          in: path
+          name: mapId
       responses:
         '200':
           description: Default Response
           schema:
-            type: array
-            items:
-              type: object
-              properties:
-                id:
-                  type: string
-                  description: Category identifier
-                name:
-                  type: string
-                  description: Category name
-                description:
-                  type: string
-                  description: Category description
-              required:
-                - id
-                - name
-                - description
+            type: object
+            properties:
+              message:
+                type: string
+                description: Response message
             example:
-              - id: analytics
-                name: Analytics
-                description: Data analytics and visualisation tools
+              message: Map published successfully
         '401':
           description: Default Response
           schema:
@@ -7593,69 +7754,37 @@ paths:
               - error
             example:
               error: Internal server error
-  /api/maps/{mapId}/publish:
-    post:
-      summary: Publish map image to marketplace
-      description: Publishes a map image to the marketplace
+  /api/marketplace/categories:
+    get:
+      summary: Get publish categories
+      description: Retrieves the list of available publish categories
       tags:
-        - Maps
-      parameters:
-        - type: string
-          description: A URL-encoded JSON object with export parameters.
-          required: true
-          in: query
-          name: exportData
-        - name: body
-          in: body
-          schema:
-            type: object
-            properties:
-              name:
-                type: string
-                minLength: 1
-                maxLength: 100
-                description: Publication name
-              description:
-                type: string
-                minLength: 1
-                maxLength: 500
-                description: Publication description
-              categories:
-                type: string
-                minLength: 1
-                description: Category identifier
-              licence:
-                type: string
-                minLength: 1
-                maxLength: 100
-                description: Licence type
-              price:
-                type: number
-                minimum: 0
-                description: Price for the publication
-            required:
-              - name
-              - description
-              - categories
-              - licence
-            additionalProperties: false
-        - type: string
-          format: uuid
-          description: ID of the map to publish
-          required: true
-          in: path
-          name: mapId
+        - Marketplace
       responses:
         '200':
           description: Default Response
           schema:
-            type: object
-            properties:
-              message:
-                type: string
-                description: Response message
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: Category identifier
+                name:
+                  type: string
+                  description: Category name
+                description:
+                  type: string
+                  description: Category description
+              required:
+                - id
+                - name
+                - description
             example:
-              message: Map published successfully
+              - id: analytics
+                name: Analytics
+                description: Data analytics and visualisation tools
         '401':
           description: Default Response
           schema:
@@ -9626,6 +9755,11 @@ paths:
                           properties:
                             name:
                               type: string
+                    actions:
+                      type: object
+                      properties:
+                        canPublish:
+                          type: boolean
                 example:
                   - id: 5bcfcf26-f0bd-4c03-8fee-3c47df2b8f8e
                     created_at: '2025-12-09T07:21:54.661Z'
@@ -9637,6 +9771,8 @@ paths:
                       map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
                       map:
                         name: Example Map
+                    actions:
+                      canPublish: true
               - type: object
                 properties:
                   data:
@@ -9675,6 +9811,11 @@ paths:
                               properties:
                                 name:
                                   type: string
+                        actions:
+                          type: object
+                          properties:
+                            canPublish:
+                              type: boolean
                   pagination:
                     type: object
                     properties:
@@ -9706,11 +9847,80 @@ paths:
                         map_id: b2c3d4e5-f6a7-8901-bcde-f12345678901
                         map:
                           name: Example Map
+                      actions:
+                        canPublish: true
                   pagination:
                     total: 1
                     page: 1
                     pageSize: 10
                     totalPages: 1
+        '400':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Invalid attributes
+              details: Invalid request data
+        '500':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: string
+            required:
+              - error
+            example:
+              error: Internal server error
+  /api/instances/{instanceId}/publish:
+    post:
+      summary: Publish instance to marketplace
+      description: Publishes an existing instance PDF to the marketplace
+      tags:
+        - Instances
+      parameters:
+        - name: body
+          in: body
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+              categories:
+                type: string
+              licence:
+                type: string
+              price:
+                type: number
+            required:
+              - name
+              - description
+              - categories
+              - licence
+        - type: string
+          format: uuid
+          required: true
+          in: path
+          name: instanceId
+      responses:
+        '200':
+          description: Default Response
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
         '400':
           description: Default Response
           schema:

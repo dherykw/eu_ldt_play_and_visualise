@@ -612,7 +612,10 @@ describe('MapsForm', () => {
     const mockPublishSuccessMessage = 'common.publish.success';
 
     mockApiServiceRequest.mockImplementation((endpoint: string, method: string) => {
-      if (endpoint.includes('/publish/categories')) {
+      if (
+        endpoint.includes('/marketplace/categories') ||
+        endpoint.includes('/publish/categories')
+      ) {
         return Promise.resolve([
           {
             id: 'cat-1',

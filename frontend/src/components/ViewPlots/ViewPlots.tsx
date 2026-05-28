@@ -3,34 +3,67 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Luis Aviles
+ *   Fernando Navarro Páez
  */
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import IosShareIcon from '@mui/icons-material/IosShare';
-import { Accordion, AccordionSummary, Box, CircularProgress, IconButton } from '@mui/material';
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined';
+
+import {
+  Accordion,
+  AccordionSummary,
+  Box,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+} from '@mui/material';
 import Typography from '@mui/material/Typography';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx } from '../../assets/styles/ComponentStyles';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
+import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../hooks/usePublish';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
 import theme from '../../theme/theme';
 import { fetchAllPlotsData, PlotData } from '../../utils/fetchPlotsData';
 import ExportPlots from '../ExportPlots/ExportPlots';
+import PublishDialog from '../Publish/PublishDialog';
+import PVSnackbar from '../PVSnackbar/PVSnackbar';
 
 interface ViewPlotsProps {
   readonly plots: MapPlot[];
+  readonly isEditable: boolean;
 }
 
-function ViewPlots({ plots }: ViewPlotsProps) {
+function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
   const apiService = useContext(ApiServiceContext);
   const [plotsData, setPlotsData] = useState<Map<string, PlotData>>(new Map());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openExportDialog, setOpenExportDialog] = useState(false);
   const [selectedPlot, setSelectedPlot] = useState<MapPlot | null>(null);
+  const [publishingPlot, setPublishingPlot] = useState<MapPlot | null>(null);
+  const [publishSuccessMessage, setPublishSuccessMessage] = useState<string | null>(null);
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.plots';
+
+  const {
+    isPublishing,
+    publishError,
+    isPublishModalOpen,
+    categories,
+    loadingCategories,
+    handlePublishSubmit,
+    openPublishModal,
+    closePublishModal,
+  } = usePublish({
+    resourceType: 'plots',
+    resourceId: publishingPlot?.id,
+    apiService: apiService!,
+    exportConfig: DEFAULT_EXPORT_CONFIG,
+    onSuccess: () => setPublishSuccessMessage(t('common.publish.success')),
+  });
 
   const loadedPlotIdsRef = useRef<Set<string>>(new Set());
   const isInitialLoad = useRef(true);
@@ -46,6 +79,17 @@ function ViewPlots({ plots }: ViewPlotsProps) {
   const handleCloseExport = () => {
     setOpenExportDialog(false);
     setSelectedPlot(null);
+  };
+
+  const handlePublish = (plot: MapPlot, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setPublishingPlot(plot);
+    openPublishModal();
+  };
+
+  const handleClosePublish = () => {
+    closePublishModal();
+    setPublishingPlot(null);
   };
 
   useEffect(() => {
@@ -101,6 +145,13 @@ function ViewPlots({ plots }: ViewPlotsProps) {
     [],
   );
 
+  useEffect(() => {
+    if (publishSuccessMessage) {
+      const timer = setTimeout(() => setPublishSuccessMessage(null), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [publishSuccessMessage]);
+
   if (plots.length === 0) {
     return (
       <Box sx={{ paddingLeft: '16px' }}>{t(`${TRANSLATION_PREFIX}.errors.noVisiblePlots`)}</Box>
@@ -132,6 +183,7 @@ function ViewPlots({ plots }: ViewPlotsProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {publishSuccessMessage && <PVSnackbar severity="success" message={publishSuccessMessage} />}
       {visiblePlots.map((plot) => {
         const plotData = plotsData.get(plot.id);
 
@@ -203,14 +255,30 @@ function ViewPlots({ plots }: ViewPlotsProps) {
                 >
                   {plot.configuration.name}
                 </Typography>
-                <IconButton
-                  component="div"
-                  size="small"
-                  onClick={(e) => handleOpenExport(plot, e)}
-                  sx={{ padding: '4px' }}
-                >
-                  <IosShareIcon fontSize="small" sx={{ color: '#21272A' }} />
-                </IconButton>
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  {isEditable && (
+                    <Tooltip title={t('common.publish.button')}>
+                      <IconButton
+                        component="div"
+                        size="small"
+                        onClick={(e) => handlePublish(plot, e)}
+                        sx={{ padding: '4px' }}
+                      >
+                        <CloudUploadOutlinedIcon fontSize="small" sx={{ color: '#21272A' }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  <Tooltip title={t('domains.maps.export.name')}>
+                    <IconButton
+                      component="div"
+                      size="small"
+                      onClick={(e) => handleOpenExport(plot, e)}
+                      sx={{ padding: '4px' }}
+                    >
+                      <FileUploadOutlinedIcon fontSize="small" sx={{ color: '#21272A' }} />
+                    </IconButton>
+                  </Tooltip>
+                </Box>
               </Box>
             </AccordionSummary>
             <Box sx={{ width: '100%', height: '300px', padding: '8px' }}>
@@ -227,6 +295,18 @@ function ViewPlots({ plots }: ViewPlotsProps) {
       })}
 
       <ExportPlots open={openExportDialog} onClose={handleCloseExport} plot={selectedPlot} />
+      <PublishDialog
+        resourceType="plots"
+        isOpen={isPublishModalOpen}
+        isPublishing={isPublishing}
+        publishError={publishError}
+        onSubmit={handlePublishSubmit}
+        onClose={handleClosePublish}
+        initialName={publishingPlot?.configuration?.name ?? ''}
+        initialDescription={''}
+        categories={categories}
+        loadingCategories={loadingCategories}
+      />
     </div>
   );
 }

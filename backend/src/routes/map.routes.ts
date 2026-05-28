@@ -16,7 +16,6 @@ import {
   getInstanceFile,
   getMapById,
   getMapByName,
-  getPublishCategories,
   listMaps,
   publishMap,
   updateMap,
@@ -32,7 +31,6 @@ import {
   getInstanceFileSchema,
   getMapByIdSchema,
   getMapByNameSchema,
-  getPublishCategoriesSchema,
   listMapSchema,
   publishMapSchema,
   updateMapSchema,
@@ -145,15 +143,6 @@ export async function mapRoutes(server: FastifyInstance) {
       schema: checkMapPlotDependenciesSchema,
     },
     checkMapPlotDependencies
-  );
-
-  server.get(
-    '/maps/publish/categories',
-    {
-      preValidation: [server.authorizeRoles([Roles.ADMIN, Roles.TECHNICIAN])],
-      schema: getPublishCategoriesSchema,
-    },
-    getPublishCategories
   );
 
   server.post(

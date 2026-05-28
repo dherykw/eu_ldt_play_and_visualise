@@ -29,6 +29,7 @@ describe('PublishForm', () => {
       'Map description',
     );
     expect(screen.getByPlaceholderText('common.publish.placeholders.licence')).toHaveValue('MIT');
+    expect(screen.getByText('15/160')).toBeInTheDocument();
   });
 
   it('displays server error to user', () => {
@@ -88,5 +89,13 @@ describe('PublishForm', () => {
     await userEvent.click(categoryField);
 
     expect(screen.getByText('Transport - Roads and highways')).toBeInTheDocument();
+  });
+
+  it('displays error message when no categories are available', () => {
+    render(<PublishForm onSubmit={jest.fn()} categories={[]} loadingCategories={false} />);
+
+    expect(
+      screen.getByText('common.publish.categoriesError. common.try_again_later'),
+    ).toBeInTheDocument();
   });
 });

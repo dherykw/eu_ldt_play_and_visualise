@@ -12,6 +12,7 @@ import { PublishFormData, Category } from '../../hooks/usePublish';
 import PublishForm from './PublishForm';
 
 export interface PublishDialogProps {
+  readonly resourceType: 'maps' | 'plots' | 'instances';
   readonly isOpen: boolean;
   readonly isPublishing: boolean;
   readonly publishError: CustomError | null;
@@ -24,6 +25,7 @@ export interface PublishDialogProps {
 }
 
 export function PublishDialog({
+  resourceType,
   isOpen,
   isPublishing,
   publishError,
@@ -48,16 +50,16 @@ export function PublishDialog({
         variants: { type: 'primary', scope: 'export' },
         type: 'submit',
         form: 'publish-form',
-        modifiers: { disabled: isPublishing },
+        modifiers: { disabled: isPublishing || !categories || categories.length === 0 },
       },
     ],
-    [t, isPublishing, onClose],
+    [t, isPublishing, onClose, categories],
   );
 
   return (
     <PVDialog
       open={isOpen}
-      title={t('common.publish.title')}
+      title={t(`domains.${resourceType}.publish`)}
       content={
         <PublishForm
           onSubmit={onSubmit}

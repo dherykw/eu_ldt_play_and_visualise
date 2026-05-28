@@ -13,6 +13,9 @@ import {
   errorResponse409,
   listAllDescription,
   paginationSchema,
+  publishBodySchema,
+  publishQuerystringSchema,
+  publishResponseSchema,
   selectArrayResponseSchema,
   selectItemSchema,
   selectPaginatedResponseSchema,
@@ -685,5 +688,33 @@ export const checkPlotDependenciesSchema: FastifySchema = {
         },
     },
     ...standardErrors,
+  },
+};
+
+export const publishPlotSchema: FastifySchema = {
+  tags: ['Plots'],
+  summary: 'Publish plot image to marketplace',
+  description: 'Publishes a plot image to the marketplace',
+  params: {
+    type: 'object',
+    properties: {
+      plotId: {
+        type: 'string',
+        format: 'uuid',
+        description: 'ID of the plot to publish',
+      },
+    },
+    required: ['plotId'],
+  },
+  querystring: publishQuerystringSchema,
+  body: publishBodySchema,
+  response: {
+    ...publishResponseSchema,
+    200: {
+      ...publishResponseSchema[200],
+      example: {
+        message: 'Plot published successfully',
+      },
+    },
   },
 };

@@ -36,6 +36,7 @@ interface MapsFormLayoutProps {
   readonly plots: MapPlot[];
   readonly onTrackingChange: (state: MapTrackingState) => void;
   readonly isEmbedded: boolean;
+  readonly isEditable: boolean;
 }
 
 function MapsFormLayout({
@@ -53,6 +54,7 @@ function MapsFormLayout({
   plots,
   onTrackingChange,
   isEmbedded,
+  isEditable,
 }: MapsFormLayoutProps): React.ReactElement {
   const { t } = useTranslation();
   const TRANSLATION_PREFIX = 'domains.maps';
@@ -201,6 +203,7 @@ function MapsFormLayout({
                 properties={properties ?? {}}
                 plots={plots}
                 onClose={handleClosePanel}
+                isEditable={isEditable}
               />
             </Box>
           )}

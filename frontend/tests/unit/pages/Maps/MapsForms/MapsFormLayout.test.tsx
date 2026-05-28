@@ -77,6 +77,7 @@ describe('MapsFormLayout', () => {
     plots: [],
     onTrackingChange: jest.fn(),
     isEmbedded: false,
+    isEditable: true,
   };
 
   beforeEach(() => {
@@ -99,6 +100,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     expect(screen.getByTestId('toolbar-content')).toBeInTheDocument();
@@ -124,6 +126,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     expect(screen.getByTestId('sidebar-content')).toBeInTheDocument();
@@ -146,6 +149,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -168,6 +172,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     expect(screen.queryByTestId('sidebar-content')).not.toBeInTheDocument();
@@ -190,6 +195,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'domains.maps.close' }));
@@ -212,6 +218,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
     expect(screen.getByRole('button', { name: 'domains.maps.close' })).toHaveTextContent(
@@ -235,6 +242,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
 
@@ -271,6 +279,7 @@ describe('MapsFormLayout', () => {
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
 
@@ -300,6 +309,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
 
@@ -338,6 +348,7 @@ describe('MapsFormLayout', () => {
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
 
@@ -373,6 +384,7 @@ describe('MapsFormLayout', () => {
         plots={plotsData}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded={defaultProps.isEmbedded}
+        isEditable={defaultProps.isEditable}
       />,
     );
 
@@ -400,6 +412,7 @@ describe('MapsFormLayout', () => {
         plots={defaultProps.plots}
         onTrackingChange={defaultProps.onTrackingChange}
         isEmbedded
+        isEditable={defaultProps.isEditable}
       />,
     );
 

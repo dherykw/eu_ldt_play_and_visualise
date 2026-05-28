@@ -495,28 +495,4 @@ test.describe('Maps', () => {
     const deleteRes = await technicianApi.delete(baseURL + `/maps/${id}`);
     expect(deleteRes.status()).toBe(204);
   });
-
-  test('Markerplace Categories', async () => {
-    const urlCategories = baseURL + '/maps/publish/categories';
-
-    const adminApi = await newApiContext(ApiUser.TOOL1_ADMIN);
-    const catRes = await adminApi.get(urlCategories);
-    expect(catRes.status()).toBe(200);
-
-    const techApi = await newApiContext(ApiUser.TOOL1_TECHNICIAN);
-    const catResTech = await techApi.get(urlCategories);
-    expect(catResTech.status()).toBe(200);
-
-    const userApi = await newApiContext(ApiUser.TOOL1_USER);
-    const catResUser = await userApi.get(urlCategories);
-    expect(catResUser.status()).toBe(403);
-
-    const noAccessApi = await newApiContext(ApiUser.TOOL1_NOACCESS);
-    const catResNoAccess = await noAccessApi.get(urlCategories);
-    expect(catResNoAccess.status()).toBe(403);
-
-    const anonApi = await request.newContext();
-    const catResAnon = await anonApi.get(urlCategories);
-    expect(catResAnon.status()).toBe(401);
-  });
 });

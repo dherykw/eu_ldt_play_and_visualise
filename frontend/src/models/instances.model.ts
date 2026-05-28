@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 
 export interface ReportData {
@@ -23,4 +24,7 @@ export interface InstanceModel {
   report?: ReportData;
   report_name?: string;
   map_name?: string;
+  actions?: {
+    canPublish: boolean;
+  };
 }

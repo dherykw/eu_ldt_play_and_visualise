@@ -29,6 +29,12 @@ const instanceItemSchema = {
         },
       },
     },
+    actions: {
+      type: 'object',
+      properties: {
+        canPublish: { type: 'boolean' },
+      },
+    },
   },
 };
 
@@ -68,6 +74,9 @@ export const listInstanceSchema: FastifySchema = {
                   name: 'Example Map',
                 },
               },
+              actions: {
+                canPublish: true,
+              },
             },
           ],
         },
@@ -96,6 +105,9 @@ export const listInstanceSchema: FastifySchema = {
                     name: 'Example Map',
                   },
                 },
+                actions: {
+                  canPublish: true,
+                },
               },
             ],
             pagination: {
@@ -107,6 +119,39 @@ export const listInstanceSchema: FastifySchema = {
           },
         },
       ],
+    },
+    ...standardPublicErrors,
+  },
+};
+
+export const publishInstanceSchema: FastifySchema = {
+  tags: ['Instances'],
+  summary: 'Publish instance to marketplace',
+  description: 'Publishes an existing instance PDF to the marketplace',
+  params: {
+    type: 'object',
+    properties: {
+      instanceId: { type: 'string', format: 'uuid' },
+    },
+    required: ['instanceId'],
+  },
+  body: {
+    type: 'object',
+    properties: {
+      name: { type: 'string' },
+      description: { type: 'string' },
+      categories: { type: 'string' },
+      licence: { type: 'string' },
+      price: { type: 'number' },
+    },
+    required: ['name', 'description', 'categories', 'licence'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        message: { type: 'string' },
+      },
     },
     ...standardPublicErrors,
   },

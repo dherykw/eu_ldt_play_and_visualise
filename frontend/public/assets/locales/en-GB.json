@@ -379,7 +379,8 @@
         "mapScope": "Map Scope",
         "mapStyle": "Map Style",
         "datalayer": "Data Layer"
-      }
+      },
+      "publish": "Publish Map on Marketplace"
     },
     "reports": {
       "home": "Reports of Map",
@@ -498,6 +499,9 @@
         "saveFailed": "Error saving cookie preferences"
       }
     },
+    "instances": {
+      "publish": "Publish Report Instance on Marketplace"
+    },
     "plots": {
       "home": "Plots Associated to {{dataLayerName}}",
       "configurePlot": "Configure your Plot",
@@ -595,7 +599,8 @@
         "HISTOGRAM": "Histogram",
         "SCATTERPLOT": "Scatter Plot",
         "TIME_SERIES_PLOT": "Time Series Plot"
-      }
+      },
+      "publish": "Publish Plot on Marketplace"
     }
   },
   "toolbar": {
@@ -702,6 +707,7 @@
     "edit": "Edit",
     "remove": "Delete",
     "details": "Details",
+    "download": "Download",
     "date": "Date",
     "kanban_view": "Kanban view",
     "list_view": "List view",
@@ -740,13 +746,13 @@
     "date_range_invalid": "From date must be before To date",
     "reset": "Reset",
     "apply": "Apply",
+    "try_again_later": "Please try again later",
     "restricted_read": "Read-only access",
     "restricted_write": "Full access",
     "restricted_read_placeholder": "Select read-only permissions",
     "restricted_write_placeholder": "Select full access permissions",
     "publish": {
       "button": "Publish on MarketPlace",
-      "title": "Publish on Marketplace",
       "name": "Name",
       "description": "Description",
       "categories": "Categories",
@@ -754,8 +760,8 @@
       "price": "Price",
       "publishing": "Publishing...",
       "success": "Map published to Marketplace",
-      "error": "An error occurred while attempting to publish. Please try again later.",
-      "categoriesError": "Unable to load categories. Please try again later.",
+      "error": "An error occurred while attempting to publish",
+      "categoriesError": "Marketplace categories could not be retrieved",
       "placeholders": {
         "name": "Enter publication name",
         "description": "Enter publication description",

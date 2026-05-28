@@ -28,7 +28,7 @@ import { useActiveSession } from '../../../context/ActiveSessionContext';
 import { ApiServiceContext } from '../../../context/ApiServiceContext';
 import { useReadOnly } from '../../../context/ReadOnlyContext';
 import { useMapExport } from '../../../hooks/useMapExport';
-import { usePublish } from '../../../hooks/usePublish';
+import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../../hooks/usePublish';
 import { MapPlot, MapsFormData } from '../../../models/maps.model';
 import { MunicipalitiesModel } from '../../../models/municipalities.model';
 import { IApiService } from '../../../services/api/IApiService';
@@ -199,7 +199,7 @@ function MapsForm({
     resourceType: 'maps',
     resourceId: initialData?.id,
     apiService,
-    getVisibleLayers: () => getValues('layers'),
+    exportConfig: { ...DEFAULT_EXPORT_CONFIG, layers: onlyLayers },
     onSuccess: () => setPublishSuccessMessage(t('common.publish.success')),
   });
 

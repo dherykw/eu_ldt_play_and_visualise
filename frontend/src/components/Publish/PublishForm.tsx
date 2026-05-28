@@ -42,7 +42,7 @@ function PublishForm({
     defaultValues: {
       name: initialName ?? '',
       description: initialDescription ?? '',
-      categories: '',
+      categories: [],
       licence: '',
       price: undefined,
     },

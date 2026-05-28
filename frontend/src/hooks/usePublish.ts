@@ -7,15 +7,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildErrorMessage } from '../crud/crud.utils';
-import { MapLayer } from '../models/maps.model';
 import { CustomError, IApiService } from '../services/api/IApiService';
 
-const DEFAULT_EXPORT_CONFIG = {
+export interface ExportParams {
+  format: string;
+  width: number;
+  height: number;
+  legend: boolean;
+  layers?: string[];
+}
+
+export const DEFAULT_EXPORT_CONFIG: Omit<ExportParams, 'layers'> = {
   format: 'png',
   width: 1920,
   height: 1080,
   legend: true,
-  layers: [],
 };
 
 export interface Category {
@@ -30,7 +36,7 @@ export interface Category {
 export interface PublishFormData {
   name: string;
   description: string;
-  categories: string;
+  categories: string[];
   licence: string;
   price?: string;
 }
@@ -42,10 +48,10 @@ export interface PublishResponse {
 }
 
 export interface UsePublishParams {
-  resourceType: 'maps' | 'plots';
+  resourceType: 'maps' | 'plots' | 'instances';
   resourceId?: string;
   apiService: IApiService;
-  getVisibleLayers: () => MapLayer[];
+  exportConfig?: ExportParams;
   onSuccess?: (message?: string) => void;
 }
 
@@ -66,7 +72,7 @@ export function usePublish({
   resourceType,
   resourceId,
   apiService,
-  getVisibleLayers,
+  exportConfig,
   onSuccess,
 }: UsePublishParams): UsePublishReturn {
   const [isPublishing, setIsPublishing] = useState(false);
@@ -75,13 +81,6 @@ export function usePublish({
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
   const { t } = useTranslation();
-
-  const onlyLayers: string[] = getVisibleLayers()
-    .filter(
-      (layer): layer is MapLayer & { layerId: string } =>
-        String(layer.configuration.visibility) === 'true' && layer.layerId !== undefined,
-    )
-    .map((layer) => layer.layerId);
 
   const fetchCategories = useCallback(async () => {
     setLoadingCategories(true);
@@ -114,12 +113,10 @@ export function usePublish({
     setPublishError(null);
 
     try {
-      const exportConfig = {
-        ...DEFAULT_EXPORT_CONFIG,
-        layers: onlyLayers,
-      };
-      const exportData = encodeURIComponent(JSON.stringify(exportConfig));
-      const endpoint = `/${resourceType}/${resourceId}/publish?exportData=${exportData}`;
+      const baseEndpoint = `/${resourceType}/${resourceId}/publish`;
+      const endpoint = exportConfig
+        ? `${baseEndpoint}?exportData=${encodeURIComponent(JSON.stringify(exportConfig))}`
+        : baseEndpoint;
 
       const payload = {
         ...data,

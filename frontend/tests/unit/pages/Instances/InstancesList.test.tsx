@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import useFileDownload from '../../../../src/hooks/useFileDownload';
@@ -14,6 +15,7 @@ jest.mock('../../../../src/hooks/useFileDownload');
 
 describe('InstancesList Component', () => {
   const mockDownloadFile = jest.fn();
+  const mockOnPublish = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -52,17 +54,17 @@ describe('InstancesList Component', () => {
   ];
 
   it('should render without crashing', () => {
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
     expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 
   it('should render with empty data array', () => {
-    render(<InstancesList data={[]} />);
+    render(<InstancesList data={[]} onPublish={mockOnPublish} />);
     expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 
   it('should display map names in the grid', async () => {
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       expect(screen.getByText('Test Map 1')).toBeInTheDocument();
@@ -71,7 +73,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should display formatted creation dates', async () => {
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const dates = screen.getAllByText(/\d{2}\/\d{2}\/\d{4}/);
@@ -87,7 +89,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithNullMapName} />);
+    render(<InstancesList data={dataWithNullMapName} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       expect(screen.getByText('-')).toBeInTheDocument();
@@ -102,7 +104,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithUndefinedMapName} />);
+    render(<InstancesList data={dataWithUndefinedMapName} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       expect(screen.getByText('-')).toBeInTheDocument();
@@ -110,7 +112,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should render download button for each row', async () => {
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -121,7 +123,7 @@ describe('InstancesList Component', () => {
   it('should call downloadFile when download button is clicked', async () => {
     mockDownloadFile.mockResolvedValue(undefined);
 
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -145,7 +147,7 @@ describe('InstancesList Component', () => {
   it('should call downloadFile with correct parameters for second instance', async () => {
     mockDownloadFile.mockResolvedValue(undefined);
 
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -176,7 +178,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutMapId} />);
+    render(<InstancesList data={dataWithoutMapId} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -199,7 +201,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutReportId} />);
+    render(<InstancesList data={dataWithoutReportId} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -225,7 +227,7 @@ describe('InstancesList Component', () => {
       },
     ];
 
-    render(<InstancesList data={dataWithoutReport} />);
+    render(<InstancesList data={dataWithoutReport} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       const downloadButtons = screen.getAllByLabelText('download');
@@ -241,7 +243,7 @@ describe('InstancesList Component', () => {
   });
 
   it('should display column headers correctly', async () => {
-    render(<InstancesList data={mockData} />);
+    render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
     await waitFor(() => {
       expect(screen.getByText('domains.reports.fields.map_associated')).toBeInTheDocument();
@@ -254,7 +256,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Server Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -273,7 +275,7 @@ describe('InstancesList Component', () => {
       const clientError = new CustomError('Not Found', '404');
       mockDownloadFile.mockRejectedValue(clientError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -292,7 +294,7 @@ describe('InstancesList Component', () => {
       const networkError = new Error('Network Error');
       mockDownloadFile.mockRejectedValue(networkError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -311,7 +313,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Server Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -331,7 +333,7 @@ describe('InstancesList Component', () => {
     it('should distinguish between 500+ status codes and other errors', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '503'));
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -349,7 +351,7 @@ describe('InstancesList Component', () => {
     it('should treat status code 499 as fetch error', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Client Error', '499'));
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -367,7 +369,7 @@ describe('InstancesList Component', () => {
     it('should treat status code 500 as server error', async () => {
       mockDownloadFile.mockRejectedValueOnce(new CustomError('Server Error', '500'));
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -386,7 +388,7 @@ describe('InstancesList Component', () => {
       const customError = new CustomError('Error', 'NETWORK_ERROR');
       mockDownloadFile.mockRejectedValueOnce(customError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -407,7 +409,7 @@ describe('InstancesList Component', () => {
       const networkError = new Error('Network Error');
       mockDownloadFile.mockRejectedValue(networkError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -427,7 +429,7 @@ describe('InstancesList Component', () => {
       const serverError = new CustomError('Error', '500');
       mockDownloadFile.mockRejectedValue(serverError);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -447,7 +449,7 @@ describe('InstancesList Component', () => {
     it('should not display error snackbar on successful download', async () => {
       mockDownloadFile.mockResolvedValue(undefined);
 
-      render(<InstancesList data={mockData} />);
+      render(<InstancesList data={mockData} onPublish={mockOnPublish} />);
 
       await waitFor(() => {
         const downloadButtons = screen.getAllByLabelText('download');
@@ -480,6 +482,7 @@ describe('InstancesList Component', () => {
     render(
       <InstancesList
         data={mockData}
+        onPublish={mockOnPublish}
         pagination={paginationProps}
         currentPageSize={10}
         onPageChange={mockOnPageChange}
@@ -496,5 +499,33 @@ describe('InstancesList Component', () => {
 
     expect(mockOnPageChange).toHaveBeenCalledTimes(1);
     expect(mockOnPageChange).toHaveBeenCalledWith(2);
+  });
+
+  it('should render publish button for each row', async () => {
+    const dataWithPublishAction = mockData.map((item) => ({
+      ...item,
+      actions: { canPublish: true },
+    }));
+
+    render(<InstancesList data={dataWithPublishAction} onPublish={mockOnPublish} />);
+
+    await waitFor(() => {
+      const publishButtons = screen.getAllByLabelText('publish');
+      expect(publishButtons).toHaveLength(2);
+    });
+  });
+
+  it('should not render publish button when canPublish is false', async () => {
+    const dataWithoutPublishAction = mockData.map((item) => ({
+      ...item,
+      actions: { canPublish: false },
+    }));
+
+    render(<InstancesList data={dataWithoutPublishAction} onPublish={mockOnPublish} />);
+
+    await waitFor(() => {
+      const publishButtons = screen.queryAllByLabelText('publish');
+      expect(publishButtons).toHaveLength(0);
+    });
   });
 });

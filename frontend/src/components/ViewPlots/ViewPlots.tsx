@@ -22,7 +22,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { accordionStyleSx } from '../../assets/styles/ComponentStyles';
 import { ApiServiceContext } from '../../context/ApiServiceContext';
-import { usePublish } from '../../hooks/usePublish';
+import { usePublish, DEFAULT_EXPORT_CONFIG } from '../../hooks/usePublish';
 import PlotPreview from '../../pages/Plots/PlotPreview';
 import { MapPlot } from '../../pages/Plots/utils/shared';
 import theme from '../../theme/theme';
@@ -61,7 +61,7 @@ function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
     resourceType: 'plots',
     resourceId: publishingPlot?.id,
     apiService: apiService!,
-    getVisibleLayers: () => [],
+    exportConfig: DEFAULT_EXPORT_CONFIG,
     onSuccess: () => setPublishSuccessMessage(t('common.publish.success')),
   });
 

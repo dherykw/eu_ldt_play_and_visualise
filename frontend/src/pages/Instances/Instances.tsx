@@ -3,6 +3,7 @@
  * Copyright (c) 2025, European Commission. Licensed under the EUPL-1.2
  * Authors:
  *   Pablo Bruixola
+ *   Fernando Navarro Páez
  */
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import { Alert, Box } from '@mui/material';
@@ -12,11 +13,13 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import EmptyState from '../../components/Pages/NoRecords';
 import PageHeader from '../../components/Pages/PageHeader';
+import PublishDialog from '../../components/Publish/PublishDialog';
 import { IFilter } from '../../config/interfaces';
 import { APP_ROUTES, BREADCRUMBS } from '../../config/routes.const';
 import { useApiService } from '../../context/ApiServiceContext';
 import { useBreadcrumb } from '../../context/BreadcrumbContext';
 import useList from '../../hooks/useList';
+import { usePublish } from '../../hooks/usePublish';
 import { InstanceModel } from '../../models/instances.model';
 import InstancesFilter from './InstancesFilter';
 import InstancesList from './InstancesList';
@@ -33,6 +36,22 @@ const Instances = function InstancesComponent(): ReactElement {
   const [currentFilters, setCurrentFilters] = useState<IFilter[]>([]);
   const [fromDate, setFromDate] = useState<Dayjs | null>(null);
   const [toDate, setToDate] = useState<Dayjs | null>(null);
+  const [publishingInstance, setPublishingInstance] = useState<InstanceModel | null>(null);
+
+  const {
+    isPublishing,
+    publishError,
+    isPublishModalOpen,
+    categories,
+    loadingCategories,
+    handlePublishSubmit,
+    openPublishModal,
+    closePublishModal,
+  } = usePublish({
+    resourceType: 'instances',
+    resourceId: publishingInstance?.id,
+    apiService,
+  });
 
   const instanceFilters = useMemo(() => {
     const baseFilters: IFilter[] = [
@@ -130,6 +149,19 @@ const Instances = function InstancesComponent(): ReactElement {
     setShowDatePanel(false);
   }, []);
 
+  const handlePublish = useCallback(
+    (instance: InstanceModel) => {
+      setPublishingInstance(instance);
+      openPublishModal();
+    },
+    [openPublishModal],
+  );
+
+  const handleClosePublish = useCallback(() => {
+    closePublishModal();
+    setPublishingInstance(null);
+  }, [closePublishModal]);
+
   const enrichedInstances = useMemo(() => {
     if (!instancesData) return [];
 
@@ -205,9 +237,22 @@ const Instances = function InstancesComponent(): ReactElement {
             currentPageSize={currentPageSize}
             onPageChange={handlePageChange}
             onPageSizeChange={handlePageSizeChange}
+            onPublish={handlePublish}
           />
         )}
       </article>
+
+      <PublishDialog
+        isOpen={isPublishModalOpen}
+        isPublishing={isPublishing}
+        publishError={publishError}
+        onSubmit={handlePublishSubmit}
+        onClose={handleClosePublish}
+        initialName={publishingInstance?.report?.name ?? ''}
+        initialDescription={''}
+        categories={categories}
+        loadingCategories={loadingCategories}
+      />
     </Box>
   );
 };

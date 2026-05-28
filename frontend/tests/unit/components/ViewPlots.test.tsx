@@ -595,5 +595,25 @@ describe('ViewPlots Component', () => {
 
       expect(screen.queryAllByLabelText('common.publish.button')).toHaveLength(0);
     });
+
+    it('should display correct title when publish modal is open', async () => {
+      (usePublishModule.usePublish as jest.Mock).mockReturnValue({
+        isPublishing: false,
+        publishError: null,
+        isPublishModalOpen: true,
+        categories: [],
+        loadingCategories: false,
+        handlePublishSubmit: jest.fn(),
+        openPublishModal: jest.fn(),
+        closePublishModal: jest.fn(),
+        clearError: jest.fn(),
+      });
+
+      renderWithContext(mockPlots);
+
+      await waitFor(() => {
+        expect(screen.getByText('domains.plots.publish')).toBeInTheDocument();
+      });
+    });
   });
 });

@@ -510,6 +510,7 @@ describe('Instances Component', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
     });
   });
 
@@ -538,6 +539,7 @@ describe('Instances Component', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('domains.instances.publish')).toBeInTheDocument();
     });
 
     const cancelButton = screen.getByText('common.cancel');

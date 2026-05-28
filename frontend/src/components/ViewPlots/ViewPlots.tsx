@@ -296,6 +296,7 @@ function ViewPlots({ plots, isEditable }: ViewPlotsProps) {
 
       <ExportPlots open={openExportDialog} onClose={handleCloseExport} plot={selectedPlot} />
       <PublishDialog
+        resourceType="plots"
         isOpen={isPublishModalOpen}
         isPublishing={isPublishing}
         publishError={publishError}

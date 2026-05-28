@@ -243,6 +243,7 @@ const Instances = function InstancesComponent(): ReactElement {
       </article>
 
       <PublishDialog
+        resourceType="instances"
         isOpen={isPublishModalOpen}
         isPublishing={isPublishing}
         publishError={publishError}

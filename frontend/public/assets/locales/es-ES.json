@@ -379,7 +379,8 @@
         "mapStyle": "Estilo del Mapa",
         "datalayer": "Capa de Datos"
 
-      }
+      },
+      "publish": "Publicar Mapa en Marketplace"
     },
     "reports": {
       "home": "Informes del Mapa",
@@ -499,6 +500,9 @@
         "saveFailed": "Error al guardar las preferencias de cookies"
       }
     },
+    "instances": {
+      "publish": "Publicar Instancia de informe en Marketplace"
+    },
     "plots": {
       "home": "Gráficos Asociados a {{dataLayerName}}",
       "configurePlot": "Configurar Gráfico",
@@ -596,7 +600,8 @@
         "HISTOGRAM": "Histograma",
         "SCATTERPLOT": "Diagrama de Dispersión",
         "TIME_SERIES_PLOT": "Diagrama de Series Temporales"
-      }
+      },
+      "publish": "Publicar Gráfico en Marketplace"
     }
   },
   "toolbar": {
@@ -741,13 +746,13 @@
     "date_range_invalid": "La fecha desde debe ser anterior a la fecha hasta",
     "reset": "Restablecer",
     "apply": "Aplicar",
+    "try_again_later": "Por favor, inténtelo de nuevo más tarde",
     "restricted_read": "Acceso de solo lectura",
     "restricted_write": "Acceso completo",
     "restricted_read_placeholder": "Seleccionar permisos de solo lectura",
     "restricted_write_placeholder": "Seleccionar permisos de acceso completo",
     "publish": {
       "button": "Publicar en MarketPlace",
-      "title": "Publicar en Marketplace",
       "name": "Nombre",
       "description": "Descripción",
       "categories": "Categorías",
@@ -756,7 +761,7 @@
       "publishing": "Publicando...",
       "success": "Mapa publicado en Marketplace",
       "error": "Se produjo un error al intentar publicar",
-      "categoriesError": "No se pudieron cargar las categorías",
+      "categoriesError": "No se pudieron obtener las categorías de Marketplace",
       "placeholders": {
         "name": "Introduzca el nombre de la publicación",
         "description": "Introduzca la descripción de la publicación",

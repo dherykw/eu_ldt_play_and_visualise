@@ -534,6 +534,7 @@ function MapsForm({
         onClose={handleCloseExportModal}
       />
       <PublishDialog
+        resourceType="maps"
         isOpen={isPublishModalOpen}
         isPublishing={isPublishing}
         publishError={publishError}

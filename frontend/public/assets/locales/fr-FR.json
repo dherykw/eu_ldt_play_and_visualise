@@ -378,7 +378,8 @@
         "mapScope": "Portée de la Carte",
         "mapStyle": "Style de la Carte",
         "datalayer": "Couche de Données"
-      }
+      },
+      "publish": "Publier la Carte sur Marketplace"
     },
     "reports": {
       "home": "Rapports de la Carte",
@@ -498,6 +499,9 @@
         "saveFailed": "Erreur lors de l'enregistrement des préférences de cookies"
       }
     },
+    "instances": {
+      "publish": "Publier l'Instance de rapport sur Marketplace"
+    },
     "plots": {
       "home": "Graphiques Associés à {{dataLayerName}}",
       "configurePlot": "Configurer le Graphique",
@@ -595,7 +599,8 @@
         "HISTOGRAM": "Histogramme",
         "SCATTERPLOT": "Nuage de Points",
         "TIME_SERIES_PLOT": "Graphique de Séries Temporelles"
-      }
+      },
+      "publish": "Publier le Tracé sur Marketplace"
     }
   },
   "toolbar": {
@@ -740,13 +745,13 @@
     "date_range_invalid": "La date de début doit être antérieure à la date de fin",
     "reset": "Réinitialiser",
     "apply": "Appliquer",
+    "try_again_later": "Veuillez réessayer plus tard",
     "restricted_read": "Accès en lecture seule",
     "restricted_write": "Accès complet",
     "restricted_read_placeholder": "Sélectionner les permissions en lecture seule",
     "restricted_write_placeholder": "Sélectionner les permissions d'accès complet",
     "publish": {
       "button": "Publier sur MarketPlace",
-      "title": "Publier sur Marketplace",
       "name": "Nom",
       "description": "Description",
       "categories": "Catégories",
@@ -755,7 +760,7 @@
       "publishing": "Publication en cours...",
       "success": "Carte publiée sur le Marketplace",
       "error": "Une erreur s'est produite lors de la tentative de publication",
-      "categoriesError": "Impossible de charger les cat\u00e9gories",
+      "categoriesError": "Les catégories de Marketplace n'ont pas pu être obtenues",
       "placeholders": {
         "name": "Entrez le nom de la publication",
         "description": "Entrez la description de la publication",
